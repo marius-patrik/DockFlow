@@ -62,7 +62,7 @@ updated: 2026-12-29
 | 24. Production serving setup | P1 | no | — | `.dev/ops/ensure-stack.sh` | Backup/restore on dev (PR #446); production serving remains · Issue #341 |
 | 25. Anyone per-user SSH access | P1 | no | — | `.agents/notes/requirements/anyone.md` | — · Issue #275 |
 | 26. Remote live login serve verification | P1 | no | — | `packages/client/src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 |
-| 27. Declarative layout profiles as trees | P1 | no | — | `packages/client/src/lib/declarative-layout/` | — · Issue #277 |
+| 27. Declarative layout profiles as trees | P1 | yes | `agent/percy-odd-27-declarative-layout-trees` | `packages/client/src/lib/declarative-layout/` | Audit: profiles ship settings + v8 shellLayout, no tree; general.declarativeLayout not theme-managed so it leaks across profile switches; wiring profiles to tree documents lib-level · Issue #277 |
 | 28. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | — · Issue #225 |
 | 29. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved direction · Issue #324 |
 | 30. Image HDR fidelity | P1 | no | — | `packages/server/src/image-decoders.ts` | — · Issue #329 |
