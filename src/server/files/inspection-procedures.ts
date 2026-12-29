@@ -21,7 +21,7 @@ import { fsError } from './fs-error';
 import { isIgnoredName } from './is-ignored-name';
 import { languageForFile } from './language-for-file';
 
-type ReadInput = { path: string; encoding?: (typeof FILE_ENCODINGS)[number] };
+type ReadInput = { path: string; encoding?: (typeof FILE_ENCODINGS)[number] | undefined };
 
 /** Shared read core; readOptional maps only NOT_FOUND to null. */
 async function readWorkspaceFile(userId: string, input: ReadInput) {
