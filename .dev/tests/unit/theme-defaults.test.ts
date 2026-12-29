@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../../../src/lib/theme-registry';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from '../../scripts/generate-theme-css';
 
 const read = (file: string) => readFileSync(path.join(import.meta.dir, '../../..', file), 'utf8');
@@ -52,14 +52,14 @@ describe('CSS defaults generated from the registry (styling §A)', () => {
   });
 
   test('index.css imports the generated defaults before its own :root rules', () => {
-    const index = read('src/index.css');
+    const index = read('packages/client/src/index.css');
     const importAt = index.indexOf('@import "./theme-defaults.generated.css";');
     expect(importAt).toBeGreaterThan(-1);
     expect(importAt).toBeLessThan(index.indexOf('\n:root {'));
   });
 
   test('no registered default is redeclared in index.css :root/.dark/.light', () => {
-    const index = read('src/index.css');
+    const index = read('packages/client/src/index.css');
     const registered = new Set(THEME_VARIABLES.map((v) => v.name));
     for (const selector of [':root', '.dark', '.light']) {
       for (const name of blockVars(index, selector).keys()) {

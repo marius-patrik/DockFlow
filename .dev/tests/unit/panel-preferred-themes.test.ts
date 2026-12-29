@@ -5,8 +5,8 @@ import { parseProfileState, stackPatch, THEME_MANAGED_KEYS } from '@/lib/theme-s
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-settings-batch3';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import type { SettingField } from '../../../src/lib/settings';
-import { SETTINGS_SCHEMA } from '../../../src/lib/settings-schema';
+import type { SettingField } from '../../../packages/client/src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 
 const KEYS = [
   'workbench.panel.alignment',
@@ -96,10 +96,12 @@ describe('panel alignment + preferred themes settings contract', () => {
   test('consumers read the settings', () => {
     const read = (path: string) =>
       readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(read('src/lib/settings.ts')).toContain('workbench.panel.alignment');
-    expect(read('src/App.tsx')).toContain('workbench.preferredDarkColorTheme');
-    expect(read('src/App.tsx')).toContain('workbench.preferredLightColorTheme');
-    expect(read('src/components/GroupHeaderActions.tsx')).toContain('dockflowEdgeArea');
-    expect(read('src/index.css')).toContain('data-panel-alignment="center"');
+    expect(read('packages/client/src/lib/settings.ts')).toContain('workbench.panel.alignment');
+    expect(read('packages/client/src/App.tsx')).toContain('workbench.preferredDarkColorTheme');
+    expect(read('packages/client/src/App.tsx')).toContain('workbench.preferredLightColorTheme');
+    expect(read('packages/client/src/components/GroupHeaderActions.tsx')).toContain(
+      'dockflowEdgeArea',
+    );
+    expect(read('packages/client/src/index.css')).toContain('data-panel-alignment="center"');
   });
 });

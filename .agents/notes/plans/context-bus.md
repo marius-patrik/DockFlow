@@ -20,12 +20,12 @@ agent produces lands as a reviewable PR without leaving Dockflow.
   conversation (file bridge `.dev/ops/assistant-bridge.md`, owner-only). Messages
   persist as AI SDK UIMessage `parts` jsonb (`conversations`,
   `chat_messages`); attachments are upload-only.
-- Context targets exist for right-click (`src/lib/context-target.ts`) and
-  focused targets for the global toolbar (`src/lib/toolbar-focus.ts`);
+- Context targets exist for right-click (`packages/client/src/lib/context-target.ts`) and
+  focused targets for the global toolbar (`packages/client/src/lib/toolbar-focus.ts`);
   clipboard history exists with sensitive-item exclusion.
-- Git router (`src/server/git.ts`): status/log/branches/diff/show/stage/
+- Git router (`packages/server/src/git.ts`): status/log/branches/diff/show/stage/
   unstage/discard/commit/checkout/createBranch/fetch/pull/push/remotes.
-- GitHub router (`src/server/github.ts`): viewer/repos/issues/pullRequests
+- GitHub router (`packages/server/src/github.ts`): viewer/repos/issues/pullRequests
   reads via Octokit with the device-flow token. PR creation, PR status in
   Source Control, and branch-from-issue are the new surface.
 - Omnibar contributions, toolbar registry, keybinding registry and the
@@ -35,8 +35,8 @@ agent produces lands as a reviewable PR without leaving Dockflow.
 
 ### 1. Context item — the unit that travels
 
-`src/lib/context-bus.ts` (types + client registry) and
-`src/server/context-bus.ts` (validation + rendering). One item per thing
+`packages/client/src/lib/context-bus.ts` (types + client registry) and
+`packages/server/src/context-bus.ts` (validation + rendering). One item per thing
 sent; a send carries one or more items plus the user's message.
 
 ```ts
@@ -216,7 +216,7 @@ sidebar; GitHub panel remains the browsing surface):
   ordinary changes; per-hunk accept/reject is the follow-up slice (§7),
   and commit → push → create-PR completes the loop from the same panel.
 
-Server contract additions (`src/server/github.ts`, Octokit, existing
+Server contract additions (`packages/server/src/github.ts`, Octokit, existing
 device-flow token; token scopes already cover repo write):
 
 ```ts

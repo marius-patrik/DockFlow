@@ -1,6 +1,6 @@
 # Document §15 Lists & Multilevel — contract
 
-Engine `src/lib/document/lists.ts` (pure, junk-tolerant):
+Engine `packages/client/src/lib/document/lists.ts` (pure, junk-tolerant):
 - `ListLevelDef` ×9: format template (`%1.`), number style, bullet glyph/font/size/colour/picture, indent/hanging, follow tab/space/nothing, linked style, restart-after level, legal flag.
 - `MultilevelDef` + gallery presets (legal, headings-linked, outline, bullets); `normalizeMultilevel`, `levelMarker(def, path)` incl. legal zero-pad.
 - Numbering value: `applyNumberingValue` start-new/continue/set-value; restart/resume state.

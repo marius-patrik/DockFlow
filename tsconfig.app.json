@@ -2,6 +2,9 @@
   "compilerOptions": {
     "noUncheckedIndexedAccess": true
   },
-  "exclude": ["src/components/hairline", "src/components/react-bits"],
+  "exclude": [
+    "packages/client/src/components/hairline",
+    "packages/client/src/components/react-bits"
+  ],
   "extends": "./tsconfig.json"
 }

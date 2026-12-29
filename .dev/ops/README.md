@@ -16,7 +16,7 @@ the api/db/dev/litellm/tunnel units, backup units and
 `.dev/ops/litellm/config.yaml` run a self-hosted Dockflow from a
 checkout; the branch-hygiene, branch-sync and capacity timers are
 development/agent infrastructure on the checkout host. Runtime
-code the server itself spawns lives under `src/server/` and ships
+code the server itself spawns lives under `packages/server/src/` and ships
 in the server archive; `.dev/ops/` does not ship in that archive.
 
 The systemd units in `.dev/ops/systemd/` are **templates**: every

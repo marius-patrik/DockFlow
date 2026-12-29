@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { validatePluginManifest } from '../../../src/lib/image-automation';
+import { validatePluginManifest } from '../../../packages/client/src/lib/image-automation';
 import {
   compareVersions,
   missingPermissions,
@@ -7,9 +7,13 @@ import {
   SCRIPT_API_AREAS,
   scriptApiSummary,
   searchScriptApi,
-} from '../../../src/lib/image-scripting';
-import { blankLayer, createDocument } from '../../../src/server/image-core';
-import { runImageScript, runPlugin, verifyScriptApi } from '../../../src/server/image-scripting';
+} from '../../../packages/client/src/lib/image-scripting';
+import { blankLayer, createDocument } from '../../../packages/server/src/image-core';
+import {
+  runImageScript,
+  runPlugin,
+  verifyScriptApi,
+} from '../../../packages/server/src/image-scripting';
 
 const manifest = {
   id: 'probe',

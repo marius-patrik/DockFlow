@@ -4,8 +4,8 @@ import {
   parseSmartPlaylistRequest,
   summariseNowPlaying,
   validateWebhookUrl,
-} from '../../../src/lib/music-automation';
-import { classifyTool } from '../../../src/server/mcp/classify-tool';
+} from '../../../packages/client/src/lib/music-automation';
+import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 
 describe('parseSmartPlaylistRequest', () => {
   test('english focus request with limit', () => {

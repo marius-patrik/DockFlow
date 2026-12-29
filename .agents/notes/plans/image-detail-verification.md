@@ -3,12 +3,12 @@
 Contract for parity §41. No new dependencies, no profile special cases.
 Compound boxes stay unchecked until every clause verifies. All pixel
 processing is server-side; the client renders previews/reports and sends
-parameters. Pure rules live in `src/lib/image-detail.ts` so the panel,
+parameters. Pure rules live in `packages/client/src/lib/image-detail.ts` so the panel,
 server probes and unit tests share one implementation.
 
 ## Shape
 
-- `src/lib/image-detail.ts` barrel over `src/lib/image-detail/`
+- `packages/client/src/lib/image-detail.ts` barrel over `packages/client/src/lib/image-detail/`
   (catalogue / type-shapes / colour / layers-painting) — pure
   catalogue + planners:
   - Detail catalogue as data (20 cases across type & shapes, colour &
@@ -54,7 +54,7 @@ server probes and unit tests share one implementation.
     same log, same hash; any reordering changes it), tile-cache
     eviction plan under a memory ceiling (LRU, graceful error before
     OOM), scratch-space readout from document/tile/history sizes.
-- `src/server/image-detail.ts` — server engine over real documents:
+- `packages/server/src/image-detail.ts` — server engine over real documents:
   - `detailReport(doc)` — Colour Table palette extracted from real
     composite pixels (quantised, with popularity), HDR luminance
     histogram + exposure readout, colour-blind proof previews

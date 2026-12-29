@@ -23,7 +23,7 @@ import {
   sectionAnalysis,
   standardViewPose,
   viewCubePose,
-} from '../../../src/lib/cad/viewport';
+} from '../../../packages/client/src/lib/cad/viewport';
 
 // Unit cube mesh (0..10 mm), outward winding.
 const CUBE_POSITIONS = [

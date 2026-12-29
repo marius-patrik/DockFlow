@@ -1,5 +1,5 @@
 /** Smoke: setup.status item builder (.agents/notes/plans/setup-state.md). */
-import { buildSetupItems, type SetupFacts } from '../../src/server/setup';
+import { buildSetupItems, type SetupFacts } from '../../packages/server/src/setup';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

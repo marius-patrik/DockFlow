@@ -2,7 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pgTable, text } from 'drizzle-orm/pg-core';
-import { isUuidv7, uuidv7, uuidv7PrimaryKey, uuidv7TimestampMs } from '../../../src/db/uuidv7';
+import {
+  isUuidv7,
+  uuidv7,
+  uuidv7PrimaryKey,
+  uuidv7TimestampMs,
+} from '../../../packages/client/src/db/uuidv7';
 import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
 
 /**
@@ -117,7 +122,7 @@ describe('db-audit UUIDv7 ratchet', () => {
   });
 
   test('real schema: 33/33 legacy serial PKs, zero errors', () => {
-    const dir = path.resolve(import.meta.dir, '../../../src/db');
+    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
     const sources = [
       ...readdirSync(dir)
         .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))

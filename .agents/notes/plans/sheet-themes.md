@@ -44,7 +44,7 @@ server-side, no secondary panel header (sidebar section like slices
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`), workbook-level, defaulted so old
+Model (`packages/client/src/lib/sheet-model.ts`), workbook-level, defaulted so old
 saves stay valid:
 
 ```ts
@@ -59,7 +59,7 @@ workbook.theme: SheetTheme        // default Office
 workbook.customThemes: SheetTheme[] // saved customs, max 64
 ```
 
-Engine (`src/lib/sheet-themes.ts`, pure over SheetWorkbook):
+Engine (`packages/client/src/lib/sheet-themes.ts`, pure over SheetWorkbook):
 `THEME_GALLERY`, `themeInfo`, `applyTheme(workbook, {themeId |
 theme})`, `setThemeColors`, `setThemeFonts`, `setThemeEffects`
 (each returns `{workbook, recoloured}` counts), `saveCustomTheme`,
@@ -69,7 +69,7 @@ Colour remap: build old→new map from slot colours and their
 tint steps (-0.8..0.8 Excel steps); exact hex match
 (case-insensitive, `#rgb`/`#rrggbb`/`#aarrggbb` normalised).
 
-Theme XML (`src/lib/sheet-theme-xml.ts`, pure string build/parse —
+Theme XML (`packages/client/src/lib/sheet-theme-xml.ts`, pure string build/parse —
 shared by xlsx and .thmx, no server imports): `themeToXml(theme)`
 (ECMA `a:theme` with clrScheme/fontScheme/fmtScheme; dk1/lt1 as
 sysClr windowText/window when pure black/white like Excel, srgbClr
@@ -77,7 +77,7 @@ otherwise; effectStyleLst varies by `effects`), `themeFromXml(xml)`
 (junk-tolerant: missing slots fall back to Office, unknown effects
 name → office).
 
-Procedures (`src/server/sheet-themes-procedures.ts`, spread into the
+Procedures (`packages/server/src/sheet-themes-procedures.ts`, spread into the
 sheet router, auto-MCP): `theme` (query: current + gallery + customs
 + colour steps), `applyTheme`, `setThemeColors`, `setThemeFonts`,
 `setThemeEffects`, `saveCustomTheme`, `deleteCustomTheme`,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard } from '../../../src/lib/kicad/board';
-import { emptySchematic } from '../../../src/lib/kicad/schematic';
+import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
+import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
 import {
   actionPluginClasses,
   applyScriptMutations,
@@ -11,8 +11,8 @@ import {
   parsePluginMetadata,
   scanScriptSafety,
   splitCommandLine,
-} from '../../../src/lib/kicad/scripting';
-import { executeCli, runPythonScript } from '../../../src/server/kicad-script-runner';
+} from '../../../packages/client/src/lib/kicad/scripting';
+import { executeCli, runPythonScript } from '../../../packages/server/src/kicad-script-runner';
 
 const boardWithR1 = () => {
   const board = emptyBoard();

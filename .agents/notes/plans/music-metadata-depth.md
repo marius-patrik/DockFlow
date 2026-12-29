@@ -28,7 +28,7 @@ Both are junk-repaired by `normalizeExtendedMetadata` on every read
 path that matters; unknown keys are dropped, strings bounded, numbers
 clamped.
 
-## Pure engine — `src/lib/music-metadata-depth.ts`
+## Pure engine — `packages/client/src/lib/music-metadata-depth.ts`
 
 - `extendedMetadataFromProbeTags(tags)`: one mapping for the names
   ID3v2.3/v2.4, Vorbis comments, MP4 atoms and APE tags surface as
@@ -63,7 +63,7 @@ clamped.
 - `artworkCandidateNames()`: folder-artwork and artist-image filename
   priority (`cover`, `folder`, `front`, `album`, `artist`, …).
 
-## Server — `src/server/music-metadata-depth.ts` (auto-MCP)
+## Server — `packages/server/src/music-metadata-depth.ts` (auto-MCP)
 
 - Import/probe: `probeAudio` also returns extended tags and attached
   picture streams. Import stores both metadata columns, extracts the

@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { applyMeshOperator, meshStatistics } from '../../../src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
+import {
+  applyMeshOperator,
+  meshStatistics,
+} from '../../../packages/client/src/lib/blender/mesh-operators';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 
 const cube = primitiveMesh('cube');
 

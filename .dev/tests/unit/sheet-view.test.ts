@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../../src/lib/sheet-model';
+import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   addCustomView,
   applySheetView,
@@ -21,7 +21,7 @@ import {
   showCustomView,
   splitWindow,
   zoomToSelection,
-} from '../../../src/server/sheet-view';
+} from '../../../packages/server/src/sheet-view';
 
 describe('sheet view (slice 23)', () => {
   test('zoom clamps and zoom-to-selection fits the range', () => {

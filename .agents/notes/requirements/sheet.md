@@ -37,7 +37,7 @@ exports.
 
 ### API, data and persistence
 
-- Model `src/lib/sheet-model.ts`: the Univer snapshot subset Dockflow
+- Model `packages/client/src/lib/sheet-model.ts`: the Univer snapshot subset Dockflow
   persists (sheets, cellData with value/formula/style, merges,
   row/column dimensions, freeze panes), zod-validated at every
   boundary.
@@ -49,8 +49,8 @@ exports.
   snapshot) with a localStorage mirror. xlsx/CSV/TSV round-trip
   covers values, formulas with server-computed cached results, merges,
   dimensions, hidden rows/columns/sheets, freeze panes, and basic
-  styles; calculation (`src/server/sheet-calc.ts`) and xlsx handling
-  (`src/server/sheet-xlsx.ts`, ExcelJS) run on the server.
+  styles; calculation (`packages/server/src/sheet-calc.ts`) and xlsx handling
+  (`packages/server/src/sheet-xlsx.ts`, ExcelJS) run on the server.
 
 ### Configuration
 

@@ -148,7 +148,7 @@ describe('p-nesting hydration gate', () => {
   });
 
   test('no src tsx nests block/div content inside p', () => {
-    const root = path.join(import.meta.dir, '../../../src');
+    const root = path.join(import.meta.dir, '../../../packages/client/src');
     const violations = tsxFiles(root).flatMap((file) =>
       findPNestingViolations(path.relative(root, file), readFileSync(file, 'utf8')),
     );

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { nextScheduleSwitchMs } from '../../../src/lib/theme-schedule/next-schedule-switch-ms';
-import { parseScheduleTime } from '../../../src/lib/theme-schedule/parse-schedule-time';
-import { resolveScheduledTheme } from '../../../src/lib/theme-schedule/resolve-scheduled-theme';
+import { nextScheduleSwitchMs } from '../../../packages/client/src/lib/theme-schedule/next-schedule-switch-ms';
+import { parseScheduleTime } from '../../../packages/client/src/lib/theme-schedule/parse-schedule-time';
+import { resolveScheduledTheme } from '../../../packages/client/src/lib/theme-schedule/resolve-scheduled-theme';
 
 const at = (hours: number, minutes = 0, seconds = 0) =>
   new Date(2026, 11, 28, hours, minutes, seconds);

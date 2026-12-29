@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { builtinEditableFootprints } from '../../../src/lib/kicad/footprint-editor';
+import { builtinEditableFootprints } from '../../../packages/client/src/lib/kicad/footprint-editor';
 import {
   applyPcmPlan,
   buildCatalogue,
@@ -18,8 +18,8 @@ import {
   searchCatalogue,
   serializeLibraryTable,
   toggleFavourite,
-} from '../../../src/lib/kicad/library-manager';
-import { builtinEditableSymbols } from '../../../src/lib/kicad/symbol-editor';
+} from '../../../packages/client/src/lib/kicad/library-manager';
+import { builtinEditableSymbols } from '../../../packages/client/src/lib/kicad/symbol-editor';
 
 const SYM_TABLE = `(sym_lib_table
   (version 7)

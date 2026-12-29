@@ -10,19 +10,19 @@ authentication (TOTP + backup codes) with a passkey path planned.
 
 ## Contracts
 
-### Sign-up form (`AuthDialog`, `src/components/AuthControls.tsx`)
+### Sign-up form (`AuthDialog`, `packages/client/src/components/AuthControls.tsx`)
 
 - Fields: name (optional), email, password, **confirm password**.
 - Confirm validation is a pure function
   `validateAuthConfirmPassword(password, confirm)` in
-  `src/lib/auth-form/` (one function per file, unit-tested):
+  `packages/client/src/lib/auth-form/` (one function per file, unit-tested):
   empty → "Repeat your password."; mismatch → "Passwords do not
   match." Inline error + form-error summary + focus-first-error,
   same pattern as email/password. Confirm field clears on close and
   on mode switch; `autoComplete="new-password"`.
 - Strength meter: four segments + label, backed by **zxcvbn**
   (`@zxcvbn-ts/core`, already a dependency; shared scorer in
-  `src/lib/keychain-crypto/password-strength.ts`). Loaded lazily
+  `packages/client/src/lib/keychain-crypto/password-strength.ts`). Loaded lazily
   when the sign-up form first shows a password, so the shell bundle
   does not carry zxcvbn; until it loads, the lightweight estimator
   (`estimate-password-strength.ts`) renders. Warning/suggestion text
@@ -37,16 +37,16 @@ Better Auth ships `twoFactor` in the installed package
 (`better-auth/plugins`, client `better-auth/client/plugins`), so no
 new dependency.
 
-- Server (`src/server/auth.ts`): `plugins: [twoFactor({ issuer:
+- Server (`packages/server/src/auth.ts`): `plugins: [twoFactor({ issuer:
   'Dockflow' })]`. TOTP + backup codes on; email OTP off (no mail
   sender configured — enabling it would fake a channel).
-- Schema (`src/db/auth-schema.ts`): `user.two_factor_enabled`
+- Schema (`packages/client/src/db/auth-schema.ts`): `user.two_factor_enabled`
   boolean default false; `two_factor` table (id, secret,
   backup_codes, user_id FK cascade, verified,
   failed_verification_count, locked_until) per the plugin schema.
   **Merge step: `db:push`** (additive only; existing accounts get
   `two_factor_enabled = false`).
-- Client (`src/lib/auth-client.ts`): `twoFactorClient()` plugin;
+- Client (`packages/client/src/lib/auth-client.ts`): `twoFactorClient()` plugin;
   `authClient.twoFactor.{enable,disable,verifyTotp,
   verifyBackupCode,generateBackupCodes}`.
 - Sign-in: when `signIn.email` returns `twoFactorRedirect`, the
@@ -56,7 +56,7 @@ new dependency.
   returns to sign-in with password cleared. Session is only
   established after verification (plugin guarantee).
 - Enrollment: account menu → "Two-factor authentication" opens
-  `TwoFactorDialog` (`src/components/TwoFactorDialog.tsx`):
+  `TwoFactorDialog` (`packages/client/src/components/TwoFactorDialog.tsx`):
   - Off: explain, confirm account password → `enable` returns
     TOTP URI + backup codes → QR code (existing `qrcode` dep,
     lazy) + manual secret + backup codes shown once with copy →

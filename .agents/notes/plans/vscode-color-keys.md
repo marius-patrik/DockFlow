@@ -9,7 +9,7 @@ exist yet stay open and are listed below).
 
 ## Mechanism
 
-- `src/lib/vscode-color-map.ts` (new, constants only):
+- `packages/client/src/lib/vscode-color-map.ts` (new, constants only):
   `VSCODE_COLOR_MAP: Record<string, string>` — VS Code colour key →
   Dockflow theme var. Extracted from `theme-stack.ts` and expanded from
   35 to the full set below. `vscodeThemeProfile` in `theme-stack.ts`
@@ -62,7 +62,7 @@ styling-engine work, not a mapping change. They stay unchecked.
 ## Verification
 
 - `.dev/tests/unit/vscode-color-keys.test.ts`: map size, every mapped var
-  is a known theme var (present in `src/index.css` or the registry),
+  is a known theme var (present in `packages/client/src/index.css` or the registry),
   profile sets every flipped key's var, `vscodeThemeProfile` converts
   a fixture theme using new keys, junk values ignored.
 - Biome error-level clean on touched files; bun-build syntax check.

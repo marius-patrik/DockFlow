@@ -7,7 +7,7 @@ Contract: `.agents/notes/plans/lsp.md`.
 ## Decision
 
 Language intelligence comes from real language servers speaking LSP,
-hosted by one server-side LSP host (`src/server/lsp/`): one process
+hosted by one server-side LSP host (`packages/server/src/lsp/`): one process
 per (user, host, workspace root, server), spawned locally or over
 SSH on the selected host (.agents/notes/plans/ssh-hosts.md), shared by every
 client.

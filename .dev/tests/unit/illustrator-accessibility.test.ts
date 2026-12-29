@@ -12,8 +12,8 @@ import {
   navigateStops,
   nextUnresolvedPin,
   validateGuideColour,
-} from '../../../src/lib/illustrator/accessibility';
-import type { VectorNode } from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/accessibility';
+import type { VectorNode } from '../../../packages/client/src/lib/illustrator/model';
 
 const appearance = {} as never;
 const doc = {

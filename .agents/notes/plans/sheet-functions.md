@@ -4,13 +4,13 @@ Status: implemented 2026-12-27 (stacked on slice 4).
 
 ## Contract
 
-- Engine: `src/server/sheet-functions.ts` exports
+- Engine: `packages/server/src/sheet-functions.ts` exports
   `evaluateExtendedFunction(name, values, grids): CellValue | undefined`
   (`undefined` = not an extended function, caller falls through to
   `#NAME?`). Pure, no I/O; errors are `FormulaError` with Excel codes.
   `sheet-calc.ts` delegates unknown names to it with flattened argument
   values plus per-argument grids (for matrix/database functions).
-- Catalogue: `src/lib/sheet-function-catalogue.ts` — data-only list of
+- Catalogue: `packages/client/src/lib/sheet-function-catalogue.ts` — data-only list of
   every supported function (name, category, signature, description),
   shared by server procedure and panel. Search is diacritics-folded.
 - API: `sheet.functionCatalogue` (protected, auto-MCP) returns the

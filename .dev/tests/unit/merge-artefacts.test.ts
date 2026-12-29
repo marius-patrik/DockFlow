@@ -31,7 +31,7 @@ describe('merge-artefacts', () => {
       marker('='),
       marker('>', ' agent/x'),
     ].join('\n');
-    const findings = scanText('src/x.ts', text);
+    const findings = scanText('packages/client/src/x.ts', text);
     expect(findings.map((f) => f.line)).toEqual([2, 4, 5]);
     expect(findings.every((f) => f.rule === 'conflict-marker')).toBe(true);
   });
@@ -55,7 +55,7 @@ describe('merge-artefacts', () => {
       '  },',
       '];',
     ].join('\n');
-    const findings = scanWhatsNew('src/lib/help/whats-new.ts', text);
+    const findings = scanWhatsNew('packages/client/src/lib/help/whats-new.ts', text);
     expect(findings).toHaveLength(3);
     expect(findings[0]!.line).toBe(2);
   });
@@ -71,7 +71,7 @@ describe('merge-artefacts', () => {
       '  },',
       '];',
     ].join('\n');
-    expect(scanWhatsNew('src/lib/help/whats-new.ts', text)).toEqual([]);
+    expect(scanWhatsNew('packages/client/src/lib/help/whats-new.ts', text)).toEqual([]);
   });
 
   test('single-line whats-new entry passes', () => {
@@ -80,7 +80,7 @@ describe('merge-artefacts', () => {
       "  { date: '2026-12-28', title: 'One: surface: talk', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },",
       '];',
     ].join('\n');
-    expect(scanWhatsNew('src/lib/help/whats-new.ts', text)).toEqual([]);
+    expect(scanWhatsNew('packages/client/src/lib/help/whats-new.ts', text)).toEqual([]);
   });
 
   test('bare fused title after surface is a finding', () => {
@@ -96,7 +96,7 @@ describe('merge-artefacts', () => {
       '  },',
       '];',
     ].join('\n');
-    const findings = scanWhatsNew('src/lib/help/whats-new.ts', text);
+    const findings = scanWhatsNew('packages/client/src/lib/help/whats-new.ts', text);
     expect(findings.some((f) => f.line === 7 && f.detail.includes('bare title'))).toBe(true);
   });
 
@@ -251,10 +251,12 @@ describe('checkWhatsNewText', () => {
     const aggregator = 'export const WHATS_NEW: WhatsNewEntry[] = [...part01, ...part02];\n';
     expect(checkWhatsNewText(WHATS_NEW_PATH, aggregator)).toEqual([]);
     const part = `export const WHATS_NEW_PART: WhatsNewEntry[] = [\n${entry()}];\n`;
-    expect(checkWhatsNewText('src/lib/help/whats-new/part-01.ts', part)).toEqual([]);
+    expect(checkWhatsNewText('packages/client/src/lib/help/whats-new/part-01.ts', part)).toEqual(
+      [],
+    );
     const fusedPart = part.replace("surface: 'Image',", "surface: 'Image',\n    surface: 'Video',");
     expect(
-      checkWhatsNewText('src/lib/help/whats-new/part-01.ts', fusedPart).length,
+      checkWhatsNewText('packages/client/src/lib/help/whats-new/part-01.ts', fusedPart).length,
     ).toBeGreaterThan(0);
   });
 });
@@ -266,7 +268,7 @@ describe('scanMergeArtefacts', () => {
     writeFileSync(path.join(root, 'bad.ts'), `${OPEN} HEAD\nx\n${SEP}\ny\n${CLOSE} b\n`);
     writeFileSync(path.join(root, 'dup.json'), '{"a":1,"a":2}');
     writeFileSync(path.join(root, 'blob.bin'), Buffer.from([0, 1, 2]));
-    mkdirSync(path.join(root, 'src/lib/help'), { recursive: true });
+    mkdirSync(path.join(root, 'packages/client/src/lib/help'), { recursive: true });
     writeFileSync(
       path.join(root, WHATS_NEW_PATH),
       whatsNew(entry().replace("surface: 'Image',", "surface: 'Image',\n    surface: 'Video',")),
@@ -298,7 +300,8 @@ describe('conflict marker variants', () => {
 });
 
 describe('scanDuplicateDeclarations', () => {
-  const rules = (text: string) => scanDuplicateDeclarations('src/x.ts', text).map((f) => f.rule);
+  const rules = (text: string) =>
+    scanDuplicateDeclarations('packages/client/src/x.ts', text).map((f) => f.rule);
 
   test('flags duplicated top-level declarations (fused copies)', () => {
     expect(rules('const a = 1;\nconst a = 2;\n')).toEqual(['duplicate-declaration']);
@@ -472,16 +475,16 @@ describe('scanAdjacentDuplicateBlock', () => {
 
   test('flags an exactly repeated adjacent block, blank separator included', () => {
     const text = [...block, '', ...block].join('\n');
-    const findings = scanAdjacentDuplicateBlock('src/x.ts', text);
+    const findings = scanAdjacentDuplicateBlock('packages/client/src/x.ts', text);
     expect(findings.map((f) => f.rule)).toEqual(['duplicate-block']);
     expect(findings[0]!.line).toBe(8);
   });
 
   test('non-adjacent and short repeats pass', () => {
     const separated = [...block, 'const other = computeOther();', ...block].join('\n');
-    expect(scanAdjacentDuplicateBlock('src/x.ts', separated)).toEqual([]);
+    expect(scanAdjacentDuplicateBlock('packages/client/src/x.ts', separated)).toEqual([]);
     const short = [...block.slice(0, 3), ...block.slice(0, 3)].join('\n');
-    expect(scanAdjacentDuplicateBlock('src/x.ts', short)).toEqual([]);
+    expect(scanAdjacentDuplicateBlock('packages/client/src/x.ts', short)).toEqual([]);
   });
 });
 
@@ -515,7 +518,7 @@ describe('scanText dispatch', () => {
   test('every check runs through scanText, whats-new reported once', () => {
     expect(scanText('settings.yaml', 'a: 1\na: 2\n')[0]!.rule).toBe('duplicate-yaml-key');
     expect(scanText('Cargo.toml', '[a]\nx = 1\nx = 2\n')[0]!.rule).toBe('duplicate-toml-key');
-    expect(scanText('src/x.ts', 'const a = 1;\nconst a = 2;\n')[0]!.rule).toBe(
+    expect(scanText('packages/client/src/x.ts', 'const a = 1;\nconst a = 2;\n')[0]!.rule).toBe(
       'duplicate-declaration',
     );
     const fusedEntry = whatsNew(

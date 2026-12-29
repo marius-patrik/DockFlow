@@ -5,8 +5,8 @@ import {
   growFontSize,
   normalizeCharacterFormat,
   openTypeFeatures,
-} from '../../../src/lib/document/character-format';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+} from '../../../packages/client/src/lib/document/character-format';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('character format', () => {
   test('normalizes and clamps attrs', () => {

@@ -7,7 +7,7 @@ import {
   STARTER_WORKFLOWS,
   summariseWorkflowYaml,
   validateWorkflowYaml,
-} from '../../../src/lib/github-actions';
+} from '../../../packages/client/src/lib/github-actions';
 
 describe('starter workflows', () => {
   test('every starter is a valid workflow file', () => {
@@ -31,7 +31,7 @@ describe('isWorkflowPath', () => {
     expect(isWorkflowPath('.github/workflows/ci.yml')).toBe(true);
     expect(isWorkflowPath('.github/workflows/ci.yaml')).toBe(true);
     expect(isWorkflowPath('.github/workflows/nested/ci.yml')).toBe(false);
-    expect(isWorkflowPath('src/ci.yml')).toBe(false);
+    expect(isWorkflowPath('packages/client/src/ci.yml')).toBe(false);
     expect(isWorkflowPath('.github/workflows/ci.txt')).toBe(false);
     expect(isWorkflowPath('.github/workflows/../ci.yml')).toBe(false);
   });

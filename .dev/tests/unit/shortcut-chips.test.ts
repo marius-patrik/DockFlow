@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { splitShortcutLabel } from '../../../src/lib/shortcut-chips/split-shortcut-label';
+import { splitShortcutLabel } from '../../../packages/client/src/lib/shortcut-chips/split-shortcut-label';
 
 describe('splitShortcutLabel', () => {
   test('splits plus-joined keys', () => {

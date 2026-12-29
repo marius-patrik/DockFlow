@@ -36,14 +36,14 @@ server, so a deck round-trips between Dockflow and PowerPoint files.
 
 ### API, data and persistence
 
-- Deck model `src/lib/slide-model.ts`, shared client/server and
+- Deck model `packages/client/src/lib/slide-model.ts`, shared client/server and
   zod-validated: `SlideDeck` (title, size, theme, footer options,
   properties, final flag, slides), `Slide` (background, notes, layout,
   hidden, transition, shapes), `SlideShape` (kind, geometry in inches,
   text and format fields, table/chart/image/ink payloads). Fields
   added after slice 1 carry zod defaults, so older decks parse
   unchanged.
-- tRPC `presentations.*` (`src/server/presentations.ts`):
+- tRPC `presentations.*` (`packages/server/src/presentations.ts`):
   list/get/create/update/delete, duplicate, templates, statistics,
   `exportPptx` (PptxGenJS plus transition/animation/hidden/alt-text
   XML injection), `importPptx` (PresentationML parse: shapes, tables,

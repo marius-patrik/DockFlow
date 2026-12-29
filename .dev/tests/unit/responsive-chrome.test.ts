@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { chromePlan } from '../../../src/lib/responsive/chrome-plan';
-import { emptyHintVariant } from '../../../src/lib/responsive/empty-hint-variant';
-import { resolveBreakpoint } from '../../../src/lib/responsive/resolve-breakpoint';
-import { shedStatusItems } from '../../../src/lib/responsive/shed-status-items';
+import { chromePlan } from '../../../packages/client/src/lib/responsive/chrome-plan';
+import { emptyHintVariant } from '../../../packages/client/src/lib/responsive/empty-hint-variant';
+import { resolveBreakpoint } from '../../../packages/client/src/lib/responsive/resolve-breakpoint';
+import { shedStatusItems } from '../../../packages/client/src/lib/responsive/shed-status-items';
 
 describe('resolveBreakpoint', () => {
   test('maps the design widths to their breakpoints', () => {
@@ -83,8 +83,8 @@ describe('emptyHintVariant', () => {
   });
 });
 
-import { resolveSwipeGesture } from '../../../src/lib/responsive/resolve-swipe-gesture';
-import { clampWindowRect } from '../../../src/lib/window-manager/snap-rect';
+import { resolveSwipeGesture } from '../../../packages/client/src/lib/responsive/resolve-swipe-gesture';
+import { clampWindowRect } from '../../../packages/client/src/lib/window-manager/snap-rect';
 
 describe('resolveSwipeGesture (UX §11 touch)', () => {
   const base = { viewportWidthPx: 480, sidebarSide: 'left' as const, sidebarOpen: false };
@@ -153,8 +153,8 @@ describe('omnibar minimum CSS sync (§11)', () => {
   // Registry<->CSS sync is mechanical: the wide default lives in the
   // generated theme defaults, narrower steps in ux-foundations.css
   // media queries at the breakpoint edges. Each must equal the plan.
-  const generated = readFileSync('src/theme-defaults.generated.css', 'utf8');
-  const foundations = readFileSync('src/ux-foundations.css', 'utf8');
+  const generated = readFileSync('packages/client/src/theme-defaults.generated.css', 'utf8');
+  const foundations = readFileSync('packages/client/src/ux-foundations.css', 'utf8');
 
   test('wide default equals the wide plan minimum', () => {
     const match = generated.match(/--omnibar-min-width:\s*(\d+)px/);

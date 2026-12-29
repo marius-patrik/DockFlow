@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { fileHoverPreviewLines } from '../../../src/lib/file-tree/file-hover-preview';
-import { formatPreviewSize } from '../../../src/lib/file-tree/format-preview-size';
-import { parseFileFavourites } from '../../../src/lib/file-tree/parse-file-favourites';
-import { parseFileTags } from '../../../src/lib/file-tree/parse-file-tags';
-import { resolveInlineEdit } from '../../../src/lib/file-tree/resolve-inline-edit';
-import { setFileTags } from '../../../src/lib/file-tree/set-file-tags';
-import { toggleFileFavourite } from '../../../src/lib/file-tree/toggle-file-favourite';
-import { buildRebaseTodo } from '../../../src/lib/git/build-rebase-todo';
-import { classifyGitConflict } from '../../../src/lib/git/classify-git-conflict';
-import { commitGraphLanes } from '../../../src/lib/git/commit-graph-lanes';
+import { fileHoverPreviewLines } from '../../../packages/client/src/lib/file-tree/file-hover-preview';
+import { formatPreviewSize } from '../../../packages/client/src/lib/file-tree/format-preview-size';
+import { parseFileFavourites } from '../../../packages/client/src/lib/file-tree/parse-file-favourites';
+import { parseFileTags } from '../../../packages/client/src/lib/file-tree/parse-file-tags';
+import { resolveInlineEdit } from '../../../packages/client/src/lib/file-tree/resolve-inline-edit';
+import { setFileTags } from '../../../packages/client/src/lib/file-tree/set-file-tags';
+import { toggleFileFavourite } from '../../../packages/client/src/lib/file-tree/toggle-file-favourite';
+import { buildRebaseTodo } from '../../../packages/client/src/lib/git/build-rebase-todo';
+import { classifyGitConflict } from '../../../packages/client/src/lib/git/classify-git-conflict';
+import { commitGraphLanes } from '../../../packages/client/src/lib/git/commit-graph-lanes';
 
 describe('inline file editing', () => {
   test('valid rename trims and reports change', () => {
@@ -37,7 +37,7 @@ describe('hover preview', () => {
     const lines = fileHoverPreviewLines(
       {
         name: 'app.tsx',
-        path: 'src/app.tsx',
+        path: 'packages/client/src/app.tsx',
         type: 'file',
         size: 2048,
         modifiedAt: '2026-12-29T00:00:00Z',
@@ -47,7 +47,7 @@ describe('hover preview', () => {
       },
       'en-GB',
     );
-    expect(lines[0]).toBe('src/app.tsx');
+    expect(lines[0]).toBe('packages/client/src/app.tsx');
     expect(lines[1]).toBe('TSX file · 2.0 KB');
     expect(lines).toContain('Git: modified');
     expect(lines).toContain('Tags: ui');

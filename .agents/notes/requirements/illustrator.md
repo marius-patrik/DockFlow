@@ -46,9 +46,9 @@ format work on the server.
 
 ### API, data and persistence
 
-- Scene model `src/lib/illustrator/` (document version 2; version-1
+- Scene model `packages/client/src/lib/illustrator/` (document version 2; version-1
   documents migrate on load). One evaluated form
-  (`src/lib/illustrator/evaluate.ts`) feeds the WebGPU renderer, the
+  (`packages/client/src/lib/illustrator/evaluate.ts`) feeds the WebGPU renderer, the
   Canvas2D fallback, and SVG export, so all three agree.
 - tRPC `illustrator.*`: document CRUD, Clipper2 boolean/offset and
   Pathfinder, HarfBuzz shaping and text layout, SVG import/export with
@@ -773,7 +773,7 @@ verification (ADR-0022).
 - [x] Import variable library XML; export variables as XML — slice 8: exportVariablesXml/importVariablesXml round-trip, unit-verified
 - [x] Capture data set from current artwork state — slice 8: captureDataSet from current artwork state
 - [x] Dynamic text bound to variable updates per data set — slice 8: applyDataSet swaps bound text nodes
-- [x] Image variable swaps placed file per data set with fit options — slice 8: linked-file variable swaps src/linkPath per data set
+- [x] Image variable swaps placed file per data set with fit options — slice 8: linked-file variable swaps packages/client/src/linkPath per data set
 - [x] Batch export one file per data set (format/artboard options) server-side — slice 8: batchExportDataSets server zip of per-set SVG + report
 - [x] Graph data variable feeding chart objects (§20 graphs) — slice 8: graph-data variable regenerates graph artwork on apply
 - [ ] Variables survive .ai round-trip via XMP/preset mapping status (§26) — slice 8 partial: variables ride the .ai private editing data; XMP mapping pending

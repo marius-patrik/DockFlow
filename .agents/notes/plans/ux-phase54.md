@@ -4,7 +4,7 @@ Contract for the §18 Forms P0 remainder in
 `.agents/notes/requirements/ux.md` ("Remaining: the long tail of
 smaller forms"), after waves 45–53. Measured on dev 2026-12-28:
 107 `disabled={…trim()…}` silent-disabled submits remain in
-non-vendor `src/**/*.tsx`. This wave touches files no open PR
+non-vendor `packages/client/src/**/*.tsx`. This wave touches files no open PR
 touches (verified against the file lists of all 19 open PRs into
 `dev`).
 

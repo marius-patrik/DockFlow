@@ -11,9 +11,9 @@ import {
   MUSIC_MCP_PROMPTS,
   MUSIC_MCP_RESOURCES,
   parseSmartPlaylistRequest,
-} from '../../src/lib/music-automation';
-import { evaluateSmartPlaylist } from '../../src/lib/music-smart-playlist';
-import { classifyTool } from '../../src/server/mcp/classify-tool';
+} from '../../packages/client/src/lib/music-automation';
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
+import { classifyTool } from '../../packages/server/src/mcp/classify-tool';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -64,7 +64,7 @@ check('resources catalogue', MUSIC_MCP_RESOURCES.length === 3);
 check('prompts catalogue', MUSIC_MCP_PROMPTS.length === 3);
 
 const mcpSource = await readFile(
-  join(import.meta.dir, '../../src/server/mcp/create-mcp-server.ts'),
+  join(import.meta.dir, '../../packages/server/src/mcp/create-mcp-server.ts'),
   'utf8',
 );
 for (const resource of MUSIC_MCP_RESOURCES) {
@@ -75,7 +75,7 @@ for (const prompt of MUSIC_MCP_PROMPTS) {
 }
 
 const { musicAutomationProcedures, emitMusicAutomationEvent } = await import(
-  '../../src/server/music-automation'
+  '../../packages/server/src/music-automation'
 );
 for (const name of [
   'nowPlaying',

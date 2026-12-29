@@ -8,7 +8,7 @@ import {
   smartDownloadPlan,
   theatrePlan,
   validateRemoteCommand,
-} from '../../../src/lib/video-and-more';
+} from '../../../packages/client/src/lib/video-and-more';
 
 describe('video and-more (§32)', () => {
   test('multi-view grid + audio focus', () => {

@@ -5,7 +5,7 @@ import { StarterKit } from '@tiptap/starter-kit';
 import {
   ContentControlNode,
   contentControlProtectionPlugin,
-} from '../../../src/components/document/content-control-extension';
+} from '../../../packages/client/src/components/document/content-control-extension';
 import {
   addRepeatingItem,
   applyGroupLocks,
@@ -28,8 +28,11 @@ import {
   resolveXmlMappings,
   setRepeatingItem,
   validateContentControl,
-} from '../../../src/lib/document/content-controls';
-import { normalizeProtect, type ProtectMode } from '../../../src/lib/document/review';
+} from '../../../packages/client/src/lib/document/content-controls';
+import {
+  normalizeProtect,
+  type ProtectMode,
+} from '../../../packages/client/src/lib/document/review';
 
 const protect = (mode: ProtectMode) => normalizeProtect({ mode });
 const docWith = (...controls: unknown[]) => ({

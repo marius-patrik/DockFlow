@@ -8,7 +8,7 @@ deleted or reacted to, unlike issue/discussion/commit comments.
 
 ## Contract
 
-- Pure engine `src/lib/github-review-threads.ts` additions:
+- Pure engine `packages/client/src/lib/github-review-threads.ts` additions:
   `REVIEW_COMMENT_REACTIONS` (REST contents `+1 -1 laugh hooray
   confused heart rocket eyes` with emoji, canonical order),
   `normalizeReviewCommentReactions(summary)` mapping the REST

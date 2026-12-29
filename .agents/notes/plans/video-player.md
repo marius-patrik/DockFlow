@@ -2,7 +2,7 @@
 
 Status: **chapters depth implemented** (parity §14 + §13 chapters list, 382/474 parity,
 built on slice 38 tip, rebased onto dev after slices 38+39 landed): pure
-`src/lib/video-chapters.ts` owns chapter normalisation (sort, clamp,
+`packages/client/src/lib/video-chapters.ts` owns chapter normalisation (sort, clamp,
 dedupe, end-filling, overlap/gap/untitled issue report), navigation
 (current/previous-restart/next, in-chapter progress, menu entries with
 formatted times), the dedicated chapter hotkey catalogue with conflict
@@ -19,7 +19,7 @@ partials stay partial: ordered-chapter segment-linking playback
 transport, DVD menu program execution, audio-fingerprint skip
 detection. No new dependencies; no profile special cases.
 Status: **slice 39 implemented** (audio codecs & tracks §4, stacked on
-slice 38; 378/474 parity): pure `src/lib/video-audio-codecs.ts`
+slice 38; 378/474 parity): pure `packages/client/src/lib/video-audio-codecs.ts`
 is the single catalogue of every §4 audio codec family (AAC LC/HE-AAC
 v1/v2, MP3, MP2, Opus, Vorbis, FLAC, ALAC, AC-3, E-AC-3, DTS/DTS-HD
 MA/DTS:X status, TrueHD/Atmos status, PCM, ADPCM, WMA/WMA Pro,
@@ -49,7 +49,7 @@ switch reopens the session at position (no seek loss, brief restart),
 external-audio file load transport. No new dependencies; no profile
 special cases.
 Status: **slice 38 implemented** (video codecs §3, stacked on slice 37;
-367/474 parity): pure `src/lib/video-codecs.ts` is the single
+367/474 parity): pure `packages/client/src/lib/video-codecs.ts` is the single
 catalogue of every §3 video codec family (H.264 incl. Hi10P, HEVC,
 AV1/VP9/VP8, MPEG-4 Part 2/MPEG-2/MPEG-1/H.263, VC-1/WMV + RealVideo
 status, Theora, Dirac, ProRes, DNxHD/DNxHR, CineForm, FFV1, MJPEG,
@@ -74,7 +74,7 @@ EN/CS/SK strings. Honest partials stay partial: Dolby Vision/HDR10+
 dynamic-metadata preservation, frame-packed MVC, and alpha-preserving
 transcode transport. No new dependencies; no profile special cases.
 Status: **slice 37 implemented** (containers & formats §2, stacked on
-slice 36; 354/474 parity): pure `src/lib/video-containers.ts` is the single catalogue
+slice 36; 354/474 parity): pure `packages/client/src/lib/video-containers.ts` is the single catalogue
 of every §2 container family (ISO BMFF, Matroska, WebM, AVI,
 MPEG-TS/PS, FLV/F4V + SWF status, ASF/WMV/WTV, Ogg, RealMedia,
 3GP/GXF/MXF/DV, raw elementary, animated GIF/WebP/APNG, image
@@ -106,7 +106,7 @@ complete: SSDP discovery, DLNA renderer AVTransport/RenderingControl
 with sink-aware direct/transcode profiles, tokenised DLNA media
 server over the account library, toolbar renderer picker,
 Chromecast Remote Playback + AirPlay picker with honest status;
-pure `src/lib/video-cast.ts`, `video.castCatalogue/upnpDiscover/
+pure `packages/client/src/lib/video-cast.ts`, `video.castCatalogue/upnpDiscover/
 rendererProtocolInfo/rendererPlay/rendererControl/dlnaShare*`
 auto-MCP; 228/474 parity; contract `.agents/notes/plans/video-cast-dlna.md`).
 **slice 19 implemented** (stream output §21 complete +
@@ -117,7 +117,7 @@ matroska recording slave), TTL for udp/rtp, SAP announcement
 (RFC 2974/SDP, deletion on stop) with preview, watch rooms by
 code carrying the sout HLS URL with host transport + drift
 readout + chat, HW encoder family status in panel; pure
-`src/lib/video-sout.ts`, `video.soutCatalogue/sapPreview/
+`packages/client/src/lib/video-sout.ts`, `video.soutCatalogue/sapPreview/
 watchRoom*` auto-MCP; 222/474 parity; contract
 `.agents/notes/plans/video-sout-watch.md`).
 **slice 18 implemented** (recording/timeshift §19 +
@@ -126,7 +126,7 @@ behind-live clamp + buffered-range export, §17 recording
 directory/pattern wired into record/schedule/export, convert
 dialog with custom-profile editor (shared container/codec
 validation), logo overlay + bitmap-subtitle burn-in via
-filter_complex; pure `src/lib/video-recording.ts`,
+filter_complex; pure `packages/client/src/lib/video-recording.ts`,
 `video.timeshiftStart/Status/Stop/Export/recordingNamePreview/
 customProfileValidate` auto-MCP; 216/474 parity).
 **slice 17 implemented** (snapshot & frame capture §18:
@@ -136,7 +136,7 @@ save folder (shared path guard, never overwrites; empty folder
 downloads), copy frame to system clipboard + Dockflow clipboard
 history, burst / every-N-seconds / scene-change extraction capped
 at 120 frames, preview toast with Open/Reveal + sidebar preview
-gallery; pure `src/lib/video-snapshot.ts`,
+gallery; pure `packages/client/src/lib/video-snapshot.ts`,
 `video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP;
 211/474 parity).
 **slice 16 implemented** (preferences §17: 48-knob typed
@@ -208,7 +208,7 @@ equivalents, detelecine, fps/minterpolate, HDR tone-map curves,
 colour-space conversion + gamut readout, global/per-file persistence
 + reset; fullscreen/PiP/mini/minimal, wake lock, pause-when-hidden
 vs background playback, tab title, cursor/controls auto-hide, touch
-double-tap/swipe/pinch; pure `src/lib/video-display.ts`,
+double-tap/swipe/pinch; pure `packages/client/src/lib/video-display.ts`,
 `video.displayCatalogue` auto-MCP, snapshot honours geometry+effects;
 143/474 parity. Live server-effect sliders, threshold filter,
 window-size coupling, Tauri always-on-top/chosen-display pending).
@@ -224,7 +224,7 @@ per-file rate/volume/mute/audio+subtitle delay remembered, server
 audio-delay sync (`audioDelayMs` option: adelay/atrim, forces
 audio-transcode), subtitle delay + fps resync on native cue tracks,
 end-of-media behaviour setting, mid-stream retry with backoff at
-position, audio-only display toggle; pure `src/lib/video-playback.ts`
+position, audio-only display toggle; pure `packages/client/src/lib/video-playback.ts`
 + unit tests; 91/474 parity. ASS cue shifting, MCP control tool,
 shuffle, master volume, OSD styling, server frame fetch pending).
 **slice 8 implemented** (open/sources §1: workspace
@@ -311,7 +311,7 @@ API restart + hard-reload to go live.
 
 ### Identity + routing
 - Panel id: `video` (added to `PANEL_IDS`/`PANEL_REGISTRY` in
-  `src/lib/layout.ts`, lazy chunk, titleKey `video`, i18n EN/CS/SK,
+  `packages/client/src/lib/layout.ts`, lazy chunk, titleKey `video`, i18n EN/CS/SK,
   heavy-panel prefetch policy). Display name **Video** (generic naming
   like Image/Vector/PCB; parity target VLC stays in docs).
 - One panel instance per open source, per-file tab pattern:

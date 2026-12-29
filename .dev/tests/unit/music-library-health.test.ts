@@ -9,7 +9,7 @@ import {
   relinkSuggestions,
   restorePlan,
   sourceUsage,
-} from '../../../src/lib/music-library-health';
+} from '../../../packages/client/src/lib/music-library-health';
 
 function track(partial: Partial<HealthTrack> & { id: number }): HealthTrack {
   return {

@@ -137,7 +137,7 @@ indication, consistently across the whole UI (ADR-0010).
 | Stacking themes and profiles (ADR-0024): a profile is a resource pack of YAML layers in `.data/resourcepacks/<pack>/` (languages/layouts/profiles/icons/themes); built-in packs are Dockflow, VS Code (Dark/Light Modern layers), Claude, ChatGPT, macOS, Windows, Windows XP, and Zed, with no profile special-case components — general customisation options only. Ordered stack editor, settings scoped per profile (switching restores each profile's own settings), folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads | partial (built and smoke/headless verified; data/profiles folder mirroring awaits a server restart on the serving host) |
 | Density (compact/comfortable/spacious) scales rows, controls, menus, tables, and bars; the accent colour derives primary/ring/tints/selection | done |
 | Animated icons wherever an equivalent exists, parent-hover trigger, reduced-motion support, `appearance.animateIcons` toggle; three adjustable icon-size tokens | done |
-| Languages EN/CS/SK (i18next, `src/i18n/` today) with a language-button location setting. Language packs as runtime-editable locale files inside resource packs are approved direction for later (§10) | done; pack migration planned |
+| Languages EN/CS/SK (i18next, `packages/client/src/i18n/` today) with a language-button location setting. Language packs as runtime-editable locale files inside resource packs are approved direction for later (§10) | done; pack migration planned |
 | Appearance owns all appearance settings (layout and appearance sections, profiles and themes, theme variables, pinned panels, window rules, shell-layout editing); Preferences owns everything else. The partition is total and disjoint — no setting appears in both. The preferences system is schema-driven (`settings.yaml`) with a custom renderer, in-panel section navigation, JSON view, rebindable keybindings, pinned editor, and theme editor; sections load lazily so panels open instantly | done |
 | Context menu fully customisable per target type (show/hide/rename/reorder/regroup, submenu structure, custom command/panel/file/URL/shell actions) via Preferences → Context menu and the stackable `context-menu.yaml` resource-pack layer; clipboard actions always render at the root | done |
 | Revisioned save queue for Document/Diagram/Preferences/Layout (single-flight, coalescing, delete tombstone), optimistic concurrency on whole-record saves, per-account mirrors with account-epoch guards, vault lock epoch, deterministic shell-layout ids (ADR-0027) | done |
@@ -149,7 +149,7 @@ indication, consistently across the whole UI (ADR-0010).
 ## 5. Panels and apps
 
 The registered panel set is the `PANEL_IDS` registry
-(`src/lib/layout/panel-ids.ts`), enumerated by every discovery surface
+(`packages/client/src/lib/layout/panel-ids.ts`), enumerated by every discovery surface
 (tab-group `+` menu, command palette, context-menu View → Panels):
 Explorer, Source Control, Repository, Diagram, Database, Agent,
 Browser, Keychain, Document, Image, Slide, Sheet, Vector, Terminal,

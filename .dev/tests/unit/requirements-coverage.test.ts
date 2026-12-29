@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { PANEL_IDS } from '../../../src/lib/layout/panel-ids';
+import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 
 const root = path.resolve(import.meta.dir, '../../..');
 

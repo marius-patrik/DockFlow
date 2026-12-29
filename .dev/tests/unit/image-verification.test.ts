@@ -9,7 +9,7 @@ import {
   referenceBlend,
   sizeTiers,
   verificationCatalogue,
-} from '../../../src/lib/image-verification';
+} from '../../../packages/client/src/lib/image-verification';
 
 describe('image verification matrices (§34)', () => {
   test('reference blend formulas match known values', () => {

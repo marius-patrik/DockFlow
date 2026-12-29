@@ -9,7 +9,7 @@ import {
   hasCoverPage,
   normalizeCoverProperties,
   removeCoverPage,
-} from '../../../src/lib/document/insert-pages';
+} from '../../../packages/client/src/lib/document/insert-pages';
 
 const PROPS = {
   title: 'Quarterly Report',
@@ -120,7 +120,9 @@ describe('blank page', () => {
 
 describe('typst round-trip', () => {
   test('cover identity, properties and removal survive serialize/parse', async () => {
-    const { tiptapToTypst, typstToTiptap } = await import('../../../src/server/tiptap-typst');
+    const { tiptapToTypst, typstToTiptap } = await import(
+      '../../../packages/server/src/tiptap-typst'
+    );
     const body = [
       { type: 'paragraph', content: [{ type: 'text', text: 'Body one' }] },
       { type: 'paragraph', content: [{ type: 'text', text: 'Body two' }] },
@@ -147,7 +149,9 @@ describe('typst round-trip', () => {
   });
 
   test('blank page serialises to two page breaks and parses back', async () => {
-    const { tiptapToTypst, typstToTiptap } = await import('../../../src/server/tiptap-typst');
+    const { tiptapToTypst, typstToTiptap } = await import(
+      '../../../packages/server/src/tiptap-typst'
+    );
     const doc = {
       type: 'doc',
       content: [

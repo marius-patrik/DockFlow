@@ -32,7 +32,7 @@ migrates to `activity-bar`.
 All persist localStorage + Postgres per account like every setting and
 apply live.
 
-Surfaces share one implementation (`src/components/PinnedApps.tsx`):
+Surfaces share one implementation (`packages/client/src/components/PinnedApps.tsx`):
 same button, git-changed badge, open dot, drag-reorder (HTML5, live
 reorder + persist on drop), tooltips (`Tip`, side follows the edge),
 and `data-highlight-active` so `appearance.highlightStyle` marks the

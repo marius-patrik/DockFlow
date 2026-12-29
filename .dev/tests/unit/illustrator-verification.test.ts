@@ -8,7 +8,7 @@ import {
   typeDiff,
   validateLedger,
   visualDiff,
-} from '../../../src/lib/illustrator/verification';
+} from '../../../packages/client/src/lib/illustrator/verification';
 
 describe('illustrator verification (§28)', () => {
   test('corpus covers sections and formats', () => {

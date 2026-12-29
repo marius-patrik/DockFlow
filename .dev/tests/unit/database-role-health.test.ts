@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { classifyRoleHealth } from '../../../src/server/database/classify-role-health';
-import { configuredRoleNames } from '../../../src/server/database/configured-role-names';
-import { connectionUrlUser } from '../../../src/server/database/connection-url-user';
-import type { RoleAttrs } from '../../../src/server/database/role-health-types';
+import { classifyRoleHealth } from '../../../packages/server/src/database/classify-role-health';
+import { configuredRoleNames } from '../../../packages/server/src/database/configured-role-names';
+import { connectionUrlUser } from '../../../packages/server/src/database/connection-url-user';
+import type { RoleAttrs } from '../../../packages/server/src/database/role-health-types';
 
 function role(name: string, overrides: Partial<RoleAttrs> = {}): RoleAttrs {
   return {

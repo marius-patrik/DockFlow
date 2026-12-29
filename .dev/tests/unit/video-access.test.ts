@@ -5,7 +5,7 @@ import {
   classifyAccess,
   mapAccessError,
   searchAccessModules,
-} from '../../../src/lib/video-access';
+} from '../../../packages/client/src/lib/video-access';
 
 describe('video access modules (§36)', () => {
   test('catalogue covers every named module with honest status', () => {

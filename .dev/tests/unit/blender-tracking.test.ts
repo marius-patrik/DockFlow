@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   distortPoint,
   exportTracking,
@@ -15,8 +15,8 @@ import {
   stabilizationAt,
   TRACKING_CATALOGUE,
   undistortPoint,
-} from '../../../src/lib/blender/tracking';
-import { applyTrackingOperator } from '../../../src/lib/blender/tracking-operators';
+} from '../../../packages/client/src/lib/blender/tracking';
+import { applyTrackingOperator } from '../../../packages/client/src/lib/blender/tracking-operators';
 
 describe('blender motion tracking', () => {
   test('normalize repairs junk and defaults', () => {

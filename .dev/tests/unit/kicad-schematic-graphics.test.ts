@@ -3,7 +3,7 @@ import {
   emptySchematic,
   parseSchematic,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   applyGraphicOp,
   drawingSheetFrame,
@@ -11,7 +11,7 @@ import {
   pageDimensions,
   plotSchematic,
   type SchematicGraphic,
-} from '../../../src/lib/kicad/schematic-graphics';
+} from '../../../packages/client/src/lib/kicad/schematic-graphics';
 
 const graphics: SchematicGraphic[] = [
   {

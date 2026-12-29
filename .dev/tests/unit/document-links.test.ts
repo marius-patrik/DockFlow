@@ -12,8 +12,8 @@ import {
   sortBookmarks,
   suggestBookmarkName,
   validateBookmarkName,
-} from '../../../src/lib/document/links';
-import type { TiptapNode } from '../../../src/lib/document-types';
+} from '../../../packages/client/src/lib/document/links';
+import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const doc: TiptapNode = {
   type: 'doc',
@@ -214,7 +214,9 @@ describe('cross-reference targets', () => {
 
 describe('typst round-trip', () => {
   test('bookmark, place link, tooltip and heading label survive', async () => {
-    const { tiptapToTypst, typstToTiptap } = await import('../../../src/server/tiptap-typst');
+    const { tiptapToTypst, typstToTiptap } = await import(
+      '../../../packages/server/src/tiptap-typst'
+    );
     const { source, unsupported } = tiptapToTypst(doc);
     expect(unsupported).not.toContain('bookmark');
     expect(source).toContain('= Úvod do témy <uvod-do-temy>');
@@ -229,7 +231,9 @@ describe('typst round-trip', () => {
   });
 
   test('place hyperlink serialises to a label link and back', async () => {
-    const { tiptapToTypst, typstToTiptap } = await import('../../../src/server/tiptap-typst');
+    const { tiptapToTypst, typstToTiptap } = await import(
+      '../../../packages/server/src/tiptap-typst'
+    );
     const placeDoc: TiptapNode = {
       type: 'doc',
       content: [

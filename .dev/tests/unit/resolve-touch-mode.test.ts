@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTouchMode } from '../../../src/lib/density/resolve-touch-mode';
-import { touchModeApplies } from '../../../src/lib/density/touch-mode-applies';
+import { resolveTouchMode } from '../../../packages/client/src/lib/density/resolve-touch-mode';
+import { touchModeApplies } from '../../../packages/client/src/lib/density/touch-mode-applies';
 
 describe('resolveTouchMode', () => {
   test('keeps the three choices', () => {

@@ -2,7 +2,7 @@
 
 Contract for the STYLING-ENGINE §X box "Import macOS/Windows/VS Code
 theme files into layers". VS Code colour-theme JSON already imports as a
-colour-only profile (`vscodeThemeProfile` in `src/lib/theme-stack.ts`);
+colour-only profile (`vscodeThemeProfile` in `packages/client/src/lib/theme-stack.ts`);
 this slice adds the other two platforms' real theme files through the
 same door, so every import lands as an ordinary user profile with one
 `color` layer — no profile special cases, fully editable afterwards in
@@ -31,7 +31,7 @@ Settings → Theme, exportable as a profile zip.
 ## Rules
 
 - Parsers are pure, junk-tolerant, one function per file in
-  `src/lib/theme-import/`; unrecognised or colourless input returns
+  `packages/client/src/lib/theme-import/`; unrecognised or colourless input returns
   `null` and the existing "No profile found" toast explains.
 - Only registered theme vars are emitted; values are `#rrggbb`
   (`#rrggbbaa` when alpha < 1).

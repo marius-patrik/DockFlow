@@ -19,14 +19,14 @@ behaviour.
 
 ## Contract
 
-- **Pure engine** `src/lib/form-errors/` (one function per file):
+- **Pure engine** `packages/client/src/lib/form-errors/` (one function per file):
   - `collectFormErrors(entries)` takes ordered
     `{ fieldId, label, message }` entries (message may be
     null/undefined/blank) and returns the real errors in field
     order, trimmed, de-duplicated by field (first message wins).
   - `firstFormErrorFieldId(errors)` returns the field to focus, or
     null when the form is valid.
-- **Shared component** `src/components/FormErrorSummary.tsx`:
+- **Shared component** `packages/client/src/components/FormErrorSummary.tsx`:
   renders nothing when valid; otherwise a `role="alert"` summary
   (localised heading EN/CS/SK) listing each error as a button that
   focuses its field (`focusFormField(fieldId)` scrolls it into view

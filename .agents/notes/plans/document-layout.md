@@ -13,7 +13,7 @@ per-side margins in the model, page-break-before.
 
 ## Contract
 
-`PageSetup` (`src/lib/document-types.ts`, shared client/server) gains
+`PageSetup` (`packages/client/src/lib/document-types.ts`, shared client/server) gains
 optional layout fields, all absent = Word defaults, so old saves and
 the wire shape stay valid:
 
@@ -28,7 +28,7 @@ the wire shape stay valid:
 - `verticalAlign: 'top' | 'center' | 'justified' | 'bottom'`
 - `headerDistanceCm`, `footerDistanceCm`
 
-Engine `src/lib/document/layout.ts` (pure, unit-tested):
+Engine `packages/client/src/lib/document/layout.ts` (pure, unit-tested):
 normalisation with clamps, column presets (one/two/three/left/right),
 resolved page dimensions (orientation + custom), effective margins
 (gutter folded in), column widths, Typst clause generation, catalogue

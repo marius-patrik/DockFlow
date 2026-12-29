@@ -3,8 +3,8 @@ import {
   fillContextTemplate,
   mergeContextMenuConfigs,
   parseContextMenuConfig,
-} from '../../src/lib/context-menu-config';
-import type { ToolbarAction } from '../../src/lib/toolbar';
+} from '../../packages/client/src/lib/context-menu-config';
+import type { ToolbarAction } from '../../packages/client/src/lib/toolbar';
 
 let passed = 0;
 let failed = 0;

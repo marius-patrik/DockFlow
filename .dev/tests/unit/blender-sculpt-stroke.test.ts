@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import {
   applySculptFaceSetOperator,
   applySculptStroke,
@@ -8,13 +8,16 @@ import {
   type SculptDab,
   sculptStatistics,
   strokeDabs,
-} from '../../../src/lib/blender/sculpt';
-import { applySculptHide, applySculptMaskBy } from '../../../src/lib/blender/sculpt-advanced';
+} from '../../../packages/client/src/lib/blender/sculpt';
+import {
+  applySculptHide,
+  applySculptMaskBy,
+} from '../../../packages/client/src/lib/blender/sculpt-advanced';
 import {
   collapseShortEdges,
   lazyMousePoints,
   pointInLasso,
-} from '../../../src/lib/blender/sculpt-stroke';
+} from '../../../packages/client/src/lib/blender/sculpt-stroke';
 
 const brush = (patch: Partial<SculptBrush>): SculptBrush => ({
   ...defaultSculptBrush(),

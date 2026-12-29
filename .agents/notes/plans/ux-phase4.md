@@ -31,13 +31,13 @@ special cases.
   Settings) instead of describing it only.
 - **Setup checklist**: the shared first-run checklist component
   (`SetupChecklist`), reachable after dismissal from Help.
-- **What's new**: dated entries from `src/lib/help/whats-new.ts`,
+- **What's new**: dated entries from `packages/client/src/lib/help/whats-new.ts`,
   newest first, each naming the surface it changed.
 - **About**: app name, version (single source `APP_VERSION` in
-  `src/lib/help/app-version.ts`), and what the app is.
+  `packages/client/src/lib/help/app-version.ts`), and what the app is.
 - **Report a problem**: a diagnostics bundle the user previews,
   copies, or downloads as JSON. The bundle is built by the pure
-  `buildDiagnosticsBundle` (`src/lib/help/diagnostics-bundle.ts`) from
+  `buildDiagnosticsBundle` (`packages/client/src/lib/help/diagnostics-bundle.ts`) from
   version, user agent, language, online state, viewport, active
   panel and open-panel count. It contains no account identity, no
   file paths, no settings values and no tokens; `redactDiagnosticsText`

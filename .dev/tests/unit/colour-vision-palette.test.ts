@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveColourVisionPreset } from '../../../src/lib/accessibility/resolve-colour-vision-preset';
+import { resolveColourVisionPreset } from '../../../packages/client/src/lib/accessibility/resolve-colour-vision-preset';
 
 const root = join(import.meta.dir, '../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 /** Hue of `name` inside the first CSS block for `preset`. */
 function hue(preset: string, name: string): number {
-  const css = read('src/colour-vision.css');
+  const css = read('packages/client/src/colour-vision.css');
   const block = css.split(`html[data-colour-vision="${preset}"] {`)[1];
   if (!block) throw new Error(`missing ${preset} block`);
   const match = block.match(new RegExp(`${name}: oklch\\([\\d.]+ [\\d.]+ ([\\d.]+)\\)`));
@@ -22,7 +22,9 @@ describe('colour-vision-safe palettes (UX §7)', () => {
       expect(read(file)).toContain('appearance.colourVisionSafe');
       expect(read(file)).toContain('blue-yellow');
     }
-    expect(read('src/lib/settings-defaults.ts')).toContain("'appearance.colourVisionSafe': 'off'");
+    expect(read('packages/client/src/lib/settings-defaults.ts')).toContain(
+      "'appearance.colourVisionSafe': 'off'",
+    );
   });
 
   test('stored values resolve to the preset they mean', () => {
@@ -37,8 +39,8 @@ describe('colour-vision-safe palettes (UX §7)', () => {
   });
 
   test('settings stamp the html attribute the CSS keys off', () => {
-    expect(read('src/lib/settings.ts')).toContain('dataset.colourVision');
-    expect(read('src/index.tsx')).toContain("import './colour-vision.css';");
+    expect(read('packages/client/src/lib/settings.ts')).toContain('dataset.colourVision');
+    expect(read('packages/client/src/index.tsx')).toContain("import './colour-vision.css';");
   });
 
   test('red-green preset: insert/success and delete/destructive sit on blue/orange hues', () => {

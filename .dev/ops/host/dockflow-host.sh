@@ -30,7 +30,7 @@ start_one() { # name args...
   echo $! > "$LOGDIR/$name.pid"; log "started $name pid $!"
 }
 stop_one() { [ -f "$LOGDIR/$1.pid" ] && kill "$(cat "$LOGDIR/$1.pid")" 2>/dev/null; rm -f "$LOGDIR/$1.pid"; }
-start_stack() { ensure_env; start_one db run .dev/scripts/db-embedded.ts; sleep 5; start_one api run src/server/index.ts; start_one dev run dev; }
+start_stack() { ensure_env; start_one db run .dev/scripts/db-embedded.ts; sleep 5; start_one api run packages/server/src/index.ts; start_one dev run dev; }
 stop_stack() { stop_one dev; stop_one api; stop_one db; }
 case "${1:-status}" in
   install) ensure_env; "$BUN" install; start_one db run .dev/scripts/db-embedded.ts; sleep 8; "$BUN" run db:push; stop_one db; log "install done (not running)" ;;

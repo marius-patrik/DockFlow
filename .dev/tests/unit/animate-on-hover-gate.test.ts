@@ -12,7 +12,7 @@ const root = path.resolve(import.meta.dir, '../../..');
  */
 describe('animateOnHover gate', () => {
   test('no lucide-react component receives animateOnHover', () => {
-    const files = globSync('src/**/*.tsx', { cwd: root }).filter(
+    const files = globSync('packages/client/src/**/*.tsx', { cwd: root }).filter(
       (file) => !file.includes('components/hairline/') && !file.includes('components/react-bits/'),
     );
     const violations: string[] = [];
@@ -41,7 +41,10 @@ describe('animateOnHover gate', () => {
   });
 
   test('panel-icons strips animateOnHover for the static pack', () => {
-    const text = readFileSync(path.join(root, 'src/components/panel-icons.tsx'), 'utf8');
+    const text = readFileSync(
+      path.join(root, 'packages/client/src/components/panel-icons.tsx'),
+      'utf8',
+    );
     expect(text).toContain('const { animateOnHover, ...iconProps } = props;');
     expect(text).toContain(
       '...(!isStatic && animateOnHover !== undefined ? { animateOnHover } : {})',

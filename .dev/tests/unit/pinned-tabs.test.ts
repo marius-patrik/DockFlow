@@ -4,7 +4,7 @@ import {
   popClosedFile,
   pushClosedFile,
   savedClosableTabIds,
-} from '../../../src/lib/pinned-tabs';
+} from '../../../packages/client/src/lib/pinned-tabs';
 
 describe('pinned tabs', () => {
   test('bulk close spares the kept tab and pinned tabs', () => {

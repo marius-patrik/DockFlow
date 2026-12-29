@@ -34,7 +34,7 @@ that same gate so they can never announce a suppressed notification.
     unfocused, so looking at the app never double-notifies (toast +
     OS banner for the same event). Turning it off notifies always.
   - Not theme-managed: a personal preference, like phases 23–24.
-- **Pure engine** `src/lib/os-notifications/` (one function per
+- **Pure engine** `packages/client/src/lib/os-notifications/` (one function per
   file):
   - `os-notification-preferences.ts` — types + stock defaults
     (off, only-when-away, no quiet window).

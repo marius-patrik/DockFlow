@@ -1,11 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { emptySchematic, newUuid, type Schematic } from '../../../src/lib/kicad/schematic';
+import {
+  emptySchematic,
+  newUuid,
+  type Schematic,
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   annotateSchematic,
   ercReport,
   exportNetlist,
   runErcFull,
-} from '../../../src/lib/kicad/schematic-checks';
+} from '../../../packages/client/src/lib/kicad/schematic-checks';
 
 function divider(): Schematic {
   const schematic = emptySchematic();

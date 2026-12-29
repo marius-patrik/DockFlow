@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { lspWebSocketHandlers } from '@/server/lsp/websocket';
+import { lspWebSocketHandlers } from '@dockflow/server/lsp/websocket';
 
 function fakeSocket() {
   const sent: string[] = [];

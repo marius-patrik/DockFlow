@@ -11,13 +11,19 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
  */
 describe('geometry probe measures the padding-owning chrome wrapper', () => {
   test('chrome wrappers carry data-shell-region-chrome', () => {
-    expect(read('src/components/TitleBar.tsx')).toContain('data-shell-region-chrome="titlebar"');
-    expect(read('src/components/AppFooter.tsx')).toContain('data-shell-region-chrome="statusbar"');
-    expect(read('src/components/AppSidebar.tsx')).toContain('data-shell-region-chrome="sidebar"');
+    expect(read('packages/client/src/components/TitleBar.tsx')).toContain(
+      'data-shell-region-chrome="titlebar"',
+    );
+    expect(read('packages/client/src/components/AppFooter.tsx')).toContain(
+      'data-shell-region-chrome="statusbar"',
+    );
+    expect(read('packages/client/src/components/AppSidebar.tsx')).toContain(
+      'data-shell-region-chrome="sidebar"',
+    );
   });
 
   test('overlay and headless probe prefer the chrome wrapper', () => {
-    expect(read('src/components/GeometryProbeOverlay.tsx')).toContain(
+    expect(read('packages/client/src/components/GeometryProbeOverlay.tsx')).toContain(
       'data-shell-region-chrome="${def.id}"',
     );
     expect(read('.dev/scripts/geometry-probe-headless.ts')).toContain(

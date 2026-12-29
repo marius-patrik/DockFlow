@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { DecryptedItem, VaultItemRecord } from '../../../src/lib/keychain-types';
-import { analyseImport, type ImportedItem } from '../../../src/lib/keychain-vault';
+import type {
+  DecryptedItem,
+  VaultItemRecord,
+} from '../../../packages/client/src/lib/keychain-types';
+import { analyseImport, type ImportedItem } from '../../../packages/client/src/lib/keychain-vault';
 
 function login(title: string, username: string, password: string): ImportedItem {
   return {

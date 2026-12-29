@@ -5,7 +5,7 @@ Contract for parity §5 remainder. Builds on slice 11 engines
 profile special cases. All geometry is the shared pure engine, consumed
 identically by the panel and the server procedures (auto-MCP).
 
-## Engine: `src/lib/illustrator/direct-selection.ts`
+## Engine: `packages/client/src/lib/illustrator/direct-selection.ts`
 
 - `directHitTest(doc, point, tolerance)` → nearest editable part among
   selectable path nodes (any depth): `{ kind: 'anchor' | 'handle-in' |

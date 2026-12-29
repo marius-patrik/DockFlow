@@ -20,7 +20,7 @@ import {
   shortcutConflicts,
   simulateColourVision,
   toggleWorkspacePanel,
-} from '../../../src/lib/image-workspace';
+} from '../../../packages/client/src/lib/image-workspace';
 
 describe('image workspace (§22)', () => {
   test('seven built-in workspaces over the panel catalogue', () => {

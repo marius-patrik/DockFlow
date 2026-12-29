@@ -16,7 +16,7 @@ import {
   scanDocumentFeatures,
   sniffFormat,
   writableFormats,
-} from '../../../src/lib/document/file-formats';
+} from '../../../packages/client/src/lib/document/file-formats';
 
 const zipWith = (marker: string) =>
   new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...new TextEncoder().encode(marker)]);

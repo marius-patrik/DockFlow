@@ -4,9 +4,9 @@ Contract for the §18 Forms P0 remainder in
 `.agents/notes/requirements/ux.md` ("Remaining: the long tail of
 smaller forms"), running in parallel with the pile drain.
 Measured on dev `b742a5ae9` 2026-12-28: 107
-`disabled={…trim()…}` submits in `src/**/*.tsx` (ratchet baseline
+`disabled={…trim()…}` submits in `packages/client/src/**/*.tsx` (ratchet baseline
 108, vendor excluded). This wave touches
-`src/components/image/CollaborationSection.tsx`, verified untouched
+`packages/client/src/components/image/CollaborationSection.tsx`, verified untouched
 by every open `agent/*` branch (558 touched files checked) and not
 a #576 constituent.
 

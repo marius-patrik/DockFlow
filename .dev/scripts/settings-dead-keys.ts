@@ -1,12 +1,12 @@
 /**
  * Settings dead-key gate: a key defined in settings.yaml (the canonical
- * schema src/lib/settings-schema.ts imports) must be consumed somewhere
- * in src/ — read and acted on — or it is a dead setting: the Settings
+ * schema packages/client/src/lib/settings-schema.ts imports) must be consumed somewhere
+ * in packages/client/src/ — read and acted on — or it is a dead setting: the Settings
  * form renders it, the user changes it, nothing happens.
  *
  * Consumption = a literal key occurrence (boundary-checked, so
  * `general.quietHours` does not claim `general.quietHoursStart`) in
- * src/**\/*.{ts,tsx}, outside the non-consumption files below:
+ * packages/client/src/**\/*.{ts,tsx}, outside the non-consumption files below:
  * definition/defaults (settings-schema, settings-defaults), i18n,
  * settings-search metadata, changelog copy, key registries that only
  * declare theme-managed keys (editor/workspace setting-key lists,
@@ -32,7 +32,7 @@
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../../src/lib/parse-yaml';
+import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 
 export interface DeadKeyEntry {
   key: string;
@@ -41,27 +41,27 @@ export interface DeadKeyEntry {
 }
 
 export interface SourceFile {
-  /** Repo-relative path, e.g. src/lib/settings.ts */
+  /** Repo-relative path, e.g. packages/client/src/lib/settings.ts */
   file: string;
   content: string;
 }
 
 /** Files that define/default/translate/list keys without consuming them. */
 export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
-  'src/lib/settings-schema.ts',
-  'src/lib/settings-defaults.ts',
-  'src/lib/settings-search/setting-synonyms.ts',
-  'src/lib/help/whats-new.ts',
-  'src/lib/editor-options/editor-setting-keys.ts',
-  'src/lib/workbench-options/workspace-setting-keys.ts',
-  'src/lib/theme-stack.ts',
-  'src/lib/setting-key-aliases.ts',
-  'src/lib/migrate-setting-keys.ts',
+  'packages/client/src/lib/settings-schema.ts',
+  'packages/client/src/lib/settings-defaults.ts',
+  'packages/client/src/lib/settings-search/setting-synonyms.ts',
+  'packages/client/src/lib/help/whats-new.ts',
+  'packages/client/src/lib/editor-options/editor-setting-keys.ts',
+  'packages/client/src/lib/workbench-options/workspace-setting-keys.ts',
+  'packages/client/src/lib/theme-stack.ts',
+  'packages/client/src/lib/setting-key-aliases.ts',
+  'packages/client/src/lib/migrate-setting-keys.ts',
 ]);
 
 export const NON_CONSUMPTION_PREFIXES: readonly string[] = [
-  'src/i18n/',
-  'src/lib/settings-search/',
+  'packages/client/src/i18n/',
+  'packages/client/src/lib/settings-search/',
 ];
 
 export function isNonConsumptionFile(file: string): boolean {
@@ -233,7 +233,7 @@ export function loadAllowlist(root: string): DeadKeyEntry[] {
 }
 
 export function collectSourceFiles(root: string): SourceFile[] {
-  return globSync('src/**/*.{ts,tsx}', { cwd: root })
+  return globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root })
     .filter((file) => !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }

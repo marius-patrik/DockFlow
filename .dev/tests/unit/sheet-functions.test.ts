@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   SHEET_FUNCTION_CATALOGUE,
   searchSheetFunctions,
-} from '../../../src/lib/sheet-function-catalogue';
-import { blankWorkbook } from '../../../src/lib/sheet-model';
-import { calculateWorkbook } from '../../../src/server/sheet-calc';
+} from '../../../packages/client/src/lib/sheet-function-catalogue';
+import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { calculateWorkbook } from '../../../packages/server/src/sheet-calc';
 
 function calc(formula: string, cells: Record<string, number | string> = {}) {
   const wb = blankWorkbook('t');

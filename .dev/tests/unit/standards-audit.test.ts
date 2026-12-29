@@ -19,7 +19,7 @@ describe('standards audit', () => {
     const json = read('settings.json').match(
       /"key": "appearance\.accentColor"[\s\S]*?"default": "(#[0-9a-f]{6})"/,
     )?.[1];
-    const defaults = read('src/lib/settings-defaults.ts').match(
+    const defaults = read('packages/client/src/lib/settings-defaults.ts').match(
       /'appearance\.accentColor': '(#[0-9a-f]{6})'/,
     )?.[1];
     expect(yaml).toBeDefined();
@@ -31,7 +31,7 @@ describe('standards audit', () => {
   });
 
   test('dark default is neutral OLED; no purple chart/mermaid defaults', () => {
-    const css = read('src/theme-defaults.generated.css');
+    const css = read('packages/client/src/theme-defaults.generated.css');
     const oklch = (name: string) => {
       const m = css.match(new RegExp(`${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`));
       expect(m, name).not.toBeNull();
@@ -55,7 +55,9 @@ describe('standards audit', () => {
 
   test('no page titles (h1) in app surfaces', () => {
     const offenders: string[] = [];
-    for (const file of globSync('src/{components,panels}/**/*.tsx', { cwd: root })) {
+    for (const file of globSync('packages/client/src/{components,panels}/**/*.tsx', {
+      cwd: root,
+    })) {
       if (file.includes('components/hairline/') || file.includes('components/react-bits/')) {
         continue;
       }
@@ -65,7 +67,7 @@ describe('standards audit', () => {
   });
 
   test('exactly one shell sidebar mounts', () => {
-    const mounts = read('src/App.tsx').match(/<AppSidebar[\s/>]/g) ?? [];
+    const mounts = read('packages/client/src/App.tsx').match(/<AppSidebar[\s/>]/g) ?? [];
     expect(mounts).toHaveLength(1);
   });
 
@@ -74,7 +76,7 @@ describe('standards audit', () => {
   });
 
   test('legacy icon classes all bucket into the three tokens', () => {
-    const css = read('src/index.css');
+    const css = read('packages/client/src/index.css');
     // Large bucket is one generic selector past the base step, not an
     // enumeration of every legacy step.
     expect(css).toMatch(/\[class\*="size-"\][^{]*\{[^}]*width:\s*var\(--icon-size-lg\)/);

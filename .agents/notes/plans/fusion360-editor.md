@@ -2,7 +2,7 @@
 
 Status: slice 1 landed 2026-12-27 (sketch+extrude, OCCT worker, STEP,
 panel, MCP tools; ADR-0029); slice 2 landed 2026-12-27 (constraint
-solver: LM over entity parameters in `src/lib/cad/solve-sketch.ts`,
+solver: LM over entity parameters in `packages/client/src/lib/cad/solve-sketch.ts`,
 `cad.solveSketch`, solve-before-recompute, diagnostics, dimensions);
 slice 3 landed 2026-12-27 (solid core: primitives box/cylinder/sphere/
 cone/torus, revolve, extrude symmetric/two-sided/intersect, fillet/
@@ -33,7 +33,7 @@ library, base flange, edge flange multi-edge with bend position/relief/
 corner treatment, hem closed/open/teardrop/rolled, contour flange along
 a straight edge, bend feature from flat distance, sheet punch
 circle/slot/rectangle, unfold feature flattening all bends to the blank
-solid; flat-pattern engine `src/lib/cad/sheet-metal.ts` — bend
+solid; flat-pattern engine `packages/client/src/lib/cad/sheet-metal.ts` — bend
 allowance/deduction + table, developed blank outline, bend lines,
 extents/area/mass, DXF OUTLINE/BEND_UP/BEND_DOWN layers, bend-table CSV,
 stock nesting, feasibility warnings — via `cad.sheetMetalFlatPattern` /
@@ -46,7 +46,7 @@ designs at recompute, instance hierarchy with ground/suppress/phantom,
 copy instance vs independent, replace/restructure; joints rigid/
 revolute/slider/cylindrical/pin-slot/planar/ball with as-built offset,
 limits/rest, drive, motion-link ratio coupling, over-constraint
-diagnostics in `src/lib/cad/assembly.ts`; OCCT compound with exact
+diagnostics in `packages/client/src/lib/cad/assembly.ts`; OCCT compound with exact
 interference volumes + clearances, assembly mass/BOM/exploded
 transforms via `cad.assemblyAnalysis` auto-MCP; panel Assembly section;
 110 parity boxes checked, analytic interference/clearance smoke); slice 8
@@ -60,14 +60,14 @@ dependency-order resolution with named circular-reference errors,
 parameter CSV import/export; configurations as a design table —
 parameter/suppression/component-choice variants with part numbers,
 snapshot capture, CSV import/export, applied server-side at recompute
-in `src/lib/cad/history.ts`; panel History section; `cad.deleteFeature`
+in `packages/client/src/lib/cad/history.ts`; panel History section; `cad.deleteFeature`
 / `modelParameters` / parameter+configuration CSV / `snapshotConfiguration`
 / `recomputeAll` auto-MCP; 127 parity boxes checked, analytic
 configuration/marker volumes in smoke + unit tests); slice 9 landed
 2026-12-27 (materials & appearance §10: 34-entry physical library —
 density/yield/ultimate/E/Poisson/thermal — and 33-entry appearance
 library — PBR colour/roughness/metalness/reflectivity/texture — in
-`src/lib/cad/materials.ts`; assign per body/component with live mass,
+`packages/client/src/lib/cad/materials.ts`; assign per body/component with live mass,
 custom copies with property editors, per-face overrides, appearance-
 follows-material sync, decals + reference canvases with two-point
 calibration, configuration material/appearance variants; viewport
@@ -77,7 +77,7 @@ copyMaterial/assignAppearance/copyAppearance/resolveAppearance/
 massAnalysis/calibrateCanvas` auto-MCP; 139 parity boxes checked,
 analytic mass/calibration smoke + unit tests); slice 10 landed
 2026-12-27 (simulation §11: voxel hex-8 FEA over the recomputed mesh
-in `src/lib/cad/simulation.ts` — static/nonlinear-secant/modal/
+in `packages/client/src/lib/cad/simulation.ts` — static/nonlinear-secant/modal/
 thermal steady+transient/thermal-stress/buckling/fatigue/shape-
 optimisation studies stored on the design, face/sphere selectors,
 force/pressure/moment/gravity/remote/bearing/temperature/heat loads,
@@ -89,7 +89,7 @@ comparison, PDF report; panel Simulation section;
 auto-MCP; 161 parity boxes checked, cantilever/thermal/modal
 analytic unit tests + smoke); slice 11 landed 2026-12-27
 (generative design §12: SIMP topology optimisation in
-`src/lib/cad/generative.ts` over the §11 FEA stack — density-scaled
+`packages/client/src/lib/cad/generative.ts` over the §11 FEA stack — density-scaled
 re-solves, optimality-criteria update, preserve/obstacle selectors,
 load cases sharing the simulation setup, manufacturing filters
 (additive overhang support, milling tool-access + min tool radius,
@@ -110,12 +110,12 @@ travel limits; tool library end/ball/bull-nose/drill/tap/chamfer/
 V-bit/turning/boring with geometry/flutes/material/holder/stick-out,
 custom tools + JSON import/export, cutting-data presets per tool ×
 workpiece material, operation templates; server toolpath generation
-in `src/lib/cad/cam.ts` — face, trochoidal adaptive clearing, pocket
+in `packages/client/src/lib/cad/cam.ts` — face, trochoidal adaptive clearing, pocket
 rough/finish/ramp, contour compensation/leads/tabs, slot, internal
 thread milling, bore, engrave, trace, chamfer, drill/peck/chip-break/
 ream/bore/counterbore/tap cycles — as a cancellable job with stale
 hash flagging; heightmap stock-removal simulation with gouge/holder/
-rapid/fixture checks in `src/lib/cad/cam-post.ts`; Fanuc/Haas/Mazak/
+rapid/fixture checks in `packages/client/src/lib/cad/cam-post.ts`; Fanuc/Haas/Mazak/
 GRBL/Marlin posts with canned cycles where supported, program number/
 comments/tool-change/coolant options, HTML setup sheet, machining
 time estimates; panel CAM section with toolpath preview + remaining-
@@ -123,17 +123,17 @@ stock heightmap; `cad.camLibrary/Generate/Start/Job/Cancel/Simulate/
 Post/SetupSheet/ImportTools/ExportTools` auto-MCP; 201 parity boxes
 checked, unit tests + cad-smoke CAM checks); slice 13 landed
 2026-12-27 (CAM §13 completion: 3D milling strategies in
-`src/lib/cad/cam-surface.ts` — adaptive rest, horizontal, parallel/
+`packages/client/src/lib/cad/cam-surface.ts` — adaptive rest, horizontal, parallel/
 contour/scallop/pencil/radial/spiral/morphed-spiral/flow/steep-and-
 shallow/flat finishing, 3+2 indexed planes, swarf, simultaneous
 multi-axis contour with tool-axis limits + holder-risk reporting, over
 analytic/heightfield target surfaces; external thread milling;
-turning in `src/lib/cad/cam-turning.ts` — lathe setup (chuck/stock/
+turning in `packages/client/src/lib/cad/cam-turning.ts` — lathe setup (chuck/stock/
 spindle limit/sub-spindle), grooving-aware roughing, finishing,
 groove/parting, multi-start thread turning with infeed strategies,
 centreline drill/bore, live-tool face/cross drilling, sub-spindle
 transfer, probing cycles + work-offset solver; additive/cutting/
-inspection in `src/lib/cad/cam-additive.ts` — FFF/SLA/SLS/metal
+inspection in `packages/client/src/lib/cad/cam-additive.ts` — FFF/SLA/SLS/metal
 machines, orientation optimisation, support pillars, slicing, 3MF
 part+supports, laser/plasma/waterjet kerf-compensated cutting +
 sheet nesting, deviation inspection + per-operation stock
@@ -243,7 +243,7 @@ and captures input (ADR-0017 server-processing rule).
   - Context menu target-aware: viewport entities declare
     `data-ctx-type="cad-face" | "cad-edge" | "cad-body" | "cad-component" |
     "cad-sketch-entity"` with ids; providers register per type.
-  - Keybindings via the registry (`src/lib/keybindings.ts`), Fusion-default
+  - Keybindings via the registry (`packages/client/src/lib/keybindings.ts`), Fusion-default
     preset, rebindable, conflict-checked.
   - Omnibar contributions: every CAD command searchable, designs searchable.
   - Status contributions: solver state (DOF / fully constrained), recompute
@@ -275,7 +275,7 @@ and stores tessellation + mass properties per feature. This mirrors
 Fusion's timeline and makes versioning, configurations, and collaboration
 tractable: diffs and merges operate on features, not B-rep bytes.
 
-### Types (contract sketch, `src/lib/cad-types.ts`, import-free, server-safe)
+### Types (contract sketch, `packages/client/src/lib/cad-types.ts`, import-free, server-safe)
 
 ```ts
 type CadDesign = {

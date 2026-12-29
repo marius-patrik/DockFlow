@@ -42,7 +42,7 @@ the appearance toggle and auto-detect switch Zed Dark ↔ Light.
 
 ## Theme import
 
-`parseZedTheme` (`src/lib/theme-import/parse-zed-theme.ts`) imports
+`parseZedTheme` (`packages/client/src/lib/theme-import/parse-zed-theme.ts`) imports
 any Zed theme family JSON through Settings → Profiles, alongside
 VS Code / Windows / Windows Terminal / iTerm2. Chrome, syntax and
 ANSI colours map onto registered vars; the dark variant wins when a

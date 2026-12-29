@@ -29,11 +29,11 @@ current same-change.
   `mod+alt+b`, width setting). Dockview allows one edge group per
   position: if both want the same side, the area being opened/moved takes
   it and the other flips to the opposite side (setting updated). Shared
-  machinery in `src/lib/layout.ts` (`EdgeArea`); shell-layout config is
+  machinery in `packages/client/src/lib/layout.ts` (`EdgeArea`); shell-layout config is
   version 2 (v1→v2 migration appends the secondary-sidebar toggle).
 - Diagram: interactive-first React Flow visual editor (lazy chunk
   `DiagramVisualEditor.tsx`) + Monaco code view; bidirectional sync in
-  `src/lib/diagram-model.ts` (flowchart subset parse/generate). Persisted
+  `packages/client/src/lib/diagram-model.ts` (flowchart subset parse/generate). Persisted
   source of truth stays Mermaid `code` (localStorage + Postgres `diagrams`,
   name/code only — no JSON column/migration); layout/actor/note/routing ride
   in a trailing `%% dockflow:visual {json}` comment. Non-flowchart types stay
@@ -44,10 +44,10 @@ current same-change.
   Appearance/per-app; every field described; cleanup contract
   `.agents/notes/plans/settings-cleanup.md`), custom renderer, shadcn field +
   zod, values localStorage + Postgres, per profile. Renamed keys keep
-  permanent read aliases (`src/lib/setting-key-aliases.ts`, migrated at
-  every ingress by `migrateSettingKeys`); write current names only. Parametric theming `src/lib/theme.ts`
+  permanent read aliases (`packages/client/src/lib/setting-key-aliases.ts`, migrated at
+  every ingress by `migrateSettingKeys`); write current names only. Parametric theming `packages/client/src/lib/theme.ts`
   (125+ vars); Monaco/xterm/Mermaid/Dockview follow vars. Colour parsing
-  `src/lib/color/` (one function per file); `themeColorHex()` normalises for Monaco/xterm.
+  `packages/client/src/lib/color/` (one function per file); `themeColorHex()` normalises for Monaco/xterm.
   Monaco: `--editor-*` vars default to shell var() chains (syntax rides the
   terminal palette; profiles set editor+syntax+`--font-mono` explicitly);
   `buildMonacoTheme` derives every chrome surface (widgets/minimap/
@@ -55,7 +55,7 @@ current same-change.
   (font/density/motion) is the one options source for all Monaco surfaces,
   widget radius/shadow/font CSS in index.css. Re-derives on theme-stack,
   accent, density, highlight and <html> attribute changes.
-- Shell layout edit mode: element registry `src/lib/shell-layout.ts`,
+- Shell layout edit mode: element registry `packages/client/src/lib/shell-layout.ts`,
   config persisted `general.shellLayout`; seeded from location settings
   until first edit. Right-clicking any shell element (instance wrapper
   `data-shell-instance`, or a pinned-apps surface) offers Configure…
@@ -72,7 +72,7 @@ current same-change.
   taskbar/edge-dock component (stored `dock-edge` migrates to
   `activity-bar-bottom`). Omnibar location `activity-bar` (replaced
   `sidebar`) renders the search field/button inside the pinned surface.
-  Surfaces in `src/components/PinnedApps.tsx` share button/badges/
+  Surfaces in `packages/client/src/components/PinnedApps.tsx` share button/badges/
   drag-reorder/context actions (`pinned-app` target, Placement submenu)
   and `data-highlight-active`; `pinned-list` shell element is the sidebar
   surface (placeholder in edit mode otherwise, inspector carries the
@@ -81,13 +81,13 @@ current same-change.
   via `hiddenRegions`), Dockflow/Claude/ChatGPT sidebar.
 - Sidebar lower section (element id `file-tree`): header dropdown
   switches Files / Source Control / GitHub / Outline / Search
-  (`general.sidebarSection`, `src/components/SidebarSection.tsx`).
+  (`general.sidebarSection`, `packages/client/src/components/SidebarSection.tsx`).
   Unified components, density variant only: `FileTree`,
   `SourceControl`, `GitHubBrowser`, `WorkspaceSearchResults`
   (compact = sidebar, comfortable = tab; tab wrappers keep
   toolbar/omnibar/diff). Sidebar diff click parks a pending selection
   (`requestGitDiff`) and opens the Git tab; Outline/Search line jumps
-  park a reveal request (`src/lib/outline.ts`, editor consumes it).
+  park a reveal request (`packages/client/src/lib/outline.ts`, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
   root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
@@ -104,9 +104,9 @@ current same-change.
   fmt-none). Metadata plaintext for search (documented trade-off).
   Page→vault requests go through the one shell-mounted
   `KeychainBridgeHost` (lazy chunk): source binds to a registered
-  Browser iframe (`src/lib/browser-frame-registry.ts`), page identity is
+  Browser iframe (`packages/client/src/lib/browser-frame-registry.ts`), page identity is
   the panel-read proxied URL, rpId/autofill host validate against it
-  (`src/lib/keychain-bridge-validation.ts`), user confirms every secret
+  (`packages/client/src/lib/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
   `.agents/notes/plans/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source +
@@ -116,7 +116,7 @@ current same-change.
   `.agents/notes/plans/server-processing-phase-1.md`); client keeps PDF
   rendering/search, redaction-box drawing + page rasterisation, and
   outline/plain-text UI derivation. Shared contract types:
-  `src/lib/document-types.ts` (import-free, server-safe).
+  `packages/client/src/lib/document-types.ts` (import-free, server-safe).
   Full Word parity is not achievable custom — gaps documented to the maintainer.
 - Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted
   passwords, SQL console read-only toggle default ON (engine-enforced).
@@ -130,12 +130,12 @@ current same-change.
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
-  `src/server/host-access.ts`, contract `.agents/notes/plans/host-access.md`).
+  `packages/server/src/host-access.ts`, contract `.agents/notes/plans/host-access.md`).
   Owner grants per account in Preferences → Host access.
-- Clipboard: one API `src/lib/clipboard.ts` (migration barrel;
-  implementations one function per file in `src/lib/clipboard/`, shared
+- Clipboard: one API `packages/client/src/lib/clipboard.ts` (migration barrel;
+  implementations one function per file in `packages/client/src/lib/clipboard/`, shared
   state in named `*-state.ts` modules; same pattern for
-  `src/lib/keychain-crypto/` and `src/server/db-drivers/` — god-file
+  `packages/client/src/lib/keychain-crypto/` and `packages/server/src/db-drivers/` — god-file
   splits phase 1, 2026-12-27) (write/read text/rich/image,
   execCommand fallback, permission-denied toasts); never call
   `navigator.clipboard` ad hoc. History localStorage + Postgres
@@ -147,11 +147,11 @@ current same-change.
 
 - Async ownership (ADR-0027, contract `.agents/notes/plans/async-ownership.md`):
   every save sequences through `createRevisionedSaveQueue`
-  (`src/lib/save-queue/`, single-flight + coalescing + revisions +
+  (`packages/client/src/lib/save-queue/`, single-flight + coalescing + revisions +
   generation tombstone) — Document per document, Diagram per diagram
   key, Settings one shared queue (`settings-save-queue.ts`), Layout in
   App. Whole-record server saves accept `baseUpdatedAt` (CONFLICT when
-  stale). Account epoch (`src/lib/account-epoch.ts`) guards async
+  stale). Account epoch (`packages/client/src/lib/account-epoch.ts`) guards async
   completions; settings/clipboard mirrors are per-account keys
   (`<base>:<userId|anonymous>`, legacy claimed once by first account).
   Vault epoch: lock/unlock/vault-change bump it, key+plaintext exist
@@ -160,7 +160,7 @@ current same-change.
 
 ## Remote server host shell (2026-12-28)
 
-Client-owned registry (`src/lib/remote-servers/`), no hardcoded
+Client-owned registry (`packages/client/src/lib/remote-servers/`), no hardcoded
 server. ssh-forward entries: Tauri runner (`apps/native/src/ssh_runner.rs`,
 probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
 → probe `id -un` → TOFU fingerprint persisted per server
@@ -174,7 +174,7 @@ reports `ssh-bootstrap-unavailable`. Contract:
 ## Data-loss safety (UX §12, 2026-12-28)
 
 File delete moves the payload to the per-account trash store
-(`data/file-trash/<userId>/<id>/`, `src/server/file-trash/`, 30-day
+(`data/file-trash/<userId>/<id>/`, `packages/server/src/file-trash/`, 30-day
 retention purged opportunistically); git discard snapshots first.
 `files.trashList`/`files.trashRestore` (overwrite only for discard
 undo) back the Undo toasts; SSH-host delete/discard stay remote and

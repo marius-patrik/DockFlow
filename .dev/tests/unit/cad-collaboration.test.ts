@@ -12,7 +12,7 @@ import {
   normalizeCadCollaboration,
   planCadOfflineSync,
   pruneCadPresence,
-} from '../../../src/lib/cad/collaboration';
+} from '../../../packages/client/src/lib/cad/collaboration';
 
 const fallback = { designId: 7, ownerId: 'owner', ownerName: 'Owner' };
 

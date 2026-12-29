@@ -2,7 +2,7 @@
 
 Word parity §14 Tables (full feature set), building on §3 Insert > Tables
 (`.agents/notes/plans/document-insert-tables.md`). Pure engine
-`src/lib/document/tables.ts` (no tiptap imports, plain JSON), shared by the
+`packages/client/src/lib/document/tables.ts` (no tiptap imports, plain JSON), shared by the
 editor table bar and server `document.tables.*` procedures (auto-MCP).
 No new dependencies, no profile special cases.
 

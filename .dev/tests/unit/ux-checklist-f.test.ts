@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { a11yAudit } from '../../../src/lib/measurement/a11y-audit';
-import { copyLint } from '../../../src/lib/measurement/copy-lint';
-import { validateHeuristicReview } from '../../../src/lib/measurement/heuristic-review';
-import { keyboardTaskScripts } from '../../../src/lib/measurement/keyboard-task-scripts';
-import { screenshotMatrix } from '../../../src/lib/measurement/screenshot-matrix';
-import { allPermissionPrompts } from '../../../src/lib/trust/all-permission-prompts';
-import { dataControlCategories } from '../../../src/lib/trust/data-control-categories';
-import { privacyIndicators } from '../../../src/lib/trust/privacy-indicators';
-import { dismissSecurityWarning } from '../../../src/lib/trust/security-warning-dismissal';
-import { visibleSecurityWarnings } from '../../../src/lib/trust/visible-security-warnings';
+import { a11yAudit } from '../../../packages/client/src/lib/measurement/a11y-audit';
+import { copyLint } from '../../../packages/client/src/lib/measurement/copy-lint';
+import { validateHeuristicReview } from '../../../packages/client/src/lib/measurement/heuristic-review';
+import { keyboardTaskScripts } from '../../../packages/client/src/lib/measurement/keyboard-task-scripts';
+import { screenshotMatrix } from '../../../packages/client/src/lib/measurement/screenshot-matrix';
+import { allPermissionPrompts } from '../../../packages/client/src/lib/trust/all-permission-prompts';
+import { dataControlCategories } from '../../../packages/client/src/lib/trust/data-control-categories';
+import { privacyIndicators } from '../../../packages/client/src/lib/trust/privacy-indicators';
+import { dismissSecurityWarning } from '../../../packages/client/src/lib/trust/security-warning-dismissal';
+import { visibleSecurityWarnings } from '../../../packages/client/src/lib/trust/visible-security-warnings';
 
 describe('UX checklist F (§21 trust, §23 measurement)', () => {
   test('every permission prompt explains why, scope and revoke', () => {

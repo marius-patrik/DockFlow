@@ -16,8 +16,8 @@ import {
   relinkSuggestions,
   restorePlan,
   sourceUsage,
-} from '../../src/lib/music-library-health';
-import { probeAudio } from '../../src/server/music/probe-audio';
+} from '../../packages/client/src/lib/music-library-health';
+import { probeAudio } from '../../packages/server/src/music/probe-audio';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -111,7 +111,7 @@ try {
   await rm(dir, { recursive: true, force: true });
 }
 
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })
   ._def.procedures;
 for (const name of [

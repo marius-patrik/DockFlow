@@ -6,10 +6,10 @@ OpenCascade native + planegcs solver + CalculiX; three.js viewport).
 ## Decision
 
 The CAD editor's B-rep kernel is OpenCascade (OCCT) running server-side
-in a crash-isolated worker process (`src/server/cad/kernel.py`, OCP bindings in
+in a crash-isolated worker process (`packages/server/src/cad/kernel.py`, OCP bindings in
 `~/workspace/tools/cad-venv`), spoken to over JSON lines from
-`src/server/cad-kernel.ts`. The design document is a feature program
-(sketch + extrude features, `src/lib/cad-types.ts`) persisted per account
+`packages/server/src/cad-kernel.ts`. The design document is a feature program
+(sketch + extrude features, `packages/client/src/lib/cad-types.ts`) persisted per account
 in `cad_designs`; geometry, tessellation, mass properties and STEP
 import/export are computed by the kernel on recompute and never stored.
 The client panel (`cad`) renders the tessellated mesh with three.js and

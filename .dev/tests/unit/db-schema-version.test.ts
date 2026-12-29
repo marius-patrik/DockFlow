@@ -10,7 +10,7 @@ import {
   presentations,
   sheetWorkbooks,
   userSettings,
-} from '../../../src/db/schema';
+} from '../../../packages/client/src/db/schema';
 
 /**
  * Issue #295 (database-design D4): every jsonb document/payload table

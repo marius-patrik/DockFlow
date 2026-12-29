@@ -13,10 +13,10 @@
 > installed versions before implementing §5/§15 items). Section numbers
 > below mirror the report's §1–§23 so every research item maps to a box.
 >
-> **Audit basis (2026-12-28, `dev` @ `ebd8889e`):** `src/db/*.ts`
-> (46 tables), `src/db/index.ts`, `drizzle.config.ts`, `package.json`
-> scripts, `src/server/settings.ts`, `src/server/bounded-json.ts`,
-> `src/server/database/internal-tables.ts`, `src/server/mcp/`,
+> **Audit basis (2026-12-28, `dev` @ `ebd8889e`):** `packages/client/src/db/*.ts`
+> (46 tables), `packages/client/src/db/index.ts`, `drizzle.config.ts`, `package.json`
+> scripts, `packages/server/src/settings.ts`, `packages/server/src/bounded-json.ts`,
+> `packages/server/src/database/internal-tables.ts`, `packages/server/src/mcp/`,
 > `.dev/ops/ensure-stack.sh`, `.dev/scripts/db-embedded.ts`. Checked = verified in
 > that code; partial implementations stay open with the gap named.
 >
@@ -37,11 +37,11 @@ blender_scenes/cad_designs`; chat `conversations/chat_messages`; music
 Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 `timestamptz` (the 12 zone-less ones are all Better Auth tables), 54 FKs
 (53 `ON DELETE CASCADE`, 1 `SET NULL`), 16 indexes + 4 unique indexes,
-0 `CHECK` constraints, 0 `workspace_id` columns, no `src/server/db/migrations/` migrations
+0 `CHECK` constraints, 0 `workspace_id` columns, no `packages/server/src/db/migrations/` migrations
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 33 checked / 158 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `src/server/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
+**Counts (measured 2026-12-29): 33 checked / 158 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
 Per section (checked/open): §1 9/25 · §2 3/7 · §3 3/6 · §4 2/3 ·
 §5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
 §12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 1/4 · §17 1/3 · §18 0/6 ·
@@ -54,7 +54,7 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 1. Schema design principles & domain modeling
 
-- [x] Plain PostgreSQL (never Supabase) + Drizzle as the only app database — embedded cluster, `src/db/index.ts`
+- [x] Plain PostgreSQL (never Supabase) + Drizzle as the only app database — embedded cluster, `packages/client/src/db/index.ts`
 - [x] One shared schema/database for all users (no schema- or db-per-tenant)
 - [ ] Personal workspace per user + shared workspaces as the tenant unit (`workspaces`, `workspace_members` with roles)
 - [ ] Unified `nodes` identity table (class-table inheritance) for folders/docs/sheets/media/CAD/repos, narrow, no JSONB blobs on it
@@ -67,7 +67,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] `snake_case` columns, `_id` FKs, `_at` timestamps, `is_/has_` booleans (`host_access`, `favourite` are the exceptions to rename or bless)
 - [ ] Plural table names everywhere — Better Auth `user/session/account/verification` are singular; rename via Drizzle table-name mapping or record the exception
 - [x] `text` over `varchar(n)` everywhere; no float money (no money columns yet — integer minor units / `numeric` when they land)
-- [ ] One schema folder per domain (`src/db/schema/{identity,workspace,nodes,docs,chat,media,git,system}.ts`) — today `browser/clipboard/document/github-auth/keychain/pdf` are split out but `src/db/schema.ts` still holds shell+creators+chat+music+video+ssh in one file
+- [ ] One schema folder per domain (`packages/client/src/db/schema/{identity,workspace,nodes,docs,chat,media,git,system}.ts`) — today `browser/clipboard/document/github-auth/keychain/pdf` are split out but `packages/client/src/db/schema.ts` still holds shell+creators+chat+music+video+ssh in one file
 - [ ] Drizzle relations declared next to tables for all domains (only auth relations exist)
 - [ ] Postgres namespaces (`app`, maybe `auth`/`system`) for privilege boundaries; everything is in `public` today
 - [x] Every FK indexed — `.dev/scripts/db-audit.ts` gate fails any FK column with no index starting with it (48 tables, 0 errors, 2026-12-28)
@@ -93,7 +93,7 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] App-level owner scoping on every query (`user_id` filter from verified session; browser/clipboard/document/pdf schemas document the rule)
 - [x] Host-access gate separate from account existence (`user.host_access`, owner-granted)
-- [x] Internal tables hidden from the Database panel + raw SQL under restricted `dockflow_panel` role (`src/server/database/internal-tables.ts`)
+- [x] Internal tables hidden from the Database panel + raw SQL under restricted `dockflow_panel` role (`packages/server/src/database/internal-tables.ts`)
 - [ ] `workspace_id uuid NOT NULL` FK on every tenant-owned table, leading composite indexes `(workspace_id, …)`
 - [ ] Per-tenant uniques `UNIQUE(workspace_id, slug)` style on natural keys
 - [ ] Composite tenant FKs `FOREIGN KEY (workspace_id, parent_id) REFERENCES nodes(workspace_id, id)` so referential checks can't cross tenants
@@ -106,7 +106,7 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] Always `jsonb`, never `json` (27 `jsonb` columns, 0 `json`)
 - [x] Hot/filterable fields promoted to real columns, JSONB for sparse payload (music analysis columns + `analysis` JSONB; video tags are the remaining JSONB-only filter surface)
-- [x] Bounded JSON validation at the tRPC boundary (depth/key/string/array/node caps, serialized-byte caps — `src/server/bounded-json.ts`; settings capped at 256 KB)
+- [x] Bounded JSON validation at the tRPC boundary (depth/key/string/array/node caps, serialized-byte caps — `packages/server/src/bounded-json.ts`; settings capped at 256 KB)
 - [ ] `schema_version` on every evolving JSONB payload (layouts blob carries an inner version; settings/document/sheet/slide/scene/deck payloads have no version column or field contract)
 - [ ] Zod validation on read as well as write + migration-on-read for old payload versions (today opaque blobs are trusted on read; normalizers exist only for music metadata/playlists)
 - [ ] Size caps as DB `CHECK (pg_column_size(data) < …)` in addition to app caps
@@ -125,7 +125,7 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 5. Migrations (Drizzle)
 
 - [x] `db:generate` / `db:migrate` / `db:push` / `db:studio` scripts defined
-- [ ] Committed migration history: `src/server/db/migrations/` directory with generated SQL reviewed + committed (foundation: committed `src/server/db/migrations/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
+- [ ] Committed migration history: `packages/server/src/db/migrations/` directory with generated SQL reviewed + committed (foundation: committed `packages/server/src/db/migrations/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
 - [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY`
@@ -237,7 +237,7 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 16. Connection pooling
 
-- [x] App-side `pg` Pool (`src/db/index.ts`), single instance today
+- [x] App-side `pg` Pool (`packages/client/src/db/index.ts`), single instance today
 - [ ] Pool sizing budget recorded (instances × (pool + listener) + migrator + admin reserve < `max_connections`; ~16–64 active server connections)
 - [ ] Timeouts set: `statement_timeout`, `idle_in_transaction_session_timeout`, pool acquire timeout (today bare `new Pool({ connectionString })`, driver defaults)
 - [ ] PgBouncer transaction mode when instance count × pool exceeds PG budget; session-state rules respected (`SET LOCAL`, no temp tables/session locks/`LISTEN` through the pooler, prepared-statement handling)
@@ -290,7 +290,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq
 - [ ] CRDT persistence: `doc_snapshots(node_id, state bytea, upto_seq)` + `doc_updates(node_id, seq, update bytea, actor_id)` with periodic compaction; plaintext projection at snapshot time
 - [ ] Multi-instance document routing (sticky by node_id or Redis pub/sub); presence over WS only
-- [x] MCP confirmation gate for destructive tools (single-use token bound to identical call — `src/server/mcp/confirmation-gate.ts`)
+- [x] MCP confirmation gate for destructive tools (single-use token bound to identical call — `packages/server/src/mcp/confirmation-gate.ts`)
 - [ ] Per-user/workspace API tokens: SHA-256 hash + display prefix only, scopes (read/write/delete), expiry, `last_used_at`, revocation; shown once; never exceed the user's permissions; die with membership; only interactive sessions mint/revoke (today one shared `DOCKFLOW_MCP_TOKEN` env bearer acting as owner)
 - [ ] Every MCP write audited with `actor_type='token'` + token id (§10)
 - [ ] OAuth grants if MCP OAuth lands: short access tokens, rotating refresh with reuse detection, hashed storage

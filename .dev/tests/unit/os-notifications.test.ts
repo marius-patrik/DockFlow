@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { osNotificationPayload } from '../../../src/lib/os-notifications/os-notification-payload';
+import { osNotificationPayload } from '../../../packages/client/src/lib/os-notifications/os-notification-payload';
 import {
   DEFAULT_OS_NOTIFICATION_PREFERENCES,
   type OsNotificationPreferences,
   type OsNotificationWindowState,
-} from '../../../src/lib/os-notifications/os-notification-preferences';
-import { resolveOsNotificationPreferences } from '../../../src/lib/os-notifications/resolve-os-notification-preferences';
-import { shouldShowOsNotification } from '../../../src/lib/os-notifications/should-show-os-notification';
+} from '../../../packages/client/src/lib/os-notifications/os-notification-preferences';
+import { resolveOsNotificationPreferences } from '../../../packages/client/src/lib/os-notifications/resolve-os-notification-preferences';
+import { shouldShowOsNotification } from '../../../packages/client/src/lib/os-notifications/should-show-os-notification';
 
 const at = (hour: number) => new Date(2026, 11, 27, hour, 30);
 const on: OsNotificationPreferences = { ...DEFAULT_OS_NOTIFICATION_PREFERENCES, enabled: true };

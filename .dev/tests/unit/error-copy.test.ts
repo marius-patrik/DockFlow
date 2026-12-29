@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { errorCopy } from '../../../src/lib/microcopy/error-copy';
+import { errorCopy } from '../../../packages/client/src/lib/microcopy/error-copy';
 
 describe('errorCopy', () => {
   test('composes what, why, action and preserved in order', () => {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const source = readFileSync(
-  path.join(import.meta.dir, '../../../src/components/SearchView.tsx'),
+  path.join(import.meta.dir, '../../../packages/client/src/components/SearchView.tsx'),
   'utf8',
 );
 

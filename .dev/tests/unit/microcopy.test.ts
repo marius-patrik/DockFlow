@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { checkVoice } from '../../../src/lib/microcopy/check-voice';
-import { composeErrorCopy } from '../../../src/lib/microcopy/compose-error-copy';
-import { appDiscovery } from '../../../src/lib/personalised-start/app-discovery';
-import { greetingPeriod } from '../../../src/lib/personalised-start/greeting-period';
-import { parseUsedApps } from '../../../src/lib/personalised-start/parse-used-apps';
-import { recordUsedApps } from '../../../src/lib/personalised-start/record-used-apps';
-import { shortcutOfTheDay } from '../../../src/lib/personalised-start/shortcut-of-the-day';
+import { checkVoice } from '../../../packages/client/src/lib/microcopy/check-voice';
+import { composeErrorCopy } from '../../../packages/client/src/lib/microcopy/compose-error-copy';
+import { appDiscovery } from '../../../packages/client/src/lib/personalised-start/app-discovery';
+import { greetingPeriod } from '../../../packages/client/src/lib/personalised-start/greeting-period';
+import { parseUsedApps } from '../../../packages/client/src/lib/personalised-start/parse-used-apps';
+import { recordUsedApps } from '../../../packages/client/src/lib/personalised-start/record-used-apps';
+import { shortcutOfTheDay } from '../../../packages/client/src/lib/personalised-start/shortcut-of-the-day';
 
 describe('checkVoice', () => {
   test('flags blame, jargon and Yes/No outcomes with a plain suggestion', () => {
@@ -121,9 +121,9 @@ describe('used-apps record', () => {
 
 describe('microcopy voice outcomes (UX §4)', () => {
   test('success copy names the object in past tense', async () => {
-    const en = (await import('../../../src/i18n/en')).default;
+    const en = (await import('../../../packages/client/src/i18n/en')).default;
     const { flattenTranslations } = await import(
-      '../../../src/lib/i18n-parity/flatten-translations'
+      '../../../packages/client/src/lib/i18n-parity/flatten-translations'
     );
     const flat = flattenTranslations(en as never);
     expect(flat['document.uploaded']).toBe('Document uploaded');
@@ -135,9 +135,9 @@ describe('microcopy voice outcomes (UX §4)', () => {
   });
 
   test('empty states name what is missing and the next step', async () => {
-    const en = (await import('../../../src/i18n/en')).default;
+    const en = (await import('../../../packages/client/src/i18n/en')).default;
     const { flattenTranslations } = await import(
-      '../../../src/lib/i18n-parity/flatten-translations'
+      '../../../packages/client/src/lib/i18n-parity/flatten-translations'
     );
     const flat = flattenTranslations(en as never);
     for (const key of [
@@ -154,9 +154,9 @@ describe('microcopy voice outcomes (UX §4)', () => {
   });
 
   test('confirmation dismissals label their outcome', async () => {
-    const en = (await import('../../../src/i18n/en')).default;
+    const en = (await import('../../../packages/client/src/i18n/en')).default;
     const { flattenTranslations } = await import(
-      '../../../src/lib/i18n-parity/flatten-translations'
+      '../../../packages/client/src/lib/i18n-parity/flatten-translations'
     );
     const flat = flattenTranslations(en as never);
     expect(flat['confirmDialog.cancel']).toBe('Keep as is');

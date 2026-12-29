@@ -10,7 +10,7 @@ faked.
 
 ## General mechanisms (usable by every profile)
 
-1. **Panel activation history** (`src/lib/panel-history.ts`): a
+1. **Panel activation history** (`packages/client/src/lib/panel-history.ts`): a
    capped back/forward stack of activated panel ids. The shell
    records every `activePanelId` change; navigating moves the
    cursor without recording, and a fresh activation truncates the

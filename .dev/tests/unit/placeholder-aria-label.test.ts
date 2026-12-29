@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { placeholderAriaLabel } from '../../../src/lib/microcopy/placeholder-aria-label';
+import { placeholderAriaLabel } from '../../../packages/client/src/lib/microcopy/placeholder-aria-label';
 
 describe('placeholderAriaLabel', () => {
   test('a placeholder-only field keeps its name after typing starts', () => {

@@ -14,7 +14,7 @@ Form follows function.
   `profiles/<pack>.json` is the manifest; context-menu/keybindings/
   video layers sit beside it as `profiles/<pack>-<layer>.json`.
   Data only, no profile special-case components or
-  `if (profile === …)` branches anywhere in `src/`.
+  `if (profile === …)` branches anywhere in `packages/client/src/`.
 - Resolution: defaults -> stack layers -> user tweaks (diff vs stack
   base); only `THEME_MANAGED_KEYS` may be set by a layer. Manifest
   `extends` stacks parents first (cycle/missing/depth guarded).

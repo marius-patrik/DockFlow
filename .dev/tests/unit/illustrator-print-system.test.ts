@@ -5,7 +5,7 @@ import {
   solidPaint,
   strokeItem,
   type VectorDocument,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   defaultPrintSettings,
   linkInventory,
@@ -13,7 +13,7 @@ import {
   placementOrigin,
   planPrintPages,
   preflight,
-} from '../../../src/lib/illustrator/prepress';
+} from '../../../packages/client/src/lib/illustrator/prepress';
 import {
   deletePrintPreset,
   exportPrintPresets,
@@ -29,7 +29,7 @@ import {
   separationsReport,
   setAttributes,
   upsertPrintPreset,
-} from '../../../src/lib/illustrator/print-system';
+} from '../../../packages/client/src/lib/illustrator/print-system';
 
 function fixture(): VectorDocument {
   const doc = createDocument('Print fixture');

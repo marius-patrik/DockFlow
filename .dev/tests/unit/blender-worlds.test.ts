@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { bakeObject } from '../../../src/lib/blender/baking';
-import { nodeGroupUsers } from '../../../src/lib/blender/node-groups';
+import { bakeObject } from '../../../packages/client/src/lib/blender/baking';
+import { nodeGroupUsers } from '../../../packages/client/src/lib/blender/node-groups';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
-} from '../../../src/lib/blender/scene-types';
-import { searchShaderNodes } from '../../../src/lib/blender/shader-nodes';
+} from '../../../packages/client/src/lib/blender/scene-types';
+import { searchShaderNodes } from '../../../packages/client/src/lib/blender/shader-nodes';
 import {
   activeWorld,
   applyLightTreeOperator,
@@ -14,7 +14,7 @@ import {
   evaluateWorld,
   mistFactor,
   normalizeWorlds,
-} from '../../../src/lib/blender/worlds';
+} from '../../../packages/client/src/lib/blender/worlds';
 
 const lightOf = (document: BlenderSceneDocument) =>
   document.objects.find((o) => o.kind === 'light') as BlenderSceneDocument['objects'][number];

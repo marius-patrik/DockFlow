@@ -45,8 +45,8 @@ updated: 2026-12-29
 | 2. GitHub sign-in gh device flow option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options, current flow kept · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
 | 3. GitHub sign-in PAT option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
 | 4. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
-| 5. AI provider key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Per-user key in Keychain encrypted per user, `.env` server secrets only, keys stay out of chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
-| 6. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
+| 5. AI provider key via Keychain | P1 | no | — | Keychain panel, `packages/server/src/` | Per-user key in Keychain encrypted per user, `.env` server secrets only, keys stay out of chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
+| 6. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `packages/server/src/` | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
 | 7. Chromaprint AcoustID key via Keychain | P1 | no | — | `.agents/notes/requirements/music.md`, Keychain panel | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
 | 8. Scrobble service keys via Keychain | P1 | no | — | `.agents/notes/requirements/music.md`, Keychain panel | Per-user keys in Keychain, `.env` server secrets only, keys stay out of chat · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
 | 9. DB checklist: schema design principles | P1 | no | — | `.agents/notes/requirements/database.md` | 25 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
@@ -66,20 +66,20 @@ updated: 2026-12-29
 | 23. DB checklist: scaling | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
 | 24. DB checklist: event sourcing versus CRUD | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
 | 25. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/requirements/database.md` | 9 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 26. DB slice 5 workspace_id backfill | P1 | no | — | `src/db/workspace-schema.ts`, `src/server/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 · New implementation — BACKLOG until TODO fixes clear |
-| 27. DB slice 5 cross-tenant tests | P1 | no | — | `src/server/workspace-rls.ts` | Issue #322 · New implementation — BACKLOG until TODO fixes clear |
+| 26. DB slice 5 workspace_id backfill | P1 | no | — | `packages/client/src/db/workspace-schema.ts`, `packages/server/src/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 · New implementation — BACKLOG until TODO fixes clear |
+| 27. DB slice 5 cross-tenant tests | P1 | no | — | `packages/server/src/workspace-rls.ts` | Issue #322 · New implementation — BACKLOG until TODO fixes clear |
 | 28. DB slice 2 schema_version jsonb | P1 | no | — | `.agents/notes/plans/database-design.md` | Schema_version jsonb to land on dev · Issue #295 · New implementation — BACKLOG until TODO fixes clear |
-| 29. DB slice 3 wire security writes | P1 | no | — | `src/server/audit-outbox.ts` | Issue #296 · New implementation — BACKLOG until TODO fixes clear |
-| 30. DB slice 3 outbox relay loop | P1 | no | — | `src/db/audit-schema.ts`, `src/server/audit-outbox.ts` | Foundation on dev (PR #589) · Issue #296 · New implementation — BACKLOG until TODO fixes clear |
+| 29. DB slice 3 wire security writes | P1 | no | — | `packages/server/src/audit-outbox.ts` | Issue #296 · New implementation — BACKLOG until TODO fixes clear |
+| 30. DB slice 3 outbox relay loop | P1 | no | — | `packages/client/src/db/audit-schema.ts`, `packages/server/src/audit-outbox.ts` | Foundation on dev (PR #589) · Issue #296 · New implementation — BACKLOG until TODO fixes clear |
 | 31. DB slice 4 chat conversation seq | P1 | no | — | `.agents/notes/plans/database-design.md` | Read cursors, keyset pagination · Issue #297 · New implementation — BACKLOG until TODO fixes clear |
-| 32. DB slice 6 nodes writer switch-over | P1 | no | — | `src/db/nodes-schema.ts` | Foundation on dev (PR #504) · Issue #298 · New implementation — BACKLOG until TODO fixes clear |
-| 33. DB slice 6 backfill existing doc types | P1 | no | — | `src/db/nodes-schema.ts` | Issue #298 · New implementation — BACKLOG until TODO fixes clear |
+| 32. DB slice 6 nodes writer switch-over | P1 | no | — | `packages/client/src/db/nodes-schema.ts` | Foundation on dev (PR #504) · Issue #298 · New implementation — BACKLOG until TODO fixes clear |
+| 33. DB slice 6 backfill existing doc types | P1 | no | — | `packages/client/src/db/nodes-schema.ts` | Issue #298 · New implementation — BACKLOG until TODO fixes clear |
 | 34. DB slice 7 search projection | P1 | no | — | `.agents/notes/plans/database-design.md` | search_chunks tsvector GIN pg_trgm · Issue #299 · New implementation — BACKLOG until TODO fixes clear |
-| 35. DB blobs upload wiring | P1 | no | — | `src/db/blob-schema.ts`, `src/server/blob-store.ts` | Foundation on dev (PR #589) · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 36. DB blobs register media bytes | P1 | no | — | `src/server/blob-store.ts` | Music video bytes · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 37. DB blobs GC job | P1 | no | — | `src/server/blob-store.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 38. DB idempotency MCP API wiring | P1 | no | — | `src/db/idempotency-schema.ts`, `src/server/idempotency.ts` | Foundation on dev (PR #589) · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 39. DB idempotency expiry sweep | P1 | no | — | `src/server/idempotency.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 35. DB blobs upload wiring | P1 | no | — | `packages/client/src/db/blob-schema.ts`, `packages/server/src/blob-store.ts` | Foundation on dev (PR #589) · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 36. DB blobs register media bytes | P1 | no | — | `packages/server/src/blob-store.ts` | Music video bytes · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 37. DB blobs GC job | P1 | no | — | `packages/server/src/blob-store.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 38. DB idempotency MCP API wiring | P1 | no | — | `packages/client/src/db/idempotency-schema.ts`, `packages/server/src/idempotency.ts` | Foundation on dev (PR #589) · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 39. DB idempotency expiry sweep | P1 | no | — | `packages/server/src/idempotency.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
 | 40. DB production migrations generate migrate | P1 | no | — | `.agents/notes/plans/database-design.md` | Expand-contract · Issue #337 · New implementation — BACKLOG until TODO fixes clear |
 | 41. DB WAL PITR backup restore | P1 | no | — | `.agents/notes/plans/database-design.md` | Issue #337 · New implementation — BACKLOG until TODO fixes clear |
 | 42. Production serving setup | P1 | no | — | `.dev/ops/ensure-stack.sh` | Backup/restore on dev (PR #446); production serving remains · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
@@ -89,13 +89,13 @@ updated: 2026-12-29
 | 46. Anyone per-user SSH access | P1 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
 | 47. Anyone parameterised ops origin | P1 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
 | 48. Anyone locale region timezone | P1 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 49. Remote slice 6 update check | P1 | no | — | `.agents/notes/plans/remote-tailscale.md`, `src/panels/RemotePanel.tsx` | Slices 1–5 on dev; update check runs as dry-run, live apply remains · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
-| 50. Remote live login serve verification | P1 | no | — | `src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
+| 49. Remote slice 6 update check | P1 | no | — | `.agents/notes/plans/remote-tailscale.md`, `packages/client/src/panels/RemotePanel.tsx` | Slices 1–5 on dev; update check runs as dry-run, live apply remains · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
+| 50. Remote live login serve verification | P1 | no | — | `packages/client/src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
 | 51. Desktop tiling slice 13 | P1 | no | — | `.agents/notes/plans/desktop-tiling.md` | Slices 1–12 on dev · Issue #213 · New implementation — BACKLOG until TODO fixes clear |
-| 52. Declarative layout renderer | P1 | no | — | `.agents/notes/plans/declarative-layout.md`, `src/lib/declarative-layout/` | Schema slice 1 on dev · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 53. Declarative layout whole-shell tree | P1 | no | — | `src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 54. Declarative layout profiles as trees | P1 | no | — | `src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 55. Declarative layout edit mode | P1 | no | — | `src/lib/declarative-layout/` | Panels as elements · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 52. Declarative layout renderer | P1 | no | — | `.agents/notes/plans/declarative-layout.md`, `packages/client/src/lib/declarative-layout/` | Schema slice 1 on dev · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 53. Declarative layout whole-shell tree | P1 | no | — | `packages/client/src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 54. Declarative layout profiles as trees | P1 | no | — | `packages/client/src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 55. Declarative layout edit mode | P1 | no | — | `packages/client/src/lib/declarative-layout/` | Panels as elements · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
 | 56. Layout edit: sidebar always editable | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
 | 57. Layout edit: drag everything | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Chevrons placeable · Issue #225 · New implementation — BACKLOG until TODO fixes clear |
 | 58. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
@@ -104,12 +104,12 @@ updated: 2026-12-29
 | 61. VS Code format keybindings import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Issue #324 · New implementation — BACKLOG until TODO fixes clear |
 | 62. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved direction · Issue #324 · New implementation — BACKLOG until TODO fixes clear |
 | 63. VS Code format profiles import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | .code-profile lossless · Issue #324 · New implementation — BACKLOG until TODO fixes clear |
-| 64. Provision image decoder tools on desktop | P1 | no | — | `src/server/image-formats.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 65. Image PSB decoder | P1 | no | — | `src/server/image-decoders.ts` | HEIC JXL EXR RAW slices exist · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 66. Image HDR fidelity | P1 | no | — | `src/server/image-decoders.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 67. Image AI provider wiring | P1 | no | — | `src/server/image-import.ts` | BYO key plus local · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 68. Provision dwg2dxf binary | P1 | no | — | `src/server/dwg-convert.ts` | Import wired, fail-closed while the binary is provisioned · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
-| 69. Verify DWG import with real file | P1 | no | — | `src/server/dwg-convert.ts` | Issue #330 · New implementation — BACKLOG until TODO fixes clear |
+| 64. Provision image decoder tools on desktop | P1 | no | — | `packages/server/src/image-formats.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 65. Image PSB decoder | P1 | no | — | `packages/server/src/image-decoders.ts` | HEIC JXL EXR RAW slices exist · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 66. Image HDR fidelity | P1 | no | — | `packages/server/src/image-decoders.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 67. Image AI provider wiring | P1 | no | — | `packages/server/src/image-import.ts` | BYO key plus local · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 68. Provision dwg2dxf binary | P1 | no | — | `packages/server/src/dwg-convert.ts` | Import wired, fail-closed while the binary is provisioned · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
+| 69. Verify DWG import with real file | P1 | no | — | `packages/server/src/dwg-convert.ts` | Issue #330 · New implementation — BACKLOG until TODO fixes clear |
 | 70. CAD proprietary format status notes | P1 | no | — | `.agents/notes/requirements/fusion360.md`, `.agents/notes/plans/cad-import.md` | Open formats real decoders on dev · Issue #331 · New implementation — BACKLOG until TODO fixes clear |
 | 71. Adopt planegcs CAD solver | P1 | no | — | `.agents/notes/requirements/fusion360.md` | Replace custom LM · Issue #326 · New implementation — BACKLOG until TODO fixes clear |
 | 72. Licensed colour books import only | P1 | no | — | `.agents/notes/requirements/illustrator.md` | Licensed books import-only; Pantone stays user-supplied · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
@@ -118,10 +118,10 @@ updated: 2026-12-29
 | 75. Language pack ICU approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved: runtime-editable locale files, compile-free; implementation in BACKLOG · New implementation — BACKLOG until TODO fixes clear |
 | 76. Language pack RTL approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved: runtime-editable locale files, compile-free; implementation in BACKLOG · New implementation — BACKLOG until TODO fixes clear |
 | 77. Language pack distribution | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved: runtime-editable locale files, compile-free; implementation in BACKLOG · New implementation — BACKLOG until TODO fixes clear |
-| 78. Browser named tab groups | P2 | no | — | `.agents/notes/requirements/ux.md`, `src/panels/BrowserPanel.tsx` | 1 open UX box: P2 tab groups, vertical tabs and picture-in-picture on dev; named/coloured browser tab groups remain to build (group model, persistence, UI) · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
+| 78. Browser named tab groups | P2 | no | — | `.agents/notes/requirements/ux.md`, `packages/client/src/panels/BrowserPanel.tsx` | 1 open UX box: P2 tab groups, vertical tabs and picture-in-picture on dev; named/coloured browser tab groups remain to build (group model, persistence, UI) · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 | 79. Keychain sharing with expiry | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 health strip on dev; sharing with expiry remains · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 | 80. Database data diff and scheduled exports | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 Data diff between environments; scheduled exports · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
-| 81. Document collaboration transport | P2 | no | — | `.agents/notes/requirements/ux.md`, `src/lib/document/collaboration.ts` | 1 open UX box: P2 citation manager on dev; presence is local-only and live websocket diff transport between clients remains to wire · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
+| 81. Document collaboration transport | P2 | no | — | `.agents/notes/requirements/ux.md`, `packages/client/src/lib/document/collaboration.ts` | 1 open UX box: P2 citation manager on dev; presence is local-only and live websocket diff transport between clients remains to wire · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 | 82. Diagram real-time cursors | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 real-time cursors when collaboration lands · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 | 83. PCB custom design rules parity | P2 | no | — | `.agents/notes/requirements/kicad.md` | 457 checked 76 open · Issue #290 · New implementation — BACKLOG until TODO fixes clear |
 | 84. PCB placement routing parity | P2 | no | — | `.agents/notes/requirements/kicad.md` | Issue #290 · New implementation — BACKLOG until TODO fixes clear |
@@ -157,8 +157,8 @@ updated: 2026-12-29
 | 114. Video privacy safety parity | P3 | no | — | `.agents/notes/requirements/video.md` | 383 checked 93 open · Issue #289 · New implementation — BACKLOG until TODO fixes clear |
 | 115. Video OpenSubtitles key wiring | P3 | no | — | `.agents/notes/requirements/video.md` | Key is DECISIONS · Issue #289 · New implementation — BACKLOG until TODO fixes clear |
 | 116. Anyone invite flow | P3 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear · Mechanism to rethink: host login is the gate, invite links may work as well |
-| 117. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Ceremony on desktop origin outstanding · Issue #255 · Optional · New implementation — BACKLOG until TODO fixes clear |
-| 118. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Verify ceremony after enrolment · Issue #255 · Optional · New implementation — BACKLOG until TODO fixes clear |
+| 117. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `packages/server/src/resolve-passkey-config.ts` | Ceremony on desktop origin outstanding · Issue #255 · Optional · New implementation — BACKLOG until TODO fixes clear |
+| 118. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `packages/server/src/resolve-passkey-config.ts` | Verify ceremony after enrolment · Issue #255 · Optional · New implementation — BACKLOG until TODO fixes clear |
 | 119. Image canvas surfaces parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | 1 checked 749 open compound · Issue #282 · New implementation — BACKLOG until TODO fixes clear |
 | 120. Image co-edit parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Issue #282 · New implementation — BACKLOG until TODO fixes clear |
 | 121. Image compound clauses flip | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Issue #282 · New implementation — BACKLOG until TODO fixes clear |

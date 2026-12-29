@@ -31,8 +31,11 @@ import {
   templateCategories,
   toggleRecentPin,
   unitToPoints,
-} from '../../../src/lib/illustrator/lifecycle';
-import { createDocument, defaultAppearance } from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/lifecycle';
+import {
+  createDocument,
+  defaultAppearance,
+} from '../../../packages/client/src/lib/illustrator/model';
 
 const session = (over: Partial<DocumentSession> = {}): DocumentSession => ({
   documentId: 7,

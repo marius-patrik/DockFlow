@@ -4,7 +4,7 @@ import path from 'node:path';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
- * src/db must be created by a checked-in migration in src/server/db/migrations/, so a
+ * packages/client/src/db must be created by a checked-in migration in packages/server/src/db/migrations/, so a
  * schema change without `bun run db:generate` fails here instead of
  * silently relying on db:push in production.
  */
@@ -13,12 +13,12 @@ const root = path.join(import.meta.dir, '..', '..', '..');
 function schemaTables(): string[] {
   const names = new Set<string>();
   const files = [
-    ...readdirSync(path.join(root, 'src/db'))
+    ...readdirSync(path.join(root, 'packages/client/src/db'))
       .filter((f) => f.endsWith('schema.ts'))
-      .map((f) => path.join(root, 'src/db', f)),
-    ...readdirSync(path.join(root, 'src/db/tables'))
+      .map((f) => path.join(root, 'packages/client/src/db', f)),
+    ...readdirSync(path.join(root, 'packages/client/src/db/tables'))
       .filter((f) => f.endsWith('.ts'))
-      .map((f) => path.join(root, 'src/db/tables', f)),
+      .map((f) => path.join(root, 'packages/client/src/db/tables', f)),
   ];
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
@@ -28,10 +28,10 @@ function schemaTables(): string[] {
 }
 
 function migrationSql(): string {
-  return readdirSync(path.join(root, 'src/server/db/migrations'))
+  return readdirSync(path.join(root, 'packages/server/src/db/migrations'))
     .filter((f) => f.endsWith('.sql'))
     .sort()
-    .map((f) => readFileSync(path.join(root, 'src/server/db/migrations', f), 'utf8'))
+    .map((f) => readFileSync(path.join(root, 'packages/server/src/db/migrations', f), 'utf8'))
     .join('\n');
 }
 
@@ -44,9 +44,9 @@ describe('db migrations', () => {
 
   test('journal entries match migration files', () => {
     const journal = JSON.parse(
-      readFileSync(path.join(root, 'src/server/db/migrations/meta/_journal.json'), 'utf8'),
+      readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     ) as { entries: { tag: string }[] };
-    const files = readdirSync(path.join(root, 'src/server/db/migrations'))
+    const files = readdirSync(path.join(root, 'packages/server/src/db/migrations'))
       .filter((f) => f.endsWith('.sql'))
       .map((f) => f.replace(/\.sql$/, ''))
       .sort();

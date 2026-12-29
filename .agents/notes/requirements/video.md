@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.20). Panel id `video`, component
-`src/panels/VideoPanel.tsx`. VLC parity 382/474 in
+`packages/client/src/panels/VideoPanel.tsx`. VLC parity 382/474 in
 [`video.md`](video.md); parity work
 is deferred behind the client-working freeze.
 
@@ -34,12 +34,12 @@ probing and transcoding on the server.
 
 ### API / data
 
-- tRPC router `video` (`src/server/video.ts` plus the
-  `src/server/video-*.ts` procedure modules), session-gated and
+- tRPC router `video` (`packages/server/src/video.ts` plus the
+  `packages/server/src/video-*.ts` procedure modules), session-gated and
   owner-scoped; every procedure is auto-projected as an MCP tool.
 - Per-account Postgres tables: `video_library_items`,
   `video_playlists`, `video_playlist_items`, `video_bookmarks`
-  (`src/db/tables/video-*.ts`), with localStorage mirrors.
+  (`packages/client/src/db/tables/video-*.ts`), with localStorage mirrors.
 - Probing, remux/transcode, subtitle extraction and the HLS segment
   cache run server-side; the client reports capabilities and plays
   the chosen stream. Per-user subtitle-service keys belong in the
@@ -177,7 +177,7 @@ probing and transcoding on the server.
 - [x] ISO disc images (DVD/Blu-ray structure) (§22) — slice 6/22 disc pipeline; slice 37 disc plan action
 - [x] Unknown container: ffprobe sniffing wins over extension — slice 37: `classifyContainer` probe-first with sniff-wins verdict, unknown → probe action, never refused on extension
 
-## 3. Video Codecs (decode, direct or transcoded) — slice 38: catalogue (`src/lib/video-codecs.ts`), classify/plan/HDR/geometry engine, Codecs sidebar section, `video.codec*` auto-MCP
+## 3. Video Codecs (decode, direct or transcoded) — slice 38: catalogue (`packages/client/src/lib/video-codecs.ts`), classify/plan/HDR/geometry engine, Codecs sidebar section, `video.codec*` auto-MCP
 
 - [x] H.264/AVC all profiles/levels incl. 10-bit Hi10P (transcode where needed) — slice 38: Hi10P detected from profile/pix_fmt, transcodes server-side, `video.codecPlan`
 - [x] H.265/HEVC 8/10/12-bit, Main/Main10/Main12, range extensions — slice 38: catalogue profiles/bit depths, direct only where client probes HEVC
@@ -196,7 +196,7 @@ probing and transcoding on the server.
 - [x] Rotation metadata (phone videos) honoured; manual rotate override — slice 38: geometry plan honours metadata, manual override wins (incl. clearing), §8 display rotate
 - [x] Codec not browser-decodable → transparent server transcode, no user action — slice 38: codec plan direct only when client-probed, unknown codecs attempt transcode, never refused
 
-## 4. Audio Codecs & Tracks (decode) — slice 39: catalogue (`src/lib/video-audio-codecs.ts`), classify/plan/layout/track-selection engine, Audio codecs sidebar section, `video.audioCodec*` auto-MCP
+## 4. Audio Codecs & Tracks (decode) — slice 39: catalogue (`packages/client/src/lib/video-audio-codecs.ts`), classify/plan/layout/track-selection engine, Audio codecs sidebar section, `video.audioCodec*` auto-MCP
 
 - [x] AAC (LC/HE-AAC v1/v2), MP3, MP2, Opus, Vorbis, FLAC, ALAC — slice 39: catalogue + HE-AAC SBR/PS detection, direct where client-probed else transparent transcode, `video.audioCodecPlan`
 - [x] AC-3, E-AC-3 (Dolby Digital Plus), DTS, DTS-HD MA, DTS:X status — slice 39: DTS:X object status stated in Audio codecs section, core/HD-MA bed decodes server-side
@@ -392,7 +392,7 @@ probing and transcoding on the server.
 - [x] Cover art view/save; attached files list/extract (MKV attachments) (slice 14)
 - [x] Hash/checksum of file; verify against known-good status (slice 14)
 
-## 14. Chapters, Bookmarks & Editions — chapters depth: engine (`src/lib/video-chapters.ts`), Chapters sidebar section, `video.chapters*` auto-MCP
+## 14. Chapters, Bookmarks & Editions — chapters depth: engine (`packages/client/src/lib/video-chapters.ts`), Chapters sidebar section, `video.chapters*` auto-MCP
 
 - [x] Chapter next/previous hotkeys + menu with names — chapters depth: dedicated rebindable Alt+Left/Right/Home/End/C catalogue with conflict readout, named menu with active entry + navigation readout (restart-current preserved)
 - [x] Chapter markers + names on timeline hover (slice 13)
@@ -550,7 +550,7 @@ probing and transcoding on the server.
 
 ## 27. Hotkeys (VLC defaults, rebindable)
 
-Slice 24: full catalogue as data (`src/lib/video-hotkeys.ts`, 51
+Slice 24: full catalogue as data (`packages/client/src/lib/video-hotkeys.ts`, 51
 commands) registered in the shared keybinding registry, gated to the
 active Video panel, rebindable in Settings → Keybindings; hard-coded
 panel keydown handler deleted; panel-scoped bindings win over ungated
@@ -636,7 +636,7 @@ video-smoke all ok).
 - [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
 - [x] Context-bus producer: current media/position/selection sendable to Chat
 
-## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies; slice 35: multi-view/theatre/profile-defaults/release-calendar/HDR depth (`src/lib/video-and-more.ts`), And more sidebar section, `video.more*` auto-MCP
+## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies; slice 35: multi-view/theatre/profile-defaults/release-calendar/HDR depth (`packages/client/src/lib/video-and-more.ts`), And more sidebar section, `video.more*` auto-MCP
 
 - [x] Storyboard seek thumbnails + scene-detection chapter index
 - [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7 + chapters depth manual markers; audio fingerprint pending
@@ -668,7 +668,7 @@ video-smoke all ok).
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
 - [x] Playback analytics for own library (time watched, completion) private
 
-## 33. Menus (VLC menu tree equivalents) — slice 30: Menus sidebar section, 8-menu catalogue (`src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why
+## 33. Menus (VLC menu tree equivalents) — slice 30: Menus sidebar section, 8-menu catalogue (`packages/client/src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why
 
 - [x] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent
 - [x] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time
@@ -681,7 +681,7 @@ video-smoke all ok).
 - [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding — partial slice 30: every item carries command id + MCP procedure where one exists; omnibar registration + rebindable keys only where a hotkey already exists
 - [x] Menu state reflects live pipeline (disabled items explain why via tooltip)
 
-## 34. Effects & Filters (named VLC set) — slice 31: Effects sidebar section, catalogue (`src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP
+## 34. Effects & Filters (named VLC set) — slice 31: Effects sidebar section, catalogue (`packages/client/src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP
 
 - [x] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain — slice 12 chain, catalogued slice 31
 - [x] Audio: normalisation, resampler quality, channel remapping matrix editor — slice 31: 2×8 matrix editor (L/R out, L R C LFE Ls Rs Lb Rb in) as pan stage
@@ -694,7 +694,7 @@ video-smoke all ok).
 - [x] Filter chain editor: order, per-filter bypass, save/load chain presets — slice 31: chain editor with move/bypass/remove, built-in + user presets persisted, JSON round-trip
 - [ ] Effects preview before/after split view; CPU cost readout per filter — partial slice 31: split preview of live adjustment filter over test pattern + relative CPU cost per effect and chain verdict; split over actual playing frame remains
 
-## 35. Encoding / Muxing Matrix (convert + sout) — slice 32: catalogue (`src/lib/video-encoding.ts`), advanced options in convert dialog, `video.encodingCatalogue/jobRetry` auto-MCP
+## 35. Encoding / Muxing Matrix (convert + sout) — slice 32: catalogue (`packages/client/src/lib/video-encoding.ts`), advanced options in convert dialog, `video.encodingCatalogue/jobRetry` auto-MCP
 
 - [x] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw — slice 32: raw .h264 elementary profile + muxer catalogue, smoke-encoded
 - [x] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes — slice 32: encoder catalogue with presets/tunes/profiles validated client+server
@@ -707,7 +707,7 @@ video-smoke all ok).
 - [x] Faststart (moov front) + fragmented MP4 output options — slice 32: fragmented option (frag_keyframe/empty_moov/default_base_moof), smoke-verified moof
 - [x] Encode logs retained per job; failed job shows ffmpeg tail + retry — slice 32: log tail in job list + one-click retry of identical typed request (`video.jobRetry`)
 
-## 36. Access Modules & Protocols (named) — slice 33: catalogue (`src/lib/video-access.ts`), classifier, human error mapping + action buttons, Access sidebar section, `video.access*` auto-MCP
+## 36. Access Modules & Protocols (named) — slice 33: catalogue (`packages/client/src/lib/video-access.ts`), classifier, human error mapping + action buttons, Access sidebar section, `video.access*` auto-MCP
 
 - [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — partial slice 5 + slice 33 catalogue: smb/nfs host-mount status, classifier strips credentials
 - [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
@@ -720,7 +720,7 @@ video-smoke all ok).
 - [ ] archive (zip/rar) + iso image access (§2) — partial slice 33: classified by extension, extraction/disc pipeline opens entries
 - [x] Access-module errors map to human messages with retry/edit-URL actions — slice 33: engine mapping + panel Retry/Edit URL buttons + credentials hint
 
-## 37. Multi-Window, Session & State — slice 34: engine (`src/lib/video-session.ts`), Session sidebar section, `video.session*` auto-MCP
+## 37. Multi-Window, Session & State — slice 34: engine (`packages/client/src/lib/video-session.ts`), Session sidebar section, `video.session*` auto-MCP
 
 - [ ] Session restore: open players, positions, queues, rates, tracks restored — partial slice 34: snapshot model + recovery plan (paused, clamped); wiring restore into live panels remains
 - [x] Per-file state: position, rate, volume, tracks, delays, adjustments, bookmarks — slice 34: FileState record + LRU upsert

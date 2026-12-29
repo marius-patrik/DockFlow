@@ -9,7 +9,7 @@ and the Agent panel polls for the reply.
 
 ## Locations
 
-Base directory resolution (`src/server/assistant-bridge-dir.ts`):
+Base directory resolution (`packages/server/src/assistant-bridge-dir.ts`):
 `ASSISTANT_BRIDGE_DIR` in Dockflow's `.env` (the legacy alias
 `PERCY_BRIDGE_DIR` also works) wins; otherwise a legacy mailbox at
 `../../assistant-bridge/` relative to the checkout is used when its
