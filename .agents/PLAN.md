@@ -4,7 +4,7 @@ canonical: .agents/PLAN.md
 symlink: PLAN.md
 sections: [TODO, BACKLOG, DECISIONS]
 self-maintaining: true
-rows: 162
+rows: 157
 updated: 2026-12-29
 ---
 
@@ -30,7 +30,7 @@ updated: 2026-12-29
 
 **Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`.dev/scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item and renumbers 1..N, and the merge-artefacts gate enforces section placement and sequential numbers.
 
-**Counts:** 162 open rows = 88 TODO + 40 BACKLOG + 34 DECISIONS. One row is one task: no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
+**Counts:** 157 open rows = 83 TODO + 40 BACKLOG + 34 DECISIONS. One row is one task: no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
 
 ## TODO
 
