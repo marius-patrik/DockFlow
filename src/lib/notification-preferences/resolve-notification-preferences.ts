@@ -23,5 +23,16 @@ export function resolveNotificationPreferences(
     quietHours: toggle('general.quietHours', stock.quietHours),
     quietHoursStart: clampHour(values['general.quietHoursStart'], stock.quietHoursStart),
     quietHoursEnd: clampHour(values['general.quietHoursEnd'], stock.quietHoursEnd),
+    backgroundTasks: toggle('general.backgroundTaskNotifications', stock.backgroundTasks),
+    backgroundTaskMinSeconds: clampBackgroundTaskMinSeconds(
+      values['general.backgroundTaskMinSeconds'],
+      stock.backgroundTaskMinSeconds,
+    ),
   };
+}
+
+/** Long-task threshold in whole seconds, 0 (every run) to 300. */
+function clampBackgroundTaskMinSeconds(value: unknown, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(300, Math.max(0, Math.round(value)));
 }

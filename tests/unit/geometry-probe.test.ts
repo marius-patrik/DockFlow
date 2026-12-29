@@ -206,3 +206,19 @@ describe('geometry probe engine', () => {
     expect(measureGeometry(input).some((m) => m.id.startsWith('statusbar'))).toBe(false);
   });
 });
+
+describe('geometry probe alignment (UX §6)', () => {
+  test('shared centre line and left edge pass on the stock shell', () => {
+    const alignment = measureGeometry(stockInput()).filter((m) => m.kind === 'alignment');
+    expect(alignment.map((m) => m.id).sort()).toEqual(['sidebar:alignment', 'titlebar:alignment']);
+    expect(alignment.every((m) => m.value === 0 && m.status === 'pass')).toBe(true);
+  });
+
+  test('an element sitting high in its bar fails alignment', () => {
+    const input = stockInput();
+    input.regions[0]!.elements[1] = rect('omnibar', 108, 0, 408, 27);
+    const titlebar = measureGeometry(input).find((m) => m.id === 'titlebar:alignment');
+    expect(titlebar?.status).toBe('fail');
+    expect(titlebar?.value).toBeGreaterThan(2);
+  });
+});

@@ -26,9 +26,11 @@ import { createBellAnnouncer } from '@/lib/accessibility/create-bell-announcer';
 import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
+import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
+import type { PanelId } from '@/lib/layout/panel-ids';
 import { openTerminalSession } from '@/lib/layout/panels';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { terminalFindMatches } from '@/lib/panel-ux/terminal-find-matches';
@@ -415,17 +417,41 @@ export function TerminalPanel(props?: TerminalPanelProps) {
     // emit OSC 7/633 natively work without injection); the
     // terminal.shellIntegration setting only controls hook injection.
     setIntegrationState(EMPTY_SHELL_INTEGRATION_STATE);
+    // Long-command notification (UX §13, salvaged from PR #884): a
+    // submitted command starts the clock, OSC 633 D stops it; the
+    // threshold setting filters quick runs and watching the terminal
+    // is its own notification. Local mirror for cwd/exit at D time.
+    let integration = EMPTY_SHELL_INTEGRATION_STATE;
+    let commandStartedAt: number | null = null;
     setBlockTracking((state) => ({ ...state, pending: null, promptLine: null }));
     const bufferLine = () => terminal.buffer.active.baseY + terminal.buffer.active.cursorY;
     const oscDisposables = [
       terminal.parser.registerOscHandler(633, (payload) => {
-        setIntegrationState((state) => applyShellIntegrationOsc(state, payload));
+        integration = applyShellIntegrationOsc(integration, payload);
+        setIntegrationState(integration);
         if (blocksEnabledRef.current && (payload === 'A' || payload.startsWith('A;'))) {
           const line = bufferLine();
           setBlockTracking((state) => foldCommandBlock(state, { type: 'prompt', line }));
         } else if (payload === 'D' || payload.startsWith('D;')) {
           const raw = payload.slice(2);
           const exit = raw === '' ? 0 : Number.parseInt(raw, 10);
+          const startedAt = commandStartedAt;
+          commandStartedAt = null;
+          if (startedAt !== null && !Number.isNaN(exit)) {
+            const failed = exit !== 0;
+            notifyBackgroundTask({
+              panelId: panelId as PanelId,
+              outcome: failed ? 'failed' : 'complete',
+              title: i18n.t(
+                failed ? 'terminalPanel.commandFailed' : 'terminalPanel.commandFinished',
+              ),
+              description: [i18n.t('terminalPanel.exitCode', { code: exit }), integration.cwd]
+                .filter(Boolean)
+                .join(' · '),
+              openLabel: i18n.t('terminalPanel.openTerminal'),
+              durationMs: Date.now() - startedAt,
+            });
+          }
           const tracking = blockTrackingRef.current;
           if (blocksEnabledRef.current && tracking.pending) {
             const start = (tracking.promptLine ?? bufferLine()) + 1;
@@ -444,6 +470,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             );
           }
         } else if (payload.startsWith('E;')) {
+          commandStartedAt ??= Date.now();
           recordSubmitted(
             applyShellIntegrationOsc(EMPTY_SHELL_INTEGRATION_STATE, payload).lastCommand ?? '',
           );
@@ -451,7 +478,8 @@ export function TerminalPanel(props?: TerminalPanelProps) {
         return true;
       }),
       terminal.parser.registerOscHandler(7, (payload) => {
-        setIntegrationState((state) => applyOsc7Cwd(state, payload));
+        integration = applyOsc7Cwd(integration, payload);
+        setIntegrationState(integration);
         return true;
       }),
     ];
@@ -490,7 +518,10 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
       const tracked = trackCommandLine(typedLine, data);
       typedLine = tracked.line;
-      for (const committed of tracked.committed) recordSubmitted(committed);
+      for (const committed of tracked.committed) {
+        commandStartedAt ??= Date.now();
+        recordSubmitted(committed);
+      }
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
       // must never reach the PTY even if the terminal kept focus.
       if (document.querySelector('[data-slot="dialog-content"]')) return;
