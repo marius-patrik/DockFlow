@@ -33,11 +33,7 @@ export function subtitleProviderStatusText(
   provider: ProviderConfigStatus | undefined,
 ): string {
   if (!provider) return t('video.privacy.providerChecking');
-  const source = t(
-    provider.apiKeySource === 'user'
-      ? 'video.privacy.providerSourceUser'
-      : 'video.privacy.providerSourceServer',
-  );
+  const source = t('video.privacy.providerSourceUser');
   if (provider.downloadConfigured) return t('video.privacy.providerReadyDownload', { source });
   if (provider.searchConfigured) return t('video.privacy.providerReadySearch', { source });
   return t('video.privacy.providerNotConfigured');

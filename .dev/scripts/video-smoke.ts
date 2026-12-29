@@ -935,12 +935,12 @@ check(
     'subtitleProviderClear' in videoRouter._def.procedures,
 );
 check(
-  'subtitle provider credentials: user setting > env, status secret-free (§7/§28)',
-  providerConfigStatus(null, null).searchConfigured === false &&
-    providerConfigStatus(null, { apiKey: 'env' }).apiKeySource === 'server-env' &&
-    resolveProviderCredentials({ apiKey: 'mine' }, { apiKey: 'env' }).apiKey === 'mine' &&
+  'subtitle provider credentials: account Keychain key only, status secret-free (§7/§28)',
+  providerConfigStatus(null).searchConfigured === false &&
+    providerConfigStatus({ apiKey: 'mine' }).apiKeySource === 'user' &&
+    resolveProviderCredentials({ apiKey: 'mine' }).apiKey === 'mine' &&
     !JSON.stringify(
-      providerConfigStatus({ apiKey: 'smoke-secret', username: 'u', password: 'pw' }, null),
+      providerConfigStatus({ apiKey: 'smoke-secret', username: 'u', password: 'pw' }),
     ).includes('smoke-secret') &&
     mergeProviderCredentials({ apiKey: 'k', username: 'u', password: 'p' }, { apiKey: '' })
       .apiKey === null,

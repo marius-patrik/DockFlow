@@ -73,7 +73,7 @@ export interface ProviderCredentials {
   password: string | null;
 }
 
-export type ProviderCredentialSource = 'user' | 'server-env' | null;
+export type ProviderCredentialSource = 'user' | null;
 
 export interface ProviderConfigStatus {
   /** Search needs only an API key. */
@@ -123,24 +123,17 @@ export function mergeProviderCredentials(
 }
 
 /**
- * Resolve effective provider credentials. The user's own saved setting
- * wins per field; the server environment is only a fallback for
- * deployments that pre-configure a shared key. No key is hardcoded.
+ * Resolve the account's own provider credentials. The key and account
+ * login belong to the account (its Keychain service key, encrypted per
+ * user); there is no server-environment credential, so one account's
+ * key or quota is never spent by another. No key is hardcoded.
  */
 export function resolveProviderCredentials(
   user: Partial<ProviderCredentials> | null | undefined,
-  env: Partial<ProviderCredentials> | null | undefined,
 ): ProviderCredentials & { status: ProviderConfigStatus } {
   const own = normalizeProviderCredentials(user);
-  const fallback = normalizeProviderCredentials(env);
-  const pick = (field: keyof ProviderCredentials) => own[field] ?? fallback[field];
-  const source = (field: keyof ProviderCredentials): ProviderCredentialSource =>
-    own[field] ? 'user' : fallback[field] ? 'server-env' : null;
-  const apiKey = pick('apiKey');
-  const username = pick('username');
-  const password = pick('password');
-  const accountSource =
-    username && password ? (own.username && own.password ? 'user' : 'server-env') : null;
+  const { apiKey, username, password } = own;
+  const accountSource: ProviderCredentialSource = username && password ? 'user' : null;
   return {
     apiKey,
     username,
@@ -148,7 +141,7 @@ export function resolveProviderCredentials(
     status: {
       searchConfigured: apiKey !== null,
       downloadConfigured: apiKey !== null && username !== null && password !== null,
-      apiKeySource: source('apiKey'),
+      apiKeySource: apiKey ? 'user' : null,
       accountSource,
       userConfigured: Boolean(own.apiKey || own.username || own.password),
     },
@@ -158,9 +151,8 @@ export function resolveProviderCredentials(
 /** Status-only view: safe to return to the client, carries no secret. */
 export function providerConfigStatus(
   user: Partial<ProviderCredentials> | null | undefined,
-  env: Partial<ProviderCredentials> | null | undefined,
 ): ProviderConfigStatus {
-  return resolveProviderCredentials(user, env).status;
+  return resolveProviderCredentials(user).status;
 }
 
 export function rankProviderResults(

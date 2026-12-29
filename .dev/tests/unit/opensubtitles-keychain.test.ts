@@ -1,0 +1,100 @@
+import { describe, expect, test } from 'bun:test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { validateOpenSubtitlesCredentials } from '../../../packages/client/src/lib/service-keys/validate-opensubtitles-credentials';
+import { legacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/read-opensubtitles-credentials';
+import { removeLegacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/remove-legacy-opensubtitles-file';
+import { resolveOpenSubtitlesCredentials } from '../../../packages/server/src/opensubtitles/resolve-opensubtitles-credentials';
+import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
+
+describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
+  test('validator normalises a full credential and accepts key-only', () => {
+    expect(
+      validateOpenSubtitlesCredentials({
+        apiKey: '  test-key-123456  ',
+        username: ' viewer ',
+        password: 'test-pass',
+      }),
+    ).toEqual({ apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' });
+    expect(validateOpenSubtitlesCredentials({ apiKey: 'test-key-123456' })).toEqual({
+      apiKey: 'test-key-123456',
+      username: null,
+      password: null,
+    });
+    expect(validateOpenSubtitlesCredentials({})).toEqual({
+      apiKey: null,
+      username: null,
+      password: null,
+    });
+  });
+
+  test('validator refuses unusable fields with named reasons', () => {
+    expect(() => validateOpenSubtitlesCredentials({ apiKey: 'has spaces in it' })).toThrow(
+      'no spaces',
+    );
+    expect(() => validateOpenSubtitlesCredentials({ apiKey: 'short' })).toThrow('too short');
+    expect(() =>
+      validateOpenSubtitlesCredentials({ apiKey: 'test-key-123456', password: 'test-pass' }),
+    ).toThrow('username beside the password');
+    expect(() =>
+      validateOpenSubtitlesCredentials({ username: 'two words', password: 'test-pass' }),
+    ).toThrow('no spaces');
+    expect(() =>
+      validateOpenSubtitlesCredentials({
+        username: 'viewer',
+        password: 'x'.repeat(513),
+      }),
+    ).toThrow('looks wrong');
+  });
+
+  test('resolution reads the account key only: OPENSUBTITLES_* env is not a credential', async () => {
+    const previous = {
+      apiKey: process.env.OPENSUBTITLES_API_KEY,
+      username: process.env.OPENSUBTITLES_USERNAME,
+      password: process.env.OPENSUBTITLES_PASSWORD,
+    };
+    process.env.OPENSUBTITLES_API_KEY = 'env-test-key-123456';
+    process.env.OPENSUBTITLES_USERNAME = 'env-viewer';
+    process.env.OPENSUBTITLES_PASSWORD = 'env-test-pass';
+    try {
+      const resolved = await resolveOpenSubtitlesCredentials('opensubtitles-test-no-such-user');
+      expect(resolved.apiKey).toBeNull();
+      expect(resolved.username).toBeNull();
+      expect(resolved.password).toBeNull();
+      expect(resolved.status.searchConfigured).toBe(false);
+      expect(resolved.status.downloadConfigured).toBe(false);
+    } finally {
+      for (const [name, value] of [
+        ['OPENSUBTITLES_API_KEY', previous.apiKey],
+        ['OPENSUBTITLES_USERNAME', previous.username],
+        ['OPENSUBTITLES_PASSWORD', previous.password],
+      ] as const) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
+  });
+
+  test('legacy plaintext removal deletes the file so removal cannot resurrect it', async () => {
+    const userId = 'opensubtitles-test-legacy-user';
+    const file = legacyOpenSubtitlesFile(userId);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify({ apiKey: 'legacy-test-key' }), 'utf8');
+    expect(await Bun.file(file).exists()).toBe(true);
+    await removeLegacyOpenSubtitlesFile(userId);
+    expect(await Bun.file(file).exists()).toBe(false);
+    // Removing again (no file) is a clean no-op.
+    await removeLegacyOpenSubtitlesFile(userId);
+    expect(await Bun.file(file).exists()).toBe(false);
+  });
+
+  test('connection test reports the account state without any secret', async () => {
+    const result = await testOpenSubtitlesConnection({
+      apiKey: null,
+      username: null,
+      password: null,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toBe('No OpenSubtitles API key saved for this account yet.');
+  });
+});

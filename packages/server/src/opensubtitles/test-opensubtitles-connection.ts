@@ -25,7 +25,7 @@ export async function testOpenSubtitlesConnection(
       ok: false,
       searchReady: false,
       downloadReady: false,
-      message: 'No OpenSubtitles API key saved for this account or on the server.',
+      message: 'No OpenSubtitles API key saved for this account yet.',
     };
   }
   const headers = {

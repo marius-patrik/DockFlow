@@ -1,5 +1,6 @@
 import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { validateOpenSubtitlesCredentials } from '@dockflow/client/lib/service-keys/validate-opensubtitles-credentials';
 import {
   captionStatus,
   cuesToFormat,
@@ -24,10 +25,7 @@ import {
   legacyOpenSubtitlesFile,
   readOpenSubtitlesUserCredentials,
 } from './opensubtitles/read-opensubtitles-credentials';
-import {
-  openSubtitlesEnvCredentials,
-  resolveOpenSubtitlesCredentials,
-} from './opensubtitles/resolve-opensubtitles-credentials';
+import { resolveOpenSubtitlesCredentials } from './opensubtitles/resolve-opensubtitles-credentials';
 import { storeOpenSubtitlesCredentials } from './opensubtitles/store-opensubtitles-credentials';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -40,9 +38,9 @@ import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-pa
  * OpenSubtitles-class provider search/download by movie hash.
  * Credentials are the account's Keychain service key
  * (keychain.serviceKeys, also editable here via subtitleProviderSet),
- * encrypted per user and never returned; OPENSUBTITLES_API_KEY /
- * OPENSUBTITLES_USERNAME / OPENSUBTITLES_PASSWORD in .env remain a
- * server-secret fallback. Without either, procedures say so plainly
+ * encrypted per user and never returned; `.env` holds server secrets
+ * only, so there is no shared host credential. Without a saved key,
+ * procedures say so plainly
  * instead of faking results. No key is hardcoded. Auto-MCP via video.*.
  */
 
@@ -132,7 +130,7 @@ async function providerFetch(
     throw new TRPCError({
       code: 'PRECONDITION_FAILED',
       message:
-        'Subtitle provider is not configured: add your own OpenSubtitles API key in Keychain → Service keys or Video → Subtitles (free key from opensubtitles.com), or set OPENSUBTITLES_API_KEY on the server. Local/auto-load subtitles work without it.',
+        'Subtitle provider is not configured: add your own OpenSubtitles API key in Keychain → Service keys or Video → Subtitles (free key from opensubtitles.com). Local/auto-load subtitles work without it.',
     });
   return fetch(`https://api.opensubtitles.com/api/v1${pathname}`, {
     ...init,
@@ -439,7 +437,7 @@ export const videoSubtitleProcedures = {
         throw new TRPCError({
           code: 'PRECONDITION_FAILED',
           message:
-            'Subtitle download needs your OpenSubtitles account: add username + password in Keychain → Service keys or Video → Subtitles (or OPENSUBTITLES_USERNAME/PASSWORD on the server).',
+            'Subtitle download needs your OpenSubtitles account: add username + password in Keychain → Service keys or Video → Subtitles.',
         });
       const login = await providerFetch(ctx.session.user.id, '/login', {
         method: 'POST',
@@ -504,10 +502,7 @@ export const videoSubtitleProcedures = {
 
   /** Provider configuration status for the caller — booleans only. */
   subtitleProviderStatus: protectedProcedure.query(async ({ ctx }) =>
-    providerConfigStatus(
-      await readOpenSubtitlesUserCredentials(ctx.session.user.id),
-      openSubtitlesEnvCredentials(),
-    ),
+    providerConfigStatus(await readOpenSubtitlesUserCredentials(ctx.session.user.id)),
   ),
 
   /**
@@ -528,8 +523,17 @@ export const videoSubtitleProcedures = {
         await readOpenSubtitlesUserCredentials(ctx.session.user.id),
         input,
       );
-      await writeUserCredentials(ctx.session.user.id, merged);
-      return providerConfigStatus(merged, openSubtitlesEnvCredentials());
+      let validated: ReturnType<typeof validateOpenSubtitlesCredentials>;
+      try {
+        validated = validateOpenSubtitlesCredentials(merged);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Invalid OpenSubtitles credentials',
+        });
+      }
+      await writeUserCredentials(ctx.session.user.id, validated);
+      return providerConfigStatus(validated);
     }),
 
   /** Remove every saved provider credential for the caller. */
@@ -539,6 +543,6 @@ export const videoSubtitleProcedures = {
       username: null,
       password: null,
     });
-    return providerConfigStatus(null, openSubtitlesEnvCredentials());
+    return providerConfigStatus(null);
   }),
 };

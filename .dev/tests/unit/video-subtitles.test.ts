@@ -214,39 +214,40 @@ describe('style, editor, provider', () => {
     expect(status.embeddedFonts).toHaveLength(1);
   });
 
-  test('provider credentials: user setting wins, env fallback, status carries no secret', () => {
-    const env = { apiKey: 'env-key', username: 'env-user', password: 'env-pass' };
-    // Nothing anywhere: honest unconfigured state.
-    expect(providerConfigStatus(null, null)).toEqual({
+  test('provider credentials: the account key only, status carries no secret', () => {
+    // Nothing saved: honest unconfigured state.
+    expect(providerConfigStatus(null)).toEqual({
       searchConfigured: false,
       downloadConfigured: false,
       apiKeySource: null,
       accountSource: null,
       userConfigured: false,
     });
-    // Env-only deployment still works (server fallback).
-    expect(providerConfigStatus(null, env)).toEqual({
-      searchConfigured: true,
-      downloadConfigured: true,
-      apiKeySource: 'server-env',
-      accountSource: 'server-env',
-      userConfigured: false,
-    });
     // User key only: search ready, download honestly not.
-    const userKey = providerConfigStatus({ apiKey: ' user-key ' }, null);
+    const userKey = providerConfigStatus({ apiKey: ' user-key ' });
     expect(userKey.searchConfigured).toBe(true);
     expect(userKey.downloadConfigured).toBe(false);
     expect(userKey.apiKeySource).toBe('user');
-    // Per-field precedence: user key beats env key, env account fills in.
-    const resolved = resolveProviderCredentials({ apiKey: 'user-key' }, env);
+    // Full account credential: search and download ready, source is the account.
+    const resolved = resolveProviderCredentials({
+      apiKey: 'user-key',
+      username: 'viewer',
+      password: 'user-pass',
+    });
     expect(resolved.apiKey).toBe('user-key');
-    expect(resolved.username).toBe('env-user');
-    expect(resolved.status.downloadConfigured).toBe(true);
+    expect(resolved.username).toBe('viewer');
+    expect(resolved.status).toEqual({
+      searchConfigured: true,
+      downloadConfigured: true,
+      apiKeySource: 'user',
+      accountSource: 'user',
+      userConfigured: true,
+    });
     // Status never leaks a secret value.
     const statusJson = JSON.stringify(
-      providerConfigStatus({ apiKey: 's3cret-key', username: 'u', password: 's3cret-pass' }, env),
+      providerConfigStatus({ apiKey: 's3cret-key', username: 'u', password: 's3cret-pass' }),
     );
-    expect(statusJson.match(/s3cret|env-key/g) ?? []).toEqual([]);
+    expect(statusJson.match(/s3cret/g) ?? []).toEqual([]);
   });
 
   test('provider credential merge: undefined keeps, empty clears, value sets', () => {
