@@ -79,3 +79,14 @@ export function uuidv7PrimaryKey(name = 'id') {
     .primaryKey()
     .$defaultFn(() => uuidv7());
 }
+
+/**
+ * Nullable UUIDv7 column for the expand phase of a serial-PK
+ * migration (PLAN row 67; SQL in `uuidv7-expand-sql.ts`): new rows
+ * mint their future PK app-side while the serial `id` remains the
+ * PK until the contract phase. Pair with a unique index on the
+ * column in the table definition.
+ */
+export function uuidv7ExpandColumn(name = 'uuid_id') {
+  return uuid(name).$defaultFn(() => uuidv7());
+}

@@ -1,5 +1,7 @@
 import { type Edge, type Node, Position } from '@xyflow/react';
 import { createContext } from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { ArrowKind, EdgeLine, EdgeRouting, ShapeKind } from '@/lib/diagram-model';
 export interface NodeData extends Record<string, unknown> {
   label: string;
@@ -55,10 +57,14 @@ export interface VisualPrefs {
 
 export function loadPrefs(): VisualPrefs {
   try {
-    const raw = localStorage.getItem('dockflow-diagram-visual-prefs');
+    const raw = readScopedMirror('dockflow-diagram-visual-prefs');
     if (raw) return { grid: true, snap: true, minimap: true, ...JSON.parse(raw) };
-  } catch {
-    // defaults below
+  } catch (error) {
+    ignoreCaughtError(
+      'diagram visual prefs',
+      error,
+      'corrupt persisted prefs fall back to defaults',
+    );
   }
   return { grid: true, snap: true, minimap: true };
 }
