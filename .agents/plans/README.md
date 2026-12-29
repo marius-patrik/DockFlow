@@ -6,8 +6,10 @@ behind a PLAN row, a governing system contract, or a module
 contract that code or artefacts link to. Product requirements live in
 `.agents/PRD.md`; rules live in `.agents/AGENTS.md`; remaining
 parity work lives in `.agents/requirements/`; every implemented panel
-and system has its current contract in `.agents/contracts/`, which
-links the detailed plans here.
+and system has its current requirements in `.agents/requirements/`,
+which link the detailed future plans here. A contract is either a plan
+(future, here) or requirements (implemented); there is no contracts
+directory.
 
 ## Retention rule
 

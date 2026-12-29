@@ -96,7 +96,7 @@ async function run(
 }
 
 // --- Docs presence (no freshness gate: arbitrary commit count, 2026-12-29) -------------------------------------------
-// Artefacts live under .agents/ (contracts, decisions, plans, requirements, templates).
+// Artefacts live under .agents/ (decisions, plans, requirements, templates).
 const docFiles = [
   '.agents/AGENTS.md',
   '.agents/PRD.md',

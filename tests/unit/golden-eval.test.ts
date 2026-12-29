@@ -12,7 +12,7 @@ import {
 } from '../../scripts/golden-eval';
 
 const tasks = parseGoldenTasks(
-  readFileSync(path.join(import.meta.dir, '../../.agents/contracts/golden-tasks.md'), 'utf8'),
+  readFileSync(path.join(import.meta.dir, '../../.agents/requirements/golden-tasks.md'), 'utf8'),
 );
 
 function perfect() {

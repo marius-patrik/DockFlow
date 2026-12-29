@@ -15,9 +15,8 @@ server-side processing. This file states what the product is, what it
 does now, and its intended direction. Rules and conventions live in
 `.agents/AGENTS.md`; the work list and orchestration live in
 `.agents/PLAN.md` (root `PLAN.md` symlink); architecture decisions live
-in `.agents/decisions/`; feature-by-feature parity detail lives in
-`.agents/requirements/`; implemented-surface contracts live in
-`.agents/contracts/`, with detailed slice contracts in
+in `.agents/decisions/`; implemented-surface requirements and feature-by-feature parity detail
+live in `.agents/requirements/`; detailed future slice plans live in
 `.agents/plans/`. Every change that adds or removes a panel or
 feature, or changes a requirement or product status, updates this file
 in the same change. Statuses are honest: `done` = implemented and

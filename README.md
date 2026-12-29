@@ -8,9 +8,9 @@ function, and everything is configurable through general mechanisms.
 Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as
 `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS work list; root `PLAN.md`
-symlink), `.agents/decisions/` (decisions), `.agents/contracts/`
-(implemented panel/system contracts), `.agents/plans/` (detailed
-plan per system), `.agents/requirements/` (feature checklists),
+symlink), `.agents/decisions/` (decisions), `.agents/requirements/`
+(implemented panel/system requirements and feature checklists),
+`.agents/plans/` (detailed future plan per system),
 `.agents/templates/` (task brief template).
 
 ## Stack

@@ -34,10 +34,10 @@ budgets/baselines/ratchets — measure and report real numbers.
    `{id, label, category, icon, binding?, when, run}`; toolbar,
    context menu, palette, omnibar and keybindings editor render from
    it. Plan: `.agents/plans/command-registry.md`.
-5. **God-file splits** per `.agents/contracts/code-quality.md`, one
+5. **God-file splits** per `.agents/requirements/code-quality.md`, one
    panel/domain per change when next touched.
 6. **Single-source docs.** Rules in `.agents/AGENTS.md`, product in
-   `.agents/PRD.md`, contracts in `.agents/contracts/`, decisions in
+   `.agents/PRD.md`, contracts in `.agents/requirements/`, decisions in
    `.agents/decisions/`, requirements in `.agents/requirements/`,
    plans in `.agents/plans/`, templates in `.agents/templates/`, and
    the queue in `.agents/PLAN.md`; artefacts state current facts/next

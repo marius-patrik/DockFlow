@@ -1,0 +1,108 @@
+---
+title: Image requirements
+status: partial
+updated: 2026-12-29
+---
+
+# Image
+
+Status: partial (PRD §5.14). The Photoshop-parity raster editor is
+live through slice 24 of its plan; the checklist in
+[requirements/photoshop.md](photoshop.md) holds 748
+compound boxes that flip only as every clause verifies, so slice
+landing and box counts stay distinct. Open gaps include ICC
+embedding, HEIC/JXL/EXR/HDR/PSB/EPS export depth, Adobe-binary preset
+formats, live co-editing (presence + lock today), and hosted/ONNX AI
+model quality behind the existing API.
+
+## Purpose
+
+The `image` panel edits raster artwork at Photoshop parity — layers,
+masks, retouch, colour, type, filters, Camera Raw, automation — with
+a WebGPU tile renderer in the client and the document and all heavy
+processing on the server.
+
+## Behaviour and interfaces
+
+- One panel instance per open document (`image:<docId>` tab params);
+  raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
+  camera RAW, SVG/EPS/PDF by rasterise-or-place choice) route here
+  from Explorer, omnibar, drag-drop, and paste, with magic-byte
+  sniffing winning over extension. New documents are created
+  server-side immediately and gain a file association on Save As.
+- Layers with masks, adjustment/fill layers, clipping, blend modes and
+  layer styles; brush and retouch tools; selections; destructive and
+  smart filters; colour modes and proofing; type/shapes/paths; Camera
+  Raw; HDR/photomerge; AI segmentation and generative tools; history
+  states and snapshots; a video timeline; actions/batch and sandboxed
+  scripting; workspaces and a panel catalogue; collaboration with
+  role-enforced shared editing and share-for-review links; print and
+  prepress; metadata and ICC colour management; broad format support
+  including PSD.
+- Canvas, tool strip, and dockable side panels are panel content;
+  tools, options-bar content, and status (zoom, size, colour mode,
+  profile, save state, job progress) register through the global
+  toolbar, focused-target actions, context menus, omnibar, and
+  rebindable `image.*` keybindings. EN/CS/SK throughout.
+
+## API, data and persistence
+
+- tRPC `image.*` (`src/server/image.ts` and slice modules) covers
+  document CRUD, layer/tool/filter/colour/raw/AI/automation/
+  collaboration operations, presets, workspaces, and verification
+  matrices; every procedure is an MCP tool automatically (ADR-0028).
+- Documents are server-side and file-backed per account under
+  `data/image-docs/<userId>/` (document JSON plus history), with
+  collaboration state under `data/image-collab/<documentId>.json`;
+  tool options, presets, and workspace state persist per account
+  beside the documents with a localStorage mirror. Moving these
+  stores into Postgres is remaining work under the data-everywhere
+  rule; the API contract is unchanged by that move.
+
+## Configuration
+
+A full preferences model (15 categories: general, interface,
+workspace, tools, history/cache, file handling, performance, cursors,
+transparency/gamut, units/rulers, guides/grid/slices, plug-ins, type,
+3D, technology previews) with defaults, clamping, diff-from-defaults,
+and per-category reset, plus seven built-in workspaces, custom
+workspaces, menu customisation, and shortcut sets. The shell profile
+and theme layers remain the outer customisation layer; a dedicated
+`image` section in `settings.yaml` is remaining wiring.
+
+## Invariants and security
+
+- Processing is server-side (ADR-0017): compositing, filters, raw
+  development, AI engines, and export run on the server; the client
+  renders tiles and sends operations. Deterministic engines are
+  seeded, so the same operation on the same document reproduces.
+- Shared documents enforce roles on every procedure (viewer read,
+  commenter comment, editor edit, owner share/delete); share-for-
+  review links store only a SHA-256 hash of a one-time-shown token,
+  expire, and bind redemption to a signed-in account.
+- Scripting runs in a sandbox with no host objects; plugins are
+  declarative manifests. Format support states read/write/status
+  honestly per format in the registry.
+
+## Verification
+
+`scripts/image-smoke.ts` runs the end-to-end flows (including the
+multi-account collaboration flow), unit tests cover the slice
+engines, and verification matrices check blend modes, adjustments,
+filters, tools, and export formats against reference cases.
+`bun run verify` gates the whole change; compound parity boxes flip
+only when every clause verifies (ADR-0022).
+
+## Links
+
+- Product: [PRD §5.14](../PRD.md); requirements:
+  [requirements/photoshop.md](photoshop.md)
+- Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+  [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
+  [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
+- Plans: [photoshop-editor](../plans/photoshop-editor.md)
+  (master plan + contract),
+  [image-detail-verification](../plans/image-detail-verification.md),
+  [image-filter-verification](../plans/image-filter-verification.md),
+  [image-raw-verification](../plans/image-raw-verification.md)
+- Sibling contracts: [shell.md](shell.md), [illustrator.md](illustrator.md)

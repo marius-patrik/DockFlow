@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 # AGENTS.md — Dockflow
 
-**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; contracts, decisions and requirements each live in their own `.agents/` directory — there is no notes directory. Secrets/personal data stay out.
+**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; decisions, plans and requirements each live in their own `.agents/` directory — there is no notes directory. Secrets/personal data stay out.
 
 ## What this is
 
@@ -38,15 +38,16 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   VS Code exact match, `.agents/plans/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts**: before building a
-  feature/system, write the plan + contract (types, APIs, JSON schemas,
-  hook interfaces, persistence, migration); build against the contract;
-  update the contract when reality changes. Every implemented panel and
-  system has a current contract in `.agents/contracts/` (index
-  `.agents/contracts/README.md`, coverage gate-tested against the panel
-  registry); detailed slice contracts stay in `.agents/plans/` and
-  are linked from the owning contract. Architecture decisions live in
-  `.agents/decisions/`; feature requirements checklists live in
-  `.agents/requirements/`.
+  feature/system, write the plan + contract in `.agents/plans/` (types,
+  APIs, JSON schemas, hook interfaces, persistence, migration); build
+  against it. Implemented behaviour is requirements: every implemented
+  panel and system has current requirements in `.agents/requirements/`
+  (index `.agents/requirements/README.md`, coverage gate-tested against
+  the panel registry), updated in the same change when reality changes,
+  linking the detailed future plans in `.agents/plans/`. There is no
+  contracts directory: a contract is either a plan (future) or
+  requirements (implemented). Architecture decisions live in
+  `.agents/decisions/`.
 - **Docs positive-only and always current**: PLAN, PRD,
   AGENTS, README, notes and plans state what the system is and does, with
   current facts and next actions. Past info that is useless now is removed,
@@ -211,8 +212,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB,
-  Blender 3D, Fusion 360 CAD — checklists in `.agents/requirements/`, contracts in
-  `.agents/contracts/` with detailed slice contracts in `.agents/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
+  Blender 3D, Fusion 360 CAD — implemented requirements and checklists in `.agents/requirements/`,
+  detailed future slice plans in `.agents/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
   inventories in `.agents/requirements/parity-status.md` (deferred under the
   freeze, PLAN BACKLOG). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
@@ -241,9 +242,9 @@ Measure and report real numbers (`scripts/latency-check.ts` medians/frame gaps/C
 
 ## Gotchas
 
-Architecture reference detail: [`.agents/contracts/architecture.md`](contracts/architecture.md) (update same-change); this file holds binding rules + gotchas.
+Architecture reference detail: [`.agents/requirements/architecture.md`](requirements/architecture.md) (update same-change); this file holds binding rules + gotchas.
 
-Full list with mechanisms: [`.agents/contracts/gotchas.md`](contracts/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
+Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
   `src/server/workspace-path.ts` (requested + symlink-resolved targets,

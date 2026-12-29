@@ -51,7 +51,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   vars, DB schema, shell elements), barrel re-exports during migration, and
   vendor/generated code (shadcn ui, Hairline, React Bits). New code follows
   the rule immediately; existing multi-function files are split
-  incrementally per `.agents/contracts/code-quality.md` — never grow them.
+  incrementally per `.agents/requirements/code-quality.md` — never grow them.
 - **Lint/format/typecheck are gates, not suggestions:** Biome (format +
   lint, tightened rules in `biome.json`) and `tsc --noEmit` run in
   `bun run verify`; a change is not done until format, lint, typecheck and
