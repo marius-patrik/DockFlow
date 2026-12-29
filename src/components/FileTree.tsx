@@ -806,7 +806,8 @@ export function FileTree({
           <FileTypeIcon name={entry.name} />
           <span
             className={cn(
-              listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
+              'min-w-0 flex-1 text-left',
+              listHorizontalScrolling ? 'whitespace-nowrap' : 'truncate',
               decorationsColors &&
                 decorationFor(entry.path) &&
                 (decorationFor(entry.path) === 'U'
