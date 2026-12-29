@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
 import {
@@ -8,7 +8,10 @@ import {
   workspaceMembers,
   workspaces,
 } from '../db/workspace-schema';
+import { hasHostCapability, listCapabilityGrants } from './host-capability';
+import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { ensureUserWorkspace } from './user-workspace-data';
 import {
   canInviteAtRole,
   generateWorkspaceInviteToken,
@@ -70,6 +73,7 @@ export const workspacesRouter = t.router({
         name: input.name,
         slug: input.slug,
       });
+      await ensureUserWorkspace(ctx.session.user.id);
       return db.transaction(async (tx) => {
         await setRlsUserId(tx, ctx.session.user.id);
         const [workspace] = await tx.insert(workspaces).values(validated).returning();
@@ -267,6 +271,103 @@ export const workspacesRouter = t.router({
           role: existing ?? invite.role,
           alreadyMember: Boolean(existing),
         };
+      });
+    }),
+
+  /** Per-user workspace data root + scoped grants (TODO row 43). */
+  myData: protectedProcedure.query(async ({ ctx }) => {
+    const dirs = await ensureUserWorkspace(ctx.session.user.id);
+    return { ...dirs, grants: await listCapabilityGrants(ctx.session.user.id) };
+  }),
+
+  /** Capability check for one host/path/access (TODO row 43). */
+  checkPathAccess: protectedProcedure
+    .input(
+      z.object({
+        host: z.string().min(1).max(200).default('local'),
+        path: z.string().min(1).max(4000),
+        access: z.enum(['read', 'write']).default('read'),
+      }),
+    )
+    .query(async ({ ctx, input }) => ({
+      allowed: await hasHostCapability({ userId: ctx.session.user.id, ...input }),
+      host: input.host,
+      path: input.path,
+      access: input.access,
+    })),
+
+  /** Explicit workspace ownership transfer (TODO row 45), atomic. */
+  transferOwnership: protectedProcedure
+    .input(workspaceIdInput.extend({ userId: z.string().min(1).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [workspace] = await db
+        .select({ id: workspaces.id, slug: workspaces.slug, ownerId: workspaces.ownerId })
+        .from(workspaces)
+        .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
+        .limit(1);
+      if (!workspace) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+      }
+      const [actorRole, targetRole, slugClash] = await Promise.all([
+        membershipRole(db, input.workspaceId, ctx.session.user.id),
+        membershipRole(db, input.workspaceId, input.userId),
+        db
+          .select({ id: workspaces.id })
+          .from(workspaces)
+          .where(
+            and(
+              eq(workspaces.ownerId, input.userId),
+              eq(workspaces.slug, workspace.slug),
+              ne(workspaces.id, input.workspaceId),
+              isNull(workspaces.deletedAt),
+            ),
+          )
+          .limit(1),
+      ]);
+      let plan: WorkspaceTransferPlan;
+      try {
+        plan = planWorkspaceOwnershipTransfer({
+          workspaceId: input.workspaceId,
+          actorId: ctx.session.user.id,
+          actorRole,
+          targetId: input.userId,
+          targetRole,
+          slugTakenByTarget: slugClash.length > 0,
+        });
+      } catch (error) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: error instanceof Error ? error.message : 'Ownership transfer refused',
+        });
+      }
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await tx
+          .update(workspaceMembers)
+          .set({ role: 'owner' })
+          .where(
+            and(
+              eq(workspaceMembers.workspaceId, plan.workspaceId),
+              eq(workspaceMembers.userId, plan.toUserId),
+            ),
+          );
+        await tx
+          .update(workspaceMembers)
+          .set({ role: plan.previousOwnerRole })
+          .where(
+            and(
+              eq(workspaceMembers.workspaceId, plan.workspaceId),
+              eq(workspaceMembers.userId, plan.fromUserId),
+            ),
+          );
+        const [updated] = await tx
+          .update(workspaces)
+          .set({ ownerId: plan.toUserId, updatedAt: new Date() })
+          .where(eq(workspaces.id, plan.workspaceId))
+          .returning({ id: workspaces.id, ownerId: workspaces.ownerId, slug: workspaces.slug });
+        if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        return { ...updated, previousOwnerId: plan.fromUserId };
       });
     }),
 });

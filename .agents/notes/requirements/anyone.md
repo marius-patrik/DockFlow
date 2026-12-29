@@ -6,17 +6,28 @@ Remaining work is tracked as individual PLAN BACKLOG rows (issue #275);
 anyone invites are not approved — host login is the gate and the invite
 mechanism is to be rethought.
 
-- Per-user workspace roots and data directories, with capability
-  grants per host/path instead of one shared tree and one host-access
-  boolean.
+- Per-user workspace roots and data directories
+  (`src/server/user-workspace-data.ts`: configurable
+  `DOCKFLOW_USER_WORKSPACE_DIR`, `<base>/<sha256(userId)[:32]>/{files,
+  data,cache}` at 0700, `workspaces.myData`), with capability grants
+  per host/path (`host_capability_grants`, `admin.grantCapability` /
+  `revokeCapability`, `workspaces.checkPathAccess`,
+  `requireHostCapability`); the legacy host-access boolean resolves as
+  a full-host grant.
 - Per-user SSH identity and hosts; SSH configuration and keys belong
   to the account, not the server process.
 - Explicit owner/admin/member roles, assigned deliberately, with
-  ownership transfer; first registration alone grants no standing
+  atomic ownership transfer (`admin.transferOwnership` for the
+  account, `workspaces.transferOwnership` to an existing member;
+  previous owner becomes admin, exactly one owner afterwards, invites
+  never grant owner); first registration alone grants no standing
   privilege beyond initial setup.
-- Parameterised ops origin and install paths: generated units and
-  examples derive home, prefix, origin, and tool discovery from the
-  deployment, with a setup check naming anything missing.
+- Parameterised ops origin and install paths: generated units derive
+  home (`DOCKFLOW_HOME`/`$HOME`), bun/gh tool discovery (PATH), egress
+  proxy (empty = direct) and public origin (`DOCKFLOW_PUBLIC_URL`
+  rendered as `PUBLIC_URL`) from the deployment
+  (`.dev/ops/defaults.sh`), with `.dev/ops/ensure-stack.sh --check`
+  naming anything missing or invalid.
 - Locale, region, and timezone as account settings seeded from the
   browser; formatting uses the account locale through `Intl`
   everywhere, including server-side exports and schedules.
