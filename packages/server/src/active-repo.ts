@@ -73,7 +73,11 @@ export async function resolveRepoRoot(id: string): Promise<string | null> {
   try {
     const [realCandidate, realParent] = await Promise.all([realpath(candidate), realpath(parent)]);
     if (realCandidate === realParent) return null;
-    if (!realCandidate.startsWith(realParent + path.sep)) return null;
+    // A parent at the filesystem root already ends with the separator;
+    // appending another would reject every child (the app container's
+    // workspace used to sit directly under `/`).
+    const parentPrefix = realParent.endsWith(path.sep) ? realParent : realParent + path.sep;
+    if (!realCandidate.startsWith(parentPrefix)) return null;
     const info = await stat(realCandidate);
     return info.isDirectory() ? realCandidate : null;
   } catch {
