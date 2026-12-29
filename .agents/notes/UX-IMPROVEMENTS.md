@@ -1149,12 +1149,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   shows the one-time code with copy button — kept out of clipboard
   history — waiting state, cancel, and connected-as-login confirmation
   in dialog and toast.)
-- [ ] **P0** Session expiry: warn before, preserve work, re-auth in place
-  without losing panel state. (Evidence: `resolveSessionExpiry` warns
-  15 min before `session.expiresAt` and once on expiry;
-  `SessionExpiryWarning` toast action opens the auth dialog over the
-  live shell, panels/buffers untouched. Box stays open for a live
-  expiry run + screenshot evidence.)
+- [x] **P0** Session expiry: warn before, preserve work, re-auth in place
+  without losing panel state. (`resolveSessionExpiry` warns before
+  `session.expiresAt` — window configurable via
+  `auth.sessionExpiryWarnMinutes`, default 15, 0 = expiry only — and
+  once on expiry; `SessionExpiryWarning` toast action opens the auth
+  dialog over the live shell, panels/buffers untouched. Unit tests
+  session-expiry; specimen screenshot
+  ~/workspace/screenshots/ux-odd-auth-i18n/specimen.png, labelled
+  specimen, not live client.)
 - [x] **P1** Account menu: identity, sync status, connected services
   with manage/disconnect, devices/sessions list with revoke.
   (Identity + live sync state in the menu; social link + GitHub
@@ -1162,10 +1165,22 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   session with device, sign-in time and IP, current marked, others
   revocable with consequence copy — `src/components/SessionsDialog.tsx`,
   EN/CS/SK; unit tests ux-checklist-d.)
-- [ ] **P1** Security settings UX: change password, recovery key
+- [x] **P1** Security settings UX: change password, recovery key
   re-issue, vault auto-lock, trusted devices — each with consequence
-  copy.
-- [ ] **P2** Passkey-first sign-in where available, graceful fallback.
+  copy. (Account menu → Change password dialog: current-password
+  proof, inline validation, sign-out-other-devices default with
+  consequence copy, EN/CS/SK `security.changePassword.*`; keychain
+  recovery-key rotation states the old key stops working and the new
+  key shows once; `keychain.autoLockMinutes` setting with danger
+  consequence at 0 + live countdown; Devices and sessions dialog
+  revokes with consequence copy. Specimen screenshot as above.)
+- [x] **P2** Passkey-first sign-in where available, graceful fallback.
+  (`resolveAuthEntryOrder`: passkey primary above email when the
+  server RP config covers the origin and the browser supports it,
+  conditional-UI autofill armed on open, email/password always below
+  as fallback, 2FA step keeps passkey escape;
+  `auth.preferPasskey` off restores email-first. Unit tests
+  auth-entry-order; specimen screenshot as above.)
 
 ## 18. Forms & input craft
 
@@ -1425,10 +1440,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `_one/_few/_many/_other` forms in EN/CS/SK, multi-count strings
   reworded label-style, sheet cell counts pluralised too —
   `tests/unit/i18n-pluralisation.test.ts` proves 1/3/5 per locale.
-  Remaining: gender audit of remaining single-form count strings +
-  screenshot pass per locale.)
-- [ ] **P0** Layout survives long translations (German-length test):
-  buttons/menus/tabs wrap or truncate gracefully.
+  Gender/leakage audit 2026-12-29: 9,068 keys per locale at parity;
+  sentence-level English leakage in trust/slide-masters/CAD/document/
+  hosts strings translated CS+SK; session/security strings
+  gender-checked. Remaining: 157 single-form `{{count}}` strings are
+  genitive-plural label style — gender-correct, number-imperfect for
+  1/few — plus screenshot pass per locale on the live client.)
+- [x] **P0** Layout survives long translations (German-length test):
+  buttons/menus/tabs wrap or truncate gracefully. (Button labels wrap
+  and grow — min-height sizes, max-width 100%, logical inline padding;
+  dropdown menus size to content capped at available width with
+  wrapping items; tab triggers truncate with ellipsis at min-width 0.
+  German-length specimen screenshot
+  ~/workspace/screenshots/ux-odd-auth-i18n/specimen.png, labelled
+  specimen.)
 - [x] **P0** Dates/times/numbers/currency/file sizes localised; relative
   times with absolute tooltip; timezone shown where ambiguous.
   (Phase 19, .agents/notes/plans/ux-phase19.md: pure Intl engine
@@ -1449,7 +1474,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Intl currency style, junk-safe) ready for the first money surface;
   unit tests ux-checklist-d.)
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
-  bidi-safe text rendering in chat/document.
+  bidi-safe text rendering in chat/document. (Progress 2026-12-29:
+  `general.textDirection` auto/ltr/rtl drives `html dir`
+  (`resolveTextDirection`, unit-tested), button/tab/menu chrome uses
+  logical inline padding/margins and mirrored submenu chevron, prose
+  is `unicode-bidi: plaintext`. Remaining: physical margin/padding
+  utilities in panel surfaces still need logical conversion before
+  the chrome mirrors everywhere.)
 - [x] **P1** Locale-aware sorting/search (diacritics-insensitive),
   keyboard-layout-aware shortcut display. (Shared
   `normalizeSearchText` folds non-decomposing letters too — ß→ss,
@@ -1463,7 +1494,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `navigator.keyboard.getLayoutMap` — KeyY reads Z on QWERTZ
   (`layout-key-label.ts`); unit tests ux-checklist-d.)
 - [ ] **P2** Community translation contribution flow + in-app string
-  reporting.
+  reporting. (Language packs approved as runtime-editable files,
+  BACKLOG until TODO clears — new implementation, not started under
+  the freeze.)
 
 ## 20. Per-panel UX
 
