@@ -8,8 +8,10 @@ import sharp from 'sharp';
 import {
   decodeExternalImage,
   decoderBin,
+  decoderFidelity,
   decoderPlan,
   needsExternalDecoder,
+  pngBitDepth,
 } from '../../../packages/server/src/image-decoders';
 import { decodeImportSource } from '../../../packages/server/src/image-import';
 
@@ -42,6 +44,68 @@ describe('server image decoders (row 56)', () => {
       '/srv/dockflow/tools/libraw/dcraw_emu',
     );
     expect(decoderBin('jxl', {}, env, () => false)).toBe('ffmpeg');
+  });
+
+  test('HDR fidelity: jxl/exr/raw force 16-bit, heic losses named (PLAN 30)', () => {
+    for (const f of ['jxl', 'exr'] as const) {
+      const plan = decoderPlan(f);
+      expect(plan?.outputBitDepth).toBe(16);
+      expect(plan?.args('in', 'out.png')).toContain('rgba64be');
+      expect(decoderFidelity(f)?.hdrCapable).toBe(true);
+      expect(decoderFidelity(f)?.outputBitDepth).toBe(16);
+    }
+    expect(decoderPlan('raw')?.outputBitDepth).toBe(16);
+    expect(decoderPlan('heic')?.outputBitDepth).toBeNull();
+    expect(decoderFidelity('heic')?.losses.join(' ')).toContain('gain-map');
+    expect(decoderFidelity('exr')?.losses.join(' ')).toContain('outside 0..1');
+    for (const f of ['heic', 'jxl', 'exr', 'raw'])
+      expect(decoderFidelity(f)?.losses.join(' ')).toContain('8-bit RGBA');
+    expect(decoderFidelity('png')).toBeNull();
+  });
+
+  test('pngBitDepth reads the IHDR depth byte, rejects non-PNG', () => {
+    const header = Buffer.alloc(26);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(header);
+    header.write('IHDR', 12, 'ascii');
+    header[24] = 16;
+    expect(pngBitDepth(header)).toBe(16);
+    header[24] = 8;
+    expect(pngBitDepth(header)).toBe(8);
+    expect(pngBitDepth(Buffer.from('not a png, but long enough to check'))).toBeNull();
+    expect(pngBitDepth(Buffer.from([0x89, 0x50]))).toBeNull();
+  });
+
+  test('real EXR + JXL decode returns 16-bit PNG when ffmpeg present', async () => {
+    if (!(await has('ffmpeg'))) return;
+    const dir = await mkdtemp(join(tmpdir(), 'dockflow-hdr-test-'));
+    try {
+      const png = await sharp({
+        create: {
+          width: 8,
+          height: 6,
+          channels: 4,
+          background: { r: 10, g: 120, b: 200, alpha: 1 },
+        },
+      })
+        .png()
+        .toBuffer();
+      await writeFile(join(dir, 'in.png'), png);
+      for (const ext of ['exr', 'jxl'] as const) {
+        await run('ffmpeg', [
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-y',
+          '-i',
+          join(dir, 'in.png'),
+          join(dir, `in.${ext}`),
+        ]);
+        const decoded = await decodeExternalImage(ext, await readFile(join(dir, `in.${ext}`)));
+        expect(pngBitDepth(decoded)).toBe(16);
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   test('missing tool fails plainly, never fakes', async () => {
