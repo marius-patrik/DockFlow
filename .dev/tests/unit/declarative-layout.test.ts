@@ -2,6 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { collectLayoutDiagnostics } from '../../../packages/client/src/lib/declarative-layout/collect-layout-diagnostics';
 import { layoutDocumentFromShellLayout } from '../../../packages/client/src/lib/declarative-layout/layout-document-from-shell-layout';
 import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
+import {
+  WHOLE_SHELL_ELEMENT_IDS,
+  wholeShellLayoutDocument,
+} from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
 import { defaultShellLayout, SHELL_ELEMENTS } from '../../../packages/client/src/lib/shell-layout';
 
 describe('declarative layout document (row 134 slice 1)', () => {
@@ -93,5 +97,99 @@ describe('declarative layout document (row 134 slice 1)', () => {
         expect(placed).toContain(instance.elementId);
       }
     }
+  });
+});
+
+describe('whole-shell declarative tree (slice 2)', () => {
+  const known = () => new Set([...SHELL_ELEMENTS.map((e) => e.id), ...WHOLE_SHELL_ELEMENT_IDS]);
+  const ids = (doc: unknown) => JSON.stringify(doc);
+
+  test('default seeds: sidebar split, secondary areas, overlays, inset bars', () => {
+    const doc = wholeShellLayoutDocument(defaultShellLayout(), {
+      sidebarPosition: 'right',
+      sidebarWidth: 300,
+      secondarySidebarSide: 'left',
+      secondaryPanelLocation: 'bottom',
+      pinnedPlacement: 'sidebar',
+      tabBarPosition: 'top',
+    });
+    const parsed = parseLayoutDocument(JSON.parse(JSON.stringify(doc)));
+    expect(collectLayoutDiagnostics(parsed, known())).toEqual([]);
+    const text = ids(parsed);
+    for (const id of [
+      'main-split',
+      'window-split',
+      'secondary-sidebar',
+      'secondary-panel',
+      'overlay-layer',
+      'notifications',
+      'dialog-host',
+      'coach-marks',
+      'centre-column',
+    ])
+      expect(text).toContain(`"id":"${id}"`);
+    expect(text).toContain('"basis":"300px"');
+    expect(parsed.settings).toMatchObject({
+      'appearance.sidebarPosition': 'right',
+      'appearance.sidebarWidth': 300,
+    });
+    // Sidebar (right) is the last main-split pane; secondary sidebar first.
+    const root = parsed.root as { children: { children: unknown[] }[] };
+    const shell = root.children[0]!;
+    const main = shell.children.find(
+      (n): n is { id: string; panes: { node: { id?: string } }[] } =>
+        typeof n === 'object' && n !== null && (n as { id?: string }).id === 'main-split',
+    )!;
+    expect(main.panes.map((p) => p.node.id)).toEqual([
+      'secondary-sidebar',
+      'centre-column',
+      'sidebar',
+    ]);
+  });
+
+  test('full-width bars span the shell; activity bar and dock are nodes', () => {
+    const doc = wholeShellLayoutDocument(defaultShellLayout(), {
+      sidebarPosition: 'left',
+      titlebarPlacement: 'full',
+      statusbarPlacement: 'full',
+      pinnedPlacement: 'activity-bar-bottom',
+      omnibarLocation: 'floating',
+      secondarySidebarEnabled: false,
+      secondaryPanelEnabled: false,
+    });
+    const parsed = parseLayoutDocument(JSON.parse(JSON.stringify(doc)));
+    expect(collectLayoutDiagnostics(parsed, known())).toEqual([]);
+    const root = parsed.root as { children: { id: string; children: { id?: string }[] }[] };
+    expect(root.children[0]!.children.map((n) => n.id)).toEqual([
+      'titlebar',
+      'main-split',
+      'activity-bar',
+      'statusbar',
+    ]);
+    expect(ids(parsed)).toContain('"id":"omnibar-floating"');
+  });
+
+  test('hidden sidebar and hidden pinned detach losslessly', () => {
+    const config = defaultShellLayout();
+    const doc = wholeShellLayoutDocument(config, {
+      sidebarVisible: false,
+      pinnedPlacement: 'hidden',
+    });
+    const parsed = parseLayoutDocument(JSON.parse(JSON.stringify(doc)));
+    expect(collectLayoutDiagnostics(parsed, known())).toEqual([]);
+    const detachedIds = (parsed.detached ?? []).map((n) => n.id);
+    expect(detachedIds).toContain('sidebar');
+    expect(detachedIds).toContain('pinned-list');
+    for (const instance of config.regions.sidebar)
+      expect(ids(parsed.detached)).toContain(instance.instanceId);
+  });
+
+  test('floating dock joins overlay with its configured edge', () => {
+    const doc = wholeShellLayoutDocument(defaultShellLayout(), {
+      pinnedPlacement: 'floating-dock',
+      pinnedDockPosition: 'left',
+    });
+    expect(ids(doc)).toContain('"id":"floating-dock"');
+    expect(ids(doc)).toContain('"dockPosition":"left"');
   });
 });

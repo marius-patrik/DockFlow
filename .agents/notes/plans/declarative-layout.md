@@ -1,6 +1,6 @@
 # Declarative layout JSON — plan & contract
 
-Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `packages/client/src/lib/declarative-layout/`, unit-tested; renderer not wired yet). Remaining renderer/tree/profiles/edit-mode work is PLAN BACKLOG rows 36-39. The maintainer: "the layout should also be a json
+Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `packages/client/src/lib/declarative-layout/`, unit-tested) and slice 2 whole-shell tree landed (`whole-shell-layout-document.ts`: sidebar/secondary splits, pinned placements, inset/full bars, floating omnibar/dock, overlay layer, placement settings as recorded migration seeds, hidden surfaces detached losslessly). Remaining renderer/profiles/edit-mode work is PLAN TODO rows. The maintainer: "the layout should also be a json
 file allowing its composition to be fully declarable with the app just
 having the elements its made from."
 

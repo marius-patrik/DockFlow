@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { parseTailscaleUpdateCheck } from '../../../packages/client/src/lib/tailscale/parse-update-check';
+import { resolveTailscaleUpdateAction } from '../../../packages/client/src/lib/tailscale/resolve-update-action';
 
 describe('tailscale update check', () => {
   test('already latest', () => {
@@ -32,5 +33,13 @@ describe('tailscale update check', () => {
       latestVersion: null,
       updateAvailable: null,
     });
+  });
+});
+
+describe('tailscale update apply action', () => {
+  test('managed reinstalls, system uses CLI updater, none is honest', () => {
+    expect(resolveTailscaleUpdateAction('managed')).toBe('managed-reinstall');
+    expect(resolveTailscaleUpdateAction('system')).toBe('cli-update');
+    expect(resolveTailscaleUpdateAction('none')).toBe('not-installed');
   });
 });
