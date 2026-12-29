@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
 import { createBellAnnouncer } from '@/lib/accessibility/create-bell-announcer';
 import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
@@ -836,7 +837,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       ) : null}
       {findOpen ? (
         <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/95 px-2 py-1.5 shadow-sm backdrop-blur">
-          <input
+          <Input
             ref={(element) => element?.focus()}
             value={findQuery}
             onChange={(event) => {
@@ -852,7 +853,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             }}
             placeholder={t('panelUx.terminalFindPlaceholder')}
             aria-label={t('panelUx.terminalFind')}
-            className="h-7 w-44 rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
+            className="h-7 w-44 text-xs"
           />
           <span role="status" className="min-w-14 text-center text-caption text-muted-foreground">
             {findQuery
