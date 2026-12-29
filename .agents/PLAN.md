@@ -139,9 +139,9 @@ updated: 2026-12-29
 | 96. Image co-edit parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Editor parity checklist — BACKLOG · Issue #282 |
 | 97. Image compound clauses flip | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Editor parity checklist — BACKLOG · Issue #282 |
 | 98. 3D curve volume nodes parity | P3 | no | — | `.agents/notes/requirements/blender.md` | 1 checked 732 open compound · Editor parity checklist — BACKLOG · Issue #283 |
-| 99. 3D simulation repeat zones parity | P3 | no | — | `.agents/notes/requirements/blender.md` | Editor parity checklist — BACKLOG · Issue #283 |
+| 99. 3D simulation repeat zones parity | P3 | yes | `agent/annie-even-98-100` | `.agents/notes/requirements/blender.md`, `packages/client/src/lib/blender/simulation-repeat-zones.ts` | Slice on branch: pure zone engine (typed state items validated every step, repeat iterations with intermediate snapshots, simulation frame stepping + substeps, input-keyed bake cache refusing stale frames; evaluator wiring + cache/bake UI remain) · Editor parity checklist — BACKLOG · Issue #283 |
 | 100. 3D image scopes parity | P3 | no | — | `.agents/notes/requirements/blender.md` | Editor parity checklist — BACKLOG · Issue #283 |
-| 101. MIDI full parity | P3 | no | — | `.agents/notes/requirements/music.md` | Full parity, later · Editor parity checklist — BACKLOG · Issue #332 |
+| 101. MIDI full parity | P3 | yes | `agent/annie-even-98-100` | `.agents/notes/requirements/music.md`, `packages/client/src/lib/music-midi.ts` | Slice on branch: Standard MIDI File parser (formats 0/1/2, running status, PPQ/SMPTE, named truncation/magic refusals), merged note timeline through tempo map, sample-accurate render schedule (synth to audio remains a dependency decision) · Editor parity checklist — BACKLOG · Issue #332 |
 | 102. Companion browser extension | P3 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Later · Later — BACKLOG · Issue #333 |
 | 103. Hosted Dockflow instance | P3 | no | — | `.dev/ops/host/`, `.dev/ops/ensure-stack.sh` | Self-hosting is primary and the server runs anywhere; hosted instance is future work · Later — BACKLOG · Issue #341 |
 | 104. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual licence later · Later — BACKLOG · Issue #873 |
