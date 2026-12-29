@@ -188,11 +188,11 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 11. Soft delete
 
 - [x] Soft delete applied selectively, not universally (keychain `trashed_at`; playlist trash in `details.deletedAt`; sessions/tokens/jobs hard-deleted)
-- [ ] `nodes.deleted_at` trash/restore UX across all file-like kinds
+- [ ] `nodes.deleted_at` trash/restore UX across all file-like kinds — server transitions landed 2026-12-29 (`packages/server/src/node-trash.ts`: owner-scoped live→trash and trashed→restore, version bump, gate `db-soft-delete-realtime.test.ts`); panel UX across kinds remains
 - [ ] Partial unique indexes for live-only uniqueness + `ON CONFLICT` predicates repeated at call sites
 - [ ] Partial indexes `WHERE deleted_at IS NULL` on hot queries; `live_nodes` view with `security_invoker=true` if adopted
-- [ ] Restore-conflict UX (name reused while trashed surfaces a real error)
-- [ ] Retention purge job (e.g. 30 days: cascade children, blob refcount GC, search chunks, doc updates)
+- [ ] Restore-conflict UX (name reused while trashed surfaces a real error) — server refuses restore with a named `name-conflict` result when a live sibling reused the name (`node-trash.ts`, 2026-12-29); surfacing it in the UX remains
+- [ ] Retention purge job (e.g. 30 days: cascade children, blob refcount GC, search chunks, doc updates) — bounded purge landed 2026-12-29 (db-maintenance tick, 30-day default, `DOCKFLOW_NODE_TRASH_RETENTION_DAYS`, oldest-first batch, children cascade via `parent_id`); blob/search/doc-update cascade remains
 
 ## 12. UUID vs serial
 
@@ -286,8 +286,8 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 22. Realtime collaboration & MCP/API
 
-- [ ] Transactional outbox: business write + outbox row in one transaction; relay `FOR UPDATE SKIP LOCKED`, at-least-once, consumers dedupe
-- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq (cache-invalidation listener on a direct connection, `packages/server/src/notify-payload.ts` guards payload size at the writer; reconnect catch-up remains)
+- [ ] Transactional outbox: business write + outbox row in one transaction; relay `FOR UPDATE SKIP LOCKED`, at-least-once, consumers dedupe — relay landed 2026-12-29 (`packages/server/src/outbox-relay.ts`: skip-locked claim, delivered stamp only after delivery, `attempts` on failure, no-subscriber no-claim, bounded consumer dedupe, gate `db-soft-delete-realtime.test.ts`); registering real consumers remains
+- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq — outbox poke now wakes the relay on the direct listener with a startup catch-up drain, `listOutboxAfter` pages by id cursor, and the outbox writer routes its topic through `notifyPayload` (2026-12-29); live-Postgres verification remains
 - [ ] CRDT persistence: `doc_snapshots(node_id, state bytea, upto_seq)` + `doc_updates(node_id, seq, update bytea, actor_id)` with periodic compaction; plaintext projection at snapshot time
 - [ ] Multi-instance document routing (sticky by node_id or Redis pub/sub); presence over WS only
 - [x] MCP confirmation gate for destructive tools (single-use token bound to identical call — `packages/server/src/mcp/confirmation-gate.ts`)

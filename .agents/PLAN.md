@@ -53,9 +53,9 @@ updated: 2026-12-29
 | 15. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes · Issue #224 |
 | 16. DB checklist: DB testing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
 | 17. DB checklist: observability | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes: serving-host preload, per-workspace storage, job queue, panel name · Issue #224 |
-| 18. DB checklist: soft delete | P1 | no | — | `.agents/notes/requirements/database.md` | 5 open boxes · Issue #224 |
+| 18. DB checklist: soft delete | P1 | no | — | `.agents/notes/requirements/database.md` | 5 open boxes; node trash/restore/purge server slice landed 2026-12-29, UX + cascade remain · Issue #224 |
 | 19. DB checklist: scaling | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: write-scaling writers, shard-readiness after workspace_id backfill · Issue #224 |
-| 20. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes: outbox relay, catch-up, CRDT persistence, routing, token scopes, OAuth, cursor pagination · Issue #224 |
+| 20. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes: outbox relay + catch-up landed 2026-12-29 (consumers remain), CRDT persistence, routing, token scopes, OAuth, cursor pagination · Issue #224 |
 | 21. DB slice 5 workspace_id backfill | P1 | no | — | `packages/client/src/db/workspace-schema.ts`, `packages/server/src/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 |
 | 22. DB RLS enforcement host flip | P1 | no | — | `.dev/scripts/db-roles.ts`, `.dev/ops/README.md` | Switch on dev: `DATABASE_RLS_ENFORCEMENT` warn/enforce/off, migration 0013, `db:roles --check/--apply/--rollback`; remaining host action: run `--apply --write-env` on the live host, restart API, verify live client · Issue #322 |
 | 23. DB slice 3 outbox relay loop | P1 | no | — | `packages/client/src/db/audit-schema.ts`, `packages/server/src/audit-outbox.ts` | Foundation on dev (PR #589) · Issue #296 |
