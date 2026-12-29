@@ -3,8 +3,10 @@ import { evaluateDbAlerts } from './evaluate-db-alerts';
 /**
  * DB observability snapshot (database.md §21): connections vs max,
  * pool waiters, long transactions, lock waits, dead-tuple ratio,
- * buffer cache hit ratio, outbox oldest-pending age, and
- * `pg_stat_statements` presence with the top statements by total
+ * buffer cache hit ratio, outbox oldest-pending age, replication
+ * lag, WAL archive failures, unused-index count and bytes, database
+ * size and workspace count, and `pg_stat_statements` presence with
+ * the top statements by total
  * exec time when the extension is enabled. Query text from
  * pg_stat_statements is normalized by Postgres (literals replaced),
  * so no secrets/PII ride along. The query function is injected so
@@ -46,6 +48,32 @@ export async function collectDbObservability(input: {
        from outbox_events where delivered_at is null`,
     )
     .catch(() => ({ rows: [{ oldest_seconds: null, pending: 0 }] }));
+  const replication = await input
+    .query(
+      `select extract(epoch from max(replay_lag)) as lag_seconds
+         from pg_stat_replication`,
+    )
+    .catch(() => null);
+  const archiver = await input
+    .query(
+      `select failed_count,
+              extract(epoch from now() - last_failed_time) as last_failure_age_seconds
+         from pg_stat_archiver`,
+    )
+    .catch(() => null);
+  const indexes = await input
+    .query(
+      `select count(*) filter (where idx_scan = 0) as unused,
+              coalesce(sum(pg_relation_size(indexrelid)), 0) as index_bytes
+         from pg_stat_user_indexes`,
+    )
+    .catch(() => null);
+  const storage = await input
+    .query(
+      `select pg_database_size(current_database()) as database_bytes,
+              (select count(*) from workspaces) as workspace_count`,
+    )
+    .catch(() => null);
   const statements = await input
     .query(
       `select query, calls, total_exec_time
@@ -69,6 +97,20 @@ export async function collectDbObservability(input: {
     cacheHitRatio: hit + read === 0 ? 0 : hit / (hit + read),
     outboxPending: num(outbox.rows[0]?.pending),
     outboxOldestPendingSeconds: oldest === null || oldest === undefined ? null : num(oldest),
+    replicationLagSeconds:
+      replication?.rows[0]?.lag_seconds === null || replication?.rows[0]?.lag_seconds === undefined
+        ? null
+        : num(replication.rows[0].lag_seconds),
+    walArchiveFailures: num(archiver?.rows[0]?.failed_count),
+    walArchiveLastFailureAgeSeconds:
+      archiver?.rows[0]?.last_failure_age_seconds === null ||
+      archiver?.rows[0]?.last_failure_age_seconds === undefined
+        ? null
+        : num(archiver.rows[0].last_failure_age_seconds),
+    unusedIndexes: num(indexes?.rows[0]?.unused),
+    indexBytes: num(indexes?.rows[0]?.index_bytes),
+    databaseBytes: num(storage?.rows[0]?.database_bytes),
+    workspaceCount: num(storage?.rows[0]?.workspace_count),
     pgStatStatements: statements !== null,
     topStatements: (statements?.rows ?? []).map((row) => ({
       query: String(row.query ?? ''),
@@ -88,6 +130,9 @@ export async function collectDbObservability(input: {
       deadTupleRatio: snapshot.deadTupleRatio,
       cacheHitRatio: snapshot.cacheHitRatio,
       pgStatStatements: snapshot.pgStatStatements,
+      replicationLagSeconds: snapshot.replicationLagSeconds,
+      walArchiveFailures: snapshot.walArchiveFailures,
+      unusedIndexes: snapshot.unusedIndexes,
     }),
   };
 }

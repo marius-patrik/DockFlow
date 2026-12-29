@@ -201,3 +201,50 @@ describe('observability (§21)', () => {
     ).toEqual([]);
   });
 });
+
+describe('observability metrics round 2 (§21)', () => {
+  test('replication, archiver, index and storage facts map and alert', async () => {
+    const query = async (text: string) => {
+      if (text.includes('pg_stat_activity')) {
+        return {
+          rows: [{ connections: 5, max_connections: 100, long_transactions: 0, lock_waits: 0 }],
+        };
+      }
+      if (text.includes('pg_stat_replication')) return { rows: [{ lag_seconds: '90' }] };
+      if (text.includes('pg_stat_archiver')) {
+        return { rows: [{ failed_count: '2', last_failure_age_seconds: '30' }] };
+      }
+      if (text.includes('pg_stat_user_indexes')) {
+        return { rows: [{ unused: '25', index_bytes: '4096' }] };
+      }
+      if (text.includes('pg_database_size')) {
+        return { rows: [{ database_bytes: '1048576', workspace_count: '3' }] };
+      }
+      if (text.includes('pg_stat_user_tables')) return { rows: [{ live: 10, dead: 0 }] };
+      if (text.includes('pg_stat_database')) return { rows: [{ hit: 10, read: 0 }] };
+      if (text.includes('outbox_events')) return { rows: [{ oldest_seconds: null, pending: 0 }] };
+      return { rows: [] };
+    };
+    const snapshot = await collectDbObservability({
+      query,
+      pool: { total: 1, idle: 1, waiting: 0 },
+    });
+    expect(snapshot.replicationLagSeconds).toBe(90);
+    expect(snapshot.walArchiveFailures).toBe(2);
+    expect(snapshot.walArchiveLastFailureAgeSeconds).toBe(30);
+    expect(snapshot.unusedIndexes).toBe(25);
+    expect(snapshot.indexBytes).toBe(4096);
+    expect(snapshot.databaseBytes).toBe(1048576);
+    expect(snapshot.workspaceCount).toBe(3);
+    expect(snapshot.alerts).toContain('replication replay lag above 60s');
+    expect(snapshot.alerts).toContain('WAL archiving has recorded failures (pg_stat_archiver)');
+    expect(snapshot.alerts).toContain('more than 20 indexes have never been scanned');
+  });
+
+  test('compose deployment preloads pg_stat_statements and sampled auto_explain', async () => {
+    const compose = await Bun.file(new URL('../../../docker-compose.yml', import.meta.url)).text();
+    expect(compose).toContain('shared_preload_libraries=pg_stat_statements,auto_explain');
+    expect(compose).toContain('auto_explain.sample_rate=0.1');
+    expect(compose).toContain('auto_explain.log_parameter_max_length=0');
+  });
+});
