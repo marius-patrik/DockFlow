@@ -37,6 +37,8 @@ export interface LanguagePackManifest {
       icuPath?: string;
       authors?: { name: string; role?: string }[];
       license?: string;
+      /** Canonical payload namespaces (row 75). */
+      namespaces?: string[];
       /** Distribution: canonical update URL for this pack. */
       updateUrl?: string;
     };

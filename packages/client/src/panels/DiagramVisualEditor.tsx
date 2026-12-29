@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { X } from '@/components/AnimatedIcon';
 import { absolutePosition } from '@/components/diagram/absolute-position';
+import { DiagramCursorLayer } from '@/components/diagram/DiagramCursorLayer';
 import { DiagramEdgeView } from '@/components/diagram/DiagramEdgeView';
 import { DiagramNodeView } from '@/components/diagram/DiagramNodeView';
 import { type DEdge, type DNode, EditorContext } from '@/components/diagram/diagram-types';
@@ -55,6 +56,8 @@ function DiagramVisualEditorInner({
   onModelChange,
   registerFlush,
   onOpenCode,
+  documentKey,
+  peerName,
 }: DiagramVisualEditorProps) {
   const { t } = useTranslation();
   const core = useDiagramVisualEditor({
@@ -118,6 +121,7 @@ function DiagramVisualEditorInner({
         />
         <div
           ref={wrapperRef}
+          data-diagram-cursor-root="true"
           className="diagram-visual relative min-w-0 flex-1 outline-none"
           // Canvas keyboard shortcuts (copy/paste/nudge): click/programmatic
           // focus target; tab order enters via palette/nodes/controls and
@@ -221,6 +225,10 @@ function DiagramVisualEditorInner({
                 maskColor="color-mix(in oklch, var(--background) 70%, transparent)"
               />
             )}
+            <DiagramCursorLayer
+              documentKey={documentKey ?? 'diagram'}
+              peerName={peerName ?? 'Editor'}
+            />
             {snapGuides.length > 0 ? (
               <ViewportPortal>
                 {snapGuides.map((guide) => (

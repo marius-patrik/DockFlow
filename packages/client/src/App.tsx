@@ -9,6 +9,7 @@ import { CoachMarks } from '@/components/CoachMarks';
 import { ConfirmDialogHost } from '@/components/ConfirmDialogHost';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
+import { DeepLinkHost } from '@/components/DeepLinkHost';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
@@ -703,6 +704,7 @@ function DockflowShell() {
       ) : null}
       <NativeUpdateCheck />
       <ConfirmDialogHost />
+      <DeepLinkHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />

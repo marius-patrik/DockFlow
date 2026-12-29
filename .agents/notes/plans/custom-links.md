@@ -4,7 +4,15 @@ Decision: "plan custom links for basically every api
 action -> pick a look in setup opens settings but not profiles and themes
 tab".
 
-Status: **approved 2026-12-29 except signed share links deferred; TODO implementation**.
+Status: **approved 2026-12-29 except signed share links deferred**.
+Implemented: link core (`parseDockflowLink`/`buildDockflowLink`,
+`packages/client/src/lib/deep-links/`), safety classification mirroring
+`classifyTool`, executor host (`DeepLinkHost`: `/link/*` on the current
+host + `dockflow:deep-link` event, address-bar strip, ui intents and
+tRPC-by-path), and row 81 write confirmation — setting
+`general.deepLinkWriteConfirmation` default on, gated always confirms,
+secret prefixes unlinkable. Native scheme registration and copy-link
+affordances remain their slices.
 
 The setup step "Pick a profile and theme" already deep-links
 in-app to Appearance → Profiles & themes via

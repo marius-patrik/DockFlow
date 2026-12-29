@@ -68,6 +68,16 @@ export default {
     installPack: 'Nainštalovať jazykový balíček…',
     packInstalled: 'Nainštalované {{name}} ({{language}})',
     packFailed: 'Jazykový balíček odmietnutý: {{reason}}',
+    exportPack: 'Exportovať {{name}}…',
+  },
+  deepLink: {
+    confirmTitle: 'Spustiť akciu tohto odkazu?',
+    confirmBody: '{{action}} sa spustí s týmto vstupom: {{input}}',
+    run: 'Spustiť',
+    cancel: 'Zrušiť',
+    refused: 'Tento odkaz bol odmietnutý: {{reason}}',
+    done: 'Akcia odkazu {{action}} dokončená',
+    failed: 'Akcia odkazu {{action}} zlyhala: {{reason}}',
   },
   diagramPanel: {
     templateGallery: 'Galéria šablón',

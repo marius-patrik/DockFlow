@@ -1,6 +1,6 @@
 # Dockflow — Production-Grade UX Programme
 
-> **Status (2026-12-29): 3 open boxes = 1 PLAN TODO (first-success guided human run, §Definition) + 2 BACKLOG boxes held by the freeze (diagram cursors, browser tab groups). Keychain sharing expiry and Document collaboration transport are implemented (below). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings).
+> **Status (2026-12-29): 1 open box = 1 PLAN TODO (first-success guided human run, §Definition). Diagram cursors and browser tab groups are implemented (below). Keychain sharing expiry and Document collaboration transport are implemented (below). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings).
 
 > **Self-maintaining, always current**.
 > This is the exhaustive checklist that takes Dockflow to commercial
@@ -2016,9 +2016,14 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   so they sync with it (`diagram.showResolvedComments`); EN/CS/SK;
   unit tests `.dev/tests/unit/diagram-gallery-comments.test.ts`; specimen
   screenshot `~/workspace/screenshots/todo-batch3-diagram-keychain/diagram-gallery-comments.png`.)
-- [ ] **P2** Real-time cursors when collaboration lands. (New
-  implementation held by the TODO freeze: no collaboration transport
-  exists for diagrams yet, so this is a BACKLOG row in PLAN, not TODO.)
+- [x] **P2** Real-time cursors. (BroadcastChannel presence between
+  windows on the same origin: coloured pointer + name chip per peer in
+  flow space, same-document only, stale pruning; configurable
+  `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
+  `cursorStaleSeconds`; unit tests
+  `.dev/tests/unit/zerg-l-rows-75-77-79-81.test.ts`; specimen
+  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`. Cross-device
+  relay rides the same message shape when server collaboration lands.)
 
 ### Agent
 - [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token
@@ -2094,11 +2099,14 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   `browser.privateBanner`, plus private omnibar/status identity. Headless
   screenshots signed out: workspace/screenshots/ux-odd-browser-document/
   browser.png + browser-palette.png; signed-in surfaces need the API.)
-- [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
+- [x] **P2** Tab groups, vertical tabs option, picture-in-picture.
   (Vertical tab bars via `appearance.tabBarPosition` left/right and panel
   picture-in-picture via the window command already live; named/coloured
-  browser tab groups remain — no group model, persistence or UI exists on
-  dev, so that is new implementation, held in BACKLOG by the TODO freeze.)
+  browser tab groups: model + per-account persistence + groups bar +
+  toolbar action, configurable `browser.tabGroups`/
+  `browser.tabGroupDefaultColor`, private tabs never join; unit tests
+  `.dev/tests/unit/zerg-l-rows-75-77-79-81.test.ts`; specimen
+  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`.)
 
 ### Keychain
 - [x] **P0** Lock/unlock states unmistakable; auto-lock countdown;

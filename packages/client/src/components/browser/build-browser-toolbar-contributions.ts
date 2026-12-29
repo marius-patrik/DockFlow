@@ -31,6 +31,8 @@ interface BrowserToolbarOptions {
   toggleBookmark: () => Promise<void>;
   bookmarkToFolder: () => Promise<void>;
   addToReadingList: () => void;
+  addCurrentTabToGroup: () => Promise<void>;
+  showTabGroups: boolean;
   setPermissionsOpen: Dispatch<SetStateAction<boolean>>;
   toggleEruda: () => Promise<void>;
   toggleSidebar: () => void;
@@ -73,6 +75,8 @@ export function buildBrowserToolbarContributions(
     toggleBookmark,
     bookmarkToFolder,
     addToReadingList,
+    addCurrentTabToGroup,
+    showTabGroups,
     setPermissionsOpen,
     toggleEruda,
     toggleSidebar,
@@ -123,6 +127,16 @@ export function buildBrowserToolbarContributions(
             disabled: url === 'about:newtab',
             onSelect: addToReadingList,
           },
+          ...(showTabGroups && !isPrivate
+            ? [
+                {
+                  id: 'browser.tab-group-add',
+                  label: t('browser.tabGroupAdd'),
+                  icon: toolbarIcon(BrowserIcons.bookmark),
+                  onSelect: () => void addCurrentTabToGroup(),
+                },
+              ]
+            : []),
           {
             id: 'browser.site-permissions',
             label: t('browser.sitePermissions'),
