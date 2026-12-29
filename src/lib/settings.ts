@@ -65,6 +65,7 @@ import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/l
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
+import { resolveWallpaperVars } from '@/lib/wallpaper/resolve-wallpaper-vars';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import {
   hotExitPromptsOnLeave,
@@ -173,6 +174,44 @@ function validAccent(values: SettingsValues): string | null {
   return typeof accent === 'string' && accent && accent.length <= 64 && !/[;{}<>]/.test(accent)
     ? accent
     : null;
+}
+
+const WALLPAPER_KEYS = [
+  'appearance.wallpaper',
+  'appearance.wallpaperCustom',
+  'appearance.wallpaperFit',
+  'appearance.wallpaperPosition',
+  'appearance.wallpaperOpacity',
+  'appearance.wallpaperBlur',
+  'appearance.wallpaperScrim',
+] as const;
+
+/**
+ * Wallpaper (appearance.wallpaper*): derived --window-backdrop-* vars
+ * on <html>, applied after theme overrides; a variable the theme
+ * itself sets for this mode is never overwritten, so explicit
+ * theme-editor/profile values win per variable (same precedence as
+ * the accent derivation). A patch omitting a wallpaper key keeps the
+ * live value for that key, like density/accent above.
+ */
+function applyWallpaper(
+  values: SettingsValues,
+  merged: SettingsValues,
+  previousValues: SettingsValues,
+  mode: 'dark' | 'light',
+): void {
+  const effective: SettingsValues = {};
+  for (const key of WALLPAPER_KEYS) {
+    effective[key] = key in values ? merged[key] : previousValues[key];
+  }
+  const { active, vars } = resolveWallpaperVars(effective);
+  const themeOverrides = parseThemeOverrides(values['appearance.themeVars'])[mode];
+  for (const [name, value] of Object.entries(vars)) {
+    if (!(name in themeOverrides)) {
+      document.documentElement.style.setProperty(name, value);
+    }
+  }
+  document.documentElement.dataset.wallpaper = active ? 'on' : 'off';
 }
 
 let hotExitGuardInstalled = false;
@@ -292,6 +331,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
             next,
             validAccent(currentValues),
           );
+          applyWallpaper(currentValues, currentValues, currentValues, next);
           emitSettings();
         }
       });
@@ -323,6 +363,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
           next,
           validAccent(currentValues),
         );
+        applyWallpaper(currentValues, currentValues, currentValues, next);
         emitSettings();
         // Re-arm for the following boundary.
         applySettings(currentValues);
@@ -679,6 +720,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   ) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
   }
+  // Wallpaper backdrop vars derive from appearance.wallpaper* and
+  // apply after theme overrides (explicit theme vars win per name).
+  applyWallpaper(values, merged, previousValues, resolved);
   // Shell layout: stored config wins; otherwise seed from location settings.
   // Identity-stable: an unchanged config keeps the previous object, so a
   // settings write never remounts the shell (deterministic instance ids

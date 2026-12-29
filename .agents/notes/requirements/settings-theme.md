@@ -54,6 +54,16 @@ responsiveness are user choices.
   settings and tweaks never leak between profiles. Folder/zip
   import-export, VS Code theme import, and icon packs, mappings, and
   custom SVG uploads round-trip through the same mechanism.
+- Custom background/wallpaper is an Appearance setting family
+  (`appearance.wallpaper*`): none, bundled gradients, or a custom
+  image (server-processed upload in the blob store referenced from
+  settings, image URL, small data URL, or profile-shipped CSS
+  gradient), with fit/position/opacity/blur/scrim controls deriving
+  the `--window-backdrop-*` theme variables (explicit theme values
+  win per variable). The scrim token washes the shell background
+  over the image for chrome-text contrast; reset returns to none.
+  The keys are theme-managed, so profile layers ship wallpapers as
+  data and switching profiles restores each profile's own.
 - Context menus are fully customisable per target type
   (show/hide/rename/reorder/regroup, custom command/panel/file/URL/
   shell actions) through Preferences and the stackable

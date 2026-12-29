@@ -748,6 +748,10 @@
   --window-backdrop-image: none;
   --window-backdrop-size: cover;
   --window-backdrop-position: center;
+  --window-backdrop-repeat: no-repeat;
+  --window-backdrop-opacity: 1;
+  --window-backdrop-blur: 0px;
+  --window-backdrop-scrim: transparent;
   --sidebar-material-background: transparent;
   --sidebar-material-blur: 0px;
   --sidebar-material-saturation: 1;

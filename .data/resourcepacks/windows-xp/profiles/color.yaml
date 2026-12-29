@@ -3,6 +3,7 @@ label: Windows XP Luna colour
 settings:
   appearance.theme: light
   appearance.accentColor: "#245edb"
+  appearance.wallpaper: meadow
   appearance.themeVars:
     light:
       --background: "#ece9d8"
