@@ -10,7 +10,7 @@
  *   bun run land --dry-run       # list tips / held, change nothing
  *   bun run land --limit 5       # land at most 5 stacks
  *   bun run land --only agent/foo,agent/bar
- *   bun run land --no-cleanup --skip-verify
+ *   bun run land --no-cleanup --skip-verify --skip-gates
  *   bun run land --cleanup-landed  # also clean this run's branches
  *
  * No PR is created and no auto-merge is armed: PRs serve
@@ -19,7 +19,13 @@
  * maintainer's approval. A tip whose merge conflicts is held
  * (merge aborted, dev untouched, named in the report) while the
  * rest of the batch lands; the integrator resolves it once.
- * Dirty-worktree tips are skipped untouched (agent running).
+ * Only `agent/*` slice tips are auto-landed or cleaned: external,
+ * risky-review and infrastructure branches (screenshots,
+ * integrator/dev, df-*) are never batch-landed here — a single
+ * explicit branch lands via merge-queue, external/risky via PR.
+ * The merged batch runs the checkout's preflight once before the
+ * push (--skip-gates opts out loudly). Dirty-worktree tips are
+ * skipped untouched (agent running).
  * Cleanup deletes branches already merged into dev with a clean
  * or absent worktree (local + remote); branches landed in this
  * run keep their worktree unless --cleanup-landed, so a
@@ -30,6 +36,8 @@ import { existsSync } from 'node:fs';
 import { freezeAllowsBranch, loadClientFreeze } from './client-freeze';
 import {
   acquireIntegrationLock,
+  batchPreflightGate,
+  deleteRemoteBranchIfUnchanged,
   git,
   landBranches,
   landingRemote,
@@ -48,6 +56,7 @@ const opt = (name: string) => {
 const KNOWN_FLAGS = new Set([
   '--dry-run',
   '--skip-verify',
+  '--skip-gates',
   '--no-cleanup',
   '--cleanup-landed',
   '--limit',
@@ -85,8 +94,12 @@ async function discover() {
   const mergedSet = new Set(
     lines((await git(['branch', '--merged', 'dev', '--format=%(refname:short)'], root)).out),
   );
-  const merged = branches.filter((b) => mergedSet.has(b));
-  const unmerged = branches.filter((b) => !mergedSet.has(b) && !b.startsWith('agent/land-batch-'));
+  const slice = branches.filter(
+    (b) => b.startsWith('agent/') && !b.startsWith('agent/land-batch-'),
+  );
+  const nonSlice = branches.filter((b) => !slice.includes(b) && !mergedSet.has(b));
+  const merged = slice.filter((b) => mergedSet.has(b));
+  const unmerged = slice.filter((b) => !mergedSet.has(b));
   const unmergedSet = new Set(unmerged);
   const contained = new Set<string>();
   for (const branch of unmerged) {
@@ -100,13 +113,13 @@ async function discover() {
     ).filter((c) => c !== branch && unmergedSet.has(c));
     if (containers.length > 0) contained.add(branch);
   }
-  return { merged, unmerged, tips: unmerged.filter((b) => !contained.has(b)) };
+  return { merged, unmerged, nonSlice, tips: unmerged.filter((b) => !contained.has(b)) };
 }
 
 /** Delete merged branches (local + remote) with a clean or absent worktree. */
 async function cleanup(merged: string[], landedNow: Set<string>, cleanupLanded: boolean) {
   const wts = await worktreeMap();
-  const remoteDelete: string[] = [];
+  const remoteDelete: { branch: string; sha: string }[] = [];
   let removed = 0;
   for (const branch of merged) {
     if (landedNow.has(branch) && !cleanupLanded) continue;
@@ -115,20 +128,23 @@ async function cleanup(merged: string[], landedNow: Set<string>, cleanupLanded: 
       if (!(await isClean(dir))) continue;
       if ((await git(['worktree', 'remove', dir], root)).code !== 0) continue;
     }
+    const sha = (await git(['rev-parse', branch], root)).out.trim();
     if ((await git(['branch', '-d', branch], root)).code === 0) {
       removed++;
-      remoteDelete.push(branch);
+      remoteDelete.push({ branch, sha });
     }
   }
   if (remoteDelete.length > 0) {
-    const pushed = await git(
-      ['push', remote, ...remoteDelete.map((b) => `:refs/heads/${b}`)],
-      root,
-    );
+    const kept: string[] = [];
+    for (const { branch, sha } of remoteDelete) {
+      const outcome = await deleteRemoteBranchIfUnchanged(root, remote, branch, sha);
+      if (outcome === 'kept') kept.push(branch);
+    }
     console.log(
-      `cleanup: removed ${removed} merged branch(es)/worktree(s); remote delete ${
-        pushed.code === 0 ? 'sent' : 'failed (retry next run)'
-      }`,
+      `cleanup: removed ${removed} merged branch(es)/worktree(s)` +
+        (kept.length
+          ? `; kept remote ${kept.join(', ')} (remote tip moved after landing)`
+          : '; remote branches deleted'),
     );
   } else {
     console.log('cleanup: nothing merged-and-clean to remove');
@@ -147,13 +163,25 @@ async function main(): Promise<number> {
   if (unknown.length > 0) {
     console.error(
       `land-all: unknown flag(s) ${unknown.join(', ')}; usage: bun run land [--dry-run] [--limit N] ` +
-        '[--only a,b] [--skip-verify] [--no-cleanup] [--cleanup-landed]',
+        '[--only a,b] [--skip-verify] [--skip-gates] [--no-cleanup] [--cleanup-landed]',
     );
     return 2;
   }
   const dryRun = flag('--dry-run');
-  const limit = Number(opt('--limit') ?? '0') || Number.POSITIVE_INFINITY;
-  const only = (opt('--only') ?? '').split(',').filter(Boolean);
+  const limitArg = opt('--limit');
+  if (limitArg !== undefined && !/^[1-9]\d*$/.test(limitArg)) {
+    console.error(
+      `land-all: --limit ${limitArg} refused; --limit takes a positive integer (omit it to land every tip)`,
+    );
+    return 2;
+  }
+  const limit = limitArg === undefined ? Number.POSITIVE_INFINITY : Number(limitArg);
+  const onlyArg = opt('--only');
+  const only = (onlyArg ?? '').split(',').filter(Boolean);
+  if (onlyArg !== undefined && only.length === 0) {
+    console.error('land-all: --only refused; name at least one agent/* stack tip');
+    return 2;
+  }
 
   const release = acquireIntegrationLock();
   if (!release) {
@@ -178,7 +206,21 @@ async function main(): Promise<number> {
         return 1;
       }
     }
-    const { merged, unmerged, tips } = await discover();
+    const { merged, unmerged, nonSlice, tips } = await discover();
+    const unknownOnly = only.filter((o) => !tips.includes(o));
+    if (unknownOnly.length > 0) {
+      console.error(
+        `land-all: --only ${unknownOnly.join(', ')} refused; not unmerged agent/* stack tip(s) ` +
+          '(a single explicit branch lands via merge-queue; external/risky branches via PR)',
+      );
+      return 2;
+    }
+    if (nonSlice.length > 0) {
+      console.log(
+        `land-all: skipping non-slice branch(es) ${nonSlice.join(', ')} ` +
+          '(only agent/* slices batch-land; external/risky via PR, maintainer merges)',
+      );
+    }
     const wts = await worktreeMap();
     const freeze = loadClientFreeze(root);
     const requested = tips.filter((t) => only.length === 0 || only.includes(t));
@@ -217,6 +259,7 @@ async function main(): Promise<number> {
       branches: batch,
       skipVerify: flag('--skip-verify'),
       log: (m) => console.log(`land-all: ${m}`),
+      beforePush: flag('--skip-gates') ? undefined : batchPreflightGate(remote),
     });
     if (result.error) {
       console.error(`land-all: ${result.error}`);

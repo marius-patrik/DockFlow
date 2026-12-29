@@ -18,7 +18,7 @@
  * keyed by item), never a line union.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -53,6 +53,8 @@ export function isAppendOnlyPath(file: string): boolean {
 
 const PR_LANDING_FLAGS = [
   '--pr',
+  '--create-pr',
+  '--open-pr',
   '--auto-merge',
   '--batches',
   '--parallel',
@@ -60,6 +62,10 @@ const PR_LANDING_FLAGS = [
   '--no-speculative',
   '--serial',
   '--force-serial',
+  '--squash',
+  '--rebase',
+  '--merge-method',
+  '--head',
 ];
 
 /**
@@ -70,10 +76,15 @@ const PR_LANDING_FLAGS = [
  * maintainer\'s approval. Returns null when the args are clean.
  */
 export function prLandingRefusal(args: string[]): string | null {
-  const baseAt = args.indexOf('--base');
-  if (baseAt >= 0 && args[baseAt + 1] !== 'dev') {
+  const baseArg = args.find((a) => a === '--base' || a.startsWith('--base='));
+  const baseValue = baseArg?.startsWith('--base=')
+    ? baseArg.slice('--base='.length)
+    : baseArg
+      ? args[args.indexOf(baseArg) + 1]
+      : undefined;
+  if (baseArg && baseValue !== 'dev') {
     return (
-      `--base ${args[baseAt + 1] ?? ''} refused: this tooling lands into dev only, by direct push. ` +
+      `--base ${baseValue ?? ''} refused: this tooling lands into dev only, by direct push. ` +
       'main is promotion-only (PR dev -> main, maintainer merges); external and risky-review PRs ' +
       'are merged by the maintainer, never auto-merged here.'
     );
@@ -114,9 +125,8 @@ function mergeFile(ours: string, base: string, theirs: string): ResolveResult {
     } catch {
       return conflict('both sides changed the same lines differently (3-way conflict)');
     }
-    if (/^(<{7}|={7}|>{7}) /m.test(out)) {
-      return conflict('both sides changed the same lines differently (3-way conflict)');
-    }
+    // Exit 0 means git merged cleanly; marker-looking lines in the
+    // result are content (docs/tests quoting a conflict), kept as-is.
     return resolved(out, '3-way merge');
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -228,6 +238,14 @@ export function resolveConflict(
   if (theirs === base) return resolved(ours, 'only ours changed');
   if (isTodoPath(file)) return resolved(mergeTodoTables(ours, base, theirs), 'PLAN table merge');
   if (isAppendOnlyPath(file)) {
+    if (base === '') {
+      if (!file.endsWith('.md')) {
+        return conflict(
+          `${file} was created on both sides; code is never unioned, integrator merges the entries once`,
+        );
+      }
+      return resolved(appendUnion(base, ours, theirs), 'append-only union');
+    }
     if (!isPureAddition(base, ours) || !isPureAddition(base, theirs)) {
       return conflict(
         `${file} is append-only, but a side edited or deleted existing lines; union refused`,
@@ -289,10 +307,29 @@ export function acquireIntegrationLock(): (() => void) | null {
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
       let ownerAlive = true;
+      let pid: number | null = null;
       try {
-        process.kill(Number(readFileSync(path.join(lockDir, 'pid'), 'utf8')), 0);
+        const parsed = Number(readFileSync(path.join(lockDir, 'pid'), 'utf8'));
+        if (Number.isInteger(parsed) && parsed > 0) pid = parsed;
       } catch {
-        ownerAlive = false;
+        pid = null;
+      }
+      if (pid !== null) {
+        try {
+          process.kill(pid, 0);
+        } catch (err) {
+          ownerAlive = (err as NodeJS.ErrnoException).code === 'EPERM';
+        }
+      } else {
+        // No readable pid yet: a fresh lock is an owner between
+        // mkdir and writing its pid, not a dead owner. Only an old
+        // pid-less lock is abandoned and stealable, so two
+        // integrators starting together cannot both take the lock.
+        try {
+          ownerAlive = Date.now() - statSync(lockDir).mtimeMs < 10_000;
+        } catch {
+          ownerAlive = false;
+        }
       }
       if (ownerAlive) return null;
       rmSync(lockDir, { recursive: true, force: true });
@@ -418,6 +455,56 @@ export async function verifyTree(dir: string, fromRef: string): Promise<string |
   return null;
 }
 
+/**
+ * Batch verification gate shared by the manual integrators: run
+ * the checkout's own preflight (changed-files format/lint/marker
+ * checks) against the remote dev base, exactly as the land-queue
+ * daemon does, so `bun run land` and merge-queue verify the batch
+ * once before the direct push instead of pushing unverified.
+ * Checkouts without a preflight script (temp repos) pass.
+ */
+export function batchPreflightGate(remote: string): (dir: string) => Promise<string | null> {
+  return async (dir) => {
+    const pkgPath = path.join(dir, 'package.json');
+    if (!existsSync(pkgPath)) return null;
+    let scripts: Record<string, string> | undefined;
+    try {
+      scripts = (JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: typeof scripts }).scripts;
+    } catch {
+      return 'package.json does not parse; batch held unpushed';
+    }
+    if (!scripts?.preflight) return null;
+    const proc = Bun.spawn(['bun', 'run', 'preflight', '--', '--base', `${remote}/dev`], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const out = (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+    return (await proc.exited) === 0 ? null : `batch preflight failed:\n${out.slice(-3000)}`;
+  };
+}
+
+/**
+ * Delete a merged branch on the remote only when the remote tip is
+ * still the exact commit that landed. A remote branch that gained
+ * commits after landing is kept and reported, never force-deleted
+ * out from under its owner.
+ */
+export async function deleteRemoteBranchIfUnchanged(
+  root: string,
+  remote: string,
+  branch: string,
+  expectedSha: string,
+): Promise<'deleted' | 'kept' | 'absent'> {
+  const ls = await git(['ls-remote', remote, `refs/heads/${branch}`], root);
+  if (ls.code !== 0) return 'kept';
+  const tip = ls.out.trim().split(/\s+/)[0];
+  if (!tip) return 'absent';
+  if (tip !== expectedSha) return 'kept';
+  const del = await git(['push', remote, `:refs/heads/${branch}`], root);
+  return del.code === 0 ? 'deleted' : 'kept';
+}
+
 // ---------- serial integrator landing ----------
 
 export interface LandResult {
@@ -498,6 +585,10 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
         const problem = await verifyTree(root, remoteDev);
         if (problem) return `verify after merging ${remoteDev}: ${problem}`;
       }
+      if (opts.beforePush) {
+        const gateFailure = await opts.beforePush(root);
+        if (gateFailure) return `gate after merging ${remoteDev}: ${gateFailure}`;
+      }
     }
     return 'push dev kept being rejected (dev kept moving); re-run to retry';
   };
@@ -526,6 +617,13 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
         const problem = await verifyTree(root, remoteDev);
         if (problem)
           return fail(`verify of ahead ${target}: ${problem}; fix in ${target}, then re-run`);
+      }
+      if (opts.beforePush) {
+        const gateFailure = await opts.beforePush(root);
+        if (gateFailure)
+          return fail(
+            `gate failed on ahead ${target}: ${gateFailure}; batch stays local and unpushed, fix or revert deliberately, then re-run`,
+          );
       }
       const pushError = await pushDev();
       if (pushError) return fail(pushError);
