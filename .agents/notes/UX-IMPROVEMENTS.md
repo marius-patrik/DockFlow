@@ -867,8 +867,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   accept: screenshot set 320→2560 px, no clipped controls. (Group K:
   one resolver `src/lib/responsive/` — breakpoint + chrome plan +
   priority shedding, statusbar carries `data-breakpoint`/shed level,
-  contributed status labels shed icon-only below standard; screenshot
-  set remains, box stays open.)
+  contributed status labels shed icon-only below standard. Omnibar
+  minimum now wired: registry default 320px (wide) with CSS steps
+  280/200/min(140px,44vw) at the breakpoint edges in
+  `src/ux-foundations.css`, sync-tested against `chromePlan`;
+  shed level 2 (compact) sheds setup/clipboard/language/secondary
+  toggles so omnibar + sync/settings/sidebar-toggle fit at 320px.
+  Remaining: shed items into an overflow menu (today they shed, not
+  overflow), sidebar rail/overlay driven by the plan rather than the
+  sidebar provider's own thresholds, live screenshot set 320→2560;
+  box stays open.)
 - [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
   panel from the sidebar" only when a sidebar is visible). (Group K:
   `emptyHintVariant` — workspace hint names the sidebar only while the
@@ -880,22 +888,34 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Transient caps slice: sheet/popover/preview-card/tooltip cap to
   available space and scroll; menu/select/menubar min-width floors
   yield to available width; gate
-  `tests/unit/transient-viewport-caps.test.ts`. Panel stacking and
-  screenshot set remain.)
+  `tests/unit/transient-viewport-caps.test.ts`. Dialog/alert-dialog
+  fit with margin (`max-w-[calc(100%-2rem)]`, scroll internally);
+  menus/popovers cap to `--available-width/height` (Base UI flip/shift).
+  Panel stacking at narrow widths and screenshot set remain.)
 - [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
   idiomatic, no hover-only actions. (Long-press done: 500 ms still-touch
   recogniser `src/lib/long-press/` wired in `GlobalContextMenuHost`,
-  movement/lift cancels, unit-tested. Remaining: swipe idioms and a
-  hover-only-action audit.)
+  movement/lift cancels, unit-tested. Hit targets: coarse pointer /
+  touch mode raises `--min-target-size` to 44px. Hover-only actions:
+  one general rule in `src/ux-foundations.css` reveals
+  group-hover opacity actions under `@media (hover: none)` and on
+  focus-within. Remaining: swipe idioms.)
 - [ ] **P1** Multi-window/floating: geometry persists per display,
-  off-screen recovery, snap to edges/corners with guides.
+  off-screen recovery, snap to edges/corners with guides. (Shipped:
+  per-panel float geometry persists and is clamped into the viewport
+  on restore (`clampWindowRect`), snap zones/corners + display zones,
+  snap guides in shell layout. Remaining: geometry keyed per display
+  and drag-to-edge guide preview outside Window Overview.)
 - [x] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
   independent of browser zoom; layout survives each step — evidence:
   `appearance.uiScale` slider + `view.zoom-in/out/reset`
   (mod+alt+=/-/0; mod+=/-/0 stay with Browser/PDF zoom), CSS zoom in
   `applySettings`, unit tests `ui-scale.test.ts` (phase 11).
 - [ ] **P2** Foldable/ultrawide: max content widths, centred launchpad,
-  secondary areas use the space sensibly.
+  secondary areas use the space sensibly. (Shipped: launchpad centred
+  at `max-w-2xl`, prose capped 72ch, opt-in centred layout
+  `general.centeredLayout` + width. Remaining: foldable hinge
+  handling and ultrawide secondary-area defaults.)
 
 ## 12. Data-loss prevention, undo & trust
 

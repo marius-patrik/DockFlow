@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { chromePlan } from '../../src/lib/responsive/chrome-plan';
 import { emptyHintVariant } from '../../src/lib/responsive/empty-hint-variant';
 import { resolveBreakpoint } from '../../src/lib/responsive/resolve-breakpoint';
@@ -79,5 +80,29 @@ describe('emptyHintVariant', () => {
     expect(emptyHintVariant({ surface: 'edge', sidebarVisible: true, areaWidthPx: 220 })).toBe(
       'add-tab',
     );
+  });
+});
+
+describe('omnibar minimum CSS sync (§11)', () => {
+  // Registry<->CSS sync is mechanical: the wide default lives in the
+  // generated theme defaults, narrower steps in ux-foundations.css
+  // media queries at the breakpoint edges. Each must equal the plan.
+  const generated = readFileSync('src/theme-defaults.generated.css', 'utf8');
+  const foundations = readFileSync('src/ux-foundations.css', 'utf8');
+
+  test('wide default equals the wide plan minimum', () => {
+    const match = generated.match(/--omnibar-min-width:\s*(\d+)px/);
+    expect(Number(match?.[1])).toBe(chromePlan('wide').omnibarMinWidthPx);
+  });
+
+  test('media steps equal the standard/narrow/compact plan minima', () => {
+    const steps = [...foundations.matchAll(/--omnibar-min-width:\s*(?:min\()?(\d+)px/g)].map(
+      (match) => Number(match[1]),
+    );
+    expect(steps).toEqual([
+      chromePlan('standard').omnibarMinWidthPx,
+      chromePlan('narrow').omnibarMinWidthPx,
+      chromePlan('compact').omnibarMinWidthPx,
+    ]);
   });
 });

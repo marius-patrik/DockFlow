@@ -651,8 +651,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     name: '--omnibar-min-width',
     label: 'Omnibar minimum width',
     type: 'text',
-    dark: '0px',
-    light: '0px',
+    dark: '320px',
+    light: '320px',
   },
   {
     group: 'Omnibar',
