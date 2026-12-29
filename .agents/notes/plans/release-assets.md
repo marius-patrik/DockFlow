@@ -11,10 +11,16 @@ server package as `RELEASE.md` (`.dev/scripts/package-server.ts`).
 - **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4`. Major
   increments on `main` promotion; dev merges increment minor or
   patch by PR tag. Contract: `commit-count-versioning.md`.
-- Human/tag form: `v<count>`. Release title: `Dockflow v<count>`.
+- Human/tag form: `v<count>`, naming the same count the version's
+  parts sum to. Release title: `Dockflow v<count>`.
 - `.dev/scripts/release-version.ts` is the single source for release
   count/version/tag/sha and validates a pushed tag against the
-  count; stamping happens in the CI checkout only, never committed.
+  count; `--stamp` stamps that version into every manifest
+  (`.dev/scripts/version-manifests.ts`: root + `packages/*`
+  package.json, `apps/*` Cargo.toml, Tauri config, bun.lock
+  workspace versions) in the CI checkout only, never committed, so
+  bundle, updater `latest.json` and host manifest all carry the one
+  scheme and compare in commit order.
 
 ## Trigger contract
 

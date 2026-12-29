@@ -18,18 +18,20 @@ import { parseReleaseTag, releaseVersionFromCommitCount } from '../../scripts/re
 
 describe('release version = commit count', () => {
   test('tag and bundle forms, monotonic, never resets', () => {
-    expect(releaseVersionFromCommitCount(2348)).toEqual({
+    // One scheme: semver parts sum to the commit count, base carries
+    // the chosen major/minor (0.1.x here), tag names the count.
+    expect(releaseVersionFromCommitCount(2348, '0.1.0')).toEqual({
       commitCount: 2348,
-      version: '0.0.2348',
+      version: '0.1.2347',
       tag: 'v2348',
     });
-    expect(releaseVersionFromCommitCount(10000).commitCount).toBeGreaterThan(9999);
+    expect(releaseVersionFromCommitCount(10000, '0.1.0').commitCount).toBeGreaterThan(9999);
   });
 
   test('rejects non-positive, fractional and MSI-overflowing counts', () => {
-    expect(() => releaseVersionFromCommitCount(0)).toThrow();
-    expect(() => releaseVersionFromCommitCount(1.5)).toThrow();
-    expect(() => releaseVersionFromCommitCount(65536)).toThrow();
+    expect(() => releaseVersionFromCommitCount(0, '0.1.0')).toThrow();
+    expect(() => releaseVersionFromCommitCount(1.5, '0.1.0')).toThrow();
+    expect(() => releaseVersionFromCommitCount(65537, '0.1.0')).toThrow();
   });
 
   test('parses only v<count> tags', () => {

@@ -6,7 +6,7 @@
  * release and mirrored to the rolling `updater` release the app's
  * endpoint reads. Usage:
  *   bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
- *     --version 0.0.4121 --tag v4121
+ *     --version 0.1.4120 --tag v4121
  * Writes `<assets-dir>/latest.json`, or nothing when no signatures
  * exist (unsigned release: the endpoint keeps the previous signed
  * manifest, clients simply see no newer signed update).

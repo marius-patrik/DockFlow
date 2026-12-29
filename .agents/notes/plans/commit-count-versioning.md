@@ -27,12 +27,22 @@ never resetting.
 - **Fallbacks:** no `.git` (packaged source) uses the stamped
   `package.json` version; `DOCKFLOW_COMMIT_COUNT` env overrides the
   count for packaged builds that know it.
+- **Every manifest, one scheme:** root + `packages/*` package.json,
+  `apps/*` Cargo.toml and `apps/native/tauri.conf.json` all carry the
+  same stamped version, discovered from the tree by
+  `.dev/scripts/version-manifests.ts` (a new package/app is stamped
+  automatically; stamping also rewrites the workspace versions in
+  `bun.lock` so frozen installs stay green). Release builds stamp
+  the same scheme in the CI checkout (`release-version.ts --stamp`),
+  so the Tauri updater's `latest.json` version and the installed
+  bundle version compare in commit order; the release tag `v<count>`
+  names the same count the version's parts sum to.
 - **Stamp on promotion:** `bun run version:stamp`
   (`.dev/scripts/app-version.ts --write`) writes the current version into
-  `package.json` + `apps/native/tauri.conf.json` as the release snapshot
-  for packaged builds. Run it when promoting `dev` -> `main`. The
-  stamp lags by its own commit; live derivation stays exact.
-  `bun run version:print` prints the current version.
+  every manifest as the release snapshot for packaged builds. Run it
+  when promoting `dev` -> `main`. The stamp lags by its own commit;
+  live derivation stays exact. `bun run version:print` prints the
+  current version.
 - **Pure logic:** `packages/client/src/lib/help/version-for-commit-count.ts` +
   `commit-count-from-version.ts`, junk-tolerant, unit-tested including
   the no-reset rule.
@@ -40,8 +50,12 @@ never resetting.
 ## Verification
 
 - Unit: `.dev/tests/unit/app-version.test.ts` (no-reset, monotonic,
-  fallback, Tauri sync, placement).
-- `bun .dev/scripts/app-version.ts` prints `0.1.<rev-list count>`.
+  fallback, Tauri sync, placement) and
+  `.dev/tests/unit/version-manifests.test.ts` (every committed
+  manifest agrees, stamp discovery incl. bun.lock, release version
+  updater-ordered).
+- `bun .dev/scripts/app-version.ts` prints the semver whose parts sum
+  to the rev-list count.
 - After merge + dev/API restart + hard-reload: Settings header and
-  Dockflow title bar show `0.1.<count>`; merge another branch,
+  Dockflow title bar show that version; merge another branch,
   restart, count has incremented by the merged commits.

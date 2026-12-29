@@ -1,39 +1,62 @@
 /**
- * Release version = commit count (2026-12-27: always adds up,
- * never resets — no semver). Tag/human form `v<count>`; bundle form
- * `0.0.<count>` for Tauri/macOS/MSI numeric-version requirements.
+ * Release version: the one Dockflow scheme
+ * (.agents/notes/plans/commit-count-versioning.md) — semver parts sum
+ * to the total commit count, only adding, never resetting (commit
+ * 6347 can be `3.6340.4`); major increments on `main` promotion, dev
+ * merges choose minor or patch by PR tag. The base version in the
+ * root package.json carries the chosen major/minor. Tag/human form
+ * stays `v<count>`: it names the same count the version's parts sum
+ * to, and release asset URLs already carry it.
  * Contract: .agents/notes/plans/release-assets.md.
  *
  * Usage:
  *   bun .dev/scripts/release-version.ts             print count/version/tag/sha
- *   bun .dev/scripts/release-version.ts --stamp     also stamp 0.0.<count> into
- *                                              package.json, tauri.conf.json,
- *                                              Cargo.toml (CI checkout only)
+ *   bun .dev/scripts/release-version.ts --stamp     also stamp the version
+ *                                              into every manifest
+ *                                              (version-manifests.ts,
+ *                                              CI checkout only)
  *   bun .dev/scripts/release-version.ts --github-output
  *                                              append outputs to $GITHUB_OUTPUT
  *   bun .dev/scripts/release-version.ts --check-tag v2348
  *                                              fail unless tag == v<count>
+ *
+ * The stamped version is what the Tauri updater compares
+ * (latest.json `version` against the installed bundle version), so
+ * it must be the same scheme the bundle was stamped with: semver
+ * order then matches commit order — patch increments per commit, a
+ * minor/major increment outranks any patch remainder.
  */
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
+import { stampVersionManifests } from './version-manifests';
 
 export interface ReleaseVersion {
   commitCount: number;
-  /** Bundle version `0.0.<count>` (numeric x.y.z, monotonic). */
+  /** Semver whose parts sum to `commitCount` (e.g. `0.1.2347`). */
   version: string;
   /** Tag/human version `v<count>`. */
   tag: string;
 }
 
-export function releaseVersionFromCommitCount(commitCount: number): ReleaseVersion {
+export function releaseVersionFromCommitCount(
+  commitCount: number,
+  baseVersion: string,
+): ReleaseVersion {
   if (!Number.isInteger(commitCount) || commitCount <= 0) {
     throw new Error(`commit count must be a positive integer, got ${commitCount}`);
   }
-  // Windows MSI caps the third version field at 65535.
-  if (commitCount > 65535) {
-    throw new Error(`commit count ${commitCount} exceeds the MSI version field cap (65535)`);
+  const version = versionForCommitCount(baseVersion, commitCount);
+  // Windows MSI caps the third version field at 65535; patch is the
+  // remainder, so it is the field that grows with the commit count.
+  const patch = Number(version.split('.')[2]);
+  if (patch > 65535) {
+    throw new Error(
+      `version ${version} patch exceeds the MSI version field cap (65535); ` +
+        'increment major/minor so the remainder drops',
+    );
   }
-  return { commitCount, version: `0.0.${commitCount}`, tag: `v${commitCount}` };
+  return { commitCount, version, tag: `v${commitCount}` };
 }
 
 export function parseReleaseTag(tag: string): number | null {
@@ -51,25 +74,15 @@ function git(args: string[]): string {
   return proc.stdout.toString().trim();
 }
 
-function stampJsonVersion(file: string, version: string): void {
-  const parsed = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  parsed.version = version;
-  writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
-}
-
-function stamp(release: ReleaseVersion): void {
-  stampJsonVersion(path.join(root, 'package.json'), release.version);
-  stampJsonVersion(path.join(root, 'apps/native/tauri.conf.json'), release.version);
-  const cargoToml = path.join(root, 'apps/native/Cargo.toml');
-  const cargo = readFileSync(cargoToml, 'utf8');
-  const stamped = cargo.replace(/^version = "[^"]*"$/m, `version = "${release.version}"`);
-  if (stamped === cargo) throw new Error('no version line found in apps/native/Cargo.toml');
-  writeFileSync(cargoToml, stamped);
-}
-
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  const release = releaseVersionFromCommitCount(Number(git(['rev-list', '--count', 'HEAD'])));
+  const baseVersion = (
+    JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string }
+  ).version;
+  const release = releaseVersionFromCommitCount(
+    Number(git(['rev-list', '--count', 'HEAD'])),
+    baseVersion,
+  );
   const sha = git(['rev-parse', 'HEAD']);
 
   const checkTagAt = args.indexOf('--check-tag');
@@ -82,7 +95,7 @@ if (import.meta.main) {
       process.exit(1);
     }
   }
-  if (args.includes('--stamp')) stamp(release);
+  if (args.includes('--stamp')) stampVersionManifests(root, release.version);
 
   const outputs = {
     count: String(release.commitCount),

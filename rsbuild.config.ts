@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
+import { versionForCommitCount } from './packages/client/src/lib/help/version-for-commit-count';
 
 /**
- * Commit-count version (.agents/notes/plans/commit-count-versioning.md): third
- * number = total git commit count, never resets. Injected at dev/build
- * start so the displayed version equals the commit built from; merges
- * restart the dev server, which recomputes it. No .git (packaged
+ * Commit-count version (.agents/notes/plans/commit-count-versioning.md):
+ * semver parts sum to the total git commit count, never resetting.
+ * Injected at dev/build start so the displayed version equals the
+ * commit built from; merges restart the dev server, which recomputes it. No .git (packaged
  * source) falls back to the stamped package.json version.
  */
 function appVersion(): string {
@@ -34,8 +35,7 @@ function appVersion(): string {
     }
   }
   if (count === null) return pkg.version;
-  const match = /^(\d+)\.(\d+)\.\d+$/.exec(pkg.version);
-  return `${match ? match[1] : '0'}.${match ? match[2] : '1'}.${count}`;
+  return versionForCommitCount(pkg.version, count);
 }
 
 export default defineConfig({

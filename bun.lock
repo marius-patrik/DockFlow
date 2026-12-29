@@ -50,7 +50,7 @@
     },
     "packages/client": {
       "name": "@dockflow/client",
-      "version": "0.1.2235",
+      "version": "0.1.6115",
       "dependencies": {
         "@ai-sdk/react": "^4.0.217",
         "@base-ui/react": "^1.10.0",
@@ -156,7 +156,7 @@
     },
     "packages/lib": {
       "name": "@dockflow/lib",
-      "version": "0.1.2235",
+      "version": "0.1.6115",
       "dependencies": {
         "@standard-schema/spec": "1.1.0",
         "cordis": "4.0.0-rc.16",
@@ -165,7 +165,7 @@
     },
     "packages/server": {
       "name": "@dockflow/server",
-      "version": "0.1.2235",
+      "version": "0.1.6115",
       "dependencies": {
         "@agentclientprotocol/sdk": "^2.16.1",
         "@ai-sdk/openai-compatible": "^3.0.112",
