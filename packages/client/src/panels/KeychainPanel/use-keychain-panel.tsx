@@ -571,30 +571,70 @@ export function useKeychainPanel() {
       typeof settings['keychain.shareMaxViews'] === 'number'
         ? settings['keychain.shareMaxViews']
         : 0;
-    const sealed = sealKeychainShare(JSON.stringify(selected.payload), selected.record.id);
-    const share = await client.keychain.shares.create.mutate({
-      itemId: selected.record.id,
-      token: sealed.token,
-      encryptedPayload: sealed.encryptedPayload,
-      defaultExpiryHours,
-      defaultMaxViews,
-    });
-    const link = buildKeychainShareLink(window.location.origin, sealed);
-    await navigator.clipboard.writeText(link).catch(() => undefined);
-    toast.success(
-      t('keychain.shareCreated', {
-        defaultValue: 'Share link copied — expires {{expiry}}',
-        expiry: new Date(share.expiresAt).toLocaleString(),
-      }),
-    );
-    await refreshShares();
+    try {
+      // Seal record metadata with the payload: the recipient needs the
+      // username/website to use the secret, and neither is in the payload.
+      const sealed = sealKeychainShare(
+        JSON.stringify({
+          title: selected.record.title,
+          username: selected.record.username,
+          urls: selected.record.urls,
+          type: selected.record.type,
+          payload: selected.payload,
+        }),
+        selected.record.id,
+      );
+      const share = await client.keychain.shares.create.mutate({
+        itemId: selected.record.id,
+        token: sealed.token,
+        encryptedPayload: sealed.encryptedPayload,
+        defaultExpiryHours,
+        defaultMaxViews,
+      });
+      const link = buildKeychainShareLink(window.location.origin, sealed);
+      const copied = await navigator.clipboard
+        .writeText(link)
+        .then(() => true)
+        .catch(() => false);
+      if (copied) {
+        toast.success(
+          t('keychain.shareCreated', {
+            defaultValue: 'Share link copied — expires {{expiry}}',
+            expiry: new Date(share.expiresAt).toLocaleString(),
+          }),
+        );
+      } else {
+        toast.error(
+          t('keychain.shareCopyFailedLink', {
+            defaultValue: 'Share link created but copying failed — revoke it below and share again',
+          }),
+        );
+      }
+      await refreshShares();
+    } catch (error) {
+      toast.error(
+        t('keychain.shareFailed', {
+          defaultValue: 'Could not create share link: {{reason}}',
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      );
+    }
   }, [client, refreshShares, selected, t]);
 
   const revokeShare = useCallback(
     async (id: string) => {
-      await client.keychain.shares.revoke.mutate({ id });
-      toast.success(t('keychain.shareRevoked', { defaultValue: 'Share link revoked' }));
-      await refreshShares();
+      try {
+        await client.keychain.shares.revoke.mutate({ id });
+        toast.success(t('keychain.shareRevoked', { defaultValue: 'Share link revoked' }));
+        await refreshShares();
+      } catch (error) {
+        toast.error(
+          t('keychain.shareRevokeFailed', {
+            defaultValue: 'Could not revoke share link: {{reason}}',
+            reason: error instanceof Error ? error.message : String(error),
+          }),
+        );
+      }
     },
     [client, refreshShares, t],
   );
