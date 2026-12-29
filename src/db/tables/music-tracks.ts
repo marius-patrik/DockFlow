@@ -13,6 +13,9 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbGinIndex } from '../jsonb-gin-index';
+import { jsonbSizeCheck } from '../jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Music library tracks (.agents/notes/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
@@ -63,6 +66,7 @@ export const musicTracks = pgTable(
     valence: real('valence'),
     analysis: jsonb('analysis'),
     analyzedAt: timestamp('analyzed_at', { withTimezone: true }),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -74,5 +78,11 @@ export const musicTracks = pgTable(
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
     ),
     check('music_tracks_rating_range', sql`${table.rating} between 0 and 5`),
+    schemaVersionCheck('music_tracks', table.schemaVersion),
+    jsonbSizeCheck('music_tracks', table.externalRefs, 'auxiliary'),
+    jsonbSizeCheck('music_tracks', table.extendedMetadata, 'metadata'),
+    jsonbGinIndex('music_tracks', table.extendedMetadata),
+    jsonbSizeCheck('music_tracks', table.fileMetadata, 'metadata'),
+    jsonbSizeCheck('music_tracks', table.analysis, 'metadata'),
   ],
 );

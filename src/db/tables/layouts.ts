@@ -1,5 +1,6 @@
 import { jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /**
@@ -17,7 +18,10 @@ export const layouts = pgTable(
     schemaVersion: schemaVersionColumn(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [schemaVersionCheck('layouts', table.schemaVersion)],
+  (table) => [
+    schemaVersionCheck('layouts', table.schemaVersion),
+    jsonbSizeCheck('layouts', table.data, 'list'),
+  ],
 );
 
 export type Layout = typeof layouts.$inferSelect;

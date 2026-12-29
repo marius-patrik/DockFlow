@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Illustrator artwork documents, per user. `document` is the scene
@@ -20,6 +21,7 @@ export const illustratorDocuments = pgTable(
   (table) => [
     index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('illustrator_documents', table.schemaVersion),
+    jsonbSizeCheck('illustrator_documents', table.document, 'document'),
   ],
 );
 

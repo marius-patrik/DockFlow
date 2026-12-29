@@ -12,6 +12,9 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbGinIndex } from '../jsonb-gin-index';
+import { jsonbSizeCheck } from '../jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Video library (slice 3): scanned items + watch state per account. */
 export const videoLibraryItems = pgTable(
@@ -41,6 +44,7 @@ export const videoLibraryItems = pgTable(
     positionSec: integer('position_sec').notNull().default(0),
     lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
     missing: boolean('missing').notNull().default(false),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -51,5 +55,8 @@ export const videoLibraryItems = pgTable(
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
     ),
     check('video_library_items_rating_range', sql`${table.rating} between 0 and 5`),
+    schemaVersionCheck('video_library_items', table.schemaVersion),
+    jsonbSizeCheck('video_library_items', table.tags, 'auxiliary'),
+    jsonbGinIndex('video_library_items', table.tags),
   ],
 );

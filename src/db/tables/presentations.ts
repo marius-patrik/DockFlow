@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
@@ -19,6 +20,7 @@ export const presentations = pgTable(
   (table) => [
     index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('presentations', table.schemaVersion),
+    jsonbSizeCheck('presentations', table.deck, 'document'),
   ],
 );
 

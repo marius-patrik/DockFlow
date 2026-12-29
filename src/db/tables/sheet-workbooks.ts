@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
@@ -20,6 +21,7 @@ export const sheetWorkbooks = pgTable(
   (table) => [
     index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
+    jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),
   ],
 );
 
