@@ -13,6 +13,14 @@ const locales = {
   sk: flattenTranslations(sk as TranslationTree),
 };
 
+/** Count strings ship CLDR plural variants (key_one/_few/_many/_other)
+ * instead of the bare key; resolve every shipped form of a key. */
+function formsOf(flat: Record<string, string>, key: string): string[] {
+  return [key, `${key}_one`, `${key}_few`, `${key}_many`, `${key}_other`].filter(
+    (form) => form in flat,
+  );
+}
+
 describe('github i18n (Repository slices 27-40)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
@@ -174,12 +182,18 @@ describe('github i18n (Repository slices 27-40)', () => {
       'repository.settingsPage.transferredToast',
       'repository.settingsPage.deleteDialogTitle',
     ]) {
-      const placeholders = Object.values(locales).map((flat) =>
-        [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
-      );
-      expect(placeholders[1]).toEqual(placeholders[0]);
-      expect(placeholders[2]).toEqual(placeholders[0]);
-      expect(placeholders[0]!.length).toBeGreaterThan(0);
+      // Every shipped form (bare or CLDR plural variant) keeps the
+      // same placeholders in every locale.
+      const forms = formsOf(locales.en, key);
+      expect(forms.length).toBeGreaterThan(0);
+      for (const form of forms) {
+        const placeholders = Object.values(locales).map((flat) =>
+          [...(flat[form] ?? '').matchAll(/\{\{\s*(\w+)/g)].map((match) => match[1]).sort(),
+        );
+        expect(placeholders[1]).toEqual(placeholders[0]);
+        expect(placeholders[2]).toEqual(placeholders[0]);
+        expect(placeholders[0]!.length).toBeGreaterThan(0);
+      }
     }
   });
 
@@ -461,7 +475,7 @@ describe('github i18n (Repository slices 27-40)', () => {
     for (const locale of [locales.en, locales.cs, locales.sk]) {
       expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{username}}');
       expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{org}}');
-      expect(locale['repository.orgsPage.samlSummaryConfigured']).toContain('{{count}}');
+      expect(locale['repository.orgsPage.samlSummaryConfigured_other']).toContain('{{count}}');
     }
   });
   test('slice 40 remaining chrome surfaces are localised and actually translated', () => {
@@ -485,8 +499,8 @@ describe('github i18n (Repository slices 27-40)', () => {
       expect(locale['repository.homePage.copied']).toContain('{{label}}');
       expect(locale['repository.socialPage.forkedTo']).toContain('{{name}}');
       expect(locale['repository.detailPage.issueCreated']).toContain('{{number}}');
-      expect(locale['repository.detailPage.matching']).toContain('{{count}}');
-      expect(locale['repository.detailPage.matching']).toContain('{{query}}');
+      expect(locale['repository.detailPage.matching_other']).toContain('{{count}}');
+      expect(locale['repository.detailPage.matching_other']).toContain('{{query}}');
     }
   });
 });
