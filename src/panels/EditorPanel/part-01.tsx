@@ -442,7 +442,7 @@ export function RealFileEditor({ path }: { path: string }) {
     trpc.files.write.mutationOptions({
       onSuccess: async () => {
         window.localStorage.removeItem(hotExitStorageKey(path));
-        toast.add({ title: 'Saved', description: path });
+        toast.successCopy({ done: t('panelStates.fileSaved'), detail: path });
         setSaveEncoding(null);
         await queryClient.invalidateQueries(trpc.files.read.queryFilter({ path }));
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());

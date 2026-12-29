@@ -246,7 +246,7 @@ export function OrgDetail({
                     className="h-7 px-1.5 text-destructive"
                     onClick={() => confirmRemoveMember(member.login)}
                   >
-                    {t('repository.orgsPage.remove')}
+                    {t('repository.orgsPage.removeMember')}
                   </Button>
                 </span>
               ))
@@ -352,7 +352,7 @@ export function OrgDetail({
                       className="ml-auto h-7 px-1.5 text-destructive"
                       onClick={() => confirmRemoveMember(user.login)}
                     >
-                      {t('repository.orgsPage.remove')}
+                      {t('repository.orgsPage.removeMember')}
                     </Button>
                   </span>
                 ))

@@ -69,6 +69,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
     url: string,
     faviconUrl: string | null | undefined,
     onRemove: () => void,
+    removeLabel: string,
     detail?: string,
   ) => (
     <div
@@ -95,7 +96,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
       </Tip>
       <BrowserIconButton
         icon={BrowserIcons.close}
-        label={t('browser.remove')}
+        label={removeLabel}
         onClick={onRemove}
         className="size-5 opacity-0 group-hover:opacity-100"
       />
@@ -154,8 +155,13 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
             props.history
               .filter((entry) => matches(entry.title, entry.url))
               .map((entry) =>
-                row(`h-${entry.id}`, entry.title, entry.url, entry.faviconUrl, () =>
-                  props.onRemoveHistory(entry.id),
+                row(
+                  `h-${entry.id}`,
+                  entry.title,
+                  entry.url,
+                  entry.faviconUrl,
+                  () => props.onRemoveHistory(entry.id),
+                  t('browser.removeHistoryEntry'),
                 ),
               )
           ) : (
@@ -174,6 +180,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
                   entry.url,
                   entry.faviconUrl,
                   () => props.onRemoveBookmark(entry.id),
+                  t('browser.removeBookmark'),
                   entry.folder || undefined,
                 ),
               )
@@ -192,6 +199,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
                 entry.url,
                 null,
                 () => props.onRemoveDownload(entry.id),
+                t('browser.removeDownload'),
                 entry.sizeBytes != null
                   ? `${Math.max(1, Math.round(entry.sizeBytes / 1024))} KB`
                   : entry.status,

@@ -346,7 +346,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                     },
                     {
                       onSuccess: () => {
-                        toast.add({ type: 'success', title: 'Added' });
+                        toast.successCopy({ done: t('music.addedToLibrary'), detail: track.title });
                         void invalidateLibrary();
                       },
                     },

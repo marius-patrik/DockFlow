@@ -424,6 +424,7 @@ export function SimulationPanel({
           <textarea
             className="min-h-16 rounded border bg-background p-1 font-mono text-xs"
             placeholder={'.ic v(OUT)=0\n.temp 85'}
+            aria-label="Custom simulation commands"
             value={customCommand}
             onChange={(event) => setCustomCommand(event.target.value)}
           />
@@ -557,6 +558,7 @@ export function SimulationPanel({
               <textarea
                 className="min-h-20 rounded border bg-background p-1 font-mono text-xs"
                 placeholder={'.model MYD D(IS=1e-14)\n.subckt … .ends'}
+                aria-label="Device models"
                 value={models[selectedRef]?.libraryText ?? ''}
                 onChange={(event) =>
                   setModels((current) => ({

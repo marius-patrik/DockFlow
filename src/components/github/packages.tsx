@@ -328,7 +328,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                                   })
                                 }
                               >
-                                <Trash2 className="size-3" /> {t('repository.delete')}
+                                <Trash2 className="size-3" /> {t('repository.deletePackageVersion')}
                               </Button>
                             )}
                           </div>

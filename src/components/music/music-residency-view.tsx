@@ -730,7 +730,7 @@ export function MusicResidencyView({
                         variant="ghost"
                         size="icon-sm"
                         type="button"
-                        aria-label={t('music.remove')}
+                        aria-label={t('music.removeTrackLocation')}
                         onClick={() =>
                           removeLocation.mutate({ id: track.id, locationId: location.id })
                         }
@@ -773,6 +773,7 @@ export function MusicResidencyView({
                     value={newUri}
                     onChange={(event) => setNewUri(event.target.value)}
                     placeholder={t('music.residencyUriPlaceholder')}
+                    aria-label={t('music.residencyUriPlaceholder')}
                     className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 text-sm"
                   />
                   <Button

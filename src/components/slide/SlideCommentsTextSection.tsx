@@ -110,12 +110,14 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.commentAuthor', { defaultValue: 'Your name' })}
+        aria-label={t('slide.commentAuthor', { defaultValue: 'Your name' })}
         value={author}
         onChange={(e) => setAuthor(e.target.value)}
       />
       <textarea
         className={inputClass}
         placeholder={t('slide.commentBody', { defaultValue: 'Write a comment…' })}
+        aria-label={t('slide.commentBody', { defaultValue: 'Write a comment…' })}
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
@@ -168,6 +170,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
             <input
               className={inputClass}
               placeholder={t('slide.reply', { defaultValue: 'Reply…' })}
+              aria-label={t('slide.reply', { defaultValue: 'Reply…' })}
               value={replyBody[comment.id] ?? ''}
               onChange={(e) => setReplyBody({ ...replyBody, [comment.id]: e.target.value })}
             />
@@ -266,6 +269,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.footerText', { defaultValue: 'Footer text' })}
+        aria-label={t('slide.footerText', { defaultValue: 'Footer text' })}
         value={hf.slideFooterText}
         onChange={(e) => props.onDeck({ headerFooter: { ...hf, slideFooterText: e.target.value } })}
       />
@@ -283,6 +287,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.fixedDate', { defaultValue: 'Fixed date text' })}
+          aria-label={t('slide.fixedDate', { defaultValue: 'Fixed date text' })}
           value={hf.slideDateFixedText}
           onChange={(e) =>
             props.onDeck({ headerFooter: { ...hf, slideDateFixedText: e.target.value } })
@@ -411,6 +416,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.oleSource', { defaultValue: 'From file (path)…' })}
+        aria-label={t('slide.oleSource', { defaultValue: 'From file (path)…' })}
         value={oleSource}
         onChange={(e) => setOleSource(e.target.value)}
       />
@@ -531,6 +537,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.charCode', { defaultValue: 'Character code (hex)' })}
+          aria-label={t('slide.charCode', { defaultValue: 'Character code (hex)' })}
           value={symbolCode}
           onChange={(e) => setSymbolCode(e.target.value)}
         />
@@ -565,6 +572,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.searchEmoji', { defaultValue: 'Search emoji…' })}
+        aria-label={t('slide.searchEmoji', { defaultValue: 'Search emoji…' })}
         value={emojiQuery}
         onChange={(e) => setEmojiQuery(e.target.value)}
       />

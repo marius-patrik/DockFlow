@@ -63,6 +63,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       <input
         className={inputClass}
         placeholder={t('slide.searchShapes', { defaultValue: 'Search shapes…' })}
+        aria-label={t('slide.searchShapes', { defaultValue: 'Search shapes…' })}
         value={shapeQuery}
         onChange={(e) => setShapeQuery(e.target.value)}
       />
@@ -88,6 +89,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
         <input
           className={inputClass}
           placeholder={t('slide.searchIcons', { defaultValue: 'Search icons…' })}
+          aria-label={t('slide.searchIcons', { defaultValue: 'Search icons…' })}
           value={iconQuery}
           onChange={(e) => setIconQuery(e.target.value)}
         />
@@ -377,6 +379,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             <input
               className={inputClass}
               placeholder={t('slide.linkTarget', { defaultValue: 'Address / path / name' })}
+              aria-label={t('slide.linkTarget', { defaultValue: 'Address / path / name' })}
               value={selected.linkTarget}
               onChange={(e) => shape({ linkTarget: e.target.value })}
             />
@@ -393,6 +396,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           <input
             className={inputClass}
             placeholder={t('slide.screenTip', { defaultValue: 'ScreenTip text' })}
+            aria-label={t('slide.screenTip', { defaultValue: 'ScreenTip text' })}
             value={selected.screenTip}
             onChange={(e) => shape({ screenTip: e.target.value })}
           />
@@ -439,6 +443,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             <input
               className={inputClass}
               placeholder={t('slide.actionTarget', { defaultValue: 'Program / macro / sound' })}
+              aria-label={t('slide.actionTarget', { defaultValue: 'Program / macro / sound' })}
               value={selected.actionTarget}
               onChange={(e) => shape({ actionTarget: e.target.value })}
             />
@@ -518,12 +523,14 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
         <input
           className={inputClass}
           placeholder={t('slide.slideBookmark', { defaultValue: 'Slide bookmark' })}
+          aria-label={t('slide.slideBookmark', { defaultValue: 'Slide bookmark' })}
           value={slide.bookmark}
           onChange={(e) => props.onSlide({ bookmark: e.target.value })}
         />
         <input
           className={inputClass}
           placeholder={t('slide.slideSection', { defaultValue: 'Slide section' })}
+          aria-label={t('slide.slideSection', { defaultValue: 'Slide section' })}
           value={slide.section}
           onChange={(e) => props.onSlide({ section: e.target.value })}
         />
@@ -532,6 +539,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
         <input
           className={inputClass}
           placeholder={t('slide.customShowName', { defaultValue: 'Custom show name' })}
+          aria-label={t('slide.customShowName', { defaultValue: 'Custom show name' })}
           value={showName}
           onChange={(e) => setShowName(e.target.value)}
         />

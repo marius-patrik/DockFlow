@@ -92,6 +92,7 @@ export function MusicSidebarSection() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('music.searchLibrary')}
+          aria-label={t('music.searchLibrary')}
           className="w-full rounded-md border bg-background px-2 py-1 text-sm"
         />
       </div>

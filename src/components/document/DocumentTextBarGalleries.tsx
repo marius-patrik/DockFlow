@@ -426,7 +426,7 @@ export function DocumentTextBarGalleries({
                 className="h-7 text-xs"
                 onClick={() => editor.chain().focus().deleteSelection().run()}
               >
-                {t('document.textDelete', 'Delete')}
+                {t('document.deleteSelection', 'Delete selection')}
               </Button>
             </div>
           ) : (
@@ -536,7 +536,7 @@ export function DocumentTextBarGalleries({
                         setUserBlocks((blocks) => deleteBuildingBlock(blocks, entry.id))
                       }
                     >
-                      {t('document.textDelete', 'Delete')}
+                      {t('document.deleteBuildingBlock', 'Delete building block')}
                     </Button>
                   </>
                 ) : null}
