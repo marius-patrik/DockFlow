@@ -60,10 +60,7 @@ describe('node trash (§11)', () => {
   });
 
   test('restore refuses a reused live sibling name as a named conflict', async () => {
-    const selects = [
-      [{ id: 'n1', parentId: null, name: 'Budget' }],
-      [{ id: 'n2' }],
-    ];
+    const selects = [[{ id: 'n1', parentId: null, name: 'Budget' }], [{ id: 'n2' }]];
     const db = {
       select: () => chain(selects.shift()),
       update: () => {
@@ -117,8 +114,6 @@ describe('node trash (§11)', () => {
 });
 
 describe('outbox catch-up (§22)', () => {
-
-
   test('catch-up pages by id cursor and reports the next cursor', async () => {
     const capture: ChainCapture = {};
     const db = { select: () => chain([{ id: 11 }, { id: 12 }], capture) };
@@ -130,5 +125,4 @@ describe('outbox catch-up (§22)', () => {
     expect(shortPage.nextCursor).toBeNull();
     await expect(listOutboxAfter(db as never, { afterId: -1 })).rejects.toThrow('outbox-relay:');
   });
-
 });

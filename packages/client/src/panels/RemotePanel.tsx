@@ -17,8 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import {
-  remoteLoginServeVerification,
   type RemoteVerificationStepId,
+  remoteLoginServeVerification,
 } from '@/lib/tailscale/remote-login-serve-verification';
 import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
@@ -147,7 +147,11 @@ export function RemotePanel() {
               </div>
               {ts.note ? <p className="text-xs text-muted-foreground">{ts.note}</p> : null}
               {verification ? (
-                <div className="rounded-lg border p-3" aria-label={t('remote.verifyTitle')}>
+                <div
+                  className="rounded-lg border p-3"
+                  role="group"
+                  aria-label={t('remote.verifyTitle')}
+                >
                   <p className="text-sm font-medium">
                     {t('remote.verifyTitle')}:{' '}
                     {verification.overall === 'verified'

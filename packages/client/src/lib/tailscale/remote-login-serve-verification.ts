@@ -23,13 +23,7 @@ export const REMOTE_SERVE_TARGET_PORT = 5173;
 type RemoteVerificationState = 'pass' | 'pending' | 'fail';
 
 export type RemoteVerificationStepId =
-  | 'installed'
-  | 'daemon'
-  | 'loggedIn'
-  | 'serve'
-  | 'shareUrl'
-  | 'tailnetOnly'
-  | 'health';
+  'installed' | 'daemon' | 'loggedIn' | 'serve' | 'shareUrl' | 'tailnetOnly' | 'health';
 
 interface RemoteVerificationStep {
   id: RemoteVerificationStepId;
@@ -65,8 +59,7 @@ export function remoteLoginServeVerification(
   );
   const funnelExposed =
     status.funnelEnabled || status.serveMappings.some((mapping) => mapping.funnel);
-  const loggedIn =
-    status.loggedIn && !status.needsLogin && status.backendState === 'Running';
+  const loggedIn = status.loggedIn && !status.needsLogin && status.backendState === 'Running';
 
   const steps: RemoteVerificationStep[] = [
     { id: 'installed', state: status.available ? 'pass' : 'pending' },
@@ -74,11 +67,8 @@ export function remoteLoginServeVerification(
     { id: 'loggedIn', state: loggedIn ? 'pass' : 'pending' },
     {
       id: 'serve',
-      state: clientMapping && !clientMapping.funnel
-        ? 'pass'
-        : status.serveEnabled
-          ? 'fail'
-          : 'pending',
+      state:
+        clientMapping && !clientMapping.funnel ? 'pass' : status.serveEnabled ? 'fail' : 'pending',
     },
     { id: 'shareUrl', state: shareUrlState(status) },
     {

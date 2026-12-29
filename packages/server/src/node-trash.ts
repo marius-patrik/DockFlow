@@ -97,11 +97,7 @@ export async function restoreNode(
     .update(nodes)
     .set({ deletedAt: null, updatedAt: now, version: sql`${nodes.version} + 1` })
     .where(
-      and(
-        eq(nodes.id, input.nodeId),
-        eq(nodes.ownerId, input.ownerId),
-        isNotNull(nodes.deletedAt),
-      ),
+      and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)),
     )
     .returning({ id: nodes.id });
   return restored.length > 0 ? { restored: true } : { restored: false, reason: 'not-trashed' };
@@ -133,7 +129,12 @@ export async function purgeExpiredTrashedNodes(
   if (expired.length === 0) return { purged: 0, cutoff };
   const deleted = await db
     .delete(nodes)
-    .where(inArray(nodes.id, expired.map((row) => row.id)))
+    .where(
+      inArray(
+        nodes.id,
+        expired.map((row) => row.id),
+      ),
+    )
     .returning({ id: nodes.id });
   return { purged: deleted.length, cutoff };
 }
