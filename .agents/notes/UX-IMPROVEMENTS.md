@@ -129,7 +129,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
   pending.)
 - [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
-  preview + undo.
+  preview + undo. (Slice: welcome-surface import card — VS Code
+  settings.json/settings.jsonc mapped with skipped-key report,
+  VS Code theme JSON via the profile conversion, browser bookmarks
+  from Netscape HTML / Chrome Bookmarks JSON; all preview-first with
+  exact undo; EN/CS/SK; pure parsers unit-tested 9/9,
+  .agents/notes/plans/import-migrate.md. Browser passwords + git
+  repos remain, box stays open.)
 - [x] **P2** Personalised start: name/avatar greeting, time-aware
   suggestions, keyboard-shortcut of the day (opt-out).
   (Returning-user launchpad line: account name/avatar, morning/
