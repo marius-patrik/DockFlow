@@ -1,9 +1,9 @@
 # CAD import breadth — contract (Fusion parity §1, slice 22)
 
-Status: built 2026-12-27. Remaining CAD import work is PLAN
-BACKLOG rows 64-66 (dwg2dxf provisioning/verification, proprietary
-format status notes); current parity counts live in
-`.agents/notes/requirements/fusion360.md`.
+Status: built 2026-12-27; proprietary-format status notes current
+2026-12-29. Current parity counts live in
+`.agents/notes/requirements/fusion360.md`; remaining CAD import
+work is tracked in `.agents/PLAN.md`.
 
 ## Scope
 
@@ -18,10 +18,20 @@ decision are catalogued with an honest status and refused plainly
   (binary + ASCII mesh body), OBJ (mesh body, groups/materials),
   PLY (ASCII + binary mesh body), 3MF (mesh body with
   colour/material data, components + build transforms).
-- **Status only** (decoder decision for the maintainer): SAT/ACIS, Parasolid,
-  Fusion archive (.f3d/.f3z), Inventor/SolidWorks/CATIA/NX/Creo
-  native, DWG (binary; DXF is the interchange path), Rhino .3dm,
-  SketchUp .skp. The catalogue states why and what would unlock it.
+- **Status only** (proprietary formats, decision 2026-12-28: open
+  formats plus LibreDWG, no licensed SDKs): the catalogue
+  (`CAD_IMPORT_FORMATS`) carries each status note in-product; the
+  table below is the same status for maintainers.
+
+| Format | Status | Interchange path today | What unlocks it |
+|---|---|---|---|
+| SAT/ACIS (.sat) | No ACIS kernel in the stack | STEP | Licensed ACIS kernel decision |
+| Parasolid (.x_t/.x_b) | No Parasolid kernel in the stack | STEP | Licensed Parasolid kernel decision |
+| Fusion archive (.f3d/.f3z) | Proprietary container, no public decoder | STEP export from Fusion | Public decoder or Autodesk SDK decision |
+| Inventor/SolidWorks/CATIA/NX/Creo native | Proprietary native formats, no licensed SDKs | STEP | Commercial translator decision |
+| DWG (.dwg) | LibreDWG dwg2dxf wired server-side; host provisioner installs `tools/libredwg`; CAD sketch import status until a real DWG verifies end to end | DXF (same geometry) | Real-file DWG verification, then sketch wiring |
+| Rhino .3dm | openNURBS not in the stack | STEP/IGES from Rhino | openNURBS/rhino3dm dependency decision |
+| SketchUp .skp | Proprietary container | STL/OBJ/3MF export from SketchUp | SketchUp SDK decision |
 - **Insert component from another design** (linked reference) and
   **standard-part catalogue** (McMaster-Carr-style parametric
   fasteners generated as features) land in this slice.

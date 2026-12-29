@@ -109,7 +109,7 @@
 - [ ] Import Parasolid (.x_t/.x_b): solids and assemblies — status: no Parasolid kernel; dependency decision, STEP path today (slice 22 catalogue)
 - [ ] Import Fusion archive (.f3d, .f3z with references) — status: proprietary container, no public decoder; export STEP (slice 22 catalogue)
 - [ ] Import Inventor (.ipt/.iam), SolidWorks (.sldprt/.sldasm), CATIA, NX, Creo native files — status: needs commercial translator decision; STEP path today (slice 22 catalogue)
-- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: binary DWG decoder decision (libredwg GPL); DXF covers same geometry (slice 22 catalogue)
+- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: LibreDWG dwg2dxf decided 2026-12-28 and wired server-side (DWG to DXF to DXF import, host provisioner installs tools/libredwg); CAD sketch import stays status until verified with a real DWG file; DXF covers same geometry (slice 22 catalogue)
 - [x] Import DXF (.dxf): 2D geometry to sketch, layers preserved — slice 22 (LINE/LWPOLYLINE/POLYLINE/CIRCLE/ARC/ELLIPSE/SPLINE, $INSUNITS, layer sketches), unit tests + cad-smoke 2026-12-27
 - [x] Import STL (.stl, binary + ASCII) as mesh body — slice 22 (healed, sewn solid base feature), unit tests + cad-smoke 2026-12-27
 - [x] Import 3MF (.3mf) as mesh body with colour/material data — slice 22 (components/build transforms, base-material colours, unit), unit tests + cad-smoke 2026-12-27
@@ -132,8 +132,8 @@
 - [ ] Export SAT (ACIS) solids — status: no ACIS kernel; dependency decision, STEP path today (slice 23 catalogue)
 - [ ] Export Parasolid (.x_t) — status: no Parasolid kernel; dependency decision, STEP path today (slice 23 catalogue)
 - [ ] Export Fusion archive (.f3d/.f3z) with full history — status: proprietary container, no public writer; native document preserves timeline (slice 23 catalogue)
-- [ ] Export DWG/DXF from sketch (layers, units) — DXF done (layer per sketch, $INSUNITS, slice 23); DWG status: binary writer decision (libredwg GPL)
-- [ ] Export DWG/DXF flat pattern from sheet metal (§7) — DXF done (slice 23, bend layers below); DWG status as above
+- [ ] Export DWG/DXF from sketch (layers, units) — DXF done (layer per sketch, $INSUNITS, slice 23); DWG status: LibreDWG decided, dxf2dwg writer not wired yet
+- [ ] Export DWG/DXF flat pattern from sheet metal (§7) — DXF done (slice 23, bend layers below); DWG status as above (dxf2dwg not wired)
 - [x] Export STL (binary/ASCII, refinement controls: deviation, angle, edge length) — kernel deviation/angle + max-edge subdivision, unit scaling (slice 23)
 - [x] Export 3MF with per-body colour/material — basematerials + build items, units (slice 23)
 - [x] Export OBJ with materials — OBJ+MTL zip, per-body object/material, vertex normals (slice 23)

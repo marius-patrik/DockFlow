@@ -203,7 +203,7 @@ export const CAD_EXPORT_FORMATS: CadExportFormat[] = [
     mesh: false,
     selectable: false,
     statusNote:
-      'Dependency decision (libredwg is GPL); DXF carries the same geometry and layers today.',
+      'LibreDWG is the decided DWG engine (2026-12-28) and dwg2dxf import is wired; the binary DWG writer (dxf2dwg) is not wired yet, so DXF carries the same geometry and layers today.',
   },
   {
     id: 'pdf-3d',
