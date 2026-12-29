@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { PANEL_IDS } from '@/lib/layout/panel-ids';
 import { buildEmptyStateModel } from '@/lib/panel-states/build-empty-state-model';
 import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { claimMilestone } from '@/lib/panel-states/claim-milestone';
 import { loadingExplanation } from '@/lib/panel-states/loading-explanation';
 import { PANEL_STATE_KINDS } from '@/lib/panel-states/panel-state-kinds';
+import { panelStateMatrix, STATE_MATRIX_KINDS } from '@/lib/panel-states/panel-state-matrix';
 import {
   CONFETTI_PARTICLE_COUNT,
   planConfettiBurst,
@@ -25,6 +27,33 @@ describe('panel state matrix', () => {
     }
     expect(PANEL_STATE_KINDS).toContain('partial-failure');
     expect(PANEL_STATE_KINDS).toContain('conflict');
+  });
+
+  test('the matrix covers every panel in every matrix state with a designed cell', () => {
+    const matrix = panelStateMatrix();
+    expect(STATE_MATRIX_KINDS).toEqual([
+      'empty',
+      'loading',
+      'error',
+      'success',
+      'offline',
+      'signed-out',
+      'no-permission',
+      'too-large',
+      'corrupt',
+    ]);
+    expect(matrix.length).toBe(PANEL_IDS.length * STATE_MATRIX_KINDS.length);
+    for (const panelId of PANEL_IDS) {
+      const cells = matrix.filter((cell) => cell.panelId === panelId);
+      expect(cells.map((cell) => cell.kind)).toEqual([...STATE_MATRIX_KINDS]);
+      for (const cell of cells) {
+        expect(cell.surface).toBe(stateSurfaceFor(cell.kind).surface);
+        expect(cell.recovery.length).toBeGreaterThan(0);
+      }
+    }
+    const corrupt = matrix.find((cell) => cell.panelId === 'files' && cell.kind === 'corrupt');
+    expect(corrupt?.surface).toBe('PanelErrorBoundary');
+    expect(corrupt?.recovery).toContain('shell survives');
   });
 });
 
