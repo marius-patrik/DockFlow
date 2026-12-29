@@ -40,8 +40,6 @@ updated: 2026-12-29
 | 4. Close UX checklist section: spacing layout consistency | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 6 open boxes, screenshot evidence per flip · Issue #206 |
 | 5. Close UX checklist section: responsive window behaviour | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 5 open boxes, screenshot evidence per flip · Issue #206 |
 | 6. Close UX checklist section: i18n localisation polish | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
-| 7. Close UX checklist section: Browser panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open box (P2 named tab groups), screenshot evidence per flip · Issue #206 |
-| 8. Close UX checklist section: Document panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open box (P2 collaboration transport), screenshot evidence per flip · Issue #206 |
 | 9. Run full verify on quiet tree | P0 | no | — | `scripts/verify.ts` | Verify/Typecheck/Lint/Format/Dead code green on dev · Issue #310 |
 
 ## BACKLOG
@@ -178,6 +176,8 @@ updated: 2026-12-29
 | 135. Database data diff and scheduled exports | P2 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open UX box: P2 Data diff between environments; scheduled exports · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 | 136. Keychain sharing with expiry | P2 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open UX box: P2 Watchtower-style health dashboard shipped as health strip, sharing with expiry remains · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 | 137. Diagram real-time cursors | P2 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open UX box: P2 real-time cursors when collaboration lands · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
+| 137. Browser named tab groups | P2 | no | — | `.agents/notes/UX-IMPROVEMENTS.md`, `src/panels/BrowserPanel.tsx` | 1 open UX box: P2 tab groups, vertical tabs and picture-in-picture shipped, named/coloured browser tab groups remain with no group model, persistence or UI on dev · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
+| 138. Document collaboration transport | P2 | no | — | `.agents/notes/UX-IMPROVEMENTS.md`, `src/lib/document/collaboration.ts` | 1 open UX box: P2 collaboration presence, citation manager shipped, presence local-only and live websocket diff transport between clients remains unwired · Issue #206 · New implementation — BACKLOG until TODO fixes clear |
 ## DECISIONS
 
 | Item | Priority | Active | Branch | Files | Status/counts |
