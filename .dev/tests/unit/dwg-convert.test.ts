@@ -82,5 +82,4 @@ describe('dwg-convert (row 57 LibreDWG)', () => {
       expect(dxf).toContain('ENTITIES');
     },
   );
-
 });
