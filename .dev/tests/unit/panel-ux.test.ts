@@ -30,6 +30,7 @@ import { gridCellTarget } from '../../../packages/client/src/lib/panel-ux/grid-c
 import { groupConversations } from '../../../packages/client/src/lib/panel-ux/group-conversations';
 import { nextGridCell } from '../../../packages/client/src/lib/panel-ux/next-grid-cell';
 import { nextTriageIndex } from '../../../packages/client/src/lib/panel-ux/next-triage-index';
+import { panelIconId } from '../../../packages/client/src/lib/panel-ux/panel-icon-id';
 import { parseExportSchedules } from '../../../packages/client/src/lib/panel-ux/parse-export-schedules';
 import { parseForeignKey } from '../../../packages/client/src/lib/panel-ux/parse-foreign-key';
 import { parseQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/parse-query-history-store';
@@ -130,6 +131,36 @@ describe('panel UX helpers (§20)', () => {
     ).toBe(
       'app.ts\nsrc/app.ts\nUnsaved changes · Pinned · Read-only · Preview — double-click to keep open',
     );
+    // A fully visible label is not repeated: only the added
+    // information remains, and a plain tab gets no tooltip at all.
+    expect(
+      tabHoverPreview({
+        label: 'app.ts',
+        labelVisible: true,
+        path: 'src/app.ts',
+        dirty: true,
+        unsavedLabel: 'Unsaved',
+      }),
+    ).toBe('src/app.ts\nUnsaved');
+    expect(
+      tabHoverPreview({
+        label: 'Files',
+        labelVisible: true,
+        path: null,
+        dirty: false,
+        unsavedLabel: 'Unsaved',
+      }),
+    ).toBe('');
+  });
+
+  test('panel icon id maps dynamic panels to their panel glyph', () => {
+    expect(panelIconId('terminal:2')).toBe('terminal');
+    expect(panelIconId('browser:abc')).toBe('browser');
+    expect(panelIconId('document:notes.md')).toBe('document');
+    expect(panelIconId('pdf:paper.pdf')).toBe('document');
+    expect(panelIconId('editor')).toBe('document');
+    expect(panelIconId('files')).toBe('files');
+    expect(panelIconId('agent')).toBe('agent');
   });
 
   test('tab overflow search is diacritics-insensitive', () => {

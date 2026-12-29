@@ -27,6 +27,7 @@ import {
   vectorSmartGuidesEnabled,
 } from '@/lib/illustrator/preferences';
 import { shapeWidgets } from '@/lib/illustrator/shape-widgets';
+import { truncateCanvasLabel } from '@/lib/illustrator/truncate-canvas-label';
 import {
   gridLines,
   guideFromRuler,
@@ -284,7 +285,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                         fontSize={11}
                         fill={active ? '#4f8ff7' : '#868e96'}
                       >
-                        {index + 1} · {board.name}
+                        {truncateCanvasLabel(`${index + 1} · ${board.name}`, w, 11)}
                       </text>
                     )}
                   </g>
@@ -554,11 +555,13 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                     />
                     {tick.major && (
                       <text
-                        y={tick.position * view.scale + view.offsetY - 22}
-                        x={2}
+                        y={10}
+                        x={-(tick.position * view.scale + view.offsetY - 20)}
                         fontSize={8}
                         fill="currentColor"
                         opacity={0.7}
+                        textAnchor="middle"
+                        transform="rotate(-90)"
                       >
                         {tick.label}
                       </text>

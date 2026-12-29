@@ -45,6 +45,7 @@ import { setNotificationPreferences } from '@/lib/notification-preferences/notif
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
+import { resolveOmnibarBackdrop } from '@/lib/palette/resolve-omnibar-backdrop';
 import { recordSettingsHistory } from '@/lib/settings-history/settings-history-store';
 import {
   defaultShellLayout,
@@ -56,6 +57,7 @@ import {
 } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
+import { resolveTabBarVisibility } from '@/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-ms';
@@ -64,6 +66,7 @@ import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/l
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
+import { resolveWallpaperVars } from '@/lib/wallpaper/resolve-wallpaper-vars';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import {
   hotExitPromptsOnLeave,
@@ -172,6 +175,44 @@ function validAccent(values: SettingsValues): string | null {
   return typeof accent === 'string' && accent && accent.length <= 64 && !/[;{}<>]/.test(accent)
     ? accent
     : null;
+}
+
+const WALLPAPER_KEYS = [
+  'appearance.wallpaper',
+  'appearance.wallpaperCustom',
+  'appearance.wallpaperFit',
+  'appearance.wallpaperPosition',
+  'appearance.wallpaperOpacity',
+  'appearance.wallpaperBlur',
+  'appearance.wallpaperScrim',
+] as const;
+
+/**
+ * Wallpaper (appearance.wallpaper*): derived --window-backdrop-* vars
+ * on <html>, applied after theme overrides; a variable the theme
+ * itself sets for this mode is never overwritten, so explicit
+ * theme-editor/profile values win per variable (same precedence as
+ * the accent derivation). A patch omitting a wallpaper key keeps the
+ * live value for that key, like density/accent above.
+ */
+function applyWallpaper(
+  values: SettingsValues,
+  merged: SettingsValues,
+  previousValues: SettingsValues,
+  mode: 'dark' | 'light',
+): void {
+  const effective: SettingsValues = {};
+  for (const key of WALLPAPER_KEYS) {
+    effective[key] = key in values ? merged[key] : previousValues[key];
+  }
+  const { active, vars } = resolveWallpaperVars(effective);
+  const themeOverrides = parseThemeOverrides(values['appearance.themeVars'])[mode];
+  for (const [name, value] of Object.entries(vars)) {
+    if (!(name in themeOverrides)) {
+      document.documentElement.style.setProperty(name, value);
+    }
+  }
+  document.documentElement.dataset.wallpaper = active ? 'on' : 'off';
 }
 
 let hotExitGuardInstalled = false;
@@ -292,6 +333,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
             next,
             validAccent(currentValues),
           );
+          applyWallpaper(currentValues, currentValues, currentValues, next);
           emitSettings();
         }
       });
@@ -323,6 +365,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
           next,
           validAccent(currentValues),
         );
+        applyWallpaper(currentValues, currentValues, currentValues, next);
         emitSettings();
         // Re-arm for the following boundary.
         applySettings(currentValues);
@@ -459,6 +502,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['workbench.editor.showTabs']
       : previousValues['workbench.editor.showTabs'];
   document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+  const tabBarVisibilityRaw =
+    'appearance.tabBarVisibility' in values
+      ? merged['appearance.tabBarVisibility']
+      : previousValues['appearance.tabBarVisibility'];
+  document.documentElement.dataset.tabBarVisibility = resolveTabBarVisibility(tabBarVisibilityRaw);
   document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
     merged['workbench.panel.alignment'],
   );
@@ -649,39 +697,16 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
     store.setPinnedPanels(migratePinnedPanels(pinned));
   }
-  // Omnibar/command-palette backdrop (default: none = blur disabled).
-  const backdropStyle = values['general.omnibarBackdropStyle'];
-  const backdropBlur =
-    typeof values['general.omnibarBackdropBlur'] === 'number'
-      ? (values['general.omnibarBackdropBlur'] as number)
-      : 12;
-  const backdropColor =
-    typeof values['general.omnibarBackdropColor'] === 'string' &&
-    values['general.omnibarBackdropColor']
-      ? (values['general.omnibarBackdropColor'] as string)
-      : '#000000';
-  const backdropOpacity =
-    typeof values['general.omnibarBackdropOpacity'] === 'number'
-      ? (values['general.omnibarBackdropOpacity'] as number)
-      : 45;
-  const rootStyle = document.documentElement.style;
-  const tint = `color-mix(in oklch, ${backdropColor} ${backdropOpacity}%, transparent)`;
-  if (backdropStyle === 'blur') {
-    rootStyle.setProperty('--omnibar-backdrop', 'var(--overlay)');
-    rootStyle.setProperty('--omnibar-backdrop-filter', `blur(${backdropBlur}px)`);
-  } else if (backdropStyle === 'frosted') {
-    rootStyle.setProperty('--omnibar-backdrop', tint);
-    rootStyle.setProperty(
-      '--omnibar-backdrop-filter',
-      `blur(${Math.max(backdropBlur, 16)}px) saturate(160%) brightness(1.05)`,
-    );
-  } else if (backdropStyle === 'color') {
-    rootStyle.setProperty('--omnibar-backdrop', tint);
-    rootStyle.setProperty('--omnibar-backdrop-filter', 'none');
-  } else {
-    rootStyle.setProperty('--omnibar-backdrop', 'var(--overlay)');
-    rootStyle.setProperty('--omnibar-backdrop-filter', 'none');
-  }
+  // Omnibar/command-palette backdrop: theme style (default) follows the
+  // shared --overlay-blur token; explicit styles resolve as configured.
+  const backdrop = resolveOmnibarBackdrop({
+    style: values['general.omnibarBackdropStyle'],
+    blur: values['general.omnibarBackdropBlur'],
+    color: values['general.omnibarBackdropColor'],
+    opacity: values['general.omnibarBackdropOpacity'],
+  });
+  document.documentElement.style.setProperty('--omnibar-backdrop', backdrop.background);
+  document.documentElement.style.setProperty('--omnibar-backdrop-filter', backdrop.filter);
 
   // Parametric theme overrides apply last (win over accent colour).
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
@@ -697,6 +722,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   ) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
   }
+  // Wallpaper backdrop vars derive from appearance.wallpaper* and
+  // apply after theme overrides (explicit theme vars win per name).
+  applyWallpaper(values, merged, previousValues, resolved);
   // Shell layout: stored config wins; otherwise seed from location settings.
   // Identity-stable: an unchanged config keeps the previous object, so a
   // settings write never remounts the shell (deterministic instance ids

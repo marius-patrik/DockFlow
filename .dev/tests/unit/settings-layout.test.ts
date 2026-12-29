@@ -1,0 +1,75 @@
+import { describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { KeybindingsEditor } from '../../../packages/client/src/components/settings/KeybindingsEditor';
+import { SettingsForm } from '../../../packages/client/src/components/settings/SettingsForm';
+import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
+import { registerCommand } from '../../../packages/client/src/lib/keybindings';
+
+/**
+ * Preferences layout verdicts: nav and content left-aligned, canonical
+ * edge scrollbar, keybindings rows wrap instead of clipping. Asserted
+ * on the rendered structure (the classes that produce the layout).
+ */
+describe('preferences layout', () => {
+  test('settings nav items stretch and left-align', () => {
+    const html = renderToString(
+      createElement(SettingsNav, {
+        items: [
+          { id: 'general', label: 'General', group: 'Main', active: true, onSelect: () => {} },
+          {
+            id: 'editor',
+            label: 'Editor',
+            group: 'Main',
+            active: false,
+            modifiedCount: 2,
+            onSelect: () => {},
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('flex-col items-stretch justify-start');
+    expect(html).toContain('overflow-y-auto');
+    expect(html).toContain('w-full items-center justify-start');
+    expect(html).toContain('min-w-0 flex-1 truncate text-left');
+    expect(html).toContain('General');
+    expect(html).toContain('Editor');
+  });
+
+  test('settings form scrolls natively with a left-anchored column', () => {
+    const html = renderToString(
+      createElement(SettingsForm, {
+        sections: [],
+        values: {},
+        errors: {},
+        search: 'zzz',
+        isModified: () => false,
+        onChange: () => {},
+        onReset: () => {},
+        onClearSearch: () => {},
+      }),
+    );
+    // Native overflow container: themed edge scrollbar + stable gutter.
+    expect(html).toContain('class="min-h-0 min-w-0 flex-1 overflow-y-auto"');
+    // Column anchors to the left edge at its capped measure.
+    expect(html).toContain('class="box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10"');
+  });
+
+  test('keybindings editor left-aligns and rows wrap with fixed controls', () => {
+    const dispose = registerCommand({
+      id: 'test.layout-command',
+      label: 'Layout command with a long label',
+      category: 'Test',
+      defaultBinding: 'mod+shift+l',
+    });
+    const html = renderToString(createElement(KeybindingsEditor));
+    dispose();
+    expect(html).toContain(
+      'class="box-border w-full min-w-0 max-w-4xl space-y-6 px-6 pt-5 pb-10 text-left"',
+    );
+    expect(html).toContain('flex flex-wrap items-start justify-between gap-2');
+    expect(html).toContain('flex flex-wrap items-center gap-2');
+    expect(html).toContain('min-w-0 flex-1 basis-48 truncate text-left');
+    expect(html).toContain('min-w-24 shrink-0 font-mono');
+  });
+});

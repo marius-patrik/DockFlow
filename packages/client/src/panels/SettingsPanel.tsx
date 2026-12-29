@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { ChevronDown, ChevronUp, Search, X } from '@/components/AnimatedIcon';
+import { ChevronDown, ChevronUp, X } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { PanelLoading } from '@/components/PanelStates';
 import { KeybindingsEditor } from '@/components/settings/KeybindingsEditor';
 import { PinnedPanelsEditor } from '@/components/settings/PinnedPanelsEditor';
@@ -10,10 +11,7 @@ import { SettingsNav } from '@/components/settings/SettingsNav';
 import { WindowRulesEditor } from '@/components/settings/WindowRulesEditor';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
-import { APP_VERSION } from '@/lib/help/app-version';
 import type { SettingsValues } from '@/lib/settings';
 import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
 import type { SettingsSurface } from '@/lib/settings-surface';
@@ -89,7 +87,6 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
     setSearchOpen,
     pendingDanger,
     setPendingDanger,
-    activeProfileLabel,
     errors,
     isModified,
     applyValue,
@@ -124,7 +121,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
     <div ref={panelRef} className="flex h-full min-h-0">
       <SettingsNav items={navItems} />
       {/* min-h-0: without it this column's min-content height can exceed
-          the panel, pushing the ScrollArea viewport past the bottom
+          the panel, pushing the scroll container past the bottom
           edge so the last row stays clipped even at max scroll. */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {!session ? (
@@ -147,58 +144,40 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
             </Button>
           </Alert>
         ) : null}
-        <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border px-6 py-2 text-xs text-muted-foreground">
-          <span>
-            {activeProfileLabel
-              ? t('settingsProfileScope', {
-                  profile: activeProfileLabel,
-                  defaultValue: `${title} for the {{profile}} profile — each profile keeps its own settings.`,
-                })
-              : t('settingsNoProfileScope', {
-                  defaultValue: `${title} for the custom stack (no profile) — each profile keeps its own settings.`,
-                })}
-          </span>
-          <span data-app-version="" className="shrink-0 tabular-nums">
-            {t('settingsAppVersion', {
-              version: APP_VERSION,
-              defaultValue: 'Dockflow version {{version}}',
-            })}
-          </span>
-        </p>
 
+        {/* Find bar (content, stays in-panel): left-anchored at the
+            content column's px-6 edge, capped measure like other app
+            search inputs; visibility follows general.appSearchInputs. */}
         {tab === 'form' && (showSearchInput || search) ? (
-          <div className="flex items-center gap-2 border-b border-border px-6 py-2">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    moveSearchResult(event.shiftKey ? -1 : 1);
-                  } else if (event.key === 'ArrowDown') {
-                    event.preventDefault();
-                    moveSearchResult(1);
-                  } else if (event.key === 'ArrowUp') {
-                    event.preventDefault();
-                    moveSearchResult(-1);
-                  } else if (event.key === 'Escape' && search) {
-                    event.preventDefault();
-                    setSearch('');
-                  }
-                }}
-                placeholder={t('settingsForm.searchPlaceholder', {
-                  title,
-                  defaultValue: 'Search all {{title}}…',
-                })}
-                aria-label={t('settingsForm.searchPlaceholder', {
-                  title,
-                  defaultValue: 'Search all {{title}}',
-                })}
-                className="pl-8"
-              />
-            </div>
+          <div className="flex items-center justify-start gap-2 border-b border-border px-6 py-2">
+            <AppSearchInput
+              value={search}
+              onValueChange={setSearch}
+              className="w-full min-w-0 max-w-md"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  moveSearchResult(event.shiftKey ? -1 : 1);
+                } else if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                  moveSearchResult(1);
+                } else if (event.key === 'ArrowUp') {
+                  event.preventDefault();
+                  moveSearchResult(-1);
+                } else if (event.key === 'Escape' && search) {
+                  event.preventDefault();
+                  setSearch('');
+                }
+              }}
+              placeholder={t('settingsForm.searchPlaceholder', {
+                title,
+                defaultValue: 'Search all {{title}}…',
+              })}
+              ariaLabel={t('settingsForm.searchPlaceholder', {
+                title,
+                defaultValue: 'Search all {{title}}',
+              })}
+            />
             {search.trim() ? (
               <>
                 <span role="status" className="shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -246,58 +225,62 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
             ) : null}
           </div>
         ) : null}
+        {/* Native overflow-y-auto scroll containers (canonical app
+            scrollbar: themed, at the edge, stable gutter + edge
+            shadows from src/scrollbars.css) — the Base UI ScrollArea
+            overlay thumb floated over the content. */}
         {tab === 'profiles' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading profiles…" />}>
               <ProfileStackEditor />
             </Suspense>
-          </ScrollArea>
+          </div>
         ) : tab === 'theme' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading theme editor…" />}>
               <ThemeEditor />
             </Suspense>
-          </ScrollArea>
+          </div>
         ) : tab === 'pinned' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <PinnedPanelsEditor />
-          </ScrollArea>
+          </div>
         ) : tab === 'window-rules' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <WindowRulesEditor />
-          </ScrollArea>
+          </div>
         ) : tab === 'keybindings' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <KeybindingsEditor />
-          </ScrollArea>
+          </div>
         ) : tab === 'context-menu' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading context menu editor…" />}>
               <ContextMenuEditor />
             </Suspense>
-          </ScrollArea>
+          </div>
         ) : tab === 'host-access' && adminStatus.data?.isOwner ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading host access…" />}>
               <HostAccessAdmin />
             </Suspense>
-          </ScrollArea>
+          </div>
         ) : tab === 'remote-servers' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading remote servers…" />}>
               <RemoteServerSettings />
             </Suspense>
-          </ScrollArea>
+          </div>
         ) : tab === 'language-servers' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading language servers…" />}>
               <LanguageServersSettings />
             </Suspense>
-          </ScrollArea>
+          </div>
         ) : tab === 'history' ? (
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <SettingsHistoryView onRevert={updateValue} />
-          </ScrollArea>
+          </div>
         ) : tab === 'json' ? (
           <div className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading JSON view…" />}>

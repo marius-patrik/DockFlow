@@ -1,9 +1,9 @@
 import { Table2 } from 'lucide-react';
-import { Eye, PanelLeftClose, Plus, RefreshCw, Search, SquarePen } from '@/components/AnimatedIcon';
+import { Eye, PanelLeftClose, Plus, RefreshCw, SquarePen } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -176,15 +176,11 @@ export function DatabaseSidebar({
             </SelectContent>
           </Select>
           {showSearchInput ? (
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={tableSearch}
-                onChange={(event) => onTableSearchChange(event.target.value)}
-                placeholder={i18n.t('panelUx.searchTables')}
-                className="h-7 pl-7 text-xs"
-              />
-            </div>
+            <AppSearchInput
+              value={tableSearch}
+              onValueChange={onTableSearchChange}
+              placeholder={i18n.t('panelUx.searchTables')}
+            />
           ) : null}
         </div>
         <div className="flex shrink-0 items-center justify-between px-2.5 pt-1 pb-0.5">

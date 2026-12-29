@@ -476,6 +476,8 @@ export default {
     updateAvailable: 'Je dostupná aktualizace Tailscale',
     upToDate: 'Tailscale je aktuální',
     updateUnknown: 'Stav aktualizace Tailscale se nepodařilo zjistit',
+    updateNow: 'Aktualizovat Tailscale',
+    updateApplied: 'Tailscale aktualizován',
   },
   nativeUpdate: {
     available: 'Je dostupná verze Dockflow {{version}}',
@@ -832,5 +834,14 @@ export default {
     searchNext: 'Další výsledek',
     copySettingKey: 'Kopírovat klíč nastavení',
     alreadyDefault: 'Už je nastavená výchozí hodnota',
+    wallpaperUpload: 'Nahrát',
+    wallpaperUploading: 'Nahrávám…',
+    wallpaperUploaded: 'Tapeta nahrána',
+    wallpaperUploadFailed: 'Nahrání tapety selhalo',
+    wallpaperTooLarge: 'Obrázek tapety přesahuje 10 MB',
+    wallpaperUploadedImage: 'Nahraný obrázek',
+    wallpaperUrlPlaceholder: 'https://example.com/tapeta.jpg',
+    wallpaperPreview: 'Náhled vlastní tapety',
+    wallpaperRemove: 'Odebrat',
   },
 };

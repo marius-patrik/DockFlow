@@ -35,7 +35,19 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--window-backdrop-blur': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
   '--window-backdrop-image': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-backdrop-opacity': [
     {
       area: 'index.css',
       count: 1,
@@ -45,6 +57,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--window-backdrop-repeat': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-backdrop-scrim': [
+    {
+      area: 'index.css',
+      count: 2,
     },
   ],
   '--window-backdrop-size': [

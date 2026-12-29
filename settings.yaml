@@ -1616,6 +1616,96 @@ sections:
             value: vibrancy
           - label: Liquid glass
             value: liquid-glass
+      - key: appearance.wallpaper
+        label: Wallpaper
+        description: "Custom background behind the shell chrome and main card: none (stock shell background), a bundled gradient, or your own image below. Fit, position, opacity, blur and scrim are the controls under it; the --window-backdrop-* theme variables override them per variable. Applies immediately."
+        type: select
+        default: none
+        options:
+          - label: None
+            value: none
+          - label: Aurora
+            value: aurora
+          - label: Dunes
+            value: dunes
+          - label: Meadow
+            value: meadow
+          - label: Bloom
+            value: bloom
+          - label: Grid
+            value: grid
+          - label: Custom image
+            value: custom
+      - key: appearance.wallpaperCustom
+        label: Custom wallpaper image
+        description: "Upload an image (stored on the server, synced to your account as a reference) or paste an image URL. Used when Wallpaper is Custom image."
+        type: wallpaper
+        default: ""
+      - key: appearance.wallpaperFit
+        label: Wallpaper fit
+        description: "How the wallpaper fills the window: cover crops to fill, contain letterboxes, fill stretches, tile repeats at natural size. Applies immediately."
+        type: select
+        default: cover
+        options:
+          - label: Cover
+            value: cover
+          - label: Contain
+            value: contain
+          - label: Fill (stretch)
+            value: fill
+          - label: Tile
+            value: tile
+      - key: appearance.wallpaperPosition
+        label: Wallpaper position
+        description: "Anchor point for the wallpaper when it does not fill the window exactly. Applies immediately."
+        type: select
+        default: center
+        options:
+          - label: Centre
+            value: center
+          - label: Top
+            value: top
+          - label: Bottom
+            value: bottom
+          - label: Left
+            value: left
+          - label: Right
+            value: right
+          - label: Top left
+            value: top-left
+          - label: Top right
+            value: top-right
+          - label: Bottom left
+            value: bottom-left
+          - label: Bottom right
+            value: bottom-right
+      - key: appearance.wallpaperOpacity
+        label: Wallpaper opacity (%)
+        description: Opacity of the wallpaper layer over the shell background. Applies immediately.
+        type: slider
+        unit: "%"
+        default: 100
+        min: 0
+        max: 100
+        step: 1
+      - key: appearance.wallpaperBlur
+        label: Wallpaper blur (px)
+        description: Blur applied to the wallpaper layer only, never to the interface. Applies immediately.
+        type: slider
+        unit: px
+        default: 0
+        min: 0
+        max: 64
+        step: 1
+      - key: appearance.wallpaperScrim
+        label: Wallpaper scrim (%)
+        description: "Shell-background wash over the wallpaper that keeps chrome text readable on busy images. 0 is the raw image; higher is calmer. Applies immediately."
+        type: slider
+        unit: "%"
+        default: 35
+        min: 0
+        max: 100
+        step: 1
       - key: appearance.reduceTransparency
         label: Reduce transparency
         description: Collapse translucent materials to opaque surfaces and remove backdrop blur. Your system reduced-transparency setting is also honoured. Applies immediately.
@@ -1659,10 +1749,12 @@ sections:
         step: 50
       - key: general.omnibarBackdropStyle
         label: Omnibar backdrop style
-        description: Backdrop behind the command palette when focused. None disables blur (default).
+        description: Backdrop behind the command palette when focused. Theme follows the overlay blur token (material/profile data); None disables blur.
         type: select
-        default: none
+        default: theme
         options:
+          - label: Theme (overlay blur)
+            value: theme
           - label: None (no blur)
             value: none
           - label: Blur
@@ -1781,6 +1873,16 @@ sections:
             value: left
           - label: Right
             value: right
+      - key: appearance.tabBarVisibility
+        label: Tab bar visibility
+        description: Always show each group's tab bar, or hide it while the group has no tabs. Windows and macOS profiles hide the empty tab bar. Applies immediately.
+        type: select
+        default: always
+        options:
+          - label: Always
+            value: always
+          - label: Hide when empty
+            value: auto-hide-empty
       - key: workbench.preferredDarkColorTheme
         label: Preferred dark colour theme
         description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.

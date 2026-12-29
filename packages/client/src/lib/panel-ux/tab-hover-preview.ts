@@ -1,11 +1,16 @@
 /**
- * Tab hover preview text: title, path (when distinct) and every tab
- * state the strip shows as an icon/dot — unsaved, pinned, read-only,
- * preview — so hover (and icon-only tabs) explain the glyphs instead
- * of leaving them to guesswork. State labels arrive localised.
+ * Tab hover preview text: the label (only when the strip does not
+ * already show it in full — icon-only tabs and clipped labels), the
+ * path when distinct, and every tab state the strip shows as an
+ * icon/dot — unsaved, pinned, read-only, preview — so hover explains
+ * the glyphs instead of repeating the visible label verbatim. Empty
+ * when the tab already says everything; the caller renders no
+ * tooltip then. State labels arrive localised.
  */
 export function tabHoverPreview(input: {
   label: string;
+  /** True when the full label is visible on the strip. */
+  labelVisible?: boolean;
   path: string | null;
   dirty: boolean;
   unsavedLabel: string;
@@ -16,7 +21,8 @@ export function tabHoverPreview(input: {
   preview?: boolean;
   previewLabel?: string;
 }): string {
-  const lines = [input.label];
+  const lines: string[] = [];
+  if (!input.labelVisible) lines.push(input.label);
   if (input.path && input.path !== input.label) lines.push(input.path);
   const states = [
     input.dirty ? input.unsavedLabel : null,

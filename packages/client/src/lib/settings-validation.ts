@@ -54,6 +54,11 @@ function fieldSchema(field: SettingField): z.ZodType {
           isCssColor,
           'Use a CSS colour: hex, rgb(), hsl(), oklch(), lab(), color-mix() or a named colour',
         );
+    case 'wallpaper':
+      // Upload reference / URL / gradient / small data URL. The cap
+      // keeps one field from blowing the 256 KB settings record;
+      // uploads live in the blob store, not here.
+      return z.string().max(200_000, 'Wallpaper value is too large; upload the image instead');
     case 'date':
       return field.required
         ? z.string().refine(isCalendarDate, 'Use a valid date')

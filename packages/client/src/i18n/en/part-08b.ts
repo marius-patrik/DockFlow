@@ -38,6 +38,7 @@ export default {
   settingsNoProfileScope:
     'Settings for the custom stack (no profile) — each profile keeps its own settings.',
   settingsAppVersion: 'Dockflow version {{version}}',
+  settingsCustomStack: 'Custom stack',
   data: 'Data',
   database: 'Database',
   agent: 'Agent',

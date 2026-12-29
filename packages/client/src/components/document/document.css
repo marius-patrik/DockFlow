@@ -283,15 +283,17 @@
   border-radius: 2px;
 }
 
-/* Find results: every match tinted, the current one stronger. */
+/* Find results: the shared --search-match-* tokens (same highlight
+   as workspace search and editor search); the current match carries
+   the border outline. */
 .dockflow-doc-editor .tiptap .dockflow-doc-find-match {
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  background: var(--search-match-background);
   border-radius: 2px;
 }
 .dockflow-doc-editor .tiptap .dockflow-doc-find-current {
-  background: color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--search-match-background);
   border-radius: 2px;
-  outline: 1px solid var(--primary);
+  outline: var(--border-width) solid var(--search-match-border);
 }
 
 /* Editing selection highlights (similar formatting / rectangular /

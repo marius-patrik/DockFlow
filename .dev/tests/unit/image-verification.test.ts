@@ -69,7 +69,7 @@ describe('image verification matrices (§34)', () => {
     expect(byId.get('png')!.transparency).toBe('alpha');
     expect(byId.get('jpeg')!.transparency).toBe('flattened');
     expect(byId.get('heic')!.transparency).toBe('status');
-    expect(byId.get('psb')!.write).toBe('status-only');
+    expect(byId.get('psb')!.write).toBe('partial');
     for (const row of rows) expect(row.note.length).toBeGreaterThan(0);
   });
 

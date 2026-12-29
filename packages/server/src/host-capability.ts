@@ -5,6 +5,7 @@ import {
 } from '@dockflow/client/db/tables/host-capability-grants';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
+import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './host-access';
 import {
   type CapabilityGrant,
@@ -84,43 +85,72 @@ export async function grantHostCapability(input: {
   const db = getDb();
   if (!db) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Database unavailable' });
   const grant = validateCapabilityGrant(input.grant);
-  const [row] = await db
-    .insert(hostCapabilityGrants)
-    .values({ userId: input.userId, grantedBy: input.grantedBy, ...grant })
-    .onConflictDoUpdate({
-      target: [
-        hostCapabilityGrants.userId,
-        hostCapabilityGrants.host,
-        hostCapabilityGrants.pathPrefix,
-      ],
-      set: { access: grant.access, grantedBy: input.grantedBy, updatedAt: new Date() },
-    })
-    .returning({
-      host: hostCapabilityGrants.host,
-      pathPrefix: hostCapabilityGrants.pathPrefix,
-      access: hostCapabilityGrants.access,
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(hostCapabilityGrants)
+      .values({ userId: input.userId, grantedBy: input.grantedBy, ...grant })
+      .onConflictDoUpdate({
+        target: [
+          hostCapabilityGrants.userId,
+          hostCapabilityGrants.host,
+          hostCapabilityGrants.pathPrefix,
+        ],
+        set: { access: grant.access, grantedBy: input.grantedBy, updatedAt: new Date() },
+      })
+      .returning({
+        host: hostCapabilityGrants.host,
+        pathPrefix: hostCapabilityGrants.pathPrefix,
+        access: hostCapabilityGrants.access,
+      });
+    if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+    await writeAuditAndOutbox(tx, {
+      userId: input.grantedBy,
+      actorType: 'user',
+      actorId: input.grantedBy,
+      action: 'account.host-capability.granted',
+      entityType: 'user',
+      entityId: input.userId,
+      metadata: { host: grant.host, pathPrefix: grant.pathPrefix, access: grant.access },
+      topic: 'account.host-access.changed',
+      payload: { userId: input.userId, host: grant.host, access: grant.access },
     });
-  if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-  return { ...row, access: row.access as HostCapabilityAccess };
+    return { ...row, access: row.access as HostCapabilityAccess };
+  });
 }
 
 export async function revokeHostCapability(input: {
   userId: string;
   host: string;
   pathPrefix: string;
+  revokedBy?: string;
 }): Promise<boolean> {
   const db = getDb();
   if (!db) return false;
   const grant = validateCapabilityGrant({ ...input, access: 'read' });
-  const rows = await db
-    .delete(hostCapabilityGrants)
-    .where(
-      and(
-        eq(hostCapabilityGrants.userId, input.userId),
-        eq(hostCapabilityGrants.host, grant.host),
-        eq(hostCapabilityGrants.pathPrefix, grant.pathPrefix),
-      ),
-    )
-    .returning({ id: hostCapabilityGrants.id });
-  return rows.length > 0;
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .delete(hostCapabilityGrants)
+      .where(
+        and(
+          eq(hostCapabilityGrants.userId, input.userId),
+          eq(hostCapabilityGrants.host, grant.host),
+          eq(hostCapabilityGrants.pathPrefix, grant.pathPrefix),
+        ),
+      )
+      .returning({ id: hostCapabilityGrants.id });
+    if (rows.length > 0 && input.revokedBy) {
+      await writeAuditAndOutbox(tx, {
+        userId: input.revokedBy,
+        actorType: 'user',
+        actorId: input.revokedBy,
+        action: 'account.host-capability.revoked',
+        entityType: 'user',
+        entityId: input.userId,
+        metadata: { host: grant.host, pathPrefix: grant.pathPrefix },
+        topic: 'account.host-access.changed',
+        payload: { userId: input.userId, host: grant.host, access: null },
+      });
+    }
+    return rows.length > 0;
+  });
 }

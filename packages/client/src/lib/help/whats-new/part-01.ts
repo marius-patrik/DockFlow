@@ -5,6 +5,13 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-29',
     title:
+      'Human-verdict polish: account menu opens into the viewport, Preferences left-aligns with an edge scrollbar and no secondary header, tabs stop repeating their label in tooltips, Explorer context menu consolidates into primary verbs and submenus with file names left-aligned, one search highlight and app search input everywhere, panel picker and tab list share canonical rendering, Vector labels stop overlapping, Diagram rail centres, Windows palette follows the overlay-blur token with crisp text, empty tab bars can auto-hide (Windows/macOS profiles), custom wallpapers with upload/fit/opacity/blur/scrim in Appearance, repo selector gets a canonical icon, and the Dockflow profile renders as Dockflow',
+    surface: 'Shell, Preferences, Explorer, Appearance',
+    target: { kind: 'panel', panelId: 'appearance' },
+  },
+  {
+    date: '2026-12-29',
+    title:
       'Your own keys, your account: Keychain gains Service keys — save an AI provider key (OpenAI, Anthropic, OpenRouter, Groq or a custom endpoint, with a default model) to power Agent chat and inline assist, and an AcoustID key to identify Music tracks by Chromaprint fingerprint from the metadata view. GitHub connect also accepts a personal access token beside the device code.',
     surface: 'Keychain, Agent, Music, Repository',
     target: { kind: 'panel', panelId: 'keychain' },

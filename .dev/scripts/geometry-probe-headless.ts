@@ -27,6 +27,11 @@ import {
   type ProbeSummary,
   summariseMeasurements,
 } from '../../packages/client/src/lib/geometry-probe/summarise-measurements';
+import {
+  EMPTY_PROFILE_STATE,
+  expandedProfileStack,
+  resolveStack,
+} from '../../packages/client/src/lib/theme-stack';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { profileSeedSettings, VISUAL_PROFILE_IDS } from './visual-regression';
@@ -37,12 +42,20 @@ export const GEOMETRY_PROFILE_IDS = VISUAL_PROFILE_IDS;
 /** Densities asserted on the default profile beyond its comfortable pass. */
 export const GEOMETRY_DENSITIES = ['compact', 'spacious'] as const;
 
-/** Profile seed with an explicit density choice layered in. */
+/** Profile seed with an explicit density choice layered in. The seed
+ * carries the profile's resolved stack as its base, exactly like a
+ * real activation record, so the density value reads as a proven
+ * user tweak over the profile rather than an unproven leftover. */
 export function densitySeedSettings(profileId: string, density: string): string {
   const seed = JSON.parse(profileSeedSettings(profileId)) as {
     values: Record<string, unknown>;
     updatedAt: null;
   };
+  const state = seed.values['appearance.profileState'] as Record<string, unknown>;
+  state.base = resolveStack({
+    ...EMPTY_PROFILE_STATE,
+    stack: expandedProfileStack(EMPTY_PROFILE_STATE, profileId),
+  });
   seed.values['appearance.density'] = density;
   return JSON.stringify(seed);
 }

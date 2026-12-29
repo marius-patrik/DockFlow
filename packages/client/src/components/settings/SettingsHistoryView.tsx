@@ -20,7 +20,7 @@ export function SettingsHistoryView({
   const { t, i18n } = useTranslation();
   const [entries, setEntries] = useState<SettingsChange[]>(() => loadSettingsHistory());
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-3 px-6 pt-5 pb-10">
+    <div className="box-border w-full min-w-0 max-w-3xl space-y-3 px-6 pt-5 pb-10">
       <div>
         <h3 className="text-sm font-medium">
           {t('settingsHistoryTitle', { defaultValue: 'Settings history' })}

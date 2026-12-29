@@ -249,6 +249,39 @@ describe('settings per profile', () => {
     ) ?? {}),
   });
 
+  test('incomplete base renders the active profile, not the previous one', () => {
+    // Legacy record: Dockflow stack active, base never written, live
+    // values still carrying the macOS look. The stack wins for every
+    // managed key the base cannot prove is a user tweak.
+    const macos = activate({}, 'macos');
+    const dockflowStack = parseProfileState(
+      activate({}, 'dockflow')['appearance.profileState'],
+    ).stack;
+    const legacy: Record<string, unknown> = {
+      ...macos,
+      'appearance.profileState': {
+        activeProfileId: 'dockflow',
+        stack: dockflowStack,
+        userProfiles: [],
+        base: {},
+        settingsByProfile: {},
+      },
+    };
+    const effective = resolveThemedValues(
+      legacy,
+      parseProfileState(legacy['appearance.profileState']),
+    );
+    expect(effective['general.pinnedPlacement']).toBe('sidebar');
+    expect(effective['appearance.sidebarPosition']).toBe('right');
+    expect(effective['appearance.sidebarVisible']).toBe(true);
+    expect(effective['appearance.statusbarVisible']).toBe(true);
+    // Leaving the legacy state stores no macOS look in the Dockflow bucket.
+    const switched = activate(legacy, 'windows');
+    const buckets = parseProfileState(switched['appearance.profileState']).settingsByProfile;
+    expect(buckets.dockflow?.['general.pinnedPlacement']).toBeUndefined();
+    expect(buckets.dockflow?.['appearance.sidebarPosition']).toBeUndefined();
+  });
+
   test('non-managed settings and extras are scoped per profile', () => {
     let values = activate({ 'general.language': 'en' }, 'vscode');
     values = {

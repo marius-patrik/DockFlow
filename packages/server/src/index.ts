@@ -10,6 +10,7 @@ import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
+import { startDbMaintenance } from './db-maintenance';
 import {
   type CollaborationSocketData,
   collaborationSocketData,
@@ -37,6 +38,7 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
+import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
 
 const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and
@@ -143,6 +145,9 @@ function ensureWatcher(): void {
   });
 }
 
+// Nodes backfill + blob GC + idempotency expiry sweep (idempotent,
+// bounded, env-tunable; never blocks serving).
+startDbMaintenance();
 // Cross-instance cache invalidation (database.md §17); TTL bounds
 // staleness if the listener cannot connect.
 void startCacheInvalidationListener().catch((error: unknown) => {
@@ -330,6 +335,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/video/')) {
       const response = await handleVideoRequest(request);
+      if (response) return cors(response);
+    }
+
+    if (url.pathname.startsWith('/api/wallpaper/')) {
+      const response = await handleWallpaperRequest(request);
       if (response) return cors(response);
     }
 

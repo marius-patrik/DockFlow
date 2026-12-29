@@ -144,7 +144,7 @@ export function PinnedActivityBar({
           <div
             className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-4' : '[&_svg]:size-5'}`}
           >
-            <AccountMenu variant="activity" />
+            <AccountMenu variant="activity" railSide={side} />
           </div>
           <ExtraButton
             label="Preferences"
@@ -648,7 +648,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
       <div
         className={`flex shrink-0 items-center justify-center ${compact ? '[&_button]:size-[min(calc(var(--activitybar-button-size)*0.75),calc(var(--activitybar-horizontal-height,35px)*0.75))]' : '[&_button]:size-[min(var(--activitybar-button-size),var(--activitybar-horizontal-height,35px))]'}`}
       >
-        <AccountMenu variant="activity" />
+        <AccountMenu variant="activity" railSide={position} />
       </div>
       <ExtraButton
         label="Preferences"

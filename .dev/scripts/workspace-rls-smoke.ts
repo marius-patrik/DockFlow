@@ -1,0 +1,302 @@
+/**
+ * Cross-tenant RLS isolation suite (DB slice 5, issue #322).
+ *
+ * Runs against real Postgres (DATABASE_URL; CI build shard provides
+ * the service and `db:push` creates the schema + RLS helper). Two
+ * tenants are seeded as the table owner, then every attempt runs as a
+ * fresh non-owner, NOBYPASSRLS role — the shape the app role must
+ * have in production — with the transaction-local `app.user_id`
+ * principal the server sets. Cross-tenant read/write/join/update/
+ * delete, unset-context, self-join and invite-claim cases must all
+ * fail closed; the owner's own rows and a shared membership must work.
+ *
+ * Run: DATABASE_URL=postgres://… bun run .dev/scripts/workspace-rls-smoke.ts
+ */
+import { createHash, randomUUID } from 'node:crypto';
+import { Pool, type PoolClient } from 'pg';
+
+let failures = 0;
+function check(name: string, condition: boolean, detail = '') {
+  console.log(`${condition ? 'ok' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  if (!condition) failures += 1;
+}
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  console.error('FAIL  DATABASE_URL is required for the cross-tenant RLS suite');
+  process.exit(1);
+}
+
+const suffix = `${process.pid}-${Date.now().toString(36)}`;
+const userA = `rls-a-${suffix}`;
+const userB = `rls-b-${suffix}`;
+const userC = `rls-c-${suffix}`;
+const wsA = randomUUID();
+const wsB = randomUUID();
+const role = `dockflow_rls_test_${process.pid}`;
+const inviteToken = `invite-${randomUUID()}`;
+const inviteHash = createHash('sha256').update(inviteToken).digest('hex');
+
+const pool = new Pool({ connectionString: databaseUrl });
+
+async function asPrincipal<T>(
+  principal: string | null,
+  run: (client: PoolClient) => Promise<T>,
+  inviteTokenHash?: string,
+): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    await client.query(`set local role ${role}`);
+    if (principal) {
+      await client.query("select set_config('app.user_id', $1, true)", [principal]);
+    }
+    if (inviteTokenHash) {
+      await client.query("select set_config('app.invite_token_hash', $1, true)", [inviteTokenHash]);
+    }
+    const result = await run(client);
+    await client.query('commit');
+    return result;
+  } catch (error) {
+    await client.query('rollback').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function expectRlsRejection(name: string, run: () => Promise<unknown>) {
+  try {
+    await run();
+    check(name, false, 'statement succeeded');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    check(name, message.includes('row-level security'), message);
+  }
+}
+
+try {
+  // Seed as owner (migrator shape): two tenants, B invites C into wsB,
+  // A is a plain member of wsB (shared workspace visibility).
+  await pool.query(
+    `insert into "user" (id, name, email, email_verified, created_at, updated_at)
+     values ($1, 'RLS A', $2, true, now(), now()),
+            ($3, 'RLS B', $4, true, now(), now()),
+            ($5, 'RLS C', $6, true, now(), now())`,
+    [
+      userA,
+      `${userA}@test.invalid`,
+      userB,
+      `${userB}@test.invalid`,
+      userC,
+      `${userC}@test.invalid`,
+    ],
+  );
+  await pool.query(
+    `insert into workspaces (id, owner_id, name, slug)
+     values ($1, $2, 'A workspace', $3), ($4, $5, 'B workspace', $6)`,
+    [wsA, userA, `a-${suffix}`, wsB, userB, `b-${suffix}`],
+  );
+  await pool.query(
+    `insert into workspace_members (workspace_id, user_id, role)
+     values ($1, $2, 'owner'), ($3, $4, 'owner'), ($3, $2, 'member')`,
+    [wsA, userA, wsB, userB],
+  );
+  await pool.query(
+    `insert into workspace_invites (id, workspace_id, role, token_hash, created_by, expires_at)
+     values ($1, $2, 'member', $3, $4, now() + interval '1 day')`,
+    [randomUUID(), wsB, inviteHash, userB],
+  );
+  await pool.query(`create role ${role} nologin nosuperuser nobypassrls`);
+  await pool.query(
+    `grant select, insert, update, delete on workspaces, workspace_members, workspace_invites to ${role}`,
+  );
+
+  // Owner connection bypasses RLS (no FORCE): this is why the app must
+  // connect as a non-owner role; the suite proves isolation for that role.
+  const ownerRows = await pool.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
+  check('table owner sees both tenants (app role must be non-owner)', ownerRows.rowCount === 2);
+
+  // Unset principal: zero rows everywhere, fail closed.
+  const unset = await asPrincipal(null, async (client) => {
+    const ws = await client.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
+    const members = await client.query(
+      'select user_id from workspace_members where workspace_id in ($1, $2)',
+      [wsA, wsB],
+    );
+    const invites = await client.query('select id from workspace_invites where workspace_id = $1', [
+      wsB,
+    ]);
+    return [ws.rowCount, members.rowCount, invites.rowCount];
+  });
+  check(
+    'unset principal sees zero rows',
+    unset.every((n) => n === 0),
+    unset.join('/'),
+  );
+
+  // A reads own workspace + shared wsB (member), only own membership rows.
+  const aView = await asPrincipal(userA, async (client) => {
+    const ws = await client.query('select id from workspaces where id in ($1, $2) order by id', [
+      wsA,
+      wsB,
+    ]);
+    const members = await client.query(
+      'select workspace_id, role from workspace_members where workspace_id in ($1, $2)',
+      [wsA, wsB],
+    );
+    const joined = await client.query(
+      `select w.id from workspaces w
+       join workspace_members m on m.workspace_id = w.id
+       where w.id in ($1, $2)`,
+      [wsA, wsB],
+    );
+    const invites = await client.query('select id from workspace_invites where workspace_id = $1', [
+      wsB,
+    ]);
+    return {
+      ws: ws.rows.map((r) => r.id),
+      members: members.rows,
+      joined: joined.rowCount,
+      invites: invites.rowCount,
+    };
+  });
+  check('member reads own + shared workspace', aView.ws.length === 2);
+  check(
+    'member reads only own membership rows',
+    aView.members.length === 2 &&
+      aView.members.every((m) => m.role === 'owner' || m.role === 'member'),
+  );
+  check('join stays inside the tenant boundary', aView.joined === 2);
+  check('plain member cannot read workspace invites', aView.invites === 0);
+
+  // C (no memberships) sees nothing of either tenant.
+  const cView = await asPrincipal(userC, async (client) => {
+    const ws = await client.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
+    const members = await client.query(
+      'select user_id from workspace_members where workspace_id in ($1, $2)',
+      [wsA, wsB],
+    );
+    return [ws.rowCount, members.rowCount];
+  });
+  check(
+    'non-member sees zero tenant rows',
+    cView.every((n) => n === 0),
+    cView.join('/'),
+  );
+
+  // Cross-tenant writes: update/delete affect zero rows, inserts reject.
+  const crossWrite = await asPrincipal(userC, async (client) => {
+    const updated = await client.query("update workspaces set name = 'hacked' where id = $1", [
+      wsA,
+    ]);
+    const deleted = await client.query('delete from workspaces where id = $1', [wsA]);
+    const memberDeleted = await client.query(
+      'delete from workspace_members where workspace_id = $1 and user_id = $2',
+      [wsA, userA],
+    );
+    return [updated.rowCount, deleted.rowCount, memberDeleted.rowCount];
+  });
+  check(
+    'cross-tenant update/delete affect zero rows',
+    crossWrite.every((n) => n === 0),
+    crossWrite.join('/'),
+  );
+
+  await expectRlsRejection('insert workspace owned by another user rejects', () =>
+    asPrincipal(userC, (client) =>
+      client.query('insert into workspaces (id, owner_id, name, slug) values ($1, $2, $3, $4)', [
+        randomUUID(),
+        userA,
+        'Forged',
+        `forged-${suffix}`,
+      ]),
+    ),
+  );
+  await expectRlsRejection('self-join by workspace UUID rejects', () =>
+    asPrincipal(userC, (client) =>
+      client.query(
+        "insert into workspace_members (workspace_id, user_id, role) values ($1, $2, 'admin')",
+        [wsA, userC],
+      ),
+    ),
+  );
+  await expectRlsRejection('plain member cannot grant membership', () =>
+    asPrincipal(userA, (client) =>
+      client.query(
+        "insert into workspace_members (workspace_id, user_id, role) values ($1, $2, 'member')",
+        [wsB, userC],
+      ),
+    ),
+  );
+  await expectRlsRejection('plain member cannot create invites', () =>
+    asPrincipal(userA, (client) =>
+      client.query(
+        `insert into workspace_invites (id, workspace_id, role, token_hash, created_by, expires_at)
+         values ($1, $2, 'member', $3, $4, now() + interval '1 day')`,
+        [randomUUID(), wsB, createHash('sha256').update(randomUUID()).digest('hex'), userA],
+      ),
+    ),
+  );
+
+  // Invite claim: C presents the token hash, sees exactly that invite,
+  // claims it and enrols; afterwards C is a member of wsB only.
+  const claimed = await asPrincipal(
+    userC,
+    async (client) => {
+      const visible = await client.query(
+        'select workspace_id from workspace_invites where token_hash = $1',
+        [inviteHash],
+      );
+      const updated = await client.query(
+        'update workspace_invites set accepted_at = now(), accepted_by = $1 where token_hash = $2 returning id',
+        [userC, inviteHash],
+      );
+      const enrolled = await client.query(
+        "insert into workspace_members (workspace_id, user_id, role) values ($1, $2, 'member') returning role",
+        [wsB, userC],
+      );
+      return { visible: visible.rowCount, updated: updated.rowCount, role: enrolled.rows[0]?.role };
+    },
+    inviteHash,
+  );
+  check(
+    'invitee sees and claims exactly the presented invite',
+    claimed.visible === 1 && claimed.updated === 1,
+  );
+  check('invitee enrols as member after claim', claimed.role === 'member');
+
+  const cAfter = await asPrincipal(userC, async (client) => {
+    const ws = await client.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
+    return ws.rows.map((r) => r.id);
+  });
+  check('claimed member reads the joined workspace only', cAfter.length === 1 && cAfter[0] === wsB);
+
+  // Workspace creation shape: owner inserts workspace + own membership.
+  const created = await asPrincipal(userC, async (client) => {
+    const id = randomUUID();
+    await client.query(
+      'insert into workspaces (id, owner_id, name, slug) values ($1, $2, $3, $4)',
+      [id, userC, 'C workspace', `c-${suffix}`],
+    );
+    const member = await client.query(
+      "insert into workspace_members (workspace_id, user_id, role) values ($1, $2, 'owner') returning role",
+      [id, userC],
+    );
+    return member.rows[0]?.role;
+  });
+  check('owner creates workspace and enrols as owner', created === 'owner');
+} finally {
+  await pool
+    .query('delete from "user" where id in ($1, $2, $3)', [userA, userB, userC])
+    .catch(() => undefined);
+  await pool.query(`drop owned by ${role}`).catch(() => undefined);
+  await pool.query(`drop role if exists ${role}`).catch(() => undefined);
+  await pool.end();
+}
+
+if (failures > 0) {
+  console.error(`workspace-rls-smoke: ${failures} failure(s)`);
+  process.exit(1);
+}
+console.log('workspace-rls-smoke: all checks passed');

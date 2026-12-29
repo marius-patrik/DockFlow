@@ -2676,10 +2676,14 @@
         {
           "key": "general.omnibarBackdropStyle",
           "label": "Omnibar backdrop style",
-          "description": "Backdrop behind the command palette when focused. None disables blur (default).",
+          "description": "Backdrop behind the command palette when focused. Theme follows the overlay blur token (material/profile data); None disables blur.",
           "type": "select",
-          "default": "none",
+          "default": "theme",
           "options": [
+            {
+              "label": "Theme (overlay blur)",
+              "value": "theme"
+            },
             {
               "label": "None (no blur)",
               "value": "none"

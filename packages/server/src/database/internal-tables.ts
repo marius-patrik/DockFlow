@@ -32,7 +32,7 @@ export const INTERNAL_TABLES = new Set([
   'layouts',
   'user_settings',
   'conversations',
-  'agent_messages',
+  'chat_messages',
   'diagrams',
   'blender_scenes',
   'presentations',

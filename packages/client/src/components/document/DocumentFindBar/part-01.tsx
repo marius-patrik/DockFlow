@@ -441,9 +441,7 @@ export function FindResults({ results, current, onJump }: FindResultsProps) {
           onClick={() => onJump(index)}
         >
           <span className="text-muted-foreground">{match.snippet.before}</span>
-          <mark className="bg-transparent font-semibold text-inherit underline">
-            {match.snippet.found}
-          </mark>
+          <mark>{match.snippet.found}</mark>
           <span className="text-muted-foreground">{match.snippet.after}</span>
         </Button>
       ))}

@@ -41,6 +41,11 @@ describe('everything configurable: highlight/button/shadow', () => {
       '--scroll-shadow-color',
       '--highlight-fill',
       '--highlight-color',
+      // The one search-match highlight mechanism (global `mark` rule)
+      // is driven by these configurable tokens on every surface.
+      '--search-match-background',
+      '--search-match-border',
+      '--search-match-foreground',
     ]) {
       expect(names.has(name)).toBe(true);
     }

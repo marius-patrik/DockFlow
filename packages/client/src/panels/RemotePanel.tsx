@@ -67,6 +67,8 @@ export function RemotePanel() {
     lockStatus,
     bugReport,
     updateCheck,
+    updateApply,
+    updateAvailable,
     whois,
     setActive,
     deleteHost,
@@ -313,6 +315,16 @@ export function RemotePanel() {
                       >
                         {t('remote.checkForUpdates')}
                       </Button>
+                      {updateAvailable ? (
+                        <Button
+                          variant="default"
+                          size="sm"
+                          disabled={updateApply.isPending}
+                          onClick={() => updateApply.mutate()}
+                        >
+                          {t('remote.updateNow')}
+                        </Button>
+                      ) : null}
                     </div>
                     <h3 className="text-sm font-semibold">{t('remote.taildrop')}</h3>
                     <div className="flex flex-wrap items-center gap-2">

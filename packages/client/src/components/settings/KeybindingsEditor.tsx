@@ -207,9 +207,9 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-6 pt-5 pb-10">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+    <div className="box-border w-full min-w-0 max-w-4xl space-y-6 px-6 pt-5 pb-10 text-left">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 basis-64">
           <h3 className="text-sm font-medium">Keybindings</h3>
           <p className="text-sm text-muted-foreground">
             Click a binding, then press the new key combination — a second combination makes a
@@ -228,7 +228,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
             />
           ) : null}
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="flex flex-wrap gap-1">
           <Button
             variant={view === 'list' ? 'default' : 'ghost'}
             size="sm"
@@ -291,7 +291,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
       ) : null}
       {view === 'list'
         ? grouped.map(([category, commands]) => (
-            <div key={category} className="space-y-1">
+            <div key={category} className="min-w-0 space-y-1">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {category}
               </p>
@@ -302,9 +302,12 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                     ? parseWhenClause(whenDraft.trim())
                     : null;
                 return (
-                  <div key={command.id} className="rounded-md border border-border px-2 py-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-sm">
+                  <div
+                    key={command.id}
+                    className="min-w-0 rounded-md border border-border px-2 py-1.5"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="min-w-0 flex-1 basis-48 truncate text-left text-sm">
                         {command.label}
                         <span className="ml-2 font-mono text-xs text-muted-foreground">
                           {command.id}
@@ -329,7 +332,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-7"
+                          className="size-7 shrink-0"
                           aria-label={`Copy command id ${command.id}`}
                           onClick={() => void writeClipboardText(command.id, { history: false })}
                         >
@@ -339,6 +342,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="shrink-0"
                         onClick={() => {
                           setWhenDraft(whenClauseFor(command.id));
                           setEditingWhen(editingWhen === command.id ? null : command.id);
@@ -349,7 +353,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                       <Button
                         variant={capturing?.commandId === command.id ? 'default' : 'outline'}
                         size="sm"
-                        className="min-w-24 font-mono"
+                        className="min-w-24 shrink-0 font-mono"
                         onClick={() => {
                           setPendingConflict(null);
                           setCapturing({
@@ -372,7 +376,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                             variant="ghost"
                             size="icon"
                             aria-label="Unbind"
-                            className="size-7"
+                            className="size-7 shrink-0"
                             onClick={() => unbind(command.id)}
                           >
                             <X className="size-3.5" />
@@ -385,7 +389,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                             variant="ghost"
                             size="icon"
                             aria-label="Reset to default"
-                            className="size-7"
+                            className="size-7 shrink-0"
                             onClick={() => resetBinding(command.id)}
                           >
                             <RotateCcw className="size-3.5" />
@@ -405,7 +409,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                           placeholder="editorTextFocus && !inputFocus"
                           aria-label={`When clause for ${command.label}`}
                           aria-invalid={whenError !== null && !whenError.ok}
-                          className="min-w-64 flex-1 font-mono text-xs"
+                          className="min-w-0 flex-1 basis-64 font-mono text-xs"
                         />
                         <Button
                           size="sm"

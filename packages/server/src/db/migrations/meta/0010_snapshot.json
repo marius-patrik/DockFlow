@@ -1,6 +1,6 @@
 {
-  "id": "9541101c-aabe-4f52-b80f-1e96bc7a1fc3",
-  "prevId": "3a626af4-1d55-469b-918b-0c8bc16b0750",
+  "id": "3a626af4-1d55-469b-918b-0c8bc16b0750",
+  "prevId": "89cf3708-ad52-4b96-a73f-67faab31f11d",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -7380,8 +7380,27 @@
           "to": [
             "public"
           ],
-          "using": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_invites\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )",
-          "withCheck": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_invites\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )"
+          "using": "dockflow_private.has_workspace_role(\"workspace_invites\".\"workspace_id\", nullif(current_setting('app.user_id', true), ''), array['owner', 'admin'])",
+          "withCheck": "dockflow_private.has_workspace_role(\"workspace_invites\".\"workspace_id\", nullif(current_setting('app.user_id', true), ''), array['owner', 'admin'])"
+        },
+        "workspace_invites_token_select": {
+          "name": "workspace_invites_token_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "\"workspace_invites\".\"token_hash\" = nullif(current_setting('app.invite_token_hash', true), '')"
+        },
+        "workspace_invites_token_claim": {
+          "name": "workspace_invites_token_claim",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "\"workspace_invites\".\"token_hash\" = nullif(current_setting('app.invite_token_hash', true), '')",
+          "withCheck": "\"workspace_invites\".\"token_hash\" = nullif(current_setting('app.invite_token_hash', true), '')"
         }
       },
       "checkConstraints": {
@@ -7522,8 +7541,17 @@
           "to": [
             "public"
           ],
-          "using": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_members\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )",
-          "withCheck": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_members\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )"
+          "using": "dockflow_private.has_workspace_role(\"workspace_members\".\"workspace_id\", nullif(current_setting('app.user_id', true), ''), array['owner', 'admin'])",
+          "withCheck": "dockflow_private.has_workspace_role(\"workspace_members\".\"workspace_id\", nullif(current_setting('app.user_id', true), ''), array['owner', 'admin'])"
+        },
+        "workspace_members_self_insert": {
+          "name": "workspace_members_self_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "public"
+          ],
+          "withCheck": "\"workspace_members\".\"user_id\" = nullif(current_setting('app.user_id', true), '') and (\n        exists (\n          select 1 from workspaces w\n          where w.id = \"workspace_members\".\"workspace_id\" and w.owner_id = nullif(current_setting('app.user_id', true), '')\n        )\n        or exists (\n          select 1 from workspace_invites i\n          where i.workspace_id = \"workspace_members\".\"workspace_id\"\n            and i.accepted_by = nullif(current_setting('app.user_id', true), '')\n            and i.accepted_at is not null\n        )\n      )"
         }
       },
       "checkConstraints": {
@@ -7656,7 +7684,7 @@
           "to": [
             "public"
           ],
-          "using": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspaces\".\"id\" and m.user_id = nullif(current_setting('app.user_id', true), '')\n      )"
+          "using": "dockflow_private.has_workspace_role(\"workspaces\".\"id\", nullif(current_setting('app.user_id', true), ''), null)"
         }
       },
       "checkConstraints": {
@@ -7719,13 +7747,13 @@
         },
         "access_token_expires_at": {
           "name": "access_token_expires_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
         "refresh_token_expires_at": {
           "name": "refresh_token_expires_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
@@ -7743,14 +7771,14 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true
         }
@@ -7853,7 +7881,7 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
@@ -7929,7 +7957,7 @@
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true
         },
@@ -7941,14 +7969,14 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true
         },
@@ -8061,7 +8089,7 @@
         },
         "locked_until": {
           "name": "locked_until",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         }
@@ -8177,14 +8205,14 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
@@ -8251,20 +8279,20 @@
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"

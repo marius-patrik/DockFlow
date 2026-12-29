@@ -3,7 +3,6 @@ import { EditorSettingsPreview } from '@/components/settings/EditorSettingsPrevi
 import { SettingFieldControl } from '@/components/settings/SettingFieldControl';
 import { Button } from '@/components/ui/button';
 import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
 import { useContextActions } from '@/lib/context-target';
@@ -55,16 +54,17 @@ export function SettingsForm({
     });
   });
   return (
-    <ScrollArea className="min-h-0 flex-1">
+    <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
       {/* w-full + min-w-0 + box-border: the column never exceeds
           the scroll viewport, so the right padding (matching
           the left) always stays inside it instead of the switch
-          column being pushed past the right edge. max-w-5xl +
+          column being pushed past the right edge. max-w-5xl left-anchored (no mx-auto: Preferences content
+          aligns to the nav edge like every other panel) +
           two-column field grid on wide panels so the content
           fills the panel instead of leaving a right void;
           pb-10 keeps the last row fully clear of the bottom
           edge at max scroll. */}
-      <div className="mx-auto box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
+      <div className="box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
         {sections.length === 0 ? (
           <div role="status" className="flex flex-col items-start gap-2 py-10">
             <p className="text-sm font-medium">
@@ -129,6 +129,6 @@ export function SettingsForm({
           </FieldSet>
         ))}
       </div>
-    </ScrollArea>
+    </div>
   );
 }

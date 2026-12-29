@@ -86,7 +86,7 @@ describe('updated_at trigger (database.md §13)', () => {
     const migration = readFileSync(
       path.join(
         import.meta.dir,
-        '../../../packages/server/src/db/migrations/0010_auth_timestamptz_updated_at_trigger.sql',
+        '../../../packages/server/src/db/migrations/0011_auth_timestamptz_updated_at_trigger.sql',
       ),
       'utf8',
     );

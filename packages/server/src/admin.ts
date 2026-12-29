@@ -4,6 +4,7 @@ import { and, asc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { canAdministerAccounts, effectiveAccountRole, roleChangeAllowed } from './account-role';
 import { accountRoleFor, configuredOwnerEmail } from './assistant';
+import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './host-access';
 import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
 import { type AccountTransferPlan, planAccountOwnershipTransfer } from './ownership-transfer';
@@ -62,15 +63,28 @@ export const adminRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       await requireAdmin(ctx.session.user);
       const db = requireDb();
-      const [row] = await db
-        .update(user)
-        .set({ hostAccess: input.hostAccess, updatedAt: new Date() })
-        .where(eq(user.id, input.userId))
-        .returning({ id: user.id, hostAccess: user.hostAccess });
-      if (!row) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
-      }
-      return row;
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(user)
+          .set({ hostAccess: input.hostAccess, updatedAt: new Date() })
+          .where(eq(user.id, input.userId))
+          .returning({ id: user.id, hostAccess: user.hostAccess });
+        if (!row) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
+        }
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'account.host-access.changed',
+          entityType: 'user',
+          entityId: input.userId,
+          metadata: { hostAccess: input.hostAccess },
+          topic: 'account.host-access.changed',
+          payload: { userId: input.userId, hostAccess: input.hostAccess },
+        });
+        return row;
+      });
     }),
 
   setRole: protectedProcedure
@@ -122,6 +136,17 @@ export const adminRouter = t.router({
               .where(eq(user.id, ctx.session.user.id));
           }
         }
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'account.role.changed',
+          entityType: 'user',
+          entityId: input.userId,
+          metadata: { role: input.role },
+          topic: 'account.role.changed',
+          payload: { userId: input.userId, role: input.role },
+        });
         return row;
       });
     }),
@@ -164,6 +189,17 @@ export const adminRouter = t.router({
           .update(user)
           .set({ role: plan.previousOwnerRole, updatedAt: new Date() })
           .where(eq(user.id, plan.fromUserId));
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'account.ownership.transferred',
+          entityType: 'user',
+          entityId: plan.toUserId,
+          metadata: { previousOwnerId: plan.fromUserId },
+          topic: 'account.role.changed',
+          payload: { userId: plan.toUserId, role: 'owner' },
+        });
         return { ownerId: plan.toUserId, previousOwnerId: plan.fromUserId };
       });
     }),
@@ -212,7 +248,7 @@ export const adminRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       await requireAdmin(ctx.session.user);
-      const revoked = await revokeHostCapability(input);
+      const revoked = await revokeHostCapability({ ...input, revokedBy: ctx.session.user.id });
       if (!revoked) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Capability grant not found' });
       }

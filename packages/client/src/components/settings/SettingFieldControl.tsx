@@ -29,6 +29,7 @@ import { ctxAttrs } from '@/lib/context-target';
 import type { SettingField } from '@/lib/settings';
 import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';
+import { WallpaperControl } from './WallpaperControl';
 
 // Code-split: the colour picker pulls react-colorful, only needed when a
 // colour field renders.
@@ -142,7 +143,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
       {/* Switch column never shrinks or overflows: fixed 32px switch
           stays fully inside the column's right padding. */}
       <div className={cn(horizontal ? 'ml-auto shrink-0' : 'w-full min-w-0')}>
-        {renderControl(field, id, labelId, value, (next) => onChange(field.key, next), {
+        {renderControl(field, id, labelId, value, (next) => onChange(field.key, next), onChange, {
           describedBy,
           invalid: Boolean(error),
           selectPlaceholder: t('settingsForm.selectPlaceholder', { defaultValue: 'Select…' }),
@@ -165,6 +166,7 @@ function renderControl(
   labelId: string,
   value: unknown,
   onChange: (value: unknown) => void,
+  onChangeKey: (key: string, value: unknown) => void,
   a11y: ControlA11y,
 ) {
   const aria = {
@@ -312,6 +314,17 @@ function renderControl(
             onChange={onChange}
           />
         </Suspense>
+      );
+    case 'wallpaper':
+      return (
+        <WallpaperControl
+          id={id}
+          value={value}
+          describedBy={a11y.describedBy}
+          invalid={a11y.invalid}
+          onChange={onChange}
+          onSelectWallpaper={(choice) => onChangeKey('appearance.wallpaper', choice)}
+        />
       );
     case 'font':
       return (

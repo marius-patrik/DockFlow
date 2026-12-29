@@ -19,6 +19,7 @@ export type SettingFieldType =
   | 'slider'
   | 'color'
   | 'font'
+  | 'wallpaper'
   | 'date'
   | 'password';
 

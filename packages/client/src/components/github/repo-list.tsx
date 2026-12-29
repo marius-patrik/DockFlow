@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Archive, CircleDot, GitFork, Lock, Search, Star } from 'lucide-react';
+import { Archive, CircleDot, GitFork, Lock, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Github } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { PanelError } from '@/components/PanelStates';
 import { RelativeTime } from '@/components/RelativeTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
@@ -83,15 +83,12 @@ export function RepoList({
       <div className={cn('grid gap-1.5', compact ? 'px-2 pt-2' : 'px-3 pt-3')}>
         <div className="flex items-center gap-1.5">
           {showSearchInput ? (
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('repository.searchRepositories')}
-                className="h-7 pl-7 text-xs"
-              />
-            </div>
+            <AppSearchInput
+              value={query}
+              onValueChange={setQuery}
+              placeholder={t('repository.searchRepositories')}
+              className="flex-1"
+            />
           ) : null}
           <CreateRepoButton navigate={navigate} />
           {!compact ? <ImportRepoButton navigate={navigate} /> : null}

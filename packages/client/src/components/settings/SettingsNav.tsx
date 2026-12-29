@@ -17,14 +17,14 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
   return (
     <nav
       aria-label="Settings sections"
-      className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
+      className="flex w-44 shrink-0 flex-col items-stretch justify-start gap-0.5 overflow-y-auto border-r border-border p-2 text-left"
     >
       {navItems.map((item, index) => (
         <div key={item.id} className="contents">
           {item.group !== navItems[index - 1]?.group ? (
             <p
               className={cn(
-                'px-2 pb-1 text-caption font-medium tracking-wide text-muted-foreground uppercase',
+                'w-full px-2 pb-1 text-left text-caption font-medium tracking-wide text-muted-foreground uppercase',
                 index > 0 && 'pt-3',
               )}
             >
@@ -37,7 +37,7 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
             type="button"
             aria-current={item.active || undefined}
             className={cn(
-              'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
+              'flex w-full items-center justify-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
               item.active
                 ? 'bg-accent font-medium text-accent-foreground'
                 : 'text-muted-foreground',
@@ -46,7 +46,7 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
             onMouseEnter={item.prefetch}
             onFocus={item.prefetch}
           >
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
             {item.modifiedCount ? (
               <span
                 role="img"

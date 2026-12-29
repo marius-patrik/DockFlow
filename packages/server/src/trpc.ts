@@ -10,6 +10,7 @@ import { assistantRouter } from './assistant';
 import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
 import { backupRouter } from './backup';
 import { blenderRouter } from './blender';
+import { blobsRouter } from './blobs';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
 import { cadRouter } from './cad';
@@ -65,6 +66,7 @@ import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
 import { videoRouter } from './video';
+import { wallpaperRouter } from './wallpaper/wallpaper-router';
 import { workspacesRouter } from './workspaces';
 
 const MAX_LAYOUT_BYTES = 512 * 1024;
@@ -88,8 +90,10 @@ export const appRouter = t.router({
   admin: adminRouter,
   backup: backupRouter,
   workspaces: workspacesRouter,
+  blobs: blobsRouter,
   db: databaseRouter,
   settings: settingsRouter,
+  wallpaper: wallpaperRouter,
   setup: setupRouter,
   profiles: profilesRouter,
   diagrams: diagramsRouter,

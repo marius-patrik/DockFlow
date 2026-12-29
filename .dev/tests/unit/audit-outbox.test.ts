@@ -1,21 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { auditEvents, outboxEvents } from '../../../packages/client/src/db/audit-schema';
-import { type AuditOutboxTx, writeAuditAndOutbox } from '../../../packages/server/src/audit-outbox';
+import {
+  type AuditOutboxTx,
+  redactAuditValue,
+  writeAuditAndOutbox,
+} from '../../../packages/server/src/audit-outbox';
 
 function fakeTx() {
   const inserts: { table: unknown; row: Record<string, unknown> }[] = [];
   const executed: unknown[] = [];
-  const tx: AuditOutboxTx = {
-    insert: (table) => ({
-      values: async (row) => {
+  const tx = {
+    insert: (table: unknown) => ({
+      values: async (row: Record<string, unknown>) => {
         inserts.push({ table, row });
       },
     }),
-    execute: async (query) => {
+    execute: async (query: unknown) => {
       executed.push(query);
     },
-  };
+  } as unknown as AuditOutboxTx;
   return { tx, inserts, executed };
 }
 
@@ -51,6 +55,26 @@ describe('writeAuditAndOutbox', () => {
     expect(inserts[1]?.table).toBe(outboxEvents);
     expect(inserts[1]?.row).toMatchObject({ topic: 'document.changed', payload: {} });
     expect(executed).toHaveLength(1);
+  });
+
+  test('secret-shaped metadata and payload keys are redacted before storage', async () => {
+    const { tx, inserts } = fakeTx();
+    await writeAuditAndOutbox(tx, {
+      userId: 'u1',
+      actorType: 'user',
+      action: 'mcp.token.created',
+      topic: 'mcp.token.changed',
+      metadata: { name: 'ci', token: 'sekrit', nested: { apiKey: 'sekrit', role: 'member' } },
+      payload: { tokenId: 't1', password: 'sekrit' },
+    });
+    expect(inserts[0]?.row.metadata).toEqual({
+      name: 'ci',
+      token: '[redacted]',
+      nested: { apiKey: '[redacted]', role: 'member' },
+    });
+    // tokenId is an identifier, not a secret: it survives.
+    expect(inserts[1]?.row.payload).toEqual({ tokenId: 't1', password: '[redacted]' });
+    expect(redactAuditValue([{ secret: 1, keep: 2 }])).toEqual([{ secret: '[redacted]', keep: 2 }]);
   });
 
   test('fail-closed: empty action/topic or unknown actor inserts nothing', async () => {

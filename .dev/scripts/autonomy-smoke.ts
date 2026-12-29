@@ -221,7 +221,8 @@ check(
 );
 check(
   'boundaries: relative escape to server fails',
-  checkFile('packages/client/src/panels/X.tsx', "import { x } from '../../../server/src/auth';").length === 1,
+  checkFile('packages/client/src/panels/X.tsx', "import { x } from '../../../server/src/auth';")
+    .length === 1,
 );
 check(
   'boundaries: server client import fails',
@@ -289,7 +290,9 @@ check(
 }
 // Hotspot rank (autonomy Debt): churn x complexity x coverage gap
 {
-  const churn = parseHotspotNumstat('commit\n5\t1\tpackages/client/src/a.ts\ncommit\n2\t2\tpackages/client/src/a.ts');
+  const churn = parseHotspotNumstat(
+    'commit\n5\t1\tpackages/client/src/a.ts\ncommit\n2\t2\tpackages/client/src/a.ts',
+  );
   check(
     'hotspot churn parses',
     churn.get('packages/client/src/a.ts')?.commits === 2 &&

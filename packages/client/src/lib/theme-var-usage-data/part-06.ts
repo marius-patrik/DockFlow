@@ -100,6 +100,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'client',
       count: 1,
     },
+    {
+      area: 'lib',
+      count: 1,
+    },
   ],
   '--shell-foreground': [
     {
