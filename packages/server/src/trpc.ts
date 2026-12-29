@@ -61,6 +61,7 @@ import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { musicRouter } from './music';
 import { pdfRouter } from './pdf';
+import { pluginsRouter } from './plugin-scope';
 import { presentationsRouter } from './presentations';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { profilesRouter } from './profiles';
@@ -97,6 +98,7 @@ export const appRouter = t.router({
   blobs: blobsRouter,
   db: databaseRouter,
   settings: settingsRouter,
+  plugins: pluginsRouter,
   wallpaper: wallpaperRouter,
   setup: setupRouter,
   profiles: profilesRouter,

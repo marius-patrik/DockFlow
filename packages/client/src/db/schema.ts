@@ -39,6 +39,7 @@ export * from './tables/music-shares';
 export * from './tables/music-social-profiles';
 export * from './tables/music-stations';
 export * from './tables/music-tracks';
+export * from './tables/plugin-scope-state';
 export * from './tables/presentations';
 export * from './tables/service-keys';
 export * from './tables/sheet-workbooks';
