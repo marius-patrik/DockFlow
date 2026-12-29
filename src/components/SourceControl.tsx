@@ -40,8 +40,7 @@ import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { gitErrorGuidance } from '@/lib/git/git-error-guidance';
-import { historyGraphLanes } from '@/lib/git/history-graph-lanes';
+import { commitGraphLanes } from '@/lib/git/commit-graph-lanes';
 import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
@@ -121,13 +120,8 @@ export function SourceControl({
       predicate: (query) => Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'git',
     });
   };
-  const onError = (error: { message: string }) => {
-    const guidance = gitErrorGuidance(error.message);
-    toast.add({
-      title: 'Git operation failed',
-      description: guidance ? `${error.message}\n${guidance}` : error.message,
-    });
-  };
+  const onError = (error: { message: string }) =>
+    toast.add({ title: 'Git operation failed', description: error.message });
   const mutationOptions = { onSuccess: invalidateGit, onError };
 
   const stage = useMutation(trpc.git.stage.mutationOptions());
@@ -191,7 +185,32 @@ export function SourceControl({
     }),
   );
   const smartCommit = useSetting<boolean>('git.enableSmartCommit') === true;
+  const commitTemplate = useSetting<string>('git.commitTemplate');
+  const historyGraph = useSetting<boolean>('git.historyGraph.enabled') !== false;
   const confirmSync = useSetting<boolean>('git.confirmSync') !== false;
+  const amend = useMutation(
+    trpc.git.amendCommit.mutationOptions({
+      onSuccess: async () => {
+        setMessage('');
+        toast.successCopy({ done: 'Amended last commit' });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const undoCommit = useMutation(
+    trpc.git.undoCommit.mutationOptions({
+      onSuccess: async (data) => {
+        setMessage(data.subject);
+        toast.successCopy({
+          done: 'Undid last commit',
+          detail: 'Its changes are staged again; nothing was lost.',
+        });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
   const pull = useMutation(trpc.git.pull.mutationOptions(mutationOptions));
   const push = useMutation(trpc.git.push.mutationOptions(mutationOptions));
   const commit = useMutation(
@@ -217,41 +236,6 @@ export function SourceControl({
       onError,
     }),
   );
-
-  const amend = useMutation(
-    trpc.git.amendCommit.mutationOptions({
-      onSuccess: async (data) => {
-        setMessage('');
-        setCommitSubmitted(false);
-        toast.add({ title: t('contextBus.amendDone', { summary: data.summary }) });
-        await invalidateGit();
-      },
-      onError,
-    }),
-  );
-  const undo = useMutation(
-    trpc.git.undoCommit.mutationOptions({
-      onSuccess: async (data) => {
-        toast.add({ title: t('contextBus.undoDone', { summary: data.summary }) });
-        await invalidateGit();
-      },
-      onError,
-    }),
-  );
-  const runUndo = async () => {
-    if (
-      confirmDestructiveEnabled() &&
-      !(await requestConfirm({
-        title: t('contextBus.undoConfirmTitle'),
-        description: t('contextBus.undoConfirmBody'),
-        actionLabel: t('contextBus.undoCommit'),
-      }))
-    )
-      return;
-    undo.mutate();
-  };
-  const commitTemplate = useSetting<string>('git.commitTemplate');
-  const historyGraph = useSetting<boolean>('git.historyGraph.enabled') !== false;
 
   const commitMessageId = `source-control-${density}-commit-message`;
   const commitButtonId = `source-control-${density}-commit`;
@@ -411,7 +395,6 @@ export function SourceControl({
   const busy = stage.isPending || unstage.isPending || discard.isPending;
   const commitErrors = commitSubmitted ? commitErrorsFor(staged.length, changedCount) : [];
   const messageError = commitErrors.find((error) => error.fieldId === commitMessageId);
-  const graphRows = historyGraph && log.data ? historyGraphLanes(log.data.commits) : [];
 
   const changeRow = (path: string, statusLabel: string, kind: ChangeKind) => {
     const active = selected?.path === path && selected.staged === (kind === 'staged');
@@ -602,11 +585,8 @@ export function SourceControl({
             disabled={pull.isPending || push.isPending}
             onClick={() => void runSync()}
           >
-            {pull.isPending
-              ? t('contextBus.pulling')
-              : push.isPending
-                ? t('contextBus.pushing')
-                : `Sync changes${ahead > 0 ? ` (↑${ahead})` : ''}${behind > 0 ? ` (↓${behind})` : ''}`}
+            Sync changes{ahead > 0 ? ` (↑${ahead})` : ''}
+            {behind > 0 ? ` (↓${behind})` : ''}
           </Button>
           <GitHubSection branch={branch} upstream={upstream} ahead={ahead} />
 
@@ -688,24 +668,38 @@ export function SourceControl({
                   ? ` all ${changedCount} file(s)`
                   : ''}
             </Button>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1">
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 flex-1 text-xs"
+                className="h-7 flex-1"
                 disabled={amend.isPending}
-                onClick={() => amend.mutate({ message: message.trim() || undefined })}
+                onClick={() =>
+                  amend.mutate(message.trim() ? { message: message.trim() } : undefined)
+                }
               >
-                {t('contextBus.amendCommit')}
+                Amend last commit
               </Button>
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 flex-1 text-xs"
-                disabled={undo.isPending}
-                onClick={() => void runUndo()}
+                className="h-7 flex-1"
+                disabled={undoCommit.isPending}
+                onClick={async () => {
+                  if (
+                    confirmDestructiveEnabled() &&
+                    !(await requestConfirm({
+                      title: 'Undo last commit?',
+                      description:
+                        'The commit is removed and its changes return to the staged list. Nothing is deleted.',
+                      actionLabel: 'Undo commit',
+                    }))
+                  )
+                    return;
+                  undoCommit.mutate();
+                }}
               >
-                {t('contextBus.undoCommit')}
+                Undo last commit
               </Button>
             </div>
           </div>
@@ -714,7 +708,7 @@ export function SourceControl({
             <>
               <Separator className="my-2" />
               <p className="px-1.5 text-caption font-medium tracking-wide text-muted-foreground uppercase">
-                {t('contextBus.recentCommits')}
+                Recent commits
               </p>
               <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">
                 {log.isPending ? (
@@ -726,47 +720,63 @@ export function SourceControl({
                     No commits yet. Stage files and make the first commit above.
                   </p>
                 ) : (
-                  log.data.commits.map((item, index) => {
-                    const row = graphRows[index];
-                    const laneCount = row ? Math.max(row.lane, ...row.throughLanes) + 1 : 0;
-                    return (
-                      <div
-                        key={item.hash}
-                        className="flex min-w-0 gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
-                      >
-                        {row ? (
+                  (() => {
+                    const lanes = historyGraph ? commitGraphLanes(log.data.commits) : [];
+                    const laneWidth = historyGraph
+                      ? Math.max(1, ...lanes.map((row) => row.laneCount))
+                      : 0;
+                    return log.data.commits.map((item, index) => {
+                      const row = lanes[index];
+                      return (
+                        <div
+                          key={item.hash}
+                          className="flex min-w-0 items-stretch gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
+                        >
+                          {historyGraph ? (
                           <span
                             aria-hidden
+                            data-commit-graph
                             className="relative shrink-0"
-                            style={{ width: `${laneCount * 10}px` }}
+                            style={{ width: `${laneWidth * 12}px` }}
                           >
-                            {row.throughLanes.map((lane) => (
+                            {row?.throughLanes.map((lane) => (
                               <span
                                 key={lane}
                                 className="absolute top-0 bottom-0 w-px bg-border"
-                                style={{ left: `${lane * 10 + 4}px` }}
+                                style={{ left: `${lane * 12 + 5}px` }}
+                              />
+                            ))}
+                            {row && row.parentLane !== null ? (
+                              <span
+                                className="absolute top-1/2 bottom-0 w-px bg-border"
+                                style={{ left: `${row.parentLane * 12 + 5}px` }}
+                              />
+                            ) : null}
+                            {row?.mergeLanes.map((lane) => (
+                              <span
+                                key={`merge-${lane}`}
+                                className="absolute top-1/2 bottom-0 w-px bg-border"
+                                style={{ left: `${lane * 12 + 5}px` }}
                               />
                             ))}
                             <span
-                              className={
-                                row.isMerge
-                                  ? 'absolute top-1.5 size-2 rounded-full border-2 border-primary bg-background'
-                                  : 'absolute top-1.5 size-2 rounded-full bg-primary'
-                              }
-                              style={{ left: `${row.lane * 10 + 1}px` }}
+                              className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
+                              style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
                             />
                           </span>
-                        ) : null}
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm">{item.message}</span>
-                          <span className="block text-xs text-muted-foreground">
-                            <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                            {new Date(item.date ?? '').toLocaleDateString()}
+                          ) : null}
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm">{item.message}</span>
+                            <span className="block text-xs text-muted-foreground">
+                              <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
+                              {new Date(item.date ?? '').toLocaleDateString()}
+                              {item.parents.length > 1 ? ' · merge' : ''}
+                            </span>
                           </span>
-                        </span>
-                      </div>
-                    );
-                  })
+                        </div>
+                      );
+                    });
+                  })()
                 )}
               </div>
             </>

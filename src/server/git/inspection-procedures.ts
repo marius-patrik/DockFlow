@@ -1,3 +1,7 @@
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
@@ -11,6 +15,7 @@ import { remoteHost } from './remote-host';
 import { runGit } from './run-git';
 import { validateGitRef } from './validate-git-ref';
 import { validateRepoPath } from './validate-repo-path';
+import { workspaceRoot } from './workspace-root';
 
 export const gitInspectionProcedures = {
   status: hostProcedure.query(async ({ ctx }) => {
@@ -59,17 +64,15 @@ export const gitInspectionProcedures = {
     .query(async ({ ctx, input }) => {
       const remote = await remoteHost(ctx.session.user.id);
       if (remote) {
-        const args = [`--max-count=${input?.limit ?? 50}`];
-        if (input?.path) args.push('--', validateRepoPath(input.path));
-        return { commits: await remoteGitLog(remote, args) };
+        return { commits: await remoteGitLog(remote, [`--max-count=${input?.limit ?? 50}`]) };
       }
-      const { git, root } = await gitForUser(ctx.session.user.id);
+      const { git } = await gitForUser(ctx.session.user.id);
       const args = [
         'log',
         `--max-count=${input?.limit ?? 50}`,
         '--format=%H%x00%P%x00%an%x00%aI%x00%s%x1e',
+        ...(input?.path ? ['--', input.path] : []),
       ];
-      if (input?.path) args.push('--', validateRepoPath(input.path, root));
       const out = await runGit(() => git.raw(args)).catch(() => '');
       return {
         commits: out
@@ -81,7 +84,7 @@ export const gitInspectionProcedures = {
             return {
               hash: hash ?? '',
               shortHash: (hash ?? '').slice(0, 7),
-              parents: (parents ?? '').split(' ').filter(Boolean),
+              parents: parents ? parents.split(' ').filter(Boolean) : [],
               author: author ?? '',
               date: date ?? '',
               message: message.join('\0'),
@@ -188,4 +191,62 @@ export const gitInspectionProcedures = {
     }
     return { lines: parseBlamePorcelain(out) };
   }),
+
+  /**
+   * Image bytes at a ref (HEAD/index/worktree) as a data URL for the
+   * image diff; null when absent, not an image, over the 8 MB cap,
+   * or on an SSH host (text transport). Env files never served.
+   */
+  imageAt: hostProcedure
+    .input(
+      z.object({
+        path: repoPathInput,
+        ref: z.enum(['HEAD', 'index', 'worktree']),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const mime: Record<string, string> = {
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        gif: 'image/gif',
+        webp: 'image/webp',
+        bmp: 'image/bmp',
+        avif: 'image/avif',
+        svg: 'image/svg+xml',
+        ico: 'image/x-icon',
+      };
+      const ext = input.path.split('.').pop()?.toLowerCase() ?? '';
+      const type = mime[ext];
+      if (!type || isEnvFile(input.path)) return { dataUrl: null };
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) return { dataUrl: null };
+      const { root } = await gitForUser(ctx.session.user.id);
+      const filePath = validateRepoPath(input.path, root);
+      const cap = 8 * 1024 * 1024;
+      let bytes: Buffer | null = null;
+      if (input.ref === 'worktree') {
+        bytes = await readFile(path.join(root, filePath)).catch(() => null);
+      } else {
+        const spec = input.ref === 'index' ? `:${filePath}` : `HEAD:${filePath}`;
+        const bundled = path.join(workspaceRoot, 'node_modules', 'dugite', 'git', 'bin', 'git');
+        bytes = await new Promise<Buffer | null>((resolve) => {
+          const child = spawn(existsSync(bundled) ? bundled : 'git', ['show', spec], {
+            cwd: root,
+          });
+          const chunks: Buffer[] = [];
+          let total = 0;
+          child.stdout.on('data', (chunk: Buffer) => {
+            total += chunk.length;
+            if (total <= cap) chunks.push(chunk);
+          });
+          child.on('error', () => resolve(null));
+          child.on('close', (code) =>
+            resolve(code === 0 && total <= cap ? Buffer.concat(chunks) : null),
+          );
+        });
+      }
+      if (!bytes || bytes.length > cap) return { dataUrl: null };
+      return { dataUrl: `data:${type};base64,${bytes.toString('base64')}` };
+    }),
 };

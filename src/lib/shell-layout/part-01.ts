@@ -48,8 +48,8 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  /** 8 = layout-controls migration applied (see parseShellLayout). */
-  version: 8;
+  /** 9 = titlebar omnibar layout migration applied (see parseShellLayout). */
+  version: 9;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
   /**
    * Regions whose chrome bar is not rendered at all (elements stay
@@ -192,7 +192,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     id: 'host-switcher',
     label: 'Host switcher',
     description:
-      'Select the SSH host every host-bound feature follows (Local is the built-in default). Manage hosts from its dialog.',
+      'Select the SSH host every host-bound feature follows (Local is the built-in default). Lives in the account menu by default; place this element to show it in a bar instead.',
     allowedRegions: ALL,
   },
   {
@@ -212,7 +212,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   {
     id: 'location-switcher',
     label: 'Location switcher',
-    description: 'Jump to panels, files, diagrams and tables.',
+    description:
+      'Jump to panels, files, diagrams and tables. Part of the omnibar by default; place this element to show it separately.',
     allowedRegions: BARS,
   },
   {
@@ -226,6 +227,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.omnibarBackdropBlur',
       'general.omnibarBackdropColor',
       'general.omnibarBackdropOpacity',
+      'general.omnibarLocationSelector',
+      'general.appSearchInputs',
     ],
   },
   {
@@ -242,7 +245,11 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'The one toolbar for every tab: focused-target actions first, then the active panel’s tools. Lives in the titlebar by default; movable.',
     allowedRegions: ALL,
-    settingsKeys: ['general.toolbarLabels', 'workbench.editor.editorActionsLocation'],
+    settingsKeys: [
+      'general.toolbarLabels',
+      'general.panelToolbar',
+      'workbench.editor.editorActionsLocation',
+    ],
   },
   {
     id: 'settings-button',
@@ -489,28 +496,13 @@ export interface ShellLayoutSeed {
   secondarySidebarToggleLocation?: string | undefined;
 }
 
-/**
- * Default shell (fresh users + layout reset, the Dockflow layout): the
- * titlebar is shown (menubar, app version + global toolbar), the
- * sidebar toggle sits at the right edge of
- * the status bar, location switcher, flex-growing omnibar and git status
- * fill the rest of it; pinned panels, file tree and the account menu
- * (pinned to the bottom) in the sidebar. Saved location settings still seed where
- * omnibar / language / settings start out, so an existing user's choices
- * win over these defaults; 'account' means the item lives inside the
- * account menu (no element), 'floating'/'hidden' omnibar likewise places
- * no element (a spacer keeps git status at the end of the status bar).
- */
+/** Default shell (fresh users + layout reset, the Dockflow layout). Saved location settings seed omnibar/language/settings placement; 'account' items live inside the account menu, 'floating'/'hidden' omnibar places no element. */
 export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfig {
-  const omnibar = seed.omnibarLocation ?? 'statusbar';
+  const omnibar = seed.omnibarLocation ?? 'header';
   const language = seed.languageMenuLocation ?? 'account';
   const settingsButton = seed.settingsButtonLocation ?? 'account';
   const secondaryToggle = seed.secondaryPanelToggleLocation ?? 'statusbar';
   const secondarySidebarToggle = seed.secondarySidebarToggleLocation ?? 'statusbar';
-  // Deterministic instance ids: applySettings regenerates this default on
-  // every settings write until the user edits the layout, and the ids are
-  // React keys — fresh ids would remount the whole shell per write
-  // (docs/plans/async-ownership.md).
   const seen = new Map<string, number>();
   const inst = (
     elementId: string,
@@ -526,23 +518,22 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     });
   };
   return {
-    version: 8,
+    version: 9,
     regions: {
+      // Dockflow layout (Patrik 2026-12-29): menubar, repo selector,
+      // separator, omnibar (location selector + chevron inside it),
+      // then the global toolbar, version and layout controls. Every
+      // element stays movable/removable; omnibarLocation seeds elsewhere.
       titlebar: [
-        inst('window-title', 'titlebar'),
         inst('menubar', 'titlebar'),
-        inst('window-title', 'titlebar'),
-        // Global toolbar sits at the right of the titlebar by default;
-        // the header omnibar (when seeded there) takes the flex space,
-        // otherwise a spacer pushes the toolbar right.
+        inst('repo-selector', 'titlebar'),
+        inst('separator', 'titlebar'),
         omnibar === 'header'
           ? inst('omnibar', 'titlebar', { flexGrow: 1 })
           : inst('spacer', 'titlebar', { flexGrow: 1 }),
-        inst('app-version', 'titlebar'),
         inst('toolbar-actions', 'titlebar'),
-        // Account at the right of the titlebar (screenshot default);
-        // movable/removable like every shell element.
-        inst('account-menu', 'titlebar'),
+        inst('app-version', 'titlebar'),
+        inst('layout-controls', 'titlebar'),
         ...(language === 'header' ? [inst('language-menu', 'titlebar')] : []),
         ...(settingsButton === 'header' ? [inst('settings-button', 'titlebar')] : []),
         ...(secondaryToggle === 'header' ? [inst('secondary-panel-toggle', 'titlebar')] : []),
@@ -551,15 +542,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : []),
       ],
       statusbar: [
-        inst('host-switcher', 'statusbar'),
-        // Decorative chevron separators (never collapse anything).
-        inst('chevron-right', 'statusbar', { props: { action: 'none' } }),
-        inst('repo-selector', 'statusbar'),
-        inst('chevron-right', 'statusbar', { props: { action: 'none' } }),
-        inst('location-switcher', 'statusbar'),
-        omnibar === 'statusbar'
-          ? inst('omnibar', 'statusbar', { flexGrow: 1 })
-          : inst('spacer', 'statusbar', { flexGrow: 1 }),
+        ...(omnibar === 'statusbar' ? [inst('omnibar', 'statusbar', { flexGrow: 1 })] : []),
         inst('git-status', 'statusbar'),
         inst('setup-status', 'statusbar'),
         inst('sync-status', 'statusbar'),
@@ -570,12 +553,9 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         ...(secondarySidebarToggle === 'statusbar'
           ? [inst('secondary-sidebar-toggle', 'statusbar')]
           : []),
-        inst('layout-controls', 'statusbar'),
-        // Right edge of the status bar (sidebar is on the right by default).
         inst('sidebar-toggle', 'statusbar'),
       ],
       sidebar: [
-        // 'activity-bar' omnibar renders inside the pinned surface, no element.
         ...(omnibar === 'sidebar' ? [inst('omnibar', 'sidebar')] : []),
         inst('pinned-list', 'sidebar'),
         inst('file-tree', 'sidebar', { flexGrow: 1 }),
@@ -583,6 +563,9 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         ...(secondarySidebarToggle === 'sidebar'
           ? [inst('secondary-sidebar-toggle', 'sidebar')]
           : []),
+        // Account pinned to the sidebar bottom; the host selector
+        // lives inside its menu by default.
+        inst('account-menu', 'sidebar'),
       ],
     },
   };

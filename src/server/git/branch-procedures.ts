@@ -49,6 +49,28 @@ export const gitBranchProcedures = {
       return { branch: name };
     }),
 
+  /** Delete a local branch; refuses the current branch, -d unless force. */
+  deleteBranch: hostProcedure
+    .input(z.object({ branch: branchInput, force: z.boolean().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const branch = validateBranchName(input.branch);
+      const remote = await remoteHost(ctx.session.user.id);
+      const args = ['branch', input.force ? '-D' : '-d', branch];
+      if (remote) {
+        const status = await remoteGitStatus(remote);
+        if (status.branch === branch)
+          throw new Error('Cannot delete the current branch; switch branches first.');
+        const output = (await remoteGit(remote, args)).trim();
+        return { branch, output: output || `Deleted ${branch}` };
+      }
+      const { git } = await gitForUser(ctx.session.user.id);
+      const status = await runGit(() => git.status());
+      if (status.current === branch)
+        throw new Error('Cannot delete the current branch; switch branches first.');
+      const output = (await runGit(() => git.raw(args))).trim();
+      return { branch, output: output || `Deleted ${branch}` };
+    }),
+
   /** Push the current (or named) branch, setting upstream when absent. */
   pushBranch: hostProcedure
     .input(z.object({ branch: branchInput.optional() }).optional())

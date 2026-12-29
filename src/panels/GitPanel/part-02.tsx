@@ -34,6 +34,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { classifyGitConflict } from '@/lib/git/classify-git-conflict';
 import { gitErrorGuidance } from '@/lib/git/git-error-guidance';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -45,6 +46,7 @@ import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { useAppStore } from '@/store/app-store';
+import { RebaseDialog, StashListDialog } from './GitDialogs';
 import type { SelectedDiff } from './part-01';
 import { DiffView, SelectedFileBadge } from './part-03';
 
@@ -63,10 +65,9 @@ export function GitPanel() {
   const [stashMessage, setStashMessage] = useState('');
   const [stashUntracked, setStashUntracked] = useState(false);
   const [showMerge, setShowMerge] = useState(false);
-  const [showDeleteBranch, setShowDeleteBranch] = useState(false);
-  const [forceDelete, setForceDelete] = useState(false);
-  const [pendingSwitch, setPendingSwitch] = useState<string | null>(null);
-  const ignoreWhitespace = useSetting<boolean>('git.diff.ignoreWhitespace') === true;
+  const [showStashList, setShowStashList] = useState(false);
+  const [showRebase, setShowRebase] = useState(false);
+  const [pendingBranch, setPendingBranch] = useState<string | null>(null);
   const [branchSubmitted, setBranchSubmitted] = useState(false);
   const branchErrors = branchSubmitted
     ? collectFormErrors([
@@ -87,13 +88,12 @@ export function GitPanel() {
       predicate: (query) => Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'git',
     });
   };
-  const onError = (error: { message: string }) => {
-    const guidance = gitErrorGuidance(error.message);
+  const onError = (error: { message: string }) =>
     toast.add({
       title: 'Git operation failed',
-      description: guidance ? `${error.message}\n${guidance}` : error.message,
+      description:
+        classifyGitConflict(error.message) ?? gitErrorGuidance(error.message) ?? error.message,
     });
-  };
   const mutationOptions = {
     onSuccess: async () => {
       await invalidateGit();
@@ -134,6 +134,23 @@ export function GitPanel() {
       onError,
     }),
   );
+  const deleteBranch = useMutation(
+    trpc.git.deleteBranch.mutationOptions({
+      onSuccess: async (data) => {
+        toast.add({ title: `Deleted branch ${data.branch}` });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const ignoreWhitespace = useSetting<boolean>('git.diff.ignoreWhitespace') === true;
+  /** Dirty-tree handling: ask carry vs stash before switching. */
+  const requestCheckout = (branch: string) => {
+    const data = status.data;
+    const changed = data ? data.staged.length + data.unstaged.length + data.untracked.length : 0;
+    if (changed > 0) setPendingBranch(branch);
+    else checkout.mutate({ branch });
+  };
   const submitNewBranch = () => {
     setBranchSubmitted(true);
     if (!newBranch.trim()) {
@@ -161,21 +178,6 @@ export function GitPanel() {
     }),
   );
   const stashPop = useMutation(trpc.git.stashPop.mutationOptions(remoteAction('Stash pop')));
-  const stashList = useQuery({
-    ...trpc.git.stashList.queryOptions(),
-    enabled: enabled && showStash,
-  });
-  const stashApply = useMutation(trpc.git.stashApply.mutationOptions(remoteAction('Stash apply')));
-  const stashDrop = useMutation(trpc.git.stashDrop.mutationOptions(remoteAction('Stash drop')));
-  const deleteBranch = useMutation(
-    trpc.git.deleteBranch.mutationOptions({
-      onSuccess: async (data) => {
-        toast.add({ title: t('contextBus.branchDeleted', { branch: data.branch }) });
-        await invalidateGit();
-      },
-      onError,
-    }),
-  );
   const mergeBranch = useMutation(
     trpc.git.merge.mutationOptions({
       onSuccess: async (data) => {
@@ -229,15 +231,6 @@ export function GitPanel() {
   }, []);
 
   const gitData = status.data;
-  const changedTotal = gitData
-    ? gitData.staged.length + gitData.unstaged.length + gitData.untracked.length
-    : 0;
-  // Dirty-tree handling: switching with uncommitted changes asks
-  // first — stash & switch, carry them over, or stay.
-  const requestCheckout = (branch: string) => {
-    if (changedTotal > 0) setPendingSwitch(branch);
-    else checkout.mutate({ branch });
-  };
   const branchList =
     branches.data?.branches.filter(
       (item): item is typeof item & { name: string } => !item.remote && Boolean(item.name),
@@ -324,7 +317,7 @@ export function GitPanel() {
           icon: GitBranchAnimated,
           group: 'Branches',
           disabled: item.current,
-          onSelect: () => requestCheckout(item.name),
+          onSelect: () => checkout.mutate({ branch: item.name }),
         }));
       const actions = [
         {
@@ -389,21 +382,21 @@ export function GitPanel() {
         items: [
           {
             id: 'git.fetch',
-            label: 'Fetch',
+            label: fetchRemote.isPending ? 'Fetching…' : 'Fetch',
             icon: RefreshCw,
             disabled: !session || remoteBusy,
             onSelect: () => fetchRemote.mutate(),
           },
           {
             id: 'git.pull',
-            label: 'Pull',
+            label: pull.isPending ? 'Pulling…' : 'Pull',
             icon: ArrowDown,
             disabled: !session || remoteBusy,
             onSelect: () => pull.mutate(),
           },
           {
             id: 'git.push',
-            label: 'Push',
+            label: push.isPending ? 'Pushing…' : 'Push',
             icon: ArrowUp,
             disabled: !session || remoteBusy,
             onSelect: () => push.mutate(),
@@ -415,14 +408,25 @@ export function GitPanel() {
             separatorBefore: true,
             submenu:
               branchList.length > 0
-                ? branchList.map((item) => ({
-                    id: `git.branch.${item.name}`,
-                    label: item.name,
-                    checked: item.current,
-                    onSelect: () => {
-                      if (!item.current) requestCheckout(item.name);
-                    },
-                  }))
+                ? [
+                    ...branchList.map((item) => ({
+                      id: `git.branch.${item.name}`,
+                      label: item.name,
+                      checked: item.current,
+                      onSelect: () => {
+                        if (!item.current) requestCheckout(item.name);
+                      },
+                    })),
+                    ...branchList
+                      .filter((item) => !item.current)
+                      .map((item) => ({
+                        id: `git.branch.delete.${item.name}`,
+                        label: `Delete branch ${item.name}`,
+                        destructive: true,
+                        separatorBefore: item === branchList.find((b) => !b.current),
+                        onSelect: () => deleteBranch.mutate({ branch: item.name }),
+                      })),
+                  ]
                 : [{ id: 'git.branches.empty', label: 'No branches', disabled: true }],
           },
           {
@@ -438,13 +442,6 @@ export function GitPanel() {
             icon: Plus,
             disabled: !session,
             onSelect: openNewBranch,
-          },
-          {
-            id: 'git.delete-branch',
-            label: t('contextBus.deleteBranch'),
-            icon: GitBranch,
-            disabled: !session,
-            onSelect: () => setShowDeleteBranch(true),
           },
           {
             id: 'git.stash',
@@ -467,6 +464,27 @@ export function GitPanel() {
             icon: GitBranch,
             disabled: !session,
             onSelect: () => setShowMerge(true),
+          },
+          {
+            id: 'git.stash-list',
+            label: 'Stashes…',
+            icon: GitBranch,
+            disabled: !session,
+            onSelect: () => setShowStashList(true),
+          },
+          {
+            id: 'git.rebase',
+            label: 'Interactive rebase…',
+            icon: GitBranch,
+            disabled: !session,
+            onSelect: () => setShowRebase(true),
+          },
+          {
+            id: 'git.diff-ignore-whitespace',
+            label: 'Ignore whitespace in diffs',
+            checked: ignoreWhitespace,
+            onSelect: () =>
+              updateSettingsValues({ 'git.diff.ignoreWhitespace': !ignoreWhitespace }),
           },
           {
             id: 'git.stage-all',
@@ -510,13 +528,6 @@ export function GitPanel() {
                 label: 'Word diff',
                 checked: diffView === 'word',
                 onSelect: () => setDiffView('word'),
-              },
-              {
-                id: 'git.diff.ignore-whitespace',
-                label: t('contextBus.ignoreWhitespace'),
-                checked: ignoreWhitespace,
-                onSelect: () =>
-                  updateSettingsValues({ 'git.diff.ignoreWhitespace': !ignoreWhitespace }),
               },
             ],
           },
@@ -616,27 +627,15 @@ export function GitPanel() {
         onSelect: () => commit.mutate({ message: commitMessage.trim() }),
       },
     ],
-    status: remoteBusy
+    status: gitData
       ? [
           {
-            id: 'git.sync-progress',
-            label: fetchRemote.isPending
-              ? t('contextBus.fetching')
-              : pull.isPending
-                ? t('contextBus.pulling')
-                : t('contextBus.pushing'),
-            icon: RefreshCw,
+            id: 'git.branch',
+            label: `${gitData.branch}${gitData.ahead ? ` ↑${gitData.ahead}` : ''}${gitData.behind ? ` ↓${gitData.behind}` : ''}`,
+            icon: GitBranch,
           },
         ]
-      : gitData
-        ? [
-            {
-              id: 'git.branch',
-              label: `${gitData.branch}${gitData.ahead ? ` ↑${gitData.ahead}` : ''}${gitData.behind ? ` ↓${gitData.behind}` : ''}`,
-              icon: GitBranch,
-            },
-          ]
-        : [],
+      : [],
   });
 
   if (!session || isUnauthorized(status.error)) return <SignInRequired />;
@@ -672,7 +671,7 @@ export function GitPanel() {
           </div>
           <div className="min-h-0 flex-1">
             {selected ? (
-              <DiffView selected={selected} view={diffView} ignoreWhitespace={ignoreWhitespace} />
+              <DiffView selected={selected} view={diffView} />
             ) : (
               <PanelEmpty
                 kind="no-results"
@@ -756,51 +755,6 @@ export function GitPanel() {
                 }
               }}
             />
-            <div className="grid gap-1">
-              <p className="text-caption font-medium tracking-wide text-muted-foreground uppercase">
-                {t('contextBus.stashList')}
-              </p>
-              {stashList.isPending ? (
-                <p className="text-xs text-muted-foreground">…</p>
-              ) : (stashList.data?.stashes.length ?? 0) === 0 ? (
-                <p className="text-xs text-muted-foreground">{t('contextBus.stashEmpty')}</p>
-              ) : (
-                stashList.data?.stashes.map((stash) => (
-                  <div key={stash.ref} className="flex min-w-0 items-center gap-1.5 text-xs">
-                    <span className="min-w-0 flex-1 truncate">
-                      <span className="font-mono">{stash.ref}</span> {stash.message}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-6 px-1.5 text-xs"
-                      disabled={stashApply.isPending}
-                      onClick={() => stashApply.mutate({ index: stash.index })}
-                    >
-                      {t('contextBus.stashApply')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-6 px-1.5 text-xs"
-                      disabled={stashPop.isPending}
-                      onClick={() => stashPop.mutate({ index: stash.index })}
-                    >
-                      Pop
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 px-1.5 text-xs text-destructive"
-                      disabled={stashDrop.isPending}
-                      onClick={() => stashDrop.mutate({ index: stash.index })}
-                    >
-                      {t('contextBus.stashDrop')}
-                    </Button>
-                  </div>
-                ))
-              )}
-            </div>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -862,87 +816,46 @@ export function GitPanel() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Dialog open={showDeleteBranch} onOpenChange={setShowDeleteBranch}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('contextBus.deleteBranchTitle')}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-1">
-            {branchList.filter((item) => !item.current).length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('contextBus.noOtherBranches')}</p>
-            ) : (
-              branchList
-                .filter((item) => !item.current)
-                .map((item) => (
-                  <Button
-                    key={item.name}
-                    variant="ghost"
-                    className="justify-start"
-                    disabled={deleteBranch.isPending}
-                    onClick={() => deleteBranch.mutate({ branch: item.name, force: forceDelete })}
-                  >
-                    <GitBranch className="size-4" /> {item.name}
-                  </Button>
-                ))
-            )}
-            <label className="flex items-center gap-2 pt-1 text-sm">
-              <input
-                type="checkbox"
-                checked={forceDelete}
-                onChange={(event) => setForceDelete(event.target.checked)}
-              />
-              {t('contextBus.forceDelete')}
-            </label>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setShowDeleteBranch(false)}>
-              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <StashListDialog open={showStashList} onOpenChange={setShowStashList} />
+      <RebaseDialog open={showRebase} onOpenChange={setShowRebase} />
       <Dialog
-        open={pendingSwitch !== null}
-        onOpenChange={(open) => !open && setPendingSwitch(null)}
+        open={pendingBranch !== null}
+        onOpenChange={(open) => !open && setPendingBranch(null)}
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('contextBus.switchDirtyTitle')}</DialogTitle>
+            <DialogTitle>Switch to {pendingBranch} with uncommitted changes?</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            {t('contextBus.switchDirtyBody', {
-              count: changedTotal,
-              branch: pendingSwitch ?? '',
-            })}
+            Carry the changes with you (git refuses if they conflict with the other branch), or
+            stash them here and switch clean. Stashed work waits in Stashes… to pop later.
           </p>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setPendingSwitch(null)}>
-              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
+            <Button variant="ghost" onClick={() => setPendingBranch(null)}>
+              Cancel
             </Button>
             <Button
               variant="outline"
-              disabled={checkout.isPending}
-              onClick={() => {
-                if (pendingSwitch) checkout.mutate({ branch: pendingSwitch });
-                setPendingSwitch(null);
-              }}
-            >
-              {t('contextBus.switchAnyway')}
-            </Button>
-            <Button
               disabled={stashPush.isPending || checkout.isPending}
               onClick={async () => {
-                const branch = pendingSwitch;
-                setPendingSwitch(null);
-                try {
-                  await stashPush.mutateAsync({ includeUntracked: true });
-                  if (branch) checkout.mutate({ branch });
-                } catch {
-                  // stashPush onError already toasted with guidance.
-                }
+                const branch = pendingBranch;
+                setPendingBranch(null);
+                if (!branch) return;
+                await stashPush.mutateAsync({ includeUntracked: true });
+                checkout.mutate({ branch });
               }}
             >
-              {t('contextBus.stashAndSwitch')}
+              Stash and switch
+            </Button>
+            <Button
+              disabled={checkout.isPending}
+              onClick={() => {
+                const branch = pendingBranch;
+                setPendingBranch(null);
+                if (branch) checkout.mutate({ branch });
+              }}
+            >
+              Carry changes and switch
             </Button>
           </DialogFooter>
         </DialogContent>

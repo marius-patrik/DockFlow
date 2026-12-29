@@ -690,7 +690,7 @@ sections:
         label: Omnibar location
         description: Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.
         type: select
-        default: statusbar
+        default: header
         options:
           - label: Titlebar
             value: header
@@ -702,6 +702,23 @@ sections:
             value: floating
           - label: Hidden
             value: hidden
+      - key: general.omnibarLocationSelector
+        label: Location selector in omnibar
+        description: "Show the location selector and its chevron as the leading segment of the omnibar. Off hides it; placing the location-switcher shell element separately also replaces the embedded one. Applies immediately."
+        type: boolean
+        default: true
+      - key: general.appSearchInputs
+        label: App search inputs
+        description: "Separate from omnibar placement: Auto shows each app's own search/filter input only when the omnibar is not placed; Always shows app inputs even with the omnibar placed (both at once); Never hides app inputs and search lives in the omnibar. Applies immediately."
+        type: select
+        default: auto
+        options:
+          - label: Auto (omnibar replaces)
+            value: auto
+          - label: Always (both)
+            value: always
+          - label: Never (omnibar only)
+            value: never
       - key: general.locationSwitcherIconPosition
         label: Location selector icon position
         description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately."
@@ -2545,16 +2562,16 @@ sections:
         description: Show author, age and commit summary for the current line at the end of the line in the editor.
         type: boolean
         default: false
-      - key: git.commitTemplate
-        label: Git commit template
-        description: Text inserted by Insert template in Source Control. Use \n for line breaks.
-        type: text
-        default: "type(scope): subject\n\nWhat changed and why.\n\nRefs: "
       - key: git.diff.ignoreWhitespace
         label: Git diff ignore whitespace
         description: Hide whitespace-only changes in Source Control diffs.
         type: boolean
         default: false
+      - key: git.commitTemplate
+        label: Git commit template
+        description: Text inserted by Insert template in Source Control. Use \n for line breaks.
+        type: text
+        default: "type(scope): subject\n\nWhat changed and why.\n\nRefs: "
       - key: git.historyGraph.enabled
         label: Git history graph
         description: Show branch/merge lanes beside recent commits in Source Control.
@@ -2565,6 +2582,48 @@ sections:
         description: Nested files start expanded under their parent file.
         type: boolean
         default: true
+      - key: explorer.inlineEditing
+        label: Explorer inline editing
+        description: Create and rename files and folders inline in the Explorer tree (off uses dialogs).
+        type: boolean
+        default: true
+      - key: explorer.showHiddenFiles
+        label: Explorer show hidden files
+        description: Show dotfiles and dot-folders in Explorer; the eye toggle in the Files panel flips this.
+        type: boolean
+        default: true
+      - key: explorer.hoverPreview
+        label: Explorer hover preview
+        description: Hovering an Explorer row previews its path, type, size, modified time, git state and tags.
+        type: boolean
+        default: true
+      - key: explorer.viewMode
+        label: Explorer view mode
+        description: Files panel layout — tree, gallery cards, or Miller columns.
+        type: select
+        default: tree
+        options:
+          - value: tree
+            label: Tree
+          - value: gallery
+            label: Gallery
+          - value: columns
+            label: Columns
+      - key: explorer.favourites
+        label: Explorer favourites
+        description: Favourite file and folder paths (JSON array), starred from Explorer.
+        type: text
+        default: ""
+      - key: explorer.fileTags
+        label: Explorer file tags
+        description: Tags per file or folder path (JSON object of path to tag list), edited from Explorer.
+        type: text
+        default: ""
+      - key: git.diff.ignoreWhitespace
+        label: Git diff ignore whitespace
+        description: Source Control diffs ignore whitespace-only changes.
+        type: boolean
+        default: false
   - id: terminal
     title: Terminal
     description: Terminal preferences.
@@ -2631,10 +2690,10 @@ sections:
         default: false
       - key: terminal.profiles
         label: Terminal profiles
-        description: Named shell profiles, semicolon-separated as name=path [args...], e.g. bash=/bin/bash; zsh login=/bin/zsh -l. Profiles appear in the Terminal panel menu and apply to local terminals.
+        description: Named shell profiles, semicolon-separated as name=path [args...] [cwd=<dir>] [env:KEY=value ...], e.g. bash=/bin/bash; work=/bin/zsh -l cwd=~/work env:EDITOR=vim. Profiles appear in the Terminal panel menu, open as new terminal tabs, and apply to local terminals.
         type: text
         default: ""
-        placeholder: bash=/bin/bash; zsh=/bin/zsh -l
+        placeholder: bash=/bin/bash; work=/bin/zsh -l cwd=~/work env:EDITOR=vim
       - key: terminal.defaultProfile
         label: Terminal default profile
         description: Name of the terminal profile new terminals start with. Empty or unknown names fall back to the Shell setting, then the server default shell.
@@ -2646,6 +2705,28 @@ sections:
         description: Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.
         type: boolean
         default: false
+      - key: terminal.tabTitle
+        label: Terminal tab title
+        description: What terminal tabs show once shell integration (or a native OSC 7) reports the working directory.
+        type: select
+        default: name-cwd
+        options:
+          - label: Name and folder
+            value: name-cwd
+          - label: Name only
+            value: name
+          - label: Folder only
+            value: cwd
+      - key: terminal.commandBlocks
+        label: Terminal command blocks
+        description: Collect finished commands as blocks (command, folder, exit code, duration, output) with copy, re-run and scroll-to actions. Needs shell integration for exit codes and output boundaries.
+        type: boolean
+        default: true
+      - key: terminal.commandHistory
+        label: Terminal command history
+        description: Remember submitted terminal commands per account for the history search in the Terminal panel menu. Stored locally in this browser.
+        type: boolean
+        default: true
       - key: terminal.screenReaderMode
         label: Terminal screen reader mode
         description: Expose terminal rows as text and announce new output to screen readers. On by default because the browser cannot detect a running screen reader; turn off only if terminal output feels slow.

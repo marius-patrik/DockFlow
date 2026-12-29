@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { gitErrorGuidance } from '../../src/lib/git/git-error-guidance';
-import { historyGraphLanes } from '../../src/lib/git/history-graph-lanes';
 
 describe('gitErrorGuidance', () => {
   test('conflict guidance names resolve-stage-commit', () => {
@@ -35,39 +34,5 @@ describe('gitErrorGuidance', () => {
 
   test('unknown errors keep the raw message alone', () => {
     expect(gitErrorGuidance('fatal: something entirely new')).toBeNull();
-  });
-});
-
-describe('historyGraphLanes', () => {
-  test('linear history stays in lane 0', () => {
-    const rows = historyGraphLanes([
-      { hash: 'c', parents: ['b'] },
-      { hash: 'b', parents: ['a'] },
-      { hash: 'a', parents: [] },
-    ]);
-    expect(rows.map((row) => row.lane)).toEqual([0, 0, 0]);
-    expect(rows.map((row) => row.isMerge)).toEqual([false, false, false]);
-  });
-
-  test('merge opens a second lane that converges back', () => {
-    const rows = historyGraphLanes([
-      { hash: 'm', parents: ['a', 'b'] },
-      { hash: 'b', parents: ['base'] },
-      { hash: 'a', parents: ['base'] },
-      { hash: 'base', parents: [] },
-    ]);
-    expect(rows[0]?.isMerge).toBe(true);
-    expect(rows[0]?.throughLanes).toEqual([0, 1]);
-    expect(rows[1]?.lane).toBe(1);
-    expect(rows[2]?.lane).toBe(0);
-    expect(rows[3]?.lane).toBe(0);
-    expect(rows[3]?.throughLanes).toEqual([]);
-  });
-
-  test('commits without parents data still get rows', () => {
-    const rows = historyGraphLanes([{ hash: 'only' }]);
-    expect(rows).toEqual([
-      { hash: 'only', lane: 0, throughLanes: [], parents: [], isMerge: false },
-    ]);
   });
 });
