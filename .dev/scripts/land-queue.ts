@@ -490,6 +490,15 @@ async function landClaimed(dir: string, claimed: QueueEntry[]): Promise<void> {
     return;
   }
   try {
+    // Remote-only branches (another coordinator's) get a local ref
+    // at the claimed SHA so the 3-way merge has something to merge.
+    for (const entry of claimed) {
+      const local = await git(
+        ['rev-parse', '--verify', '--quiet', `refs/heads/${entry.branch}`],
+        root,
+      );
+      if (local.code !== 0) await git(['branch', entry.branch, entry.sha], root);
+    }
     const attempt = async (branches: string[]) =>
       landBranches({
         root: integrator,
