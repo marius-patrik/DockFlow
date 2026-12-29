@@ -192,7 +192,7 @@ export function ContextMenuEditor() {
   const commands = listCommands();
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-6 pt-5 pb-10">
+    <div className="box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
       <SurfaceIntro id="context-menu" />
       <section className="space-y-3">
         <div>

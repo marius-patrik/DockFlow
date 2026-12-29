@@ -434,7 +434,7 @@ export function ProfileStackEditor() {
   const panelMatches = PANEL_ICON_NAMES.filter((name) => !query || name.includes(query));
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-6 pt-5 pb-10">
+    <div className="box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
       <SurfaceIntro id="theme-stack" />
       <div className="flex justify-end">
         <Button size="sm" variant="outline" onClick={() => setVersionHistoryOpen(true)}>
