@@ -327,6 +327,9 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   agent, applied by judgement in the same change, reviewed on the diff, and
   audited periodically by reading. Replace a pin with a behavioural/property
   test or a general scanner, or delete it and let the rule + review carry it.
+  A scanner that walks the tree checking a structural property (e.g. no
+  lucide-react component receives `animateOnHover` in JSX) is mechanism;
+  pinning the exact source lines that implement a fix is not.
   Merge-artefacts gate (`.dev/scripts/merge-artefacts-code.ts`) catches fused
   duplicate TS declarations/imports/exports/object keys/methods/cases,
   duplicate YAML/TOML keys, malformed PLAN rows and repeated adjacent blocks.
