@@ -12,7 +12,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { APP_VERSION } from '@/lib/help/app-version';
 import type { SettingsValues } from '@/lib/settings';
 import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
 import type { SettingsSurface } from '@/lib/settings-surface';
@@ -88,7 +87,6 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
     setSearchOpen,
     pendingDanger,
     setPendingDanger,
-    activeProfileLabel,
     errors,
     isModified,
     applyValue,
@@ -146,24 +144,6 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
             </Button>
           </Alert>
         ) : null}
-        <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border px-6 py-2 text-xs text-muted-foreground">
-          <span>
-            {activeProfileLabel
-              ? t('settingsProfileScope', {
-                  profile: activeProfileLabel,
-                  defaultValue: `${title} for the {{profile}} profile — each profile keeps its own settings.`,
-                })
-              : t('settingsNoProfileScope', {
-                  defaultValue: `${title} for the custom stack (no profile) — each profile keeps its own settings.`,
-                })}
-          </span>
-          <span data-app-version="" className="shrink-0 tabular-nums">
-            {t('settingsAppVersion', {
-              version: APP_VERSION,
-              defaultValue: 'Dockflow version {{version}}',
-            })}
-          </span>
-        </p>
 
         {tab === 'form' && (showSearchInput || search) ? (
           <div className="flex items-center gap-2 border-b border-border px-6 py-2">

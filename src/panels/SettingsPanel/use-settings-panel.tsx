@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast';
 import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
+import { APP_VERSION } from '@/lib/help/app-version';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   consumePendingSettingsField,
@@ -659,10 +660,33 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         onSelect: () => setSearchOpen(true),
       },
     ],
+    // Profile scope + version live in the status bar (titlebar/status
+    // contributions), not a secondary header inside the panel.
     status: [
       {
         id: 'settings.state',
         label: dirty ? 'Unsaved changes' : autosave ? 'Autosave on' : 'Saved',
+      },
+      {
+        id: 'settings.profile-scope',
+        label: activeProfileLabel ?? t('settingsCustomStack', { defaultValue: 'Custom stack' }),
+        detail: {
+          description: activeProfileLabel
+            ? t('settingsProfileScope', {
+                profile: activeProfileLabel,
+                defaultValue: `${title} for the {{profile}} profile — each profile keeps its own settings.`,
+              })
+            : t('settingsNoProfileScope', {
+                defaultValue: `${title} for the custom stack (no profile) — each profile keeps its own settings.`,
+              }),
+        },
+      },
+      {
+        id: 'settings.version',
+        label: t('settingsAppVersion', {
+          version: APP_VERSION,
+          defaultValue: 'Dockflow version {{version}}',
+        }),
       },
     ],
   });
