@@ -108,6 +108,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'browser.defaultZoom': 'zoom page scale priblizenie priblizeni',
   'agent.defaultModel': 'ai model llm gpt claude gateway litellm acp assistant',
   'agent.systemPrompt': 'system prompt instructions pokyny',
+  'agent.inlineAssist': 'ai assist rewrite improve shorten expand diff text field prepisat vylepsit',
   'document.autosave': 'auto save automatically ukladanie ukladani',
   'document.pdfDefaultZoom': 'pdf zoom scale priblizenie priblizeni',
   'document.pdfInvertInDarkMode': 'pdf invert night tmavy',

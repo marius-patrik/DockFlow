@@ -2899,6 +2899,11 @@ sections:
         min: 0
         max: 2
         step: 0.1
+      - key: agent.inlineAssist
+        label: Inline AI assist in text fields
+        description: Show Improve / Shorten / Expand buttons on long text fields (commit message first). The suggestion shows as a diff to accept or reject; nothing changes until you accept. Off by default — text is sent to your configured model only when you press a button.
+        type: boolean
+        default: false
       - key: chat.commandCenterEnabled
         label: Agent in command centre
         description: Show the agent button beside the command centre search box.

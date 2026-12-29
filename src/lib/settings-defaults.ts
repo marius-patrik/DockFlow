@@ -189,6 +189,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'agent.composerLayout': 'stacked',
   'agent.sendKey': 'enter',
   'agent.temperature': 0.7,
+  'agent.inlineAssist': false,
   'document.defaultMode': 'wysiwyg',
   'document.autosave': true,
   'document.autosaveInterval': 2,
