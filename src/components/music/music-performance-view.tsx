@@ -140,6 +140,7 @@ export function MusicPerformanceView() {
               if (event.key === 'Enter') setSubmitted(query);
             }}
             placeholder={t('music.searchLibrary')}
+            aria-label={t('music.searchLibrary')}
             className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <Button
@@ -212,6 +213,7 @@ export function MusicPerformanceView() {
             value={scanPath}
             onChange={(event) => setScanPath(event.target.value)}
             placeholder={t('music.perfScanPath')}
+            aria-label={t('music.perfScanPath')}
             className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <Button

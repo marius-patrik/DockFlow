@@ -1,6 +1,7 @@
 import { Input as InputPrimitive } from '@base-ui/react/input';
 import { cn } from 'cn';
 import type * as React from 'react';
+import { useId } from 'react';
 import { resolveInputAttributes } from '@/lib/input-attributes/resolve-input-attributes';
 import { placeholderAriaLabel } from '@/lib/microcopy/placeholder-aria-label';
 
@@ -10,26 +11,42 @@ function Input({
   name,
   id,
   placeholder,
+  persistentLabel,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   ...props
-}: React.ComponentProps<'input'>) {
+}: React.ComponentProps<'input'> & {
+  /**
+   * Visible label that persists above the field (UX §4): form fields
+   * pass this so the placeholder stays an example, never the only
+   * label. Dense toolbar/search fields omit it and keep the
+   * placeholder-derived accessible name instead.
+   */
+  persistentLabel?: string | undefined;
+}) {
   // Keyboard/autofill defaults by field kind (UX phase 29): email,
   // URL, search and number fields get the right touch keyboard,
   // code-like fields skip capitalise/autocorrect/spellcheck, and
   // identity fields earn their autocomplete token. Defaults spread
   // first — every explicit caller attribute wins.
   const defaults = resolveInputAttributes({ type, name, id });
+  const generatedId = useId();
+  const fieldId = id ?? (persistentLabel ? generatedId : undefined);
   // Placeholder is never the only label (UX §4): a field named only
   // by its placeholder keeps that name for assistive tech once
   // typing hides the placeholder. Explicit names and id-labelled
   // fields resolve undefined and keep their own naming.
-  const derivedLabel = placeholderAriaLabel({ placeholder, ariaLabel, ariaLabelledBy, id });
-  return (
+  const derivedLabel = placeholderAriaLabel({
+    placeholder,
+    ariaLabel,
+    ariaLabelledBy,
+    id: fieldId,
+  });
+  const field = (
     <InputPrimitive
       type={type}
       name={name}
-      id={id}
+      id={fieldId}
       placeholder={placeholder}
       aria-label={ariaLabel ?? derivedLabel}
       aria-labelledby={ariaLabelledBy}
@@ -41,6 +58,15 @@ function Input({
       {...defaults}
       {...props}
     />
+  );
+  if (!persistentLabel) return field;
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={fieldId} className="text-xs font-medium text-muted-foreground">
+        {persistentLabel}
+      </label>
+      {field}
+    </span>
   );
 }
 

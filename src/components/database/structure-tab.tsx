@@ -210,7 +210,10 @@ export function StructureTab({
                       <SquarePen className="size-3.5" />
                     </Button>
                   </Tip>
-                  <Tip content="Drop column">
+                  <Tip
+                    content="Drop column"
+                    consequence="The column and its data are permanently deleted."
+                  >
                     <Button
                       size="icon"
                       aria-label="Drop column"
@@ -221,6 +224,7 @@ export function StructureTab({
                           title: `Drop column ${column.name}?`,
                           description: 'The column and its data will be permanently deleted.',
                           actionLabel: 'Drop column',
+                          cancelLabel: 'Keep column',
                           run: () =>
                             dropColumn.mutate({ connectionId, schema, table, column: column.name }),
                         })

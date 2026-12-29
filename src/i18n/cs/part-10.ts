@@ -291,7 +291,7 @@ export default {
     releases: {
       newRelease: 'Nové vydání',
       couldNotLoad: 'Nepodařilo se načíst vydání',
-      noReleases: 'Zatím žádná vydání.',
+      noReleases: 'Zatím žádná vydání — publikujte vydání pro sdílení verze.',
       draftBadge: 'koncept',
       prereleaseBadge: 'předběžné vydání',
       published: 'publikováno {{time}}',
@@ -352,7 +352,7 @@ export default {
       stop: 'Zastavit {{name}}',
       open: 'Otevřít {{name}}',
       delete: 'Smazat {{name}}',
-      none: 'Zatím žádné codespaces.',
+      none: 'Zatím žádné codespaces — vytvořte jeden pro kódování v cloudu.',
       repoForNew: 'Repozitář pro nový codespace',
       branchPlaceholder: 'větev (výchozí)',
       branchForNew: 'Větev pro nový codespace',

@@ -609,6 +609,7 @@ export function CollaborationSection({
                 <input
                   className={inputCls}
                   placeholder="Version label"
+                  aria-label="Version label"
                   value={versionLabel}
                   onChange={(e) => setVersionLabel(e.target.value)}
                 />
@@ -704,6 +705,7 @@ export function CollaborationSection({
                 <input
                   className={inputCls}
                   placeholder="Search stock…"
+                  aria-label="Search stock"
                   value={stockQuery}
                   onChange={(e) => setStockQuery(e.target.value)}
                 />

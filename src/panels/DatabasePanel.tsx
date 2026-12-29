@@ -335,7 +335,8 @@ export function DatabasePanel() {
           setConfirm({
             title: `Truncate ${name}?`,
             description: 'All rows will be deleted. This cannot be undone.',
-            actionLabel: 'Truncate',
+            actionLabel: 'Truncate table',
+            cancelLabel: 'Keep rows',
             run: () => truncateTable.mutate({ connectionId, schema, table: name }),
           }),
       },
@@ -351,6 +352,7 @@ export function DatabasePanel() {
             description:
               'The table and all its data will be permanently deleted. This cannot be undone.',
             actionLabel: 'Drop table',
+            cancelLabel: 'Keep table',
             run: () => dropTable.mutate({ connectionId, schema, table: name }),
           }),
       },
@@ -489,7 +491,8 @@ export function DatabasePanel() {
                           setConfirm({
                             title: `Truncate ${entry.name}?`,
                             description: 'All rows will be deleted. This cannot be undone.',
-                            actionLabel: 'Truncate',
+                            actionLabel: 'Truncate table',
+                            cancelLabel: 'Keep rows',
                             run: () =>
                               truncateTable.mutate({ connectionId, schema, table: entry.name }),
                           }),
@@ -505,6 +508,7 @@ export function DatabasePanel() {
                             description:
                               'The table and all its data will be permanently deleted. This cannot be undone.',
                             actionLabel: 'Drop table',
+                            cancelLabel: 'Keep table',
                             run: () =>
                               dropTable.mutate({ connectionId, schema, table: entry.name }),
                           }),

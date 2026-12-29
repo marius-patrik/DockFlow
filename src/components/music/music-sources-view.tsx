@@ -161,6 +161,7 @@ export function MusicSourcesView() {
               value={url}
               onChange={(event) => setUrl(event.target.value)}
               placeholder="https://music.example.com"
+              aria-label="Source address"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs">
@@ -195,6 +196,7 @@ export function MusicSourcesView() {
               value={region}
               onChange={(event) => setRegion(event.target.value)}
               placeholder="eu-central-1"
+              aria-label="eu-central-1"
             />
           </label>
           <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs">

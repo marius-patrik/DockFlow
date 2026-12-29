@@ -335,6 +335,7 @@ export function SlideFontSection({
       <input
         className={inputClass}
         placeholder={t('slide.searchFonts', 'Search fonts…')}
+        aria-label={t('slide.searchFonts', 'Search fonts…')}
         value={fontQuery}
         onChange={(e) => setFontQuery(e.target.value)}
       />

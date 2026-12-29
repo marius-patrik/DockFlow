@@ -188,6 +188,7 @@ export function DesignBlocksSection(props: Props) {
                     setOverrides({ ...overrides, [`${reference}:${field}`]: event.target.value })
                   }
                   placeholder={t('kicadDesignBlocks.instanceFieldPlaceholder')}
+                  aria-label={t('kicadDesignBlocks.instanceFieldPlaceholder')}
                 />
               </label>
             )),

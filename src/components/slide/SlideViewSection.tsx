@@ -457,6 +457,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
           className={inputClass}
           value={sectionName}
           placeholder={t('slide.viewSectionName')}
+          aria-label={t('slide.viewSectionName')}
           onChange={(e) => setSectionName(e.target.value)}
         />
         <Button
