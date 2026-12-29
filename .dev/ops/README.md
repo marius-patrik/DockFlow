@@ -112,3 +112,67 @@ users may arrive from go in `TRUSTED_ORIGINS` (legacy
 `5173`, API `PORT` (legacy `API_PORT`, default `3001`), LiteLLM
 `4000` — if you move the client port, move `PUBLIC_URL` and the
 tunnel ports with it.
+
+## RLS enforcement (app non-owner role)
+
+Workspace row-level security only binds a non-owner, `NOBYPASSRLS`
+app role; a single-role install connecting as the table owner (or a
+superuser) bypasses it. The switch is `DATABASE_RLS_ENFORCEMENT`:
+
+- `warn` (default): the server starts and logs every reason RLS is
+  bypassable. Existing single-role installs keep running.
+- `enforce`: the server refuses to start unless `DATABASE_URL` is
+  provably the configured app role (`DATABASE_APP_ROLE`, default
+  `dockflow_app`): non-owner, `NOSUPERUSER NOBYPASSRLS NOCREATEROLE
+  NOCREATEDB NOREPLICATION`, DML on every public table, a distinct
+  `BYPASSRLS` migrator (`DATABASE_MIGRATOR_ROLE`) owning the schema,
+  a contained panel role (`DATABASE_PANEL_ROLE`) the app can
+  `SET LOCAL ROLE` to, and `ENABLE` + `FORCE` row security with
+  policies on `workspaces`/`workspace_members`/`workspace_invites`.
+  An invalid value also refuses startup (a typo never downgrades).
+- `off`: explicit single-user opt-out, no startup probe.
+
+Provisioning is a host action (role creation, passwords and
+ownership transfer never live in migrations; migration `0013` and
+`db:push` apply the conditional grants/FORCE DDL and skip with a
+notice when the connecting role lacks the privilege):
+
+```sh
+bun run db:roles -- --check          # blockers, exit 1 while bypassable
+bun run db:roles -- --apply --write-env
+```
+
+`--apply` connects as `ADMIN_DATABASE_URL` (else
+`MIGRATION_DATABASE_URL`, else `DATABASE_URL`) — a superuser, or a
+`CREATEROLE` admin where the roles already carry the right
+`BYPASSRLS` attributes. It creates/refreshes migrator (LOGIN,
+`BYPASSRLS`), app (LOGIN, `NOBYPASSRLS`, DML only) and panel
+(NOLOGIN, internal tables revoked) roles, transfers ownership to
+the migrator, FORCEs workspace RLS, verifies as the app role with a
+rolled-back cross-tenant probe, and only then rewrites `.env`
+(`DATABASE_URL` app, `MIGRATION_DATABASE_URL` migrator,
+`DATABASE_RLS_ENFORCEMENT=enforce`; backup `.env.pre-rls.bak`).
+Passwords are generated and written only to `.env` (mode 0600),
+never printed; supply `DATABASE_APP_PASSWORD` /
+`DATABASE_MIGRATOR_PASSWORD` in the shell to choose them. Restart
+the API afterwards. On a hosted Postgres where you cannot create
+roles or transfer ownership, `--apply` stops naming that blocker —
+ask the provider/admin to create the three roles, then re-run.
+
+Rollback: `bun run db:roles -- --rollback --write-env` restores the
+pre-switch `DATABASE_URL` and sets `warn` (the previous role keeps
+the DML grant `--apply` left for it); restart the API. Roles and
+grants stay in place, so re-applying is idempotent.
+
+`DATABASE_DIRECT_URL`/`DATABASE_REPLICA_URL`, when set, must also
+connect as the app role (or an equally contained read role), never
+the migrator/owner — the startup gate proves the primary pool, and
+a bypassing side connection would reopen the hole.
+
+In `enforce` mode schema changes run as the migrator only:
+`db:migrate`/`db:push` already prefer `MIGRATION_DATABASE_URL`, and
+the host scaffold update uses it for its schema push. Built-in
+Database-panel schema DDL (create/drop/alter table) needs ownership
+and therefore fails under the app role; use a migration or an
+external connection for DDL. Raw panel SQL keeps working through
+the panel role.

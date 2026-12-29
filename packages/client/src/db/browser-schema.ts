@@ -12,6 +12,8 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { jsonbSizeCheck } from './jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * Browser panel tables (owner-scoped; every query in packages/server/src/browser.ts
@@ -91,11 +93,19 @@ export const browserDownloads = pgTable(
  * opaque jsonb array of {id,url,title,private:false} — private tabs are
  * excluded by the client and re-filtered by the server.
  */
-export const browserSessions = pgTable('browser_sessions', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  tabs: jsonb('tabs').notNull().default([]),
-  restoreOnLaunch: boolean('restore_on_launch').notNull().default(true),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const browserSessions = pgTable(
+  'browser_sessions',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    tabs: jsonb('tabs').notNull().default([]),
+    restoreOnLaunch: boolean('restore_on_launch').notNull().default(true),
+    schemaVersion: schemaVersionColumn(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    schemaVersionCheck('browser_sessions', table.schemaVersion),
+    jsonbSizeCheck('browser_sessions', table.tabs, 'metadata'),
+  ],
+);

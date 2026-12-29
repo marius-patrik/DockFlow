@@ -10,6 +10,7 @@ import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
+import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startDbMaintenance } from './db-maintenance';
 import {
   type CollaborationSocketData,
@@ -29,6 +30,7 @@ import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
@@ -46,6 +48,10 @@ const _port = Number(process.env.API_PORT ?? 3001);
 // never throws (#351).
 const serverConfig = getServerConfig();
 getAuth();
+// RLS enforcement switch (DATABASE_RLS_ENFORCEMENT, default warn):
+// enforce refuses startup unless the app pool is the non-owner
+// NOBYPASSRLS app role; warn logs the bypass reasons and serves.
+await assertRlsEnforcement();
 for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
@@ -349,9 +355,16 @@ const server = Bun.serve<SocketData>({
     }
 
     if (url.pathname === '/api/health') {
+      // Healthy only when the database answers (resolve-health.ts):
+      // unreachable/not-configured is ok:false + 503, body shape
+      // stable so old and new supervisors both restart on it.
+      const health = resolveHealth(await checkDatabase());
       return Response.json(
-        { ok: true, database: await checkDatabase() },
-        { headers: { 'access-control-allow-origin': '*' } },
+        { ok: health.ok, database: health.database },
+        {
+          status: health.status,
+          headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' },
+        },
       );
     }
 

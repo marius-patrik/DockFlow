@@ -294,6 +294,19 @@ CREATE POLICY tenant_isolation ON nodes
   attempt cross-workspace read/write/join/update/delete, unset-
   context, app-role-vs-owner, share-path access, FK-to-other-tenant
   insert (composite FK rejects). RLS without this suite is a hope.
+  Enforcement switch (2026-12-29): `DATABASE_RLS_ENFORCEMENT`
+  `warn` (default, serve + log bypass reasons) / `enforce` (refuse
+  startup unless the app pool is provably the non-owner
+  NOBYPASSRLS app role with FORCE workspace RLS) / `off` (explicit
+  opt-out); migration `0013` and `db:push` apply the conditional
+  role/grant/default-privilege/panel-membership/FORCE DDL
+  (`packages/server/src/db/rls-enforcement-sql.ts`, notice-on-skip
+  without privilege), and `bun run db:roles -- --apply --write-env`
+  is the host provisioning action (passwords into `.env` only,
+  ownership to the migrator, cross-tenant probe before the `.env`
+  rewrite, `--rollback` restores). Ownership transfer runs under
+  the `workspaces_owner_transfer` policy. Flipping the live host
+  is that host action; until then `warn` keeps it serving.
   Landed for the workspace tables as
   `.dev/scripts/workspace-rls-smoke.ts` (verify build shard, real
   Postgres, fresh non-owner NOBYPASSRLS role): membership inside

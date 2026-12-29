@@ -4,17 +4,21 @@ import type { PoolConfig } from 'pg';
  * App pool configuration (database.md §16 pooling, §13 timestamps,
  * §21 observability). Bounded pool, fail-fast acquisition and
  * server-side timeouts so one stuck query cannot pin a connection.
- * Sessions run in UTC and log statements slower than
- * `DATABASE_SLOW_QUERY_LOG_MS` (default 1000; -1 disables) via
- * startup parameters — behind PgBouncer transaction pooling those
- * parameters need `ignore_startup_parameters=options` (or
- * `track_extra_parameters`) on the pooler, and session state stays
- * `SET LOCAL`-only (see database-design.md).
+ * Sessions run in UTC via startup parameters — behind PgBouncer
+ * transaction pooling that needs `ignore_startup_parameters=options`
+ * (or `track_extra_parameters`) on the pooler, and session state
+ * stays `SET LOCAL`-only (see database-design.md). The slow-query
+ * log threshold (`DATABASE_SLOW_QUERY_LOG_MS`, default 1000; -1
+ * disables) is a superuser-only GUC: a non-owner app role cannot set
+ * it at connect time (the pool would fail to connect at all), so it
+ * is applied as a role setting by provisioning (`db:roles` /
+ * rls-enforcement-sql) and only resolved here for that path.
  */
 export interface ResolvedPoolConfig {
   pool: PoolConfig;
   mode: 'direct' | 'pgbouncer-transaction';
   max: number;
+  slowLogMs: number;
 }
 
 function envInt(env: Record<string, string | undefined>, name: string, fallback: number): number {
@@ -34,6 +38,7 @@ export function resolvePoolConfig(
   return {
     mode,
     max,
+    slowLogMs,
     pool: {
       connectionString,
       max,
@@ -42,7 +47,7 @@ export function resolvePoolConfig(
       application_name: env.DATABASE_APPLICATION_NAME?.trim() || 'dockflow-app',
       statement_timeout: envInt(env, 'DATABASE_STATEMENT_TIMEOUT_MS', 30_000),
       idle_in_transaction_session_timeout: envInt(env, 'DATABASE_IDLE_TX_TIMEOUT_MS', 60_000),
-      options: `-c TimeZone=UTC -c log_min_duration_statement=${slowLogMs}`,
+      options: '-c TimeZone=UTC',
     },
   };
 }

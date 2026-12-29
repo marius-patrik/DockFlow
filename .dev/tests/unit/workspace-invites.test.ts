@@ -12,11 +12,17 @@ import {
 
 /** TODO row 102: workspace invites — single-use, hashed, role-safe. */
 describe('workspace invite schema', () => {
-  test('RLS on, admin policy, role/token/email/expiry checks', () => {
+  test('RLS on, admin + token-scoped policies, role/token/email/expiry checks', () => {
     const invites = getTableConfig(workspaceInvites);
     expect(invites.name).toBe('workspace_invites');
     expect(invites.enableRLS).toBe(true);
-    expect(invites.policies.map((p) => p.name)).toEqual(['workspace_invites_admin_all']);
+    // Admins manage invites; an invitee (not a member yet) can select
+    // and claim exactly the row whose token hash they presented.
+    expect(invites.policies.map((p) => `${p.name}:${p.for}`)).toEqual([
+      'workspace_invites_admin_all:all',
+      'workspace_invites_token_select:select',
+      'workspace_invites_token_claim:update',
+    ]);
     expect(invites.checks.map((c) => c.name).sort()).toEqual([
       'workspace_invites_email',
       'workspace_invites_expiry',

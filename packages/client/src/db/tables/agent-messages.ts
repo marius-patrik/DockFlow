@@ -10,6 +10,8 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import { jsonbSizeCheck } from '../jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { conversations } from './conversations';
 
 /**
@@ -32,11 +34,14 @@ export const agentMessages = pgTable(
     seq: bigint('seq', { mode: 'number' }),
     role: text('role').notNull(),
     parts: jsonb('parts').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
     check('chat_messages_seq_positive', sql`${table.seq} is null or ${table.seq} > 0`),
+    schemaVersionCheck('chat_messages', table.schemaVersion),
+    jsonbSizeCheck('chat_messages', table.parts, 'parts'),
   ],
 );
 

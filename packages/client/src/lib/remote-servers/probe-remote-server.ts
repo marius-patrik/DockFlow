@@ -1,3 +1,4 @@
+import { parseHealthDatabase } from './parse-health-database';
 import type { RemoteServerEntry } from './remote-server-types';
 import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 
@@ -40,7 +41,7 @@ export async function probeRemoteServer(
     });
     const body = (await response.json?.().catch(() => null)) as Record<string, unknown> | null;
     const version = typeof body?.version === 'string' ? body.version : null;
-    const database = typeof body?.database === 'boolean' ? body.database : null;
+    const database = parseHealthDatabase(body?.database);
     if (response.status < 200 || response.status >= 300) {
       return {
         ok: false,
@@ -55,6 +56,15 @@ export async function probeRemoteServer(
         ok: false,
         status: response.status,
         error: 'Not a Dockflow health response',
+        version,
+        database,
+      };
+    }
+    if (database === false) {
+      return {
+        ok: false,
+        status: response.status,
+        error: 'Server database is unhealthy',
         version,
         database,
       };

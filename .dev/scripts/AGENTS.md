@@ -22,10 +22,12 @@ server archive (`.dev/scripts/package-server.ts` `RUNTIME_FILES`:
 CAD kernel, mock ACP agent).
 
 The exceptions run from a checkout on the serving/self-host
-machine, never from the packaged archive: `db-embedded.ts` and
-`db-push.ts` (host scaffold database), `backup.ts`/`restore.ts`
+machine, never from the packaged archive: `db-embedded.ts`,
+`db-push.ts` and `db-roles.ts` (host scaffold database + RLS role provisioning), `backup.ts`/`restore.ts`
 (+ `backup-core.ts`, `backup-drill.ts`), `classify-update.ts`
-(host scaffold update classification), and the admin
+(host scaffold update classification), `health-check.ts`
+(host scaffold supervisor health probe: 2xx + `ok:true` +
+`database:'connected'`, rollback-compatible), and the admin
 `delete-test-accounts.ts`. The packaged server takes
 `DATABASE_URL` from its environment; schema push and backup are
 checkout/host operations.

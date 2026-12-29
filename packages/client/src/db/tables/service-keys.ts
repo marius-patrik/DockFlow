@@ -1,5 +1,7 @@
 import { index, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
 
 /**
@@ -22,11 +24,14 @@ export const serviceKeys = pgTable(
     valueEncrypted: text('value_encrypted').notNull(),
     hint: text('hint').notNull().default(''),
     config: jsonb('config').notNull().default({}),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     unique('service_keys_user_service_unique').on(table.userId, table.service),
     index('service_keys_user_idx').on(table.userId),
+    schemaVersionCheck('service_keys', table.schemaVersion),
+    jsonbSizeCheck('service_keys', table.config, 'auxiliary'),
   ],
 );

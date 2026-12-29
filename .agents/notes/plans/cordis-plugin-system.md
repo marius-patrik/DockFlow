@@ -1,7 +1,6 @@
 # Cordis plugin system — plan
 
-Status: **plan only, review complete 2026-12-29, approval deferred**
-(PLAN DECISIONS rows 151-155; do not implement until approved)
+Status: **approved 2026-12-29, TODO implementation**
 (Decision: "plan cordis based plugin system
 so we eliminate as much boilerplate as possible new features
 are super easy to add and each package that is supposed to end
@@ -9,7 +8,7 @@ up in the plugins folder is an actually removable part of the
 app that can be disabled removed and added at runtime and code
 is as DRY as possible, plugins should be able to cooperate").
 Issue #570. Companion to the multipackage plan
-(`multipackage-workspace.md`, PLAN DECISIONS rows 135-139): that plan
+(`multipackage-workspace.md`): that plan
 settles the tree; this plan settles what makes a `plugins/*`
 package a real plugin. Form follows function.
 
@@ -248,7 +247,7 @@ handles are not on the context. In-tree plugins are trusted
 and granted what their manifest asks (reviewed in PR);
 third-party plugins prompt on install with the manifest
 permission list, and unsigned third-party server code is
-refused by default (decision D2). MCP/custom-link exposure
+loaded from the user-editable `.data` plugins folder (decision D2). MCP/custom-link exposure
 inherits the same permission + confirmation gates as today.
 
 ### Data ownership
@@ -333,13 +332,13 @@ Each step shippable as one direct-push batch to `dev`
   services are contracts in lib with owners and versions;
   a service with one consumer and no contribution point is
   a smell the retrospective calls out.
-- **Runtime code loading security** → D2; in-tree first,
+- **Runtime code loading** → D2; `.data` drop-in from the start,
   signed + permission-prompted third-party, server code
   capability-scoped.
 - **Persisted-state breakage** → tombstones + frozen keys +
   absent-plugin smoke over saved layouts.
 
-## Decisions for the maintainer
+## Decisions recorded 2026-12-29
 
 Review verdict: the architecture is sound and matches the
 standing rules (everything configurable, manifest projection
@@ -350,11 +349,11 @@ starts until the freeze lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Dependency | Adopt `cordis` core exact-pinned behind the facade after spike numbers / build own inject+effect+fiber subset | Adopt after spike; facade caps the blast radius either way | No dependency added; spike itself needs approval |
-| D2 | Third-party plugins | In-tree only phase 1 / runtime install from folder or registry in the same programme | In-tree only phase 1; signing + permission model above when it comes | Same decision as multipackage D4 — decide once, both rows close |
-| D3 | Enable scope | Install-level with per-account override / account-only / install-only | Install-level + per-account override | Plugins stay always-on in-tree code |
-| D4 | Composition config | Generated index + persisted state / Cordis YAML composition (`@cordisjs/include`) as source of truth | Generated index + persisted state; one manifest stays the single source | Hand registries stay |
-| D5 | Cadence | Ride multipackage extraction / plugin-ify in place first, move folders later | Ride multipackage extraction; one move per plugin, not two | Neither programme starts |
+| D1 | Dependency | Adopt `cordis` core exact-pinned behind the facade after spike numbers / build own subset | **Adopt** | Spike and facade are TODO |
+| D2 | Third-party plugins | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as multipackage D4 |
+| D3 | Enable scope | Install-level with per-account override / account-only / install-only | **Both; folder dictates availability, user enable/disable/reorder load order** | TODO |
+| D4 | Composition config | Generated index + persisted state / YAML | **Generated index + persisted state** | TODO |
+| D5 | Cadence | Ride multipackage extraction / separate passes | **Together: extract each app and make it a plugin in the same move** | TODO |
 
 Sequencing with the other reviewed plans: multipackage
 steps 0-2 (inventory, skeleton, `packages/lib`) and the

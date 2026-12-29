@@ -66,6 +66,7 @@ export type {
 export {
   BUILTIN_PROFILES,
   EMPTY_PROFILE_STATE,
+  ensureAllBuiltinProfiles,
   ensureBuiltinProfile,
   ensureStackProfiles,
   NO_PROFILE_BUCKET,
@@ -91,6 +92,7 @@ export {
   profileActivationPatch,
   profileFolderFiles,
   profileFromFiles,
+  repairPoisonedSnapshot,
   resolveThemedValues,
   snapshotProfileSettings,
   stackPatch,

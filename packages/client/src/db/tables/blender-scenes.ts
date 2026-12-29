@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Blender editor scenes, per user. `document` is the authoritative
@@ -20,6 +21,7 @@ export const blenderScenes = pgTable(
   (table) => [
     index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('blender_scenes', table.schemaVersion),
+    jsonbSizeCheck('blender_scenes', table.document, 'document'),
   ],
 );
 

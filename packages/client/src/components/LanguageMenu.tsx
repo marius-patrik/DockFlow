@@ -2,22 +2,17 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Earth } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { ensureLanguage } from '@/i18n';
@@ -98,26 +93,35 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
   const { t, i18n } = useTranslation();
   const languages = useAvailableLanguages();
   const changeLanguage = useChangeLanguage();
+  const current = languages.find((language) => language.code === i18n.language);
   return (
-    <span className="flex items-center gap-1.5">
-      <Earth className="size-3.5" />
-      <Select value={i18n.language} onValueChange={changeLanguage}>
-        <SelectTrigger
-          size="sm"
-          className="h-6 border-none bg-transparent px-1 text-xs shadow-none"
-          aria-label={t('languageMenu.label')}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent side={side} align="end">
-          {languages.map((language) => (
-            <SelectItem key={language.code} value={language.code}>
-              {language.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </span>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            type="button"
+            variant="plain"
+            size="none"
+            aria-label={t('languageMenu.label')}
+            className="flex h-6 cursor-pointer items-center gap-1.5 px-1 text-xs"
+          >
+            <Earth className="size-3.5" />
+            <span>{current?.label ?? i18n.language}</span>
+            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent side={side} align="end" className="w-max min-w-44 max-w-72">
+        {languages.map((language) => (
+          <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
+            {language.label}
+            {i18n.language === language.code ? <Check className="ms-auto" /> : null}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <TranslationFlowItems />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -215,6 +219,7 @@ export function AccountLanguageMenu() {
             {i18n.language === language.code ? <Check className="ms-auto" /> : null}
           </DropdownMenuItem>
         ))}
+        <DropdownMenuSeparator />
         <TranslationFlowItems />
       </DropdownMenuSubContent>
     </DropdownMenuSub>
@@ -256,6 +261,7 @@ export function SignedOutLanguageMenu() {
             {i18n.language === language.code ? <Check className="ms-auto" /> : null}
           </DropdownMenuItem>
         ))}
+        <DropdownMenuSeparator />
         <TranslationFlowItems />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -295,6 +301,7 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
               {i18n.language === language.code ? <Check className="ms-auto" /> : null}
             </DropdownMenuItem>
           ))}
+          <DropdownMenuSeparator />
           <TranslationFlowItems />
         </DropdownMenuContent>
       </DropdownMenu>

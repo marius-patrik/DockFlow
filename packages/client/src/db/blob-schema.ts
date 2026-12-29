@@ -12,6 +12,8 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { jsonbSizeCheck } from './jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7PrimaryKey } from './uuidv7';
 
 /**
@@ -93,6 +95,7 @@ export const mediaDerivatives = pgTable(
       .references(() => blobs.sha256, { onDelete: 'restrict' }),
     recipeVersion: integer('recipe_version').notNull().default(1),
     metadata: jsonb('metadata'),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -105,6 +108,8 @@ export const mediaDerivatives = pgTable(
     index('media_derivatives_workspace_idx').on(table.workspaceId, table.createdAt),
     check('media_derivatives_kind_kebab', sql`${table.kind} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     check('media_derivatives_recipe_positive', sql`${table.recipeVersion} >= 1`),
+    schemaVersionCheck('media_derivatives', table.schemaVersion),
+    jsonbSizeCheck('media_derivatives', table.metadata, 'auxiliary'),
   ],
 );
 

@@ -21,6 +21,7 @@ describe('workspace schema', () => {
     expect(ws.policies.map((p) => p.name).sort()).toEqual([
       'workspaces_member_select',
       'workspaces_owner_all',
+      'workspaces_owner_transfer',
     ]);
     const members = getTableConfig(workspaceMembers);
     expect(members.enableRLS).toBe(true);

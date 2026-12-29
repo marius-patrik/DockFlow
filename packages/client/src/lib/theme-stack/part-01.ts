@@ -363,6 +363,18 @@ export function ensureBuiltinProfile(id: string): Promise<boolean> {
   return promise;
 }
 
+/**
+ * Load every lazy built-in. Profile activation does this so a bucket
+ * captured from another profile's look can be recognised and repaired
+ * (repairPoisonedSnapshot) instead of restored.
+ */
+export async function ensureAllBuiltinProfiles(): Promise<boolean> {
+  const results = await Promise.all(
+    BUILTIN_PROFILES.map((profile) => ensureBuiltinProfile(profile.manifest.id)),
+  );
+  return results.some(Boolean);
+}
+
 /** Load every lazy built-in referenced by a stack. True if any loaded. */
 export async function ensureStackProfiles(state: ProfileState): Promise<boolean> {
   const ids = [...new Set(state.stack.map((ref) => ref.profileId))];

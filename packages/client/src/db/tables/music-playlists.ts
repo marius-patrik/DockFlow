@@ -1,5 +1,8 @@
 import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbGinIndex } from '../jsonb-gin-index';
+import { jsonbSizeCheck } from '../jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 export const musicPlaylists = pgTable(
   'music_playlists',
@@ -17,8 +20,16 @@ export const musicPlaylists = pgTable(
      *  visibility, trash, collaborators, version history, activity —
      *  junk-repaired by normalizePlaylistDetails. */
     details: jsonb('details').notNull().default({}),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('music_playlists_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('music_playlists_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('music_playlists', table.schemaVersion),
+    jsonbSizeCheck('music_playlists', table.trackIds, 'list'),
+    jsonbGinIndex('music_playlists', table.trackIds),
+    jsonbSizeCheck('music_playlists', table.rules, 'auxiliary'),
+    jsonbSizeCheck('music_playlists', table.details, 'list'),
+  ],
 );

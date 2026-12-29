@@ -1,5 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { jsonbSizeCheck } from './jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * Idempotency keys for API/MCP mutations + upload completion
@@ -21,6 +23,7 @@ export const idempotencyKeys = pgTable(
     requestHash: text('request_hash').notNull(),
     status: text('status').notNull().default('in_progress'),
     response: jsonb('response'),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
@@ -36,5 +39,7 @@ export const idempotencyKeys = pgTable(
       sql`(${table.status} = 'completed') = (${table.response} IS NOT NULL)`,
     ),
     check('idempotency_keys_expiry_check', sql`${table.expiresAt} > ${table.createdAt}`),
+    schemaVersionCheck('idempotency_keys', table.schemaVersion),
+    jsonbSizeCheck('idempotency_keys', table.response, 'metadata'),
   ],
 );

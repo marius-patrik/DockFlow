@@ -1,3 +1,4 @@
+import { parseHealthDatabase } from './parse-health-database';
 import type { RemoteServerEntry } from './remote-server-types';
 import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 
@@ -49,7 +50,7 @@ export async function handshakeRemoteServer(
     });
     const body: unknown = await response.json().catch(() => null);
     const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-    const database = typeof record.database === 'boolean' ? record.database : null;
+    const database = parseHealthDatabase(record.database);
     const version =
       typeof record.version === 'string' && record.version.trim()
         ? record.version.trim().slice(0, 100)

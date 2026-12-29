@@ -12,6 +12,7 @@ import {
   resolveShareLimits,
   sealKeychainShare,
 } from '../../../packages/client/src/lib/keychain-sharing/keychain-share';
+import { sharedItemView } from '../../../packages/client/src/lib/keychain-sharing/shared-item-view';
 import {
   collaborationRoomStats,
   collaborationSocketData,
@@ -29,6 +30,30 @@ describe('keychain sharing with expiry (row 79)', () => {
       JSON.stringify({ password: 'hunter2' }),
     );
     expect(() => openKeychainShare(sealed.encryptedPayload, sealed.shareKey, 'item-2')).toThrow();
+  });
+
+  test('recipient view carries username/urls with the secret; legacy bare payload opens', () => {
+    const view = sharedItemView(
+      JSON.stringify({
+        title: 'Example',
+        username: 'alice',
+        urls: ['https://example.com'],
+        type: 'login',
+        payload: { password: 'hunter2', notes: '', totp: { secret: 'JBSWY3DP' } },
+      }),
+    );
+    expect(view.title).toBe('Example');
+    expect(view.username).toBe('alice');
+    expect(view.urls).toEqual(['https://example.com']);
+    expect(view.fields).toContainEqual({ label: 'password', value: 'hunter2', secret: true });
+    expect(view.fields).toContainEqual({ label: 'totpSecret', value: 'JBSWY3DP', secret: true });
+    const legacy = sharedItemView(JSON.stringify({ password: 'old', notes: 'n' }));
+    expect(legacy.username).toBeNull();
+    expect(legacy.fields.map((field) => field.label)).toEqual(['password', 'notes']);
+    const passkey = sharedItemView(
+      JSON.stringify({ payload: { userName: 'alice', privateKeyJwk: { kty: 'EC' } } }),
+    );
+    expect(passkey.fields.map((field) => field.label)).toEqual(['userName']);
   });
 
   test('status: active, expired, revoked, burned', () => {

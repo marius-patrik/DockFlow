@@ -51,6 +51,7 @@ import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/setti
 import {
   allProfiles,
   BUILTIN_PROFILES,
+  ensureAllBuiltinProfiles,
   ensureBuiltinProfile,
   expandedProfileStack,
   findProfile,
@@ -119,9 +120,7 @@ export function ProfileStackEditor() {
   const activate = async (profileId: string) => {
     // Inheritance: every chain profile's layers must be loaded so the
     // resolved base is complete.
-    await Promise.all(
-      profileChain(state, profileId).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
-    );
+    await ensureAllBuiltinProfiles();
     const previous = values();
     const patch = profileActivationPatch(previous, state, profileId);
     if (!patch) return;
@@ -270,11 +269,7 @@ export function ProfileStackEditor() {
     }
     // Active profile: re-apply its expanded stack as a stack edit
     // within its own settings bucket.
-    await Promise.all(
-      profileChain(next, profile.manifest.id).map((entry) =>
-        ensureBuiltinProfile(entry.manifest.id),
-      ),
-    );
+    await ensureAllBuiltinProfiles();
     const patch = stackPatch(values(), next, expandedProfileStack(next, profile.manifest.id));
     persistState(patch['appearance.profileState'] as ProfileState, patch);
   };

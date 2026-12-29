@@ -1,8 +1,6 @@
 # Host update + version switching — plan
 
-Status: **plan only, review complete 2026-12-29, approval
-deferred** (PLAN DECISIONS rows for host update D1-D2; do
-not implement until approved). Interim host scaffold:
+Status: **D1 approved 2026-12-29, D2 auto-update defaults pending in DECISIONS**. Interim host scaffold:
 `.dev/ops/host/` (Windows Scheduled Task / macOS LaunchAgent /
 systemd user unit running `supervise` + 5-minute ff-only
 `dev` update with restart-only-what-changed classification).
@@ -96,7 +94,7 @@ host, OS scheduler, or serving origin.
    list in the shipped Tauri updater flow (stable +
    `none` already work).
 
-## Decisions for the maintainer
+## Decisions
 
 Review verdict: the contract is sound and half the client
 half already ships, which settles the old D3 (Tauri
@@ -108,8 +106,8 @@ lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Manifest signing custody | Same CI-secret key as the shipped client updater / separate offline key for server manifests | Same custody, one mechanism; rotate by shipping a new pubkey in a release | Client updater keeps its current key; no server manifest exists |
-| D2 | Auto-update defaults | Self-hosted dev channel on, stable off / both off, opt-in only / both on | Dev on for dev-channel installs (matches the desktop today), stable opt-in; `update.channel: none` always wins | Desktop scaffold keeps 5-minute ff-only dev updates |
+| D1 | Manifest signing custody | Same CI-secret key as shipped client updater / separate offline key | **Reuse the shipped client updater key for host update manifests** | TODO |
+| D2 | Auto-update defaults | Dev on/stable opt-in / both off / both on | Recommendation: dev on, stable opt-in, `update.channel: none` wins | **Pending maintainer decision** |
 
 Sequencing: independent of Cordis/multipackage and deep
 links; slices 1-2 can land before multipackage step 4

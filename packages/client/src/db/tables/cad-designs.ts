@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** CAD designs, per user. `document` is the feature program
@@ -21,6 +22,7 @@ export const cadDesigns = pgTable(
   (table) => [
     index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('cad_designs', table.schemaVersion),
+    jsonbSizeCheck('cad_designs', table.document, 'document'),
   ],
 );
 

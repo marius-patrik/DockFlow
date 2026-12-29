@@ -23,7 +23,8 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.pool.statement_timeout).toBe(30_000);
     expect(resolved.pool.idle_in_transaction_session_timeout).toBe(60_000);
     expect(resolved.pool.application_name).toBe('dockflow-app');
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC -c log_min_duration_statement=1000');
+    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.slowLogMs).toBe(1000);
   });
 
   test('env overrides and PgBouncer mode are honoured', () => {
@@ -39,7 +40,8 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.mode).toBe('pgbouncer-transaction');
     expect(resolved.max).toBe(4);
     expect(resolved.pool.application_name).toBe('dockflow-app-2');
-    expect(resolved.pool.options).toContain('log_min_duration_statement=-1');
+    expect(resolved.slowLogMs).toBe(-1);
+    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
   });
 
   test('budget counts pool + listener per instance plus reserves', () => {
@@ -88,6 +90,32 @@ describe('cache-aside (§17)', () => {
     expect(() =>
       cacheKey({ tenantId: ' ', namespace: 'settings', version: 1, id: 'self' }),
     ).toThrow('cache key requires tenant');
+  });
+
+  test('workspace segment scopes the key and prefix-invalidates per workspace', async () => {
+    const key = cacheKey({
+      tenantId: 'user-1',
+      workspaceId: 'ws-9',
+      namespace: 'settings',
+      version: 1,
+      id: 'self',
+    });
+    expect(key).toBe('settings:v1:ws:ws-9:user-1:self');
+    expect(() =>
+      cacheKey({
+        tenantId: 'user-1',
+        workspaceId: ' ',
+        namespace: 'settings',
+        version: 1,
+        id: 'x',
+      }),
+    ).toThrow('workspace segment must not be empty');
+    const cache = createCacheAside<number>({ ttlMs: 1000, maxEntries: 10 });
+    await cache.get(key, async () => 1);
+    await cache.get('settings:v1:ws:ws-9:user-2:self', async () => 2);
+    await cache.get('settings:v1:ws:ws-10:user-1:self', async () => 3);
+    expect(cache.invalidatePrefix('settings:v1:ws:ws-9:')).toBe(2);
+    expect(cache.stats().entries).toBe(1);
   });
 
   test('hit, TTL expiry, delete-on-write and stats', async () => {
@@ -199,5 +227,52 @@ describe('observability (§21)', () => {
         pgStatStatements: true,
       }),
     ).toEqual([]);
+  });
+});
+
+describe('observability metrics round 2 (§21)', () => {
+  test('replication, archiver, index and storage facts map and alert', async () => {
+    const query = async (text: string) => {
+      if (text.includes('pg_stat_activity')) {
+        return {
+          rows: [{ connections: 5, max_connections: 100, long_transactions: 0, lock_waits: 0 }],
+        };
+      }
+      if (text.includes('pg_stat_replication')) return { rows: [{ lag_seconds: '90' }] };
+      if (text.includes('pg_stat_archiver')) {
+        return { rows: [{ failed_count: '2', last_failure_age_seconds: '30' }] };
+      }
+      if (text.includes('pg_stat_user_indexes')) {
+        return { rows: [{ unused: '25', index_bytes: '4096' }] };
+      }
+      if (text.includes('pg_database_size')) {
+        return { rows: [{ database_bytes: '1048576', workspace_count: '3' }] };
+      }
+      if (text.includes('pg_stat_user_tables')) return { rows: [{ live: 10, dead: 0 }] };
+      if (text.includes('pg_stat_database')) return { rows: [{ hit: 10, read: 0 }] };
+      if (text.includes('outbox_events')) return { rows: [{ oldest_seconds: null, pending: 0 }] };
+      return { rows: [] };
+    };
+    const snapshot = await collectDbObservability({
+      query,
+      pool: { total: 1, idle: 1, waiting: 0 },
+    });
+    expect(snapshot.replicationLagSeconds).toBe(90);
+    expect(snapshot.walArchiveFailures).toBe(2);
+    expect(snapshot.walArchiveLastFailureAgeSeconds).toBe(30);
+    expect(snapshot.unusedIndexes).toBe(25);
+    expect(snapshot.indexBytes).toBe(4096);
+    expect(snapshot.databaseBytes).toBe(1048576);
+    expect(snapshot.workspaceCount).toBe(3);
+    expect(snapshot.alerts).toContain('replication replay lag above 60s');
+    expect(snapshot.alerts).toContain('WAL archiving has recorded failures (pg_stat_archiver)');
+    expect(snapshot.alerts).toContain('more than 20 indexes have never been scanned');
+  });
+
+  test('compose deployment preloads pg_stat_statements and sampled auto_explain', async () => {
+    const compose = await Bun.file(new URL('../../../docker-compose.yml', import.meta.url)).text();
+    expect(compose).toContain('shared_preload_libraries=pg_stat_statements,auto_explain');
+    expect(compose).toContain('auto_explain.sample_rate=0.1');
+    expect(compose).toContain('auto_explain.log_parameter_max_length=0');
   });
 });

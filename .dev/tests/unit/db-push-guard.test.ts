@@ -23,6 +23,6 @@ describe('db:push production guard (row 121)', () => {
       readFileSync(path.join(import.meta.dir, '../../../package.json'), 'utf8'),
     ) as { scripts: Record<string, string> };
     expect(pkg.scripts['db:push']).toBe('bun run .dev/scripts/db-push.ts');
-    expect(pkg.scripts['db:migrate']).toBe('drizzle-kit migrate');
+    expect(pkg.scripts['db:migrate']).toBe('bun run .dev/scripts/db-migrate.ts');
   });
 });

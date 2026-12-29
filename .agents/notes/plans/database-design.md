@@ -258,8 +258,37 @@ filtering errors instead of silently updating zero rows.
   cache is measured necessary.
 - Partitioning is an operations tool (retention, vacuum, pruning) for
   append-only tables at tens of millions of rows: first candidates by
-  `created_at` month are `audit_events`, `doc_updates`, `messages`,
-  `search_chunks`, with pre-created partitions plus a default partition.
+  `created_at` month are `audit_events`, `outbox_events`, `doc_updates`,
+  `messages`, `search_chunks`, with pre-created partitions plus a
+  default partition. Trigger criteria, all measured before acting: a
+  candidate table passes ~50M rows or ~20 GB, its dominant queries
+  filter on the partition key (`created_at` range or `workspace_id`),
+  and vacuum/retention on the whole table measurably hurts (dead-tuple
+  ratio or autovacuum lag in `db.observability`). Monthly range
+  partitions are pre-created three months ahead by the maintenance job
+  (pg_partman where available, otherwise the same cron that runs the
+  outbox/idempotency sweeps); a default partition catches stragglers
+  and its row count is an alert, never a silent sink. Hash partitioning
+  by `workspace_id` is the shard-readiness rehearsal and only follows
+  the workspace_id backfill.
+- Write scaling order: batched/coalesced persistence for high-frequency
+  appends (doc updates debounce into one insert per flush window),
+  `COPY` for bulk import, unlogged staging tables for import/ETL
+  scratch, and the `FOR UPDATE SKIP LOCKED` job queue (partial pending
+  index) before any external broker. Shard-readiness invariants:
+  `workspace_id` on every tenant row, composite tenant FKs
+  `(workspace_id, parent_id)`, per-tenant uniques, and cross-workspace
+  features kept narrow and explicit (shares resolve through one
+  audited path), so a future shard-by-workspace split is a routing
+  change, not a schema rewrite.
+- Rebuildable projections and their rebuild paths: `search_chunks`
+  (re-chunk canonical rows via the outbox/job path; deleted on
+  trash/purge), document plaintext/word count (re-extract at snapshot
+  time), sheet cells (re-project from the workbook snapshot), unread
+  counts and `last_message_at` (recompute from `chat_messages` seq).
+  Every projection is derived data: dropping and rebuilding it loses
+  nothing canonical, and the rebuild runs per workspace so it never
+  crosses a tenant boundary.
 
 ## Backup, observability, testing
 

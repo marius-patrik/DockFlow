@@ -248,11 +248,11 @@ export function ImportExportDialog({
             {pendingEncrypted ? (
               <div className="flex flex-wrap items-end gap-1.5">
                 <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
-                  <Label className="text-xs">
+                  <Label htmlFor="keychain-import-export-password" className="text-xs">
                     {t('keychain.import.exportPassword', { defaultValue: 'Export password' })}
                   </Label>
                   <Input
-                    aria-label={t('keychain.import.exportPassword')}
+                    id="keychain-import-export-password"
                     type="password"
                     className="h-8"
                     value={importPassword}
@@ -348,11 +348,11 @@ export function ImportExportDialog({
             </h3>
             <div className="flex flex-wrap items-end gap-1.5">
               <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
-                <Label className="text-xs">
+                <Label htmlFor="keychain-export-password" className="text-xs">
                   {t('keychain.export.password', { defaultValue: 'Export password' })}
                 </Label>
                 <Input
-                  aria-label={t('keychain.export.password')}
+                  id="keychain-export-password"
                   type="password"
                   className="h-8"
                   autoComplete="new-password"

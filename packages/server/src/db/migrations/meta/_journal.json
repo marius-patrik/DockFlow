@@ -71,6 +71,34 @@
       "when": 1798552734599,
       "tag": "0009_workspace_rls_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798552005708,
+      "tag": "0010_jsonb_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798552005709,
+      "tag": "0011_auth_timestamptz_updated_at_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798552005710,
+      "tag": "0012_pg_stat_statements",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798552989169,
+      "tag": "0013_app_role_rls_enforcement",
+      "breakpoints": true
     }
   ]
 }

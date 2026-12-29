@@ -4,9 +4,7 @@ Decision: "plan custom links for basically every api
 action -> pick a look in setup opens settings but not profiles and themes
 tab".
 
-Status: **plan only, review complete 2026-12-29, approval
-deferred** (PLAN DECISIONS rows for deep links D1-D3; do
-not implement until approved).
+Status: **approved 2026-12-29 except signed share links deferred; TODO implementation**.
 
 The setup step "Pick a profile and theme" already deep-links
 in-app to Appearance → Profiles & themes via
@@ -123,7 +121,7 @@ Generated, everywhere the action already is:
 - Preferences → Links (later slice): link history, revoke for signed
   links, scheme-handler status.
 
-## Native scheme registration (dependency decision for the maintainer)
+## Native scheme registration
 
 Tauri deep links need `tauri-plugin-deep-link` (official plugin) in
 `apps/native`, plus per-OS registration (macOS bundle URL types,
@@ -147,7 +145,7 @@ the scheme is a spelling, not a separate system.
 4. **Signed share links:** after the invite/host-login
    rethink settles; expiry + revoke.
 
-## Open decisions for the maintainer
+## Decisions recorded 2026-12-29
 
 Review verdict: the projection design is right — one
 registry, three spellings, safety classes inherited from
@@ -160,6 +158,6 @@ lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Native scheme dependency | Approve `tauri-plugin-deep-link` for `dockflow://` / HTTPS form only | HTTPS first; approve the plugin when the native slice is scheduled, not before | No scheme handler; in-app intents keep working |
-| D2 | Write-link confirmation | Always confirm writes+gated / per-action trusted opt-out for own-device links | Always confirm — a link is untrusted input, form follows function | No write links exist |
-| D3 | Signed share links | Build after invite rethink / drop the slice | Defer until host-login-as-gate settles who a link admits | Links require the clicker's own session |
+| D1 | Scheme and host | `dockflow://` / HTTPS with host in link | **`dockflow://` action/resource links against the current host, no host in link; native handler plus web-client handler where the browser allows, fallback open inside client** | TODO |
+| D2 | Write-link confirmation | Always / never / setting | **Confirm before running, setting default on** | TODO |
+| D3 | Signed share links | Build / defer | **Deferred until invite/host-login rethink settles** | DECISIONS |

@@ -10,7 +10,7 @@ import {
 import { vaultToClient } from '../../../packages/server/src/keychain/vault-to-client';
 
 describe('keychain server helpers', () => {
-  test('router procedure names and order are unchanged', () => {
+  test('router exposes vault, items, hibp, serviceKeys and shares in order', () => {
     expect(Object.keys(keychainRouter._def.procedures)).toEqual([
       'vault.get',
       'vault.create',
@@ -25,6 +25,13 @@ describe('keychain server helpers', () => {
       'items.deleteForever',
       'items.emptyTrash',
       'hibp.range',
+      'serviceKeys.list',
+      'serviceKeys.set',
+      'serviceKeys.remove',
+      'shares.create',
+      'shares.list',
+      'shares.revoke',
+      'shares.redeem',
     ]);
   });
 

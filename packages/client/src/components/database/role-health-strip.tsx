@@ -53,6 +53,12 @@ export function RoleHealthStrip() {
       role: data.panel.exists ? data.panel.name : t('databasePanel.roleMissing'),
     }),
     t('databasePanel.roleOwnedTables', { owned: data.ownedTables, total: data.totalTables }),
+    t('databasePanel.roleRlsEnforcement', {
+      mode: data.enforcement.mode,
+      state: data.enforcement.enforced
+        ? t('databasePanel.roleRlsEnforced')
+        : t('databasePanel.roleRlsBypassable', { count: data.enforcement.blockers.length }),
+    }),
     ...data.warnings.map((warning) => t(WARNING_KEYS[warning])),
   ].join(' · ');
   return (

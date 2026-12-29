@@ -1,5 +1,7 @@
 import { index, integer, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { jsonbSizeCheck } from './jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * PDF annotations (highlights + sticky notes) for the PDF panel, per user.
@@ -33,8 +35,13 @@ export const pdfAnnotations = pgTable(
     color: text('color').notNull().default('yellow'),
     /** Selected text for highlights, note body for sticky notes. */
     text: text('text').notNull().default(''),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('pdf_annotations_user_file_idx').on(table.userId, table.fileKey)],
+  (table) => [
+    index('pdf_annotations_user_file_idx').on(table.userId, table.fileKey),
+    schemaVersionCheck('pdf_annotations', table.schemaVersion),
+    jsonbSizeCheck('pdf_annotations', table.rects, 'auxiliary'),
+  ],
 );

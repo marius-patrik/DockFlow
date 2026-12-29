@@ -124,10 +124,12 @@ export function PasswordGeneratorDialog({
         {mode === 'password' ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
-              <Label className="w-28 shrink-0 text-xs">
+              <Label htmlFor="keychain-generator-length" className="w-28 shrink-0 text-xs">
                 {t('keychain.generator.length', { defaultValue: 'Length' })}: {options.length}
               </Label>
               <Slider
+                id="keychain-generator-length"
+                aria-label={t('keychain.generator.length', { defaultValue: 'Length' })}
                 value={[options.length]}
                 min={8}
                 max={64}
@@ -142,17 +144,26 @@ export function PasswordGeneratorDialog({
             </div>
             {switches.map(({ key, label }) => (
               <div key={key} className="flex items-center justify-between gap-3">
-                <Label className="text-xs">{label}</Label>
-                <Switch size="sm" checked={Boolean(options[key])} onCheckedChange={toggle(key)} />
+                <Label htmlFor={`keychain-generator-${key}`} className="text-xs">
+                  {label}
+                </Label>
+                <Switch
+                  id={`keychain-generator-${key}`}
+                  size="sm"
+                  checked={Boolean(options[key])}
+                  onCheckedChange={toggle(key)}
+                />
               </div>
             ))}
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <Label className="w-28 shrink-0 text-xs">
+            <Label htmlFor="keychain-generator-words" className="w-28 shrink-0 text-xs">
               {t('keychain.generator.words', { defaultValue: 'Words' })}: {wordCount}
             </Label>
             <Slider
+              id="keychain-generator-words"
+              aria-label={t('keychain.generator.words', { defaultValue: 'Words' })}
               value={[wordCount]}
               min={3}
               max={10}

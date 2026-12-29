@@ -75,6 +75,12 @@ const KeychainBridgeHost = lazy(() =>
     default: m.KeychainBridgeHost,
   })),
 );
+// Keychain share recipient: `#keychain-share=…` links open signed out.
+const KeychainShareRedeemHost = lazy(() =>
+  import('@/components/keychain/keychain-share-redeem-host').then((m) => ({
+    default: m.KeychainShareRedeemHost,
+  })),
+);
 
 import type { AppRouter } from '@dockflow/server/trpc';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
@@ -118,10 +124,9 @@ import {
 import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import {
-  ensureBuiltinProfile,
+  ensureAllBuiltinProfiles,
   parseProfileState,
   profileActivationPatch,
-  profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
@@ -281,9 +286,7 @@ function DockflowShell() {
     if (!target || preferredSwitchRef.current === target) return;
     preferredSwitchRef.current = target;
     void (async () => {
-      await Promise.all(
-        profileChain(state, target).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
-      );
+      await ensureAllBuiltinProfiles();
       const current = parseProfileState(getSettingsValues()['appearance.profileState']);
       const patch = profileActivationPatch(getSettingsValues(), current, target);
       if (patch) updateSettingsValues(patch);
@@ -668,6 +671,7 @@ function DockflowShell() {
       <ContextProducers />
       <Suspense fallback={null}>
         <KeychainBridgeHost />
+        <KeychainShareRedeemHost />
       </Suspense>
       <LazyDialogs paletteOpen={paletteOpen} setPaletteOpen={setPaletteOpen} />
       {shortcutsOpen ? (

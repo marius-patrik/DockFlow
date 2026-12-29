@@ -10,6 +10,8 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { jsonbSizeCheck } from './jsonb-size-check';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * DB slice 3 foundation (PLAN row 116, issue #296): append-only
@@ -33,12 +35,15 @@ export const auditEvents = pgTable(
     entityId: text('entity_id'),
     metadata: jsonb('metadata').notNull().default({}),
     requestId: text('request_id'),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index('audit_events_user_created_idx').on(table.userId, table.createdAt),
     index('audit_events_entity_idx').on(table.entityType, table.entityId),
     check('audit_events_actor_type', sql`${table.actorType} in ('user', 'token', 'system')`),
+    schemaVersionCheck('audit_events', table.schemaVersion),
+    jsonbSizeCheck('audit_events', table.metadata, 'auxiliary'),
   ],
 );
 
@@ -53,6 +58,7 @@ export const outboxEvents = pgTable(
     topic: text('topic').notNull(),
     payload: jsonb('payload').notNull().default({}),
     attempts: integer('attempts').notNull().default(0),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }),
   },
@@ -60,6 +66,8 @@ export const outboxEvents = pgTable(
     index('outbox_events_user_idx').on(table.userId),
     index('outbox_events_pending_idx').on(table.createdAt).where(sql`${table.deliveredAt} is null`),
     check('outbox_events_attempts_nonnegative', sql`${table.attempts} >= 0`),
+    schemaVersionCheck('outbox_events', table.schemaVersion),
+    jsonbSizeCheck('outbox_events', table.payload, 'auxiliary'),
   ],
 );
 

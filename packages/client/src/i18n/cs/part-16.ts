@@ -303,6 +303,12 @@ export default {
     roleWarningMigrationUrlSameUser: 'migrační a aplikační URL sdílejí uživatele',
     roleWarningPanelMissing: 'role panelu chybí',
     roleWarningPanelPrivileged: 'role panelu je privilegovaná nebo se může přihlašovat',
+    roleRlsEnforcement: 'Vynucení RLS ({{mode}}): {{state}}',
+    roleRlsEnforced: 'vynucené',
+    roleRlsBypassable_one: 'obejitelné ({{count}} překážka)',
+    roleRlsBypassable_few: 'obejitelné ({{count}} překážky)',
+    roleRlsBypassable_many: 'obejitelné ({{count}} překážek)',
+    roleRlsBypassable_other: 'obejitelné ({{count}} překážek)',
   },
   terminalPanel: {
     newWithProfile: 'Nový terminál: {{name}}',

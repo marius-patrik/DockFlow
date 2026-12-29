@@ -15,6 +15,9 @@ export interface DbAlertInput {
   deadTupleRatio: number;
   cacheHitRatio: number;
   pgStatStatements: boolean;
+  replicationLagSeconds?: number | null;
+  walArchiveFailures?: number;
+  unusedIndexes?: number;
 }
 
 export function evaluateDbAlerts(input: DbAlertInput): string[] {
@@ -31,6 +34,19 @@ export function evaluateDbAlerts(input: DbAlertInput): string[] {
   if (input.deadTupleRatio > 0.2) alerts.push('dead tuples above 20% of live tuples');
   if (input.cacheHitRatio > 0 && input.cacheHitRatio < 0.9) {
     alerts.push('buffer cache hit ratio below 90%');
+  }
+  if (
+    input.replicationLagSeconds !== null &&
+    input.replicationLagSeconds !== undefined &&
+    input.replicationLagSeconds > 60
+  ) {
+    alerts.push('replication replay lag above 60s');
+  }
+  if ((input.walArchiveFailures ?? 0) > 0) {
+    alerts.push('WAL archiving has recorded failures (pg_stat_archiver)');
+  }
+  if ((input.unusedIndexes ?? 0) > 20) {
+    alerts.push('more than 20 indexes have never been scanned');
   }
   if (!input.pgStatStatements) {
     alerts.push('pg_stat_statements not enabled (shared_preload_libraries)');

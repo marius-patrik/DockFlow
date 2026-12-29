@@ -447,6 +447,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--material-saturation': [
     {
+      area: 'client',
+      count: 1,
+    },
+    {
       area: 'index.css',
       count: 1,
     },
@@ -486,12 +490,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--menu-row-gap': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--menu-row-min-height': [
     {
       area: 'index.css',
       count: 1,
