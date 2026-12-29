@@ -23,6 +23,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { appendDocUpdate } from '../doc-log';
+import { documentPlaintext } from '../document-plaintext';
 import {
   convertToPdf,
   isBinaryPandocFormat,
@@ -37,6 +38,7 @@ import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote
 import { syncNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
+import { replaceSearchChunks } from '../search-projection';
 import { withTypstPreamble } from '../tiptap-typst';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import {
@@ -243,6 +245,19 @@ export const documentProceduresPart03 = {
             sourceId: row.id,
             name: values.title || 'Untitled document',
           });
+          // Promote document plaintext into the search projection
+          // (database.md §3) in the same transaction as the save, so
+          // it is queryable via search/MCP, not only inside JSONB.
+          await replaceSearchChunks(tx as never, {
+            userId: ctx.session.user.id,
+            entityType: 'document',
+            entityId: input.fileKey,
+            title: values.title,
+            body: documentPlaintext({
+              content: values.content,
+              sourceText: values.sourceText,
+            }),
+          });
           await appendDocUpdate(tx, {
             nodeId,
             workspaceId,
@@ -272,6 +287,15 @@ export const documentProceduresPart03 = {
             ),
           )
           .returning({ id: documentStates.id });
+        if (deleted.length > 0) {
+          await replaceSearchChunks(db as never, {
+            userId: ctx.session.user.id,
+            entityType: 'document',
+            entityId: input.fileKey,
+            title: '',
+            body: '',
+          });
+        }
         return { deleted: deleted.length > 0 };
       }),
     list: protectedProcedure.query(async ({ ctx }) => {
