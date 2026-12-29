@@ -535,8 +535,7 @@ try {
   let echoed = '';
   for (let attempt = 0; attempt < 30 && !echoed; attempt++) {
     await page.waitForTimeout(500);
-    if (/(^|[\r\n])dockflow-e2e-ok[\r\n]/.test(terminalOutput.join('')))
-      echoed = 'dockflow-e2e-ok';
+    if (/(^|[\r\n])dockflow-e2e-ok[\r\n]/.test(terminalOutput.join(''))) echoed = 'dockflow-e2e-ok';
   }
   check(
     'terminal echo executes in PTY',
