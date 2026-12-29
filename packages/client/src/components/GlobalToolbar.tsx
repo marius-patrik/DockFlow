@@ -1,5 +1,5 @@
 import { ChevronDown, CircleHelp, Ellipsis } from 'lucide-react';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { ToolbarDropdownItems } from '@/components/toolbar-items';
@@ -166,13 +166,21 @@ function ToolbarRow({
 
   // Overflow: measure a hidden clone row once per action set, then fit
   // as many buttons as the container allows; the rest go to "More".
-  const containerRef = useRef<HTMLDivElement>(null);
+  // The container is state via a callback ref, not a plain ref: this
+  // row renders null while no panel contributes actions (the shell at
+  // startup), and the toolbar element mounts only when the first
+  // action set arrives (e.g. opening Document). An effect keyed on
+  // region alone ran once against the null render, never observed the
+  // mounted container, and `available` stayed Infinity — every action
+  // rendered and the titlebar row clipped at 1600px instead of
+  // overflowing into "More". Layout effect, so the first measured
+  // width lands before paint.
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(Number.POSITIVE_INFINITY);
   const [widths, setWidths] = useState<number[]>([]);
 
-  useEffect(() => {
-    const container = containerRef.current;
+  useLayoutEffect(() => {
     if (!container || region === 'sidebar') return;
     const observer = new ResizeObserver(() =>
       setAvailable((prev) => (prev === container.clientWidth ? prev : container.clientWidth)),
@@ -180,7 +188,7 @@ function ToolbarRow({
     observer.observe(container);
     setAvailable(container.clientWidth);
     return () => observer.disconnect();
-  }, [region]);
+  }, [container, region]);
 
   useLayoutEffect(() => {
     void [actions, showLabel, focus]; // trigger only: re-measure when the action set or label mode changes
@@ -208,6 +216,7 @@ function ToolbarRow({
   // Overflow by priority (UX §20 Shell): the highest-priority actions
   // stay visible, the rest move into "More"; both keep registration
   // order. Target chip budget (max-w-32 + gap) plus the `?` reserve.
+  const reservedPx = (focus ? 136 : 0) + (helpTopic ? 32 : 0);
   const { visible, overflow } =
     region === 'sidebar' || !Number.isFinite(available)
       ? { visible: actions, overflow: [] as ToolbarAction[] }
@@ -215,18 +224,41 @@ function ToolbarRow({
           actions,
           widths,
           available,
-          (focus ? 132 : 0) + (helpTopic ? 32 : 0),
+          reservedPx,
           GAP_PX,
           OVERFLOW_BUTTON_PX,
         );
+  // Width is the full measured row, never the partitioned row:
+  // with basis auto the container's allocation follows its visible
+  // content, so each partition shrink fed the ResizeObserver a
+  // smaller `available` and the row cascaded down to More+help alone
+  // (measured at 1600px). A constant basis makes the allocation a
+  // function of the titlebar and the full action set only; the
+  // partition then fits inside it and stays put. The More button's
+  // width joins once something actually overflows. Width, not
+  // flex-basis: intrinsic sizing up the shell-element chain reads a
+  // definite width but ignores a nested item's flex-basis (measured:
+  // basis 384px still allocated 52px).
+  const measuredTotalPx =
+    widths.length === actions.length && actions.length > 0
+      ? reservedPx +
+        widths.reduce((sum, width) => sum + width, 0) +
+        GAP_PX * Math.max(0, actions.length - 1) +
+        (overflow.length > 0 ? OVERFLOW_BUTTON_PX : 0)
+      : undefined;
 
   return (
     <div
-      ref={containerRef}
+      ref={setContainer}
       data-global-toolbar
-      className={`relative flex min-w-0 items-center gap-0.5 ${
+      className={`relative flex min-w-0 shrink items-center gap-0.5 ${
         region === 'sidebar' ? 'flex-wrap' : 'overflow-hidden'
       }`}
+      style={
+        region === 'sidebar' || measuredTotalPx === undefined
+          ? undefined
+          : { width: `${measuredTotalPx}px` }
+      }
     >
       {focus ? (
         <>
