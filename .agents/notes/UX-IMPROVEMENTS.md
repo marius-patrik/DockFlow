@@ -1117,7 +1117,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   23.48 ms, video 60.02 ms, appearance 67.75 ms, editor 70.90 ms —
   recorded, no budget; live-client latency is measured on the desktop
   verify rows. Screenshot evidence (specimen from real schema/nav/
-  history logic): `~/workspace/screenshots/todo-settings-ux/`.)
+  history logic): `~/workspace/screenshots/todo-settings-ux/`.
+  Grouping is configurable (`general.settingsNavGrouping`:
+  intent/flat/alphabetical, unit tests ux-settings-help) and
+  `scripts/latency-check.ts` now measures live settings section open
+  (click → paint, aria-current verified; dev median 354 ms under VM
+  load 2026-12-29, samples 621/295/541/142/354). Live capture:
+  `~/workspace/screenshots/ux-settings-help/preferences-ia.png`.)
 - [x] **P0** Every setting: label, one-line consequence description,
   live preview/apply, changed-from-default dot, per-setting reset,
   validation inline with recovery (never silent clamp). (Schema-driven
@@ -1170,7 +1176,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   Revert writes the previous value back through the form; EN/CS/SK,
   unit tests `tests/unit/settings-history.test.ts` + ux-checklist-d.
   Screenshot evidence (specimen from real history records showing all
-  three layers): `~/workspace/screenshots/todo-settings-ux/`.)
+  three layers): `~/workspace/screenshots/todo-settings-ux/`. Form
+  persist diffs against the last persisted snapshot (diffing live
+  values recorded nothing, since edits apply live first — found and
+  fixed headlessly 2026-12-29); live capture of a real toggle with
+  layer attribution:
+  `~/workspace/screenshots/ux-settings-help/settings-history.png`.)
 
 ## 16. Help, docs & support in-app
 
@@ -1221,7 +1232,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   real theme tokens. Live app capture verified 2026-12-29: command
   palette query 'keyboard shortcuts' signed out shows Help scope with
   6 results incl. docs entry;
-  workspace/screenshots/help-docs-search-2-palette.png.)
+  workspace/screenshots/help-docs-search-2-palette.png. Live capture
+  2026-12-29: palette query 'keychain vault' in Help scope shows the
+  Keychain topic + 5.10 Keychain Docs entry;
+  `~/workspace/screenshots/ux-settings-help/help-docs-search.png`.)
 - [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
