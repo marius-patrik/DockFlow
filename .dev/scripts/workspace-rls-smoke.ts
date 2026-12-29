@@ -13,8 +13,14 @@
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/workspace-rls-smoke.ts
  */
 import { createHash, randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolClient } from 'pg';
+import { eraseAccountData, planAccountErasure } from '../../packages/server/src/account-erasure';
+import { LocalBlobStore } from '../../packages/server/src/blob-store';
+import { runBlobGc } from '../../packages/server/src/blob-upload';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
 import { resolveNodeAccess } from '../../packages/server/src/node-permissions';
@@ -36,6 +42,8 @@ const suffix = `${process.pid}-${Date.now().toString(36)}`;
 const userA = `rls-a-${suffix}`;
 const userB = `rls-b-${suffix}`;
 const userC = `rls-c-${suffix}`;
+const userD = `rls-d-${suffix}`;
+const userE = `rls-e-${suffix}`;
 const wsA = randomUUID();
 const wsB = randomUUID();
 const role = `dockflow_rls_test_${process.pid}`;
@@ -446,9 +454,258 @@ try {
       (counts.other_tenant_nodes ?? 0) >= 2,
     JSON.stringify(counts),
   );
+  // Account erasure (database.md §2 remainder): D erases itself with
+  // a transfer of the shared team workspace to E; neighbours, the
+  // audit trail and a shared blob survive, everything D-owned goes,
+  // and blob GC then collects only the sole-owned blob past grace.
+  const wsPersonalD = randomUUID();
+  const wsPersonalE = randomUUID();
+  const wsTeam = randomUUID();
+  const wsNeighbours = randomUUID();
+  const folderD = randomUUID();
+  const childE = randomUUID();
+  const emailD = `${userD}@test.invalid`;
+  await pool.query(
+    `insert into "user" (id, name, email, email_verified, created_at, updated_at)
+     values ($1, 'Erase D', $2, true, now(), now()), ($3, 'Neighbour E', $4, true, now(), now())`,
+    [userD, emailD, userE, `${userE}@test.invalid`],
+  );
+  await pool.query(
+    `insert into workspaces (id, owner_id, name, slug, kind) values
+       ($1, $2, 'Personal', $3, 'personal'),
+       ($4, $5, 'Personal', $6, 'personal'),
+       ($7, $2, 'Team', $8, 'shared'),
+       ($9, $5, 'Neighbours', $10, 'shared')`,
+    [
+      wsPersonalD,
+      userD,
+      `personal-d-${suffix}`,
+      wsPersonalE,
+      userE,
+      `personal-e-${suffix}`,
+      wsTeam,
+      `team-${suffix}`,
+      wsNeighbours,
+      `neighbours-${suffix}`,
+    ],
+  );
+  await pool.query(
+    `insert into workspace_members (workspace_id, user_id, role) values
+       ($1, $2, 'owner'), ($3, $4, 'owner'),
+       ($5, $2, 'owner'), ($5, $4, 'member'),
+       ($6, $4, 'owner'), ($6, $2, 'member')`,
+    [wsPersonalD, userD, wsPersonalE, userE, wsTeam, wsNeighbours],
+  );
+  await pool.query(
+    `insert into session (id, expires_at, token, created_at, updated_at, user_id)
+     values ($1, now() + interval '1 day', $2, now(), now(), $3)`,
+    [randomUUID(), `session-${suffix}`, userD],
+  );
+  await pool.query(
+    `insert into mcp_tokens (id, user_id, name, token_hash, prefix)
+     values ($1, $2, 'erase me', $3, 'dfmcp_erase')`,
+    [randomUUID(), userD, createHash('sha256').update(`mcp-${suffix}`).digest('hex')],
+  );
+  const vaultD = randomUUID();
+  const itemD = randomUUID();
+  await pool.query(
+    `insert into keychain_vaults (id, user_id, kdf_salt, kdf_params, wrapped_key, recovery_salt, recovery_wrapped_key)
+     values ($1, $2, 'salt', '{}'::jsonb, 'wrapped', 'rsalt', 'rwrapped')`,
+    [vaultD, userD],
+  );
+  await pool.query(
+    `insert into keychain_items (id, vault_id, user_id, type, encrypted_payload)
+     values ($1, $2, $3, 'login', 'ciphertext')`,
+    [itemD, vaultD, userD],
+  );
+  await pool.query(
+    `insert into keychain_shares (id, user_id, item_id, token_hash, encrypted_payload, expires_at)
+     values ($1, $2, $3, $4, 'ciphertext', now() + interval '1 day')`,
+    [randomUUID(), userD, itemD, createHash('sha256').update(`share-${suffix}`).digest('hex')],
+  );
+  await pool.query(
+    `insert into verification (id, identifier, value, expires_at, created_at, updated_at)
+     values ($1, $2, 'code', now() + interval '1 hour', now(), now())`,
+    [randomUUID(), emailD],
+  );
+  await pool.query(
+    `insert into idempotency_keys (actor_id, key, request_hash, status, response, expires_at)
+     values ($1, $2, $3, 'completed', '{}'::jsonb, now() + interval '1 day')`,
+    [userD, `erase-${suffix}`, 'a'.repeat(64)],
+  );
+  await pool.query(
+    `insert into audit_events (workspace_id, user_id, actor_type, actor_id, action, entity_type, entity_id)
+     values ($1, $2, 'user', $2, 'workspace.created', 'workspace', $1::text)`,
+    [wsTeam, userD],
+  );
+  await pool.query(
+    `insert into outbox_events (workspace_id, user_id, topic, payload)
+     values ($1, $2, 'workspace.member.changed', '{}'::jsonb)`,
+    [wsPersonalD, userD],
+  );
+  await pool.query(
+    `insert into nodes (id, owner_id, workspace_id, parent_id, kind, name) values
+       ($1, $2, $3, null, 'folder', 'D folder'),
+       ($4, $5, $3, $1, 'document', 'E doc under D folder')`,
+    [folderD, userD, wsTeam, childE, userE],
+  );
+
+  // Blobs: one shared with E's personal workspace, one sole-owned by
+  // D; both aged past the GC grace period before erasure.
+  const blobDir = await mkdtemp(path.join(tmpdir(), 'dockflow-erasure-blobs-'));
+  const store = new LocalBlobStore(blobDir);
+  const sharedBlob = await store.put(new TextEncoder().encode(`shared ${suffix}`));
+  const soleBlob = await store.put(new TextEncoder().encode(`sole ${suffix}`));
+  const aged = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  for (const blob of [sharedBlob, soleBlob]) {
+    await pool.query(
+      `insert into blobs (sha256, size_bytes, storage_key, created_at)
+       values ($1, $2, $3, $4)
+       on conflict (sha256) do update set created_at = excluded.created_at`,
+      [blob.sha256, blob.sizeBytes, blob.storageKey, aged],
+    );
+  }
+  await pool.query(
+    `insert into file_versions (node_id, workspace_id, version_no, blob_sha, created_by) values
+       ($1, $2, 1, $3, $4),
+       ($5, $6, 1, $3, $7),
+       ($8, $2, 1, $9, $4)`,
+    [
+      randomUUID(),
+      wsPersonalD,
+      sharedBlob.sha256,
+      userD,
+      randomUUID(),
+      wsPersonalE,
+      userE,
+      randomUUID(),
+      soleBlob.sha256,
+    ],
+  );
+
+  const erasureWorkspaces = [
+    {
+      id: wsPersonalD,
+      slug: `personal-d-${suffix}`,
+      kind: 'personal',
+      ownerId: userD,
+      memberIds: [userD],
+    },
+    {
+      id: wsTeam,
+      slug: `team-${suffix}`,
+      kind: 'shared',
+      ownerId: userD,
+      memberIds: [userD, userE],
+    },
+    {
+      id: wsNeighbours,
+      slug: `neighbours-${suffix}`,
+      kind: 'shared',
+      ownerId: userE,
+      memberIds: [userE, userD],
+    },
+  ];
+  const refused = planAccountErasure({
+    userId: userD,
+    email: emailD,
+    confirmEmail: emailD,
+    effectiveRole: 'member',
+    otherAccountCount: 1,
+    workspaces: erasureWorkspaces,
+  });
+  check(
+    'account erasure refuses shared-owner without transfer',
+    'refusals' in refused &&
+      refused.refusals.some((refusal) => refusal.code === 'shared-workspace-owner'),
+  );
+  const planned = planAccountErasure({
+    userId: userD,
+    email: emailD,
+    confirmEmail: emailD,
+    effectiveRole: 'member',
+    otherAccountCount: 1,
+    workspaces: erasureWorkspaces,
+    transfers: [{ workspaceId: wsTeam, toUserId: userE }],
+  });
+  if (!('plan' in planned)) throw new Error('account erasure plan refused unexpectedly');
+  const accountErased = await db.transaction((tx) =>
+    eraseAccountData(tx, { userId: userD, email: emailD, plan: planned.plan }),
+  );
+  check(
+    'account erasure counts sessions, tokens and Keychain secrets',
+    accountErased.counts.sessions === 1 &&
+      accountErased.counts.mcpTokens === 1 &&
+      accountErased.counts.keychainVaults === 1 &&
+      accountErased.counts.keychainItems === 1 &&
+      accountErased.counts.keychainShares === 1 &&
+      accountErased.reparentedNeighbourNodes === 1,
+    JSON.stringify(accountErased.counts),
+  );
+  const afterAccount = await pool.query(
+    `select
+       (select count(*)::int from "user" where id = $1) as user_rows,
+       (select count(*)::int from session where user_id = $1) as session_rows,
+       (select count(*)::int from mcp_tokens where user_id = $1) as token_rows,
+       (select count(*)::int from keychain_vaults where user_id = $1) as vault_rows,
+       (select count(*)::int from keychain_items where user_id = $1) as item_rows,
+       (select count(*)::int from verification where identifier = $2) as verification_rows,
+       (select count(*)::int from idempotency_keys where actor_id = $1) as idempotency_rows,
+       (select count(*)::int from workspaces where id = $3) as personal_rows,
+       (select owner_id from workspaces where id = $4) as team_owner,
+       (select role from workspace_members where workspace_id = $4 and user_id = $5) as team_e_role,
+       (select count(*)::int from workspace_members where user_id = $1) as membership_rows,
+       (select count(*)::int from workspaces where id = $6) as neighbour_ws_rows,
+       (select parent_id from nodes where id = $7) as child_parent,
+       (select count(*)::int from audit_events where entity_id = $4::text and user_id is null) as audit_rows,
+       (select count(*)::int from outbox_events where user_id = $1) as outbox_rows`,
+    [userD, emailD, wsPersonalD, wsTeam, userE, wsNeighbours, childE],
+  );
+  const accountCounts = afterAccount.rows[0] as Record<string, unknown>;
+  check(
+    'account erasure hard-deletes account, neighbours and audit survive',
+    accountCounts.user_rows === 0 &&
+      accountCounts.session_rows === 0 &&
+      accountCounts.token_rows === 0 &&
+      accountCounts.vault_rows === 0 &&
+      accountCounts.item_rows === 0 &&
+      accountCounts.verification_rows === 0 &&
+      accountCounts.idempotency_rows === 0 &&
+      accountCounts.personal_rows === 0 &&
+      accountCounts.team_owner === userE &&
+      accountCounts.team_e_role === 'owner' &&
+      accountCounts.membership_rows === 0 &&
+      accountCounts.neighbour_ws_rows === 1 &&
+      accountCounts.child_parent === null &&
+      accountCounts.audit_rows === 1 &&
+      accountCounts.outbox_rows === 0,
+    JSON.stringify(accountCounts),
+  );
+
+  // Blob GC proof: the shared blob keeps E's reference and bytes;
+  // the sole-owned blob, now unreferenced past grace, is collected.
+  await runBlobGc(db, store, { graceMs: 7 * 24 * 60 * 60 * 1000 });
+  const blobRows = await pool.query('select sha256 from blobs where sha256 in ($1, $2)', [
+    sharedBlob.sha256,
+    soleBlob.sha256,
+  ]);
+  check(
+    'blob GC keeps shared blob, collects sole-owned past grace',
+    blobRows.rows.length === 1 &&
+      blobRows.rows[0]?.sha256 === sharedBlob.sha256 &&
+      (await store.head(sharedBlob.sha256)) !== null &&
+      (await store.head(soleBlob.sha256)) === null,
+  );
+  await rm(blobDir, { recursive: true, force: true });
 } finally {
   await pool
-    .query('delete from "user" where id in ($1, $2, $3)', [userA, userB, userC])
+    .query('delete from "user" where id in ($1, $2, $3, $4, $5)', [
+      userA,
+      userB,
+      userC,
+      userD,
+      userE,
+    ])
     .catch(() => undefined);
   await pool.query(`drop owned by ${role}`).catch(() => undefined);
   await pool.query(`drop role if exists ${role}`).catch(() => undefined);
