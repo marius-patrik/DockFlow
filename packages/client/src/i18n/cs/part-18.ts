@@ -123,4 +123,19 @@ export default {
     transferAction: 'Převést vlastnictví',
     transferCancel: 'Ponechat vlastnictví',
   },
+  remote: {
+    verifyTitle: 'Ověření přihlášení a serve',
+    verifyVerified: 'ověřeno ze stavu Tailscale',
+    verifyPending: 'čeká se',
+    verifyBlocked: 'blokováno',
+    verifyHint:
+      'Ověřeno je až tehdy, když všechny kroky projdou v živém stavu Tailscale. Samotné přihlášení vyžaduje účet správce.',
+    verifyInstalled: 'Tailscale nainstalován',
+    verifyDaemon: 'Daemon běží',
+    verifyLoggedIn: 'Přihlášeno (backend Running)',
+    verifyServe: 'Serve mapuje / na klienta Dockflow',
+    verifyShareUrl: 'Sdílená URL odpovídá tomuto uzlu',
+    verifyTailnetOnly: 'Pouze tailnet (bez funnelu)',
+    verifyHealth: 'Žádná zdravotní varování ani expirovaný klíč',
+  },
 };

@@ -123,4 +123,19 @@ export default {
     transferAction: 'Transfer ownership',
     transferCancel: 'Keep ownership',
   },
+  remote: {
+    verifyTitle: 'Login and serve verification',
+    verifyVerified: 'verified from Tailscale status',
+    verifyPending: 'waiting',
+    verifyBlocked: 'blocked',
+    verifyHint:
+      'Verified only when every step passes in the live Tailscale status. Sign-in itself needs the maintainer account.',
+    verifyInstalled: 'Tailscale installed',
+    verifyDaemon: 'Daemon running',
+    verifyLoggedIn: 'Logged in (backend Running)',
+    verifyServe: 'Serve maps / to the Dockflow client',
+    verifyShareUrl: 'Share URL matches this node',
+    verifyTailnetOnly: 'Tailnet only (no funnel)',
+    verifyHealth: 'No health warnings or expired key',
+  },
 };
