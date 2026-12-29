@@ -26,6 +26,7 @@ import { formatCount } from '@/lib/number-format/format-count';
 import { permissionDecisionRecord } from '@/lib/panel-ux/permission-decision-record';
 import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
+import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -363,17 +364,31 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
     }
     setError(null);
     lastPromptRef.current = trimmed;
-    let id = sessionIdRef.current;
-    if (!id || phase === 'stopped' || phase === 'error') {
-      id = await startSession();
-      if (!id) return;
-    }
+    // Optimistic echo (§10): the prompt shows before the session
+    // starts; a failed start rolls the echo back and restores the
+    // draft and context chips.
+    const optimisticId = `local-${Date.now()}`;
     if (!skipUserAppend) {
       appendTranscript({
-        id: `local-${Date.now()}`,
+        id: optimisticId,
         role: 'user',
         parts: [{ type: 'text', text: trimmed }, ...(contextPart ? [contextPart] : [])],
       });
+      setDraft('');
+    }
+    let id = sessionIdRef.current;
+    if (!id || phase === 'stopped' || phase === 'error') {
+      id = await startSession();
+      if (!id) {
+        if (!skipUserAppend) {
+          setMessages((current) => removeOptimisticMessage(current, optimisticId));
+          setDraft(text);
+          if (chips.length > 0) useContextBus.getState().addChips(chips);
+        }
+        return;
+      }
+    }
+    if (!skipUserAppend) {
       try {
         await client.agent.messages.append.mutate({
           conversationId: conversation.id,
@@ -382,10 +397,14 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
         });
         onPersistedRef.current();
       } catch (persistError) {
+        setMessages((current) => removeOptimisticMessage(current, optimisticId));
+        setDraft(text);
+        if (chips.length > 0) useContextBus.getState().addChips(chips);
         toast.add({
           title: 'Could not save your message',
           description: persistError instanceof Error ? persistError.message : undefined,
         });
+        return;
       }
     }
     setDraft('');

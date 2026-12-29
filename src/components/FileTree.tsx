@@ -68,6 +68,7 @@ import {
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { ChunkedRows } from './ChunkedRows';
 import { FileTreeDialog } from './FileTreeDialog';
 import { useFileTreeMutations } from './FileTreeMutations';
 import { DirectoryNode, NestedFileNode } from './FileTreeNodes';
@@ -819,7 +820,7 @@ export function FileTree({
           ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span
-              className="ml-auto shrink-0 font-mono text-mini"
+              className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
               style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
             >
               {decorationFor(entry.path)}
@@ -1045,10 +1046,16 @@ export function FileTree({
             ) : (
               <>
                 {inlineEditor?.createParentPath === '' ? inlineEditor.node : null}
-                {groupNestedEntries(
-                  sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
-                  nestingPatterns,
-                ).map(({ entry, nested }) => renderEntry(entry, 0, nested))}
+                <ChunkedRows
+                  rows={groupNestedEntries(
+                    sortExplorerEntries(
+                      visibleEntries(root.data.entries),
+                      sortOrder,
+                      i18n.language,
+                    ),
+                    nestingPatterns,
+                  ).map(({ entry, nested }) => renderEntry(entry, 0, nested))}
+                />
               </>
             )}
           </div>
