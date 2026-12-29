@@ -1,5 +1,6 @@
 import { auditEvents, outboxEvents } from '@dockflow/client/db/audit-schema';
 import { sql } from 'drizzle-orm';
+import { notifyPayload } from './notify-payload';
 import type { requireDb } from './procedure';
 
 /**
@@ -79,5 +80,5 @@ export async function writeAuditAndOutbox(
     payload: redactAuditValue(input.payload ?? {}) as Record<string, unknown>,
     requestId: input.requestId ?? null,
   });
-  await tx.execute(sql`select pg_notify('dockflow_outbox', ${input.topic})`);
+  await tx.execute(sql`select pg_notify('dockflow_outbox', ${notifyPayload(input.topic)})`);
 }

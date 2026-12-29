@@ -3,12 +3,14 @@ import { registerMediaBlobs } from './blob-register-media';
 import { LocalBlobStore } from './blob-store';
 import { runBlobGc } from './blob-upload';
 import { sweepExpiredIdempotencyKeys } from './idempotency';
+import { NODE_TRASH_DEFAULT_RETENTION_DAYS, purgeExpiredTrashedNodes } from './node-trash';
 import { backfillNodes } from './nodes-backfill';
 
 /**
  * Periodic database maintenance (DB wiring): nodes backfill for
- * existing document types, blob GC, and the idempotency expiry
- * sweep. Each job is idempotent and bounded, so overlapping ticks
+ * existing document types, blob GC, the idempotency expiry sweep,
+ * the trashed-node retention purge (database.md §11). Each
+ * job is idempotent and bounded, so overlapping ticks
  * and multiple server instances are safe; a failing job logs and
  * the next tick retries — maintenance never takes the API down.
  * Interval is env-tunable (`DOCKFLOW_DB_MAINTENANCE_MS`, default
@@ -20,6 +22,7 @@ interface DbMaintenanceResult {
   mediaRegistered: number;
   blobsDeleted: number;
   idempotencyDeleted: number;
+  nodesPurged: number;
 }
 
 async function runDbMaintenance(
@@ -32,6 +35,7 @@ async function runDbMaintenance(
     mediaRegistered: 0,
     blobsDeleted: 0,
     idempotencyDeleted: 0,
+    nodesPurged: 0,
   };
   try {
     const backfill = await backfillNodes(db);
@@ -74,6 +78,27 @@ async function runDbMaintenance(
     }
   } catch (error) {
     console.error('[db-maintenance] idempotency sweep failed:', error);
+  }
+  try {
+    // Fail-closed: an unparsable retention never purges anything.
+    const rawRetention = process.env.DOCKFLOW_NODE_TRASH_RETENTION_DAYS;
+    const retentionDays =
+      rawRetention === undefined
+        ? NODE_TRASH_DEFAULT_RETENTION_DAYS
+        : Number.parseInt(rawRetention, 10);
+    if (!Number.isSafeInteger(retentionDays) || retentionDays <= 0) {
+      console.error(
+        `[db-maintenance] node trash purge skipped: bad retention ${JSON.stringify(rawRetention)}`,
+      );
+    } else {
+      const purge = await purgeExpiredTrashedNodes(db, { retentionDays });
+      result.nodesPurged = purge.purged;
+      if (purge.purged > 0) {
+        log(`[db-maintenance] node trash purge deleted ${purge.purged} expired nodes`);
+      }
+    }
+  } catch (error) {
+    console.error('[db-maintenance] node trash purge failed:', error);
   }
   return result;
 }
