@@ -77,11 +77,7 @@ describe('composePluginIndex', () => {
 
   test('duplicate id excludes every claimant and names both paths', () => {
     const index = composePluginIndex(
-      [
-        found('git'),
-        found('pdf'),
-        found('git', { source: 'data', path: '.data/plugins/git' }),
-      ],
+      [found('git'), found('pdf'), found('git', { source: 'data', path: '.data/plugins/git' })],
       empty,
     );
     expect(index.entries.map((entry) => entry.id)).toEqual(['pdf']);
