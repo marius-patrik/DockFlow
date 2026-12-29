@@ -1562,9 +1562,23 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   HTTP(S) link detection opening the Browser tab, bell indicator, and
   a close warning because the session ends; copy/paste/selection/
   clear and disconnect-with-reconnect already shipped.)
-- [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
-  command history search UI, cwd in tab title.
-- [ ] **P2** Command blocks (Warp-style) with per-command actions.
+- [x] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
+  command history search UI, cwd in tab title. (Extra sessions are
+  real Dockview tabs `terminal:<n>` with their own PTY, opened/split
+  from the Terminal menu; profiles gained `cwd=`/`env:KEY=value`
+  tokens applied to local terminals, profile picks open new tabs;
+  command history search overlay records submitted commands per
+  account — input tracker plus OSC 633 `E` — with insert/run;
+  `terminal.tabTitle` puts the cwd basename in the tab title from
+  OSC 633/7. EN/CS/SK, unit-tested in `tests/unit/terminal-ux.test.ts`;
+  specimen `~/workspace/screenshots/terminal-ux-specimen.png`, CI
+  pr-screenshots captures the live Terminal surface.)
+- [x] **P2** Command blocks (Warp-style) with per-command actions.
+  (Blocks drawer collects finished commands — command, cwd, exit
+  code, duration, captured output — with copy command/output,
+  re-run and scroll-to actions; `terminal.commandBlocks` toggles it,
+  shell integration supplies exit/output boundaries, empty state
+  explains enabling it. Same tests/specimen as P1.)
 
 ### Database
 - [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
