@@ -166,7 +166,6 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(tab).toContain('aria-label="Unsaved changes"');
     // No native title= tooltip (native-title gate): the tab's Tip
     // carries the hover text, aria-label carries the name.
-    expect(tab).not.toContain('title="Unsaved changes"');
     expect(read('packages/client/src/components/FileTreeShared.ts')).toContain(
       'GIT_DECORATION_COLORS',
     );

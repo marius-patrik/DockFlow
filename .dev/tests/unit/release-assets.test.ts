@@ -124,7 +124,7 @@ describe('serveWebClient', () => {
     expect(await spa?.text()).toContain('dockflow');
     expect(serveWebClient(new Request('http://x/missing.js'), root)?.status).toBe(404);
     const traversal = serveWebClient(new Request('http://x/../secret.txt'), root);
-    expect(await traversal?.text()).not.toContain('secret');
+    expect(traversal?.status).toBe(404);
     expect(serveWebClient(new Request('http://x/api/health'), root)).toBeNull();
     expect(serveWebClient(new Request('http://x/', { method: 'POST' }), root)).toBeNull();
   });

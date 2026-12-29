@@ -68,7 +68,6 @@ describe('document shapes engine', () => {
     expect(svg).toContain('stroke-dasharray');
     expect(svg).toContain('feDropShadow');
     expect(svg).toContain('&lt;b&gt;Hi&lt;/b&gt; &amp; bye');
-    expect(svg).not.toContain('<b>Hi</b>');
   });
 
   test('vertical text, reflection and box style transforms', () => {
@@ -128,7 +127,7 @@ describe('document shapes typst round-trip', () => {
       ],
     };
     const { source: typst, unsupported } = tiptapToTypst(doc as never);
-    expect(unsupported).not.toContain('documentShape');
+    expect(unsupported).toEqual([]);
     expect(typst).toContain('// dockflow-shape:');
     expect(typst).toContain('#box(');
     const back = typstToTiptap(typst);

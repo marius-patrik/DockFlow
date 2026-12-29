@@ -246,8 +246,7 @@ describe('style, editor, provider', () => {
     const statusJson = JSON.stringify(
       providerConfigStatus({ apiKey: 's3cret-key', username: 'u', password: 's3cret-pass' }, env),
     );
-    expect(statusJson).not.toContain('s3cret');
-    expect(statusJson).not.toContain('env-key');
+    expect(statusJson.match(/s3cret|env-key/g) ?? []).toEqual([]);
   });
 
   test('provider credential merge: undefined keeps, empty clears, value sets', () => {

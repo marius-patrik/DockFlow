@@ -91,7 +91,7 @@ describe('equations', () => {
     expect(EQUATION_GALLERY.length).toBeGreaterThanOrEqual(10);
     for (const preset of EQUATION_GALLERY) {
       expect(equationPreview(preset.source).length).toBeGreaterThan(0);
-      expect(equationTypst(preset.source)).not.toContain('\\');
+      expect(equationTypst(preset.source).match(/\\/g) ?? []).toEqual([]);
     }
   });
 

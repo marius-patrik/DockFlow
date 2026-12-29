@@ -165,7 +165,7 @@ describe('video preferences catalogue (§17)', () => {
       'Rec-20261227-007',
     );
     expect(expandFilenamePattern('', { title: '' })).toBe('video');
-    expect(expandFilenamePattern('../../etc/passwd', { title: 'x' })).not.toContain('/');
+    expect(expandFilenamePattern('../../etc/passwd', { title: 'x' })).toBe('-..-etc-passwd');
   });
 
   test('derived effects resolve caps and normalisation targets', () => {
@@ -265,9 +265,15 @@ describe('video preferences catalogue (§17)', () => {
       'video.hardwareAcceleration': 'nvenc',
       'video.streamChain': '#transcode{}',
     } as never);
-    expect(Object.keys(values)).not.toContain('video.hotkeyProfile');
-    expect(Object.keys(values)).not.toContain('video.clockSync');
-    expect(Object.keys(values)).not.toContain('video.hardwareAcceleration');
-    expect(Object.keys(values)).not.toContain('video.streamChain');
+    expect(
+      Object.keys(values).filter((k) =>
+        [
+          'video.hotkeyProfile',
+          'video.clockSync',
+          'video.hardwareAcceleration',
+          'video.streamChain',
+        ].includes(k),
+      ),
+    ).toEqual([]);
   });
 });

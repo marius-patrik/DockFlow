@@ -138,7 +138,7 @@ describe('rlsEnforcementSql', () => {
   test('custom role names are used and invalid names rejected', () => {
     const sql = rlsEnforcementSql({ migrator: 'ops_mig', app: 'ops_app', panel: 'ops_panel' });
     expect(sql).toContain('"ops_app"');
-    expect(sql).not.toContain('dockflow_app');
+    expect([...new Set(sql.match(/dockflow_\w+/g))]).toEqual(['dockflow_private']);
     expect(() =>
       rlsEnforcementSql({ migrator: 'x; drop table "user"', app: 'a', panel: 'p' }),
     ).toThrow('Invalid Postgres role name');
@@ -195,7 +195,7 @@ describe('db:roles helpers', () => {
     );
     expect(url).toContain('dockflow_app');
     expect(url).toContain('127.0.0.1:55432');
-    expect(redactUrl(url)).not.toContain('p%40ss');
+    expect(redactUrl(url)).toBe('postgres://dockflow_app:***@127.0.0.1:55432/dockflow');
     expect(redactUrl(url)).toContain('***');
   });
 });

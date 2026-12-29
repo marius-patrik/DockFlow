@@ -128,6 +128,8 @@ describe('convertedDiscussionBody', () => {
       commentCount: 0,
     });
     expect(body).toContain('_No description provided._');
-    expect(body).not.toContain('comment');
+    expect(body).toBe(
+      'Converted from https://github.com/acme/app/issues/3 (opened by the original author).\n\n_No description provided._',
+    );
   });
 });

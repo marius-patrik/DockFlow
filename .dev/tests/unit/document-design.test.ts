@@ -219,7 +219,7 @@ describe('designTypst', () => {
     const screenOnly = designTypst({ ...design, printBackground: false }, (text) => text).join(
       '\n',
     );
-    expect(screenOnly).not.toContain('#set page(background:');
+    expect(screenOnly.split('\n').filter((l) => l.includes('page(background'))).toEqual([]);
     expect(screenOnly).toContain('#show heading');
   });
 

@@ -90,7 +90,7 @@ describe('printable cheat sheet (§15)', () => {
     expect(html).toContain('<!doctype html>');
     expect(html).toContain('&lt;b&gt;Zoom&lt;/b&gt; *');
     expect(html).toContain('Ctrl+=');
-    expect(html).not.toContain('<script');
+    expect(html.match(/<script/g) ?? []).toEqual([]);
   });
 });
 

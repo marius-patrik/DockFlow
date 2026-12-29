@@ -66,7 +66,7 @@ describe('vector core engine §27', () => {
     expect(order[0]).toBe('geometry');
     expect(order).toContain('appearance:fill');
     expect(order).toContain('effect:blur');
-    expect(order).not.toContain('effect:hidden');
+    expect(order.filter((step) => step.startsWith('effect:'))).toEqual(['effect:blur']);
     expect(order[order.length - 1]).toBe('composite');
   });
 

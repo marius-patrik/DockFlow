@@ -88,7 +88,12 @@ describe('cad assembly', () => {
     const origin = applyMatrix(arm!.matrix, [0, 0, 0]);
     expect(origin[0]).toBeCloseTo(0, 9);
     expect(origin[1]).toBeCloseTo(20, 9);
-    expect(evaluation.instances.map((entry) => entry.instance.id)).not.toContain('hidden');
+    expect(evaluation.instances.map((entry) => entry.instance.id).sort()).toEqual([
+      'arm-1',
+      'arm-2',
+      'base',
+      'ghost',
+    ]);
     expect(evaluation.bom).toEqual([
       { definitionId: 'plate', name: 'Plate', quantity: 1, paths: ['Base'] },
       {

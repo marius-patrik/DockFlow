@@ -46,7 +46,7 @@ describe('illustrator align system (§13)', () => {
     });
     expect(boundsOf(key.document, 'b').y).toBeCloseTo(60);
     expect(boundsOf(key.document, 'a').y).toBeCloseTo(60);
-    expect(key.movedIds).not.toContain('b');
+    expect(key.movedIds.sort()).toEqual(['a', 'c']);
 
     const board = alignObjects(doc, ['a'], 'centre-x', { target: 'artboard' });
     expect(boundsOf(board.document, 'a').x).toBeCloseTo(380); // (800-40)/2

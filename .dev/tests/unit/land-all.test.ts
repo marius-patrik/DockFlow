@@ -126,7 +126,7 @@ describe('land-all union resolvers', () => {
     expect(merged).toContain('f(1)');
     expect(merged).toContain('g(2)');
     expect(merged.match(/^}$/gm)).toHaveLength(2);
-    expect(merged).not.toContain('<<<<<<<');
+    expect(merged).toBe('if (a) {\n  f(1);\n}\nif (b) {\n  g(2);\n}\n');
   });
 
   test('line union dedupes append-only entries', () => {

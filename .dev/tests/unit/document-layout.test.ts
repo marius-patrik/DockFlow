@@ -99,8 +99,7 @@ describe('document layout engine', () => {
     const candidates = hyphenationCandidates('Internationalization and CONFIGURATION management', {
       hyphenateCaps: false,
     });
-    expect(candidates.map((c) => c.word)).toContain('Internationalization');
-    expect(candidates.map((c) => c.word)).not.toContain('CONFIGURATION');
+    expect(candidates.map((c) => c.word)).toEqual(['Internationalization', 'management']);
     expect(candidates[0]?.breaks.length).toBeGreaterThan(0);
   });
 

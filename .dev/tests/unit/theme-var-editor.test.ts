@@ -167,7 +167,9 @@ describe('where used', () => {
     const followers = referencedBy(THEME_VARIABLES, '--shadow-lg');
     expect(followers).toContain('--dock-shadow');
     expect(followers).toContain('--dialog-shadow');
-    expect(referencedBy(THEME_VARIABLES, '--background')).not.toContain('--background');
+    expect(
+      referencedBy(THEME_VARIABLES, '--background').filter((v) => v === '--background'),
+    ).toEqual([]);
   });
 
   test('generated usage index is current (bun .dev/scripts/theme-var-usage.ts)', () => {

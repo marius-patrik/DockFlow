@@ -144,11 +144,10 @@ function fixture(): VectorDocument {
 describe('select menu + same/object', () => {
   test('all / artboard / inverse / reselect honour lock+hide', () => {
     const doc = fixture();
-    expect(selectAll(doc)).not.toContain('locked');
-    expect(selectAll(doc)).not.toContain('hidden');
+    expect(selectAll(doc).filter((id) => id === 'locked' || id === 'hidden')).toEqual([]);
     expect(selectOnActiveArtboard(doc)).toContain('red-a');
-    expect(selectOnActiveArtboard(doc)).not.toContain('offboard');
-    expect(selectInverse(doc, ['red-a'])).not.toContain('red-a');
+    expect(selectOnActiveArtboard(doc).filter((id) => id === 'offboard')).toEqual([]);
+    expect(selectInverse(doc, ['red-a']).filter((id) => id === 'red-a')).toEqual([]);
     expect(reselect(doc, ['red-a', 'locked', 'gone'])).toEqual(['red-a']);
   });
   test('same fill colour / shape / stroke weight', () => {
@@ -179,7 +178,7 @@ describe('select menu + same/object', () => {
       tolerance: 80,
     });
     expect(near).toContain('red-b');
-    expect(near).not.toContain('blue');
+    expect(near.filter((id) => id === 'blue')).toEqual([]);
   });
 });
 
@@ -221,9 +220,9 @@ describe('saved selections, lock/hide, delete semantics', () => {
   });
   test('lock/hide + unlock/show all', () => {
     let doc = lockSelected(fixture(), ['red-a']);
-    expect(selectAll(doc)).not.toContain('red-a');
+    expect(selectAll(doc).filter((id) => id === 'red-a')).toEqual([]);
     doc = hideSelected(doc, ['blue']);
-    expect(selectAll(doc)).not.toContain('blue');
+    expect(selectAll(doc).filter((id) => id === 'red-a' || id === 'blue')).toEqual([]);
     doc = showAll(unlockAll(doc));
     expect(selectAll(doc)).toContain('red-a');
     expect(selectAll(doc)).toContain('locked');

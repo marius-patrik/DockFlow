@@ -89,7 +89,10 @@ describe('splitFileDiff', () => {
     const patch = singleHunkPatch(splitFileDiff(diff), 1);
     expect(patch).toContain('diff --git a/a.ts b/a.ts');
     expect(patch).toContain('@@ -10,2 +10,3 @@');
-    expect(patch).not.toContain('+TWO');
+    expect(patch.split('\n').filter((line) => line.startsWith('+'))).toEqual([
+      '+++ b/a.ts',
+      '+eleven',
+    ]);
     expect(singleHunkPatch(splitFileDiff(diff), 9)).toBeNull();
   });
 });

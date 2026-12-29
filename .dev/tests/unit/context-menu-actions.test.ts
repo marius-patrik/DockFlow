@@ -100,10 +100,16 @@ describe('context-menu action builders', () => {
   test('non-editor tab menu keeps close-saved but no copy/reveal', () => {
     const target: ContextTarget = { type: 'tab', panelId: 'files', payload: {}, element: null };
     const ids = buildBuiltinTargetActions(target, () => {}).map((action) => action.id);
-    expect(ids).toContain('tab.close-saved');
-    expect(ids).not.toContain('tab.copy-path');
-    expect(ids).not.toContain('tab.copy-relative-path');
-    expect(ids).not.toContain('tab.reveal-in-explorer');
+    expect(
+      ids.filter((id) =>
+        [
+          'tab.close-saved',
+          'tab.copy-path',
+          'tab.copy-relative-path',
+          'tab.reveal-in-explorer',
+        ].includes(id),
+      ),
+    ).toEqual(['tab.close-saved']);
   });
 
   test('window actions split via the injected splitter', () => {

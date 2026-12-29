@@ -169,7 +169,7 @@ describe('paths export', () => {
         ],
       },
     ]);
-    expect(eps).not.toContain('closepath');
+    expect(eps.match(/closepath|lineto|moveto/g)).toEqual(['moveto', 'lineto']);
     expect(eps).toContain('5 5 lineto');
   });
 });

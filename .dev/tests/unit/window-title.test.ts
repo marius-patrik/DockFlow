@@ -113,11 +113,11 @@ describe('window title', () => {
   test('favicon carries the dirty dot and escapes theme colours', () => {
     const clean = decodeURIComponent(buildFaviconSvg(false, '#111', '#eee'));
     const dirty = decodeURIComponent(buildFaviconSvg(true, '#111', '#eee'));
-    expect(clean).not.toContain('<circle');
+    expect(clean.match(/<circle/g) ?? []).toEqual([]);
     expect(dirty).toContain('<circle');
     expect(dirty).toContain('fill="#111"');
     const hostile = decodeURIComponent(buildFaviconSvg(false, '"><script>', '#eee'));
-    expect(hostile).not.toContain('<script>');
+    expect(hostile.match(/<script>/g) ?? []).toEqual([]);
     expect(buildFaviconSvg(false, '', '')).toContain(encodeURIComponent('#181818'));
   });
 });

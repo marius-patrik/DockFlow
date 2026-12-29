@@ -13,22 +13,25 @@ describe('video privacy (§28)', () => {
   test('redacts userinfo password, keeps user/host/path', () => {
     const out = redactStreamUrl('rtsp://cam:hunter2@192.168.1.9:554/live?channel=1');
     expect(out).toContain('cam:');
-    expect(out).not.toContain('hunter2');
+    expect(out).toBe('rtsp://cam:%E2%80%A2%E2%80%A2%E2%80%A2@192.168.1.9:554/live?channel=1');
     expect(out).toContain('192.168.1.9:554/live');
     expect(out).toContain('channel=1');
   });
 
   test('redacts sensitive query values only', () => {
     const out = redactStreamUrl('https://cdn.example/v.m3u8?token=abc123&quality=hd&api_key=zzz');
-    expect(out).not.toContain('abc123');
-    expect(out).not.toContain('zzz');
+    expect(out).toBe(
+      'https://cdn.example/v.m3u8?token=%E2%80%A2%E2%80%A2%E2%80%A2&quality=hd&api_key=%E2%80%A2%E2%80%A2%E2%80%A2',
+    );
     expect(out).toContain('quality=hd');
   });
 
   test('junk input is masked in place, plain text untouched', () => {
     expect(redactStreamUrl('not a url')).toBe('not a url');
-    expect(redactText('GET //u:p@host/x?token=sekrit failed')).not.toContain('sekrit');
-    expect(redactText('GET //u:p@host/x failed')).not.toContain(':p@');
+    expect(redactText('GET //u:p@host/x?token=sekrit failed')).toBe(
+      'GET //u:\u2022\u2022\u2022@host/x?token=\u2022\u2022\u2022 failed',
+    );
+    expect(redactText('GET //u:p@host/x failed')).toBe('GET //u:\u2022\u2022\u2022@host/x failed');
   });
 
   test('credential detection', () => {

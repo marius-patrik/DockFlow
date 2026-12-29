@@ -368,14 +368,14 @@ describe('ssh host shell', () => {
       verifiedUsername: 'user',
       origin: `http://127.0.0.1:${deriveLocalForwardPort('box', 15173)}`,
     });
-    expect(events).not.toContain('tunnel-stop:box');
+    expect(events.filter((e) => e === 'tunnel-stop:box')).toEqual([]);
     expect((await recheckRemoteSession()).status).toBe('needs-auth');
     session = { userId: 'u1', username: 'User' };
     expect(await recheckRemoteSession()).toMatchObject({
       status: 'connected',
       verifiedUsername: 'user',
     });
-    expect(events).not.toContain('tunnel-stop:box');
+    expect(events.filter((e) => e === 'tunnel-stop:box')).toEqual([]);
   });
 
   test('auth-denied probe never starts a tunnel and never asks for a password', async () => {

@@ -178,10 +178,12 @@ describe('libraries and groups', () => {
   });
   test('licensed books import-only: no licensed data bundled, user book values preserved', () => {
     const licensed = /pantone|hks|dic|toyo|trumatch|focoltone|anpa/i;
-    for (const library of SWATCH_LIBRARIES) {
-      expect(library.name).not.toMatch(licensed);
-      for (const swatch of library.swatches) expect(swatch.name).not.toMatch(licensed);
-    }
+    expect(
+      SWATCH_LIBRARIES.flatMap((library) => [
+        library.name,
+        ...library.swatches.map((swatch) => swatch.name),
+      ]).filter((name) => licensed.test(name)),
+    ).toEqual([]);
     const book = JSON.stringify({
       format: 'dockflow-swatch-library',
       version: 1,

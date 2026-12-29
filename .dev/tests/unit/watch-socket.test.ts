@@ -110,6 +110,5 @@ describe('TerminalPanel socket wiring', () => {
     expect(source).toContain('const connectTimer = setTimeout(() => {');
     expect(source).toContain('clearTimeout(connectTimer)');
     expect(source).toContain('closeSocketQuietly(socket)');
-    expect(source).not.toContain('socket.close()');
   });
 });

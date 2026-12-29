@@ -51,7 +51,7 @@ describe('heavy-gate load wiring (row 12)', () => {
       [LOAD_POLL_MS]: '50',
     });
     expect(r.code).toBe(75);
-    expect(r.stdout).not.toContain('ran');
+    expect(r.stdout).toBe('');
     expect(r.stderr).toContain('overloaded');
   });
 
@@ -68,7 +68,7 @@ describe('heavy-gate load wiring (row 12)', () => {
   test('invalid load env fails closed with exit 64', async () => {
     const r = await runGate({ [LOAD_MAX_LOAD1]: 'lots' });
     expect(r.code).toBe(64);
-    expect(r.stdout).not.toContain('ran');
+    expect(r.stdout).toBe('');
     expect(r.stderr).toContain('DOCKFLOW_LOAD_MAX_LOAD1');
   });
 });

@@ -10,7 +10,7 @@ describe('settings IA grouped by user intent (UX §15)', () => {
         .filter((section) => sectionBelongsToSurface(section.id, surface))
         .sort((a, b) => settingsIntentRank(a.id) - settingsIntentRank(b.id));
       const groups = sections.map((section) => settingsIntentGroup(section.id));
-      expect(groups).not.toContain('More');
+      expect(groups.filter((g) => g === 'More')).toEqual([]);
       // Each group appears in one contiguous run, so its header renders once.
       expect(new Set(groups).size).toBe(groups.filter((g, i) => g !== groups[i - 1]).length);
     }
@@ -56,7 +56,7 @@ describe('settings IA grouped by user intent (UX §15)', () => {
     const appearanceKeys = SETTINGS_SCHEMA.sections
       .filter((section) => sectionBelongsToSurface(section.id, 'appearance'))
       .flatMap((section) => section.fields.map((field) => field.key));
-    expect(appearanceKeys).not.toContain('telemetry.telemetryLevel');
+    expect(appearanceKeys.filter((k) => k.startsWith('telemetry.'))).toEqual([]);
     expect(appearanceKeys).toContain('workbench.preferredDarkColorTheme');
   });
 });

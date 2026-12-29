@@ -54,9 +54,7 @@ describe('corsGate preflight', () => {
     expect(res?.headers.get('access-control-allow-credentials')).toBe('true');
     expect(res?.headers.get('access-control-allow-methods')).toContain('POST');
     const allowed = res?.headers.get('access-control-allow-headers') ?? '';
-    expect(allowed).toContain('content-type');
-    expect(allowed).toContain('x-trpc-source');
-    expect(allowed).not.toContain('x-evil-header');
+    expect(allowed).toBe('content-type, x-trpc-source');
     expect(res?.headers.get('vary')).toContain('Origin');
   });
 

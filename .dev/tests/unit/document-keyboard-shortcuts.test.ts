@@ -337,7 +337,7 @@ describe('labels, print assignments, keytips', () => {
     );
     expect(text).toContain('FILE');
     expect(text).toContain('Ctrl+S');
-    expect(text).not.toContain('Ctrl+B ');
+    expect(text.split('\n').filter((l) => l.includes('Bold'))).toEqual([]);
     expect(text).toContain('Save');
   });
   test('keytips are unique', () => {

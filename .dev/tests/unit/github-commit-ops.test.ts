@@ -55,7 +55,7 @@ describe('github commit ops', () => {
     const body = commitOpPullBody('cherry-pick', target);
     expect(body).toContain(target.sha);
     expect(body).toContain('`main`');
-    expect(body).not.toContain('-m 1');
+    expect(body.match(/-m \d/g) ?? []).toEqual([]);
     const mergeBody = commitOpPullBody('revert', { ...target, parentCount: 2 });
     expect(mergeBody).toContain('mainline parent 1');
   });

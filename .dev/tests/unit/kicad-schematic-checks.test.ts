@@ -101,8 +101,11 @@ describe('ERC', () => {
       severities: { unannotated_reference: 'ignore' },
       exclusions: [{ rule: 'wire_endpoint_off_grid' }],
     });
-    expect(markers.map((m) => m.rule)).not.toContain('unannotated_reference');
-    expect(markers.map((m) => m.rule)).not.toContain('wire_endpoint_off_grid');
+    expect(
+      markers
+        .map((m) => m.rule)
+        .filter((r) => r === 'unannotated_reference' || r === 'wire_endpoint_off_grid'),
+    ).toEqual([]);
     expect(ercReport(markers, 'text')).toContain('ERC');
     expect(JSON.parse(ercReport(markers, 'json')).markers).toBeArray();
   });

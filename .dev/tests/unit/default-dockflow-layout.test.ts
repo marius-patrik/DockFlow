@@ -82,7 +82,8 @@ describe('default Dockflow layout', () => {
       'omnibar',
       'toolbar-actions',
     ]);
-    expect(ids('statusbar')).not.toContain('host-switcher');
-    expect(ids('statusbar')).not.toContain('location-switcher');
+    expect(
+      ids('statusbar')?.filter((id) => id === 'host-switcher' || id === 'location-switcher'),
+    ).toEqual([]);
   });
 });

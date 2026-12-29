@@ -172,7 +172,7 @@ describe('headerFooterTypst', () => {
     expect(clauses).toContain('A \\# B');
     expect(clauses).toContain('#counter(page).display("i")');
     expect(clauses).toContain('#numbering("i", counter(page).final().first())');
-    expect(clauses).not.toContain('{title}');
+    expect(clauses.match(/\{\w+\}/g) ?? []).toEqual([]);
     expect(counterStart).toBe('#counter(page).update(3)');
   });
 

@@ -61,7 +61,11 @@ describe('slide review engine', () => {
     deck = changeSpelling(deck, 'Welcom', 'Welcome', false);
     expect(deck.slides[0]!.shapes[0]!.text).toStartWith('Welcome');
     deck = ignoreWord(deck, 'presntation', true);
-    expect(checkSpelling(deck).map((i) => i.word)).not.toContain('presntation');
+    expect(
+      checkSpelling(deck)
+        .map((i) => i.word)
+        .filter((w) => w === 'presntation'),
+    ).toEqual([]);
     deck = addToDictionary(deck, 'Dockflow');
     deck = changeSpelling(deck, 'presentation', 'Dockflow', true);
     deck = addAutoCorrect(deck, 'teh', 'the');
