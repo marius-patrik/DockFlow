@@ -1,57 +1,78 @@
 export default {
+  security: {
+    changePassword: {
+      menu: 'Změnit heslo',
+      title: 'Změnit heslo',
+      description:
+        'Vaše přístupové klíče, dvoufázové ověření i trezor klíčenky budou dál fungovat. Toto zařízení zůstane přihlášené.',
+      current: 'Současné heslo',
+      currentRequired: 'Zadejte své současné heslo.',
+      next: 'Nové heslo',
+      sameAsCurrent: 'Zvolte heslo odlišné od současného.',
+      revokeOthers: 'Odhlásit ostatní zařízení',
+      revokeOthersHint:
+        'Doporučeno: všechna ostatní sezení skončí, takže staré heslo přestane fungovat všude.',
+      cancel: 'Zrušit',
+      submit: 'Změnit heslo',
+      working: 'Měním…',
+      failed: 'Heslo se nepodařilo změnit. Zkontrolujte současné heslo a zkuste to znovu.',
+      done: 'Heslo bylo změněno.',
+      doneRevoked: 'Heslo bylo změněno. Ostatní zařízení byla odhlášena.',
+    },
+  },
   trust: {
     permission: {
       clipboard: {
-        why: 'Paste and copy between Dockflow and other apps.',
-        scope: 'Only when you copy or paste.',
-        revoke: 'Revoke in your browser site settings.',
+        why: 'Vkládejte a kopírujte mezi Dockflow a ostatními aplikacemi.',
+        scope: 'Pouze když kopírujete nebo vkládáte.',
+        revoke: 'Odvoláte v nastavení webu v prohlížeči.',
       },
       notifications: {
-        why: 'Tell you when a task finishes.',
-        scope: 'Only notifications you enable.',
-        revoke: 'Turn off in Preferences or browser site settings.',
+        why: 'Upozorní vás, když úloha skončí.',
+        scope: 'Pouze oznámení, která povolíte.',
+        revoke: 'Vypnete v Předvolbách nebo v nastavení webu v prohlížeči.',
       },
       camera: {
-        why: 'Show your camera in this tab.',
-        scope: 'Only this tab, while it is open.',
-        revoke: 'Stop sharing or revoke in browser site settings.',
+        why: 'Zobrazí vaši kameru v této kartě.',
+        scope: 'Pouze tato karta, dokud je otevřená.',
+        revoke: 'Ukončete sdílení nebo odvoláte v nastavení webu v prohlížeči.',
       },
       microphone: {
-        why: 'Hear you for voice input in this tab.',
-        scope: 'Only this tab, while recording.',
-        revoke: 'Stop recording or revoke in browser site settings.',
+        why: 'Poslouchá vás pro hlasový vstup v této kartě.',
+        scope: 'Pouze tato karta, během nahrávání.',
+        revoke: 'Zastavte nahrávání nebo odvoláte v nastavení webu v prohlížeči.',
       },
       'agent-files': {
-        why: 'Let the agent read and edit files you choose.',
-        scope: 'Only the folders you grant.',
-        revoke: 'Revoke the grant in Agent settings.',
+        why: 'Umožní agentovi číst a upravovat soubory, které zvolíte.',
+        scope: 'Pouze složky, které udělíte.',
+        revoke: 'Udělění odvoláte v nastavení Agenta.',
       },
       'agent-terminal': {
-        why: 'Let the agent run commands you approve.',
-        scope: 'Only approved commands in your workspace.',
-        revoke: 'Revoke the grant in Agent settings.',
+        why: 'Umožní agentovi spouštět příkazy, které schválíte.',
+        scope: 'Pouze schválené příkazy ve vašem pracovním prostoru.',
+        revoke: 'Udělění odvoláte v nastavení Agenta.',
       },
     },
     data: {
       account: {
         label: 'Account data',
-        scope: 'Your account, settings and workspace data on this server.',
+        scope: 'Data vašeho účtu, nastavení a pracovního prostoru na tomto serveru.',
       },
       history: {
         label: 'History',
-        scope: 'Recent files, searches and panel history on this device.',
+        scope: 'Nedávné soubory, hledání a historie panelů v tomto zařízení.',
       },
       clipboard: {
         label: 'Clipboard',
-        scope: 'Clipboard entries Dockflow stored on this device.',
+        scope: 'Položky schránky, které Dockflow uložil v tomto zařízení.',
       },
       cache: {
         label: 'Cache',
-        scope: 'Cached panel data and previews on this device.',
+        scope: 'Data panelů a náhledy v mezipaměti tohoto zařízení.',
       },
       settings: {
         label: 'Settings',
-        scope: 'Preferences, profiles and keybindings for your account.',
+        scope: 'Předvolby, profily a klávesové zkratky vašeho účtu.',
       },
     },
     indicator: {

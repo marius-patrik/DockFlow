@@ -20,11 +20,13 @@ import { Label } from '@/components/ui/label';
 import { signIn, signUp, twoFactor } from '@/lib/auth-client';
 import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
 import { passkeyCeremonyOutcome } from '@/lib/auth-form/passkey-ceremony-outcome';
+import { resolveAuthEntryOrder } from '@/lib/auth-form/resolve-auth-entry-order';
 import { validateAuthConfirmPassword } from '@/lib/auth-form/validate-auth-confirm-password';
 import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 import {
   PasswordStrengthMeter,
@@ -40,6 +42,7 @@ export function AuthDialog() {
   const setOpen = useAppStore((state) => state.setAuthDialogOpen);
   const availableProviders = useAvailableProviders();
   const passkeyUi = usePasskeyEnabled();
+  const preferPasskey = useSetting<boolean>('auth.preferPasskey') !== false;
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
   const [name, setName] = useState('');
@@ -232,6 +235,12 @@ export function AuthDialog() {
     await queryClient.invalidateQueries();
   };
 
+  const entryOrder = resolveAuthEntryOrder({
+    passkeyEnabled: passkeyUi.enabled,
+    preferPasskey,
+    mode,
+  });
+
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent>
@@ -253,6 +262,24 @@ export function AuthDialog() {
                   : 'Sign in to your Dockflow account.'}
           </DialogDescription>
         </DialogHeader>
+        {!twoFactorStep && entryOrder === 'passkey-first' ? (
+          <div className="grid gap-2">
+            <Button type="button" disabled={busy} onClick={() => void signInWithPasskey()}>
+              Sign in with a passkey
+            </Button>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span
+                className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
+              or with email
+              <span
+                className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
+            </div>
+          </div>
+        ) : null}
         {!twoFactorStep && availableProviders.length > 0 ? (
           <div className="grid gap-2">
             {availableProviders.map((provider) => (
@@ -478,7 +505,9 @@ export function AuthDialog() {
                     ? 'Create account'
                     : 'Sign in'}
             </Button>
-            {passkeyUi.enabled && mode === 'sign-in' ? (
+            {passkeyUi.enabled &&
+            mode === 'sign-in' &&
+            (entryOrder !== 'passkey-first' || twoFactorStep) ? (
               <Button
                 type="button"
                 variant="outline"

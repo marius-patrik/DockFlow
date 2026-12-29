@@ -15,6 +15,9 @@ export const TwoFactorDialog = lazy(() =>
 const SessionsDialog = lazy(() =>
   import('@/components/SessionsDialog').then((m) => ({ default: m.SessionsDialog })),
 );
+const ChangePasswordDialog = lazy(() =>
+  import('@/components/ChangePasswordDialog').then((m) => ({ default: m.ChangePasswordDialog })),
+);
 
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import {
@@ -134,6 +137,7 @@ export function AccountMenu({
   const [githubDialogOpen, setGithubDialogOpen] = useState(false);
   const [twoFactorDialogOpen, setTwoFactorDialogOpen] = useState(false);
   const [sessionsDialogOpen, setSessionsDialogOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const syncState = useSyncState();
   const github = useQuery({
     ...trpc.githubAuth.me.queryOptions(),
@@ -344,6 +348,10 @@ export function AccountMenu({
           <span className="ml-auto text-xs text-muted-foreground">on</span>
         ) : null}
       </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => setChangePasswordOpen(true)}>
+        <LogIn />
+        {t('security.changePassword.menu')}
+      </DropdownMenuItem>
       <DropdownMenuItem onClick={() => setSessionsDialogOpen(true)}>
         <LogIn />
         Devices and sessions
@@ -411,6 +419,11 @@ export function AccountMenu({
             <SessionsDialog open={sessionsDialogOpen} onOpenChange={setSessionsDialogOpen} />
           </Suspense>
         ) : null}
+        {changePasswordOpen ? (
+          <Suspense fallback={null}>
+            <ChangePasswordDialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen} />
+          </Suspense>
+        ) : null}
       </>
     );
   }
@@ -465,6 +478,11 @@ export function AccountMenu({
       {sessionsDialogOpen ? (
         <Suspense fallback={null}>
           <SessionsDialog open={sessionsDialogOpen} onOpenChange={setSessionsDialogOpen} />
+        </Suspense>
+      ) : null}
+      {changePasswordOpen ? (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen} />
         </Suspense>
       ) : null}
     </>

@@ -15,6 +15,31 @@ sections:
             value: cs
           - label: Slovenčina
             value: sk
+      - key: general.textDirection
+        label: Text direction
+        description: Chrome direction. Auto follows the interface language script; right-to-left mirrors the chrome. Applies immediately.
+        type: select
+        default: auto
+        options:
+          - label: Auto (follow language)
+            value: auto
+          - label: Left-to-right
+            value: ltr
+          - label: Right-to-left (mirrored chrome)
+            value: rtl
+      - key: auth.preferPasskey
+        label: Passkey first at sign-in
+        description: Offer the passkey before email and password when this server and browser support passkeys. Email sign-in always stays available.
+        type: boolean
+        default: true
+      - key: auth.sessionExpiryWarnMinutes
+        label: Session expiry warning (minutes)
+        description: Warn this long before the session ends so you can sign in again without losing panel state. 0 warns only once expired.
+        type: number
+        unit: min
+        default: 15
+        min: 0
+        max: 120
       - key: general.timeZone
         label: Time zone
         description: IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.

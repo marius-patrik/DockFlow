@@ -8,6 +8,9 @@
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.language': 'en',
+  'general.textDirection': 'auto',
+  'auth.preferPasskey': true,
+  'auth.sessionExpiryWarnMinutes': 15,
   'general.timeZone': '',
   'general.autosave': true,
   'general.startPanel': 'none',
