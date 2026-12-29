@@ -161,7 +161,7 @@ discovery and listening history, for anyone.
 - [ ] Tauri native folder source (dialog, fs watch, native paths per device)
 - [x] Firefox/Safari fallback (directory input import, upload-to-server offer) — capability-detected directory-input snapshot import + upload-these-to-server offer (slice 44)
 - [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash)
-- [ ] Resumable chunked upload to server library with progress/cancel
+- [ ] Resumable chunked upload to server library with progress/cancel — engine on branch `agent/annie-even-68-70`: `planChunkedUpload` (clamped chunk size, hash-dedupe short-circuit, named refusals), `uploadProgress` ack/resume accounting, session pause/resume/cancel/fail machine, `music.chunkedUploadPlan/Progress`; byte transport + panel progress UI remain
 - [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; slice 44: client folders sync into the same catalogue; unified one-row-per-recording browse/search engine + `music.residencyUnifiedRows` API landed on `agent/annie-even-64-66` — ISRC/blob-hash/folded-metadata grouping, merged locations/badges/winner, folded query; unit-tested in `.dev/tests/unit/music-residency.test.ts`; panel browse/search/playlists wiring remains)
 - [x] Track locations model (multiple copies per recording, preferred copy, availability states) — primary row copy + stored extra copies in external_refs, deduped, one preferred (slice 34)
 - [x] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed) — scored candidates with skip reasons, preferred/lossless/bitrate-cap aware (slice 34)

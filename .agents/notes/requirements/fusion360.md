@@ -319,7 +319,7 @@
 - [x] Sketch health check: open ends, tiny entities, duplicate geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Undo/redo inside sketch editing session
 - [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides
+- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides — engine on branch `agent/annie-even-68-70`: `inferenceGuides` horizontal/vertical/parallel/perpendicular/tangent within tolerance with snapped cursor, `cad.sketch.inference`; canvas guide rendering remains
 - [ ] Dimension input boxes appear during geometry creation (type-to-size)
 
 ## 4. Solid Modelling
