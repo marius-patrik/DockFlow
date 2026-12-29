@@ -44,6 +44,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { firstError } from './efficiency';
 import {
   claimBatch,
   emptyState,
@@ -250,49 +251,67 @@ async function discover(): Promise<{ branch: string; sha: string; explicit: bool
     ['fetch', '--prune', remote, 'dev', '+refs/heads/agent/*:refs/remotes/origin/agent/*'],
     root,
   );
-  const local = lines(
-    (await git(['for-each-ref', 'refs/heads/agent', '--format=%(refname:short)'], root)).out,
+  // One ref scan with sha+tip time; parallel dirty checks. The old
+  // serial per-branch rev-parse/rev-list/log/status walk made a
+  // daemon cycle take minutes under load, starving landing.
+  const refLines = lines(
+    (
+      await git(
+        [
+          'for-each-ref',
+          'refs/heads/agent',
+          `refs/remotes/${remote}/agent`,
+          '--format=%(refname)%09%(objectname)%09%(committerdate:unix)',
+        ],
+        root,
+      )
+    ).out,
   );
-  const remoteBranches = lines(
-    (await git(['for-each-ref', `refs/remotes/${remote}/agent`, '--format=%(refname:short)'], root))
-      .out,
-  ).map((b) => b.replace(new RegExp(`^${remote}/`), ''));
-  const names = [...new Set([...local, ...remoteBranches])].filter(isCandidate);
+  const local = new Map<string, string>();
+  const remoteRefs = new Map<string, { sha: string; tipMs: number }>();
+  for (const line of refLines) {
+    const [ref, sha, unix] = line.split('\t');
+    if (!ref || !sha) continue;
+    if (ref.startsWith('refs/heads/')) local.set(ref.slice(11), sha);
+    else if (ref.startsWith(`refs/remotes/${remote}/`))
+      remoteRefs.set(ref.slice(13 + remote.length), {
+        sha,
+        tipMs: (Number(unix) || 0) * 1000,
+      });
+  }
   const wts = await worktreeMap();
-  const candidates: { branch: string; sha: string; explicit: boolean }[] = [];
-  for (const branch of names) {
-    const localSha = (
-      await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)
-    ).out.trim();
-    const remoteSha = (
-      await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
-    ).out.trim();
-    if (!remoteSha || (localSha && localSha !== remoteSha)) continue; // unpushed: local != GitHub
-    const ahead = Number(
-      (await git(['rev-list', '--count', `${remote}/dev..${remoteSha}`], root)).out.trim(),
-    );
-    if (!ahead) continue;
-    const dir = wts.get(branch);
-    if (dir && (await git(['status', '--porcelain'], dir)).out.trim()) continue; // agent running
-    const tipTime =
-      Number((await git(['log', '-1', '--format=%ct', remoteSha], root)).out.trim()) * 1000;
-    if (Date.now() - tipTime < quietMs) continue; // still being built
-    candidates.push({ branch, sha: remoteSha, explicit: false });
-  }
-  // Stack tips only: a branch contained in another candidate lands with it.
-  const tips: typeof candidates = [];
-  for (const candidate of candidates) {
-    let contained = false;
-    for (const other of candidates) {
-      if (other.branch === candidate.branch) continue;
-      if ((await git(['merge-base', '--is-ancestor', candidate.sha, other.sha], root)).code === 0) {
-        contained = true;
-        break;
-      }
-    }
-    if (!contained) tips.push(candidate);
-  }
-  return tips;
+  const names = [...remoteRefs.keys()].filter(isCandidate);
+  const checked = await Promise.all(
+    names.map(async (branch) => {
+      const remoteRef = remoteRefs.get(branch);
+      if (!remoteRef) return null;
+      const localSha = local.get(branch);
+      if (localSha && localSha !== remoteRef.sha) return null;
+      if (Date.now() - remoteRef.tipMs < quietMs) return null;
+      const dir = wts.get(branch);
+      if (dir && (await git(['status', '--porcelain'], dir)).out.trim()) return null;
+      const ahead = Number(
+        (await git(['rev-list', '--count', `${remote}/dev..${remoteRef.sha}`], root)).out.trim(),
+      );
+      return ahead ? { branch, sha: remoteRef.sha, explicit: false } : null;
+    }),
+  );
+  const candidates = checked.filter((c) => c !== null);
+  const contained = await Promise.all(
+    candidates.map(async (candidate) => {
+      const checks = await Promise.all(
+        candidates
+          .filter((other) => other.branch !== candidate.branch)
+          .map(
+            async (other) =>
+              (await git(['merge-base', '--is-ancestor', candidate.sha, other.sha], root)).code ===
+              0,
+          ),
+      );
+      return checks.some(Boolean);
+    }),
+  );
+  return candidates.filter((_, i) => !contained[i]);
 }
 
 /**
@@ -419,16 +438,79 @@ async function cleanupMerged(queueDir: string): Promise<void> {
 }
 
 async function batchPreflight(dir: string): Promise<string | null> {
-  const proc = Bun.spawn(['bun', 'run', 'preflight', '--', '--base', `${remote}/dev`], {
+  // Auto-biome on the merged integrator tree: formatting is mechanical,
+  // never a reason to hold a slice for a human/agent fix-forward round.
+  const env = { ...process.env, DOCKFLOW_INTEGRATOR: '1' };
+  const fix = Bun.spawn(['bun', 'run', 'preflight', '--', '--base', `${remote}/dev`, '--fix'], {
     cwd: dir,
     stdout: 'pipe',
     stderr: 'pipe',
+    env,
   });
-  const out = (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
-  return (await proc.exited) === 0 ? null : `batch preflight failed:\n${out.slice(-3000)}`;
+  const fixOut = (await new Response(fix.stdout).text()) + (await new Response(fix.stderr).text());
+  const dirty = (await git(['status', '--porcelain'], dir)).out.trim();
+  if (dirty) {
+    await git(['add', '-A'], dir);
+    const committed = await git(
+      [
+        '-c',
+        'user.name=Dockflow Integrator',
+        '-c',
+        'user.email=integrator@localhost',
+        'commit',
+        '-m',
+        'style: biome auto-fix landed batch',
+      ],
+      dir,
+    );
+    if (committed.code !== 0) return `auto-biome commit failed: ${firstError(committed.out)}`;
+    log('auto-biome fixes committed on integrator batch');
+  }
+  if ((await fix.exited) !== 0) {
+    const check = Bun.spawn(['bun', 'run', 'preflight', '--', '--base', `${remote}/dev`], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env,
+    });
+    const out =
+      (await new Response(check.stdout).text()) + (await new Response(check.stderr).text());
+    return (await check.exited) === 0
+      ? null
+      : `batch preflight failed: ${firstError(out)}\n${out.slice(-2000)}`;
+  }
+  void fixOut;
+  return null;
 }
 
-async function landClaimed(dir: string, claimed: QueueEntry[]): Promise<void> {
+/** Parallel conflict forecast; serial merge only for clean tips. */
+async function forecastClaimed(
+  claimed: QueueEntry[],
+): Promise<{ clean: QueueEntry[]; held: { branch: string; reason: string }[] }> {
+  const verdicts = await Promise.all(
+    claimed.map(async (entry) => {
+      const result = await git(['merge-tree', '--write-tree', `${remote}/dev`, entry.sha], root);
+      const conflictFiles = [...result.out.matchAll(/^CONFLICT \([^)]+\): .*? in (.+)$/gm)].map(
+        (m) => m[1] ?? '',
+      );
+      const ruleResolvedOnly =
+        conflictFiles.length > 0 &&
+        conflictFiles.every(
+          (f) => f === '.agents/PLAN.md' || f.startsWith('.agents/notes/requests/'),
+        );
+      return { entry, ok: result.code === 0 || ruleResolvedOnly, out: result.out };
+    }),
+  );
+  return {
+    clean: verdicts.filter((v) => v.ok).map((v) => v.entry),
+    held: verdicts
+      .filter((v) => !v.ok)
+      .map((v) => ({ branch: v.entry.branch, reason: `conflict forecast: ${firstError(v.out)}` })),
+  };
+}
+
+async function landClaimed(dir: string, claimedInput: QueueEntry[]): Promise<void> {
+  let claimed = claimedInput;
   const integrator = await ensureIntegrator();
   const release = acquireIntegrationLock();
   if (!release) {
@@ -462,6 +544,15 @@ async function landClaimed(dir: string, claimed: QueueEntry[]): Promise<void> {
       );
       if (local.code !== 0) await git(['branch', entry.branch, entry.sha], root);
     }
+    const forecast = await forecastClaimed(claimed);
+    if (forecast.held.length > 0) {
+      log(
+        `parallel forecast held ${forecast.held.length}: ${forecast.held.map((h) => h.branch).join(', ')}`,
+      );
+      await updateState(dir, (s) => settleEntries(s, [], forecast.held, undefined));
+    }
+    claimed = forecast.clean;
+    if (claimed.length === 0) return;
     const attempt = async (branches: string[]) =>
       landBranches({
         root: integrator,
@@ -490,7 +581,7 @@ async function landClaimed(dir: string, claimed: QueueEntry[]): Promise<void> {
       for (const entry of claimed) {
         const single = await attempt([entry.branch]);
         if (single.error) {
-          held.push({ branch: entry.branch, reason: single.error.slice(0, 500) });
+          held.push({ branch: entry.branch, reason: firstError(single.error) });
           await resetIntegrator();
         } else {
           landed.push(...single.landed);
@@ -505,7 +596,7 @@ async function landClaimed(dir: string, claimed: QueueEntry[]): Promise<void> {
       result = { landed, held: [], pushed: landed.length > 0, error: null };
     } else if (result.error) {
       for (const entry of claimed)
-        held.push({ branch: entry.branch, reason: result.error.slice(0, 500) });
+        held.push({ branch: entry.branch, reason: firstError(result.error) });
       await resetIntegrator();
       landed.length = 0;
     }

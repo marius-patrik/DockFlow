@@ -19,6 +19,10 @@ export interface QueueEntry {
   heartbeatAt?: string;
   reason?: string;
   landedDevSha?: string;
+  attempts?: number;
+  heldCount?: number;
+  settledAt?: string;
+  firstSeenAt?: string;
 }
 
 export interface QueueState {
@@ -32,7 +36,7 @@ export const emptyState = (): QueueState => ({ entries: [], updatedAt: new Date(
 
 /** Fix-forward work lands first when dev is red or a fix is waiting. */
 export function queuePriority(branch: string): number {
-  return /(^|\/)(ci|fix)|ci-fix|fix-/.test(branch) ? 0 : 1;
+  return /(^|\/)(ci|fix|efficiency|land-queue)|ci-fix|fix-/.test(branch) ? 0 : 1;
 }
 
 export function sortQueue(entries: QueueEntry[]): QueueEntry[] {
@@ -54,7 +58,14 @@ export function enqueueEntries(
   for (const item of incoming) {
     const existing = entries.find((e) => e.branch === item.branch);
     if (!existing) {
-      entries.push({ ...item, status: 'queued', enqueuedAt: now });
+      entries.push({
+        ...item,
+        status: 'queued',
+        enqueuedAt: now,
+        firstSeenAt: now,
+        attempts: 0,
+        heldCount: 0,
+      });
     } else if (existing.sha !== item.sha && existing.status !== 'claimed') {
       Object.assign(existing, {
         sha: item.sha,
@@ -64,6 +75,7 @@ export function enqueueEntries(
         reason: undefined,
         claimId: undefined,
         claimPid: undefined,
+        settledAt: undefined,
       });
     } else if (item.explicit) {
       existing.explicit = true;
@@ -95,6 +107,7 @@ export function claimBatch(
           claimPid: pid,
           claimedAt: now,
           heartbeatAt: now,
+          attempts: (e.attempts ?? 0) + 1,
         }
       : e,
   );
@@ -147,6 +160,7 @@ export function settleEntries(
         claimId: undefined,
         claimPid: undefined,
         reason: undefined,
+        settledAt: now,
       };
     }
     if (heldMap.has(e.branch)) {
@@ -156,6 +170,8 @@ export function settleEntries(
         reason: heldMap.get(e.branch),
         claimId: undefined,
         claimPid: undefined,
+        heldCount: (e.heldCount ?? 0) + 1,
+        settledAt: now,
       };
     }
     return e;
