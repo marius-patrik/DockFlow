@@ -370,6 +370,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'extensions.ignoreRecommendations': false,
   'git.openRepositoryInParentFolders': 'never',
   'debug.toolBarLocation': 'floating',
+  'diagram.exportScale': '2',
+  'diagram.exportBackground': 'theme',
   'debug.openDebug': 'openOnDebugBreak',
   'security.workspace.trust.enabled': true,
   'remote.autoForwardPorts': true,
