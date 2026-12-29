@@ -11,6 +11,7 @@ import {
   githubDeviceUrl,
   normalizeGithubHostname,
 } from '../lib/github-enterprise';
+import { normalizeGithubPat } from '../lib/github-pat/normalize-github-pat';
 import { omitUndefined } from '../lib/omit-undefined';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
@@ -18,7 +19,8 @@ import { protectedProcedure, requireDb, t } from './procedure';
 import { stripAnsiEscapes } from './strip-ansi-escapes';
 
 /**
- * GitHub login via the GitHub CLI device flow (`gh auth login --web`).
+ * GitHub login: gh CLI device flow, personal access token
+ * (`connectPat`), or the own-OAuth-app flow — all options supported.
  *
  * This is the no-OAuth-app path: it needs no GITHUB_CLIENT_ID/SECRET and
  * no callback URL, so it works on 127.0.0.1 / tailnet origins where a
@@ -61,7 +63,6 @@ const CODE_WAIT_MS = 45 * 1000;
 // project: ProjectV2 GraphQL (list/read needs read:project, the
 // project mutations need project) refuses tokens without it.
 const GH_EXTRA_SCOPES = ['workflow', 'read:user', 'user:email', 'project'];
-const REQUESTED_SCOPES = ['repo', 'read:org', 'gist', ...GH_EXTRA_SCOPES].join(',');
 
 export interface GithubAuthStatus {
   state: 'not-connected' | 'pending' | 'connected' | 'expired' | 'error';
@@ -74,6 +75,8 @@ export interface GithubAuthStatus {
   expiresAt: string | null;
   error: string | null;
   ghAvailable: boolean;
+  /** How the stored token was obtained; null when not connected. */
+  authMethod: 'device' | 'pat' | 'oauth' | null;
   /** Connected (or connecting) host: github.com or GHES hostname. */
   hostname: string;
 }
@@ -293,7 +296,7 @@ async function fetchIdentity(token: string, hostname: string): Promise<GithubIde
     id: data.id,
     login: data.login,
     avatarUrl: data.avatar_url ?? null,
-    scopes: scopes || REQUESTED_SCOPES,
+    scopes: scopes || null,
   };
 }
 
@@ -302,6 +305,7 @@ async function persistConnection(
   token: string,
   identity: GithubIdentity,
   hostname: string,
+  authMethod: 'device' | 'pat' | 'oauth' = 'device',
 ) {
   const db = requireDb();
   const now = new Date();
@@ -312,6 +316,7 @@ async function persistConnection(
     avatarUrl: identity.avatarUrl,
     tokenEncrypted: encryptPassword(token),
     scopes: identity.scopes,
+    authMethod,
     hostname,
     updatedAt: now,
   };
@@ -379,6 +384,7 @@ async function statusShape(
     expiresAt: null,
     error: null,
     ghAvailable: await ghAvailable(),
+    authMethod: null,
     hostname: GH_HOSTNAME,
     ...partial,
   };
@@ -394,6 +400,7 @@ function flowStatus(flow: Flow): Promise<GithubAuthStatus> {
     url: flow.state === 'pending' ? flow.url : null,
     expiresAt: flow.state === 'pending' ? new Date(flow.expiresAt).toISOString() : null,
     error: flow.error,
+    authMethod: 'device',
     hostname: flow.hostname,
   });
 }
@@ -410,6 +417,8 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
       login: row.login,
       avatarUrl: row.avatarUrl,
       scopes: row.scopes,
+      authMethod:
+        row.authMethod === 'pat' || row.authMethod === 'oauth' ? row.authMethod : 'device',
       hostname: normalizeGithubHostname(row.hostname),
     });
   }
@@ -422,6 +431,7 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
         login: adopted.login,
         avatarUrl: adopted.avatarUrl,
         scopes: adopted.scopes,
+        authMethod: 'device',
         hostname: adopted.hostname,
       });
     }
@@ -694,6 +704,57 @@ export const githubAuthRouter = t.router({
       const promise = doStart(userId, hostname).finally(() => startLocks.delete(userId));
       startLocks.set(userId, promise);
       return promise;
+    }),
+
+  /**
+   * Connect with a personal access token instead of the device flow:
+   * shape-checked, confirmed against GET /user on the chosen host,
+   * then stored encrypted exactly like a device-flow token. The
+   * token itself is never returned or logged.
+   */
+  connectPat: protectedProcedure
+    .input(
+      z.object({
+        token: z.string().max(1024),
+        hostname: z.string().trim().max(300).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      let hostname: string;
+      let token: string;
+      try {
+        hostname = normalizeGithubHostname(input.hostname);
+        token = normalizeGithubPat(input.token);
+      } catch (error) {
+        return statusShape({
+          state: 'error',
+          error: error instanceof Error ? error.message : 'Invalid token',
+        });
+      }
+      let identity: GithubIdentity;
+      try {
+        identity = await fetchIdentity(token, hostname);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'GitHub rejected the token';
+        return statusShape({
+          state: 'error',
+          hostname,
+          error: /\b401\b|\b403\b/.test(message)
+            ? `${hostname} rejected that token — check it has not expired and carries the scopes Dockflow needs.`
+            : message,
+        });
+      }
+      cancelFlow(userId);
+      await persistConnection(userId, token, identity, hostname, 'pat');
+      return statusShape({
+        state: 'connected',
+        login: identity.login,
+        avatarUrl: identity.avatarUrl,
+        scopes: identity.scopes,
+        authMethod: 'pat',
+        hostname,
+      });
     }),
 
   /** Cancel a pending device flow (kills the gh process). */
