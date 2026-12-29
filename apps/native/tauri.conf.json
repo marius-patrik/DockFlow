@@ -46,6 +46,21 @@
       "windows": {
         "installMode": "passive"
       }
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "dockflow"
+        ]
+      },
+      "mobile": [
+        {
+          "scheme": [
+            "dockflow"
+          ],
+          "appLink": false
+        }
+      ]
     }
   },
   "productName": "Dockflow",

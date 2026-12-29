@@ -4,7 +4,9 @@ import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDeepLink } from '@/lib/deep-links/classify-deep-link';
 import { parseDockflowLink } from '@/lib/deep-links/parse-dockflow-link';
+import { registerWebDeepLinkHandler } from '@/lib/deep-links/register-web-deep-link-handler';
 import { resolveDeepLinkConfirmation } from '@/lib/deep-links/resolve-deep-link-confirmation';
+import { detectShellKind } from '@/lib/detect-shell-kind';
 import { openPanel } from '@/lib/layout';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { useSetting } from '@/lib/settings';
@@ -74,8 +76,35 @@ export function DeepLinkHost() {
       const raw = `${window.location.pathname}${window.location.search}`;
       window.history.replaceState(null, '', '/');
       void run(raw);
+    } else if (window.location.pathname === '/link-handler') {
+      // web+dockflow handler fallback: open inside this client,
+      // against the current host; a missing/garbled url refuses.
+      const raw = new URLSearchParams(window.location.search).get('url') ?? '';
+      window.history.replaceState(null, '', '/');
+      void run(raw);
     }
-    return () => window.removeEventListener('dockflow:deep-link', onEvent);
+    let unlistenNative: (() => void) | undefined;
+    if (detectShellKind() === 'native') {
+      // Native scheme (row 50): Rust queues cold-start links and
+      // emits warm ones; drain the queue, then listen live.
+      void (async () => {
+        const [{ listen }, { invoke }] = await Promise.all([
+          import('@tauri-apps/api/event'),
+          import('@tauri-apps/api/core'),
+        ]);
+        unlistenNative = await listen<string>('dockflow:deep-link', (event) => {
+          void run(event.payload);
+        });
+        const pending = await invoke<string[]>('take_pending_deep_links');
+        for (const raw of pending) void run(raw);
+      })();
+    } else {
+      registerWebDeepLinkHandler();
+    }
+    return () => {
+      window.removeEventListener('dockflow:deep-link', onEvent);
+      unlistenNative?.();
+    };
   }, []);
 
   return null;

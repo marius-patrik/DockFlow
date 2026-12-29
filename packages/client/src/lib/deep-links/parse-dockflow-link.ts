@@ -43,9 +43,11 @@ export function parseDockflowLink(raw: string): DockflowLink {
   }
   let form: DockflowLink['form'];
   let path: string;
-  if (url.protocol === 'dockflow:') {
+  if (url.protocol === 'dockflow:' || url.protocol === 'web+dockflow:') {
     form = 'scheme';
-    // dockflow://action/<path> and dockflow://<path>
+    // dockflow://action/<path>, dockflow://<path>, and the web
+    // client's web+dockflow:// spelling (registerProtocolHandler
+    // only allows web+ schemes) — all resolve on the current host.
     const segments = [url.hostname, ...url.pathname.split('/').filter(Boolean)];
     if (segments[0] === 'action') segments.shift();
     path = decodeURIComponent(segments.join('/'));

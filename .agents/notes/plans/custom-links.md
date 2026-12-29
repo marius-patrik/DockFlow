@@ -11,8 +11,14 @@ Implemented: link core (`parseDockflowLink`/`buildDockflowLink`,
 host + `dockflow:deep-link` event, address-bar strip, ui intents and
 tRPC-by-path), and row 81 write confirmation — setting
 `general.deepLinkWriteConfirmation` default on, gated always confirms,
-secret prefixes unlinkable. Native scheme registration and copy-link
-affordances remain their slices.
+secret prefixes unlinkable. Native scheme registration (`tauri-plugin-deep-link` +
+single-instance focus/queue in `apps/native`, `dockflow` scheme in
+`tauri.conf.json`, pending-link drain into `DeepLinkHost`) and the
+web-client handler (`web+dockflow` via `registerProtocolHandler`
+where the browser allows it, `/link-handler?url=` fallback opening
+inside the client) land on `agent/annie-even-50-52` (PLAN row 50);
+installed-app and live-browser verification remain. Copy-link
+affordances remain their slice.
 
 The setup step "Pick a profile and theme" already deep-links
 in-app to Appearance → Profiles & themes via
