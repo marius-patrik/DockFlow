@@ -384,11 +384,11 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border-width': [
     {
       area: 'client',
-      count: 21,
+      count: 22,
     },
     {
       area: 'index.css',
-      count: 16,
+      count: 17,
     },
   ],
   '--breadcrumb-active-foreground': [
