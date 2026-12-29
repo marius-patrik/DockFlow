@@ -24,6 +24,7 @@ import { handleMusicRadioStream } from './music-radio';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
+import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
@@ -419,11 +420,11 @@ const server = Bun.serve<SocketData>({
           else if (!flushTimer) flushTimer = setTimeout(flushOutput, 4);
         },
       });
-      const requested = ws.data.shell;
-      const shell =
-        requested && /^\/(bin|usr\/bin)\/[a-z0-9_-]+$/.test(requested)
-          ? requested
-          : (process.env.SHELL ?? 'bash');
+      const { shell, interactiveArgs } = resolveTerminalShell({
+        requested: ws.data.shell,
+        platform: process.platform,
+        envShell: process.env.SHELL,
+      });
       // Bun.Terminal allocates the PTY but does not make the child a
       // session leader with that PTY as controlling terminal, so bash
       // prints "cannot set terminal process group / no job control"
@@ -434,7 +435,12 @@ const server = Bun.serve<SocketData>({
       const integration =
         ws.data.shellIntegration && !ws.data.sshCommand ? shellIntegrationLaunch(shell) : undefined;
       ws.data.shellIntegrationCleanup = integration?.cleanup;
-      const localArgv = [shell, ...(ws.data.shellArgs ?? []), ...(integration?.args ?? []), '-i'];
+      const localArgv = [
+        shell,
+        ...(ws.data.shellArgs ?? []),
+        ...(integration?.args ?? []),
+        ...interactiveArgs,
+      ];
       const localCommand = SETSID ? [SETSID, '-c', ...localArgv] : localArgv;
       const command = ws.data.sshCommand ?? localCommand;
       const proc = Bun.spawn(command, {
