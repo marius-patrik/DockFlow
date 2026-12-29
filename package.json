@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run .dev/scripts/db-migrate.ts",
     "db:push": "bun run .dev/scripts/db-push.ts",
+    "db:roles": "bun run .dev/scripts/db-roles.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "bun --filter @dockflow/client dev",
     "format": "biome check --write .",

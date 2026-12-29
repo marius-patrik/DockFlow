@@ -102,7 +102,10 @@ instead of the embedded cluster. Data for the embedded cluster persists in
 `./.postgres-data` (gitignored).
 
 Useful database commands: `bun run db:generate`, `bun run db:migrate`,
-`bun run db:studio`.
+`bun run db:studio`, and `bun run db:roles -- --check|--apply --write-env`
+for the app non-owner RLS enforcement switch
+(`DATABASE_RLS_ENFORCEMENT=warn|enforce|off`, default `warn`; see
+`.dev/ops/README.md` § RLS enforcement).
 
 ## Tauri desktop app
 

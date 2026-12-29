@@ -69,6 +69,16 @@ async function requireRole(
 
 const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
 
+/** Postgres 23505 anywhere in the Drizzle/pg cause chain. */
+function isUniqueViolation(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current instanceof Error; depth += 1) {
+    if ((current as { code?: unknown }).code === '23505') return true;
+    current = current.cause;
+  }
+  return false;
+}
+
 export const workspacesRouter = t.router({
   create: protectedProcedure
     .input(z.object({ name: z.string().min(1).max(120), slug: z.string().min(1).max(80) }))
@@ -369,18 +379,26 @@ export const workspacesRouter = t.router({
     .input(workspaceIdInput.extend({ userId: z.string().min(1).max(200) }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const [workspace] = await db
-        .select({ id: workspaces.id, slug: workspaces.slug, ownerId: workspaces.ownerId })
-        .from(workspaces)
-        .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
-        .limit(1);
-      if (!workspace) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
-      }
-      const [actorRole, targetRole, slugClash] = await Promise.all([
-        membershipRole(db, input.workspaceId, ctx.session.user.id),
-        membershipRole(db, input.workspaceId, input.userId),
-        db
+      // Every read/write runs in one transaction with the RLS
+      // principal set: under the non-owner app role an unset principal
+      // sees zero workspace rows, so pre-reads outside the transaction
+      // would report every workspace as missing.
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        const [workspace] = await tx
+          .select({ id: workspaces.id, slug: workspaces.slug, ownerId: workspaces.ownerId })
+          .from(workspaces)
+          .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
+          .limit(1);
+        if (!workspace) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+        }
+        const actorRole = await membershipRole(tx, input.workspaceId, ctx.session.user.id);
+        const targetRole = await membershipRole(tx, input.workspaceId, input.userId);
+        // Best-effort clash check: a target-owned workspace the actor
+        // is not a member of is invisible under RLS, so the unique
+        // (owner_id, slug) index is the authoritative guard below.
+        const slugClash = await tx
           .select({ id: workspaces.id })
           .from(workspaces)
           .where(
@@ -391,26 +409,23 @@ export const workspacesRouter = t.router({
               isNull(workspaces.deletedAt),
             ),
           )
-          .limit(1),
-      ]);
-      let plan: WorkspaceTransferPlan;
-      try {
-        plan = planWorkspaceOwnershipTransfer({
-          workspaceId: input.workspaceId,
-          actorId: ctx.session.user.id,
-          actorRole,
-          targetId: input.userId,
-          targetRole,
-          slugTakenByTarget: slugClash.length > 0,
-        });
-      } catch (error) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: error instanceof Error ? error.message : 'Ownership transfer refused',
-        });
-      }
-      return db.transaction(async (tx) => {
-        await setRlsUserId(tx, ctx.session.user.id);
+          .limit(1);
+        let plan: WorkspaceTransferPlan;
+        try {
+          plan = planWorkspaceOwnershipTransfer({
+            workspaceId: input.workspaceId,
+            actorId: ctx.session.user.id,
+            actorRole,
+            targetId: input.userId,
+            targetRole,
+            slugTakenByTarget: slugClash.length > 0,
+          });
+        } catch (error) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: error instanceof Error ? error.message : 'Ownership transfer refused',
+          });
+        }
         await tx
           .update(workspaceMembers)
           .set({ role: 'owner' })
@@ -429,13 +444,23 @@ export const workspacesRouter = t.router({
               eq(workspaceMembers.userId, plan.fromUserId),
             ),
           );
-        const [updated] = await tx
-          .update(workspaces)
-          .set({ ownerId: plan.toUserId, updatedAt: new Date() })
-          .where(eq(workspaces.id, plan.workspaceId))
-          .returning({ id: workspaces.id, ownerId: workspaces.ownerId, slug: workspaces.slug });
-        if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-        return { ...updated, previousOwnerId: plan.fromUserId };
+        try {
+          const [updated] = await tx
+            .update(workspaces)
+            .set({ ownerId: plan.toUserId, updatedAt: new Date() })
+            .where(eq(workspaces.id, plan.workspaceId))
+            .returning({ id: workspaces.id, ownerId: workspaces.ownerId, slug: workspaces.slug });
+          if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+          return { ...updated, previousOwnerId: plan.fromUserId };
+        } catch (error) {
+          if (isUniqueViolation(error)) {
+            throw new TRPCError({
+              code: 'CONFLICT',
+              message: 'The target account already owns a workspace with this slug',
+            });
+          }
+          throw error;
+        }
       });
     }),
 });

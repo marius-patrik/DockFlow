@@ -14,6 +14,8 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { Pool, type PoolClient } from 'pg';
+import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
+import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -76,6 +78,34 @@ async function expectRlsRejection(name: string, run: () => Promise<unknown>) {
 }
 
 try {
+  // Enforcement switch DDL (migration 0013 / db:push post-step): roles,
+  // grants, panel membership, FORCE. Idempotent; this suite connects
+  // as the owner/admin, the shape db:push and db:roles run as.
+  const roleNames = configuredRoleNames(process.env);
+  await pool.query(rlsEnforcementSql(roleNames));
+  const forced = await pool.query<{ relname: string; relforcerowsecurity: boolean }>(
+    `select relname, relforcerowsecurity from pg_class
+      where relnamespace = 'public'::regnamespace
+        and relname in ('workspaces', 'workspace_members', 'workspace_invites')`,
+  );
+  check(
+    'workspace tables FORCE row security',
+    forced.rows.length === 3 && forced.rows.every((r) => r.relforcerowsecurity),
+    forced.rows.map((r) => `${r.relname}=${r.relforcerowsecurity}`).join('/'),
+  );
+  const appRole = await pool.query<{ rolbypassrls: boolean; rolsuper: boolean; member: boolean }>(
+    `select rolbypassrls, rolsuper,
+            pg_has_role($1, $2, 'member') as member
+       from pg_roles where rolname = $1`,
+    [roleNames.app, roleNames.panel],
+  );
+  check(
+    'app role is NOBYPASSRLS non-superuser and panel member',
+    appRole.rows[0]?.rolbypassrls === false &&
+      appRole.rows[0]?.rolsuper === false &&
+      appRole.rows[0]?.member === true,
+  );
+
   // Seed as owner (migrator shape): two tenants, B invites C into wsB,
   // A is a plain member of wsB (shared workspace visibility).
   await pool.query(
@@ -112,8 +142,9 @@ try {
     `grant select, insert, update, delete on workspaces, workspace_members, workspace_invites to ${role}`,
   );
 
-  // Owner connection bypasses RLS (no FORCE): this is why the app must
-  // connect as a non-owner role; the suite proves isolation for that role.
+  // Owner/admin connection bypasses RLS (superuser/BYPASSRLS): this is
+  // why the app must connect as the non-owner role; the suite proves
+  // isolation for that role shape.
   const ownerRows = await pool.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
   check('table owner sees both tenants (app role must be non-owner)', ownerRows.rowCount === 2);
 
@@ -286,6 +317,35 @@ try {
     return member.rows[0]?.role;
   });
   check('owner creates workspace and enrols as owner', created === 'owner');
+
+  // Ownership transfer shape (workspaces_owner_transfer policy): C
+  // enrols B as member, promotes B to owner, demotes self to admin,
+  // then hands owner_id to B — all as principal C under RLS.
+  const wsC = await pool.query<{ id: string }>(
+    'select id from workspaces where owner_id = $1 and slug = $2',
+    [userC, `c-${suffix}`],
+  );
+  const transferred = await asPrincipal(userC, async (client) => {
+    const id = wsC.rows[0]?.id;
+    await client.query(
+      "insert into workspace_members (workspace_id, user_id, role) values ($1, $2, 'member')",
+      [id, userB],
+    );
+    await client.query(
+      "update workspace_members set role = 'owner' where workspace_id = $1 and user_id = $2",
+      [id, userB],
+    );
+    await client.query(
+      "update workspace_members set role = 'admin' where workspace_id = $1 and user_id = $2",
+      [id, userC],
+    );
+    const updated = await client.query(
+      'update workspaces set owner_id = $1 where id = $2 returning owner_id',
+      [userB, id],
+    );
+    return updated.rows[0]?.owner_id;
+  });
+  check('owner transfers workspace to promoted member under RLS', transferred === userB);
 } finally {
   await pool
     .query('delete from "user" where id in ($1, $2, $3)', [userA, userB, userC])

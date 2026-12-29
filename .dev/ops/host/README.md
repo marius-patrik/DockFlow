@@ -29,3 +29,10 @@ Logs and pid files: `data/host-logs/`. The assistant mailbox
 defaults inside the checkout at `data/assistant-bridge/`
 (`.dev/ops/assistant-bridge.md`). Backups are scheduled separately
 (`.dev/ops/backup.md`) — the host scaffold does not run them.
+
+RLS enforcement on a host checkout: `bun run db:roles -- --apply
+--write-env` provisions the non-owner app role and sets
+`DATABASE_RLS_ENFORCEMENT=enforce` in `.env` (see `.dev/ops/README.md`
+§ RLS enforcement); the update loop's schema push then runs as the
+migrator via `MIGRATION_DATABASE_URL`. Until then the default `warn`
+mode logs why workspace RLS is bypassable and serves as before.

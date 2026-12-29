@@ -1,0 +1,201 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { classifyRlsEnforcement } from '../../../packages/server/src/database/classify-rls-enforcement';
+import { INTERNAL_TABLES } from '../../../packages/server/src/database/internal-tables';
+import { resolveRlsEnforcement } from '../../../packages/server/src/database/resolve-rls-enforcement';
+import type { RlsEnforcementFacts } from '../../../packages/server/src/database/rls-enforcement-types';
+import type { RoleAttrs } from '../../../packages/server/src/database/role-health-types';
+import {
+  DEFAULT_RLS_ROLE_NAMES,
+  rlsEnforcementSql,
+} from '../../../packages/server/src/db/rls-enforcement-sql';
+import {
+  buildRoleUrl,
+  parseDbRolesArgs,
+  readEnvValue,
+  redactUrl,
+  updateEnvText,
+} from '../../scripts/db-roles';
+
+function role(name: string, overrides: Partial<RoleAttrs> = {}): RoleAttrs {
+  return {
+    name,
+    exists: true,
+    canLogin: true,
+    superuser: false,
+    bypassRls: false,
+    createRole: false,
+    createDb: false,
+    replication: false,
+    ...overrides,
+  };
+}
+
+const enforcedFacts: RlsEnforcementFacts = {
+  current: role('dockflow_app'),
+  migrator: role('dockflow_migrator', { bypassRls: true }),
+  app: role('dockflow_app'),
+  panel: role('dockflow_panel', { canLogin: false }),
+  ownedTables: 0,
+  totalTables: 62,
+  tablesWithoutDml: [],
+  panelMember: true,
+  rlsTables: ['workspaces', 'workspace_members', 'workspace_invites'].map((name) => ({
+    name,
+    exists: true,
+    enabled: true,
+    forced: true,
+    policies: 3,
+  })),
+};
+
+describe('resolveRlsEnforcement', () => {
+  test('defaults to warn, accepts the three modes case-insensitively', () => {
+    expect(resolveRlsEnforcement({})).toBe('warn');
+    expect(resolveRlsEnforcement({ DATABASE_RLS_ENFORCEMENT: ' enforce ' })).toBe('enforce');
+    expect(resolveRlsEnforcement({ DATABASE_RLS_ENFORCEMENT: 'OFF' })).toBe('off');
+    expect(resolveRlsEnforcement({ DATABASE_RLS_ENFORCEMENT: 'warn' })).toBe('warn');
+  });
+
+  test('a typo throws instead of silently downgrading enforce', () => {
+    expect(() => resolveRlsEnforcement({ DATABASE_RLS_ENFORCEMENT: 'enfroce' })).toThrow(
+      'must be off, warn or enforce',
+    );
+  });
+});
+
+describe('classifyRlsEnforcement', () => {
+  test('non-owner app role with FORCE RLS is enforced', () => {
+    expect(classifyRlsEnforcement(enforcedFacts, 'enforce')).toEqual({
+      mode: 'enforce',
+      enforced: true,
+      blockers: [],
+      details: [],
+    });
+  });
+
+  test('legacy single superuser owner role names every bypass reason', () => {
+    const result = classifyRlsEnforcement(
+      {
+        ...enforcedFacts,
+        current: role('dockflow', { superuser: true, bypassRls: true, createRole: true }),
+        migrator: role('dockflow_migrator', { exists: false, canLogin: false }),
+        panel: role('dockflow_panel', { exists: false, canLogin: false }),
+        ownedTables: 62,
+        panelMember: false,
+        rlsTables: enforcedFacts.rlsTables.map((t) => ({ ...t, forced: false })),
+      },
+      'warn',
+    );
+    expect(result.enforced).toBe(false);
+    expect(result.blockers).toEqual([
+      'app-role-mismatch',
+      'app-superuser',
+      'app-bypass-rls',
+      'app-create-role',
+      'app-owns-tables',
+      'migrator-missing',
+      'panel-missing',
+      'rls-not-forced',
+    ]);
+    expect(result.details.join(' ')).toContain('dockflow owns 62/62');
+  });
+
+  test('missing DML, panel membership and policies block enforcement', () => {
+    const result = classifyRlsEnforcement(
+      {
+        ...enforcedFacts,
+        tablesWithoutDml: ['user_settings'],
+        panelMember: false,
+        migrator: role('dockflow_migrator'),
+        rlsTables: enforcedFacts.rlsTables.map((t, i) => (i === 0 ? { ...t, policies: 0 } : t)),
+      },
+      'enforce',
+    );
+    expect(result.blockers).toEqual([
+      'app-missing-dml',
+      'migrator-bypasses-missing',
+      'panel-not-member',
+      'rls-no-policies',
+    ]);
+  });
+});
+
+describe('rlsEnforcementSql', () => {
+  test('grants DML to app/panel, revokes internal tables from panel, forces RLS', () => {
+    const sql = rlsEnforcementSql(DEFAULT_RLS_ROLE_NAMES);
+    expect(sql).toContain(
+      'grant select, insert, update, delete on all tables in schema public to "dockflow_app"',
+    );
+    expect(sql).toContain('grant "dockflow_panel" to "dockflow_app"');
+    expect(sql).toContain('force row level security');
+    for (const table of INTERNAL_TABLES) {
+      expect(sql).toContain(`'${table}'`);
+    }
+  });
+
+  test('custom role names are used and invalid names rejected', () => {
+    const sql = rlsEnforcementSql({ migrator: 'ops_mig', app: 'ops_app', panel: 'ops_panel' });
+    expect(sql).toContain('"ops_app"');
+    expect(sql).not.toContain('dockflow_app');
+    expect(() =>
+      rlsEnforcementSql({ migrator: 'x; drop table "user"', app: 'a', panel: 'p' }),
+    ).toThrow('Invalid Postgres role name');
+  });
+
+  test('checked-in migration carries the canonical enforcement SQL', () => {
+    const migration = readFileSync(
+      path.join(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0013_app_role_rls_enforcement.sql',
+      ),
+      'utf8',
+    );
+    expect(migration).toContain('workspaces_owner_transfer');
+    expect(migration).toContain('force row level security');
+    expect(migration).toContain('grant "dockflow_panel" to "dockflow_app"');
+    // Exact canonical body (dollar-quoting intact), breakpoint markers aside.
+    expect(migration.replaceAll('--> statement-breakpoint', '')).toContain(
+      rlsEnforcementSql(DEFAULT_RLS_ROLE_NAMES).trim(),
+    );
+  });
+});
+
+describe('db:roles helpers', () => {
+  test('args default to check and parse apply/rollback/env-file', () => {
+    expect(parseDbRolesArgs([])).toEqual({ mode: 'check', writeEnv: false, envFile: '.env' });
+    expect(parseDbRolesArgs(['--apply', '--write-env', '--env-file', 'x.env'])).toEqual({
+      mode: 'apply',
+      writeEnv: true,
+      envFile: 'x.env',
+    });
+    expect(() => parseDbRolesArgs(['--nope'])).toThrow('unknown argument');
+  });
+
+  test('env text updates preserve other lines and round-trip values', () => {
+    const text = 'DATABASE_URL=postgres://old\nBETTER_AUTH_SECRET=keep-me\n';
+    const updated = updateEnvText(text, {
+      DATABASE_URL: 'postgres://dockflow_app:p%40ss@127.0.0.1:5432/dockflow',
+      DATABASE_RLS_ENFORCEMENT: 'enforce',
+    });
+    expect(updated).toContain('BETTER_AUTH_SECRET=keep-me');
+    expect(readEnvValue(updated, 'DATABASE_URL')).toBe(
+      'postgres://dockflow_app:p%40ss@127.0.0.1:5432/dockflow',
+    );
+    expect(readEnvValue(updated, 'DATABASE_RLS_ENFORCEMENT')).toBe('enforce');
+    expect(readEnvValue(updated, 'MISSING')).toBeNull();
+  });
+
+  test('role URLs swap credentials and redaction masks the password', () => {
+    const url = buildRoleUrl(
+      'postgres://admin:secret@127.0.0.1:55432/dockflow',
+      'dockflow_app',
+      'p@ss word',
+    );
+    expect(url).toContain('dockflow_app');
+    expect(url).toContain('127.0.0.1:55432');
+    expect(redactUrl(url)).not.toContain('p%40ss');
+    expect(redactUrl(url)).toContain('***');
+  });
+});

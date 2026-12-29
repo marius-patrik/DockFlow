@@ -67,6 +67,18 @@ export const workspaces = pgTable(
       using: sql`${table.ownerId} = ${rlsUserId}`,
       withCheck: sql`${table.ownerId} = ${rlsUserId}`,
     }),
+    // Ownership transfer: the current owner (USING) may hand the row
+    // to an account already promoted to owner-role member in the same
+    // transaction (WITH CHECK via the definer helper). Without this,
+    // workspaces_owner_all's WITH CHECK (owner_id = principal) makes
+    // transfer impossible under a non-owner app role.
+    pgPolicy('workspaces_owner_transfer', {
+      as: 'permissive',
+      for: 'update',
+      to: 'public',
+      using: sql`${table.ownerId} = ${rlsUserId}`,
+      withCheck: sql`dockflow_private.has_workspace_role(${table.id}, ${table.ownerId}, array['owner'])`,
+    }),
     pgPolicy('workspaces_member_select', {
       as: 'permissive',
       for: 'select',

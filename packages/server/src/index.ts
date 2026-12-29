@@ -10,6 +10,7 @@ import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
+import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startDbMaintenance } from './db-maintenance';
 import {
   type CollaborationSocketData,
@@ -46,6 +47,10 @@ const _port = Number(process.env.API_PORT ?? 3001);
 // never throws (#351).
 const serverConfig = getServerConfig();
 getAuth();
+// RLS enforcement switch (DATABASE_RLS_ENFORCEMENT, default warn):
+// enforce refuses startup unless the app pool is the non-owner
+// NOBYPASSRLS app role; warn logs the bypass reasons and serves.
+await assertRlsEnforcement();
 for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);

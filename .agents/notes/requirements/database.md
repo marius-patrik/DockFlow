@@ -129,7 +129,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
 - [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY` (trigger + extension custom SQL landed: `0011_auth_timestamptz_updated_at_trigger`, `0012_pg_stat_statements`; RLS policies and concurrent indexes remain)
-- [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — slice 1 (2026-12-28): `db.roleHealth` (host-access) classifies live `pg_roles`/`pg_class` facts (superuser/BYPASSRLS/CREATEROLE, owned-table count, migrator/panel presence, migration-vs-app URL user) into separated/partial/unseparated, shown as an adjustable Database-panel strip (EN/CS/SK); role names env-adjustable (`DATABASE_MIGRATOR_ROLE`/`DATABASE_APP_ROLE`/`DATABASE_PANEL_ROLE`); drizzle-kit now runs on `MIGRATION_DATABASE_URL` when set. Remaining to flip: provision the roles in the deployment, transfer table ownership to the migrator, point `DATABASE_URL` at the non-owner app role, verify live
+- [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — slice 1 (2026-12-28): `db.roleHealth` classifies role separation, shown as an adjustable Database-panel strip (EN/CS/SK), role names env-adjustable; slice 2 (2026-12-29): the enforcement switch `DATABASE_RLS_ENFORCEMENT=warn|enforce|off` (default `warn`: serve + log bypass reasons; `enforce`: refuse startup unless the app pool is provably the non-owner `NOBYPASSRLS` app role with DML, distinct `BYPASSRLS` migrator, contained panel role and `FORCE` workspace RLS; invalid value refuses), migration `0013` + `db:push` apply conditional role/grant/default-privilege/panel-membership/FORCE DDL (notice-on-skip without privilege), `bun run db:roles -- --check|--apply --write-env|--rollback --write-env` is the host provisioning action (passwords generated into `.env` only, ownership to migrator, verified cross-tenant probe before `.env` rewrite, `.dev/ops/README.md` § RLS enforcement), role-health strip shows mode/enforced/blockers. Remaining to flip on the live host: run `--apply` there (host action) and verify the live client; tenant-table RLS beyond workspaces stays §15
 - [x] Session advisory lock around the migrator so concurrent deploys don't race (`bun run db:migrate` = `.dev/scripts/db-migrate.ts`, `pg_advisory_lock(hashtext('dockflow-migrator'))`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [ ] Expand–contract discipline for breaking changes (additive expand → dual-write/backfill → contract), `SET lock_timeout` on DDL
 - [ ] `NOT VALID` + `VALIDATE CONSTRAINT` for FK/CHECK/`SET NOT NULL` without blocking writes
@@ -226,14 +226,14 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 15. RLS
 
-- [ ] `ENABLE` + `FORCE ROW LEVEL SECURITY` on tenant tables; app role non-owner `NOBYPASSRLS`, migrator `BYPASSRLS`
+- [ ] `ENABLE` + `FORCE ROW LEVEL SECURITY` on tenant tables; app role non-owner `NOBYPASSRLS`, migrator `BYPASSRLS` — workspace tables (`workspaces`/`workspace_members`/`workspace_invites`) ENABLE+FORCE via migration `0013`/`db:push`/`db:roles` with the `DATABASE_RLS_ENFORCEMENT` switch (§5); every other tenant table still needs policies + FORCE as `workspace_id` lands
 - [ ] Tenant isolation policy with `(SELECT nullif(current_setting('app.workspace_id', true),'')::uuid)` initplan wrapper, fail-closed on unset context
 - [ ] Tenant id from verified session only, set per transaction via `SET LOCAL`/`set_config(..., true)` in a `withWorkspace` helper
 - [ ] Background jobs set workspace context per workspace or use a separate audited bypass role
 - [ ] Views `security_invoker=true`; `SECURITY DEFINER` functions minimal, private-schema, audited
 - [ ] Data migrations under `SET row_security = off` so accidental filtering errors instead of silently updating 0 rows
 - [ ] Cross-workspace sharing path decided explicitly (policy `OR EXISTS (share …)` vs narrow app-authorized path) and tested both ways
-- [ ] CI isolation tests: two tenants, cross-tenant read/write/join/update/delete, unset-context, owner-role cases
+- [ ] CI isolation tests: two tenants, cross-tenant read/write/join/update/delete, unset-context, owner-role cases — workspace suite `.dev/scripts/workspace-rls-smoke.ts` covers cross-tenant read/write/join/update/delete, unset principal, self-join, invite claim, ownership transfer, FORCE + app/panel role shape; composite-FK and share-path cases arrive with `workspace_id` tenant tables
 
 ## 16. Connection pooling
 

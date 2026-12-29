@@ -303,6 +303,9 @@ export default {
     roleWarningMigrationUrlSameUser: 'migration and app URLs share a user',
     roleWarningPanelMissing: 'panel role is missing',
     roleWarningPanelPrivileged: 'panel role is privileged or can log in',
+    roleRlsEnforcement: 'RLS {{mode}}: {{state}}',
+    roleRlsEnforced: 'enforced',
+    roleRlsBypassable: 'bypassable ({{count}} blockers)',
   },
   terminalPanel: {
     newWithProfile: 'New terminal: {{name}}',

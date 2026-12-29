@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import type { Pool, QueryResult } from 'pg';
+import { configuredRoleNames } from '../database/configured-role-names';
 import { assertIdent } from './assert-ident';
 import { badRequest } from './bad-request';
 import { buildRowsWhere } from './build-rows-where';
@@ -20,7 +21,9 @@ import { pkNames } from './pk-names';
 import { quotePg } from './quote-postgres-identifier';
 
 /** Restricted role for raw SQL on the built-in database (see QueryOptions). */
-const PANEL_ROLE = 'dockflow_panel';
+function panelRole(): string {
+  return configuredRoleNames(process.env).panel;
+}
 
 export class PostgresDriver implements Driver {
   engine = 'postgres' as const;
@@ -31,58 +34,123 @@ export class PostgresDriver implements Driver {
   ) {}
 
   /**
-   * Create/refresh the restricted panel role: NOLOGIN, no superuser or
+   * Ensure the restricted panel role: NOLOGIN, no superuser or
    * replication/bypass privileges, DML on public tables/sequences, all
-   * privileges revoked on app-internal tables. Default privileges cover
-   * tables created later; the internal-table revoke re-runs on every
-   * ensure so a newly added internal table is covered before first use.
-   * Cached per driver; a failure clears the cache so the next query
-   * retries instead of failing forever.
+   * privileges revoked on app-internal tables.
+   *
+   * Under RLS enforcement the app connects as the non-owner app role
+   * and cannot run this DDL, so a probe first checks whether host
+   * provisioning (`bun run db:roles`) already left the panel role
+   * ready — safe attributes, SET LOCAL ROLE reachable, internal
+   * tables revoked, DML present — and skips DDL entirely. On a
+   * legacy single-role install the DDL refresh still runs (covering
+   * newly added internal tables before first use). Cached per
+   * driver; a failure clears the cache so the next query retries.
    */
   private ensurePanelRole(internalTables: ReadonlySet<string>): Promise<void> {
     this.panelRoleReady ??= (async () => {
-      const { rows: dbRows } = await this.q<{ name: string }>('select current_database() as name');
-      const database = dbRows[0]?.name ?? 'postgres';
-      await this.q(
-        `do $$ begin
-           if not exists (select from pg_roles where rolname = '${PANEL_ROLE}') then
-             create role ${PANEL_ROLE} nologin;
-           end if;
-         end $$`,
-      );
-      await this.q(
-        `alter role ${PANEL_ROLE} nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls`,
-      );
-      await this.q(`grant connect on database ${quotePg(database)} to ${PANEL_ROLE}`);
-      await this.q(`grant usage, create on schema public to ${PANEL_ROLE}`);
-      await this.q(
-        `grant select, insert, update, delete on all tables in schema public to ${PANEL_ROLE}`,
-      );
-      await this.q(
-        `grant usage, select, update on all sequences in schema public to ${PANEL_ROLE}`,
-      );
-      await this.q(
-        `alter default privileges in schema public
-           grant select, insert, update, delete on tables to ${PANEL_ROLE}`,
-      );
-      await this.q(
-        `alter default privileges in schema public
-           grant usage, select, update on sequences to ${PANEL_ROLE}`,
-      );
-      const { rows: existing } = await this.q<{ tablename: string }>(
-        `select tablename from pg_tables
-          where schemaname = 'public' and tablename = any($1)`,
-        [[...internalTables]],
-      );
-      if (existing.length > 0) {
-        const targets = existing.map((row) => `public.${quotePg(row.tablename)}`).join(', ');
-        await this.q(`revoke all on table ${targets} from ${PANEL_ROLE}`);
+      const role = panelRole();
+      if (await this.panelRoleIsReady(role, internalTables)) return;
+      try {
+        await this.refreshPanelRole(role, internalTables);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(
+          `panel role ${role} is not provisioned and the app role cannot provision it (${message}); ` +
+            'run `bun run db:roles -- --apply --write-env` on the host (.dev/ops/README.md § RLS enforcement)',
+        );
       }
     })().catch((error: unknown) => {
       this.panelRoleReady = undefined;
       throw error;
     });
     return this.panelRoleReady;
+  }
+
+  private async panelRoleIsReady(
+    role: string,
+    internalTables: ReadonlySet<string>,
+  ): Promise<boolean> {
+    const { rows } = await this.q<{
+      ready: boolean;
+    }>(
+      `select case when not exists (select from pg_roles where rolname = $1) then false else (
+         exists (
+           select from pg_roles
+            where rolname = $1 and not rolcanlogin and not rolsuper
+              and not rolbypassrls and not rolcreaterole and not rolcreatedb
+              and not rolreplication
+         )
+         and (
+           pg_has_role(current_user, $1, 'member')
+           or exists (select from pg_roles where rolname = current_user and rolsuper)
+         )
+         and not exists (
+           select from pg_class c
+            where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+              and c.relname = any($2)
+              and (
+                has_table_privilege($1, c.oid, 'select')
+                or has_table_privilege($1, c.oid, 'insert')
+                or has_table_privilege($1, c.oid, 'update')
+                or has_table_privilege($1, c.oid, 'delete')
+              )
+         )
+         and not exists (
+           select from pg_class c
+            where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+              and not (c.relname = any($2))
+              and not (
+                has_table_privilege($1, c.oid, 'select')
+                and has_table_privilege($1, c.oid, 'insert')
+                and has_table_privilege($1, c.oid, 'update')
+                and has_table_privilege($1, c.oid, 'delete')
+              )
+         )
+       ) end as ready`,
+      [role, [...internalTables]],
+    );
+    return rows[0]?.ready ?? false;
+  }
+
+  private async refreshPanelRole(role: string, internalTables: ReadonlySet<string>): Promise<void> {
+    const { rows: dbRows } = await this.q<{ name: string }>('select current_database() as name');
+    const database = dbRows[0]?.name ?? 'postgres';
+    await this.q(
+      `do $$ begin
+         if not exists (select from pg_roles where rolname = '${role}') then
+           create role ${quotePg(role)} nologin;
+         end if;
+       end $$`,
+    );
+    await this.q(
+      `alter role ${quotePg(role)} nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls`,
+    );
+    await this.q(`grant connect on database ${quotePg(database)} to ${quotePg(role)}`);
+    await this.q(`grant usage, create on schema public to ${quotePg(role)}`);
+    await this.q(
+      `grant select, insert, update, delete on all tables in schema public to ${quotePg(role)}`,
+    );
+    await this.q(
+      `grant usage, select, update on all sequences in schema public to ${quotePg(role)}`,
+    );
+    await this.q(
+      `alter default privileges in schema public
+         grant select, insert, update, delete on tables to ${quotePg(role)}`,
+    );
+    await this.q(
+      `alter default privileges in schema public
+         grant usage, select, update on sequences to ${quotePg(role)}`,
+    );
+    const { rows: existing } = await this.q<{ tablename: string }>(
+      `select tablename from pg_tables
+        where schemaname = 'public' and tablename = any($1)`,
+      [[...internalTables]],
+    );
+    if (existing.length > 0) {
+      const targets = existing.map((row) => `public.${quotePg(row.tablename)}`).join(', ');
+      await this.q(`revoke all on table ${targets} from ${quotePg(role)}`);
+    }
   }
 
   private async q<R extends Record<string, unknown> = Record<string, unknown>>(
@@ -382,7 +450,7 @@ export class PostgresDriver implements Driver {
         // harmless because nothing can follow it in the same call.
         await client.query(readOnly ? 'begin read only' : 'begin');
         try {
-          if (hideInternal) await client.query(`set local role ${PANEL_ROLE}`);
+          if (hideInternal) await client.query(`set local role ${quotePg(panelRole())}`);
           // queryMode is supported by pg at runtime but missing from
           // @types/pg's QueryConfig; it forces the extended protocol.
           result = await client.query({

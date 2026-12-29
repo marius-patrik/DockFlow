@@ -8,8 +8,8 @@
  */
 export function migratorUrl(env: Record<string, string | undefined>): string {
   const base =
-    env.MIGRATION_DATABASE_URL ??
-    env.DATABASE_URL ??
+    env.MIGRATION_DATABASE_URL?.trim() ||
+    env.DATABASE_URL?.trim() ||
     'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
   const url = new URL(base);
   const existing = url.searchParams.get('options');

@@ -23,7 +23,8 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.pool.statement_timeout).toBe(30_000);
     expect(resolved.pool.idle_in_transaction_session_timeout).toBe(60_000);
     expect(resolved.pool.application_name).toBe('dockflow-app');
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC -c log_min_duration_statement=1000');
+    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.slowLogMs).toBe(1000);
   });
 
   test('env overrides and PgBouncer mode are honoured', () => {
@@ -39,7 +40,8 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.mode).toBe('pgbouncer-transaction');
     expect(resolved.max).toBe(4);
     expect(resolved.pool.application_name).toBe('dockflow-app-2');
-    expect(resolved.pool.options).toContain('log_min_duration_statement=-1');
+    expect(resolved.slowLogMs).toBe(-1);
+    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
   });
 
   test('budget counts pool + listener per instance plus reserves', () => {

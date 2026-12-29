@@ -29,25 +29,48 @@ if (import.meta.main) {
     console.error(refusal);
     process.exit(1);
   }
-  // Workspace RLS policies reference the SECURITY DEFINER membership
-  // helper (packages/server/src/db/rls-helpers.ts); create it before drizzle-kit
-  // pushes those policies so a fresh database converges. Production
-  // gets the same DDL from the checked-in migration.
-  const databaseUrl = process.env.DATABASE_URL;
-  if (databaseUrl) {
-    const { Pool } = await import('pg');
-    const { RLS_HELPERS_SQL } = await import('../../packages/server/src/db/rls-helpers');
-    const pool = new Pool({ connectionString: databaseUrl });
-    try {
+  // Schema DDL runs as the migrator role when configured: after the
+  // RLS enforcement switch DATABASE_URL is the non-owner app role and
+  // cannot push schema (drizzle.config.ts already prefers
+  // MIGRATION_DATABASE_URL; the helper/enforcement DDL here must too).
+  const databaseUrl = process.env.MIGRATION_DATABASE_URL?.trim() || process.env.DATABASE_URL;
+  const { Pool } = await import('pg');
+  const pool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
+  try {
+    if (pool) {
+      // Workspace RLS policies reference the SECURITY DEFINER
+      // membership helper (packages/server/src/db/rls-helpers.ts);
+      // create it before drizzle-kit pushes those policies so a fresh
+      // database converges. Production gets the same DDL from the
+      // checked-in migration.
+      const { RLS_HELPERS_SQL } = await import('../../packages/server/src/db/rls-helpers');
       await pool.query(RLS_HELPERS_SQL);
-    } finally {
-      await pool.end();
     }
+    const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
+      stdin: 'inherit',
+      stdout: 'inherit',
+      stderr: 'inherit',
+    });
+    const code = await proc.exited;
+    if (code !== 0) process.exit(code);
+    if (pool) {
+      // Re-apply role grants/default privileges/FORCE after the push:
+      // new tables need app/panel DML and drizzle-kit does not model
+      // FORCE, so a push must never silently unenforce RLS.
+      const { rlsEnforcementSql } = await import(
+        '../../packages/server/src/db/rls-enforcement-sql'
+      );
+      const { configuredRoleNames } = await import(
+        '../../packages/server/src/database/configured-role-names'
+      );
+      await pool.query(
+        rlsEnforcementSql(
+          configuredRoleNames(process.env),
+          Number.parseInt(process.env.DATABASE_SLOW_QUERY_LOG_MS ?? '', 10),
+        ),
+      );
+    }
+  } finally {
+    await pool?.end();
   }
-  const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
-    stdin: 'inherit',
-    stdout: 'inherit',
-    stderr: 'inherit',
-  });
-  process.exit(await proc.exited);
 }

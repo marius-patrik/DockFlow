@@ -16,7 +16,11 @@ describe('workspace invite schema', () => {
     const invites = getTableConfig(workspaceInvites);
     expect(invites.name).toBe('workspace_invites');
     expect(invites.enableRLS).toBe(true);
-    expect(invites.policies.map((p) => p.name)).toEqual(['workspace_invites_admin_all']);
+    expect(invites.policies.map((p) => p.name).sort()).toEqual([
+      'workspace_invites_admin_all',
+      'workspace_invites_token_claim',
+      'workspace_invites_token_select',
+    ]);
     expect(invites.checks.map((c) => c.name).sort()).toEqual([
       'workspace_invites_email',
       'workspace_invites_expiry',
