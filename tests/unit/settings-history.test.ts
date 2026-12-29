@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { extractProfileBase } from '../../src/lib/settings-history/extract-profile-base';
 import { parseSettingsHistory } from '../../src/lib/settings-history/parse-settings-history';
-import { resolveWinningLayer } from '../../src/lib/settings-history/resolve-winning-layer';
 import { recordSettingsChanges } from '../../src/lib/settings-history/record-settings-changes';
+import { resolveWinningLayer } from '../../src/lib/settings-history/resolve-winning-layer';
 import {
   loadSettingsHistory,
   recordSettingsHistory,

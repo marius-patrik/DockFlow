@@ -17,6 +17,8 @@ export interface BiomeIgnoreEntry {
   file: string;
   rule: string;
   reason: string;
+  /** Identical file+rule+reason suppressions, counted once here. */
+  count?: number;
 }
 
 export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
@@ -29,56 +31,19 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
     file: 'src/index.css',
     rule: 'lint/complexity/noImportantStyles',
     reason: "must override Dockview's inline host geometry sync",
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: "must override Dockview's inline host geometry sync",
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: "must override Dockview's inline host geometry sync",
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: "must override Dockview's inline host geometry sync",
+    count: 4,
   },
   {
     file: 'src/index.css',
     rule: 'lint/complexity/noImportantStyles',
     reason: 'must beat the size-8! collapsed utility in ui/sidebar',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat the size-8! collapsed utility in ui/sidebar',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat the size-8! collapsed utility in ui/sidebar',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat the size-8! collapsed utility in ui/sidebar',
+    count: 4,
   },
   {
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
     reason: 'shell spacing geometry; no cascade conflict with earlier rules',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'shell spacing geometry; no cascade conflict with earlier rules',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'shell spacing geometry; no cascade conflict with earlier rules',
+    count: 5,
   },
   {
     file: 'src/index.css',
@@ -104,6 +69,7 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
     reason: 'tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict',
+    count: 5,
   },
   {
     file: 'src/index.css',
@@ -113,17 +79,8 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
   {
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
-    reason: 'tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
     reason: 'mutually exclusive tab-style/secondary-location selectors; no cascade conflict',
+    count: 5,
   },
   {
     file: 'src/index.css',
@@ -133,37 +90,7 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
   {
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
-    reason: 'tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'mutually exclusive tab-style/secondary-location selectors; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'mutually exclusive tab-style/secondary-location selectors; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'mutually exclusive tab-style/secondary-location selectors; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'shell spacing geometry; no cascade conflict with earlier rules',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
     reason: 'geometry only; earlier tab rule sets display',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'shell spacing geometry; no cascade conflict with earlier rules',
   },
   {
     file: 'src/index.css',
@@ -183,22 +110,8 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
   {
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
-    reason: 'mutually exclusive tab-style/secondary-location selectors; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
     reason: 'background only; earlier higher-specificity rules set tab colours',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'background only; earlier higher-specificity rules set tab colours',
+    count: 2,
   },
   {
     file: 'src/index.css',
@@ -209,28 +122,14 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
     reason: 'edge selector is mutually exclusive with the main-grid leaf selector above it',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'edge selector is mutually exclusive with the main-grid leaf selector above it',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason: 'edge selector is mutually exclusive with the main-grid leaf selector above it',
+    count: 3,
   },
   {
     file: 'src/index.css',
     rule: 'lint/style/noDescendingSpecificity',
     reason:
       'highlight styles are mutually exclusive via html[data-highlight-style]; no cascade conflict',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/style/noDescendingSpecificity',
-    reason:
-      'highlight styles are mutually exclusive via html[data-highlight-style]; no cascade conflict',
+    count: 2,
   },
   {
     file: 'src/index.css',
@@ -247,61 +146,13 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
     file: 'src/index.css',
     rule: 'lint/complexity/noImportantStyles',
     reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
+    count: 8,
   },
   {
     file: 'src/index.css',
     rule: 'lint/complexity/noImportantStyles',
     reason: 'progress signal stays readable',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'progress signal stays readable',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'must beat every utility/vendor duration',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'progress signal stays readable',
-  },
-  {
-    file: 'src/index.css',
-    rule: 'lint/complexity/noImportantStyles',
-    reason: 'progress signal stays readable',
+    count: 4,
   },
   {
     file: 'src/theme-defaults.generated.css',

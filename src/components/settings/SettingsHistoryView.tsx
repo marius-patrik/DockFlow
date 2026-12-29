@@ -53,8 +53,7 @@ export function SettingsHistoryView({
                   {entry.layer
                     ? ` · ${t(`settingsHistory.layer.${entry.layer}`, { defaultValue: entry.layer })}`
                     : ''}{' '}
-                  ·{' '}
-                  {formatHistoryValue(entry.before)} → {formatHistoryValue(entry.after)}
+                  · {formatHistoryValue(entry.before)} → {formatHistoryValue(entry.after)}
                 </p>
               </div>
               <Button

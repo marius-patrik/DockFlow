@@ -56,7 +56,20 @@ export function HunkReview({ path, staged }: { path: string; staged: boolean }) 
                 }
               >
                 <Check className="size-3.5" />
-                {t('contextBus.acceptHunk', { defaultValue: 'Accept' })}
+                {t('contextBus.stageHunk', { defaultValue: 'Stage hunk' })}
+              </Button>
+            ) : null}
+            {staged ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-6 px-1.5 text-xs"
+                disabled={apply.isPending}
+                onClick={() =>
+                  apply.mutate({ path, staged, hunkIndex: hunk.index, action: 'unstage' })
+                }
+              >
+                {t('contextBus.unstageHunk', { defaultValue: 'Unstage hunk' })}
               </Button>
             ) : null}
             <Button
@@ -69,7 +82,7 @@ export function HunkReview({ path, staged }: { path: string; staged: boolean }) 
               }
             >
               <X className="size-3.5" />
-              {t('contextBus.rejectHunk', { defaultValue: 'Reject' })}
+              {t('contextBus.discardHunk', { defaultValue: 'Discard hunk' })}
             </Button>
           </div>
           <pre className="max-h-40 overflow-auto px-2 pb-1.5 font-mono text-caption whitespace-pre">

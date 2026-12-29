@@ -1,6 +1,9 @@
+import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { writeClipboardText } from '@/lib/clipboard';
 import { editorBreadcrumbSegments } from '@/lib/editor-breadcrumb-segments';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
@@ -55,6 +58,19 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
           </Button>
         </span>
       ))}
+      <Tip content={t('panelStates.copyPath')}>
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          aria-label={t('panelStates.copyPath')}
+          data-breadcrumb-copy
+          className="ml-1 flex shrink-0 items-center"
+          onClick={() => void writeClipboardText(path, { source: 'File path' })}
+        >
+          <Copy className="size-3.5" />
+        </Button>
+      </Tip>
     </nav>
   );
 }

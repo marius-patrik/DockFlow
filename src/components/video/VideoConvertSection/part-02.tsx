@@ -15,6 +15,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { buildBackgroundTaskToast } from '@/lib/background-notifications/build-background-task-toast';
+import { resolveBackgroundTaskNotifications } from '@/lib/background-notifications/resolve-background-task-notifications';
+import { openPanel } from '@/lib/layout/panels';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -22,6 +25,7 @@ import {
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
 import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
+import { useAppStore } from '@/store/app-store';
 import { VideoWatchSection } from '../VideoWatchSection';
 import { AUDIO_CODECS, CONTAINERS, VIDEO_CODECS } from './part-01';
 
@@ -93,6 +97,41 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
     ),
   );
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video', 'jobs']] });
+  // Background completion (UX §13): convert/merge jobs finishing while
+  // the user is elsewhere toast with a deep link back to Video; the
+  // toast manager's category/quiet-hours preferences gate them.
+  // Record/stream sessions are user-stopped live work, not background
+  // tasks, so they keep their own start/stop feedback only.
+  const jobStatusesRef = useRef(new Map<string, string>());
+  useEffect(() => {
+    const current = (jobs.data ?? [])
+      .filter((job) => job.kind === 'convert' || job.kind === 'merge')
+      .map((job) => ({
+        id: job.id,
+        label: job.label,
+        status: job.status,
+        panelId: 'video',
+        detail: job.error ?? job.outputPath ?? undefined,
+      }));
+    const notifications = resolveBackgroundTaskNotifications({
+      previous: jobStatusesRef.current,
+      current,
+      documentHidden: typeof document !== 'undefined' && document.hidden,
+      activePanelId: useAppStore.getState().activePanelId,
+    });
+    jobStatusesRef.current = new Map(current.map((job) => [job.id, job.status]));
+    for (const notification of notifications) {
+      toast.add(
+        buildBackgroundTaskToast({
+          notification,
+          doneTitle: 'Video job finished',
+          failedTitle: 'Video job failed',
+          openLabel: 'Open video',
+          onOpen: () => openPanel('video'),
+        }),
+      );
+    }
+  }, [jobs.data]);
   const onError = (error: unknown) =>
     toast.errorCopy({
       what: 'The video job did not start',

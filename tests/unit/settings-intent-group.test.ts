@@ -30,9 +30,8 @@ describe('settings IA grouped by user intent (UX §15)', () => {
 
   test('fields live in the section matching their intent, on the owning surface', () => {
     const sectionOf = (key: string) =>
-      SETTINGS_SCHEMA.sections.find((section) =>
-        section.fields.some((field) => field.key === key),
-      )?.id;
+      SETTINGS_SCHEMA.sections.find((section) => section.fields.some((field) => field.key === key))
+        ?.id;
     // Preferred colour themes are appearance, not layout.
     expect(sectionOf('workbench.preferredDarkColorTheme')).toBe('appearance');
     expect(sectionOf('workbench.preferredLightColorTheme')).toBe('appearance');

@@ -22,16 +22,16 @@ export function parseSettingsHistory(raw: string | null): SettingsChange[] {
         return rest;
       })
       .filter(
-      (entry): entry is SettingsChange =>
-        typeof entry === 'object' &&
-        entry !== null &&
-        typeof (entry as SettingsChange).key === 'string' &&
-        !isSecretSettingKey((entry as SettingsChange).key) &&
-        !isInternalSettingKey((entry as SettingsChange).key) &&
-        typeof (entry as SettingsChange).at === 'string' &&
-        ((entry as SettingsChange).source === 'preferences' ||
-          (entry as SettingsChange).source === 'app'),
-    );
+        (entry): entry is SettingsChange =>
+          typeof entry === 'object' &&
+          entry !== null &&
+          typeof (entry as SettingsChange).key === 'string' &&
+          !isSecretSettingKey((entry as SettingsChange).key) &&
+          !isInternalSettingKey((entry as SettingsChange).key) &&
+          typeof (entry as SettingsChange).at === 'string' &&
+          ((entry as SettingsChange).source === 'preferences' ||
+            (entry as SettingsChange).source === 'app'),
+      );
   } catch {
     return [];
   }

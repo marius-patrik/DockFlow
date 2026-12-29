@@ -28,7 +28,8 @@ export function recordSettingsChanges(
   },
 ): SettingsChange[] {
   const changed = Object.keys(after).filter(
-    (key) => !isSecretSettingKey(key) && !isInternalSettingKey(key) && !sameValue(before[key], after[key]),
+    (key) =>
+      !isSecretSettingKey(key) && !isInternalSettingKey(key) && !sameValue(before[key], after[key]),
   );
   if (changed.length === 0) return [...history];
   let next = [...history];

@@ -3,9 +3,7 @@
  * (`appearance.profileState.base`): the layer values user overrides
  * diff against. Junk-tolerant — anything malformed reads as no stack.
  */
-export function extractProfileBase(
-  values: Record<string, unknown>,
-): Record<string, unknown> {
+export function extractProfileBase(values: Record<string, unknown>): Record<string, unknown> {
   const state = values['appearance.profileState'];
   if (typeof state !== 'object' || state === null) return {};
   const base = (state as { base?: unknown }).base;
