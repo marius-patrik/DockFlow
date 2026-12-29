@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pgTable, text } from 'drizzle-orm/pg-core';
 import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
+import { diagrams } from '../../../packages/client/src/db/tables/diagrams';
 import { videoBookmarks } from '../../../packages/client/src/db/tables/video-bookmarks';
 import {
   isUuidv7,
@@ -280,6 +281,26 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     );
     expect(migration).toContain(uuidv7ExpandSql('chat_messages').split('\n')[0] ?? '');
     expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "chat_messages_uuid_id_idx"');
+    for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
+      expect(migration).not.toContain(destructive);
+    }
+  });
+
+  test('diagrams carries the expand column beside its serial PK', () => {
+    expect(diagrams.id.columnType).toBe('PgSerial');
+    expect(diagrams.id.primary).toBe(true);
+    expect(diagrams.uuidId.columnType).toBe('PgUUID');
+    expect(diagrams.uuidId.notNull).toBe(false);
+    expect(isUuidv7(String(diagrams.uuidId.defaultFn?.()))).toBe(true);
+    const migration = readFileSync(
+      path.resolve(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0023_diagrams_uuidv7_expand.sql',
+      ),
+      'utf8',
+    );
+    expect(migration).toContain(uuidv7ExpandSql('diagrams').split('\n')[0] ?? '');
+    expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "diagrams_uuid_id_idx"');
     for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
       expect(migration).not.toContain(destructive);
     }
