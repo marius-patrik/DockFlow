@@ -9,6 +9,7 @@ import {
   marketplaceQuery,
   normaliseTopic,
   parseImportSource,
+  socialPreviewUploadPlan,
   socialPreviewUrl,
   trendingQuery,
 } from '@dockflow/client/lib/github-discovery';
@@ -354,10 +355,40 @@ export const githubDiscoveryProcedures = {
       }
     }),
 
-  /** Social-preview (OpenGraph) image, fetched server-side. */
+  /**
+   * Social-preview (OpenGraph) image, fetched server-side (PLAN
+   * row 92). GraphQL `openGraphImageUrl` / `usesCustomOpenGraphImage`
+   * are the canonical read state (custom upload vs generated);
+   * there is no REST/GraphQL upload call, so the response carries
+   * the prepared web-settings handoff (`uploadPlan`) instead of
+   * pretending an upload endpoint exists. GraphQL failure leaves
+   * `usesCustomImage` null (unknown), never guessed.
+   */
   githubSocialPreview: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
-    await githubClient(ctx.headers, ctx.session.user.id);
-    const url = socialPreviewUrl(input.owner, input.repo);
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    let canonicalUrl: string | null = null;
+    let usesCustomImage: boolean | null = null;
+    try {
+      const data = await runGithub(() =>
+        octokit.graphql<{
+          repository: { openGraphImageUrl: string; usesCustomOpenGraphImage: boolean } | null;
+        }>(
+          `query($owner: String!, $name: String!) {
+            repository(owner: $owner, name: $name) {
+              openGraphImageUrl
+              usesCustomOpenGraphImage
+            }
+          }`,
+          { owner: input.owner, name: input.repo },
+        ),
+      );
+      canonicalUrl = data.repository?.openGraphImageUrl ?? null;
+      usesCustomImage = data.repository?.usesCustomOpenGraphImage ?? null;
+    } catch {
+      canonicalUrl = null;
+      usesCustomImage = null;
+    }
+    const url = canonicalUrl ?? socialPreviewUrl(input.owner, input.repo);
     let image: { contentType: string; dataBase64: string } | null = null;
     try {
       const response = await fetch(url, { redirect: 'follow' });
@@ -372,10 +403,15 @@ export const githubDiscoveryProcedures = {
     } catch {
       image = null;
     }
+    const uploadPlan = socialPreviewUploadPlan(input.owner, input.repo);
     return {
       url,
       image,
-      note: 'GitHub exposes no API to upload a custom social-preview image; this is the current preview GitHub serves.',
+      usesCustomImage,
+      uploadSupportedViaApi: uploadPlan.uploadSupportedViaApi,
+      settingsUrl: uploadPlan.settingsUrl,
+      uploadPlan,
+      note: uploadPlan.reason,
     };
   }),
 
