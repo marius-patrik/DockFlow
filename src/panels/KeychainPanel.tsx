@@ -106,6 +106,7 @@ export function KeychainPanel() {
     trashOrRestore,
     deleteForever,
     importItems,
+    undoImport,
     checkBreaches,
     checkPasswordBreach,
   } = core;
@@ -132,6 +133,7 @@ export function KeychainPanel() {
       vaultKey={vaultKey}
       items={items}
       importItems={importItems}
+      undoImport={undoImport}
       clipboardClearSeconds={clipboardClearSeconds}
       deleteTarget={deleteTarget}
       setDeleteTarget={setDeleteTarget}

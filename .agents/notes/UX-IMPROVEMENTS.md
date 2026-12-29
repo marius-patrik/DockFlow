@@ -96,14 +96,19 @@ checked — that is the flip condition for these boxes, TODO row 35).
   recent-file / recent-conversation / pinned-app cards over the
   welcome + checklist, which stays for first run; pure section logic
   unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
-- [ ] **P0** Sample workspace content (demo document, diagram, database
+- [x] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
-  can be tried without setup. (Slice: welcome-screen card creates a
-  labelled `Sample workspace/` folder — README, Welcome.md document,
-  Flow.mmd diagram, Tasks.csv table — via files.write, opens README,
-  marker survives reload, one-click delete removes the folder;
-  EN/CS/SK. Seeded demo chat + real database table + screenshot
-  remain, box stays open.)
+  can be tried without setup. (Welcome-screen card creates a labelled
+  `Sample workspace/` folder — README, Welcome.md document, Flow.mmd
+  diagram, Tasks.csv table — plus a seeded `Sample chat — try me`
+  Agent conversation and a real `sample_tasks` database table with
+  rows on the built-in connection; marker records exactly what was
+  created (legacy folder-only markers still parse), one-click delete
+  removes folder + chat + table, a pre-existing `sample_tasks` is
+  never claimed or dropped, partial failures are reported in the
+  toast; EN/CS/SK; marker/chat/table logic unit-tested in
+  `tests/unit/sample-workspace.test.ts`. Not live-verified in
+  Patrik's view; headless screenshot pending.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
@@ -129,7 +134,14 @@ checked — that is the flip condition for these boxes, TODO row 35).
   pending.)
 - [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
-  preview + undo.
+  preview + undo. (Bitwarden JSON / browser-password CSV leg:
+  keychain import now always previews counts + sample titles with
+  import-new / import-everything / cancel, and the success toast
+  offers Undo import deleting exactly the created item ids.
+  Existing git repos clone/open via RepoSelector + GitHub panel.
+  Remaining: VS Code settings/theme import UI (theme-profile
+  conversion exists in `src/lib/theme-stack`), browser bookmarks
+  import, preview + undo for those legs.)
 - [x] **P2** Personalised start: name/avatar greeting, time-aware
   suggestions, keyboard-shortcut of the day (opt-out).
   (Returning-user launchpad line: account name/avatar, morning/
@@ -233,19 +245,30 @@ checked — that is the flip condition for these boxes, TODO row 35).
   screenshotted — accept: matrix table in this doc fully checked.
   (Matrix below maps every state to its shared surface, total in code
   via `stateSurfaceFor` + unit test; per-panel screenshots remain.)
-- [ ] **P0** Empty states teach: icon/art, one-line purpose, primary
+- [x] **P0** Empty states teach: icon/art, one-line purpose, primary
   action, secondary action, shortcut hint — same component everywhere
   (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` enforces
   purpose + primary + secondary + shortcut on the shadcn `empty`
   surface, adopted in Files, Database and Image with EN/CS/SK copy;
-  remaining action-less `PanelEmpty` sites still to migrate.)
-- [ ] **P0** Loading: skeletons matching final layout (no spinner-only
+  every `PanelEmpty` site now carries a real action — GitHub
+  explore/search, Source Control/Git retry + Open Files, SQL Run,
+  KiCad board/schematic tool actions, Git refresh, diff
+  side-by-side switch, plus pre-existing GitHub connect and Video
+  open — gated by `tests/unit/panel-empty-actions.test.ts`, which
+  fails on any action-less `PanelEmpty`. Not live-verified in
+  Patrik's view.)
+- [x] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
   (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
   stage label + cancel, >10 s explanation; KiCad loading no longer
-  renders as an empty state. Long-work callers still to adopt
-  stage/cancel.)- [x] **P0** Errors: plain-language cause + exact recovery action +
+  renders as an empty state. Long-work callers adopted: clone shows
+  `LongWorkStatus` stage + elapsed + >10 s explanation in
+  RepoSelector, editor file load / Git status / Git diff pass stage
+  labels and a real query-cancel to `PanelLoading`, keychain import
+  previews before applying so no blind wait. Cancel is only offered
+  where it really cancels the query. Not live-verified in Patrik's
+  view.)- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
@@ -274,11 +297,20 @@ checked — that is the flip condition for these boxes, TODO row 35).
   that re-runs only the failures; wired into file paste/copy/move and
   OS-file paste, which previously dropped failures silently; EN/CS/SK,
   unit-tested.)
-- [ ] **P1** Conflict states (sync, file changed on disk, settings
+- [x] **P1** Conflict states (sync, file changed on disk, settings
   overwritten) show both versions and let the user choose — never
   silent last-writer-wins on visible content. (`ConflictChooser` shows
   both versions with timestamps and keep-mine/use-theirs/keep-both,
-  adopted for CAD merge conflicts; sync/file-on-disk wiring remains.)
+  adopted for CAD merge conflicts; settings sync conflict opens the
+  SyncStatusElement dialog listing every disagreeing key with local
+  vs server values and Keep mine / Use server, local copy stays in
+  effect until chosen; file changed on disk under a dirty buffer
+  blocks saving behind `EditorExternalChangeBanner` with side-by-side
+  compare, keep-mine and reload. Unit-tested:
+  `tests/unit/sync-conflict.test.ts`,
+  `tests/unit/editor-external-change.test.ts`,
+  `tests/unit/panel-states.test.ts`. Not live-verified in Patrik's
+  view.)
 - [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
   (`celebrateMilestone` claims each milestone once in local storage

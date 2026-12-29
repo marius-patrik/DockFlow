@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Play } from '@/components/AnimatedIcon';
 import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -382,7 +383,15 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
             kind="no-data"
             title="No results yet"
             description="Write SQL above and run it. Read-only mode rejects writes at the Postgres level."
-          />
+          >
+            <Button
+              size="sm"
+              disabled={runQuery.isPending || !sql.trim()}
+              onClick={() => void run()}
+            >
+              <Play className="size-4" /> Run SQL
+            </Button>
+          </PanelEmpty>
         )}
       </div>
     </div>

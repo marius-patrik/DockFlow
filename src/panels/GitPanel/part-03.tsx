@@ -1,6 +1,6 @@
 /** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
 import { DiffEditor } from '@monaco-editor/react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
 import 'react-diff-view/style/index.css';
@@ -8,6 +8,7 @@ import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
 import { HunkReview } from '@/components/source-control/HunkReview';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useSetting } from '@/lib/settings';
@@ -34,7 +35,15 @@ export function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
   );
 }
 
-export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | 'word' }) {
+export function DiffView({
+  selected,
+  view,
+  onSwitchToSide,
+}: {
+  selected: SelectedDiff;
+  view: 'side' | 'word';
+  onSwitchToSide?: (() => void) | undefined;
+}) {
   const monacoTheme = useMonacoTheme();
   const ignoreWhitespace = useSetting<boolean>('git.diff.ignoreWhitespace') === true;
   const monacoOptions = useMonacoOptions({
@@ -55,6 +64,7 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
     }),
     enabled: isImage,
   });
+  const queryClient = useQueryClient();
   const diff = useQuery(
     trpc.git.diff.queryOptions({
       path: selected.path,
@@ -128,7 +138,18 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
   }
 
   if (view === 'word') {
-    if (diff.isPending) return <PanelLoading label="Loading diff…" />;
+    if (diff.isPending)
+      return (
+        <PanelLoading
+          label="Loading diff…"
+          stage={`Diffing ${selected.path}…`}
+          onCancel={() =>
+            void queryClient.cancelQueries({
+              queryKey: trpc.git.diff.queryKey({ path: selected.path, staged: selected.staged }),
+            })
+          }
+        />
+      );
     if (diff.isError) {
       return (
         <PanelError
@@ -148,7 +169,13 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
               ? 'Untracked files have no previous version. The side-by-side view shows the full file.'
               : 'This change has no text hunks. Try the side-by-side view.'
           }
-        />
+        >
+          {onSwitchToSide ? (
+            <Button size="sm" onClick={onSwitchToSide}>
+              Open side-by-side view
+            </Button>
+          ) : null}
+        </PanelEmpty>
       );
     }
     return (
@@ -169,7 +196,10 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
   }
 
   const modified = selected.staged ? modifiedStaged : modifiedWorking;
-  if (original.isPending || modified.isPending) return <PanelLoading label="Loading diff…" />;
+  if (original.isPending || modified.isPending)
+    return (
+      <PanelLoading label="Loading diff…" stage={`Loading both versions of ${selected.path}…`} />
+    );
   // An untracked file has no HEAD version by definition; every other
   // load failure is a real error, never a silently empty diff.
   const diffError = modified.error ?? (selected.untracked ? null : original.error);

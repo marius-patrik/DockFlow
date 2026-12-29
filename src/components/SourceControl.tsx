@@ -38,6 +38,7 @@ import { writeClipboardText } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { openPanel } from '@/lib/layout';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { commitGraphLanes } from '@/lib/git/commit-graph-lanes';
@@ -384,7 +385,16 @@ export function SourceControl({
         No git repository. {status.error.message}
       </p>
     ) : (
-      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
+      <PanelEmpty kind="offline" title="No git repository" description={status.error.message}>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button size="sm" onClick={() => void status.refetch()}>
+            Retry
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => openPanel('files')}>
+            Open Files
+          </Button>
+        </div>
+      </PanelEmpty>
     );
   }
 

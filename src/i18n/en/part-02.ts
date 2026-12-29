@@ -630,11 +630,12 @@ export default {
     percyAgent: 'Assistant',
     sampleTitle: 'Try a sample workspace',
     sampleHint:
-      'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table. Delete it in one click when you are done.',
+      'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table, a sample chat and a real database table. Delete it all in one click when you are done.',
     sampleCreate: 'Create sample workspace',
     sampleDelete: 'Delete sample workspace',
     sampleCreated: 'Sample workspace created',
-    sampleCreatedHint: 'Open Welcome.md, Flow.mmd and Tasks.csv to try each panel.',
+    sampleCreatedHint:
+      'Open Welcome.md, Flow.mmd, Tasks.csv, the sample chat and the sample_tasks table to try each panel.',
     sampleDeleted: 'Sample workspace deleted',
     sampleFailed: 'Sample workspace failed',
   },

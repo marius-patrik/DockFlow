@@ -640,11 +640,12 @@ export default {
     percyAgent: 'Assistant',
     sampleTitle: 'Vyskúšajte ukážkový pracovný priestor',
     sampleHint:
-      'Vytvorí jasne označený priečinok „Sample workspace“ s ukážkovým dokumentom, diagramom a tabuľkou. Keď budete hotoví, zmažete ho jedným kliknutím.',
+      'Vytvorí jasne označený priečinok „Sample workspace“ s ukážkovým dokumentom, diagramom a tabuľkou, ukážkový chat a skutočnú databázovú tabuľku. Keď budete hotoví, všetko zmažete jedným kliknutím.',
     sampleCreate: 'Vytvoriť ukážkový pracovný priestor',
     sampleDelete: 'Zmazať ukážkový pracovný priestor',
     sampleCreated: 'Ukážkový pracovný priestor vytvorený',
-    sampleCreatedHint: 'Otvorte Welcome.md, Flow.mmd a Tasks.csv a vyskúšajte každý panel.',
+    sampleCreatedHint:
+      'Otvorte Welcome.md, Flow.mmd, Tasks.csv, ukážkový chat a tabuľku sample_tasks a vyskúšajte každý panel.',
     sampleDeleted: 'Ukážkový pracovný priestor zmazaný',
     sampleFailed: 'Ukážkový pracovný priestor sa nepodaril',
   },
