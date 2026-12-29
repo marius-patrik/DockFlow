@@ -4,6 +4,7 @@
   "private": true,
   "workspaces": [
     "packages/client",
+    "packages/lib",
     "packages/server"
   ],
   "license": "AGPL-3.0-only",
@@ -60,6 +61,7 @@
   "devDependencies": {
     "@better-auth/cli": "^1.4.22",
     "@biomejs/biome": "^2.6.12",
+    "@dockflow/lib": "workspace:*",
     "@mercuryworkshop/wisp-js": "^0.5.4",
     "@modelcontextprotocol/server": "2.6.0",
     "@rsbuild/core": "^2.3.10",

@@ -7,6 +7,7 @@
       "devDependencies": {
         "@better-auth/cli": "^1.4.22",
         "@biomejs/biome": "^2.6.12",
+        "@dockflow/lib": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
         "@modelcontextprotocol/server": "2.6.0",
         "@rsbuild/core": "^2.3.10",
@@ -151,6 +152,14 @@
       "devDependencies": {
         "@dockflow/server": "workspace:*",
         "@types/qrcode": "^1.5.6",
+      },
+    },
+    "packages/lib": {
+      "name": "@dockflow/lib",
+      "version": "0.1.2235",
+      "dependencies": {
+        "@standard-schema/spec": "1.1.0",
+        "cordis": "4.0.0-rc.16",
       },
     },
     "packages/server": {
@@ -362,6 +371,8 @@
     "@dnd-kit/utilities": ["@dnd-kit/utilities@3.2.2", "", { "dependencies": { "tslib": "^2.0.0" }, "peerDependencies": { "react": ">=16.8.0" } }, "sha512-+MKAJEOfaBe5SmV6t34p80MMKhjvUz0vRrvVJbPT0WElzaOJ/1xs+D+KDv+tD/NE5ujfrChEcshd4fLn0wpiqg=="],
 
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
+
+    "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
 
     "@dockflow/server": ["@dockflow/server@workspace:packages/server"],
 
@@ -1565,7 +1576,11 @@
 
     "convert-source-map": ["convert-source-map@2.0.0", "", {}, "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="],
 
+    "cordis": ["cordis@4.0.0-rc.16", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "cosmokit": "^1.8.1" }, "peerDependencies": { "@cordisjs/fs": "^2.0.0-rc.3", "@cordisjs/fs-node": "^1.0.0-rc.1", "@cordisjs/include": "^2.0.0-rc.3", "@cordisjs/spec": "^1.0.0-rc.1" }, "optionalPeers": ["@cordisjs/fs", "@cordisjs/fs-node", "@cordisjs/include", "@cordisjs/spec"], "bin": "bin.js" }, "sha512-qZyZgF2ksbp6+H/bNUQnCLHPanq9Bthd8Z8Q8XjStvCgt2MoyFItV8DAB7KYJEs+c4G9rD3ToJgiSfvB3Wr3Dg=="],
+
     "core-util-is": ["core-util-is@1.0.3", "", {}, "sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ=="],
+
+    "cosmokit": ["cosmokit@1.8.1", "", {}, "sha512-PDBv4l90xZKrUsZ0vtoycgZpO/j4iFsqJXrAxsyBDsnQRI7ZMJXIjgDJsKNjd5L8jnVnnlrDCdhkFbTncgCVjQ=="],
 
     "crc-32": ["crc-32@1.2.2", "", { "bin": { "crc32": "bin/crc32.njs" } }, "sha512-ROmzCKrTnOwybPcJApAA6WBWij23HVfGVNKqqrZpuyZOHqK2CwHSvpGuyt/UNNvaIjEd8X5IFGp4Mh+Ie1IHJQ=="],
 
