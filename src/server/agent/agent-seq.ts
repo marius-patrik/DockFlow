@@ -5,7 +5,7 @@ import type { requireDb } from '../procedure';
 /**
  * Per-conversation message sequence + owner read cursor (DB slice 4, #297).
  *
- * `agent_messages.seq` is gapless per conversation, allocated from the
+ * `chat_messages.seq` is gapless per conversation, allocated from the
  * `conversations.last_seq` counter inside the insert transaction while
  * holding the conversation row lock — so seq order equals commit order
  * and a read cursor can never skip a message that was assigned an id
@@ -80,6 +80,24 @@ async function lockConversation(tx: AgentTx, conversationId: number): Promise<Ag
 }
 
 /**
+ * Legacy NULL-seq backfill statement. The table reference goes through
+ * the Drizzle table object so the SQL always names the real table
+ * (`chat_messages`) — a hand-written name drifted once and broke
+ * backfill for every pre-seq conversation.
+ */
+export function legacySeqBackfillSql(conversationId: number) {
+  return sql`
+    update ${agentMessages} as m
+    set seq = c.last_seq + ranked.rn
+    from conversations as c,
+      (select id, row_number() over (order by id) as rn
+       from ${agentMessages}
+       where conversation_id = ${conversationId} and seq is null) as ranked
+    where m.id = ranked.id and c.id = ${conversationId}
+  `;
+}
+
+/**
  * Backfill NULL-seq (pre-slice) rows in id order, continuing from the
  * counter, and mark that legacy history read. Caller must hold the
  * conversation row lock (see ensureAgentSeq). Returns fresh cursors.
@@ -91,21 +109,13 @@ async function backfillLegacySeq(tx: AgentTx, conversationId: number): Promise<A
     .where(and(eq(agentMessages.conversationId, conversationId), isNull(agentMessages.seq)))
     .limit(1);
   if (!legacy) return lockConversation(tx, conversationId);
-  await tx.execute(sql`
-    update agent_messages as m
-    set seq = c.last_seq + ranked.rn
-    from conversations as c,
-      (select id, row_number() over (order by id) as rn
-       from agent_messages
-       where conversation_id = ${conversationId} and seq is null) as ranked
-    where m.id = ranked.id and c.id = ${conversationId}
-  `);
+  await tx.execute(legacySeqBackfillSql(conversationId));
   const [row] = await tx
     .update(conversations)
     .set({
-      lastSeq: sql`(select coalesce(max(seq), 0) from agent_messages where conversation_id = ${conversationId})`,
+      lastSeq: sql`(select coalesce(max(seq), 0) from ${agentMessages} where conversation_id = ${conversationId})`,
       // Legacy history predates the cursor; count it as read.
-      lastReadSeq: sql`(select coalesce(max(seq), 0) from agent_messages where conversation_id = ${conversationId})`,
+      lastReadSeq: sql`(select coalesce(max(seq), 0) from ${agentMessages} where conversation_id = ${conversationId})`,
     })
     .where(eq(conversations.id, conversationId))
     .returning({ lastSeq: conversations.lastSeq, lastReadSeq: conversations.lastReadSeq });
