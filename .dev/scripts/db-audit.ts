@@ -111,7 +111,9 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
     ),
   ].map((m) => m[1]);
   const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map((m) => m[1]),
+    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
+      (m) => m[1],
+    ),
   );
   const pkCols = new Set(
     [

@@ -1,4 +1,15 @@
-import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { musicPodcasts } from './music-podcasts';
 
@@ -30,7 +41,14 @@ export const musicPodcastEpisodes = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('music_podcast_episodes_podcast_idx').on(table.podcastId),
+    uniqueIndex('music_podcast_episodes_podcast_guid_unique').on(table.podcastId, table.guid),
     index('music_podcast_episodes_user_idx').on(table.userId),
+    check(
+      'music_podcast_episodes_ranges',
+      sql`(${table.durationSec} is null or ${table.durationSec} >= 0)
+        and ${table.positionSec} >= 0
+        and (${table.episodeNo} is null or ${table.episodeNo} >= 0)
+        and (${table.seasonNo} is null or ${table.seasonNo} >= 0)`,
+    ),
   ],
 );

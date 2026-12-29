@@ -1,4 +1,14 @@
-import { boolean, index, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 
 /**
@@ -34,6 +44,12 @@ export const clipboardItems = pgTable(
   },
   (table) => [
     index('clipboard_items_user_idx').on(table.userId, table.updatedAt),
-    index('clipboard_items_user_hash_idx').on(table.userId, table.hash),
+    uniqueIndex('clipboard_items_user_hash_unique').on(table.userId, table.hash),
+    // Retention prune scans unpinned rows oldest-first, selecting id
+    // only: partial + trailing id keeps it index-only (§6).
+    index('clipboard_items_unpinned_prune_idx')
+      .on(table.userId, table.updatedAt, table.id)
+      .where(sql`${table.pinned} = false`),
+    check('clipboard_items_kind', sql`${table.kind} in ('text', 'html', 'image', 'files')`),
   ],
 );

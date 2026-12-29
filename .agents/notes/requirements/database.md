@@ -41,10 +41,10 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 53 checked / 138 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
+**Counts (measured 2026-12-29): 61 checked / 130 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
 Per section (checked/open): §1 9/25 · §2 3/7 · §3 6/3 · §4 4/1 ·
-§5 2/9 · §6 1/7 · §7 3/0 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
-§12 1/4 · §13 4/2 · §14 2/8 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
+§5 2/9 · §6 4/4 · §7 3/0 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
+§12 2/3 · §13 4/2 · §14 6/4 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
 §19 2/2 · §20 0/7 · §21 1/4 · §22 3/7 · §23 0/12. The checked core is
 the single-user foundation (plain Postgres + Drizzle, owner-scoped
 queries, JSONB payloads with bounded validation, timestamptz app tables,
@@ -139,12 +139,12 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 6. Indexing
 
 - [x] Composite owner-first indexes on hot list paths (`music_tracks (user_id, created_at/title/artist)`, browser history/bookmarks/downloads, clipboard, keychain, pdf annotations, document states)
-- [ ] Index design from real queries with `EXPLAIN ANALYZE` evidence (equality first, then range/sort, matching direction)
-- [ ] Partial indexes for hot subsets (`WHERE deleted_at IS NULL`, `WHERE status='pending'`, outbox undelivered)
-- [ ] Covering `INCLUDE` indexes for hot list endpoints (index-only scans)
-- [ ] Expression indexes: JSONB hot keys, filename `lower(name)` (`lower(email)` unique index `user_email_lower_idx` landed 2026-12-28, gate `.dev/tests/unit/db-email-lower-index.test.ts`)
-- [ ] GIN for tsvector/JSONB/arrays/`pg_trgm`; GiST for ranges/ltree; BRIN for huge append-only tables; HNSW for vectors (§8)
-- [ ] Index audit via `pg_stat_user_indexes.idx_scan` over a representative window; unused indexes dropped
+- [ ] Index design from real queries with `EXPLAIN ANALYZE` evidence (equality first, then range/sort, matching direction) — hot indexes shaped from their queries (equality → sort → trailing id: conversations sidebar/trash, nodes live folder, browser history, clipboard prune, migration `0014_constraints_indexes`, gate `db-constraints-indexes.test.ts`, 2026-12-29); `EXPLAIN ANALYZE` against representative live volume remains
+- [x] Partial indexes for hot subsets (`WHERE deleted_at IS NULL`, `WHERE status='pending'`, outbox undelivered) — outbox undelivered, nodes live rows, conversations live/trash split, workspace invites pending, clipboard unpinned prune, station external-id and chat client-id partial uniques (migration `0014_constraints_indexes`, gate `db-constraints-indexes.test.ts`, 2026-12-29)
+- [x] Covering `INCLUDE` indexes for hot list endpoints (index-only scans) — trailing-`id` covering keys (Drizzle 0.45 index builder has no `INCLUDE`) on the browser-history retention prune and clipboard unpinned prune selects, which read only `(id, last_visited_at)` / `(id, updated_at)` (migration `0014_constraints_indexes`, gate `db-constraints-indexes.test.ts`, 2026-12-29)
+- [x] Expression indexes: JSONB hot keys, filename `lower(name)` (`lower(email)` unique index `user_email_lower_idx` landed 2026-12-28, gate `.dev/tests/unit/db-email-lower-index.test.ts`; `nodes_live_parent_lower_name_idx` on `(owner_id, parent_id, lower(name)) WHERE deleted_at IS NULL` + JSONB GIN expression coverage in §3, migration `0014_constraints_indexes`, 2026-12-29)
+- [ ] GIN for tsvector/JSONB/arrays/`pg_trgm`; GiST for ranges/ltree; BRIN for huge append-only tables; HNSW for vectors (§8) — GIN landed for tsvector (`search_chunks`) and JSONB containment (§3); `pg_trgm`, GiST, BRIN and HNSW arrive with their measured domains (§8 search, ranges, append volume)
+- [ ] Index audit via `pg_stat_user_indexes.idx_scan` over a representative window; unused indexes dropped — `db.observability` reports unused-index count/bytes from `pg_stat_user_indexes`; the representative-window audit + drop pass on the serving host remains
 - [ ] All RLS policy columns indexed with `workspace_id` first (with §15)
 
 ## 7. Partitioning
@@ -198,8 +198,8 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] Client-generated UUIDs where ids are bound before the row exists (keychain vaults/items, AEAD AAD)
 - [ ] UUIDv7 PKs for user-visible/distributed/client-created entities (today 33 `serial` PKs exposed through the API; auth/keychain ids are text)
-- [ ] `bigint GENERATED ALWAYS AS IDENTITY` for internal append-only tables (audit/outbox/doc_updates/jobs) — no legacy `serial` on new tables
-- [ ] Chat message UUIDv7 id + `UNIQUE(sender_id, client_id)` idempotent send, plus per-conversation `seq`
+- [x] `bigint GENERATED ALWAYS AS IDENTITY` for internal append-only tables (audit/outbox/doc_updates/jobs) — `audit_events`, `outbox_events` and `search_chunks` use bigint identity; `.dev/scripts/db-audit.ts` rejects any new `serial` PK outside the 33-table legacy ratchet, so `doc_updates`/`jobs` land identity-keyed under the same gate (2026-12-29)
+- [ ] Chat message UUIDv7 id + `UNIQUE(sender_id, client_id)` idempotent send, plus per-conversation `seq` — per-conversation `seq` landed (slice 4) and `chat_messages.client_id` + partial `UNIQUE(conversation_id, client_id)` landed (migration `0014_constraints_indexes`, 2026-12-29); UUIDv7 message id, `sender_id` and send-path wiring remain
 - [ ] No sequential ids in URLs/API/MCP surfaces (enumeration)
 
 ## 13. Timestamps
@@ -215,14 +215,14 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] `NOT NULL` + defaults applied aggressively across the schema
 - [x] FK `ON DELETE` chosen per relationship (53 cascade for owned children, 1 set-null for `user_active_host.host_id`)
-- [ ] `CHECK` constraints for row-local rules (ranges, `end > start`, exactly-one-of, status-dependent fields) — 0 exist today
-- [ ] Status/kind columns as `text` + `CHECK` (conversations.kind, music residency/source, acquisitions status, browser download status, keychain type, pdf annotation type, playlist kind, share kind/visibility, video kind, db engine, ssh source are all unconstrained text today)
+- [x] `CHECK` constraints for row-local rules (ranges, `end > start`, exactly-one-of, status-dependent fields) — ranges (rating, port, bitrate/play count, episode position/duration, visit count, storage bytes), time order (download completed ≥ created, invite/idempotency expiry > created), hash/shape checks, `music_reports` at-least-one-target `num_nonnulls(share_id, comment_id) >= 1`, schema-version and JSONB size caps (migrations `0010`/`0014`, gates `db-jsonb-guards.test.ts` + `db-constraints-indexes.test.ts`, 2026-12-29)
+- [ ] Status/kind columns as `text` + `CHECK` — landed: conversations.kind, browser download status, clipboard kind, music station source, workspace kind/role, workspace invite role, audit actor_type, idempotency status, user role, host-capability access (migration `0014_constraints_indexes`, 2026-12-29); remaining unconstrained: music residency/source, acquisitions status, keychain type, pdf annotation type, playlist kind, share kind/visibility, video kind, db engine, ssh source
 - [ ] Lookup tables where a set is user-editable or carries metadata; PG enums only for truly frozen sets
-- [ ] Case-insensitive uniqueness for email (`lower(email)` index or `citext`) — today plain unique on `user.email`
-- [ ] Natural-key uniques: podcast episode `(podcast_id, guid)`, browser history `(user_id, url)`, clipboard `(user_id, hash)`, music station external id, share token already unique ✓-in-part (compound stays open until all land)
+- [x] Case-insensitive uniqueness for email (`lower(email)` index or `citext`) — unique expression index `user_email_lower_idx` on `lower(email)` (migration `0003_workspace_invites`, gate `db-email-lower-index.test.ts`)
+- [x] Natural-key uniques: podcast episode `(podcast_id, guid)`, browser history `(user_id, url)`, clipboard `(user_id, hash)`, music station `(user_id, source, external_id)` partial on non-empty external id, share token unique — migration `0014_constraints_indexes` dedupes existing rows (history visit counts summed) before creating the uniques, station add resolves by external id, gate `db-constraints-indexes.test.ts`, 2026-12-29
 - [ ] `EXCLUDE` (btree_gist) for overlapping ranges/bookings when such domains land
-- [ ] SQLSTATE + constraint-name mapping to API errors (23505/23503/23514/23P01), no message parsing
-- [ ] `idempotency_keys(actor_id, key, request_hash, response, expires_at)` for API/MCP mutations + upload completion
+- [x] SQLSTATE + constraint-name mapping to API errors (23505/23503/23514/23P01), no message parsing — `packages/server/src/map-db-error.ts` classifies by SQLSTATE + structured constraint field through the Drizzle cause chain, wired into `protectedProcedure` (typed CONFLICT/BAD_REQUEST, unknown errors rethrow) and the workspace slug-conflict path, gate `db-constraints-indexes.test.ts`, 2026-12-29
+- [ ] `idempotency_keys(actor_id, key, request_hash, response, expires_at)` for API/MCP mutations + upload completion — table + decision logic + expiry sweep landed (`packages/server/src/idempotency.ts`); wiring claims into API/MCP mutations and upload completion remains
 
 ## 15. RLS
 
@@ -301,13 +301,13 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [ ] Identity: `users` UUIDv7 + citext unique email + avatar blob + soft delete; `sessions` hashed token, hard delete (today Better Auth text ids, plain-text session token column, zone-less timestamps)
 - [ ] `api_tokens` per §22
-- [ ] Workspace: `workspaces(kind personal|shared, slug, owner, storage_bytes)` + `workspace_members` roles
-- [ ] Nodes: `nodes` + partial unique sibling name + `(workspace_id, parent_id, updated_at DESC)` partial index + `node_shares` exclusive-arc check
+- [ ] Workspace: `workspaces(kind personal|shared, slug, owner, storage_bytes)` + `workspace_members` roles — table shape landed (`kind` text+CHECK default `shared`, `storage_bytes` bigint ≥ 0, slug/owner, members with roles, migration `0014_constraints_indexes`, 2026-12-29); personal workspace auto-created per user and storage reconciliation remain
+- [ ] Nodes: `nodes` + partial unique sibling name + `(workspace_id, parent_id, updated_at DESC)` partial index + `node_shares` exclusive-arc check — `nodes` UUIDv7 + live partial indexes `(owner_id, parent_id, updated_at)` and `(owner_id, parent_id, lower(name))` landed (migration `0014_constraints_indexes`, 2026-12-29); `workspace_id` composite, partial unique sibling name and `node_shares` remain
 - [ ] Subtypes: `documents`, `sheets`/`sheet_tabs`/`cells`, `media_assets`/`media_derivatives`, `cad_projects`, `git_repos`/`git_refs`
 - [ ] Collab: `doc_snapshots`, `doc_updates`, `doc_versions`
 - [ ] Files: `blobs`, `file_versions`
-- [ ] Chat: `conversations` (workspace, kind, last_seq, last_message_at), `conversation_participants`, `messages` (UUIDv7, seq, client_id, reply_to, edited/deleted) + `(conversation_id, seq DESC)` index
+- [ ] Chat: `conversations` (workspace, kind, last_seq, last_message_at), `conversation_participants`, `messages` (UUIDv7, seq, client_id, reply_to, edited/deleted) + `(conversation_id, seq DESC)` index — kind CHECK, `last_seq`/read cursor, trash, `seq` + `(conversation_id, seq)` unique and `client_id` partial unique landed (migration `0014_constraints_indexes`, 2026-12-29); workspace, participants, UUIDv7 message id, reply/edit/delete remain
 - [ ] Settings: `user_settings` per-key rows, `layouts` named rows with schema_version + version
 - [ ] Search: `search_chunks` with GIN + HNSW (§8)
-- [ ] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys`
+- [ ] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys` — audit/outbox (bigint identity, partial undelivered index) and idempotency_keys landed; `jobs` table and workspace scoping on system rows remain
 - [ ] All tenant tables carry `workspace_id` + RLS policy; all instants `timestamptz`; editable rows carry `version`

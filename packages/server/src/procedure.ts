@@ -3,6 +3,7 @@ import { initTRPC, TRPCError } from '@trpc/server';
 import { getAuth, type Session } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { requireHostAccess } from './host-access';
+import { mapDbError } from './map-db-error';
 
 export interface Context {
   session: Session | null;
@@ -11,12 +12,30 @@ export interface Context {
 
 export const t = initTRPC.context<Context>().create();
 
-export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
-  if (!ctx.session) {
-    throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
-  }
-  return next({ ctx: { session: ctx.session, headers: ctx.headers } });
-});
+export const protectedProcedure = t.procedure
+  .use(async ({ next }) => {
+    // SQLSTATE + constraint-name mapping (database.md §14): known
+    // Postgres integrity errors become typed API errors instead of
+    // leaking driver messages as 500s; everything else rethrows.
+    try {
+      return await next();
+    } catch (error) {
+      if (error instanceof TRPCError) throw error;
+      const mapped = mapDbError(error);
+      if (!mapped) throw error;
+      throw new TRPCError({
+        code: mapped.code,
+        message: mapped.constraint ? `${mapped.message} (${mapped.constraint})` : mapped.message,
+        cause: error,
+      });
+    }
+  })
+  .use(({ ctx, next }) => {
+    if (!ctx.session) {
+      throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
+    }
+    return next({ ctx: { session: ctx.session, headers: ctx.headers } });
+  });
 
 /**
  * Signed-in + host access (.agents/notes/plans/host-access.md): terminal,

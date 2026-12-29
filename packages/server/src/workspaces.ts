@@ -10,6 +10,7 @@ import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
+import { mapDbError } from './map-db-error';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { ensureUserWorkspace } from './user-workspace-data';
@@ -69,14 +70,9 @@ async function requireRole(
 
 const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
 
-/** Postgres 23505 anywhere in the Drizzle/pg cause chain. */
+/** Postgres 23505 anywhere in the Drizzle/pg cause chain (§14 mapper). */
 function isUniqueViolation(error: unknown): boolean {
-  let current: unknown = error;
-  for (let depth = 0; depth < 5 && current instanceof Error; depth += 1) {
-    if ((current as { code?: unknown }).code === '23505') return true;
-    current = current.cause;
-  }
-  return false;
+  return mapDbError(error)?.sqlstate === '23505';
 }
 
 export const workspacesRouter = t.router({

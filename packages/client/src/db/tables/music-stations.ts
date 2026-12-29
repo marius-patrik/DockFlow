@@ -1,4 +1,15 @@
-import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 
 /** Internet radio stations per account (music slice 8): custom URLs and
@@ -26,5 +37,12 @@ export const musicStations = pgTable(
     lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('music_stations_user_idx').on(table.userId)],
+  (table) => [
+    index('music_stations_user_idx').on(table.userId),
+    uniqueIndex('music_stations_user_source_external_unique')
+      .on(table.userId, table.source, table.externalId)
+      .where(sql`${table.externalId} <> ''`),
+    check('music_stations_source', sql`${table.source} in ('custom', 'radio-browser')`),
+    check('music_stations_ranges', sql`${table.bitrate} >= 0 and ${table.playCount} >= 0`),
+  ],
 );
