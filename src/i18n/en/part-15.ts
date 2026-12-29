@@ -437,7 +437,7 @@ export default {
     replacedOne: 'Replaced 1 occurrence',
     replacedCount: 'Replaced {{count}} occurrences',
     goToNone: 'No {{target}} in this document',
-    goToCount: '{{count}} {{target}}(s) in this document',
+    goToCount: 'Matches in this document: {{count}} ({{target}})',
     close: 'Close',
     flattenForm: 'Fill & flatten',
     font: 'Font',

@@ -498,7 +498,7 @@ export default {
     playlistUntitled: 'Playlist bez názvu',
     playlistMatchSummary: 'spárovaných {{matched}} z {{total}} s vašou knižnicou',
     playlistUnmatched: 'Nespárované',
-    playlistImported: 'Importovaných {{count}} skladieb do {{playlists}} playlistu(ov)',
+    playlistImported: 'Importovaných skladieb: {{count}} · playlistov: {{playlists}}',
     playlistExportTools: 'Export a nástroje',
     playlistToolsEmpty:
       'Zatiaľ žiadne playlisty — importujte jeden vyššie alebo vytvorte v bočnom paneli.',
@@ -506,7 +506,10 @@ export default {
     playlistStatsSummary:
       '{{count}} skladieb · {{duration}} · {{size}} · {{lossless}} bezstratových · {{duplicates}} duplicít',
     playlistDedupe: 'Odstrániť duplicity',
-    playlistDeduped: 'Odstránených {{count}} duplicít',
+    playlistDeduped_one: 'Odstránená {{count}} duplicita',
+    playlistDeduped_few: 'Odstránené {{count}} duplicity',
+    playlistDeduped_many: 'Odstránených {{count}} duplicity',
+    playlistDeduped_other: 'Odstránených {{count}} duplicít',
     playlistSort_title: 'Názov',
     playlistSort_artist: 'Umelec',
     playlistSort_album: 'Album',

@@ -328,7 +328,7 @@ export default {
       listing: 'Vaša sponzorská ponuka je',
       live: 'aktívna',
       notSetUp: 'nenastavená',
-      sponsorsSummary: '{{sponsors}} sponzor(ov) · sponzorujete {{sponsoring}}',
+      sponsorsSummary: 'Sponzori: {{sponsors}} · sponzorujete {{sponsoring}}',
       private: 'súkromné',
       yourSponsors: 'Vaši sponzori:',
       customAmount: 'Vlastná suma',

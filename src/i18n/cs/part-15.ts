@@ -437,7 +437,7 @@ export default {
     replacedOne: 'Nahrazen 1 výskyt',
     replacedCount: 'Nahrazeno {{count}} výskytů',
     goToNone: 'V dokumentu není žádný cíl: {{target}}',
-    goToCount: 'V dokumentu je {{count}} cílů: {{target}}',
+    goToCount: 'Výskytů v dokumentu: {{count}} ({{target}})',
     close: 'Zavřít',
     flattenForm: 'Vyplnit a zploštit',
     font: 'Písmo',
