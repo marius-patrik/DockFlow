@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { Kbd } from '@/components/ui/kbd';
 import { Skeleton } from '@/components/ui/skeleton';
+import i18n from '@/i18n';
 import { composeErrorCopy } from '@/lib/microcopy/compose-error-copy';
 import { type EmptyStateKind, emptyStateScene } from '@/lib/panel-states/empty-state-scene';
 import { useAppStore } from '@/store/app-store';
@@ -235,12 +236,16 @@ export class PanelErrorBoundary extends Component<
 
   render() {
     if (this.state.error) {
+      const title = i18n.t('panelState.crashedTitle', {
+        label: this.props.label ?? 'Panel',
+        defaultValue: '{{label}} crashed',
+      });
       if (this.props.compact) {
         return (
           <div data-panel-state className="flex shrink-0 items-center gap-2 p-1">
-            <span className="text-sm">{this.props.label ?? 'Panel'} crashed</span>
+            <span className="text-sm">{title}</span>
             <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
-              Retry
+              {i18n.t('panelState.retryPanel', { defaultValue: 'Retry panel' })}
             </Button>
           </div>
         );
@@ -249,17 +254,17 @@ export class PanelErrorBoundary extends Component<
         <div data-panel-state className="flex h-full flex-col items-start gap-3 p-4">
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>{this.props.label ?? 'Panel'} crashed</AlertTitle>
+            <AlertTitle>{title}</AlertTitle>
             <AlertDescription>
-              The rest of Dockflow is unaffected. Retry this panel, or copy the report.
+              {i18n.t('panelState.crashedBody', {
+                defaultValue:
+                  'The rest of Dockflow is unaffected. Retry this panel, or copy the report.',
+              })}
             </AlertDescription>
-            <ErrorDetails
-              title={`${this.props.label ?? 'Panel'} crashed`}
-              message={this.state.error.message}
-            />
+            <ErrorDetails title={title} message={this.state.error.message} />
           </Alert>
           <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
-            Retry
+            {i18n.t('panelState.retryPanel', { defaultValue: 'Retry panel' })}
           </Button>
         </div>
       );

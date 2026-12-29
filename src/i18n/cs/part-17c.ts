@@ -280,6 +280,9 @@ export default {
     slowLoading:
       'Trvá to déle než obvykle. Vaše práce jinde v Dockflow zůstává dostupná, dokud se to nedokončí.',
     cancelLoading: 'Zrušit načítání',
+    crashedTitle: '{{label}} spadl',
+    crashedBody: 'Zbytek Dockflow zůstává nedotčený. Zkuste panel znovu, nebo zkopírujte zprávu.',
+    retryPanel: 'Zkusit panel znovu',
   },
   menuDisabled: {
     save: 'V tomto panelu není co uložit',

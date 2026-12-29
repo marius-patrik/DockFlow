@@ -713,6 +713,9 @@ export default {
     slowLoading:
       'This is taking longer than usual. Your work elsewhere in Dockflow stays available while it finishes.',
     cancelLoading: 'Cancel loading',
+    crashedTitle: '{{label}} crashed',
+    crashedBody: 'The rest of Dockflow is unaffected. Retry this panel, or copy the report.',
+    retryPanel: 'Retry panel',
   },
   menuDisabled: {
     save: 'Nothing to save in this panel',

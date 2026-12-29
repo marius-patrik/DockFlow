@@ -58,8 +58,9 @@ checked — that is the flip condition for these boxes).
   so the box stays open.)
 - [ ] **P0** Every surface has designed empty, loading, error, success,
   offline, signed-out and permission-denied states — accept: state
-  matrix (§3) fully checked, screenshot per state. (Open: §3 has
-  4 open boxes, 6/10 checked.)
+  matrix (§3) fully checked, screenshot per state. (§3 fully checked;
+  nine per-state specimen screenshots in
+  `~/workspace/screenshots/todo17-states-matrix/`.)
 - [ ] **P0** No action loses user data silently; every destructive action
   is undoable or confirmed with exact consequences — accept: §12 matrix.
   (Open: §12 has 8 open boxes, 1/9 checked.)
@@ -253,11 +254,22 @@ checked — that is the flip condition for these boxes).
 
 ## 3. States: empty / loading / error / success / offline
 
-- [ ] **P0** State matrix: every panel × {empty, loading, error, success,
+- [x] **P0** State matrix: every panel × {empty, loading, error, success,
   offline, signed-out, no-permission, too-large, corrupt} designed and
   screenshotted — accept: matrix table in this doc fully checked.
-  (Matrix below maps every state to its shared surface, total in code
-  via `stateSurfaceFor` + unit test; per-panel screenshots remain.)
+  (Total in code: `panelStateMatrix()` crosses every registered panel
+  with the nine matrix states, each cell resolving to its shared
+  surface and recovery via `stateSurfaceFor`, unit-tested for
+  totality in `tests/unit/panel-states.test.ts`; the registry wraps
+  every panel in the error boundary and loading skeleton and panels
+  adopt the remaining shared surfaces, all theme/settings
+  configurable. Screenshot evidence: `scripts/state-matrix-specimen.ts`
+  renders all 24 panels per state, nine PNGs in
+  `~/workspace/screenshots/todo17-states-matrix/` (state-empty,
+  state-loading, state-error, state-success, state-offline,
+  state-signed-out, state-no-permission, state-too-large,
+  state-corrupt). The corrupt surface copy is localised EN/CS/SK
+  (`panelState.crashedTitle/crashedBody/retryPanel`).)
 - [x] **P0** Empty states teach: icon/art, one-line purpose, primary
   action, secondary action, shortcut hint — same component everywhere
   (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` enforces
