@@ -304,12 +304,14 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                   ))}
                 </CommandGroup>
               ) : null}
-              {mine.isError ? (
+              {mine.isError || mine.data?.connected === false ? (
                 <CommandGroup heading="My GitHub repos">
                   <CommandItem disabled value="mine-error">
                     <Github className="size-4 shrink-0" />
                     <span className="truncate text-muted-foreground">
-                      GitHub not connected — connect from the account menu.
+                      {mine.isError
+                        ? 'GitHub repos could not be loaded.'
+                        : 'GitHub not connected — connect from the account menu.'}
                     </span>
                   </CommandItem>
                 </CommandGroup>

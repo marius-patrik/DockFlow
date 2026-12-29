@@ -1,4 +1,3 @@
-import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../../lib/github-enterprise';
@@ -9,15 +8,16 @@ import { runGithubOperation } from './run-github-operation';
 import { summariseGithubRepo } from './summarise-github-repo';
 
 export const discoveryProcedures = {
-  /** ALL of the user's GitHub repos: every page, every affiliation. */
+  /**
+   * ALL of the user's GitHub repos: every page, every affiliation.
+   * No GitHub connection is a typed state (`connected: false`), not
+   * a thrown precondition: the repo selector queries this on open
+   * and renders the connect hint, so a 412 only polluted the console
+   * (headless client smoke, 2026-12-29).
+   */
   mine: protectedProcedure.query(async ({ ctx }) => {
     const connection = await resolveGithubConnection(ctx.headers, ctx.session.user.id);
-    if (!connection) {
-      throw new TRPCError({
-        code: 'PRECONDITION_FAILED',
-        message: 'GitHub is not connected. Use Connect GitHub from the account menu.',
-      });
-    }
+    if (!connection) return { repos: [], total: 0, connected: false };
     const octokit = new Octokit({
       auth: connection.token,
       baseUrl: githubApiBaseUrl(connection.hostname),
@@ -30,7 +30,11 @@ export const discoveryProcedures = {
       }),
     );
     const cloned = await clonedFullNames(ctx.session.user.id);
-    return { repos: repos.map((repo) => summariseGithubRepo(repo, cloned)), total: repos.length };
+    return {
+      repos: repos.map((repo) => summariseGithubRepo(repo, cloned)),
+      total: repos.length,
+      connected: true,
+    };
   }),
 
   /** Public GitHub search across all of GitHub. */
