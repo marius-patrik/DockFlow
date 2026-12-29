@@ -14,3 +14,7 @@ A single search/command surface should serve every panel (files, settings, DB ta
 ## Consequences
 
 One muscle-memory surface; panels must implement contributions or feel broken. Omnibar flex/geometry bugs recur — spacing token (ADR-0009) governs its internals.
+
+## Amendment (2026-12-29)
+
+Current titlebar layout: host selector in the account menu; location selector + chevron are part of the omnibar in the titlebar after the separator, then the global toolbar. Omnibar placement and app search inputs are separate preferences and can both be used.

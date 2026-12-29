@@ -58,3 +58,7 @@ the tab; panels gain vertical space and lose duplicated chrome. New
 panels register contributions + a focused target instead of building
 bars. `scripts/toolbar-focus-smoke.ts` covers registry merge rules;
 verify picks it up with the other smoke tests.
+
+## Amendment (2026-12-29)
+
+Current titlebar order: location selector + chevron as part of the omnibar after the separator, then the global toolbar; host selector lives in the account menu. The global toolbar placement is configurable — when it is not placed, apps get their own toolbar.

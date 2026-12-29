@@ -1,5 +1,7 @@
 # Game Development — Godot + Unity + Unreal (workflow) Parity Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box checked + verified.** Checked only when working
 > end-to-end and verified, not UI-only. Plan:
 > `.agents/notes/plans/game-dev.md`. Reference union: Godot (scene/node,
@@ -8,7 +10,7 @@
 > Dockflow-native: server-side processing, whole API as MCP,
 > ultracustomizable, no profile special cases, EN/CS/SK, anyone-app.
 > Status: plan only, decisions D1–D8 pending Patrik approval
-> (TODO row 148, Issue #302). No implementation until approved.
+> (PLAN DECISIONS, Issue #302); game-dev deferred. No implementation until approved and the freeze lifts.
 
 ## 1. Project
 - [ ] Create/open project, `game.yaml` manifest, runtime/target selection

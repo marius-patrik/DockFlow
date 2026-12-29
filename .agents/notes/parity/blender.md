@@ -1,5 +1,7 @@
 # Blender — Blender Parity Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
 > client, and verified against Blender behaviour (including file round-trip
@@ -27,7 +29,7 @@
   operators and sculpt strokes; debounced/coalesced operator batches over
   websocket; streamed evaluated-geometry diffs for server-originated change
   (modifier re-evaluation, simulation frames, co-author edits). Full split,
-  interaction tiers and latency budget: `.agents/notes/plans/blender-editor.md`.
+  interaction tiers and measured latency (no budget gate): `.agents/notes/plans/blender-editor.md`.
 - Corollaries: offline = queued operators replayed on reconnect (the client
   keeps a view model, the engine stays server-side); large scenes stream
   evaluated buffers per object/collection; render/simulation jobs run as
@@ -874,7 +876,7 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Texture streaming/mipmaps; image cache eviction with memory budget (slice 39: texture cache accounting with mip-chain bytes, budget, LRU/LFU eviction order from touch ledger live; GPU upload remains viewport; compound box stays open)
 - [ ] Simulation/render/bake jobs: queue, priority, cancel, resume, progress streaming (§11, §15) (slice 39: job queue — priority order, max-concurrent slots, pause/resume/cancel/advance with progress live; worker execution remains runtime; compound box stays open)
 - [ ] Background save and autosave without viewport hitch (slice 39: background-save + autosave interval settings modelled; background file writes remain runtime; compound box stays open)
-- [ ] Panel chunk lazy-loads; shell bundle budget unchanged when 3D panel is closed (slice 39: panel lazy-load toggle + chunk budget setting modelled; bundle measurement remains verify; compound box stays open)
+- [ ] Panel chunk lazy-loads; shell bundle size measured with 3D panel closed (slice 39: panel lazy-load toggle modelled; bundle measurement remains verify, no budget gate; compound box stays open)
 - [ ] WebGPU renderer path with WebGL2 fallback feature matrix documented in plan (slice 39: renderer path auto/webgpu/webgl2 with 10-feature WebGPU-vs-WebGL2 matrix live; WebGPU renderer remains viewport; compound box stays open)
 - [ ] Deterministic evaluation: same scene state yields identical evaluated geometry hashes (slice 39: deterministic evaluated-summary hash (FNV-1a+cyrb53), stable for same state, changes with scene (unit-tested); compound box stays open; compound box stays open)
 - [ ] Collaboration: presence, remote selection, operator-level sync, conflict resolution server-side (slice 39: presence join/leave/select + remote-selection model, deterministic last-writer/actor-tiebreak conflict resolution live; live multi-client sync remains runtime; compound box stays open)
@@ -911,6 +913,6 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Render diff harness: reference scene renders vs Blender Eevee/Cycles within tolerance
 - [ ] Operator test suite: each operator exercised headlessly against fixture scenes server-side
 - [ ] Viewport interaction tests: orbit/select/transform/sculpt stroke via headless browser
-- [ ] Performance regression scene with frame-time and evaluation-time budgets (§21)
+- [ ] Performance regression scene with measured frame-time and evaluation-time (§21)
 - [ ] Each box flipped only with a named verification (fixture/test/manual date)
 - [ ] Regression run on every engine change (server-side test suite + parity counts in verify)

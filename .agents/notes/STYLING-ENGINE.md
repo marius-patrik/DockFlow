@@ -20,15 +20,10 @@ Rules that govern this document:
   never both (see AGENTS.md shell-spacing rule).
 - Checked boxes name the existing parameter. Unchecked boxes are the
   build queue. Flip a box only when the parameter exists, is
-  registered (theme editor or settings.json), is consumed by the
+  registered (theme editor or settings.yaml), is consumed by the
   shared component, and a profile or test exercises it.
 
-Current state at writing: 235 registered theme vars
-(`src/lib/theme.ts`), 103 settings (`settings.json`), 7 profiles
-(`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt}/`, each a
-folder of `profile/layout/color/ui-icons/file-icons/context-menu`
-JSON layers), shell-layout regions with hidden-region support,
-settings scoped per profile.
+Current state: theme-var registry (`src/lib/theme-registry/`), `settings.yaml` schema, 8 built-in profiles (`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt,zed}/`, each a folder of layer JSONs), shell-layout regions with hidden-region support, settings scoped per profile. Appearance owns all appearance settings; Preferences holds the rest. Everything configurable; defect counts zero in CI, no budgets/baselines.
 
 ---
 
@@ -253,8 +248,7 @@ parameter values. Every row must be a Dockflow parameter:
   generated defaults checked against the registry, hand-written
   registered defaults in unconditional `index.css` blocks fail,
   Tailwind `@theme` namespace values must mirror registry defaults,
-  profile-layer vars must be registered; baseline
-  `theme-drift-baseline.yaml` is empty and may only shrink
+  profile-layer vars must be registered; drift count is zero
 - [x] CSS defaults generated from the registry
   (`scripts/generate-theme-css.ts`, `bun run theme:css` →
   `src/theme-defaults.generated.css`: `:root` = every dark default,
@@ -899,34 +893,33 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Live geometry probe overlay (spacing measurements) in edit
   mode
 - [x] Contrast warnings in theme editor (§K)
-- [x] Var search + "where used" in theme editor
 - [x] Var search + "where used" in theme editor (search folds
   diacritics and matches editor kind; each row shows consumption
   counts by area from the generated `theme-var-usage-data.ts` index —
   `scripts/theme-var-usage.ts`, staleness unit test — plus registry
   chaining: vars whose defaults reference it)
-- [x] Dock/rail preview in settings (miniature surface)
 - [x] Import macOS/Windows/VS Code theme files into layers
   (VS Code colour-theme JSON, Windows `.theme` INI + colorization
   accent, Windows Terminal schemes, iTerm2 `.itermcolors` plist —
   all recognised by content in `profileFromFiles`, landing as
   colour-only user profiles; `src/lib/theme-import/`)
 - [x] Dock/rail preview in settings (miniature surface):
-  Settings → Pinned panels renders a live scaled stage from the same
+  Appearance/Preferences → Pinned panels renders a live scaled stage from the same
   settings snapshot + `--dock-*`/`--activitybar-*` vars as the shell
   (all placements, hover magnification, caption readout)
 
 ## Y. Verification
 
-- [x] Verify: docs freshness, parity counts, format, lint,
-  typecheck, build, smoke, bundle budgets, knip, unit + e2e
-- [x] Frozen acceptance tests + ratchets + docs-drift gate
+- [x] Verify: parity counts, format, lint, typecheck, build, smoke,
+  knip, unit + e2e; CI green is the gate, sizes/latency measured and
+  reported with no budget/baseline gate
+- [x] Frozen acceptance tests + zero-defect gates
 - [x] Parity counter covers every `.agents/notes/parity/*.md` + this file
   (`scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
 - [x] Headless screenshot diff per profile vs reference set
   (`scripts/visual-regression.ts`: signed-out shell + every built-in
-  profile seeded via profileState, reviewed baselines in
+  profile seeded via profileState, reviewed reference images in
   `tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
   pinned to resourcepack manifests by unit test)
 - [x] Geometry assertions: junction spacing equal, dock offset =
@@ -941,39 +934,19 @@ parameter values. Every row must be a Dockflow parameter:
   measures the chrome wrapper `data-shell-region-chrome` (padding
   owner), not the inner region container; a profile with no
   junction/offset/pitch measurement, or measuring nothing, fails)
-- [x] Grep gate: no hardcoded colour/size literals in shell  components outside var defaults (ratchets `shellHardcodedColours`
-  baseline 1 — the colour-input hex fallback — and
-  `shellArbitraryPx` baseline 69, both shrink-only in verify;
-  comment/placeholder example copy exempt)
+- [x] Grep gate: no hardcoded colour/size literals in shell components outside var defaults (`shellHardcodedColours` and `shellArbitraryPx` at zero in verify; comment/placeholder example copy exempt)
 - [x] Grep gate: no profile-name branches anywhere in `src/`
-  (ratchet `profileIdentityBranches` baseline 0, all comparison
+  (`profileIdentityBranches` zero, all comparison
   forms + membership tests; window-controls style enum exempt)
 
 ---
 
-## Dock slice status (2026-12-27)
+## Dock status
 
-Implemented with this document: dock position incl. top, alignment,
+Implemented: dock position incl. top, alignment,
 edge offset (fixing the float-too-high stacking on status bar
 height), size range 16–128, magnification scale, auto-hide, labels,
 running-indicator + settings-button toggles, `--dock-*` material
 vars registered in the theme editor, right-click Dock submenu,
 macOS profile pinning dock behaviour + material as data. Remaining
 dock items are the unchecked §N/§H/§F boxes above.
-- [x] Rail overflow behaviour var (scroll / shrink / overflow menu)
-  scroll/shrink on activity bar, taskbar and dock; overflow menu remains)
-  forms + membership/startsWith + switch/case + profile-id lookup
-  tables, every shipped built-in id incl. windows-xp/zed;
-  window-controls style enum exempt; stale duplicate open boxes
-  deduped 2026-12-28 — 239 checked / 7 genuinely open)
-(`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
-(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt,zed}/`, each a
-- [x] Text vars (shadow, font stack, transform) get structured
-  editors instead of free text (`ThemeVarStructuredEditor`, §A)
-- [x] Window backdrop tint follows accent/wallpaper (mica)
-- [x] Minimize effect choice (genie/scale/none) for floating
-  windows (`appearance.windowMinimizeEffect`, theme-managed, tiled +
-  floating, restore reverses; gate `tests/unit/window-minimize.test.ts`)
-- [x] Preview-tab italic toggle (no preview/ephemeral tabs yet)
-- [x] Breadcrumb height/font vars (no breadcrumb UI exists yet;
-  lands with that element)

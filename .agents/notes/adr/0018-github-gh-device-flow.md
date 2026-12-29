@@ -1,4 +1,4 @@
-# ADR-0018: GitHub login via gh CLI device flow, no OAuth app
+# ADR-0018: GitHub login via gh CLI device flow (plus OAuth/PAT options)
 
 - Status: Accepted 2026-12-27
 - Date: 2026-12-27 (backfilled from AGENTS.md/README/git history)
@@ -14,3 +14,7 @@ Server spawns `gh auth login --web` with per-user `GH_CONFIG_DIR=data/gh/<user>/
 ## Consequences
 
 No app, no secret, legitimate scopes, revocable in GitHub settings. Depends on `gh` on the VM and correct prompt/proxy handling — login failure reported 2026-12-27, debugging in flight.
+
+## Amendment (2026-12-29)
+
+Superseded in part: GitHub sign-in supports all options — own OAuth public client_id, PAT fallback, and the working `gh` device flow. The device flow remains a supported path; 'no OAuth app' is no longer the rule.

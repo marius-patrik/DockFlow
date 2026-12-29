@@ -1,5 +1,7 @@
 # DB audit — current schema vs database-design research
 
+> **Status (2026-12-29): dated audit snapshot (2026-12-28 base).** DB wiring is BACKLOG after TODO zero. Since this audit: committed `drizzle/` migrations, backup/restore, workspace/role/invite schema, and audit/outbox/blob/idempotency/search foundations have landed; wiring + verification remain PLAN BACKLOG rows. Verdict/counts/gaps below describe the audit base, not current `dev`.
+
 Date: 2026-12-28. Base: `dev` `ebd8889e`, branch `agent/db-audit`.
 Research: `~/workspace/research_notes/database-design-20261227-2302/report.md`
 (index-only evidence; recommendations, not verified facts).
@@ -140,8 +142,8 @@ github-auth, pdf 1 each.
   sentinel names in app code, and `sharedWithMe` scans **all** collab
   rows (`LIKE prefix%`, no index) then N+1-loads each design. This is
   the polymorphic/blob pattern research §1 warns against, in-row.
-- **§1 Chat.** `conversations`/`chat_messages` model single-user AI
-  chat (LiteLLM/ACP/Percy kinds), not multi-user chat: no participants,
+- **§1 Agent.** `conversations`/`chat_messages` model single-user AI
+  chat (LiteLLM/ACP/assistant kinds), not multi-user chat: no participants,
   no per-conversation `seq`, no `client_id` idempotent send, no
   `last_read_seq`, no sender. Fine for AI chat; a different schema is
   needed if human chat lands — do not stretch these tables.

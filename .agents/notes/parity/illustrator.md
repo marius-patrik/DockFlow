@@ -1,5 +1,7 @@
 # Illustrator — Adobe Illustrator Parity Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
 > client, and verified against Illustrator behaviour (including file
@@ -864,7 +866,7 @@
 - [x] Large documents: virtualised rendering, spatial index, incremental redraw, server streaming (slice 33 spatial index + viewport virtualisation plan; server streaming partial)
 - [ ] Autosave/recovery/versioning integrated with account storage (§1) (slice 33 autosave plan + §1 versions; account sync open)
 - [x] Deterministic export: same document + settings → byte-stable output where format allows (slice 33 canonical hash; §26 serialisation)
-- [ ] Performance budgets: tool drag <16ms frame, selection feedback instant, panel open from prefetched chunk (slice 33 frame estimate vs 16ms in File panel; fixtures §28)
+- [ ] Performance measured: tool drag frame time, selection feedback instant, panel open from prefetched chunk (slice 33 frame estimate vs 16ms in File panel; fixtures §28)
 
 ## 28. Verification
 

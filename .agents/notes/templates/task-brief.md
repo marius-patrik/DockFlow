@@ -21,7 +21,7 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
 
 ## Ownership
 - Owned globs (may edit): <src/panels/X/**, src/server/x.ts, …>
-- Forbidden (never edit): gates/CI/frozen tests/baselines, <others>
+- Forbidden (never edit): gates/CI/frozen tests, <others>
 - Shared files (edit minimally, expect serial integration): <layout.ts…>
 
 ## Contract
@@ -30,8 +30,10 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
 ## Done when
 - [ ] <observable behaviour 1> — proven by <test/smoke/screenshot>
 - [ ] <observable behaviour 2> — proven by <…>
-- [ ] Docs updated same-change (plan/PRD/AGENTS log/parity boxes only
-      when verified)
+- [ ] Docs updated same-change (PLAN row, parity boxes only when
+      verified; positive-only current facts/next actions)
+- [ ] Everything configurable via general mechanisms; Agent and
+      Preferences/Appearance naming; no profile/person special cases
 - [ ] Atomic commit(s), only owned files staged
 
 ## Done-command
@@ -39,12 +41,15 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
  bun scripts/heavy-gate.ts -- bun run typecheck
  bun test tests/unit/<x>.test.ts && bun scripts/<x>-smoke.ts>
 
-## Budget & stop rule
-- Budget: <time/attempts>; checkpoint = atomic commit per slice.
+## Scope & stop rule
+- Scope: <time/attempts>; checkpoint = atomic commit per slice.
+- Landing: commit + push branch; integrator lands to direct-push
+  `dev` (batch where applicable), verifies CI + live client, cleans
+  branch/worktree, local branches match GitHub.
 - Stop and report when: spec/code conflict, dependency choice needed
   (Patrik discusses deps first), budget exhausted, gate failure you
   cannot fix without editing a gate/test you don't own.
-- Never: weaken tests, edit frozen acceptance/baselines, hand-edit
+- Never: weaken tests, edit frozen acceptance, hand-edit
   lockfile/generated, restart services unless brief says so.
 
 ## Evidence bundle (on completion)

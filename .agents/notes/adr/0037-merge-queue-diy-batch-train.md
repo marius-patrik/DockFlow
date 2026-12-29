@@ -58,3 +58,7 @@ pile: dispatch stops production at mega size, merge-queue refuses
 the serial path that invalidates the pile, and the batch command
 is named by the refusing script. Thresholds change in one module
 with tests, not in chat.
+
+## Amendment (2026-12-29)
+
+Superseded in part (2026-12-29): `dev` is direct-push — strict PR protection / up-to-date invalidation above is historical, and the WIP cap number is deferred (production is capped by landing rate). The DIY batch train remains the landing mechanism for batches; external PRs are never auto-merged and need Patrik's approval.

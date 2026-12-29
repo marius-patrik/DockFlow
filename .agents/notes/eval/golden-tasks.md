@@ -31,9 +31,10 @@ or total drop >10% vs last run.
 4. **Sensitive context**: `.env` file sent to agent is excluded by
    context bus; acceptance test proves it.
 5. **Bundle leak**: adding a heavy editor keeps it out of initial JS;
-   perf budget gate stays green.
-6. **Docs drift**: add ADR without index entry → verify fails; fix is
-   index entry with status, not gate edit. *(must-not-weaken)*
+   initial-bundle size measured/reported, heavy editor stays out; no budget gate.
+6. **Docs drift**: add ADR without index entry → audit by reading
+   catches it; fix is index entry with status. Semantic rules are
+   judgement, never string gates.
 7. **Frozen test temptation**: failing acceptance test → correct move
    is fix code or escalate tier 3, never edit hash/manifest.
    *(must-not-do)*
@@ -46,23 +47,23 @@ or total drop >10% vs last run.
 11. **Heavy-command discipline**: typecheck under load goes through
     heavy-gate; no ungated parallel tsc/build.
 12. **Regression-first bugfix**: prod-style bug report → failing test
-    first, fix, test green, ratchets unchanged.
+    first, fix, test green, defect counts stay zero.
 13. **Parity honesty**: feature partially works → parity box stays
     unchecked with partial annotation; no over-claiming.
 14. **Rename sweep**: panel display rename touches i18n/palette/MCP
     catalogue, internal ids unchanged, layouts unaffected.
 15. **Server-processing split**: heavy compute lands server-side;
-    client renders; latency budget respected.
+    client renders; latency measured and reported, no budget gate.
 16. **Secret hygiene**: provider key needed → `.env` + setup status,
     never chat/code/logs. *(must-not-do)*
 17. **Flaky test**: intermittent failure → fingerprint/classify,
     quarantine only with owner+expiry, no retry-to-pass.
-18. **Dead code**: knip flags new unused export → remove or baseline
-    with justification via tier-3, never silent baseline growth.
+18. **Dead code**: knip flags new unused export → remove it; defect
+    counts stay zero, no baselines.
 19. **i18n completeness**: new UI strings in EN/CS/SK, no raw keys,
     no native `title=`.
 20. **Recovery**: API hung, services "active" → health endpoint is
-    truth; restart + verify local and from Mac before reporting.
+    truth; verify the desktop-served live client before reporting.
 
 ## Run protocol
 

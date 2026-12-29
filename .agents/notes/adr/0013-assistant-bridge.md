@@ -14,3 +14,7 @@ File mailbox `~/workspace/assistant-bridge/{inbox,outbox,processed}`: Dockflow w
 ## Consequences
 
 Proven end-to-end 2026-12-27. Asynchronous (seconds, no token streaming); replies also appear in the main chat because it literally is that chat.
+
+## Amendment (2026-12-29)
+
+User-visible surface is the Agent panel (not Chat); the bridge is the general assistant bridge, with no person-specific special case in the product.

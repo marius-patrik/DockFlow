@@ -1,5 +1,7 @@
 # GitHub — Full Client Parity Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box below checked + verified.** Each item works
 > end-to-end in the live client, in-app. Nothing opens an external website
 > by default; "Open in browser tab" is an explicit context-menu choice that
@@ -12,7 +14,7 @@
 
 ## 1. Account / connection
 
-- [x] Connect via `gh` device flow, no OAuth app — verified 2026-12-27 (Patrik)
+- [x] Connect via `gh` device flow (own OAuth client_id and PAT are also supported sign-in options; see ADR-0018 amendment) — verified 2026-12-27 (Patrik)
 - [x] Disconnect (local token removal)
 - [x] Viewer identity (login, avatar) in panel + status bar
 - [x] Viewer profile page (bio, company, location, links, pinned repos) — slice 4

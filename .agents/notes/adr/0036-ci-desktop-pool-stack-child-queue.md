@@ -30,3 +30,7 @@ Cancelling queued stack-child runs drained the queue 100 → 3.
 Desktop named jobs measured 19–41s on PR #817. Stack children get
 their first CI at retarget, so defects surface later in exchange
 for roots landing first; batch landing remains the drain path.
+
+## Amendment (2026-12-29)
+
+Desktop runner pool is kept. `dev` is direct-push (branch-protection future deferred, PLAN DECISIONS); full CI runs on dev/main push, promotion and batch PRs.
