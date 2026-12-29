@@ -13,9 +13,12 @@
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/workspace-rls-smoke.ts
  */
 import { createHash, randomUUID } from 'node:crypto';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolClient } from 'pg';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
+import { resolveNodeAccess } from '../../packages/server/src/node-permissions';
+import { eraseWorkspaceData, exportWorkspaceData } from '../../packages/server/src/workspace-data';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -346,6 +349,103 @@ try {
     return updated.rows[0]?.owner_id;
   });
   check('owner transfers workspace to promoted member under RLS', transferred === userB);
+
+  // Multi-tenancy remainder (database.md §2): inherited node
+  // permissions, per-workspace export and erasure against real rows.
+  const db = drizzle(pool);
+  const folderA = randomUUID();
+  const docA = randomUUID();
+  const folderB = randomUUID();
+  const crossedDoc = randomUUID();
+  await pool.query(
+    `insert into nodes (id, owner_id, workspace_id, parent_id, kind, name) values
+       ($1, $2, $3, null, 'folder', 'A folder'),
+       ($4, $2, $3, $1, 'document', 'A doc'),
+       ($5, $6, $7, null, 'folder', 'B folder'),
+       ($8, $2, $3, $5, 'document', 'crossed doc')`,
+    [folderA, userA, wsA, docA, folderB, userB, wsB, crossedDoc],
+  );
+  const ownerAccess = await db.transaction((tx) =>
+    resolveNodeAccess(tx, { workspaceId: wsA, nodeId: docA, userId: userA }),
+  );
+  check('node owner inherits owner role through ancestors', ownerAccess.role === 'owner');
+  const outsiderAccess = await db.transaction((tx) =>
+    resolveNodeAccess(tx, { workspaceId: wsA, nodeId: docA, userId: userC }),
+  );
+  check('non-member node access fails closed', outsiderAccess.role === null);
+  const crossedAccess = await db.transaction((tx) =>
+    resolveNodeAccess(tx, { workspaceId: wsA, nodeId: crossedDoc, userId: userA }),
+  );
+  check(
+    'cross-workspace ancestor fails closed',
+    crossedAccess.role === null && crossedAccess.reason === 'cross-workspace-ancestor',
+  );
+  const exported = await db.transaction((tx) => exportWorkspaceData(tx, wsA, 1));
+  check(
+    'workspace export carries tenant rows with truncation flags',
+    (exported.tables.nodes?.rows.length ?? 0) === 1 &&
+      exported.tables.nodes?.truncated === true &&
+      exported.tables.search_chunks !== undefined,
+  );
+  check(
+    'workspace export contains no other tenant rows',
+    Object.values(exported.tables).every((table) =>
+      table.rows.every((row) => row.workspace_id === wsA),
+    ),
+  );
+
+  // Erasure: a throwaway workspace with node + search chunk + audit
+  // row hard-deletes; the audit trail survives set-null and the
+  // other tenants' rows are untouched.
+  const wsErase = randomUUID();
+  const nodeErase = randomUUID();
+  await pool.query(
+    `insert into workspaces (id, owner_id, name, slug, kind)
+     values ($1, $2, 'Erase me', $3, 'shared')`,
+    [wsErase, userA, `erase-${suffix}`],
+  );
+  await pool.query(
+    'insert into workspace_members (workspace_id, user_id, role) values ($1, $2, $3)',
+    [wsErase, userA, 'owner'],
+  );
+  await pool.query(
+    `insert into nodes (id, owner_id, workspace_id, kind, name)
+     values ($1, $2, $3, 'document', 'erase doc')`,
+    [nodeErase, userA, wsErase],
+  );
+  await pool.query(
+    `insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
+     values ($1, $2, 'document', $3, 0, 'erase', 'erase body')`,
+    [userA, wsErase, nodeErase],
+  );
+  await pool.query(
+    `insert into audit_events (workspace_id, user_id, actor_type, actor_id, action, entity_type, entity_id)
+     values ($1, $2, 'user', $2, 'workspace.erased', 'workspace', $1::text)`,
+    [wsErase, userA],
+  );
+  const erased = await db.transaction((tx) => eraseWorkspaceData(tx, wsErase));
+  const afterErase = await pool.query(
+    `select
+       (select count(*)::int from workspaces where id = $1) as workspace_rows,
+       (select count(*)::int from nodes where workspace_id = $1) as node_rows,
+       (select count(*)::int from search_chunks where workspace_id = $1) as chunk_rows,
+       (select count(*)::int from workspace_members where workspace_id = $1) as member_rows,
+       (select count(*)::int from audit_events where entity_id = $1::text and workspace_id is null) as audit_rows,
+       (select count(*)::int from nodes where workspace_id = $2) as other_tenant_nodes`,
+    [wsErase, wsA],
+  );
+  const counts = afterErase.rows[0] as Record<string, number>;
+  check(
+    'workspace erasure hard-deletes tenant rows, audit survives, neighbours intact',
+    erased.rowCounts.nodes === 1 &&
+      counts.workspace_rows === 0 &&
+      counts.node_rows === 0 &&
+      counts.chunk_rows === 0 &&
+      counts.member_rows === 0 &&
+      counts.audit_rows === 1 &&
+      (counts.other_tenant_nodes ?? 0) >= 2,
+    JSON.stringify(counts),
+  );
 } finally {
   await pool
     .query('delete from "user" where id in ($1, $2, $3)', [userA, userB, userC])

@@ -11,9 +11,11 @@ import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
 import { mapDbError } from './map-db-error';
+import { nodePermissionCache, resolveNodeAccess } from './node-permissions';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { ensureUserWorkspace } from './user-workspace-data';
+import { eraseWorkspaceData, exportWorkspaceData, workspaceErasureRefusal } from './workspace-data';
 import {
   canInviteAtRole,
   generateWorkspaceInviteToken,
@@ -339,6 +341,7 @@ export const workspacesRouter = t.router({
           topic: 'workspace.member.changed',
           payload: { workspaceId: invite.workspaceId, change: 'invite-accepted' },
         });
+        nodePermissionCache.invalidateWorkspace(invite.workspaceId);
         return {
           workspaceId: invite.workspaceId,
           name: workspace?.name ?? null,
@@ -448,6 +451,7 @@ export const workspacesRouter = t.router({
             .where(eq(workspaces.id, plan.workspaceId))
             .returning({ id: workspaces.id, ownerId: workspaces.ownerId, slug: workspaces.slug });
           if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+          nodePermissionCache.invalidateWorkspace(plan.workspaceId);
           return { ...updated, previousOwnerId: plan.fromUserId };
         } catch (error) {
           if (isUniqueViolation(error)) {
@@ -458,6 +462,118 @@ export const workspacesRouter = t.router({
           }
           throw error;
         }
+      });
+    }),
+
+  /**
+   * Effective role for one node, inherited through its folder
+   * ancestors (database.md §2): recursive ancestor walk, fail-closed
+   * on cross-workspace ancestry, cycles and workspace mismatch.
+   */
+  nodeAccess: protectedProcedure
+    .input(workspaceIdInput.extend({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        return resolveNodeAccess(tx, {
+          workspaceId: input.workspaceId,
+          nodeId: input.nodeId,
+          userId: ctx.session.user.id,
+        });
+      });
+    }),
+
+  /**
+   * Owner-only per-workspace export (database.md §2): every tenant
+   * row incl. search chunks, secret columns redacted, blob manifest
+   * for the object store, explicit per-table truncation flags.
+   */
+  exportData: protectedProcedure
+    .input(
+      workspaceIdInput.extend({
+        rowCapPerTable: z.number().int().min(1).max(20000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+        const exported = await exportWorkspaceData(
+          tx,
+          input.workspaceId,
+          input.rowCapPerTable ?? 5000,
+        );
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          action: 'workspace.exported',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: {
+            tables: Object.keys(exported.tables).length,
+            truncated: Object.values(exported.tables).some((table) => table.truncated),
+          },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'exported' },
+        });
+        return exported;
+      });
+    }),
+
+  /**
+   * Owner-only workspace erasure (database.md §2): hard delete of
+   * the workspace and every tenant row it owns, confirmed by
+   * re-typing the slug. Personal workspaces refuse — that is account
+   * erasure, a separate pipeline. Audit trail survives set-null.
+   */
+  erase: protectedProcedure
+    .input(workspaceIdInput.extend({ confirmSlug: z.string().min(1).max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        const [workspace] = await tx
+          .select({ slug: workspaces.slug, kind: workspaces.kind })
+          .from(workspaces)
+          .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
+          .limit(1);
+        if (!workspace) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+        }
+        const role = await membershipRole(tx, input.workspaceId, ctx.session.user.id);
+        const refusal = workspaceErasureRefusal({
+          role,
+          kind: workspace.kind,
+          slug: workspace.slug,
+          confirmSlug: input.confirmSlug,
+        });
+        if (refusal) {
+          throw new TRPCError({
+            code: refusal === 'slug-mismatch' ? 'BAD_REQUEST' : 'FORBIDDEN',
+            message: `Workspace erasure refused: ${refusal}`,
+          });
+        }
+        const erased = await eraseWorkspaceData(tx, input.workspaceId);
+        // Audit/outbox after the delete, keyed by entity id with no
+        // workspace FK: the trail and the relay event survive the
+        // erasure they describe instead of being erased with it.
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'workspace.erased',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: { slug: workspace.slug, rowCounts: erased.rowCounts },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'erased' },
+        });
+        nodePermissionCache.invalidateWorkspace(input.workspaceId);
+        return erased;
       });
     }),
 });
