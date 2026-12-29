@@ -51,6 +51,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(import.meta.dirname, 'packages/client/src'),
       '@dockflow/client': path.resolve(import.meta.dirname, 'packages/client/src'),
+      '@dockflow/lib': path.resolve(import.meta.dirname, 'packages/lib/src'),
       '@dockflow/server': path.resolve(import.meta.dirname, 'packages/server/src'),
     },
   },

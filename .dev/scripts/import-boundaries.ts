@@ -10,6 +10,7 @@
  *   server  server/
  *   db      db/
  *   lib     lib/ (shared; imported by both sides)
+ *   core    packages/lib/src/ (@dockflow/lib, extracted shared core)
  *
  * Rules:
  *   client  no runtime import of server/, db/, node:*, or bun;
@@ -17,6 +18,9 @@
  *           (AppRouter) and stay legal.
  *   server  no import (runtime or type) of client zones.
  *   db      no import of client zones or server/.
+ *   core    no import (runtime or type) of client/server/db zones and
+ *           no runtime node:*/bun — lib never depends on the apps
+ *           (multipackage plan); client/server may import core.
  *   lib     no runtime import of server/, db/, node:*, or bun —
  *           a lib file using node: is server-only code in shared
  *           clothing; existing cases live in the baseline allowlist
@@ -35,13 +39,14 @@ import { stringifyYaml } from '../../packages/client/src/lib/stringify-yaml';
 const root = path.resolve(import.meta.dir, '../..');
 const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
 
-export type Zone = 'client' | 'server' | 'db' | 'lib' | 'other';
+export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'other';
 
 export function zoneOf(file: string): Zone {
   const rel = file.replaceAll('\\', '/').replace(/^\.?\//, '');
   if (rel === 'packages/client/src/App.tsx' || rel === 'packages/client/src/index.tsx')
     return 'client';
   if (rel.startsWith('packages/server/src/')) return 'server';
+  if (rel.startsWith('packages/lib/src/')) return 'core';
   const match = rel.match(/^packages\/client\/src\/(components|panels|store|hooks|i18n|db|lib)\//);
   if (!match) return 'other';
   if (match[1] === 'db') return 'db';
@@ -92,6 +97,8 @@ export function targetZone(fromFile: string, specifier: string): Zone | 'node' |
     rel = `packages/client/src/${specifier.slice('@dockflow/client/'.length)}`;
   } else if (specifier.startsWith('@dockflow/server/')) {
     rel = `packages/server/src/${specifier.slice('@dockflow/server/'.length)}`;
+  } else if (specifier === '@dockflow/lib' || specifier.startsWith('@dockflow/lib/')) {
+    rel = `packages/lib/src/${specifier.slice('@dockflow/lib/'.length)}`;
   } else if (specifier.startsWith('.')) {
     rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
   } else {
@@ -110,10 +117,12 @@ export interface Violation {
 const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   client: ['server', 'db', 'node'],
   lib: ['server', 'db', 'node'],
+  core: ['node'],
 };
 const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
+  core: ['client', 'server', 'db'],
 };
 
 export function checkFile(file: string, text: string): Violation[] {
@@ -142,7 +151,7 @@ export function violationKey(v: Violation): string {
 }
 
 function scan(): Violation[] {
-  const files = globSync('packages/{client,server}/src/**/*.{ts,tsx}', { cwd: root })
+  const files = globSync('packages/{client,server,lib}/src/**/*.{ts,tsx}', { cwd: root })
     .filter(
       (f) =>
         !f.startsWith('packages/client/src/components/hairline/') &&

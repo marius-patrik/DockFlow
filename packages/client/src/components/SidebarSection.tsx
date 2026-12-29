@@ -510,10 +510,9 @@ function OpenEditorsView() {
           <div
             key={path}
             data-highlight-active={path === activeFile || undefined}
-            className={cn(
-              'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm hover:bg-accent',
-              path === activeFile && 'bg-accent text-accent-foreground',
-            )}
+            // Active fill/colour come from the one highlight token via
+            // data-highlight-active (index.css highlight system).
+            className="group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm hover:bg-accent"
           >
             <Button
               variant="plain"

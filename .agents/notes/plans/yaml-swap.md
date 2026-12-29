@@ -20,8 +20,9 @@
   documents load in the browser bundle). One parser everywhere:
   client, server, scripts, tests.
 - Loading: documents import as raw text (Rsbuild `asset/source` rule for
-  `*.yaml`; Bun imports pre-parsed) through `packages/client/src/lib/parse-yaml.ts`;
-  writing goes through `packages/client/src/lib/stringify-yaml.ts`. Scripts that read or
+  `*.yaml`; Bun imports pre-parsed) through `packages/lib/src/parse-yaml.ts` (`@dockflow/lib/parse-yaml`;
+  the client path is a re-export shim);
+  writing goes through `packages/lib/src/stringify-yaml.ts`. Scripts that read or
   rewrite baselines use the same two helpers.
 - User profile folders mirror to `data/profiles/<user>/<id>/*.yaml`;
   export produces `.yaml` files; import accepts `.yaml` and legacy `.json`

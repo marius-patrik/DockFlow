@@ -20,7 +20,7 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/lib": {
-      "entry": ["src/plugin/index.ts"],
+      "entry": ["src/plugin/index.ts", "src/parse-yaml.ts", "src/stringify-yaml.ts"],
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/server": {

@@ -63,10 +63,9 @@ export function BoardSidebarLists({
           key={libId}
           type="button"
           onClick={() => onPlacing(libId)}
-          className={cn(
-            'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
-            placing === libId && 'bg-accent',
-          )}
+          aria-pressed={placing === libId}
+          data-highlight-active={placing === libId || undefined}
+          className="rounded-md px-2 py-1 text-left text-xs hover:bg-accent"
         >
           {libId}
         </Button>
@@ -81,10 +80,9 @@ export function BoardSidebarLists({
             key={net.id}
             type="button"
             onClick={() => onHighlightNet(highlightNet === net.id ? null : net.id, net.name)}
-            className={cn(
-              'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
-              highlightNet === net.id && 'bg-accent',
-            )}
+            aria-pressed={highlightNet === net.id}
+            data-highlight-active={highlightNet === net.id || undefined}
+            className="rounded-md px-2 py-1 text-left text-xs hover:bg-accent"
           >
             {net.name} · {nest.filter((line) => line.netId === net.id).length} unrouted
           </Button>

@@ -1,7 +1,4 @@
-import { stringify } from 'yaml';
-
-/** Serialise a value as a YAML document with a trailing newline, the
- * on-disk shape for Dockflow-owned config/data files. */
-export function stringifyYaml(value: unknown): string {
-  return stringify(value, { lineWidth: 0 });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shared core extraction, PLAN row 38). Import from
+ * '@dockflow/lib/stringify-yaml' in new code. */
+export { stringifyYaml } from '@dockflow/lib/stringify-yaml';
