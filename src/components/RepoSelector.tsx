@@ -304,7 +304,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                   ))}
                 </CommandGroup>
               ) : null}
-              {mine.isError ? (
+              {mine.isError || mine.data?.connected === false ? (
                 <CommandGroup heading="My GitHub repos">
                   <CommandItem disabled value="mine-error">
                     <Github className="size-4 shrink-0" />

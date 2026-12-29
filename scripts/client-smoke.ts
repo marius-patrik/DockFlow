@@ -260,6 +260,14 @@ try {
   console.log(`client-smoke: menus=${report.menusOpened.join(',')} items=${report.menuItemsSeen}`);
 
   // --- Panels + safe-click every labelled button --------------------------
+  // View > Panels entries are checkbox menu items (checked = active
+  // panel): role menuitemcheckbox, not menuitem (salvaged from
+  // PR #883). Account-menu entries are plain menuitems. Match either.
+  const menuItem = async (name: string) => {
+    const plain = page.getByRole('menuitem', { name, exact: true }).first();
+    if ((await plain.count().catch(() => 0)) > 0) return plain;
+    return page.getByRole('menuitemcheckbox', { name, exact: true }).first();
+  };
   async function openPanel(title: string, probe: string): Promise<boolean> {
     for (let attempt = 0; attempt < 4; attempt++) {
       let button = page.getByRole('button', { name: title, exact: true }).first();
@@ -282,7 +290,7 @@ try {
             await panels.hover({ timeout: 10_000 }).catch(() => undefined);
             await page.waitForTimeout(700);
           }
-          const item = page.getByRole('menuitem', { name: title, exact: true }).first();
+          const item = await menuItem(title);
           if ((await item.count().catch(() => 0)) > 0)
             await item.click({ timeout: 10_000 }).catch(() => undefined);
           await escapeOverlays();
@@ -291,7 +299,7 @@ try {
           if ((await account.count().catch(() => 0)) > 0) {
             await account.click({ timeout: 10_000 }).catch(() => undefined);
             await page.waitForTimeout(700);
-            const item = page.getByRole('menuitem', { name: title, exact: true }).first();
+            const item = await menuItem(title);
             if ((await item.count().catch(() => 0)) > 0)
               await item.click({ timeout: 10_000 }).catch(() => undefined);
             await escapeOverlays();

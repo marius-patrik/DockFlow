@@ -1,4 +1,3 @@
-import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../../lib/github-enterprise';
@@ -6,18 +5,19 @@ import { protectedProcedure } from '../procedure';
 import { clonedFullNames } from './cloned-full-names';
 import { resolveGithubConnection } from './resolve-github-connection';
 import { runGithubOperation } from './run-github-operation';
-import { summariseGithubRepo } from './summarise-github-repo';
+import { type GithubRepoSummary, summariseGithubRepo } from './summarise-github-repo';
 
 export const discoveryProcedures = {
-  /** ALL of the user's GitHub repos: every page, every affiliation. */
+  /**
+   * ALL of the user's GitHub repos: every page, every affiliation.
+   * Not connected is a normal state, not an error (salvaged from
+   * PR #883): connected=false with an empty list, so opening the
+   * repo selector never throws a 412 for a user who has not
+   * connected GitHub.
+   */
   mine: protectedProcedure.query(async ({ ctx }) => {
     const connection = await resolveGithubConnection(ctx.headers, ctx.session.user.id);
-    if (!connection) {
-      throw new TRPCError({
-        code: 'PRECONDITION_FAILED',
-        message: 'GitHub is not connected. Use Connect GitHub from the account menu.',
-      });
-    }
+    if (!connection) return { repos: [] as GithubRepoSummary[], total: 0, connected: false };
     const octokit = new Octokit({
       auth: connection.token,
       baseUrl: githubApiBaseUrl(connection.hostname),
@@ -30,7 +30,11 @@ export const discoveryProcedures = {
       }),
     );
     const cloned = await clonedFullNames(ctx.session.user.id);
-    return { repos: repos.map((repo) => summariseGithubRepo(repo, cloned)), total: repos.length };
+    return {
+      repos: repos.map((repo) => summariseGithubRepo(repo, cloned)),
+      total: repos.length,
+      connected: true,
+    };
   }),
 
   /** Public GitHub search across all of GitHub. */
