@@ -4,6 +4,12 @@ import {
   CURRENT_PAYLOAD_SCHEMA_VERSION,
   readVersionedObjectPayload,
 } from '@dockflow/client/db/schema-version';
+import {
+  launchPickerEntries,
+  parseLaunchFile,
+  resolveLaunch,
+} from '@dockflow/client/lib/debug-launch';
+import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -104,4 +110,47 @@ export const settingsRouter = t.router({
         });
       return { updatedAt: updatedAt.toISOString() };
     }),
+  /**
+   * Debug launch configurations (VS Code parity §12, PLAN 80):
+   * parse/validate a launch.json payload and optionally resolve one
+   * configuration/compound; pure computation, starts nothing.
+   */
+  debugLaunch: protectedProcedure
+    .input(
+      z.object({
+        launch: z.unknown(),
+        name: z.string().max(200).optional(),
+        variables: z
+          .object({
+            workspaceFolder: z.string().max(2000).optional(),
+            workspaceFolderBasename: z.string().max(500).optional(),
+            file: z.string().max(2000).optional(),
+            fileBasename: z.string().max(500).optional(),
+            fileDirname: z.string().max(2000).optional(),
+            fileExtname: z.string().max(100).optional(),
+            relativeFile: z.string().max(2000).optional(),
+            cwd: z.string().max(2000).optional(),
+            env: z.record(z.string(), z.string().max(2000)).optional(),
+            config: z.record(z.string(), z.string().max(2000)).optional(),
+            input: z.record(z.string(), z.string().max(2000)).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const { file, issues } = parseLaunchFile(input.launch);
+      return {
+        issues,
+        picker: launchPickerEntries(file),
+        resolved: input.name ? resolveLaunch(file, input.name, input.variables ?? {}) : null,
+      };
+    }),
+  /**
+   * Light Modern visual suite, headless half (VS Code parity
+   * §17/§26, PLAN 82): audit resolved theme vars for light
+   * surfaces, contrast floors and the exact editor hex.
+   */
+  lightModernAudit: protectedProcedure
+    .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
+    .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
 });
