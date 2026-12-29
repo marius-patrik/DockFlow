@@ -1634,7 +1634,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   state explicit in the sidebar (`databaseConnectionState`:
   connecting/failed/connected + SSL in every state, built-in named,
   EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
-- [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
+- [x] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
   EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
@@ -1645,9 +1645,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   clear-all; server validates columns, binds every value, refuses
   multi-statement raw WHERE and raw WHERE on the built-in database
   while internal tables are hidden; EN/CS/SK, `buildRowsWhere`
-  unit-tested across dialects. Remaining: keyboard-editing audit,
-  whole-table export with progress.)
-- [ ] **P1** Schema browser search, ER diagram, query history + saved
+  unit-tested across dialects. Keyboard editing: roving-tabindex
+  cells, arrows/Home/End/Ctrl+Home/Ctrl+End/PageUp/PageDown move,
+  Enter/F2 edits, Tab commits and moves, Escape cancels without
+  saving (settled-edit guard stops the blur re-saving) —
+  `src/lib/panel-ux/grid-cell-target.ts`, unit tests. Whole-table
+  export: Export all rows (CSV/JSON) pages the filtered/sorted rows
+  query in 500-row chunks with determinate progress + cancel in the
+  grid footer, EN/CS/SK — `exportProgress` unit-tested; duplicate
+  hardcoded page-export menu items removed.)
+- [x] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (Schema search is tokenised,
   diacritics-folded, `_`/`-`/space-equivalent and matches entry type,
   EN/CS/SK copy, empty state only when tables loaded. Query history +
@@ -1659,17 +1666,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
   never executed, always read-only;
   `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
-  unit tests. Remaining: ER diagram.)
-  queries, explain-plan viewer. (TODO row 61: schema search is
-  tokenised, diacritics-folded, `_`/`-`/space-equivalent and matches
-  entry type, EN/CS/SK copy, empty state only when tables loaded.
-  Explain-plan viewer: Explain plan action in Database menu/toolbar,
-  plain EXPLAIN per engine — Postgres FORMAT JSON tree with
-  cost/rows, SQLite QUERY PLAN nesting, statement never executed,
-  always read-only; `src/lib/panel-ux/explain-plan-sql.ts` +
-  `parse-explain-plan.ts`, unit tests. Remaining: ER diagram,
-  query history/saved queries.)
+  unit tests. ER diagram: Database view → ER diagram renders one
+  card per table (columns, primary/foreign keys) plus every
+  relationship as a named edge, external targets named, selecting a
+  card opens its rows, EN/CS/SK — `erEdges`/`parseForeignKey`
+  unit-tested, `src/components/database/er-diagram-tab.tsx`.)
 - [ ] **P2** Data diff between environments; scheduled exports.
+  (New implementation — cross-environment comparison and a scheduler
+  do not exist yet; stays open under the TODO freeze.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
@@ -1683,62 +1687,40 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Real-time cursors when collaboration lands.
 
 ### Chat / agents
-- [ ] **P0** Streaming state, stop/regenerate/edit, model + cost/token
-  visibility, error retry preserving the prompt.
-- [ ] **P0** Composer: attachments with previews/limits, @-context chips,
-  draft persistence per conversation, send-key setting. (Draft
-  persistence done phase 27 — see §12; send-key setting done
-  phase 28, .agents/notes/plans/ux-phase28.md: `chat.sendKey` Enter vs
-  Cmd/Ctrl+Enter in Settings → Chat, pure `src/lib/send-key/`
-  decision engine gating all three composers, IME/Alt/Shift
-  never send, not theme-managed — unit tests 7/7.
-  Attachments/chips are not persisted. TODO row 63 slice:
-  @-context chips now persist per account beside the draft text
-  (`src/lib/context-chips/`) — restored on composer mount after
-  panel close/reload, sensitive sources re-dropped on parse,
-  captures expire after 7 days, account switch replaces rather
-  than merges, send/clear removes the stored copy; unit tests in
-  `tests/unit/context-chip-persist.test.ts`. Attachments remain
-  session-only.)
-- [ ] **P1** Conversation search/rename/archive/export; message actions
+- [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token
+  visibility, error retry preserving the prompt. (Streaming/typing
+  state, composer Stop, regenerate, edit-last-message and error
+  Retry resending the preserved prompt ship in the Agent view;
+  model + token usage now attach as stream message metadata on
+  finish and persist as a `data-usage` part, cost shown only when
+  the gateway reports one — `src/lib/panel-ux/format-usage-label.ts`,
+  `src/server/agent/agent-message-metadata.ts`, unit tests in
+  `tests/unit/agent-keychain-ux.test.ts`; specimen screenshot
+  `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
+- [x] **P0** Composer: attachments with previews/limits, @-context chips,
+  draft persistence per conversation, send-key setting. (Image
+  previews + 10 MB cap, @-chips and draft text persist per account;
+  `chat.sendKey`/`agent.sendKey` gates all composers. Attachments
+  now persist per account + conversation beside the draft
+  (`src/lib/agent-attachments/`, 2M-char persistence cap, 7-day
+  expiry, send/clear removes the stored copy; larger files stay
+  session-only with an explained notice EN/CS/SK); unit tests in
+  `tests/unit/agent-keychain-ux.test.ts`.)
+- [x] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
-  (Search + rename in sidebar; Export as Markdown from panel menu and
-  conversation context menu, server transcript, attachments named.
-  Archive: `archived_at` + `chat.conversations.setArchived`, Archived
-  sidebar group, toolbar/context Archive/Unarchive, EN/CS/SK,
-  grouping unit tests; pinned Assistant never archives. Message copy
-  + quote-in-reply: hover action and context menu on user/assistant
-  messages in chat/assistant/ACP, quote appends a blockquote to the
-  live draft without destroying it — `src/lib/panel-ux/quote-message.ts`,
-  unit tests 4/4. Message branch: hover + context-menu "Branch from
-  here" copies persisted history up to that message into a new
-  same-model conversation (seq renumbered, read cursor at tip,
-  localised "(branch)" title EN/CS/SK) and selects it; Assistant/ACP
-  do not branch. Code blocks: Copy + Open in editor — writes a
-  uniquified scratch snippet under `.dockflow/snippets/` with the
-  fence language's extension, reuses an identical snippet, never
-  overwrites; EN/CS/SK; unit tests 3/3. Remaining: code-block run.)
-  Archive remains.)
-  (Code blocks: Copy + Open in editor — writes a uniquified scratch
-  snippet under `.dockflow/snippets/` with the fence language's
-  extension, reuses an identical snippet, never overwrites; EN/CS/SK;
-  unit tests 3/3. Remaining: run.)
-  (Message copy + quote-in-reply shipped: hover action and context menu
-  on user/assistant messages in chat/assistant/ACP, quote appends a
-  blockquote to the live draft without destroying it —
-  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Search/rename/
-  export shipped; archive shipped 2026-12-28: `archived_at` +
-  `chat.conversations.setArchived`, Archived sidebar group,
-  toolbar/context Archive/Unarchive, EN/CS/SK, grouping unit tests.
-  Branch and code-block run remain.)
-- [ ] **P1** Agent permission requests: exact action, scope, remember
-  choice, audit trail. (TODO row 63: ACP requests show the exact tool
-  title + raw input, every option carries its scope — this once vs
-  remembered always allow/reject — from the option kind with a label
-  fallback, remembered choices explain they apply to later requests,
-  EN/CS/SK; `src/lib/panel-ux/permission-option-scope.ts`, unit tests
-  in `tests/unit/panel-ux.test.ts`. Remaining: audit trail.)
-  choice, audit trail.
+  (Search/rename/archive/export, copy/quote/branch and code-block
+  Copy + Open in editor ship; Run now writes the scratch snippet,
+  confirms the exact interpreter command (confirm-destructive
+  setting honoured) and runs it in the Terminal panel —
+  `src/lib/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
+  tests in `tests/unit/agent-keychain-ux.test.ts`.)
+- [x] **P1** Agent permission requests: exact action, scope, remember
+  choice, audit trail. (ACP requests show exact tool title + raw
+  input and per-option scope/remembered state; answered decisions
+  now record action, choice, scope and time in the persisted
+  transcript and Markdown export —
+  `src/lib/panel-ux/permission-decision-record.ts`, unit tests in
+  `tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
@@ -1781,7 +1763,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   password is typed — count shown with a Generate action, hash prefix only leaves
   the device, stale results never attach to a newer password;
   `tests/unit/keychain-breach-warning.test.ts`.)
-- [ ] **P1** Autofill prompt clarity (which item, which site), passkey
+- [x] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
   (Import report landed as stack slice: parsed items classified
   new/duplicate/conflict against the vault and the file itself before
@@ -1790,13 +1772,19 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   opportunity now prompts from the focused login field: best match
   named with username + site + further-match count, Fill writes only
   the reported fields, dismiss suppresses the host for the session;
-  confirm copy EN/CS/SK; unit tests 4/4. Passkey prompt names
-  RP/account — box stays open for screenshot evidence.)
+  confirm copy EN/CS/SK; unit tests 4/4. Passkey confirmation
+  names RP + account + origin, Deny is the default, locked vault
+  blocks approval — `src/components/keychain/passkey-confirm.tsx`;
+  specimen screenshot
+  `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
   (TODO row 65: health strip above the vault list — local score from
   weak/reused/without-TOTP counts plus opt-in breach results, exact
   counts beside the score, EN/CS/SK; `vaultHealth` unit-tested.
-  Sharing with expiry remains.)
+  Sharing with expiry remains open: no server-mediated revocable
+  share or recipient-key infrastructure exists in the zero-knowledge
+  vault, and an encrypted file export cannot enforce expiry or
+  revocation — that is new implementation, held by the TODO freeze.)
 
 ### Document (+ Sheet/Slide when built)
 - [ ] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
