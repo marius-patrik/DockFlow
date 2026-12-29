@@ -207,7 +207,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Border line style and border color (slice 11: 13 styles + colour)
 - [ ] Draw borders / draw border grid / erase border modes
 - [x] More borders dialog (per-edge style/color, diagonal borders) (slice 11: per-edge + diagonal data path; dialog surface open)
-- [ ] Format Cells dialog — Font tab (all effects, preview)
+- [ ] Format Cells dialog: Font tab (all effects, preview)
 - [ ] Mixed formatting within a cell (rich text runs: per-character font/size/color/bold/italic)
 - [x] Clear formats (keeps content) (slice 11)
 - [ ] Theme-aware font/color resolution when theme changes
@@ -225,7 +225,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Increase/decrease indent (slice 11)
 - [x] Orientation: angle up/down, vertical text, rotate 90° up/down, custom angle (-90..90) (slice 11)
 - [x] Text direction (left-to-right / right-to-left) (slice 11)
-- [ ] Format Cells dialog — Alignment tab (all options)
+- [ ] Format Cells dialog: Alignment tab (all options)
 - [x] Alignment applied to multi-cell selections and whole rows/columns (slice 11: ranges + whole row/column clamp to used extent)
 
 ### Number
@@ -243,7 +243,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Text format (numbers stored as text, leading zeros preserved) (slice 11: @ pattern)
 - [x] Special formats (ZIP code, ZIP+4, phone number, SSN, locale specials) (slice 11: ZIP + phone presets; SSN/locale specials via custom pattern)
 - [x] Negative number styles (minus, parentheses, red, red parentheses) (slice 11)
-- [ ] Format Cells dialog — Number tab with sample preview
+- [ ] Format Cells dialog: Number tab with sample preview
 - [ ] General format auto-detection (numbers, dates, times, %, fractions, scientific entered as text)
 - [ ] Numbers stored as text warning + convert to number
 - [ ] 15-digit precision display, floating point behaviour matching Excel
@@ -251,24 +251,13 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 ### Styles
 
-- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 12: built-in catalogue grouped by category in Styles section, accent 20/40/60% tints)
-- [x] Apply/modify/duplicate/delete cell styles (slice 12: custom styles + built-in overrides on workbook; deleting an override restores the built-in)
-- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 12: captures resolved top-left cell style; protection flags stored on the style)
-- [x] Merge styles from another workbook (slice 12: sheet.mergeCellStyles, skip/overwrite with report)
 - [x] Conditional Formatting entry point (see dedicated section) (slice 3 Names & rules section; checked slice 12)
 - [x] Format as Table gallery (light/medium/dark table styles) (slice 12: Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice)
 - [x] Custom table styles (create/modify/delete, banded row/col definitions) (slice 12: workbook tableStyles, applied by name with the same options)
-- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (cell styles slice, .agents/notes/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
-- [x] Apply/modify/duplicate/delete cell styles (cell styles slice, .agents/notes/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
-- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (cell styles slice, .agents/notes/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
-- [x] Merge styles from another workbook (cell styles slice, .agents/notes/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
 - [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 15: built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles)
 - [x] Apply/modify/duplicate/delete cell styles (slice 15: sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof)
 - [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 15: sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section)
 - [x] Merge styles from another workbook (slice 15: sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report)
-- [ ] Conditional Formatting entry point (see dedicated section)
-- [ ] Format as Table gallery (light/medium/dark table styles)
-- [ ] Custom table styles (create/modify/delete, banded row/col definitions)
 - [ ] PivotTable styles gallery + custom pivot styles
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections)
 
