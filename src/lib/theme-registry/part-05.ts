@@ -739,4 +739,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'center',
     light: 'center',
   },
+  {
+    group: 'Material',
+    name: '--window-backdrop-repeat',
+    label: 'Backdrop image repeat',
+    type: 'text',
+    dark: 'no-repeat',
+    light: 'no-repeat',
+  },
+  num('Material', 'window-backdrop-opacity', 'Backdrop image opacity', '1', 0, 1, 0.05),
+  length('Material', 'window-backdrop-blur', 'Backdrop image blur', '0px', 0, 64),
+  color('Material', 'window-backdrop-scrim', 'Backdrop scrim', 'transparent', 'transparent'),
 ];

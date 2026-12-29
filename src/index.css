@@ -5090,16 +5090,36 @@ html[data-material="liquid-glass"] {
     inset 0 1px 0 var(--material-edge-highlight),
     var(--shadow-lg);
 }
-/* Window backdrop: tint (mica follows the accent via the preset above)
-   and wallpaper image layer over the shell background. Stock tint is
-   transparent and image none, so the stock look is unchanged. */
+/* Window backdrop: tint (mica follows the accent via the preset above),
+   wallpaper image and readability scrim over the shell background,
+   behind the main card and all chrome. The layer is a pseudo-element
+   so opacity/blur apply to the wallpaper only, never the interface;
+   isolation keeps its negative z-index above the shell background and
+   below content. The inset grows with blur so blurred edges never
+   show the shell background as a frame. Stock tint/scrim are
+   transparent and image none, so the stock look is unchanged.
+   appearance.wallpaper* settings derive the --window-backdrop-*
+   variables (src/lib/wallpaper/resolve-wallpaper-vars.ts); explicit
+   theme-variable values win per variable. */
 [data-window-backdrop] {
+  position: relative;
+  isolation: isolate;
+}
+[data-window-backdrop]::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--window-backdrop-blur) * -2);
+  z-index: -1;
+  pointer-events: none;
   background:
+    linear-gradient(var(--window-backdrop-scrim), var(--window-backdrop-scrim)),
     linear-gradient(var(--window-backdrop-tint), var(--window-backdrop-tint)),
     var(--window-backdrop-image), var(--shell-background);
-  background-size: auto, var(--window-backdrop-size), auto;
-  background-position: center, var(--window-backdrop-position), center;
-  background-repeat: no-repeat;
+  background-size: auto, auto, var(--window-backdrop-size), auto;
+  background-position: center, center, var(--window-backdrop-position), center;
+  background-repeat: no-repeat, no-repeat, var(--window-backdrop-repeat), no-repeat;
+  opacity: var(--window-backdrop-opacity);
+  filter: blur(var(--window-backdrop-blur));
 }
 /* Sidebar material separate from the shell (vibrancy): stock is
    transparent over the window backdrop; profiles set a translucent
@@ -5111,6 +5131,7 @@ html[data-material="liquid-glass"] {
 }
 @media (prefers-reduced-transparency: reduce) {
   html:not([data-reduce-transparency="off"]) {
+    --window-backdrop-blur: 0px !important;
     --material-blur: 0px !important;
     --material-saturation: 1 !important;
     --sidebar-material-blur: 0px !important;
@@ -5121,6 +5142,7 @@ html[data-material="liquid-glass"] {
   }
 }
 html[data-reduce-transparency="on"] {
+  --window-backdrop-blur: 0px !important;
   --material-blur: 0px !important;
   --material-saturation: 1 !important;
   --material-noise-opacity: 0 !important;
@@ -5159,6 +5181,10 @@ html[data-increase-contrast="on"] {
     --material-blur: 0px;
     --dock-blur: 0px;
     --overlay-blur: 0px;
+  }
+  /* Forced colours: the wallpaper layer yields to system colours. */
+  [data-window-backdrop]::before {
+    display: none;
   }
 }
 /* Per-surface font families (§E): default to --font-sans. */
