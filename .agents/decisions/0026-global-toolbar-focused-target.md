@@ -13,7 +13,7 @@ rendered them, but no default layout or profile placed the element, so
 panel actions were invisible; contributions keyed on the active panel
 only, with no layer for the thing focused inside a panel; and Browser,
 Document (mode bar + WYSIWYG formatting bar) and PDF still carried
-in-panel bars. Plan + contract: `.agents/notes/plans/global-toolbar.md`.
+in-panel bars. Plan + contract: `.agents/plans/global-toolbar.md`.
 
 ## Decision
 

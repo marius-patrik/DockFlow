@@ -82,7 +82,7 @@ discovery and listening history, for anyone.
 
 - PRD §5.19: [`../PRD.md`](../PRD.md)
 - Requirements: [`../requirements/music.md`](../requirements/music.md)
-- Plan: [`../notes/plans/music-app.md`](../notes/plans/music-app.md)
+- Plan: [`../plans/music-app.md`](../plans/music-app.md)
   (slice plans alongside it: `music-playback-engine.md`,
   `music-residency.md`, `music-acquisition.md`,
   `music-catalogue-depth.md`, `music-library-health.md`,

@@ -3,7 +3,7 @@
  * $1-style point-cloud template matching over printed capitals,
  * digits and math symbols, with x-gap character segmentation.
  * Runs server-side via document.draw.recognize; pure engine shared
- * with the Draw bar. Contract: docs/plans/document-draw.md.
+ * with the Draw bar. Contract: .agents/plans/document-draw.md.
  */
 import { type InkStroke, strokeBounds } from './draw';
 

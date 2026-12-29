@@ -3,7 +3,7 @@
 Every implemented Dockflow panel and system has a current contract in
 this directory: purpose, user-visible behaviour, API and data,
 configuration, invariants, and verification, with links to the
-detailed slice contracts in `.agents/notes/plans/`, the architecture
+detailed slice contracts in `.agents/plans/`, the architecture
 decisions in `.agents/decisions/`, and the feature requirements in
 `.agents/requirements/`. Product status lives in `.agents/PRD.md`;
 the work list lives in `.agents/PLAN.md`; binding rules live in
@@ -52,3 +52,11 @@ change. Coverage is gate-tested against the panel registry
 - [Internationalisation and help](i18n-help.md)
 - [Native shell and updates](native-updates.md)
 - [Quality and CI](quality-ci.md)
+
+## Reference contracts
+
+- [Architecture](architecture.md)
+- [Gotchas](gotchas.md)
+- [Code quality](code-quality.md)
+- [Golden-task eval](golden-tasks.md)
+- [Golden eval runs](golden-eval-runs.md)

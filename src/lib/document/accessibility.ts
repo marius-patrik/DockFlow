@@ -5,7 +5,7 @@
  * document title/language metadata, tagged-PDF structure manifest,
  * caption-track validation, screen-reader announcements and the
  * check-on-save/export gate. Pure and server-usable; contract
- * docs/plans/document-accessibility.md.
+ * .agents/plans/document-accessibility.md.
  */
 
 export type {

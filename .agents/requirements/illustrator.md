@@ -15,7 +15,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Illustrator .ai fixture`).
 >
-> Plan + contract: `.agents/notes/plans/illustrator-editor.md` (panel contract,
+> Plan + contract: `.agents/plans/illustrator-editor.md` (panel contract,
 > document model, rendering, server-processing split, dependency options
 > awaiting the maintainer's picks, sequencing slices).
 
@@ -36,7 +36,7 @@
   server-originated changes (co-author edits, trace/effect results,
   recolour). Conflicts resolve server-side; the client never silently
   diverges. Latency tiers per interaction class are contracted in
-  `.agents/notes/plans/illustrator-editor.md`.
+  `.agents/plans/illustrator-editor.md`.
 - Corollaries: offline = queued edits replayed on reconnect (no local-only
   document engine); large documents stream scene-graph diffs from the
   server; fonts, colour books, brush/symbol/swatch libraries, and effect

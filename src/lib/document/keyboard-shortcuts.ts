@@ -3,7 +3,7 @@
  * (keyboard-shortcut-catalogue.ts, registry-format bindings) with two
  * API surfaces over it — the registry-format overrides/dispatch API and
  * the display-format (Ctrl+Shift+W) per-template assignment API the
- * customize bar uses. Contract: docs/plans/document-keyboard-shortcuts.md.
+ * customize bar uses. Contract: .agents/plans/document-keyboard-shortcuts.md.
  * Form follows function.
  */
 

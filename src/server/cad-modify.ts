@@ -11,7 +11,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Draft / combine / move / align procedures (Fusion parity §4,
- * slice 31; contract docs/plans/cad-draft-combine.md): catalogue
+ * slice 31; contract .agents/plans/cad-draft-combine.md): catalogue
  * and feature resolution. Auto-MCP (dockflow_cad_modify_*).
  */
 

@@ -15,7 +15,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs KiCad 9 fixture`).
 >
-> Contract and sequencing: `.agents/notes/plans/kicad-editor.md`. Target reference:
+> Contract and sequencing: `.agents/plans/kicad-editor.md`. Target reference:
 > KiCad 9.x file formats and behaviour; each fixture records the exact KiCad
 > version that produced it.
 

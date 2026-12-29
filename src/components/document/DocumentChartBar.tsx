@@ -37,7 +37,7 @@ import { withContentKeys } from '@/lib/with-content-keys';
  * table/gridlines/trendline/error bars), quick layouts, colours,
  * styles, axis formatting, series formatting, filter show/hide and
  * linked-data refresh. Engine: src/lib/document/chart.ts;
- * contract docs/plans/document-charts.md.
+ * contract .agents/plans/document-charts.md.
  */
 
 function selectedChart(editor: Editor): DocumentChart | null {

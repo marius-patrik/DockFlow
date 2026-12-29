@@ -31,7 +31,7 @@ import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
 
 /**
- * CAD editor (Fusion parity, docs/plans/fusion360-editor.md): design
+ * CAD editor (Fusion parity, .agents/plans/fusion360-editor.md): design
  * documents persist per account; all geometry runs in the OCCT kernel
  * worker. Every procedure is auto-exposed as an MCP tool
  * (dockflow_cad_*), so agents get exactly the human's control.

@@ -20,7 +20,7 @@ export interface AnimateWindowMinimizeOptions {
 
 /**
  * Play the minimize/restore effect on a floating window element
- * (contract docs/plans/styling-minimize-effect.md). Duration, final
+ * (contract .agents/plans/styling-minimize-effect.md). Duration, final
  * scale, genie skew and easing come from Motion theme vars. Returns
  * the running animation so a reverse action can cancel it; the
  * completion callback fires on finish, cancel and error alike, so

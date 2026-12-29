@@ -5,7 +5,7 @@ the current serving path: the configured serving host serves the
 live client this way, auto-updating to `origin/dev`, exposed
 tailnet-only via Tailscale Serve (the Serve mapping is host
 configuration, outside this scaffold). The in-app update feature
-(`.agents/notes/plans/update-and-version-switching.md`) is the
+(`.agents/plans/update-and-version-switching.md`) is the
 planned successor.
 
 Windows (PowerShell):

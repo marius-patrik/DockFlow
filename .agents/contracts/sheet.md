@@ -89,9 +89,9 @@ screenshots. Parity boxes flip only on end-to-end verification
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [sheet-app](../notes/plans/sheet-app.md) (master plan +
+- Plans: [sheet-app](../plans/sheet-app.md) (master plan +
   contract) and the `sheet-*.md` slice contracts in
-  [notes/plans/](../notes/plans/) (calculation, functions, workbook
+  [plans/](../plans/) (calculation, functions, workbook
   file, cell styles, charts, tables, sort/filter, structure, view,
   what-if, audit, and the rest)
 - Sibling contracts: [shell.md](shell.md), [slide.md](slide.md),

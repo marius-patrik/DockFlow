@@ -6,7 +6,7 @@ export type { ExtractedPdfPage };
 /**
  * Server-side PDF text extraction (pdf.js legacy build under Bun),
  * behind `document.pdf.extractText`
- * (docs/plans/server-processing-phase-1.md). Page rendering and search
+ * (.agents/plans/server-processing-phase-1.md). Page rendering and search
  * highlighting stay client-side in src/lib/pdf-engine.ts.
  */
 

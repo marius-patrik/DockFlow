@@ -102,11 +102,11 @@ verification rows.
   the access gate), [PRD §10](../PRD.md) (host update under review)
 - Decisions: [ADR-0032 managed tailscaled](../decisions/0032-managed-tailscaled-remote-tab.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [remote-tailscale](../notes/plans/remote-tailscale.md)
+- Plans: [remote-tailscale](../plans/remote-tailscale.md)
   (master plan + contract),
-  [remote-host-shell](../notes/plans/remote-host-shell.md),
-  [remote-server-login](../notes/plans/remote-server-login.md),
-  [ssh-hosts](../notes/plans/ssh-hosts.md),
-  [host-access](../notes/plans/host-access.md),
-  [update-and-version-switching](../notes/plans/update-and-version-switching.md)
+  [remote-host-shell](../plans/remote-host-shell.md),
+  [remote-server-login](../plans/remote-server-login.md),
+  [ssh-hosts](../plans/ssh-hosts.md),
+  [host-access](../plans/host-access.md),
+  [update-and-version-switching](../plans/update-and-version-switching.md)
 - Sibling contracts: [shell.md](shell.md), [terminal.md](terminal.md)

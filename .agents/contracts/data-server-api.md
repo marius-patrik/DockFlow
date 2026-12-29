@@ -108,11 +108,11 @@ flows. Health is `GET /api/health` locally and on the serving host.
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [ADR-0027 async ownership](../decisions/0027-async-ownership-save-queue-account-epoch.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [database-design](../notes/plans/database-design.md),
-  [database-contracts](../notes/plans/database-contracts.md),
-  [mcp-app-api](../notes/plans/mcp-app-api.md),
-  [async-ownership](../notes/plans/async-ownership.md),
-  [data-folder](../notes/plans/data-folder.md)
+- Plans: [database-design](../plans/database-design.md),
+  [database-contracts](../plans/database-contracts.md),
+  [mcp-app-api](../plans/mcp-app-api.md),
+  [async-ownership](../plans/async-ownership.md),
+  [data-folder](../plans/data-folder.md)
 - Requirements: [database.md](../requirements/database.md)
 - Sibling contracts: [auth.md](auth.md), [security.md](security.md),
   [shell.md](shell.md)

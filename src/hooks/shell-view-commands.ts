@@ -390,7 +390,7 @@ export function registerShellViewCommands(deps: {
         }
       },
     }),
-    // Batch-3 canonicals (docs/plans/vscode-commands-batch3.md):
+    // Batch-3 canonicals (.agents/plans/vscode-commands-batch3.md):
     // search reveal, terminal/window, focus/move, panel history.
     ...(
       [
@@ -465,7 +465,7 @@ export function registerShellViewCommands(deps: {
         },
       }),
     ),
-    // Batch-4 canonicals (docs/plans/vscode-commands-batch4.md):
+    // Batch-4 canonicals (.agents/plans/vscode-commands-batch4.md):
     // open folder, updates, snippets, tasks, workspace symbols.
     registerCommand({
       id: 'file.open-folder',

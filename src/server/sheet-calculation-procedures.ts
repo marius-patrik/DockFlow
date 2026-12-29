@@ -10,7 +10,7 @@ import {
 
 /**
  * Formulas > Calculation procedures (slice 19,
- * docs/plans/sheet-calculation.md), spread into the sheet router;
+ * .agents/plans/sheet-calculation.md), spread into the sheet router;
  * auto-project as MCP tools. Calculation runs server-side.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

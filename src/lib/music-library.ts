@@ -1,6 +1,6 @@
 /**
  * Pure library-browsing logic for the Music panel (slice 3,
- * docs/plans/music-app.md): diacritics-insensitive in-library search,
+ * .agents/plans/music-app.md): diacritics-insensitive in-library search,
  * sorting, album/artist grouping, library statistics, LRC synced-lyrics
  * parsing and playlist export. Shared by the panel, the server
  * statistics procedure and scripts/music-library-smoke.ts.

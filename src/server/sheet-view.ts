@@ -11,7 +11,7 @@ import {
 
 /**
  * View > Workbook Views / Show / Zoom / Window (slice 23,
- * docs/plans/sheet-view.md). Pure workbook transforms; procedures in
+ * .agents/plans/sheet-view.md). Pure workbook transforms; procedures in
  * sheet-view-procedures.ts auto-project as MCP tools.
  */
 const uid = (prefix: string) =>

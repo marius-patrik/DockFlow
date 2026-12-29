@@ -4,7 +4,7 @@ import path from 'node:path';
 
 /**
  * Shell integration injection for local terminals (contract
- * `docs/plans/vscode-terminal-profiles.md`): prompt hooks emit
+ * `.agents/plans/vscode-terminal-profiles.md`): prompt hooks emit
  * OSC 633 `D;<exit>` / `A` / `P;Cwd=<cwd>` so the panel can show the
  * working directory and last exit status; zsh/fish preexec hooks also
  * emit `E;<command>` (backslash and `;` escaped) for command history

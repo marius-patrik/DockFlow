@@ -22,7 +22,7 @@ import { protectedProcedure, requireDb } from './procedure';
 
 /**
  * Music slice 14: playlist import/export + playlist tools
- * (docs/plans/music-app.md). Import parses M3U/M3U8, PLS, XSPF,
+ * (.agents/plans/music-app.md). Import parses M3U/M3U8, PLS, XSPF,
  * CSV/TSV tracklists (Spotify/Apple Music exports), JSON, plain-text
  * lists and iTunes/Music library XML (every embedded playlist),
  * matches entries against the owned library with a confidence report,

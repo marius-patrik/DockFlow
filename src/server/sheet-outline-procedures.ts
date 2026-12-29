@@ -16,7 +16,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Data > Outline & Subtotal procedures (slice 14,
- * docs/plans/sheet-outline.md), spread into the sheet router;
+ * .agents/plans/sheet-outline.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

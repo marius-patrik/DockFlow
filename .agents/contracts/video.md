@@ -75,7 +75,7 @@ probing and transcoding on the server.
 
 - PRD §5.20: [`../PRD.md`](../PRD.md)
 - Requirements: [`../requirements/video.md`](../requirements/video.md)
-- Plan: [`../notes/plans/video-player.md`](../notes/plans/video-player.md)
+- Plan: [`../plans/video-player.md`](../plans/video-player.md)
   (slice plans alongside it: `video-cast-dlna.md`,
   `video-disc-navigation.md`, `video-extensions-control.md`,
   `video-sout-watch.md`)

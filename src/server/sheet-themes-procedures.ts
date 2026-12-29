@@ -16,7 +16,7 @@ import { buildThemeFile, parseThemeFile } from './sheet-theme-file';
 
 /**
  * Page Layout > Themes procedures (slice 17,
- * docs/plans/sheet-themes.md), spread into the sheet router;
+ * .agents/plans/sheet-themes.md), spread into the sheet router;
  * auto-project as MCP tools. `.thmx` build/parse runs here.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

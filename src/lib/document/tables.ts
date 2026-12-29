@@ -5,7 +5,7 @@
  * distribute/AutoFit widths) and Word table formulas. Pure engine shared
  * by the editor table bar and the server `document.tables.*` procedures
  * (auto-MCP) — no tiptap imports, plain JSON. Contract:
- * docs/plans/document-tables.md.
+ * .agents/plans/document-tables.md.
  */
 
 import type { PartialUndefined } from '../omit-undefined';

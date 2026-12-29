@@ -100,9 +100,9 @@ only when every clause verifies (ADR-0022).
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [photoshop-editor](../notes/plans/photoshop-editor.md)
+- Plans: [photoshop-editor](../plans/photoshop-editor.md)
   (master plan + contract),
-  [image-detail-verification](../notes/plans/image-detail-verification.md),
-  [image-filter-verification](../notes/plans/image-filter-verification.md),
-  [image-raw-verification](../notes/plans/image-raw-verification.md)
+  [image-detail-verification](../plans/image-detail-verification.md),
+  [image-filter-verification](../plans/image-filter-verification.md),
+  [image-raw-verification](../plans/image-raw-verification.md)
 - Sibling contracts: [shell.md](shell.md), [illustrator.md](illustrator.md)

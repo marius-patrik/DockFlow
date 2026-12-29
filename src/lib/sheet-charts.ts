@@ -1,5 +1,5 @@
 /**
- * Insert > Charts engine (slice 18, docs/plans/sheet-charts.md).
+ * Insert > Charts engine (slice 18, .agents/plans/sheet-charts.md).
  * Pure over SheetWorkbook; procedures run it server-side and the
  * panel renders the computed data as SVG. Chart data computation
  * (values, totals, axis scale, trendlines, error bars) lives here,

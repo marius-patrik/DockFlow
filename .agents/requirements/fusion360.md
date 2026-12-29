@@ -15,7 +15,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Fusion fixture part`).
 >
-> Plan + contract: `.agents/notes/plans/fusion360-editor.md`. Dependency choices in
+> Plan + contract: `.agents/plans/fusion360-editor.md`. Dependency choices in
 > that plan are flagged for the maintainer and land only after that decision.
 
 ## Architecture (maintainer rule)

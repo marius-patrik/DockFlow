@@ -5,7 +5,7 @@
  * pages-per-sheet and booklet imposition, scale-to-paper),
  * print-what listings, print preparation (field update, hidden
  * text), render manifest shared with PDF export, preview model.
- * Pure and server-usable; contract docs/plans/document-printing.md.
+ * Pure and server-usable; contract .agents/plans/document-printing.md.
  */
 import type { PageSetup } from '../document-types';
 import { type FieldContext, updateAllFields } from './fields';

@@ -24,7 +24,7 @@ import type { TiptapNode } from '@/lib/document-types';
 /**
  * Transient References bar (§7): contents, footnotes, citations,
  * captions, index, authorities. Entries derive from the document.
- * Contract: docs/plans/document-references.md.
+ * Contract: .agents/plans/document-references.md.
  */
 
 export type DocumentReferencesTab =

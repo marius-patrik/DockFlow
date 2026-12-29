@@ -9,7 +9,7 @@
  * (what a target format will flatten or drop, before saving), a fidelity
  * score per target, plain-text encoding detection/conversion, and the
  * clipboard-format preference order. Pure functions; conversion itself
- * stays server-side. Contract: .agents/notes/plans/document-file-formats.md.
+ * stays server-side. Contract: .agents/plans/document-file-formats.md.
  * Form follows function.
  */
 

@@ -59,9 +59,9 @@ PR screenshots of the live client.
 ## Links
 
 - [PRD §5.3](../PRD.md) · [VS Code requirements](../requirements/vscode.md)
-- Plans: [repo selector](../notes/plans/repo-selector.md),
-  [context bus](../notes/plans/context-bus.md),
-  [global toolbar](../notes/plans/global-toolbar.md)
+- Plans: [repo selector](../plans/repo-selector.md),
+  [context bus](../plans/context-bus.md),
+  [global toolbar](../plans/global-toolbar.md)
 - Decisions: [0007 hook/contribution systems](../decisions/0007-hook-contribution-systems.md),
   [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [0030 context bus / create-PR loop](../decisions/0030-context-bus-create-pr-loop.md)

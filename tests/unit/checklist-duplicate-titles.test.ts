@@ -24,7 +24,7 @@ describe('checklistDuplicateTitles', () => {
 
   test('real UX checklist has no duplicate items', () => {
     const root = path.resolve(import.meta.dir, '../..');
-    const text = readFileSync(path.join(root, '.agents/notes/UX-IMPROVEMENTS.md'), 'utf8');
+    const text = readFileSync(path.join(root, '.agents/requirements/ux.md'), 'utf8');
     expect(checklistDuplicateTitles(text)).toEqual([]);
   });
 });

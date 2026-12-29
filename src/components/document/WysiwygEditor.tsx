@@ -60,7 +60,7 @@ import './document.css';
 
 /**
  * Tiptap WYSIWYG editor: formatting tools register as the focused
- * target of the global toolbar (docs/plans/global-toolbar.md) — no
+ * target of the global toolbar (.agents/plans/global-toolbar.md) — no
  * in-panel formatting bar. Page-styled surface driven by page setup,
  * find/replace bars stay as transient content UI.
  *

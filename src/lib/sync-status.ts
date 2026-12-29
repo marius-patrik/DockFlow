@@ -1,5 +1,5 @@
 /**
- * Sync status (docs/plans/setup-state.md): one observable state for
+ * Sync status (.agents/plans/setup-state.md): one observable state for
  * account sync — saved / syncing / offline / conflict — fed by the
  * layout + settings save queues and browser online/offline events.
  * The sync-status shell element renders it; failures stop being silent.

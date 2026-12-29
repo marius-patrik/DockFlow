@@ -46,7 +46,7 @@ export type { GitHubTab } from './GitHubBrowser/use-github-browser';
  * repositories, files, issues, PRs, actions, releases, notifications.
  * The external website is reachable only through the explicit
  * "Open in browser tab" context action, which targets Dockflow's own
- * Browser tab (contract: docs/plans/github-client.md).
+ * Browser tab (contract: .agents/plans/github-client.md).
  */
 export function GitHubBrowser({
   density = 'comfortable',

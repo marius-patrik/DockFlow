@@ -1,7 +1,7 @@
 /**
  * Sketch geometry builders, editing transforms, health analysis and
  * snap candidates (Fusion parity §3, slice 25; contract
- * docs/plans/cad-sketch-geometry.md). Pure: entities in, entities
+ * .agents/plans/cad-sketch-geometry.md). Pure: entities in, entities
  * out, inputs never mutated. Ellipse/spline/conic builders sample
  * to line/arc segments at an explicit resolution.
  */

@@ -261,7 +261,7 @@ function DockflowShell() {
 
   // Preferred colour themes: while Theme is System,
   // the profile named for the resolved OS scheme is activated through
-  // the same path as the profile picker (docs/plans/
+  // the same path as the profile picker (.agents/plans/
   // vscode-panel-preferred-themes.md). Guarded so a manual profile
   // pick is only overridden when the target actually changes.
   const preferredSwitchRef = useRef<string | null>(null);
@@ -360,7 +360,7 @@ function DockflowShell() {
   // (pinned panels, keybindings) — debounced, merged record, sequenced
   // through the shared settings save queue. The last-synced snapshot
   // decides what is a change, so the first real change after sign-in
-  // syncs like every other (docs/plans/async-ownership.md).
+  // syncs like every other (.agents/plans/async-ownership.md).
   useEffect(() => {
     if (!shellUserId) return;
     let timer: ReturnType<typeof setTimeout> | null = null;

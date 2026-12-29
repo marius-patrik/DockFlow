@@ -45,7 +45,7 @@ import { DOCUMENT_INK_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
  * AutoCorrect assignment), special characters, equation gallery +
  * linear editor + ink recognition, and the emoji picker.
  * Engine: src/lib/document/symbols.ts; contract
- * docs/plans/document-symbols.md.
+ * .agents/plans/document-symbols.md.
  */
 
 export type DocumentSymbolsTab = 'symbols' | 'special' | 'equation' | 'emoji';

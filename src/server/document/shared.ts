@@ -15,7 +15,7 @@
  *   (src/server/pdf-operations.ts, src/server/pdf-text-extraction.ts).
  * - `typst.*`: Tiptap <-> Typst serialization, server-side
  *   (src/server/tiptap-typst.ts).
- * Contract: docs/plans/server-processing-phase-1.md.
+ * Contract: .agents/plans/server-processing-phase-1.md.
  *
  * Path safety is the shared workspace-path guard: requested and
  * symlink-resolved targets are both checked (`.env*`, `.git`,

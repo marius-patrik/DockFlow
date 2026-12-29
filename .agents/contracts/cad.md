@@ -78,7 +78,7 @@ for anyone, with the geometry kernel on the server.
 
 - PRD §5.17: [`../PRD.md`](../PRD.md)
 - Requirements: [`../requirements/fusion360.md`](../requirements/fusion360.md)
-- Plan: [`../notes/plans/fusion360-editor.md`](../notes/plans/fusion360-editor.md)
+- Plan: [`../plans/fusion360-editor.md`](../plans/fusion360-editor.md)
   (slice plans alongside it: `cad-bodies.md`, `cad-export.md`,
   `cad-history-depth.md`, `cad-import.md`,
   `cad-sketch-dimensions.md`, `cad-sketch-geometry.md`,

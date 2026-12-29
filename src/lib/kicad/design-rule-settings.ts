@@ -1,6 +1,6 @@
 /**
  * Design-rule settings engine (slice 36,
- * docs/plans/kicad-design-rule-settings.md): net class colours +
+ * .agents/plans/kicad-design-rule-settings.md): net class colours +
  * visibility, teardrop settings (global / per net class / per pad /
  * per via) with a board teardrop plan, tuning profiles (delay per
  * unit length per layer) with per-net delay maths, and via

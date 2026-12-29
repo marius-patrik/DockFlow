@@ -29,7 +29,7 @@
   operators and sculpt strokes; debounced/coalesced operator batches over
   websocket; streamed evaluated-geometry diffs for server-originated change
   (modifier re-evaluation, simulation frames, co-author edits). Full split,
-  interaction tiers and measured latency (no budget gate): `.agents/notes/plans/blender-editor.md`.
+  interaction tiers and measured latency (no budget gate): `.agents/plans/blender-editor.md`.
 - Corollaries: offline = queued operators replayed on reconnect (the client
   keeps a view model, the engine stays server-side); large scenes stream
   evaluated buffers per object/collection; render/simulation jobs run as
