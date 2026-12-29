@@ -1,6 +1,7 @@
 # Remote — Tailscale client + SSH hosts, one tab
 
-Status: slices 1–4 implemented (slice 4: account switching, Tailnet Lock status, subnet-route approval readout, SSH-server toggle, serve path; slice 3: subnet-route advertising with CIDR validation, exit-node advertising, DNS status, serve mapping list/add/remove, peer whois in panel; slice 2: netcheck diagnostics, whois, Taildrop send/receive, supervised managed daemon with restart backoff + per-account SOCKS5 tailnet egress, key-expiry warnings) (detection, managed install, per-account
+Status: slices 1-5 merged; slice 6 update check and live login
+verification are PLAN BACKLOG rows 26-27. Slices 1-4 implemented (slice 4: account switching, Tailnet Lock status, subnet-route approval readout, SSH-server toggle, serve path; slice 3: subnet-route advertising with CIDR validation, exit-node advertising, DNS status, serve mapping list/add/remove, peer whois in panel; slice 2: netcheck diagnostics, whois, Taildrop send/receive, supervised managed daemon with restart backoff + per-account SOCKS5 tailnet egress, key-expiry warnings) (detection, managed install, per-account
 userspace daemon, login by URL or auth key, status/peers, ping, serve
 HTTPS for Dockflow, funnel opt-in, exit node, DNS readout, logout;
 Remote panel merging Tailscale + SSH host management).

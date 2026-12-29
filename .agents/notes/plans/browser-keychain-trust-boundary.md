@@ -1,6 +1,7 @@
 # Browser / keychain trust boundary — plan + contract
 
-Status: implemented 2026-12-27 (code-review criticals 1, 2, 14).
+Status: implemented 2026-12-27. Companion browser extension is
+PLAN BACKLOG row 122 (later, Patrik 2026-12-29).
 Positive contract: this document states what the system does.
 
 ## Model

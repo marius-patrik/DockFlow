@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–11 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1-12 merged; slice 13 is PLAN BACKLOG row 28. Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 

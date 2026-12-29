@@ -1,30 +1,21 @@
 # Release assets — plan and contract
 
-Status: implemented 2026-12-27 (Patrik: "make release assets for all
-platforms for both server and client"; version = commit count, never
-resets). Workflow: `.github/workflows/release.yml`. First release is
-cut by dispatching the workflow (or pushing a `v<count>` tag) after
-this lands on `dev` and is promoted to `main`; no release has been
-published yet, and none is published by merging this change.
+Status: implemented; releases publish from `main` promotion
+(release v4121 published; unsigned releases are fine, signing
+secrets are PLAN DECISIONS rows 160-161, deferred).
+Workflow: `.github/workflows/release.yml`. This file ships in the
+server package as `RELEASE.md` (`scripts/package-server.ts`).
 
 ## Version contract
 
-- The version **is the commit count**: `git rev-list --count HEAD`.
-  It only ever increases; nothing resets (Patrik 2026-12-27, rejecting
-  semver resets).
-- Human/tag form: `v<count>` (e.g. `v2348`). Release title:
-  `Dockflow v<count>`.
-- Bundle form: `0.0.<count>`. Tauri, macOS bundles and Windows MSI
-  require a numeric `x.y.z` version, so the count rides in the patch
-  slot with major/minor pinned at 0 forever — still monotonic, still
-  never resets. MSI caps the third field at 65535, so this encoding
-  holds until commit 65535.
-- `scripts/release-version.ts` is the single source: it prints
-  `count`/`version`/`tag`/`sha`, validates a pushed tag against the
-  count, and `--stamp` writes `0.0.<count>` into `package.json`,
-  `apps/native/tauri.conf.json` and `apps/native/Cargo.toml` **in the CI
-  checkout only** (never committed). Stamping `package.json` before
-  the web build is also what the in-app version display reads.
+- **Semver parts sum to the total git commit count, never resetting**
+  (Patrik 2026-12-29): commit 6347 can be `3.6340.4`. Major
+  increments on `main` promotion; dev merges increment minor or
+  patch by PR tag. Contract: `commit-count-versioning.md`.
+- Human/tag form: `v<count>`. Release title: `Dockflow v<count>`.
+- `scripts/release-version.ts` is the single source for release
+  count/version/tag/sha and validates a pushed tag against the
+  count; stamping happens in the CI checkout only, never committed.
 
 ## Trigger contract
 
@@ -154,14 +145,8 @@ in the release notes, not hidden.
 
 ## Follow-ups (queued in PLAN.md)
 
-1. First dispatched release (2026-12-28): matrix fixes landed —
-   macos-14 runner retired (server macos-26, client arm64
-   cross-compiled on Intel), Windows bun binary copied via
-   `process.execPath`, empty signing env unset so unsigned macOS
-   builds do not attempt codesign with identity "".
-2. Desktop client ↔ server pairing (configurable API base).
-3. Signing certs: Apple Developer ID + notarisation, Windows
-   Authenticode (secrets drop in; updater already signed).
-4. Server runtime data layout for anyone (per-user workspace/data
-   dirs — anyone-audit programme) and production serving/backup
-   (PLAN row 14).
+1. Signing certs: Apple Developer ID + notarisation, Windows
+   Authenticode (PLAN DECISIONS rows 160-161, deferred; unsigned
+   releases are fine).
+2. Production serving setup (PLAN BACKLOG row 21) and hosted
+   instance as future work only (row 113); self-hosting is primary.

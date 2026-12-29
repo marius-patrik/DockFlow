@@ -1,6 +1,6 @@
 # Update feature + dev version switching — plan
 
-Status: plan (Patrik 2026-12-28). Interim host scaffold: `ops/host/`
+Status: plan under review (PLAN DECISIONS rows 143-145; do not implement until approved). Interim host scaffold: `ops/host/`
 (Windows Scheduled Tasks / macOS LaunchAgent / systemd user unit running
 `supervise` + 5-minute ff-only `dev` update). This plan replaces that
 scaffold with a product feature; the scaffold is deleted when slice 3 lands.

@@ -1,7 +1,6 @@
 # Login flow polish + two-factor authentication
 
-Status: implementing (2026-12-27, Patrik request 23:07).
-Branch: `agent/login-polish` off `dev`; merges into `dev` via PR.
+Status: implemented (email/password flow, TOTP + backup codes).
 
 ## Goal
 

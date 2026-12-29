@@ -1,5 +1,8 @@
 # Layout edit mode: everything editable
 
+Status: remaining sidebar/tab-bar/generated-forms/drag work is
+PLAN BACKLOG rows 22-25.
+
 Patrik 2026-12-28: sidebar disappeared in layout configuration mode so it
 could not be edited, and it was ugly before; tab bar plus literally
 everything the schema allows must be editable interactively in layout

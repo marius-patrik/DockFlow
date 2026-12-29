@@ -1,17 +1,18 @@
 # CI up-to-date branches + easy rebasing (Patrik 2026-12-28)
 
-Contract: a PR merges only when its head contains the current tip of its
-base. `agent/*` -> `dev` contains latest `dev`; promotion `dev` -> `main`
-contains latest `main` (after a promotion, `main` is merged back into `dev`
-by PR before the next promotion).
+Contract: batch (`agent/land-*`/`agent/batch-*`) and promotion
+(`dev` -> `main`) PRs merge only when the head contains the current
+tip of the base. `dev` itself is direct-push by the integrator with
+no required-check gate; dev branch protection is deferred
+(PLAN DECISIONS row 162, Patrik 2026-12-28). Per-slice PRs skip CI
+and up-to-date gating (local preflight + targeted tests prove the
+slice; its batch/dev push proves the tree).
 
-## Enforcement (three layers, same rule)
+## Enforcement
 
-1. Branch protection, `dev` and `main`: required status checks with
-   `strict: true` ("require branches to be up to date before merging").
-   `dev` requires `Up to date with base`; `main` requires that plus
-   Verify/Typecheck/Lint/Format/Dead code. Admins included, PR-only,
-   no force push/deletion (unchanged).
+1. Branch protection on `main`: Verify + Typecheck/Lint/Format/Dead
+   code + Up-to-date required for promotion. `dev` has no PR
+   requirement and no strict up-to-date gate.
 2. CI job `Up to date with base` (`.github/workflows/ci.yml`, PRs only,
    seconds): `git merge-base --is-ancestor origin/<base> <head>`; failure
    message names the fix (`/update-branch`, `/rebase`, Update branch button).

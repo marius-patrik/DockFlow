@@ -7,8 +7,9 @@ suppused to get its own translations so ui text can differ”).
 Settled: translations live inside each resourcepack — there are no
 separate en/cs/sk language packs — so the same key renders with the
 active pack's wording (VS Code profile says VS Code's words, macOS
-profile says macOS's words, Dockflow says Dockflow's). Planning only; nothing in this document is
-implemented yet — EN/CS/SK still ship from `src/i18n/`, and every
+profile says macOS's words, Dockflow says Dockflow's). Approved 2026-12-29 as runtime-editable locale files with no
+compile step, in PLAN BACKLOG rows 116-119 and not implemented yet;
+nothing in this document is implemented yet — EN/CS/SK still ship from `src/i18n/`, and every
 pack's `.data/resourcepacks/<pack>/languages/` is empty (`.gitkeep`)
 until the migration in §7 lands. Built-in packs land under
 `.data/resourcepacks/<pack>/languages/`, not a top-level
