@@ -1,5 +1,6 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { sshArgs } from './ssh-args';
+import { sshSpawnEnv } from './user-ssh-dir';
 
 export interface PortForward {
   id: string;
@@ -24,7 +25,12 @@ export function startPortForward(
   forwards.get(id)?.proc.kill();
   const proc = Bun.spawn(
     ['ssh', ...sshArgs(host, ['-N', '-L', `127.0.0.1:${localPort}:${remoteHost}:${remotePort}`])],
-    { stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' },
+    {
+      ...(host.ownerId ? { env: sshSpawnEnv(host.ownerId) } : {}),
+      stdin: 'ignore',
+      stdout: 'ignore',
+      stderr: 'ignore',
+    },
   );
   const info: PortForward = {
     id,

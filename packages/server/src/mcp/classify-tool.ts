@@ -10,6 +10,9 @@ const GATED_PATHS = new Set([
   'mcp.createToken',
   'workspaces.createInvite',
   'workspaces.acceptInvite',
+  // Invite token is the credential: preview/claim stay confirmation-gated.
+  'workspaces.invitePreview',
+  'workspaces.claimInviteForSignup',
   // Ownership transfer + capability grants change who controls the
   // install/workspace/host paths: two-step confirmation (rows 43/45).
   'admin.transferOwnership',

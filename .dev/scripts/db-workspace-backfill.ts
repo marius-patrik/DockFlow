@@ -29,7 +29,10 @@ if (import.meta.main) {
         const result = await pool.query(text, params);
         return { rows: result.rows, rowCount: result.rowCount };
       },
-      { checkOnly, batchSize: Number.isFinite(batchSize) ? batchSize : undefined },
+      {
+        checkOnly,
+        ...(batchSize !== undefined && Number.isFinite(batchSize) ? { batchSize } : {}),
+      },
     );
     for (const row of report.tables) {
       console.log(

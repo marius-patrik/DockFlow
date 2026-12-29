@@ -2,7 +2,7 @@
 node_modules
 **/node_modules
 .postgres-data
-.data
+# .data ships: client build imports resourcepacks YAML, server reads plugins/resourcepacks at runtime
 dist
 **/dist
 coverage

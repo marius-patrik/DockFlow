@@ -36,7 +36,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-29, 262 plans retained); PLAN is canonical when
+(2026-12-29, 263 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -55,6 +55,7 @@ references stripped in the same change.
 | [language-pack-format.md](language-pack-format.md) | 54 |
 | [layout-edit-everything.md](layout-edit-everything.md) | 28 |
 | [multipackage-workspace.md](multipackage-workspace.md) | 37 |
+| [museic-signing-renewal.md](museic-signing-renewal.md) | 58 |
 | [project-management.md](project-management.md) | 118 |
 | [update-and-version-switching.md](update-and-version-switching.md) | 105 |
 | [vscode-format-extended.md](vscode-format-extended.md) | 29 |
@@ -217,6 +218,10 @@ only by leaving the directory (retention rule above).
 ### multipackage (1)
 
 [multipackage-workspace.md](multipackage-workspace.md)
+
+### museic (1)
+
+[museic-signing-renewal.md](museic-signing-renewal.md)
 
 ### music (21)
 

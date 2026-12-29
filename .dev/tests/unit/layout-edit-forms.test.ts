@@ -155,4 +155,53 @@ describe('layout edit guarantees', () => {
     expect(groups.reduce((sum, g) => sum + g.variables.length, 0)).toBe(THEME_VARIABLES.length);
     expect(THEME_VARIABLES.filter(isTabThemeVariable).length).toBeGreaterThan(0);
   });
+
+  test('tab inspector selection is word-based: camelCase tabs in, tables out', () => {
+    const field = (key: string) => ({ key, label: key, type: 'boolean' as const, default: false });
+    for (const key of [
+      'workbench.editor.showTabs',
+      'editor.previewTabs',
+      'editor.previewTabItalic',
+      'editor.pinnedTabSizing',
+      'editor.wrapTabs',
+      'appearance.tabBarPosition',
+      'terminal.integrated.tabs.enabled',
+    ]) {
+      expect(isTabSettingField(field(key))).toBe(true);
+    }
+    for (const key of [
+      'database.showInternalTables',
+      'appearance.tableDensity',
+      'general.tabletMode',
+      'appearance.sidebarWidth',
+    ]) {
+      expect(isTabSettingField(field(key))).toBe(false);
+    }
+    const variable = (name: string, group = 'Core'): ThemeVariable => ({
+      name,
+      label: name,
+      group,
+      type: 'color',
+      dark: '',
+      light: '',
+    });
+    expect(isTabThemeVariable(variable('--tab-max-width'))).toBe(true);
+    expect(isTabThemeVariable(variable('--font-tabs', 'Typography'))).toBe(true);
+    expect(isTabThemeVariable(variable('--table-row-height'))).toBe(false);
+  });
+
+  test('every real tab setting in the schema reaches the tab inspector', () => {
+    const keys = tabSettingFields(SETTINGS_SCHEMA.sections).map((f) => f.key);
+    for (const key of [
+      'workbench.editor.showTabs',
+      'editor.previewTabs',
+      'editor.previewTabItalic',
+      'editor.pinnedTabSizing',
+      'editor.wrapTabs',
+      'appearance.tabBarPosition',
+    ]) {
+      expect(keys).toContain(key);
+    }
+    expect(keys).not.toContain('database.showInternalTables');
+  });
 });

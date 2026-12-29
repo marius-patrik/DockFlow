@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from 'pg';
 import { migratorUrl } from '../../packages/client/src/db/migrator-url';
+import { SUPERSEDED_MIGRATION_HASHES } from '../../packages/server/src/db/migrate';
 
 /**
  * `bun run db:migrate` — reviewed migrations under a session advisory
@@ -84,13 +85,16 @@ export function planRecordApplied(input: {
       `unknown migration tag ${input.throughTag}; known tags: ${input.entries.map((e) => e.tag).join(', ')}`,
     );
   }
-  const knownHashes = new Map(
-    input.entries.map((entry) => {
-      const sql = input.sqlByTag[entry.tag];
-      if (sql === undefined) throw new Error(`missing migration file for ${entry.tag}`);
-      return [migrationHash(sql), entry.tag] as const;
-    }),
-  );
+  const knownHashes = new Map<string, string>();
+  for (const entry of input.entries) {
+    const sql = input.sqlByTag[entry.tag];
+    if (sql === undefined) throw new Error(`missing migration file for ${entry.tag}`);
+    knownHashes.set(migrationHash(sql), entry.tag);
+    // A journal row under a superseded hash (migration corrected in
+    // place, PLAN row 20) records the same migration as applied.
+    for (const hash of SUPERSEDED_MIGRATION_HASHES[entry.tag] ?? [])
+      knownHashes.set(hash, entry.tag);
+  }
   for (const hash of input.existingHashes) {
     const tag = knownHashes.get(hash);
     if (!tag) {
@@ -110,7 +114,10 @@ export function planRecordApplied(input: {
     const sql = input.sqlByTag[entry.tag] as string;
     for (const table of migrationCreatedTables(sql)) requiredTables.add(table);
     const hash = migrationHash(sql);
-    if (!existing.has(hash)) record.push({ tag: entry.tag, hash, when: entry.when });
+    const recorded =
+      existing.has(hash) ||
+      (SUPERSEDED_MIGRATION_HASHES[entry.tag] ?? []).some((old) => existing.has(old));
+    if (!recorded) record.push({ tag: entry.tag, hash, when: entry.when });
   }
   return { record, requiredTables: [...requiredTables].sort() };
 }

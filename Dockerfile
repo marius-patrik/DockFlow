@@ -12,6 +12,10 @@ COPY package.json bun.lock bunfig.toml ./
 COPY packages/client/package.json packages/client/package.json
 COPY packages/server/package.json packages/server/package.json
 COPY packages/lib/package.json packages/lib/package.json
+# The root prepare script runs this file; the install layer has no
+# .git, so it no-ops here (git hooks are a clone-only concern) while
+# trusted dependency install scripts still run.
+COPY .dev/scripts/install-hooks.ts .dev/scripts/install-hooks.ts
 RUN bun install --frozen-lockfile
 
 COPY . .

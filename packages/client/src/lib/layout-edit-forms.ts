@@ -12,11 +12,28 @@ import type { ThemeVariable } from '@/lib/theme';
 /** Sentinel selection id for the Dockview tab bar (not a shell instance). */
 export const TAB_BAR_SELECTION_ID = '__tab-bar__';
 
-const TAB_KEY_PATTERN = /(^|\.)(tab|tabs|tabbar|editorTabs)/i;
+/**
+ * Words in a settings key / theme variable name, split on separators
+ * and camelCase humps: `workbench.editor.showTabs` is
+ * [workbench, editor, show, tabs] and `--tab-max-width` is
+ * [tab, max, width]. Word matching keeps `table`/`tablet` out of the
+ * tab-bar inspector while camelCase tab fields stay in.
+ */
+function nameWords(name: string): string[] {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+function hasTabWord(name: string): boolean {
+  return nameWords(name).some((word) => word === 'tab' || word === 'tabs' || word === 'tabbar');
+}
 
 /** Every settings field that shapes the tab bar / tabs. */
 export function isTabSettingField(field: SettingField): boolean {
-  return TAB_KEY_PATTERN.test(field.key) && !field.key.startsWith('database.');
+  return hasTabWord(field.key) && !field.key.startsWith('database.');
 }
 
 export function tabSettingFields(sections: SettingSection[]): SettingField[] {
@@ -25,7 +42,7 @@ export function tabSettingFields(sections: SettingSection[]): SettingField[] {
 
 /** Theme variables that shape the tab bar: Tabs group + tab geometry. */
 export function isTabThemeVariable(variable: ThemeVariable): boolean {
-  return variable.group === 'Tabs' || variable.name.includes('tab');
+  return variable.group === 'Tabs' || hasTabWord(variable.name);
 }
 
 export function matchesSearch(query: string, parts: (string | undefined)[]): boolean {

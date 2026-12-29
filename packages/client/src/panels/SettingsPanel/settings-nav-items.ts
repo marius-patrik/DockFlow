@@ -119,6 +119,13 @@ export function settingsNavItems({
       onSelect: () => setTab('context-menu'),
       prefetch: prefetchContextMenuEditor,
     },
+    {
+      id: 'view-workspaces',
+      group: 'Advanced',
+      label: 'Workspaces',
+      active: tab === 'workspaces',
+      onSelect: () => setTab('workspaces'),
+    },
     ...(isOwner
       ? [
           {

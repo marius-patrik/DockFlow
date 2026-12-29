@@ -77,3 +77,52 @@ describe('video privacy (§28)', () => {
     }
   });
 });
+
+describe('video privacy redaction hardening (row 94)', () => {
+  test('signed-URL and hyphenated keys are sensitive, lookalikes are not', async () => {
+    const { isSensitiveQueryKey } = await import('../../../packages/client/src/lib/video-privacy');
+    for (const key of [
+      'X-Amz-Signature',
+      'X-Amz-Credential',
+      'X-Amz-Security-Token',
+      'X-Goog-Signature',
+      'api-key',
+      'auth_token',
+      'refresh_token',
+      'client_secret',
+      'session_id',
+      'jwt',
+    ]) {
+      expect(isSensitiveQueryKey(key)).toBe(true);
+    }
+    for (const key of ['quality', 'channel', 'monkey', 'keyboard', 'tokenize']) {
+      expect(isSensitiveQueryKey(key)).toBe(false);
+    }
+  });
+
+  test('fragment tokens are redacted and detected', () => {
+    const out = redactStreamUrl('https://cdn.example/cb#access_token=abc123&state=xyz');
+    expect(out).not.toContain('abc123');
+    expect(out).toContain('state=xyz');
+    expect(streamUrlHasCredentials('https://cdn.example/cb#access_token=abc123')).toBe(true);
+    expect(streamUrlHasCredentials('https://cdn.example/v#chapter=3')).toBe(false);
+  });
+
+  test('duplicate parameters survive redaction', () => {
+    const out = redactStreamUrl('https://cdn.example/v?token=a&token=b&quality=hd&quality=sd');
+    expect(out).not.toContain('token=a');
+    expect(out).not.toContain('token=b');
+    expect(out.match(/quality=/g)).toHaveLength(2);
+    expect(out.match(/token=/g)).toHaveLength(2);
+  });
+
+  test('log text: Bearer/Basic and signed params masked, plain params kept', () => {
+    const out = redactText(
+      'GET https://cdn.example/v?X-Amz-Signature=deadbeef&quality=hd Authorization: Bearer abc.def',
+    );
+    expect(out).not.toContain('deadbeef');
+    expect(out).not.toContain('abc.def');
+    expect(out).toContain('quality=hd');
+    expect(redactText('Authorization: Basic dXNlcjpwYXNz')).not.toContain('dXNlcjpwYXNz');
+  });
+});

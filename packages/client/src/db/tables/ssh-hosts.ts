@@ -31,6 +31,7 @@ export const sshHosts = pgTable(
     workspaceIdNotNullCheck('ssh_hosts', table.workspaceId),
     index('ssh_hosts_user_idx').on(table.userId),
     check('ssh_hosts_port_range', sql`${table.port} between 1 and 65535`),
+    check('ssh_hosts_source', sql`${table.source} in ('manual', 'ssh-config')`),
   ],
 );
 export type SshHost = typeof sshHosts.$inferSelect;

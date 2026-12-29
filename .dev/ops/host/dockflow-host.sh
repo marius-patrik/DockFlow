@@ -5,6 +5,21 @@
 # autostart: macOS LaunchAgent (written + loaded only on explicit autostart) /
 #            Linux systemd user units. Update loop: ff-only branch every 5 min.
 set -u
+# Fail closed on the command before creating log dirs or touching the
+# stack: an unknown command must never fall through to status.
+usage() {
+  echo "usage: dockflow-host.sh <install|start|stop|restart|status|update|supervise|autostart|no-autostart> [branch]" >&2
+}
+if [ $# -gt 2 ]; then
+  echo "unknown arguments: $*" >&2; usage; exit 2
+fi
+case ${1-status} in
+  install|start|stop|restart|status|update|supervise|autostart|no-autostart) ;;
+  *) echo "unknown command: $1" >&2; usage; exit 2 ;;
+esac
+if [ $# -eq 2 ] && [ -z "$2" ]; then
+  echo "empty branch argument" >&2; usage; exit 2
+fi
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 cd "$ROOT"
 BRANCH=${2:-dev}
@@ -96,5 +111,6 @@ EOF
     fi ;;
   no-autostart)
     if [ "$(uname)" = Darwin ]; then launchctl unload "$HOME/Library/LaunchAgents/com.dockflow.host.plist" 2>/dev/null; else systemctl --user disable --now dockflow-host.service; fi ;;
-  *) git status -sb; git log --oneline -1; "$BUN" run .dev/scripts/health-check.ts http://127.0.0.1:5173/api/health; echo ;;
+  status) git status -sb; git log --oneline -1; "$BUN" run .dev/scripts/health-check.ts http://127.0.0.1:5173/api/health; echo ;;
+  *) echo "unknown command: $1" >&2; usage; exit 2 ;;
 esac

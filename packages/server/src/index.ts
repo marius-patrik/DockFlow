@@ -23,6 +23,8 @@ import { getHostCredential, materialiseCredential } from './hosts/credential-ses
 import { effectiveHost } from './hosts/effective-host';
 import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
+import { userSshHome } from './hosts/user-ssh-dir';
+import { idempotencyBatchRefusal } from './idempotency-batch-refusal';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
@@ -283,7 +285,10 @@ const server = Bun.serve<SocketData>({
           cwd,
           profileEnv,
           sshCommand,
-          sshEnv: materialised?.env,
+          sshEnv:
+            host.kind === 'ssh'
+              ? { HOME: userSshHome(session.user.id), ...(materialised?.env ?? {}) }
+              : materialised?.env,
           sshCleanup: materialised?.cleanup,
           watchHost: host.kind === 'ssh' ? host : undefined,
         },
@@ -390,6 +395,13 @@ const server = Bun.serve<SocketData>({
       // Largest legitimate payload: 48 MB base64 document/pdf upload.
       const capped = await capRequestBody(request, 64 * 1024 * 1024);
       if (capped instanceof Response) return cors(capped);
+      // One Idempotency-Key claims one mutation: a batched request
+      // under one header is refused before any operation executes.
+      const batchRefusal = idempotencyBatchRefusal(
+        url.pathname,
+        capped.headers.get('idempotency-key'),
+      );
+      if (batchRefusal) return cors(Response.json({ error: batchRefusal }, { status: 400 }));
       // One correlation id per request (database.md §21), shared by
       // the error log line and the procedure context.
       const requestId = resolveRequestId(capped.headers.get('x-request-id'));

@@ -111,7 +111,7 @@ export default {
   hostAccessAdmin: {
     title: 'Prístup k hostiteľovi',
     description:
-      'Prístup k hostiteľovi umožňuje účtu používať tento počítač: terminál, súbory, git, zápisy do databázy, ACP agentov a deštruktívne MCP nástroje. Registrácia je otvorená; nové účty začínajú ako členovia bez neho. Roly prideľuje výslovne vlastník; povýšenie iného účtu na vlastníka prevádza vlastníctvo. Správcovia spravujú prístup k hostiteľovi ostatným účtom, nikdy sebe ani vlastníkovi.',
+      'Prístup k hostiteľovi umožňuje účtu používať tento počítač: terminál, súbory, git, zápisy do databázy, ACP agentov a deštruktívne MCP nástroje. Prihlásenie k hostiteľovi je brána: registrácia sa riadi režimom servera, pozvánkový odkaz do pracovného priestoru ju tiež povolí a nové účty začínajú ako členovia bez prístupu k hostiteľovi. Roly prideľuje výslovne vlastník; povýšenie iného účtu na vlastníka prevádza vlastníctvo. Správcovia spravujú prístup k hostiteľovi ostatným účtom, nikdy sebe ani vlastníkovi.',
     loading: 'Načítavanie účtov…',
     loadError: 'Účty sa nepodarilo načítať',
     roleFor: 'Rola pre {{email}}',
@@ -154,5 +154,53 @@ export default {
     verifyShareUrl: 'Zdieľaná URL zodpovedá tomuto uzlu',
     verifyTailnetOnly: 'Iba tailnet (bez funnelu)',
     verifyHealth: 'Žiadne zdravotné varovania ani expirovaný kľúč',
+  },
+  nodeTrash: {
+    title: 'Kôš',
+    description:
+      'Položky v koši sa uchovávajú {{days}} dní a potom sa navždy zmažú vrátane histórie a vyhľadávacieho indexu.',
+    loading: 'Načítavam kôš…',
+    empty: 'Kôš je prázdny.',
+    retry: 'Skúsiť znova',
+    close: 'Zavrieť',
+    untitled: 'Bez názvu',
+    trashedOn: 'Presunuté do koša {{date}}',
+    restore: 'Obnoviť',
+    restored: 'Obnovené „{{name}}“',
+    restoreConflictTitle: 'Nedá sa obnoviť',
+    restoreConflict:
+      'Živá položka s názvom „{{name}}“ už na rovnakom mieste existuje. Najprv ju premenujte alebo odstráňte — položka zostáva v koši.',
+    notTrashed: 'Táto položka už v koši nie je.',
+    purgeAction: 'Zmazať navždy',
+    purgeTitle: 'Zmazať „{{name}}“ navždy?',
+    purgeDescription:
+      'Položka, jej podriadené položky, história verzií a vyhľadávací index sa trvalo zmažú. Túto akciu nemožno vrátiť.',
+    purged: 'Zmazané navždy',
+    emptyAction: 'Vysypať kôš',
+    emptyTitle: 'Vysypať kôš?',
+    emptyDescription_one:
+      '{{count}} položka z koša a všetko pod ňou sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_few:
+      '{{count}} položky z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_many:
+      '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_other:
+      '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptied_one: 'Kôš vysypaný ({{count}} položka)',
+    emptied_few: 'Kôš vysypaný ({{count}} položky)',
+    emptied_many: 'Kôš vysypaný ({{count}} položiek)',
+    emptied_other: 'Kôš vysypaný ({{count}} položiek)',
+    failed: 'Operácia s košom zlyhala',
+    kind: {
+      document: 'Dokument',
+      diagram: 'Diagram',
+      slide: 'Prezentácia',
+      sheet: 'Tabuľka',
+      vector: 'Vektor',
+      cad: 'CAD',
+      blender: '3D scéna',
+      file: 'Súbor',
+      folder: 'Priečinok',
+    },
   },
 };
