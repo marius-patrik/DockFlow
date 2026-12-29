@@ -6,11 +6,13 @@ import {
   matchesResidencyFilter,
   normalizeManifest,
   normalizeTrackLocation,
+  recordingKey,
   residencyBadges,
   residencyUsage,
   resolvePlaybackLocation,
   SOURCE_CAPABILITIES,
   type TrackLocation,
+  unifyLibraryRows,
   withStoredLocations,
 } from '../../../packages/client/src/lib/music-residency';
 
@@ -146,6 +148,108 @@ describe('music residency (slice 34)', () => {
     expect(diff.added.map((e) => e.relPath)).toEqual(['new.ogg']);
     expect(diff.removed.map((e) => e.relPath)).toEqual(['gone.mp3']);
     expect(diff.changed.map((c) => c.after.relPath)).toEqual(['b.mp3']);
+  });
+
+  test('unified rows: one row per recording across client/server/remote rows', () => {
+    const rows = unifyLibraryRows(
+      [
+        {
+          id: 1,
+          title: 'Žena',
+          artist: 'Yzomandias',
+          album: 'Album',
+          durationMs: 201_400,
+          residency: 'server',
+          location: '/objects/zena.flac',
+          format: 'flac',
+          sizeBytes: 30_000_000,
+          externalRefs: [],
+        },
+        {
+          id: 2,
+          title: 'zena',
+          artist: 'YZOMANDIAS',
+          album: 'album',
+          durationMs: 200_600,
+          residency: 'client',
+          location: 'Music/zena.flac',
+          source: 'Laptop folder',
+          format: 'flac',
+          externalRefs: [
+            {
+              provider: 'dockflow-client-state',
+              state: 'present',
+              deviceId: 'laptop',
+              deviceName: 'Laptop',
+              sourceName: 'Laptop folder',
+              lastSeenAt: null,
+            },
+          ],
+        },
+        {
+          id: 3,
+          title: 'Other',
+          artist: 'Someone',
+          album: '',
+          isrc: 'cz-abc-24-00001',
+          residency: 'remote',
+          previewUrl: 'https://example.test/other.mp3',
+          externalRefs: [],
+        },
+        {
+          id: 4,
+          title: 'Other (remaster)',
+          artist: 'Someone',
+          album: 'Elsewhere',
+          isrc: 'CZABC2400001',
+          residency: 'server',
+          location: '/objects/other.flac',
+          format: 'flac',
+          externalRefs: [],
+        },
+        { id: 5, residency: 'remote', externalRefs: [] },
+        { id: 6, residency: 'remote', externalRefs: [] },
+      ],
+      { deviceId: 'laptop' },
+    );
+    expect(rows.map((row) => row.trackIds)).toEqual([[1, 2], [3, 4], [5], [6]]);
+    expect(rows[0]?.badges.kinds).toEqual(['client', 'server']);
+    expect(rows[0]?.badges.copyCount).toBe(2);
+    expect(rows[0]?.locations.filter((l) => l.preferred)).toHaveLength(1);
+    // Same-device client copy wins; its row represents the recording.
+    expect(rows[0]?.winner?.kind).toBe('client');
+    expect(rows[0]?.representativeId).toBe(2);
+    expect(rows[1]?.key).toBe('isrc:CZABC2400001');
+    expect(rows[1]?.winner?.kind).toBe('server');
+    // Search folds diacritics and matches every term on the unified row.
+    const found = unifyLibraryRows(
+      [
+        {
+          id: 1,
+          title: 'Žena',
+          artist: 'Yzomandias',
+          album: 'Album',
+          residency: 'server',
+          location: '/o.flac',
+          externalRefs: [],
+        },
+        {
+          id: 2,
+          title: 'zena',
+          artist: 'yzomandias',
+          album: 'album',
+          residency: 'client',
+          location: 'Music/zena.flac',
+          externalRefs: [],
+        },
+      ],
+      {},
+      'zena yzomandias',
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0]?.trackIds).toEqual([1, 2]);
+    expect(recordingKey({ id: 9, residency: 'remote', blobSha: 'abc123' })).toBe('blob:abc123');
+    expect(recordingKey({ id: 9, residency: 'remote', title: 'No artist' })).toBe('track:9');
   });
 
   test('usage/quota and capability surface', () => {
