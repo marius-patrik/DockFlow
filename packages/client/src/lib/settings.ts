@@ -20,6 +20,8 @@ import {
 import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
 import { setIcuMissingValue } from '@/lib/language-pack/format-pack-message';
+import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
+import { resolvePackDirection } from '@/lib/language-pack/resolve-pack-direction';
 import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
@@ -312,9 +314,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     } else {
       delete document.documentElement.dataset.layoutDirectionOverride;
     }
+    const activeLanguage = typeof language === 'string' && language ? language : i18n.language;
     document.documentElement.dir = resolveLayoutDirection(
       directionSetting,
-      typeof language === 'string' && language ? language : i18n.language,
+      activeLanguage,
+      resolvePackDirection(loadLanguagePacks(), activeLanguage),
     );
   }
 

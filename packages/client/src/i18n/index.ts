@@ -2,7 +2,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
 import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
-import { localeDirection } from '@/lib/layout-direction/resolve-layout-direction';
+import { resolvePackDirection } from '@/lib/language-pack/resolve-pack-direction';
+import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:
@@ -42,6 +43,9 @@ export async function ensureLanguage(code: string): Promise<void> {
     }
   }
   if (i18n.language !== code) await i18n.changeLanguage(code);
+  // A pack installed for the already-active language changes no
+  // language event, but its declared direction still applies.
+  syncHtmlLang(code);
 }
 
 const detectedLanguage =
@@ -67,14 +71,19 @@ void i18n.use(initReactI18next).init({
 export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');
 
 // html lang always follows the active locale (UX P0 §8); dir follows
-// the locale script until settings apply the user's override (§19).
-const syncHtmlLang = (language: string) => {
+// the serving pack's declared direction, else the locale script,
+// until settings apply the user's override (§19).
+function syncHtmlLang(language: string): void {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = language;
   if (!document.documentElement.dataset.layoutDirectionOverride) {
-    document.documentElement.dir = localeDirection(language);
+    document.documentElement.dir = resolveLayoutDirection(
+      'auto',
+      language,
+      resolvePackDirection(loadLanguagePacks(), language),
+    );
   }
-};
+}
 syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);
 
