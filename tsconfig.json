@@ -12,6 +12,7 @@
     "paths": {
       "@/*": ["./packages/client/src/*"],
       "@dockflow/client/*": ["./packages/client/src/*"],
+      "@dockflow/lib/*": ["./packages/lib/src/*"],
       "@dockflow/server/*": ["./packages/server/src/*"]
     },
     "skipLibCheck": true,

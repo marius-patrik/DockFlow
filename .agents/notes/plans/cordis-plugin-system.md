@@ -266,18 +266,31 @@ deletion.
 Each step shippable as one direct-push batch to `dev`
 (§ Landing in `.agents/AGENTS.md`), rollback = revert.
 
-0. **Spike (gate for everything).** `cordis` exact-pinned in
-   a throwaway branch: prove browser bundle (Rsbuild) +
-   Bun server both run a two-plugin toy (provider/consumer,
-   disable provider → consumer unloads → re-enable →
-   consumer reloads), bundle cost measured, `@cordisjs/hmr`
-   evaluated. Report numbers; the maintainer approves dependency
-   (dependency rule) before step 1.
-1. **Facade + kernel services.** `@dockflow/lib/plugin`
-   (`definePlugin`, re-exported types) and kernel services
-   wrapping today's registries in place — registries keep
-   working, contributions now also flow through ctx.
-   Generated plugin index over an empty `plugins/`.
+0. **Spike (gate for everything) — done 2026-12-29.**
+   `cordis@4.0.0-rc.16` (latest; deps `cosmokit` +
+   `@standard-schema/spec`) exact-pinned in `packages/lib`.
+   Two-plugin toy proven in
+   `.dev/tests/unit/cordis-facade.test.ts`: consumer PENDING
+   with provider absent → ACTIVE on provider enable →
+   unloads (effect reverted) on provider disable → reloads
+   on re-enable; Standard Schema config validation proven.
+   Browser bundle cost of the facade entry (Bun build,
+   browser target, minified): 37,379 B, 11,608 B gzip.
+   `@cordisjs/hmr@2.0.0-rc.3` evaluated: peer-requires
+   `@cordisjs/fs` + `node-addon-require-builtin`, deps
+   `schemastery` + `@babel/code-frame` — deferred; the
+   generated loader plus Rsbuild/Bun reload carry dev until
+   the pilot proves a need.
+1. **Facade + kernel services — facade done 2026-12-29.**
+   `@dockflow/lib/plugin` (`packages/lib`, private workspace
+   package) exports `definePlugin`, `enablePlugin`,
+   `createPluginContext`, `PluginService`, `PluginState`
+   and the plugin types; only `packages/lib` depends on
+   `cordis` (gate: `.dev/tests/unit/workspace-packages.test.ts`).
+   Kernel services wrapping today's registries in place and
+   the generated plugin index over an empty `plugins/`
+   remain: registries keep working, contributions then also
+   flow through ctx.
 2. **Pilot: `pdf`.** First real plugin end to end (panel +
    procedures + settings + i18n), disable/remove/add proven
    in the live client, tombstone proven, retrospective

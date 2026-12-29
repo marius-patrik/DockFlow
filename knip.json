@@ -19,6 +19,10 @@
       "entry": ["src/index.tsx", "src/panels/*.tsx"],
       "project": ["src/**/*.{ts,tsx}"]
     },
+    "packages/lib": {
+      "entry": ["src/plugin/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
     "packages/server": {
       "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
       "project": ["src/**/*.{ts,tsx}"]
