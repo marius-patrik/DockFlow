@@ -445,6 +445,7 @@ export default {
   settingsHistory: {
     empty: 'Zatím nejsou zaznamenány žádné změny nastavení. Změny, které provedete, se objeví zde.',
     revert: 'Vrátit',
+    layer: { default: 'Výchozí vrstva', profile: 'Vrstva profilu', user: 'Vaše úprava' },
     source: { preferences: 'Předvolby', app: 'V aplikaci' },
   },
   sessionExpiry: {

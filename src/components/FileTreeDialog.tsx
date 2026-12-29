@@ -93,7 +93,7 @@ export function FileTreeDialog({
                   ? `Rename ${dialog.entry.path}`
                   : dialog?.kind === 'tags'
                     ? `Comma-separated tags for ${dialog.entry.path}; empty clears them.`
-                  : `Created in ${dialog && 'parentPath' in dialog ? dialog.parentPath || 'project root' : 'project root'}`}
+                    : `Created in ${dialog && 'parentPath' in dialog ? dialog.parentPath || 'project root' : 'project root'}`}
           </DialogDescription>
         </DialogHeader>
         {dialog && dialog.kind !== 'delete' && dialog.kind !== 'move' ? (

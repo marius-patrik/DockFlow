@@ -987,17 +987,34 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 15. Settings UX
 
-- [ ] **P0** Settings IA: grouped by user intent, every section opens
+- [x] **P0** Settings IA: grouped by user intent, every section opens
   instantly, search + synonyms, deep links from the surface a setting
   affects ("Edit in Settings" on context menus). (Search + synonyms
-  shipped; shell-element context menus now carry "Edit in Preferences"
+  shipped; shell-element context menus carry "Edit in Preferences"
   per owned setting key, key-only deep link resolving its section in
   the panel — `resolve-settings-field-section.ts`, unit tests
-  settings-deep-link. Search also tolerates one typo per 5+ letter
-  token — `src/lib/settings-search/token-matches-haystack.ts`, exact
-  matches rank above typo matches, unit tests settings-search.
-  Remaining: grouped-by-intent IA audit + section
-  open latency evidence.)
+  settings-deep-link. Search tolerates one typo per 5+ letter token —
+  `src/lib/settings-search/token-matches-haystack.ts`, exact matches
+  rank above typo matches, unit tests settings-search. IA audit done
+  2026-12-29: nav sections group by user intent (Everyday, Look &
+  layout, Editing & files, Tools, Media, Privacy & data, Experimental
+  — `src/lib/settings-intent-group.ts`); 14 fields misgrouped in
+  Layout moved to their intent section (preferred colour themes to
+  Appearance; telemetry/update/extensions/welcome/personalised-start
+  to General, so they leave the Appearance panel; git/workspace-trust/
+  remote-ports to Workspace; debug to Editor; chat command centre to
+  Agent); dead-key gate measures 405/405 keys consumed, 0 dead
+  (`scripts/settings-dead-keys.ts`); unit tests settings-intent-group.
+  Section-open latency measured 2026-12-29 as unit-level render timing
+  (median of 9 interleaved `SettingsForm` server renders per section,
+  VM load average 43–72 during measurement, so numbers are an upper
+  bound): database 0.44 ms, labs/keychain 1.06 ms, document 1.64 ms,
+  clipboard 2.01 ms, agent 3.93 ms, browser 6.23 ms, terminal 8.48 ms,
+  general 8.96 ms, workspace 10.22 ms, music 12.06 ms, layout
+  23.48 ms, video 60.02 ms, appearance 67.75 ms, editor 70.90 ms —
+  recorded, no budget; live-client latency is measured on the desktop
+  verify rows. Screenshot evidence (specimen from real schema/nav/
+  history logic): `~/workspace/screenshots/todo-settings-ux/`.)
 - [x] **P0** Every setting: label, one-line consequence description,
   live preview/apply, changed-from-default dot, per-setting reset,
   validation inline with recovery (never silent clamp). (Schema-driven
@@ -1037,15 +1054,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   duplicate before editing; undo/redo history over theme edits incl.
   presets (`src/lib/theme-var-editor/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
-- [ ] **P2** Settings history/audit: what changed, when, by which layer;
+- [x] **P2** Settings history/audit: what changed, when, by which layer;
   one-click revert. (Preferences → History records every change at
   both save choke points — form persist + `updateSettingsValues` —
-  with key, before → after, time and source; consecutive edits of
-  one key coalesce, secret-looking keys never record, cap 100,
+  with key, before → after, time, source and the winning layer
+  (default / profile / your override, resolved against schema
+  defaults + the profile-stack base exactly as live resolution diffs
+  user overrides — `src/lib/settings-history/resolve-winning-layer.ts`);
+  consecutive edits of one key coalesce and re-attribute,
+  secret-looking keys and the internal profile-state blob never
+  record, legacy entries without a layer still parse, cap 100,
   Revert writes the previous value back through the form; EN/CS/SK,
   unit tests `tests/unit/settings-history.test.ts` + ux-checklist-d.
-  Layer attribution beyond source and screenshot evidence remain,
-  box stays open.)
+  Screenshot evidence (specimen from real history records showing all
+  three layers): `~/workspace/screenshots/todo-settings-ux/`.)
 
 ## 16. Help, docs & support in-app
 
