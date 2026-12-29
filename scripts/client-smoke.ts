@@ -282,7 +282,7 @@ try {
   // the View > Panels hover submenu does not open reliably headless,
   // which left 12 panels unprobed on CI run 52462029866 while the
   // e2e tour opened every one. The probe must still render.
-  async function openPanel(title: string, probe: string): Promise<boolean> {
+  async function openPanel(title: string, probe: string, reloadRetry = true): Promise<boolean> {
     for (let attempt = 0; attempt < 4; attempt++) {
       let button = page.getByRole('button', { name: title, exact: true }).first();
       if ((await button.count().catch(() => 0)) === 0)
@@ -319,7 +319,15 @@ try {
         if ((await bodyText()).includes(probe)) return true;
       }
     }
-    return (await bodyText()).includes(probe);
+    if ((await bodyText()).includes(probe)) return true;
+    if (!reloadRetry) return false;
+    // Button-clicking earlier panels can leave the shell in a state
+    // where the next panel will not open (modal residue, layout
+    // edits): one reload + retry, as a user would, before failing.
+    await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => undefined);
+    await page.waitForTimeout(3_000);
+    await dismissServerDialog();
+    return openPanel(title, probe, false);
   }
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));

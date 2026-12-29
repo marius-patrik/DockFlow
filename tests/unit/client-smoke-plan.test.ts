@@ -23,6 +23,11 @@ describe('client smoke safe-click classification', () => {
       'Share',
       'Close tab',
       'Send message',
+      // Git remote operations are outward actions; in a repo with
+      // no remote they also 400 (CI 52464500308).
+      'Fetch',
+      'Pull',
+      'Push',
     ]) {
       const decision = classifySmokeControl({ label });
       expect(decision.click).toBe(false);

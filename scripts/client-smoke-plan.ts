@@ -18,7 +18,7 @@ export interface SmokeControl {
 export type SmokeDecision = { click: true } | { click: false; reason: string };
 
 const UNSAFE =
-  /\b(delete|remove|trash|discard|reset|revoke|sign out|log ?out|uninstall|disconnect|forget|erase|destroy|drop|terminate|kill|shutdown|restart|publish|deploy|send|submit|save|apply|confirm|pay|buy|checkout|transfer|invite|share|export|download|upload|import|create|new|add|close|stop|clear|wipe|purge|archive|block|ban|report|approve|reject|merge|revert|undo|redo|record|call|join|leave|install|update now|upgrade|downgrade)\b/i;
+  /\b(delete|remove|trash|discard|reset|revoke|sign out|log ?out|uninstall|disconnect|forget|erase|destroy|drop|terminate|kill|shutdown|restart|publish|deploy|send|submit|save|apply|confirm|pay|buy|checkout|transfer|invite|share|export|download|upload|import|create|new|add|close|stop|clear|wipe|purge|archive|block|ban|report|approve|reject|merge|revert|undo|redo|record|call|join|leave|install|update now|upgrade|downgrade|fetch|pull|push|sync|commit|stash)\b/i;
 
 export function classifySmokeControl(control: SmokeControl): SmokeDecision {
   const label = control.label.trim();
