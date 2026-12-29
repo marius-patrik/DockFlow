@@ -105,9 +105,7 @@ export function ChangePasswordDialog({
           }}
         >
           <div className="grid gap-1.5">
-            <Label htmlFor="change-password-current">
-              {t('security.changePassword.current')}
-            </Label>
+            <Label htmlFor="change-password-current">{t('security.changePassword.current')}</Label>
             <Input
               id="change-password-current"
               type="password"
