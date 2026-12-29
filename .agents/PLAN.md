@@ -194,7 +194,7 @@ updated: 2026-12-29
 | 153. Language pack RTL approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
 | 154. Language pack ICU approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
 
-| 155. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual later (Patrik 2026-12-29 00:15 CET) · New implementation — BACKLOG until TODO fixes clear |
+| 155. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual later (Patrik 2026-12-29 00:15 CET) · New implementation — BACKLOG until TODO fixes clear · Issue #873 |
 | 156. MIDI full parity | P3 | no | — | `.agents/notes/parity/music.md` | Decided 2026-12-29 00:22 CET: full parity, later · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
 | 157. Companion browser extension | P3 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Decided 2026-12-29 00:22 CET: later · Issue #333 · New implementation — BACKLOG until TODO fixes clear |
 | 158. AI provider key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Decided 2026-12-29 00:24 CET: per-user key in Keychain encrypted per user, `.env` server secrets only, keys never in chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
