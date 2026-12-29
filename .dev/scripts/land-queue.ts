@@ -13,6 +13,8 @@
  *
  *   bun run land:queue                 # status
  *   bun run land:queue enqueue <branch...> [--ensure]
+ *   bun run land:queue prune <branch...>  # drop held, no-remote entries
+ *                                         # an operator verified superseded
  *   bun run land:queue ensure          # start daemon if absent
  *   bun run land:queue daemon [--once] [--interval-ms 15000] [--limit 12]
  *   bun run land:queue stop
@@ -206,6 +208,59 @@ export function settleEntries(
     return e;
   });
   return { ...state, entries, lastDevSha: devSha ?? state.lastDevSha, updatedAt: now };
+}
+
+/** Why a held entry is stale: its work is provably in dev already. */
+export type HeldVerdict = 'landed' | 'superseded';
+
+/**
+ * Drop held entries whose branch is gone remotely and whose commits
+ * are in dev ('landed': tip is a dev ancestor) or patch/tree
+ * equivalent to dev content ('superseded'). Verdicts are computed
+ * by the caller from git; entries without a verdict, and every
+ * non-held entry, stay exactly as they are — a held tip that still
+ * exists remotely, or whose commits are not provably in dev, keeps
+ * its hold until a new commit requeues it.
+ */
+export function pruneStaleHeld(
+  state: QueueState,
+  verdicts: ReadonlyMap<string, HeldVerdict>,
+  now = new Date().toISOString(),
+): { state: QueueState; pruned: { branch: string; verdict: HeldVerdict }[] } {
+  const pruned: { branch: string; verdict: HeldVerdict }[] = [];
+  const entries = state.entries.filter((e) => {
+    const verdict = e.status === 'held' ? verdicts.get(e.branch) : undefined;
+    if (!verdict) return true;
+    pruned.push({ branch: e.branch, verdict });
+    return false;
+  });
+  return {
+    state: pruned.length > 0 ? { ...state, entries, updatedAt: now } : state,
+    pruned,
+  };
+}
+
+/**
+ * A clean pre-created slot branch carries no commits of its own: its
+ * tip is the dev tip, or (dev has since moved) a first-parent dev
+ * commit checked out in a worktree awaiting its agent. Such a
+ * branch is an ancestor of dev, so merged-branch cleanup would
+ * delete the slot under the agent about to start. A branch the
+ * queue itself landed is real merged work and cleans up normally,
+ * as does a merged tip off the first-parent chain (a slice merged
+ * by merge commit) and a remote-only branch behind dev.
+ */
+export function isEmptyPreCreated(input: {
+  shas: string[];
+  devSha: string;
+  firstParentDev: ReadonlySet<string>;
+  hasWorktree: boolean;
+  queueLanded: boolean;
+}): boolean {
+  if (input.queueLanded || input.shas.length === 0) return false;
+  return input.shas.every(
+    (sha) => sha === input.devSha || (input.hasWorktree && input.firstParentDev.has(sha)),
+  );
 }
 
 // ---------- IO ----------
@@ -422,7 +477,70 @@ async function discover(): Promise<{ branch: string; sha: string; explicit: bool
   return tips;
 }
 
-async function cleanupMerged(): Promise<void> {
+/**
+ * Verdicts for held entries whose remote branch no longer exists
+ * (caller fetched with --prune first): 'landed' when the held tip
+ * is a dev ancestor, 'superseded' when every held commit is
+ * patch-equivalent to a dev commit (`git cherry` all '-') or
+ * merging the tip into dev yields dev's exact tree. Anything else
+ * — remote branch present, unknown object, unproven commits —
+ * keeps its hold; judgement-superseded entries go through the
+ * explicit `prune` command.
+ */
+async function staleHeldVerdicts(state: QueueState): Promise<Map<string, HeldVerdict>> {
+  const verdicts = new Map<string, HeldVerdict>();
+  const devTree = (await git(['rev-parse', `${remote}/dev^{tree}`], root)).out.trim();
+  for (const entry of state.entries) {
+    if (entry.status !== 'held') continue;
+    const remoteSha = (
+      await git(
+        ['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${entry.branch}`],
+        root,
+      )
+    ).out.trim();
+    if (remoteSha) continue;
+    if ((await git(['merge-base', '--is-ancestor', entry.sha, `${remote}/dev`], root)).code === 0) {
+      verdicts.set(entry.branch, 'landed');
+      continue;
+    }
+    const cherry = await git(['cherry', `${remote}/dev`, entry.sha], root);
+    const cherryLines = lines(cherry.out);
+    if (
+      cherry.code === 0 &&
+      cherryLines.length > 0 &&
+      cherryLines.every((l) => l.startsWith('-'))
+    ) {
+      verdicts.set(entry.branch, 'superseded');
+      continue;
+    }
+    const mergeTree = await git(['merge-tree', '--write-tree', `${remote}/dev`, entry.sha], root);
+    if (mergeTree.code === 0 && mergeTree.out.trim().split('\n')[0] === devTree) {
+      verdicts.set(entry.branch, 'superseded');
+    }
+  }
+  return verdicts;
+}
+
+/** Prune provably-stale held entries; returns how many went. */
+async function pruneHeld(dir: string): Promise<number> {
+  const verdicts = await staleHeldVerdicts(readState(dir));
+  if (verdicts.size === 0) return 0;
+  const { pruned } = await withStateLock(dir, () => {
+    const result = pruneStaleHeld(readState(dir), verdicts);
+    writeState(dir, result.state);
+    return result;
+  });
+  if (pruned.length > 0) {
+    log(
+      `pruned ${pruned.length} stale held entr${pruned.length === 1 ? 'y' : 'ies'}: ${pruned
+        .map((p) => `${p.branch} (${p.verdict})`)
+        .join(', ')}`,
+    );
+  }
+  return pruned.length;
+}
+
+async function cleanupMerged(queueDir: string): Promise<void> {
   const merged = lines(
     (await git(['branch', '--merged', `${remote}/dev`, '--format=%(refname:short)'], root)).out,
   ).filter(isCandidate);
@@ -433,9 +551,36 @@ async function cleanupMerged(): Promise<void> {
     .map((b) => b.replace(new RegExp(`^${remote}/`), ''))
     .filter(isCandidate);
   const wts = await worktreeMap();
+  const devSha = (await git(['rev-parse', `${remote}/dev`], root)).out.trim();
+  const firstParentDev = new Set(
+    lines((await git(['rev-list', '--first-parent', `${remote}/dev`], root)).out),
+  );
+  const queueLanded = new Set(
+    readState(queueDir)
+      .entries.filter((e) => e.status === 'landed')
+      .map((e) => e.branch),
+  );
   const remoteDelete: string[] = [];
   for (const branch of [...new Set([...merged, ...remoteMerged])]) {
-    const dir = wts.get(branch);
+    const worktree = wts.get(branch);
+    const shas = [
+      (await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)).out.trim(),
+      (
+        await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+      ).out.trim(),
+    ].filter(Boolean);
+    if (
+      isEmptyPreCreated({
+        shas: [...new Set(shas)],
+        devSha,
+        firstParentDev,
+        hasWorktree: Boolean(worktree),
+        queueLanded: queueLanded.has(branch),
+      })
+    ) {
+      continue; // clean empty slot awaiting its agent, not merged work
+    }
+    const dir = worktree;
     if (dir) {
       if (path.resolve(dir) === path.resolve(process.cwd())) continue; // daemon's own tree
       if ((await git(['status', '--porcelain'], dir)).out.trim()) continue;
@@ -606,8 +751,9 @@ async function cycle(dir: string): Promise<void> {
         : e,
     ),
   }));
-  await cleanupMerged();
+  await cleanupMerged(dir);
   const discovered = await discover();
+  await pruneHeld(dir);
   if (discovered.length > 0) {
     await updateState(dir, (s) => enqueueEntries(s, discovered));
   }
@@ -631,7 +777,7 @@ async function cycle(dir: string): Promise<void> {
   }
   log(`claimed batch ${claimId.slice(0, 8)}: ${claimed.map((e) => e.branch).join(', ')}`);
   await landClaimed(dir, claimed);
-  await cleanupMerged();
+  await cleanupMerged(dir);
 }
 
 function scriptHash(): string {
@@ -714,6 +860,36 @@ async function main(): Promise<number> {
     if (info?.alive) process.kill(info.pid, 'SIGTERM');
     rmSync(path.join(dir, 'daemon.json'), { force: true });
     log(info?.alive ? `daemon pid ${info.pid} stopped` : 'daemon not running');
+    return 0;
+  }
+  if (command === 'prune') {
+    // Operator-verified superseded: judgement the daemon cannot
+    // prove from git (equivalent work landed in different form).
+    // Still guarded: only held entries whose remote branch is gone.
+    const branches = args.filter((a) => !a.startsWith('--') && a !== 'prune');
+    await git(
+      ['fetch', '--prune', remote, 'dev', '+refs/heads/agent/*:refs/remotes/origin/agent/*'],
+      root,
+    );
+    const state = readState(dir);
+    const verdicts = new Map<string, HeldVerdict>();
+    for (const branch of branches) {
+      const entry = state.entries.find((e) => e.branch === branch);
+      const remoteSha = (
+        await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+      ).out.trim();
+      if (entry?.status === 'held' && !remoteSha) verdicts.set(branch, 'superseded');
+      else
+        log(
+          `prune kept ${branch}: ${entry ? `status ${entry.status}` : 'not in queue'}${remoteSha ? ', remote branch exists' : ''}`,
+        );
+    }
+    const { pruned } = await withStateLock(dir, () => {
+      const result = pruneStaleHeld(readState(dir), verdicts);
+      writeState(dir, result.state);
+      return result;
+    });
+    log(`pruned ${pruned.map((p) => p.branch).join(', ') || 'nothing'}`);
     return 0;
   }
   if (command === 'enqueue') {

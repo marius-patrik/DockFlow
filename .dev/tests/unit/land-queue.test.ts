@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   claimBatch,
   enqueueEntries,
+  isEmptyPreCreated,
+  pruneStaleHeld,
   type QueueState,
   queuePriority,
   requeueStaleClaims,
@@ -83,5 +85,87 @@ describe('land queue claims', () => {
       reason: 'preflight',
     });
     expect(settled.lastDevSha).toBe('devsha');
+  });
+});
+
+describe('land queue hygiene', () => {
+  const held = (branch: string, sha: string) =>
+    settleEntries(
+      enqueueEntries(state(), [{ branch, sha, explicit: false }]),
+      [],
+      [{ branch, reason: 'conflicts: x.ts' }],
+      undefined,
+    );
+
+  test('prune drops held landed/superseded entries and keeps the rest', () => {
+    let s = held('agent/gone-landed', 'aaa');
+    s = {
+      ...s,
+      entries: [
+        ...s.entries,
+        ...held('agent/gone-superseded', 'bbb').entries,
+        ...held('agent/still-held', 'ccc').entries,
+        ...enqueueEntries(state(), [{ branch: 'agent/queued', sha: 'ddd', explicit: false }])
+          .entries,
+      ],
+    };
+    const { state: prunedState, pruned } = pruneStaleHeld(
+      s,
+      new Map([
+        ['agent/gone-landed', 'landed' as const],
+        ['agent/gone-superseded', 'superseded' as const],
+        // A verdict never drops a non-held entry.
+        ['agent/queued', 'landed' as const],
+      ]),
+    );
+    expect(pruned).toEqual([
+      { branch: 'agent/gone-landed', verdict: 'landed' },
+      { branch: 'agent/gone-superseded', verdict: 'superseded' },
+    ]);
+    expect(prunedState.entries.map((e) => e.branch)).toEqual(['agent/still-held', 'agent/queued']);
+    expect(prunedState.entries[0]?.status).toBe('held');
+  });
+
+  test('prune with no verdicts returns the state untouched', () => {
+    const s = held('agent/still-held', 'ccc');
+    const result = pruneStaleHeld(s, new Map());
+    expect(result.pruned).toEqual([]);
+    expect(result.state).toBe(s);
+  });
+
+  test('empty pre-created slot at or behind the dev tip is kept', () => {
+    const firstParentDev = new Set(['devtip', 'olderdev']);
+    const base = { devSha: 'devtip', firstParentDev, queueLanded: false };
+    // At the dev tip, with or without a worktree: no commits of its own.
+    expect(isEmptyPreCreated({ ...base, shas: ['devtip'], hasWorktree: true })).toBe(true);
+    expect(isEmptyPreCreated({ ...base, shas: ['devtip'], hasWorktree: false })).toBe(true);
+    // Dev moved since pre-creation; the clean worktree still awaits its agent.
+    expect(isEmptyPreCreated({ ...base, shas: ['olderdev'], hasWorktree: true })).toBe(true);
+  });
+
+  test('merged slice work cleans up: queue-landed, merge-commit tip, remote-only', () => {
+    const firstParentDev = new Set(['devtip', 'olderdev']);
+    const base = { devSha: 'devtip', firstParentDev };
+    // The queue landed it: cleanup proceeds even at the dev tip.
+    expect(
+      isEmptyPreCreated({ ...base, shas: ['devtip'], hasWorktree: true, queueLanded: true }),
+    ).toBe(false);
+    // Slice tip merged by merge commit sits off the first-parent chain.
+    expect(
+      isEmptyPreCreated({ ...base, shas: ['slicetip'], hasWorktree: true, queueLanded: false }),
+    ).toBe(false);
+    // Remote-only branch behind dev has no slot to protect.
+    expect(
+      isEmptyPreCreated({ ...base, shas: ['olderdev'], hasWorktree: false, queueLanded: false }),
+    ).toBe(false);
+    // Local and remote tips disagree: one carries real merged work.
+    expect(
+      isEmptyPreCreated({
+        ...base,
+        shas: ['devtip', 'slicetip'],
+        hasWorktree: true,
+        queueLanded: false,
+      }),
+    ).toBe(false);
   });
 });
