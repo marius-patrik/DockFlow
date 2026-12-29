@@ -514,6 +514,11 @@ export default {
       oauthNotConfigured:
         'Zaregistrujte OAuth aplikaci na {{hostname}}, povolte na ní tok zařízení, nastavte její veřejné client ID v prostředí serveru níže a restartujte Dockflow. Žádný client secret není potřeba. Do té doby použijte kód zařízení nebo osobní přístupový token.',
       oauthRegisterApp: 'Zaregistrovat OAuth aplikaci',
+      oauthDisabledTitle: 'OAuth aplikace je na této instalaci vypnutá',
+      oauthDisabled:
+        'Hostitel možnost OAuth aplikace vypnul (DOCKFLOW_GITHUB_OAUTH=off). Použijte místo ní kód zařízení nebo osobní přístupový token.',
+      oauthHostMismatch:
+        'OAuth aplikace této instalace je zaregistrovaná na {{oauthHostname}}; připojte se OAuth aplikací k tomuto hostiteli, nebo pro tento hostitel použijte jinou metodu.',
     },
     relations: {
       subIssueAdded: 'Podúkol přidán',

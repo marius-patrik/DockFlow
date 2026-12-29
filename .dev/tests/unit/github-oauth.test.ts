@@ -25,6 +25,7 @@ describe('github own OAuth app option', () => {
       clientId: null,
       clientIdSource: null,
       enabled: true,
+      hostname: null,
       scopes: ['repo', 'read:org', 'gist', 'workflow', 'read:user', 'user:email', 'project'],
     });
     expect(resolveOauthConfig({ GITHUB_CLIENT_ID: CLIENT_ID }).clientIdSource).toBe(
@@ -39,6 +40,10 @@ describe('github own OAuth app option', () => {
     expect(own.clientIdSource).toBe('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID');
     expect(own.scopes).toEqual(['repo', 'read:user']);
     expect(resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH: 'off' }).enabled).toBe(false);
+    expect(
+      resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: 'https://GitHub.Example.com/' })
+        .hostname,
+    ).toBe('github.example.com');
   });
 
   test('invalid host configuration fails closed naming the variable', () => {
@@ -50,6 +55,12 @@ describe('github own OAuth app option', () => {
     ).toThrow('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID is not a valid GitHub OAuth client_id');
     expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_SCOPES: 'repo;rm' })).toThrow(
       'DOCKFLOW_GITHUB_OAUTH_SCOPES contains an invalid scope',
+    );
+    expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_SCOPES: ',' })).toThrow(
+      'DOCKFLOW_GITHUB_OAUTH_SCOPES must name at least one scope',
+    );
+    expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: '127.0.0.1' })).toThrow(
+      'DOCKFLOW_GITHUB_OAUTH_HOSTNAME is not a valid GitHub hostname',
     );
   });
 
@@ -86,6 +97,43 @@ describe('github own OAuth app option', () => {
       expiresInSeconds: 900,
       intervalSeconds: 5,
     });
+  });
+
+  test('verification URI stays on the connecting host; timings clamp', async () => {
+    const issued = await requestDeviceCode(
+      fakePost([
+        {
+          status: 200,
+          json: {
+            device_code: 'dc',
+            user_code: 'ABCD-1234',
+            verification_uri: 'https://evil.example/login/device',
+            verification_uri_complete: 'https://github.com/login/device?user_code=ABCD-1234',
+            expires_in: 999_999,
+            interval: 9_999,
+          },
+        },
+      ]),
+      { hostname: 'github.com', clientId: CLIENT_ID, scopes: ['repo'] },
+    );
+    expect(issued.verificationUri).toBe('https://github.com/login/device?user_code=ABCD-1234');
+    expect(issued.expiresInSeconds).toBe(3_600);
+    expect(issued.intervalSeconds).toBe(60);
+
+    const foreign = await requestDeviceCode(
+      fakePost([
+        {
+          status: 200,
+          json: {
+            device_code: 'dc',
+            user_code: 'ABCD-1234',
+            verification_uri: 'https://evil.example/login/device',
+          },
+        },
+      ]),
+      { hostname: 'github.com', clientId: CLIENT_ID, scopes: ['repo'] },
+    );
+    expect(foreign.verificationUri).toBe('https://github.com/login/device');
   });
 
   test('device code refusal explains the app setup to check', async () => {
@@ -127,12 +175,19 @@ describe('github own OAuth app option', () => {
     ).toEqual({ kind: 'denied' });
     expect(
       await pollAccessToken(
-        fakePost([{ status: 200, json: { access_token: 'access-token-value', scope: 'repo,read:user' } }]),
+        fakePost([
+          { status: 200, json: { access_token: 'access-token-value', scope: 'repo,read:user' } },
+        ]),
         input,
       ),
     ).toEqual({ kind: 'token', accessToken: 'access-token-value', scopes: 'repo, read:user' });
     const failed = await pollAccessToken(fakePost([{ status: 500, json: null }]), input);
     expect(failed.kind).toBe('error');
+    const tokenOnError = await pollAccessToken(
+      fakePost([{ status: 500, json: { access_token: 'access-token-value' } }]),
+      input,
+    );
+    expect(tokenOnError.kind).toBe('error');
   });
 
   test('router reports unconfigured honestly and startOauth fails closed with setup guidance', async () => {
@@ -140,6 +195,7 @@ describe('github own OAuth app option', () => {
       'DOCKFLOW_GITHUB_OAUTH_CLIENT_ID',
       'GITHUB_CLIENT_ID',
       'DOCKFLOW_GITHUB_OAUTH',
+      'DOCKFLOW_GITHUB_OAUTH_HOSTNAME',
     ] as const;
     const previous = keys.map((key) => process.env[key]);
     for (const key of keys) delete process.env[key];
@@ -150,6 +206,8 @@ describe('github own OAuth app option', () => {
       } as Parameters<typeof githubAuthRouter.createCaller>[0]);
       const status = await caller.status();
       expect(status.oauthConfigured).toBe(false);
+      expect(status.oauthEnabled).toBe(true);
+      expect(status.oauthHostname).toBeNull();
       const started = await caller.startOauth({});
       expect(started.state).toBe('error');
       expect(started.oauthConfigured).toBe(false);
@@ -163,6 +221,19 @@ describe('github own OAuth app option', () => {
       expect(disabled.state).toBe('error');
       expect(disabled.error).toContain('disabled on this host');
       expect((await caller.status()).oauthConfigured).toBe(false);
+      expect((await caller.status()).oauthEnabled).toBe(false);
+
+      // App bound to another host: fail closed naming that host,
+      // without any device-code request to the wrong host.
+      process.env.DOCKFLOW_GITHUB_OAUTH = 'on';
+      process.env.DOCKFLOW_GITHUB_OAUTH_HOSTNAME = 'github.example.com';
+      const bound = await caller.status();
+      expect(bound.oauthConfigured).toBe(true);
+      expect(bound.oauthHostname).toBe('github.example.com');
+      const mismatched = await caller.startOauth({ hostname: 'github.com' });
+      expect(mismatched.state).toBe('error');
+      expect(mismatched.error).toContain('registered on github.example.com');
+      expect(mismatched.code).toBeNull();
     } finally {
       keys.forEach((key, index) => {
         if (previous[index] === undefined) delete process.env[key];

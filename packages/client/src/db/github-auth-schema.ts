@@ -5,9 +5,8 @@ import { user } from './auth-schema';
  * GitHub connection (gh device flow, personal access token, or own
  * OAuth app — see packages/server/src/github-auth.ts), one per user.
  *
- * This is independent of Better Auth's OAuth provider linking: it works
- * without a registered GitHub OAuth app. `tokenEncrypted` is the gh OAuth
- * token encrypted with the same AES-256-GCM helper as saved database
+ * This is independent of Better Auth's OAuth provider linking.
+ * `tokenEncrypted` is the GitHub token encrypted with the same AES-256-GCM helper as saved database
  * connection passwords (encryptPassword in packages/server/src/db-drivers.ts); it
  * is only ever decrypted server-side and never sent to clients.
  * `scopes` is the comma-separated scope list GitHub reports for the

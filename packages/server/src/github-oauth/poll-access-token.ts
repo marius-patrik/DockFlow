@@ -27,7 +27,12 @@ export async function pollAccessToken(
     grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
   });
   const json = response.json ?? {};
-  if (typeof json.access_token === 'string' && json.access_token) {
+  if (
+    response.status >= 200 &&
+    response.status < 300 &&
+    typeof json.access_token === 'string' &&
+    json.access_token
+  ) {
     return {
       kind: 'token',
       accessToken: json.access_token,

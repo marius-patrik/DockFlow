@@ -14,6 +14,10 @@
  *   status reports `oauthConfigured: false` with setup guidance.
  * - `DOCKFLOW_GITHUB_OAUTH=off` disables the option even when a
  *   client_id is present.
+ * - `DOCKFLOW_GITHUB_OAUTH_HOSTNAME` binds the app to the host it
+ *   was registered on (github.com or a GHES hostname); starting the
+ *   OAuth option against any other host then fails closed naming
+ *   the registered host, instead of a refused device-code request.
  * - `DOCKFLOW_GITHUB_OAUTH_SCOPES` replaces the requested scopes
  *   (comma-separated; default matches the `gh` device flow's full
  *   set: repo, read:org, gist, workflow, read:user, user:email,
@@ -25,12 +29,16 @@
  * Invalid values throw with the offending variable named; callers
  * surface that as the flow's error state (fail-closed).
  */
+import { normalizeGithubHostname } from '@dockflow/client/lib/github-enterprise';
+
 export interface GithubOauthConfig {
   /** Public client_id, or null when the option is not configured. */
   clientId: string | null;
   /** Which variable supplied the client_id (for honest status). */
   clientIdSource: 'DOCKFLOW_GITHUB_OAUTH_CLIENT_ID' | 'GITHUB_CLIENT_ID' | null;
   enabled: boolean;
+  /** Host the OAuth app is registered on, or null for any host. */
+  hostname: string | null;
   scopes: string[];
 }
 
@@ -75,6 +83,18 @@ export function resolveOauthConfig(
     );
   }
 
+  let hostname: string | null = null;
+  const hostnameRaw = env.DOCKFLOW_GITHUB_OAUTH_HOSTNAME?.trim();
+  if (hostnameRaw) {
+    try {
+      hostname = normalizeGithubHostname(hostnameRaw);
+    } catch {
+      throw new Error(
+        `DOCKFLOW_GITHUB_OAUTH_HOSTNAME is not a valid GitHub hostname: "${hostnameRaw}"`,
+      );
+    }
+  }
+
   const scopesRaw = (env.DOCKFLOW_GITHUB_OAUTH_SCOPES ?? '').trim();
   const scopes = scopesRaw
     ? [
@@ -86,11 +106,14 @@ export function resolveOauthConfig(
         ),
       ]
     : [...DEFAULT_OAUTH_SCOPES];
+  if (scopes.length === 0) {
+    throw new Error('DOCKFLOW_GITHUB_OAUTH_SCOPES must name at least one scope');
+  }
   for (const scope of scopes) {
     if (!SCOPE.test(scope)) {
       throw new Error(`DOCKFLOW_GITHUB_OAUTH_SCOPES contains an invalid scope "${scope}"`);
     }
   }
 
-  return { clientId, clientIdSource, enabled, scopes };
+  return { clientId, clientIdSource, enabled, hostname, scopes };
 }

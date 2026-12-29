@@ -103,6 +103,10 @@ export interface GithubAuthStatus {
    * client_id present and not disabled); false = show setup guidance.
    */
   oauthConfigured: boolean;
+  /** Host allows the own-OAuth-app option (DOCKFLOW_GITHUB_OAUTH). */
+  oauthEnabled: boolean;
+  /** Host the OAuth app is registered on, when bound by config. */
+  oauthHostname: string | null;
   /** How the stored token was obtained; null when not connected. */
   authMethod: 'device' | 'pat' | 'oauth' | null;
   /** Connected (or connecting) host: github.com or GHES hostname. */
@@ -135,8 +139,29 @@ interface Flow {
 
 /** One device-flow process (or its tombstone) per user. */
 const flows = new Map<string, Flow>();
-/** Serialises concurrent `start` calls per user onto one spawn. */
-const startLocks = new Map<string, Promise<GithubAuthStatus>>();
+/** Serialises concurrent start calls per user onto one flow. */
+const startLocks = new Map<string, { kind: Flow['kind']; promise: Promise<GithubAuthStatus> }>();
+
+/**
+ * Run one start at a time per user. A concurrent start of the same
+ * option joins it; a start of the other option waits for the first
+ * to settle, then runs its own (replacing any pending flow), so a
+ * caller never receives the other method's code.
+ */
+async function startFlow(
+  userId: string,
+  kind: Flow['kind'],
+  run: () => Promise<GithubAuthStatus>,
+): Promise<GithubAuthStatus> {
+  const inFlight = startLocks.get(userId);
+  if (inFlight?.kind === kind) return inFlight.promise;
+  if (inFlight) await inFlight.promise.catch(() => {});
+  const promise = run().finally(() => {
+    if (startLocks.get(userId)?.promise === promise) startLocks.delete(userId);
+  });
+  startLocks.set(userId, { kind, promise });
+  return promise;
+}
 
 /**
  * Host device-flow configuration, or the error naming the invalid
@@ -454,6 +479,8 @@ async function statusShape(
     ghAvailable: await ghAvailable(),
     deviceFlowEnabled: config?.enabled ?? false,
     oauthConfigured: 'config' in oauth && oauth.config.enabled && oauth.config.clientId !== null,
+    oauthEnabled: 'config' in oauth && oauth.config.enabled,
+    oauthHostname: 'config' in oauth ? oauth.config.hostname : null,
     authMethod: null,
     hostname: config?.defaultHostname ?? GH_HOSTNAME,
     ...partial,
@@ -563,10 +590,19 @@ async function finalizeFlow(userId: string, flow: Flow, configDir: string) {
 
 async function doStart(userId: string, hostname: string): Promise<GithubAuthStatus> {
   const existing = flows.get(userId);
-  if (existing?.state === 'pending') {
+  if (
+    existing?.state === 'pending' &&
+    existing.kind === 'device' &&
+    existing.hostname === hostname
+  ) {
     // Concurrent start: hand back the same pending code.
     await waitForCode(existing);
     return flowStatus(existing);
+  }
+  if (existing?.state === 'pending') {
+    // The user picked this option/host over the pending one: abandon
+    // that flow instead of handing back its code under this method.
+    cancelFlow(userId);
   }
 
   const resolved = deviceFlowConfig();
@@ -828,9 +864,16 @@ function scheduleOauthPoll(userId: string, flow: Flow, clientId: string) {
 
 async function doStartOauth(userId: string, hostname: string): Promise<GithubAuthStatus> {
   const existing = flows.get(userId);
-  if (existing?.state === 'pending') {
+  if (
+    existing?.state === 'pending' &&
+    existing.kind === 'oauth' &&
+    existing.hostname === hostname
+  ) {
     await waitForCode(existing);
     return flowStatus(existing);
+  }
+  if (existing?.state === 'pending') {
+    cancelFlow(userId);
   }
   const resolved = oauthConfig();
   if ('error' in resolved) {
@@ -850,6 +893,16 @@ async function doStartOauth(userId: string, hostname: string): Promise<GithubAut
       state: 'error',
       hostname,
       error: oauthNotConfiguredMessage(hostname),
+    });
+  }
+  if (resolved.config.hostname && resolved.config.hostname !== hostname) {
+    return statusShape({
+      state: 'error',
+      hostname,
+      error:
+        `This install's GitHub OAuth app is registered on ${resolved.config.hostname}, ` +
+        `so it cannot authorise against ${hostname}. Connect to ${resolved.config.hostname} ` +
+        'with the OAuth app, or use the device-code or personal-access-token option for this host.',
     });
   }
   const status = await currentStatus(userId);
@@ -932,11 +985,7 @@ export const githubAuthRouter = t.router({
           error: error instanceof Error ? error.message : 'Invalid hostname',
         });
       }
-      const inFlight = startLocks.get(userId);
-      if (inFlight) return inFlight;
-      const promise = doStart(userId, hostname).finally(() => startLocks.delete(userId));
-      startLocks.set(userId, promise);
-      return promise;
+      return startFlow(userId, 'device', () => doStart(userId, hostname));
     }),
 
   /**
@@ -960,11 +1009,7 @@ export const githubAuthRouter = t.router({
           error: error instanceof Error ? error.message : 'Invalid hostname',
         });
       }
-      const inFlight = startLocks.get(userId);
-      if (inFlight) return inFlight;
-      const promise = doStartOauth(userId, hostname).finally(() => startLocks.delete(userId));
-      startLocks.set(userId, promise);
-      return promise;
+      return startFlow(userId, 'oauth', () => doStartOauth(userId, hostname));
     }),
 
   /**
@@ -1033,7 +1078,7 @@ export const githubAuthRouter = t.router({
   disconnect: protectedProcedure.mutation(async ({ ctx }) => {
     const userId = ctx.session.user.id;
     const inFlight = startLocks.get(userId);
-    if (inFlight) await inFlight.catch(() => {});
+    if (inFlight) await inFlight.promise.catch(() => {});
     const row = await getConnectionRow(userId);
     const flow = flows.get(userId);
     const login = row?.login ?? flow?.login ?? null;
