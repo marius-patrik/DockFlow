@@ -112,9 +112,9 @@ updated: 2026-12-29
 | 69. Music catalogue acquisition parity | P2 | no | — | `.agents/notes/requirements/music.md` | Editor parity checklist — BACKLOG · Issue #288 |
 | 70. CAD sketch remainder parity | P2 | no | — | `.agents/notes/requirements/fusion360.md` | 628 checked 123 open · Editor parity checklist — BACKLOG · Issue #287 |
 | 71. CAD solid modelling parity | P2 | no | — | `.agents/notes/requirements/fusion360.md` | Editor parity checklist — BACKLOG · Issue #287 |
-| 72. Vector transforms envelopes parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | 492 checked 228 open · Editor parity checklist — BACKLOG · Issue #286 |
+| 72. Vector transforms envelopes parity | P2 | yes | `agent/annie-even-72-74` | `.agents/notes/requirements/illustrator.md`, `packages/client/src/lib/illustrator/transform-again.ts` | 492 checked 228 open · Slice on branch: Transform Again engine (record last dialog transform, Ctrl+D repeat with copy chaining, absolute vs reference pivot, named refusals; `illustrator.transformAgain` auto-MCP; canvas key wiring remains) · Editor parity checklist — BACKLOG · Issue #286 |
 | 73. Vector file formats parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | Editor parity checklist — BACKLOG · Issue #286 |
-| 74. Vector customisation parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | Editor parity checklist — BACKLOG · Issue #286 |
+| 74. Vector customisation parity | P2 | yes | `agent/annie-even-72-74` | `.agents/notes/requirements/illustrator.md`, `packages/client/src/lib/illustrator/context-menu.ts` | Slice on branch: target-aware context-menu engine (object/group/layer/artboard/canvas/text/placed-image/guide catalogue, named disabled reasons, user hide/order/separator config with unknown ids reported; `illustrator.contextMenu` auto-MCP; menu rendering remains) · Editor parity checklist — BACKLOG · Issue #286 |
 | 75. Document Mailings parity | P2 | no | — | `.agents/notes/requirements/document.md` | 561 checked 241 open · Editor parity checklist — BACKLOG · Issue #284 |
 | 76. Document Review parity | P2 | no | — | `.agents/notes/requirements/document.md` | Editor parity checklist — BACKLOG · Issue #284 |
 | 77. Document remaining checklist sections | P2 | no | — | `.agents/notes/requirements/document.md` | Editor parity checklist — BACKLOG · Issue #284 |
