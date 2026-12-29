@@ -35,7 +35,7 @@ updated: 2026-12-29
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
 | 1. Clean merged branches and worktrees | P0 | no | — | open PRs into `dev`, `scripts/land-all.ts`, `scripts/branch-hygiene*.ts` | Local branches match GitHub after cleanup · Issue #279 |
-| 2. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 6 open boxes, screenshot evidence per flip · Issue #206 |
+| 2. Close UX checklist section: production-grade bar | P0 | yes | `agent/todo-final6-production` | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open box: One voice (§4+§19 14/15) flips when i18n slice lands §19 fully checked; other 5 flipped on measured sections, bar 7/8, specimen `~/workspace/screenshots/todo-final6-production/specimen.png` · Issue #206 |
 | 3. Close UX checklist section: spacing layout consistency | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 6 open boxes, screenshot evidence per flip · Issue #206 |
 | 4. Close UX checklist section: responsive window behaviour | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 5 open boxes, screenshot evidence per flip · Issue #206 |
 | 5. Close UX checklist section: i18n localisation polish | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md`, `src/i18n/`, `tests/unit/i18n-leakage.test.ts` | 1 open box: leakage gated + translated, 31 count keys pluralised; remaining 137 single-form count strings + per-locale screenshot pass · Issue #206 |
