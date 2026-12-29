@@ -7,6 +7,8 @@
  */
 import type { DockviewApi } from 'dockview-react';
 import { useSyncExternalStore } from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { emptyFocusHistory } from '@/lib/window-manager/focus-policy';
 import { defaultWindowsMeta, type WindowsMeta } from '@/lib/window-manager/workspace-model';
 import type { LayoutBlob } from '@/store/app-store';
@@ -59,7 +61,7 @@ let pinnedPanelIdSet: Set<string> | null = null;
 export function loadPinnedPanelIds(): Set<string> {
   if (pinnedPanelIdSet) return pinnedPanelIdSet;
   try {
-    const raw = localStorage.getItem(PINNED_PANEL_IDS_KEY);
+    const raw = readScopedMirror(PINNED_PANEL_IDS_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     pinnedPanelIdSet = new Set(
       Array.isArray(parsed)
@@ -75,7 +77,7 @@ export function loadPinnedPanelIds(): Set<string> {
 }
 export function savePinnedPanelIds() {
   try {
-    localStorage.setItem(PINNED_PANEL_IDS_KEY, JSON.stringify([...loadPinnedPanelIds()]));
+    writeScopedMirror(PINNED_PANEL_IDS_KEY, JSON.stringify([...loadPinnedPanelIds()]));
   } catch {}
 }
 

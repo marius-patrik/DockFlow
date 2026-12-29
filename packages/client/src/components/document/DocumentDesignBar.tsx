@@ -4,6 +4,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { FONT_FAMILIES } from '@/lib/document/character-format';
 import {
   applyColourSet,
@@ -56,7 +58,7 @@ const COLOUR_FIELDS: Array<keyof ThemeColours> = [
 
 export function loadDefaultDesign(): DocumentDesign | null {
   try {
-    const raw = localStorage.getItem(DEFAULT_DESIGN_STORAGE_KEY);
+    const raw = readScopedMirror(DEFAULT_DESIGN_STORAGE_KEY);
     return raw ? normalizeDocumentDesign(JSON.parse(raw)) : null;
   } catch {
     return null;
@@ -132,7 +134,7 @@ export function DocumentDesignBar({
           className="h-7 text-xs"
           onClick={() => {
             try {
-              localStorage.setItem(DEFAULT_DESIGN_STORAGE_KEY, JSON.stringify(design));
+              writeScopedMirror(DEFAULT_DESIGN_STORAGE_KEY, JSON.stringify(design));
             } catch {
               // best-effort
             }

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import type { CellStyleEntry } from '@/lib/sheet-styles';
 import type { CatalogueStyle, Props } from './part-01';
@@ -195,7 +197,7 @@ export function NamedStyleGallery({
   const [sourceId, setSourceId] = useState('');
   const [onConflict, setOnConflict] = useState<'skip' | 'overwrite' | 'rename'>('skip');
   const [density, setDensity] = useState<'compact' | 'comfortable'>(() =>
-    localStorage.getItem(DENSITY_KEY) === 'comfortable' ? 'comfortable' : 'compact',
+    readScopedMirror(DENSITY_KEY) === 'comfortable' ? 'comfortable' : 'compact',
   );
 
   const refresh = useCallback(
@@ -250,7 +252,7 @@ export function NamedStyleGallery({
           onClick={() => {
             const next = density === 'compact' ? 'comfortable' : 'compact';
             setDensity(next);
-            localStorage.setItem(DENSITY_KEY, next);
+            writeScopedMirror(DENSITY_KEY, next);
           }}
         >
           {t(`sheet.styles.${density}`)}

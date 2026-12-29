@@ -7,6 +7,8 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
@@ -30,7 +32,7 @@ const STATE_KEY = 'dockflow.video.extensions';
 
 function loadState(): ExtensionState {
   try {
-    return normalizeExtensionState(JSON.parse(localStorage.getItem(STATE_KEY) ?? 'null'));
+    return normalizeExtensionState(JSON.parse(readScopedMirror(STATE_KEY) ?? 'null'));
   } catch {
     return normalizeExtensionState(null);
   }
@@ -64,7 +66,7 @@ export function VideoExtensionsSection({
 
   const persist = (next: ExtensionState) => {
     setState(next);
-    localStorage.setItem(STATE_KEY, JSON.stringify(next));
+    writeScopedMirror(STATE_KEY, JSON.stringify(next));
   };
 
   const resolve = useMutation(

@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openSearchEditor } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
@@ -24,7 +26,7 @@ const HISTORY_KEY = 'dockflow-search-history-v1';
 
 function loadHistory(): string[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(readScopedMirror(HISTORY_KEY) ?? '[]');
     return Array.isArray(parsed)
       ? parsed.filter((item): item is string => typeof item === 'string').slice(0, 20)
       : [];
@@ -232,7 +234,7 @@ export function SearchView() {
     if (value.length < 2) return;
     const next = [value, ...history.filter((item) => item !== value)].slice(0, 20);
     setHistory(next);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    writeScopedMirror(HISTORY_KEY, JSON.stringify(next));
   };
 
   if (!session) {

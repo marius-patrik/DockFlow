@@ -3,6 +3,8 @@ import { Disc3, Heart, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { addToWishlist, parseWishlist, type WishlistEntry } from '@/lib/music-catalogue-depth';
 import { useTRPC } from '@/lib/trpc';
 
@@ -10,7 +12,7 @@ const WISHLIST_KEY = 'dockflow.music.wishlist';
 
 function loadWishlist(): WishlistEntry[] {
   try {
-    return parseWishlist(JSON.parse(localStorage.getItem(WISHLIST_KEY) ?? '[]'));
+    return parseWishlist(JSON.parse(readScopedMirror(WISHLIST_KEY) ?? '[]'));
   } catch {
     return [];
   }
@@ -31,7 +33,7 @@ export function MusicCatalogueView() {
   const [wishlist, setWishlist] = useState<WishlistEntry[]>(loadWishlist);
 
   useEffect(() => {
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    writeScopedMirror(WISHLIST_KEY, JSON.stringify(wishlist));
   }, [wishlist]);
 
   const providers = useQuery(trpc.music.catalogueProviders.queryOptions());

@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { compileNets, type Schematic } from '@/lib/kicad/schematic';
 import {
@@ -201,7 +203,7 @@ export function SimulationPanel({
   const setupKey = `dockflow-kicad-sim-setups-${accountKey}`;
   const [setups, setSetups] = useState<SimulationSetup[]>(() => {
     try {
-      const raw = localStorage.getItem(setupKey);
+      const raw = readScopedMirror(setupKey);
       return raw ? (JSON.parse(raw) as SimulationSetup[]) : [];
     } catch {
       return [];
@@ -334,7 +336,7 @@ export function SimulationPanel({
     };
     const next = [...setups.filter((entry) => entry.name !== setup.name), setup];
     setSetups(next);
-    localStorage.setItem(setupKey, JSON.stringify(next));
+    writeScopedMirror(setupKey, JSON.stringify(next));
   };
 
   const restoreSetup = (setup: SimulationSetup) => {

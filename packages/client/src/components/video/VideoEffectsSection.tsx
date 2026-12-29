@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   chainAdd,
   chainCost,
@@ -25,7 +27,7 @@ const PRESETS_KEY = 'dockflow.video.effectsPresets';
 
 function loadChain(): VideoChainEntry[] {
   try {
-    return normaliseChain(JSON.parse(localStorage.getItem(CHAIN_KEY) ?? '[]'));
+    return normaliseChain(JSON.parse(readScopedMirror(CHAIN_KEY) ?? '[]'));
   } catch {
     return [];
   }
@@ -33,7 +35,7 @@ function loadChain(): VideoChainEntry[] {
 
 function loadPresets(): VideoChainPreset[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(PRESETS_KEY) ?? '[]');
+    const raw: unknown = JSON.parse(readScopedMirror(PRESETS_KEY) ?? '[]');
     if (!Array.isArray(raw)) return [];
     return raw
       .map((entry) => parseChainPreset(typeof entry === 'string' ? entry : JSON.stringify(entry)))
@@ -65,13 +67,13 @@ export function VideoEffectsSection() {
 
   const setChain = (next: VideoChainEntry[]) => {
     setChainState(next);
-    localStorage.setItem(CHAIN_KEY, JSON.stringify(next));
+    writeScopedMirror(CHAIN_KEY, JSON.stringify(next));
   };
   const savePreset = () => {
     const name = presetName.trim() || t('video.effects.preset');
     const next = [...presets.filter((preset) => preset.name !== name), { name, entries: chain }];
     setPresets(next);
-    localStorage.setItem(PRESETS_KEY, JSON.stringify(next.map(serialiseChainPreset)));
+    writeScopedMirror(PRESETS_KEY, JSON.stringify(next.map(serialiseChainPreset)));
     setPresetName('');
   };
 

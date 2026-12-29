@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { GitHubTemplate, TemplateField } from '@/lib/github-thread-discovery';
 import {
   parseSavedThreadFilters,
@@ -45,16 +47,16 @@ export function ThreadFilterBar({
   const { t } = useTranslation();
   const [draft, setDraft] = useState(value);
   const [saved, setSaved] = useState<SavedThreadFilter[]>(() =>
-    parseSavedThreadFilters(localStorage.getItem(SAVED_THREAD_FILTERS_KEY), kind),
+    parseSavedThreadFilters(readScopedMirror(SAVED_THREAD_FILTERS_KEY), kind),
   );
   const [savedName, setSavedName] = useState('');
   const persist = (next: SavedThreadFilter[]) => {
     setSaved(next);
     const other = parseSavedThreadFilters(
-      localStorage.getItem(SAVED_THREAD_FILTERS_KEY),
+      readScopedMirror(SAVED_THREAD_FILTERS_KEY),
       kind === 'issue' ? 'pull' : 'issue',
     );
-    localStorage.setItem(SAVED_THREAD_FILTERS_KEY, JSON.stringify([...next, ...other]));
+    writeScopedMirror(SAVED_THREAD_FILTERS_KEY, JSON.stringify([...next, ...other]));
   };
   const saveCurrent = () => {
     const derived =

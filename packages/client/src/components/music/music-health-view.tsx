@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPC } from '@/lib/trpc';
 
 function formatBytes(bytes: number): string {
@@ -33,7 +35,7 @@ export function MusicHealthView() {
   const queryClient = useQueryClient();
   const [deepProbe, setDeepProbe] = useState(false);
   const [quotaGb, setQuotaGb] = useState<number>(() => {
-    const stored = Number(localStorage.getItem('dockflow.music.quotaGb'));
+    const stored = Number(readScopedMirror('dockflow.music.quotaGb'));
     return Number.isFinite(stored) && stored > 0 ? stored : 0;
   });
   const restoreRef = useRef<HTMLInputElement | null>(null);
@@ -166,7 +168,7 @@ export function MusicHealthView() {
               unit="GB"
               onChange={(value) => {
                 setQuotaGb(value);
-                localStorage.setItem('dockflow.music.quotaGb', String(value));
+                writeScopedMirror('dockflow.music.quotaGb', String(value));
               }}
               className="w-28"
             />

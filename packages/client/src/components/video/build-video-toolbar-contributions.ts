@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
   Square,
 } from 'lucide-react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import type { ToolbarContributions } from '@/lib/toolbar';
 import type { AudioEffectsState } from '@/lib/video-audio';
 import { formatAudioTrackLabel } from '@/lib/video-audio-codecs';
@@ -183,7 +184,7 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
         submenu: (() => {
           try {
             const parsed = JSON.parse(
-              localStorage.getItem('dockflow.video.renderers') ?? '[]',
+              readScopedMirror('dockflow.video.renderers') ?? '[]',
             ) as Array<{
               descriptionUrl?: string;
               friendlyName?: string | null;

@@ -7,6 +7,8 @@ import { CollaborationRequiredField } from '@/components/cad/collaboration-requi
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type CadCollaborationFormMessages,
   cadCollaborationFormErrors,
@@ -77,7 +79,7 @@ export function CollaborationSection({
   const drawing = useRef<{ x: number; y: number }[] | null>(null);
   const [queue, setQueue] = useState<QueuedOp[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('cad-offline-queue') ?? '[]') as QueuedOp[];
+      return JSON.parse(readScopedMirror('cad-offline-queue') ?? '[]') as QueuedOp[];
     } catch {
       return [];
     }
@@ -158,7 +160,7 @@ export function CollaborationSection({
 
   const persistQueue = (next: QueuedOp[]) => {
     setQueue(next);
-    localStorage.setItem('cad-offline-queue', JSON.stringify(next));
+    writeScopedMirror('cad-offline-queue', JSON.stringify(next));
   };
 
   const data = state.data;

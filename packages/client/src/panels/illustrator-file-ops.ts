@@ -1,4 +1,6 @@
 import i18n from '@/i18n';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { proxyPaint, setProxyPaint } from '@/lib/illustrator/appearance';
 import {
@@ -42,8 +44,8 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const markSaved = (id: number | null) => {
     const now = Date.now();
     setLastSavedAt(now);
-    localStorage.setItem('dockflow:illustrator:last-saved', String(now));
-    localStorage.removeItem('dockflow:illustrator:recovery');
+    writeScopedMirror('dockflow:illustrator:last-saved', String(now));
+    removeScopedMirror('dockflow:illustrator:recovery');
     setSavedId(id);
     setSessionFlags((flags) => ({ ...flags, dirty: false, isCopy: false, readOnly: false }));
   };

@@ -1,3 +1,4 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '../browser-url';
 import type { BrowserEngineConfig } from './browser-engine-config';
 import { browserEngineState } from './browser-engine-state';
@@ -55,7 +56,7 @@ export function ensureBrowserEngine(
       // is the channel. Refresh it in case activation swapped workers.
       browserEngineState.activeWorker = registration.active ?? browserEngineState.activeWorker;
       sendBrowserConfig(config);
-      const dump = localStorage.getItem(COOKIE_STORAGE_KEY);
+      const dump = readScopedMirror(COOKIE_STORAGE_KEY);
       if (dump) {
         postToServiceWorker({ type: 'dockflow-browser:load-cookies', profile: 'normal', dump });
       }

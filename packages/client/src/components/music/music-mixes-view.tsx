@@ -3,6 +3,7 @@ import { Play, Save, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/music-shell';
 import { useTRPC } from '@/lib/trpc';
@@ -12,7 +13,7 @@ const FOLLOWED_KEY = 'dockflow.music.followedArtists';
 
 function followedArtistNames(): string[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(FOLLOWED_KEY) ?? '[]') as unknown;
+    const parsed = JSON.parse(readScopedMirror(FOLLOWED_KEY) ?? '[]') as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed
       .map((entry) =>

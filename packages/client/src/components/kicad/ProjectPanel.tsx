@@ -4,6 +4,8 @@ import { ProjectHomeSection } from '@/components/kicad/ProjectHomeSection';
 import { ProjectSettingsSection } from '@/components/kicad/ProjectSettingsSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
 import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';
@@ -44,7 +46,7 @@ export function ProjectPanel({
   type SnapshotEntry = { id: string; label: string; createdAt: number; files: number };
   const [snapshots, setSnapshots] = useState<SnapshotEntry[]>(() => {
     try {
-      const raw = localStorage.getItem(`dockflow-kicad-snapshots-${accountKey}`);
+      const raw = readScopedMirror(`dockflow-kicad-snapshots-${accountKey}`);
       return raw ? (JSON.parse(raw) as SnapshotEntry[]) : [];
     } catch {
       return [];
@@ -102,7 +104,7 @@ export function ProjectPanel({
     ].slice(0, 50);
     setSnapshots(next);
     try {
-      localStorage.setItem(`dockflow-kicad-snapshots-${accountKey}`, JSON.stringify(next));
+      writeScopedMirror(`dockflow-kicad-snapshots-${accountKey}`, JSON.stringify(next));
     } catch {
       // Snapshot list is a convenience mirror; the snapshot itself is returned above.
     }

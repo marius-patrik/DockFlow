@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board } from '@/lib/kicad/board';
 import {
   applyTitleBlockToBoard,
@@ -62,7 +64,7 @@ export function ProjectHomeSection({
   const storageKey = `dockflow-kicad-recent-${accountKey}`;
   const [recent, setRecent] = useState<RecentProject[]>(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
+      const raw = readScopedMirror(storageKey);
       const parsed = raw ? normalizeRecentProjects(JSON.parse(raw)) : [];
       return parsed.length
         ? parsed
@@ -91,7 +93,7 @@ export function ProjectHomeSection({
   const persistRecent = (next: RecentProject[]) => {
     setRecent(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      writeScopedMirror(storageKey, JSON.stringify(next));
     } catch {
       // Recent list is a convenience mirror; state above still applies.
     }

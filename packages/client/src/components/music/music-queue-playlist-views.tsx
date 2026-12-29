@@ -13,6 +13,8 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   dedupeQueue,
   emptyQueue,
@@ -61,10 +63,10 @@ export function MusicQueueView({
   const { t, i18n } = useTranslation();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [prefs, setPrefs] = useState<MusicQueueDepthPrefs>(() =>
-    parseQueueDepthPrefs(localStorage.getItem('dockflow.music.queueDepth')),
+    parseQueueDepthPrefs(readScopedMirror('dockflow.music.queueDepth')),
   );
   useEffect(() => {
-    localStorage.setItem('dockflow.music.queueDepth', JSON.stringify(prefs));
+    writeScopedMirror('dockflow.music.queueDepth', JSON.stringify(prefs));
   }, [prefs]);
   const formatDuration = formatMusicDuration;
   const summary = queueSummary(queue);

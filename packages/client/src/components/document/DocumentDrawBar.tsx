@@ -7,6 +7,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   addPen,
   applyInkToShape,
@@ -64,7 +66,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
   );
   const [pens, setPens] = useState<PenDefinition[]>(() => {
     try {
-      return normalizePenSet(JSON.parse(localStorage.getItem(PEN_STORAGE) ?? 'null'));
+      return normalizePenSet(JSON.parse(readScopedMirror(PEN_STORAGE) ?? 'null'));
     } catch {
       return normalizePenSet(null);
     }
@@ -92,7 +94,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
 
   useEffect(() => {
     try {
-      localStorage.setItem(PEN_STORAGE, JSON.stringify(pens));
+      writeScopedMirror(PEN_STORAGE, JSON.stringify(pens));
     } catch {
       // Pen set persistence is best-effort.
     }

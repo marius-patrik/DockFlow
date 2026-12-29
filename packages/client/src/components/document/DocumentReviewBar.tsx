@@ -3,6 +3,8 @@ import { XIcon } from 'lucide-animated';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   compareDocuments,
@@ -287,7 +289,7 @@ export function DocumentReviewBar({
               onClick={() => {
                 const text = selectionText || paragraphsOf(editor).join(' ');
                 const readAloud = normalizeReadAloud(
-                  JSON.parse(localStorage.getItem('dockflow-document-read-aloud') ?? '{}'),
+                  JSON.parse(readScopedMirror('dockflow-document-read-aloud') ?? '{}'),
                 );
                 for (const sentence of splitReadAloudSentences(text)) {
                   const utterance = new SpeechSynthesisUtterance(sentence.text);
@@ -570,7 +572,7 @@ export function DocumentReviewBar({
                 onChange={(e) => {
                   const next = { ...display, balloons: e.target.checked };
                   setDisplay(next);
-                  localStorage.setItem('dockflow-document-track-display', JSON.stringify(next));
+                  writeScopedMirror('dockflow-document-track-display', JSON.stringify(next));
                 }}
               />
               {t('document.reviewBalloons', 'Balloons')}

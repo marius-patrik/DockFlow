@@ -1,3 +1,5 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 /** Frecency record for one palette entry. */
 export interface PaletteUsageEntry {
   count: number;
@@ -11,7 +13,7 @@ const MAX_ENTRIES = 200;
 
 export function loadPaletteUsage(): PaletteUsage {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedMirror(STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as PaletteUsage;
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -29,7 +31,7 @@ export function recordPaletteUse(id: string, now: number = Date.now()): void {
     const entries = Object.entries(usage)
       .sort((a, b) => b[1].lastUsedAt - a[1].lastUsedAt)
       .slice(0, MAX_ENTRIES);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
+    writeScopedMirror(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
   } catch {
     // Storage unavailable (private mode): frecency is best-effort.
   }

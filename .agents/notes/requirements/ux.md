@@ -1046,9 +1046,11 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   run `requestSignOut`, which names every dirty file in a confirm dialog
   and keeps the session on cancel; clean buffers sign out directly.
   Unsynced-work warning and mirror-leak audit remain, box stays open.)
-  (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
-  hot-exit buffers, untitled buffer, terminal scrollback, layout
-  history; legacy unscoped buffer keys removed unread.)
+  (Every localStorage mirror is account-scoped through the scoped
+  mirror trio — raw access confined to the mechanism, explicit-account
+  keys and vendor key props, gate-tested; legacy and anonymous copies
+  adopt once into the first signed-in account; backup export carries
+  only the current account's entries plus the device server registry.)
   Evidence 2026-12-29: sign-out warns on dirty files + unsynced/pending-conflict state; content mirrors account-scoped with legacy adoption.
 - [x] **P2** "Time machine" layout history: step back through workspace
   arrangements. (TODO row 47 slice: every distinct arrangement saved

@@ -6,6 +6,8 @@ import {
   updateAllEditorFields,
 } from '@/components/document/DocumentFieldsBar';
 import { insertPageBreak } from '@/components/document/DocumentInsertBar';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
@@ -693,8 +695,8 @@ export function runDocumentShortcut(slug: string, ctx: ShortcutActionContext): b
       ctx.openReview('thesaurus');
       return true;
     case 'track-changes': {
-      const on = localStorage.getItem(TRACK_CHANGES_KEY) !== '1';
-      localStorage.setItem(TRACK_CHANGES_KEY, on ? '1' : '0');
+      const on = readScopedMirror(TRACK_CHANGES_KEY) !== '1';
+      writeScopedMirror(TRACK_CHANGES_KEY, on ? '1' : '0');
       ctx.openReview('tracking');
       return true;
     }

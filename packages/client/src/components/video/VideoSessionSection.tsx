@@ -3,6 +3,8 @@ import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type AudioFocusPolicy,
   exportVideoState,
@@ -22,7 +24,7 @@ interface SessionPrefs {
 
 function loadPrefs(): SessionPrefs {
   try {
-    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as Partial<SessionPrefs>;
+    const raw = JSON.parse(readScopedMirror(PREFS_KEY) ?? '{}') as Partial<SessionPrefs>;
     return {
       focusPolicy: raw.focusPolicy ?? 'pause-others',
       duckLevel: typeof raw.duckLevel === 'number' ? raw.duckLevel : 0.25,
@@ -47,7 +49,7 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
   const update = (patch: Partial<SessionPrefs>) => {
     const next = { ...prefs, ...patch };
     setPrefs(next);
-    localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+    writeScopedMirror(PREFS_KEY, JSON.stringify(next));
   };
   const sleep = useMemo(
     () =>

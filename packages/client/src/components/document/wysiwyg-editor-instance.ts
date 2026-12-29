@@ -4,6 +4,7 @@ import { followDocumentLink } from '@/components/document/DocumentLinksBar';
 import { preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
 import type { EditingRange } from '@/components/document/document-editing';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import {
   type AutoCorrectOptions,
   autoCorrectBeforeCursor,
@@ -58,11 +59,11 @@ export function useWysiwygEditorInstance({
       // the completed word (capitalisation, replacements, math).
       handleTextInput: (view, from, to, text) => {
         // Track changes (§9): inserted text carries a revision mark.
-        if (localStorage.getItem(TRACK_CHANGES_KEY) === '1' && from === to) {
+        if (readScopedMirror(TRACK_CHANGES_KEY) === '1' && from === to) {
           const mark = view.state.schema.marks.revision?.create({
             id: `rev-${Date.now().toString(36)}`,
             kind: 'insert',
-            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '',
+            author: readScopedMirror(REVIEW_AUTHOR_KEY) ?? '',
             createdAt: Date.now(),
             detail: '',
           });

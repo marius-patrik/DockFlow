@@ -7,6 +7,8 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
@@ -75,7 +77,7 @@ export function VideoNetworkSection({
   const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('dockflow.video.streamingSettings');
+      const raw = readScopedMirror('dockflow.video.streamingSettings');
       if (raw) {
         const parsed = JSON.parse(raw) as { cache?: unknown; reconnect?: unknown };
         setCache(normalizeCacheSettings(parsed.cache as never));
@@ -88,7 +90,7 @@ export function VideoNetworkSection({
   const persistSettings = (nextCache: typeof cache, nextReconnect: typeof reconnect) => {
     setCache(nextCache);
     setReconnect(nextReconnect);
-    localStorage.setItem(
+    writeScopedMirror(
       'dockflow.video.streamingSettings',
       JSON.stringify({ cache: nextCache, reconnect: nextReconnect }),
     );

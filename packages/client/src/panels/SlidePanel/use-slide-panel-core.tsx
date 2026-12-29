@@ -8,6 +8,7 @@ import { type DrawState, IDLE_DRAW } from '@/components/slide/SlideDrawSection';
 import { loadEditingPrefs, type SlideEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { toast } from '@/components/ui/toast';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { clickStepCount } from '@/lib/slide-animations';
@@ -131,7 +132,7 @@ export function useSlidePanelCore() {
   useEffect(() => {
     const timer = setInterval(() => {
       if (dirty) {
-        localStorage.setItem(
+        writeScopedMirror(
           RECOVERY_KEY,
           JSON.stringify({ deckId, savedAt: Date.now(), deck: deckRef.current }),
         );

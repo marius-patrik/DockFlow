@@ -10,6 +10,7 @@ import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
@@ -631,7 +632,7 @@ export function SlidePanel() {
             setDirty(true);
           }}
           onDiscardRecovery={() => {
-            localStorage.removeItem(RECOVERY_KEY);
+            removeScopedMirror(RECOVERY_KEY);
             setRecovery(null);
           }}
           pasteOptions={clipboard.pasteOptions}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useVideoWindow } from '@/components/video/use-video-window';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { registerCommand } from '@/lib/keybindings';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -360,7 +361,7 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
       setWindowPrefs((prior) => {
         if (prior.miniPlayer) return prior;
         const next = { ...prior, miniPlayer: true };
-        localStorage.setItem('dockflow.video.windowPrefs', JSON.stringify(next));
+        writeScopedMirror('dockflow.video.windowPrefs', JSON.stringify(next));
         return next;
       });
     };

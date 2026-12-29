@@ -2,6 +2,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import {
   applyPcmPlan,
@@ -43,7 +45,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
     usage: UsageState;
   }>(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
+      const raw = readScopedMirror(storageKey);
       if (raw) return JSON.parse(raw);
     } catch {
       /* fresh state below */
@@ -56,7 +58,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
   });
   const save = (next: typeof state) => {
     setState(next);
-    localStorage.setItem(storageKey, JSON.stringify(next));
+    writeScopedMirror(storageKey, JSON.stringify(next));
   };
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<'all' | LibraryKind>('all');

@@ -16,6 +16,8 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
 import { omitUndefined } from '@/lib/omit-undefined';
@@ -44,7 +46,7 @@ const RUNNERS: TestRunner[] = ['bun', 'vitest', 'jest', 'node'];
 
 function loadPrefs(): TestingPrefs {
   try {
-    return normalizeTestingPrefs(JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null'));
+    return normalizeTestingPrefs(JSON.parse(readScopedMirror(PREFS_KEY) ?? 'null'));
   } catch {
     return DEFAULT_TESTING_PREFS;
   }
@@ -74,7 +76,7 @@ export function TestingView() {
     setPrefs((prev) => {
       const next = normalizeTestingPrefs({ ...prev, ...patch });
       try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+        writeScopedMirror(PREFS_KEY, JSON.stringify(next));
       } catch {
         // storage unavailable: prefs stay session-local
       }

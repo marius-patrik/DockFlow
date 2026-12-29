@@ -20,6 +20,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
@@ -39,7 +41,7 @@ export const SAVED_NOTIFICATIONS_KEY = 'dockflow:github-saved-notifications';
 
 export function loadSavedSearches(): SavedGitHubSearch[] {
   try {
-    return parseSavedSearches(localStorage.getItem(SAVED_SEARCHES_KEY));
+    return parseSavedSearches(readScopedMirror(SAVED_SEARCHES_KEY));
   } catch {
     return [];
   }
@@ -202,7 +204,7 @@ export function GlobalSearch({
     });
     setSaved(next);
     try {
-      localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next));
+      writeScopedMirror(SAVED_SEARCHES_KEY, JSON.stringify(next));
     } catch {
       // storage unavailable; saved list still works for the session
     }
@@ -213,7 +215,7 @@ export function GlobalSearch({
     const next = saved.filter((item) => !(item.type === entry.type && item.query === entry.query));
     setSaved(next);
     try {
-      localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next));
+      writeScopedMirror(SAVED_SEARCHES_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }

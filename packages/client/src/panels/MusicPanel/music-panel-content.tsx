@@ -33,6 +33,8 @@ import { MusicSourcesView } from '@/components/music/music-sources-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { abLoopJump, advanceAbLoop } from '@/lib/music-playback';
 import {
   introSkipDue,
@@ -279,7 +281,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 ) {
                   resumeSavedAtRef.current = Date.now();
                   const map = recordResume(
-                    parseResumeMap(localStorage.getItem('dockflow.music.resume')),
+                    parseResumeMap(readScopedMirror('dockflow.music.resume')),
                     `track:${nowPlaying.trackId}`,
                     {
                       positionSec: audio.currentTime,
@@ -287,7 +289,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                       updatedAtMs: Date.now(),
                     },
                   );
-                  localStorage.setItem('dockflow.music.resume', JSON.stringify(map));
+                  writeScopedMirror('dockflow.music.resume', JSON.stringify(map));
                 }
                 if (introSkipDue(prefs, audio.currentTime) && !nowPlaying.live) {
                   stepQueue(1, true);

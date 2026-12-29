@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   defaultDeviceName,
   detectDeviceKind,
@@ -25,10 +27,10 @@ const DEVICE_ID_KEY = 'dockflow.music.deviceId';
 const DEVICE_NAME_KEY = 'dockflow.music.deviceName';
 
 function loadDeviceId(): string {
-  const stored = localStorage.getItem(DEVICE_ID_KEY);
+  const stored = readScopedMirror(DEVICE_ID_KEY);
   if (isMusicDeviceId(stored)) return stored;
   const id = crypto.randomUUID().replaceAll('-', '');
-  localStorage.setItem(DEVICE_ID_KEY, id);
+  writeScopedMirror(DEVICE_ID_KEY, id);
   return id;
 }
 
@@ -50,7 +52,7 @@ export function useMusicDevices(args: {
   const [deviceId] = useState(loadDeviceId);
   const [deviceName, setDeviceNameState] = useState(
     () =>
-      localStorage.getItem(DEVICE_NAME_KEY) ||
+      readScopedMirror(DEVICE_NAME_KEY) ||
       defaultDeviceName(navigator.userAgent, navigator.platform),
   );
   const kind = detectDeviceKind(navigator.userAgent, navigator.platform);
@@ -65,7 +67,7 @@ export function useMusicDevices(args: {
 
   const setDeviceName = useCallback((name: string) => {
     setDeviceNameState(name);
-    localStorage.setItem(DEVICE_NAME_KEY, name);
+    writeScopedMirror(DEVICE_NAME_KEY, name);
   }, []);
 
   useEffect(() => {

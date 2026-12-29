@@ -1,9 +1,10 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import type { BrowserTabState } from './browser-tab-state';
 import { SESSION_STORAGE_KEY } from './storage-keys';
 
 export function loadLocalBrowserSession(): BrowserTabState[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? '[]') as unknown;
+    const parsed = JSON.parse(readScopedMirror(SESSION_STORAGE_KEY) ?? '[]') as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
       (tab): tab is BrowserTabState =>

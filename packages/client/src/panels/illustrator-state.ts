@@ -234,7 +234,7 @@ export function useIllustratorState() {
   const [drawingOptions, setDrawingOptions] = useState<DrawingOptions>(() => {
     try {
       return normalizeDrawingOptions(
-        JSON.parse(localStorage.getItem('dockflow:illustrator:drawing') ?? 'null'),
+        JSON.parse(readScopedMirror('dockflow:illustrator:drawing') ?? 'null'),
       );
     } catch {
       return defaultDrawingOptions();
@@ -246,7 +246,7 @@ export function useIllustratorState() {
     try {
       return {
         ...defaultPaintOptions(),
-        ...JSON.parse(localStorage.getItem('dockflow:illustrator:paint') ?? 'null'),
+        ...JSON.parse(readScopedMirror('dockflow:illustrator:paint') ?? 'null'),
       };
     } catch {
       return defaultPaintOptions();
@@ -356,8 +356,8 @@ export function useIllustratorState() {
     writeScopedMirror(STORAGE_KEY, JSON.stringify(doc));
   }, [doc]);
   useEffect(() => {
-    localStorage.setItem('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));
-    localStorage.setItem('dockflow:illustrator:paint', JSON.stringify(paintOptions));
+    writeScopedMirror('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));
+    writeScopedMirror('dockflow:illustrator:paint', JSON.stringify(paintOptions));
   }, [drawingOptions, paintOptions]);
   // Recovery: offer a snapshot newer than the last explicit save (§1).
   useEffect(() => {
@@ -365,7 +365,7 @@ export function useIllustratorState() {
       const raw = readScopedMirror('dockflow:illustrator:recovery');
       const offer = recoveryOffer(
         normalizeRecovery(raw ? JSON.parse(raw) : null),
-        Number(localStorage.getItem('dockflow:illustrator:last-saved') ?? 0),
+        Number(readScopedMirror('dockflow:illustrator:last-saved') ?? 0),
       );
       if (offer) {
         void requestConfirm({
@@ -395,7 +395,7 @@ export function useIllustratorState() {
       try {
         settings = {
           ...settings,
-          ...JSON.parse(localStorage.getItem('dockflow:illustrator:autosave') ?? '{}'),
+          ...JSON.parse(readScopedMirror('dockflow:illustrator:autosave') ?? '{}'),
         };
       } catch {
         /* defaults */

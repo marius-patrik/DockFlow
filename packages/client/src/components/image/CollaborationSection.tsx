@@ -5,6 +5,8 @@ import { focusFormField } from '@/components/FormErrorSummary';
 import { CollabRequiredField } from '@/components/image/collab-required-field';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -72,7 +74,7 @@ export function CollaborationSection({
   const [log, setLog] = useState<string[]>([]);
   const [queuedComments, setQueuedComments] = useState<QueuedComment[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(`dockflow-image-queued-comments-${doc.id}`) ?? '[]');
+      return JSON.parse(readScopedMirror(`dockflow-image-queued-comments-${doc.id}`) ?? '[]');
     } catch {
       return [];
     }
@@ -165,7 +167,7 @@ export function CollaborationSection({
   useEffect(() => {
     if (state.data) {
       try {
-        localStorage.setItem(
+        writeScopedMirror(
           `dockflow-image-collab-cache-${doc.id}`,
           JSON.stringify({
             role: state.data.role,
@@ -183,7 +185,7 @@ export function CollaborationSection({
   const persistQueued = (next: QueuedComment[]) => {
     setQueuedComments(next);
     try {
-      localStorage.setItem(`dockflow-image-queued-comments-${doc.id}`, JSON.stringify(next));
+      writeScopedMirror(`dockflow-image-queued-comments-${doc.id}`, JSON.stringify(next));
     } catch {
       // Queue is best-effort.
     }
@@ -261,7 +263,7 @@ export function CollaborationSection({
   const data = state.data;
   const cached = (() => {
     try {
-      return JSON.parse(localStorage.getItem(`dockflow-image-collab-cache-${doc.id}`) ?? 'null');
+      return JSON.parse(readScopedMirror(`dockflow-image-collab-cache-${doc.id}`) ?? 'null');
     } catch {
       return null;
     }

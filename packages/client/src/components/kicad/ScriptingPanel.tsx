@@ -2,6 +2,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { Schematic } from '@/lib/kicad/schematic';
@@ -36,7 +38,7 @@ export function ScriptingPanel({
   const storageKey = `dockflow-kicad-scripting-${accountKey}`;
   const [source, setSource] = useState<string>(() => {
     try {
-      return localStorage.getItem(storageKey) ?? EXAMPLE_SCRIPTS[0]?.source ?? '';
+      return readScopedMirror(storageKey) ?? EXAMPLE_SCRIPTS[0]?.source ?? '';
     } catch {
       return EXAMPLE_SCRIPTS[0]?.source ?? '';
     }
@@ -94,7 +96,7 @@ export function ScriptingPanel({
   const editSource = (next: string) => {
     setSource(next);
     try {
-      localStorage.setItem(storageKey, next);
+      writeScopedMirror(storageKey, next);
     } catch {
       /* storage unavailable */
     }

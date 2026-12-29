@@ -5,6 +5,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPC } from '@/lib/trpc';
 import { CAST_STATUS, RENDERER_PROFILES } from '@/lib/video-cast';
 
@@ -28,7 +30,7 @@ const RENDERERS_KEY = 'dockflow.video.renderers';
 
 export function loadCachedRenderers(): CachedRenderer[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(RENDERERS_KEY) ?? '[]') as unknown;
+    const parsed = JSON.parse(readScopedMirror(RENDERERS_KEY) ?? '[]') as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
       (entry): entry is CachedRenderer =>
@@ -73,7 +75,7 @@ export function VideoCastSection({
           canBrowse: device.canBrowse,
         }));
         setRenderers(found);
-        localStorage.setItem(RENDERERS_KEY, JSON.stringify(found));
+        writeScopedMirror(RENDERERS_KEY, JSON.stringify(found));
         const firstRenderer = found.find((device) => device.canRender);
         if (firstRenderer) setSelected(firstRenderer.descriptionUrl);
         toast.add({

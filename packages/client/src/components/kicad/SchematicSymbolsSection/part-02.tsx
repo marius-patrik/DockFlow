@@ -11,6 +11,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ctxAttrs } from '@/lib/context-target';
 import {
   applySymbolProperties,
@@ -65,7 +67,7 @@ export function SchematicSymbolsSection(props: Props) {
   const storageKey = `dockflow-kicad-symbol-chooser-${props.accountKey}`;
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
+      const raw = readScopedMirror(storageKey);
       if (raw) setChooserState(normalizeSymbolChooserState(JSON.parse(raw)));
     } catch {
       // Corrupt persisted chooser state falls back to empty.
@@ -74,7 +76,7 @@ export function SchematicSymbolsSection(props: Props) {
   const persistChooser = (next: SymbolChooserState) => {
     setChooserState(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      writeScopedMirror(storageKey, JSON.stringify(next));
     } catch {
       // Storage full/blocked: chooser state still applies for the session.
     }
@@ -84,7 +86,7 @@ export function SchematicSymbolsSection(props: Props) {
       setChooserState((current) => {
         const next = recordRecentSymbol(current, props.lastPlacedLibId as string);
         try {
-          localStorage.setItem(storageKey, JSON.stringify(next));
+          writeScopedMirror(storageKey, JSON.stringify(next));
         } catch {
           // See persistChooser.
         }

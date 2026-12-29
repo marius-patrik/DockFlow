@@ -4,6 +4,8 @@
  * mirror, so zod stays out of the shell chunk (perf budget).
  */
 import { z } from 'zod';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { DocumentStateData } from '@/lib/document';
 
 // localStorage mirror: instant restore / offline, Postgres is truth once
@@ -46,7 +48,7 @@ const documentMirrorSchema = z.object({
 
 export function loadDocumentMirror(fileKey: string): DocumentStateData | null {
   try {
-    const raw = localStorage.getItem(MIRROR_PREFIX + fileKey);
+    const raw = readScopedMirror(MIRROR_PREFIX + fileKey);
     if (!raw) return null;
     const parsed = documentMirrorSchema.safeParse(JSON.parse(raw));
     return parsed.success ? (parsed.data as DocumentStateData) : null;
@@ -57,7 +59,7 @@ export function loadDocumentMirror(fileKey: string): DocumentStateData | null {
 
 export function saveDocumentMirror(fileKey: string, state: DocumentStateData): void {
   try {
-    localStorage.setItem(MIRROR_PREFIX + fileKey, JSON.stringify(state));
+    writeScopedMirror(MIRROR_PREFIX + fileKey, JSON.stringify(state));
   } catch {
     // Quota / private mode: mirror is best-effort.
   }

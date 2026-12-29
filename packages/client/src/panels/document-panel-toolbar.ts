@@ -13,6 +13,7 @@ import {
 import { FilePlus2, Save } from 'lucide-react';
 import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   applyMarginPreset,
   type DocumentMode,
@@ -351,7 +352,7 @@ export function useDocumentPanelToolbar({
         checked: sidebarOpen,
         onSelect: () => {
           setSidebarOpen((open) => {
-            localStorage.setItem('dockflow-document-sidebar', open ? 'closed' : 'open');
+            writeScopedMirror('dockflow-document-sidebar', open ? 'closed' : 'open');
             return !open;
           });
         },

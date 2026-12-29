@@ -1,5 +1,7 @@
 import { type MutableRefObject, useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   PASTE_MODES,
   type PasteMode,
@@ -59,7 +61,7 @@ export function useSlideClipboard(params: SlideClipboardParams) {
   const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
   const [clipboardOpen, setClipboardOpen] = useState(false);
   const [defaultPasteMode, setDefaultPasteModeState] = useState<PasteMode>(() => {
-    const stored = localStorage.getItem(SLIDE_PASTE_MODE_KEY);
+    const stored = readScopedMirror(SLIDE_PASTE_MODE_KEY);
     return PASTE_MODES.includes(stored as PasteMode) ? (stored as PasteMode) : 'keep-source';
   });
   const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
@@ -67,7 +69,7 @@ export function useSlideClipboard(params: SlideClipboardParams) {
 
   const setDefaultPasteMode = useCallback((mode: PasteMode) => {
     setDefaultPasteModeState(mode);
-    localStorage.setItem(SLIDE_PASTE_MODE_KEY, mode);
+    writeScopedMirror(SLIDE_PASTE_MODE_KEY, mode);
   }, []);
 
   const copyPayload = useCallback((payload: SlideClipboardPayload) => {

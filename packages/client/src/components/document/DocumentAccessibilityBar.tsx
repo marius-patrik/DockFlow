@@ -6,6 +6,8 @@ import { jumpToBlock } from '@/components/document/DocumentViewBar';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   A11Y_LANGUAGES,
   type A11yMetadata,
@@ -33,7 +35,7 @@ interface StoredA11y {
 
 function loadStored(): StoredA11y {
   try {
-    const raw = JSON.parse(localStorage.getItem(ACCESSIBILITY_SETTINGS_KEY) ?? '{}') as {
+    const raw = JSON.parse(readScopedMirror(ACCESSIBILITY_SETTINGS_KEY) ?? '{}') as {
       metadata?: unknown;
       settings?: unknown;
     };
@@ -110,7 +112,7 @@ export function DocumentAccessibilityBar({
   const persist = (next: StoredA11y) => {
     setStored(next);
     try {
-      localStorage.setItem(ACCESSIBILITY_SETTINGS_KEY, JSON.stringify(next));
+      writeScopedMirror(ACCESSIBILITY_SETTINGS_KEY, JSON.stringify(next));
     } catch {
       // Storage full/blocked: settings still apply for this session.
     }

@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from '@/components/AnimatedIcon';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
@@ -54,7 +56,7 @@ interface ChecklistState {
 
 function loadState(): ChecklistState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedMirror(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ChecklistState>;
       return {
@@ -70,7 +72,7 @@ function loadState(): ChecklistState {
 
 function saveState(state: ChecklistState) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    writeScopedMirror(STORAGE_KEY, JSON.stringify(state));
     window.dispatchEvent(new Event(SETUP_CHECKLIST_CHANGED_EVENT));
   } catch {
     // Storage full/blocked: checklist still works for the session.

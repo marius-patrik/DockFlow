@@ -1,3 +1,4 @@
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { BROWSER_SW_SCOPE } from '../browser-url';
 import { browserEngineState } from './browser-engine-state';
 import { postToServiceWorker } from './post-to-service-worker';
@@ -11,7 +12,7 @@ export async function clearBrowserSiteData(options: {
   if (options.cookies) {
     postToServiceWorker({ type: 'dockflow-browser:clear-cookies', profile: 'normal' });
     postToServiceWorker({ type: 'dockflow-browser:clear-cookies', profile: 'private' });
-    localStorage.removeItem(COOKIE_STORAGE_KEY);
+    removeScopedMirror(COOKIE_STORAGE_KEY);
   }
   if (options.cache && 'caches' in window) {
     const keys = await caches.keys();

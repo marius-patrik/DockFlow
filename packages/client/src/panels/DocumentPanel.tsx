@@ -10,6 +10,8 @@ import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
@@ -135,7 +137,7 @@ function DocumentWorkspace({
   const [capturedFormatting, setCapturedFormatting] = useState<CapturedFormatting | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => localStorage.getItem('dockflow-document-sidebar') !== 'closed',
+    () => readScopedMirror('dockflow-document-sidebar') !== 'closed',
   );
   const [sidebarTab, setSidebarTab] = useState<DocumentSidebarTab>('outline');
   const [pdfToolsOpen, setPdfToolsOpen] = useState(false);
@@ -652,7 +654,7 @@ export function DocumentPanel(props: { api?: { id: string } }) {
   const [appMode, setAppMode] = useState<DocumentAppMode>(() => {
     let stored: string | null = null;
     try {
-      stored = localStorage.getItem(DOCUMENT_APP_MODE_KEY);
+      stored = readScopedMirror(DOCUMENT_APP_MODE_KEY);
     } catch {
       // ignore
     }
@@ -663,7 +665,7 @@ export function DocumentPanel(props: { api?: { id: string } }) {
     // reopening Document always lands in the WYSIWYG editor.
     setAppMode(next);
     try {
-      localStorage.removeItem(DOCUMENT_APP_MODE_KEY);
+      removeScopedMirror(DOCUMENT_APP_MODE_KEY);
     } catch {
       // ignore
     }

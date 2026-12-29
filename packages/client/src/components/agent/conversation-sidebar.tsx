@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ctxAttrs } from '@/lib/context-target';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import type { GatewayModels } from './agent-view';
@@ -367,7 +368,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
               const next = widthAt(clientX);
               if (aside) aside.style.width = '';
               setSidebarWidth(next);
-              localStorage.setItem('dockflow-chat-sidebar-width', String(next));
+              writeScopedMirror('dockflow-chat-sidebar-width', String(next));
             },
             onCancel: () => {
               if (aside) aside.style.width = '';

@@ -6,6 +6,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   buildEmptyTable,
   buildQuickTable,
@@ -44,7 +46,7 @@ const GRID_CELLS = Array.from({ length: 8 }, (_, row) =>
 
 function loadRememberedSpec(): InsertTableSpec {
   try {
-    const raw = JSON.parse(localStorage.getItem(DIMENSIONS_KEY) ?? 'null');
+    const raw = JSON.parse(readScopedMirror(DIMENSIONS_KEY) ?? 'null');
     return normalizeInsertTableSpec(raw);
   } catch {
     return normalizeInsertTableSpec(null);
@@ -170,7 +172,7 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
   const insertDialogTable = () => {
     if (spec.rememberDimensions) {
       try {
-        localStorage.setItem(DIMENSIONS_KEY, JSON.stringify(spec));
+        writeScopedMirror(DIMENSIONS_KEY, JSON.stringify(spec));
       } catch {
         // storage unavailable; dimensions stay session-local
       }

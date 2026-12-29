@@ -6,6 +6,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { BUILDING_BLOCKS } from '@/lib/document/insert-text';
 import {
   extractPrintStyles,
@@ -28,7 +30,7 @@ export const PRINT_SETTINGS_KEY = 'dockflow-document-printing';
 
 function loadSettings(): PrintSettings {
   try {
-    return normalizePrintSettings(JSON.parse(localStorage.getItem(PRINT_SETTINGS_KEY) ?? '{}'));
+    return normalizePrintSettings(JSON.parse(readScopedMirror(PRINT_SETTINGS_KEY) ?? '{}'));
   } catch {
     return normalizePrintSettings(null);
   }
@@ -36,7 +38,7 @@ function loadSettings(): PrintSettings {
 
 function storedProperties(): Record<string, string> {
   try {
-    const raw = JSON.parse(localStorage.getItem('dockflow-document-accessibility') ?? '{}') as {
+    const raw = JSON.parse(readScopedMirror('dockflow-document-accessibility') ?? '{}') as {
       metadata?: Record<string, string>;
     };
     return raw.metadata ?? {};
@@ -143,7 +145,7 @@ export function DocumentPrintBar({
     setSettings(next);
     setPreviewIndex(0);
     try {
-      localStorage.setItem(PRINT_SETTINGS_KEY, JSON.stringify(next));
+      writeScopedMirror(PRINT_SETTINGS_KEY, JSON.stringify(next));
     } catch {
       // Storage full/blocked: settings still apply for this session.
     }

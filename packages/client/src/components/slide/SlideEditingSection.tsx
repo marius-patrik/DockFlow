@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
@@ -31,7 +33,7 @@ const PREFS_KEY = 'dockflow-slide-editing-prefs';
 
 export function loadEditingPrefs(): SlideEditingPrefs {
   try {
-    const raw = localStorage.getItem(PREFS_KEY);
+    const raw = readScopedMirror(PREFS_KEY);
     if (raw) return { ...DEFAULT_EDITING_PREFS, ...JSON.parse(raw) };
   } catch {
     /* defaults */
@@ -40,7 +42,7 @@ export function loadEditingPrefs(): SlideEditingPrefs {
 }
 
 export function saveEditingPrefs(prefs: SlideEditingPrefs) {
-  localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  writeScopedMirror(PREFS_KEY, JSON.stringify(prefs));
 }
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

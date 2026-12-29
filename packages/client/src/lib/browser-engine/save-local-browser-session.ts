@@ -1,9 +1,10 @@
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { BrowserTabState } from './browser-tab-state';
 import { SESSION_STORAGE_KEY } from './storage-keys';
 
 export function saveLocalBrowserSession(tabs: BrowserTabState[]): void {
   try {
-    localStorage.setItem(
+    writeScopedMirror(
       SESSION_STORAGE_KEY,
       JSON.stringify(tabs.filter((tab) => !tab.private && tab.url && tab.url !== 'about:newtab')),
     );

@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   AUTO_MACRO_NAMES,
   canRunMacro,
@@ -46,7 +48,7 @@ export const MACRO_TRUST_KEY = 'dockflow-document-macro-trust';
 
 function loadLibrary(): MacroLibrary {
   try {
-    return deserializeMacroLibrary(localStorage.getItem(MACROS_SETTINGS_KEY) ?? '{}');
+    return deserializeMacroLibrary(readScopedMirror(MACROS_SETTINGS_KEY) ?? '{}');
   } catch {
     return deserializeMacroLibrary('{}');
   }
@@ -54,9 +56,7 @@ function loadLibrary(): MacroLibrary {
 
 function loadTrust(): TrustCenter {
   try {
-    const parsed = JSON.parse(
-      localStorage.getItem(MACRO_TRUST_KEY) ?? '{}',
-    ) as Partial<TrustCenter>;
+    const parsed = JSON.parse(readScopedMirror(MACRO_TRUST_KEY) ?? '{}') as Partial<TrustCenter>;
     return { ...defaultTrustCenter(), ...parsed };
   } catch {
     return defaultTrustCenter();
@@ -150,7 +150,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
   const saveLibrary = (next: MacroLibrary) => {
     setLibrary(next);
     try {
-      localStorage.setItem(MACROS_SETTINGS_KEY, serializeMacroLibrary(next));
+      writeScopedMirror(MACROS_SETTINGS_KEY, serializeMacroLibrary(next));
     } catch {
       // Storage full/blocked: library stays in memory for the session.
     }
@@ -159,7 +159,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
   const saveTrust = (next: TrustCenter) => {
     setTrust(next);
     try {
-      localStorage.setItem(MACRO_TRUST_KEY, JSON.stringify(next));
+      writeScopedMirror(MACRO_TRUST_KEY, JSON.stringify(next));
     } catch {
       // See above.
     }

@@ -2,6 +2,7 @@
  * Workspaces, minimize/restore, scratchpad, window rules, layout presets, display zones. Split from layout.ts.
  */
 
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
@@ -189,7 +190,7 @@ function openPanelByWindowId(id: string) {
   if (path) openFileInEditor(path, { permanent: true });
   else if (id === 'editor') {
     try {
-      localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+      writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
     } catch {
       // ignore
     }

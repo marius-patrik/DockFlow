@@ -3,6 +3,8 @@
  */
 
 import { useSyncExternalStore } from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import {
@@ -250,10 +252,10 @@ export function saveLayout(options?: { recordHistory?: boolean }) {
   if (!applying && options?.recordHistory !== false) {
     try {
       const history = recordLayoutSnapshot(
-        parseLayoutHistory(localStorage.getItem(LAYOUT_HISTORY_KEY)),
+        parseLayoutHistory(readScopedMirror(LAYOUT_HISTORY_KEY)),
         JSON.stringify(blob),
       );
-      localStorage.setItem(LAYOUT_HISTORY_KEY, JSON.stringify(history));
+      writeScopedMirror(LAYOUT_HISTORY_KEY, JSON.stringify(history));
     } catch {
       // History is a convenience; a full/blocked store never breaks save.
     }

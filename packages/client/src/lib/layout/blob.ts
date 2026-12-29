@@ -3,6 +3,8 @@
  */
 
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   DOCUMENT_FILE_COMPONENT,
   documentPathFromPanelId,
@@ -306,7 +308,7 @@ export function loadLayout(blob: unknown): boolean {
 export function stepLayoutArrangement(direction: -1 | 1): string | null {
   let history = parseLayoutHistory(null);
   try {
-    history = parseLayoutHistory(localStorage.getItem(LAYOUT_HISTORY_KEY));
+    history = parseLayoutHistory(readScopedMirror(LAYOUT_HISTORY_KEY));
   } catch {
     return null;
   }
@@ -320,7 +322,7 @@ export function stepLayoutArrangement(direction: -1 | 1): string | null {
   }
   if (!loadLayout(blob)) return null;
   try {
-    localStorage.setItem(LAYOUT_HISTORY_KEY, JSON.stringify(stepped.history));
+    writeScopedMirror(LAYOUT_HISTORY_KEY, JSON.stringify(stepped.history));
   } catch {
     // Stepped arrangement is on screen; persistence is best-effort.
   }
@@ -418,7 +420,7 @@ export function initLayout(event: DockviewReadyEvent) {
     if (startPanel === 'editor') {
       // Legacy Code start panel: Document app in code mode.
       try {
-        localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+        writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
       } catch {
         // ignore
       }

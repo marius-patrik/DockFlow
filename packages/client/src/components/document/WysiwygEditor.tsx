@@ -57,6 +57,8 @@ import { buildWysiwygFocusActionsStructure } from './wysiwyg-focus-actions-struc
 import { buildWysiwygStyleAction } from './wysiwyg-focus-actions-style';
 import { useWysiwygStyleActions } from './wysiwyg-style-actions';
 import './document.css';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 /**
  * Tiptap WYSIWYG editor: formatting tools register as the focused
@@ -181,7 +183,7 @@ export function WysiwygEditor({
   const [keytipsOpen, setKeytipsOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
-      return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
+      return normalizeViewSettings(JSON.parse(readScopedMirror(VIEW_SETTINGS_KEY) ?? '{}'));
     } catch {
       return normalizeViewSettings({});
     }
@@ -233,7 +235,7 @@ export function WysiwygEditor({
   const [customSize, setCustomSize] = useState('');
   const [recentFamilies, setRecentFamilies] = useState<string[]>(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem('dockflow-document-recent-fonts') ?? '[]');
+      const raw = JSON.parse(readScopedMirror('dockflow-document-recent-fonts') ?? '[]');
       return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string').slice(0, 5) : [];
     } catch {
       return [];
@@ -241,21 +243,21 @@ export function WysiwygEditor({
   });
   const [zoom, setZoom] = useState(() => {
     try {
-      return clampZoom(Number(localStorage.getItem(ZOOM_STORAGE_KEY)) || 100);
+      return clampZoom(Number(readScopedMirror(ZOOM_STORAGE_KEY)) || 100);
     } catch {
       return 100;
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem(ZOOM_STORAGE_KEY, String(zoom));
+      writeScopedMirror(ZOOM_STORAGE_KEY, String(zoom));
     } catch {
       // storage unavailable; zoom stays session-local
     }
   }, [zoom]);
   useEffect(() => {
     try {
-      localStorage.setItem(VIEW_SETTINGS_KEY, JSON.stringify(viewSettings));
+      writeScopedMirror(VIEW_SETTINGS_KEY, JSON.stringify(viewSettings));
     } catch {
       // storage unavailable; view stays session-local
     }
@@ -401,7 +403,7 @@ export function WysiwygEditor({
                 setRecentFamilies((recent) => {
                   const next = [family, ...recent.filter((f) => f !== family)].slice(0, 5);
                   try {
-                    localStorage.setItem('dockflow-document-recent-fonts', JSON.stringify(next));
+                    writeScopedMirror('dockflow-document-recent-fonts', JSON.stringify(next));
                   } catch {
                     // storage unavailable; recents stay session-local
                   }
@@ -615,7 +617,7 @@ export function WysiwygEditor({
   const viewStatus = statusStats({
     entries: viewEntries,
     language: 'en-GB',
-    trackChanges: localStorage.getItem(TRACK_CHANGES_KEY) === '1',
+    trackChanges: readScopedMirror(TRACK_CHANGES_KEY) === '1',
     capsLock,
     numLock,
   });

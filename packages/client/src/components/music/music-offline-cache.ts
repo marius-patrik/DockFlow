@@ -1,3 +1,5 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type CachedDownload,
   normalizeCachedDownloads,
@@ -30,14 +32,14 @@ function indexKey(): string {
 
 export function loadOfflineIndex(): CachedDownload[] {
   try {
-    return normalizeCachedDownloads(JSON.parse(localStorage.getItem(indexKey()) ?? '[]'));
+    return normalizeCachedDownloads(JSON.parse(readScopedMirror(indexKey()) ?? '[]'));
   } catch {
     return [];
   }
 }
 
 export function saveOfflineIndex(downloads: CachedDownload[]): void {
-  localStorage.setItem(indexKey(), JSON.stringify(downloads));
+  writeScopedMirror(indexKey(), JSON.stringify(downloads));
 }
 
 export async function downloadToOfflineCache(

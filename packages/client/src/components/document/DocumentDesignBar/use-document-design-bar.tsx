@@ -2,6 +2,8 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { downloadBytes } from '@/lib/document';
 import {
   DEFAULT_DOCUMENT_DESIGN,
@@ -37,7 +39,7 @@ export type DesignTab =
   | 'borders';
 export function loadSavedThemes(): SavedTheme[] {
   try {
-    return normalizeSavedThemes(JSON.parse(localStorage.getItem(SAVED_THEMES_STORAGE_KEY) ?? '[]'));
+    return normalizeSavedThemes(JSON.parse(readScopedMirror(SAVED_THEMES_STORAGE_KEY) ?? '[]'));
   } catch {
     return [];
   }
@@ -90,7 +92,7 @@ export function useDocumentDesignBar({
   const persistSaved = (library: SavedTheme[]) => {
     setSavedThemes(library);
     try {
-      localStorage.setItem(SAVED_THEMES_STORAGE_KEY, JSON.stringify(library));
+      writeScopedMirror(SAVED_THEMES_STORAGE_KEY, JSON.stringify(library));
     } catch {
       // Library persistence is best-effort.
     }
