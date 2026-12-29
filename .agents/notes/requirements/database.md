@@ -169,12 +169,12 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 8. Full-text / vector search
 
-- [ ] `search_chunks` projection (workspace, node, chunk_no, title, body, `embedding vector(N)`, `embedding_model`, generated weighted `tsvector`)
-- [ ] GIN on `fts`, HNSW `vector_cosine_ops` on embedding, index `(workspace_id, node_id)`
+- [ ] `search_chunks` projection (workspace, node, chunk_no, title, body, `embedding vector(N)`, `embedding_model`, generated weighted `tsvector`) — landed except embedding columns: workspace + `node_id` FK + chunk_index + title/body + generated weighted tsvector (`search-schema.ts`, #299); `embedding`/`embedding_model` arrive with the pgvector pick
+- [ ] GIN on `fts`, HNSW `vector_cosine_ops` on embedding, index `(workspace_id, node_id)` — GIN on the generated tsvector and `(workspace_id, node_id)` index landed (#299); HNSW waits for embeddings
 - [ ] Hybrid lexical+semantic fusion via Reciprocal Rank Fusion in one SQL query
-- [ ] `pg_trgm` GIN for filename/title fuzzy + substring (quick-open) search
-- [ ] Permission filtering inside the search query (workspace + ACL), never post-filtered top-k
-- [ ] Chunk rebuild via outbox/job on snapshot; chunks deleted on trash/purge
+- [x] `pg_trgm` GIN for filename/title fuzzy + substring (quick-open) search — `search_chunks_title_trgm_gin_idx`, extension in migration 0024, fused into `search.query` ranking with a configurable similarity threshold (#299)
+- [x] Permission filtering inside the search query (workspace + ACL), never post-filtered top-k — owner scope mandatory and workspace/entity-type filters applied in the SQL `WHERE` before ranking/limit (`search-projection.ts`, #299); node-share ACL filtering joins when shares land
+- [x] Chunk rebuild via outbox/job on snapshot; chunks deleted on trash/purge — `search.reindex`/`search.remove` outbox consumer applies rebuilds idempotently in the relay transaction, `search.remove` clears on trash/purge, and `node_id` FK cascade clears chunks on node purge (#299)
 - [ ] pgvector operational notes applied (iterative scans for filtered HNSW, `maintenance_work_mem` on build, dimension fixed per column)
 
 ## 9. Blob / file storage

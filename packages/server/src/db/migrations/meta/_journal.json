@@ -169,6 +169,13 @@
       "when": 1798581189551,
       "tag": "0023_diagrams_uuidv7_expand",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798583017851,
+      "tag": "0024_search_projection_trgm",
+      "breakpoints": true
     }
   ]
 }
