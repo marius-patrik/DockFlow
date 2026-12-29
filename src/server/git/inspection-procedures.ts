@@ -59,20 +59,34 @@ export const gitInspectionProcedures = {
     .query(async ({ ctx, input }) => {
       const remote = await remoteHost(ctx.session.user.id);
       if (remote) {
-        return { commits: await remoteGitLog(remote, [`--max-count=${input?.limit ?? 50}`]) };
+        const args = [`--max-count=${input?.limit ?? 50}`];
+        if (input?.path) args.push('--', validateRepoPath(input.path));
+        return { commits: await remoteGitLog(remote, args) };
       }
-      const { git } = await gitForUser(ctx.session.user.id);
-      const log = await runGit(() =>
-        git.log({ maxCount: input?.limit ?? 50, ...(input?.path ? { file: input.path } : {}) }),
-      );
+      const { git, root } = await gitForUser(ctx.session.user.id);
+      const args = [
+        'log',
+        `--max-count=${input?.limit ?? 50}`,
+        '--format=%H%x00%P%x00%an%x00%aI%x00%s%x1e',
+      ];
+      if (input?.path) args.push('--', validateRepoPath(input.path, root));
+      const out = await runGit(() => git.raw(args)).catch(() => '');
       return {
-        commits: log.all.map((commit) => ({
-          hash: commit.hash,
-          shortHash: commit.hash.slice(0, 7),
-          author: commit.author_name,
-          date: commit.date,
-          message: commit.message,
-        })),
+        commits: out
+          .split('\x1e')
+          .map((record) => record.trim())
+          .filter(Boolean)
+          .map((record) => {
+            const [hash, parents, author, date, ...message] = record.split('\0');
+            return {
+              hash: hash ?? '',
+              shortHash: (hash ?? '').slice(0, 7),
+              parents: (parents ?? '').split(' ').filter(Boolean),
+              author: author ?? '',
+              date: date ?? '',
+              message: message.join('\0'),
+            };
+          }),
       };
     }),
 
@@ -97,17 +111,27 @@ export const gitInspectionProcedures = {
   }),
 
   diff: hostProcedure
-    .input(z.object({ path: repoPathInput.optional(), staged: z.boolean().optional() }).optional())
+    .input(
+      z
+        .object({
+          path: repoPathInput.optional(),
+          staged: z.boolean().optional(),
+          ignoreWhitespace: z.boolean().optional(),
+        })
+        .optional(),
+    )
     .query(async ({ ctx, input }) => {
       const remote = await remoteHost(ctx.session.user.id);
       if (remote) {
         const args: string[] = ['diff'];
+        if (input?.ignoreWhitespace) args.push('--ignore-all-space');
         if (input?.staged) args.push('--cached');
         if (input?.path) args.push('--', validateRepoPath(input.path));
         return { diff: filterEnvFileDiffSections(await remoteGit(remote, args)) };
       }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const args: string[] = [];
+      if (input?.ignoreWhitespace) args.push('--ignore-all-space');
       if (input?.staged) args.push('--cached');
       if (input?.path) args.push('--', validateRepoPath(input.path, root));
       const diff = await runGit(() => git.diff(args));

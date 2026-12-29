@@ -15,12 +15,24 @@ import { workspaceRoot } from './workspace-root';
 
 export const gitHunkProcedures = {
   hunks: hostProcedure
-    .input(z.object({ path: repoPathInput, staged: z.boolean().default(false) }))
+    .input(
+      z.object({
+        path: repoPathInput,
+        staged: z.boolean().default(false),
+        ignoreWhitespace: z.boolean().default(false),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       const remote = await remoteHost(ctx.session.user.id);
       if (remote) {
         const filePath = validateRepoPath(input.path);
-        const args = input.staged ? ['diff', '--cached', '--', filePath] : ['diff', '--', filePath];
+        const args = [
+          'diff',
+          ...(input.ignoreWhitespace ? ['--ignore-all-space'] : []),
+          ...(input.staged ? ['--cached'] : []),
+          '--',
+          filePath,
+        ];
         const diff = filterEnvFileDiffSections(await remoteGit(remote, args));
         const { hunks } = splitFileDiff(diff);
         return {
@@ -37,7 +49,12 @@ export const gitHunkProcedures = {
       }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const filePath = validateRepoPath(input.path, root);
-      const args = input.staged ? ['--cached', '--', filePath] : ['--', filePath];
+      const args = [
+        ...(input.ignoreWhitespace ? ['--ignore-all-space'] : []),
+        ...(input.staged ? ['--cached'] : []),
+        '--',
+        filePath,
+      ];
       const diff = filterEnvFileDiffSections(await runGit(() => git.diff(args)), root);
       const { hunks } = splitFileDiff(diff);
       return {

@@ -67,7 +67,7 @@ updated: 2026-12-29
 | 31. Close UX checklist section: i18n localisation polish | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
 | 32. Close UX checklist section: Files panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 3 open boxes, screenshot evidence per flip · Issue #206 |
 | 33. Close UX checklist section: Code editor panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
-| 34. Close UX checklist section: Source Control panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
+| 34. Close UX checklist section: Source Control panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes (image diff, interactive rebase), screenshot evidence per flip · Issue #206 |
 | 35. Close UX checklist section: GitHub panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
 | 36. Close UX checklist section: Terminal panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 37. Close UX checklist section: Database panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 3 open boxes, screenshot evidence per flip · Issue #206 |

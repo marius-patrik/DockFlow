@@ -1540,14 +1540,30 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control
-- [ ] **P0** Stage/unstage/discard per hunk + file; commit message
-  validation + templates; amend/undo-commit. (Checklist E: commit
-  validation warnings + subject counter + template insert done;
-  amend/undo-commit remain.)
-- [ ] **P0** Branch switch/create/delete with dirty-tree handling;
-  fetch/pull/push progress + conflict guidance.
+- [x] **P0** Stage/unstage/discard per hunk + file; commit message
+  validation + templates; amend/undo-commit. (Per-hunk accept/reject
+  in HunkReview, per-file stage/unstage/discard with trash snapshot;
+  validation warnings + subject counter; template text is the
+  `git.commitTemplate` setting; Amend/Undo buttons in Source Control
+  over `git.amendCommit`/`git.undoCommit` — undo is soft-reset with
+  confirm, root commit refused with guidance. EN/CS/SK. Specimen:
+  workspace/screenshots/ux-odd-source-control/specimen.png.)
+- [x] **P0** Branch switch/create/delete with dirty-tree handling;
+  fetch/pull/push progress + conflict guidance. (Delete-branch dialog
+  with safe delete + explicit force for unmerged; switching with
+  uncommitted changes asks stash-&-switch / switch anyway / cancel;
+  fetch/pull/push show progress in the toolbar status and on Sync;
+  git errors carry next-step guidance via
+  `src/lib/git/git-error-guidance.ts`, unit tests
+  source-control-guidance. EN/CS/SK, specimen as above.)
 - [ ] **P1** History graph, blame, stash UI, PR creation + checks
-  (context-bus plan), diff whitespace/image diff options.
+  (context-bus plan), diff whitespace/image diff options. (History
+  graph lanes beside recent commits, `git.historyGraph.enabled`,
+  `src/lib/git/history-graph-lanes.ts`; blame via editor decoration;
+  stash list with apply/pop/drop in the stash dialog; PR creation +
+  checks in GitHubSection; ignore-whitespace diff toggle persisted
+  as `git.diff.ignoreWhitespace` across side-by-side, word and hunk
+  views. Remaining: image diff.)
 - [ ] **P2** Interactive rebase UI.
 
 ### GitHub

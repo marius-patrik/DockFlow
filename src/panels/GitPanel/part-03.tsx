@@ -33,12 +33,24 @@ export function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
   );
 }
 
-export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | 'word' }) {
+export function DiffView({
+  selected,
+  view,
+  ignoreWhitespace = false,
+}: {
+  selected: SelectedDiff;
+  view: 'side' | 'word';
+  ignoreWhitespace?: boolean;
+}) {
   const monacoTheme = useMonacoTheme();
-  const monacoOptions = useMonacoOptions({ readOnly: true, renderSideBySide: true });
+  const monacoOptions = useMonacoOptions({
+    readOnly: true,
+    renderSideBySide: true,
+    ignoreTrimWhitespace: ignoreWhitespace,
+  });
   const trpc = useTRPC();
   const diff = useQuery(
-    trpc.git.diff.queryOptions({ path: selected.path, staged: selected.staged }),
+    trpc.git.diff.queryOptions({ path: selected.path, staged: selected.staged, ignoreWhitespace }),
   );
   const original = useQuery({
     ...trpc.git.show.queryOptions({ path: selected.path, ref: 'HEAD' }),
@@ -106,7 +118,11 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
           >
             {(hunks) => hunks.map((hunk) => <Hunk key={hunk.content} hunk={hunk} />)}
           </Diff>
-          <HunkReview path={selected.path} staged={selected.staged} />
+          <HunkReview
+            path={selected.path}
+            staged={selected.staged}
+            ignoreWhitespace={ignoreWhitespace}
+          />
         </div>
       </ScrollArea>
     );

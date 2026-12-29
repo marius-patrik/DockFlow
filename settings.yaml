@@ -2545,6 +2545,21 @@ sections:
         description: Show author, age and commit summary for the current line at the end of the line in the editor.
         type: boolean
         default: false
+      - key: git.commitTemplate
+        label: Git commit template
+        description: Text inserted by Insert template in Source Control. Use \n for line breaks.
+        type: text
+        default: "type(scope): subject\n\nWhat changed and why.\n\nRefs: "
+      - key: git.diff.ignoreWhitespace
+        label: Git diff ignore whitespace
+        description: Hide whitespace-only changes in Source Control diffs.
+        type: boolean
+        default: false
+      - key: git.historyGraph.enabled
+        label: Git history graph
+        description: Show branch/merge lanes beside recent commits in Source Control.
+        type: boolean
+        default: true
       - key: explorer.fileNesting.expand
         label: Explorer file nesting expanded
         description: Nested files start expanded under their parent file.

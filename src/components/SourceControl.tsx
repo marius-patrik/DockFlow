@@ -40,6 +40,8 @@ import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { gitErrorGuidance } from '@/lib/git/git-error-guidance';
+import { historyGraphLanes } from '@/lib/git/history-graph-lanes';
 import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
@@ -119,8 +121,13 @@ export function SourceControl({
       predicate: (query) => Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'git',
     });
   };
-  const onError = (error: { message: string }) =>
-    toast.add({ title: 'Git operation failed', description: error.message });
+  const onError = (error: { message: string }) => {
+    const guidance = gitErrorGuidance(error.message);
+    toast.add({
+      title: 'Git operation failed',
+      description: guidance ? `${error.message}\n${guidance}` : error.message,
+    });
+  };
   const mutationOptions = { onSuccess: invalidateGit, onError };
 
   const stage = useMutation(trpc.git.stage.mutationOptions());
@@ -210,6 +217,41 @@ export function SourceControl({
       onError,
     }),
   );
+
+  const amend = useMutation(
+    trpc.git.amendCommit.mutationOptions({
+      onSuccess: async (data) => {
+        setMessage('');
+        setCommitSubmitted(false);
+        toast.add({ title: t('contextBus.amendDone', { summary: data.summary }) });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const undo = useMutation(
+    trpc.git.undoCommit.mutationOptions({
+      onSuccess: async (data) => {
+        toast.add({ title: t('contextBus.undoDone', { summary: data.summary }) });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const runUndo = async () => {
+    if (
+      confirmDestructiveEnabled() &&
+      !(await requestConfirm({
+        title: t('contextBus.undoConfirmTitle'),
+        description: t('contextBus.undoConfirmBody'),
+        actionLabel: t('contextBus.undoCommit'),
+      }))
+    )
+      return;
+    undo.mutate();
+  };
+  const commitTemplate = useSetting<string>('git.commitTemplate');
+  const historyGraph = useSetting<boolean>('git.historyGraph.enabled') !== false;
 
   const commitMessageId = `source-control-${density}-commit-message`;
   const commitButtonId = `source-control-${density}-commit`;
@@ -369,6 +411,7 @@ export function SourceControl({
   const busy = stage.isPending || unstage.isPending || discard.isPending;
   const commitErrors = commitSubmitted ? commitErrorsFor(staged.length, changedCount) : [];
   const messageError = commitErrors.find((error) => error.fieldId === commitMessageId);
+  const graphRows = historyGraph && log.data ? historyGraphLanes(log.data.commits) : [];
 
   const changeRow = (path: string, statusLabel: string, kind: ChangeKind) => {
     const active = selected?.path === path && selected.staged === (kind === 'staged');
@@ -559,8 +602,11 @@ export function SourceControl({
             disabled={pull.isPending || push.isPending}
             onClick={() => void runSync()}
           >
-            Sync changes{ahead > 0 ? ` (↑${ahead})` : ''}
-            {behind > 0 ? ` (↓${behind})` : ''}
+            {pull.isPending
+              ? t('contextBus.pulling')
+              : push.isPending
+                ? t('contextBus.pushing')
+                : `Sync changes${ahead > 0 ? ` (↑${ahead})` : ''}${behind > 0 ? ` (↓${behind})` : ''}`}
           </Button>
           <GitHubSection branch={branch} upstream={upstream} ahead={ahead} />
 
@@ -611,7 +657,7 @@ export function SourceControl({
                     setMessage(
                       message.trim()
                         ? message
-                        : 'type(scope): subject\n\nWhat changed and why.\n\nRefs: ',
+                        : (commitTemplate || 'type(scope): subject').replace(/\\n/g, '\n'),
                     )
                   }
                 >
@@ -642,13 +688,33 @@ export function SourceControl({
                   ? ` all ${changedCount} file(s)`
                   : ''}
             </Button>
+            <div className="flex gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 flex-1 text-xs"
+                disabled={amend.isPending}
+                onClick={() => amend.mutate({ message: message.trim() || undefined })}
+              >
+                {t('contextBus.amendCommit')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 flex-1 text-xs"
+                disabled={undo.isPending}
+                onClick={() => void runUndo()}
+              >
+                {t('contextBus.undoCommit')}
+              </Button>
+            </div>
           </div>
 
           {!compact ? (
             <>
               <Separator className="my-2" />
               <p className="px-1.5 text-caption font-medium tracking-wide text-muted-foreground uppercase">
-                Recent commits
+                {t('contextBus.recentCommits')}
               </p>
               <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">
                 {log.isPending ? (
@@ -660,15 +726,47 @@ export function SourceControl({
                     No commits yet. Stage files and make the first commit above.
                   </p>
                 ) : (
-                  log.data.commits.map((item) => (
-                    <div key={item.hash} className="min-w-0 rounded-md px-2 py-1.5 hover:bg-accent">
-                      <p className="truncate text-sm">{item.message}</p>
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                        {new Date(item.date ?? '').toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))
+                  log.data.commits.map((item, index) => {
+                    const row = graphRows[index];
+                    const laneCount = row ? Math.max(row.lane, ...row.throughLanes) + 1 : 0;
+                    return (
+                      <div
+                        key={item.hash}
+                        className="flex min-w-0 gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
+                      >
+                        {row ? (
+                          <span
+                            aria-hidden
+                            className="relative shrink-0"
+                            style={{ width: `${laneCount * 10}px` }}
+                          >
+                            {row.throughLanes.map((lane) => (
+                              <span
+                                key={lane}
+                                className="absolute top-0 bottom-0 w-px bg-border"
+                                style={{ left: `${lane * 10 + 4}px` }}
+                              />
+                            ))}
+                            <span
+                              className={
+                                row.isMerge
+                                  ? 'absolute top-1.5 size-2 rounded-full border-2 border-primary bg-background'
+                                  : 'absolute top-1.5 size-2 rounded-full bg-primary'
+                              }
+                              style={{ left: `${row.lane * 10 + 1}px` }}
+                            />
+                          </span>
+                        ) : null}
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm">{item.message}</span>
+                          <span className="block text-xs text-muted-foreground">
+                            <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
+                            {new Date(item.date ?? '').toLocaleDateString()}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })
                 )}
               </div>
             </>
