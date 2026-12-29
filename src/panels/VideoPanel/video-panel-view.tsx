@@ -581,6 +581,8 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
                 kind="nothing-yet"
                 title={t('video.title', { defaultValue: 'Video' })}
                 description="Open a workspace video file or a stream URL. The server probes it and picks direct, remux or transcode playback."
+                primary={{ label: 'Open video file', onAction: () => void openPath() }}
+                secondary={{ label: 'Play stream URL', onAction: () => void openUrl() }}
               >
                 <div className="flex w-full max-w-xl flex-col gap-2">
                   <div className="flex gap-2">

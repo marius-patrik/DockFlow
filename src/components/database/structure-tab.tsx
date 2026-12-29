@@ -149,7 +149,7 @@ export function StructureTab({
       />
     );
   }
-  if (meta.isPending) return <PanelLoading label="Loading structure…" />;
+  if (meta.isPending) return <PanelLoading layout="table" label="Loading structure…" />;
 
   return (
     <div className="h-full overflow-auto p-3">

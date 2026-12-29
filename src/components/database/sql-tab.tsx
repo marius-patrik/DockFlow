@@ -382,6 +382,12 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
             kind="no-data"
             title="No results yet"
             description="Write SQL above and run it. Read-only mode rejects writes at the Postgres level."
+            primary={{ label: 'Run SQL', onAction: () => void run() }}
+            secondary={{
+              label: 'Insert example query',
+              onAction: () => setSql('SELECT 1 AS hello;'),
+            }}
+            shortcutHint="Ctrl+Enter"
           />
         )}
       </div>

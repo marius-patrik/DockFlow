@@ -51,12 +51,14 @@ export function ImportExportDialog({
   vaultKey,
   items,
   onImport,
+  onUndoImport,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vaultKey: Uint8Array | null;
   items: DecryptedItem[];
-  onImport: (items: ImportedItem[]) => Promise<number>;
+  onImport: (items: ImportedItem[]) => Promise<{ created: number; ids: string[] }>;
+  onUndoImport: (ids: string[]) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [exportPassword, setExportPassword] = useState('');
@@ -70,8 +72,18 @@ export function ImportExportDialog({
   const finishImport = async (imported: ImportedItem[], skipped = 0) => {
     setBusy(true);
     try {
-      const created = await onImport(imported);
+      const { created, ids } = await onImport(imported);
       toast.add({
+        actionProps: {
+          children: t('keychain.import.undo', { defaultValue: 'Undo import' }),
+          onClick: () => {
+            void onUndoImport(ids).then(() =>
+              toast.add({
+                title: t('keychain.import.undone', { defaultValue: 'Import undone' }),
+              }),
+            );
+          },
+        },
         title:
           skipped > 0
             ? t('keychain.import.doneSkipped', {

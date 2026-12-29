@@ -622,7 +622,7 @@ export default {
     percyAgent: 'Assistant',
     sampleTitle: 'Vyzkoušejte ukázkový pracovní prostor',
     sampleHint:
-      'Vytvoří jasně označenou složku „Sample workspace“ s ukázkovým dokumentem, diagramem a tabulkou. Až budete hotovi, smažete ji jedním kliknutím.',
+      'Vytvoří jasně označenou složku „Sample workspace“ s ukázkovým dokumentem, diagramem a tabulkou, plus ukázkový chat Agenta a databázovou tabulku. Až budete hotovi, smažete vše jedním kliknutím.',
     sampleCreate: 'Vytvořit ukázkový pracovní prostor',
     sampleDelete: 'Smazat ukázkový pracovní prostor',
     sampleCreated: 'Ukázkový pracovní prostor vytvořen',

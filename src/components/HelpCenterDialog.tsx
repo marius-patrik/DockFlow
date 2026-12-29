@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PanelStateGallery } from '@/components/panel-states/PanelStateGallery';
 import { SetupChecklist } from '@/components/SetupChecklist';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,12 +37,14 @@ import { openPanel, type PanelId } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { useAppStore } from '@/store/app-store';
 
-export type HelpSection = 'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report';
+export type HelpSection =
+  'context' | 'tour' | 'setup' | 'states' | 'whats-new' | 'docs' | 'about' | 'report';
 
 const SECTIONS: HelpSection[] = [
   'context',
   'tour',
   'setup',
+  'states',
   'whats-new',
   'docs',
   'about',
@@ -364,6 +367,7 @@ export function HelpCenterDialog({
             </div>
           ) : null}
           {section === 'setup' ? <SetupChecklist dismissible={false} /> : null}
+          {section === 'states' ? <PanelStateGallery /> : null}
           {section === 'whats-new' ? (
             <div className="grid gap-3">
               {listFilter}

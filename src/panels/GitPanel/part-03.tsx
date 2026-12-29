@@ -33,7 +33,15 @@ export function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
   );
 }
 
-export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | 'word' }) {
+export function DiffView({
+  selected,
+  view,
+  onViewChange,
+}: {
+  selected: SelectedDiff;
+  view: 'side' | 'word';
+  onViewChange: (view: 'side' | 'word') => void;
+}) {
   const monacoTheme = useMonacoTheme();
   const monacoOptions = useMonacoOptions({ readOnly: true, renderSideBySide: true });
   const trpc = useTRPC();
@@ -92,6 +100,8 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
               ? 'Untracked files have no previous version. The side-by-side view shows the full file.'
               : 'This change has no text hunks. Try the side-by-side view.'
           }
+          primary={{ label: 'Show side by side', onAction: () => onViewChange('side') }}
+          secondary={{ label: 'Reload diff', onAction: () => void diff.refetch() }}
         />
       );
     }

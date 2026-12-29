@@ -22,6 +22,7 @@ import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { siGithub } from '@/lib/brand-icons';
 import { BrandIcon } from '@/lib/file-icons';
 import { canMoveRouteHistory } from '@/lib/github-shell';
+import { openPanel } from '@/lib/layout';
 import type { GitHubTab } from './GitHubBrowser/use-github-browser';
 import { useGitHubBrowser } from './GitHubBrowser/use-github-browser';
 import { AccountSettings } from './github/account';
@@ -92,6 +93,8 @@ export function GitHubBrowser({
     goHistory,
     interceptLinks,
     interceptPaste,
+    clonePending,
+    cancelClone,
   } = core;
   if (!session || isUnauthorized(status.error)) {
     return compact ? (
@@ -129,12 +132,12 @@ export function GitHubBrowser({
             kind="offline"
             title={t('repository.notConnected')}
             description={t('repository.notConnectedDescription')}
-          >
-            <Button onClick={() => setConnectOpen(true)}>
-              <BrandIcon icon={siGithub} className="size-4" />
-              {t('repository.connect')}
-            </Button>
-          </PanelEmpty>
+            primary={{ label: t('repository.connect'), onAction: () => setConnectOpen(true) }}
+            secondary={{
+              label: t('panelStates.openFiles', { defaultValue: 'Open Explorer' }),
+              onAction: () => openPanel('files'),
+            }}
+          />
         )}
         <GitHubConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
       </>
@@ -275,6 +278,21 @@ export function GitHubBrowser({
     </div>
   );
 
+  const cloneBanner = clonePending ? (
+    <div
+      role="status"
+      className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-sm"
+    >
+      <span className="min-w-0 flex-1">
+        {t('panelStates.cloning', {
+          defaultValue: 'Cloning repository\u2026 large repositories can take a minute.',
+        })}
+      </span>
+      <Button size="sm" variant="outline" onClick={cancelClone}>
+        {t('panelStates.cancelLoading', { defaultValue: 'Cancel' })}
+      </Button>
+    </div>
+  ) : null;
   const connectionBanner =
     connectionState === 'ok' ? null : (
       <div
@@ -346,7 +364,7 @@ export function GitHubBrowser({
         onPasteCapture={interceptPaste}
       >
         {identity}
-        {connectionBanner}
+        {cloneBanner}
         {connectionBanner}
         {route.kind === 'home' ? (
           <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
@@ -365,6 +383,7 @@ export function GitHubBrowser({
       onPasteCapture={interceptPaste}
     >
       {identity}
+      {cloneBanner}
       {connectionBanner}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">
@@ -376,6 +395,14 @@ export function GitHubBrowser({
               kind="no-results"
               title={t('repository.selectRepository')}
               description={t('repository.selectRepositoryDescription')}
+              primary={{
+                label: t('panelStates.refresh', { defaultValue: 'Refresh repositories' }),
+                onAction: () => void status.refetch(),
+              }}
+              secondary={{
+                label: t('repository.connect'),
+                onAction: () => setConnectOpen(true),
+              }}
             />
           )}
         </div>

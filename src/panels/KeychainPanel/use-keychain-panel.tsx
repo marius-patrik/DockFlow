@@ -375,7 +375,7 @@ export function useKeychainPanel() {
   };
 
   const importItems = useCallback(
-    async (imported: ImportedItem[]): Promise<number> => {
+    async (imported: ImportedItem[]): Promise<{ created: number; ids: string[] }> => {
       const { vaultKey: key, epoch } = useVaultStore.getState();
       if (!key) throw new Error('Vault is locked');
       const inputs = imported.map((item) => {
@@ -401,7 +401,22 @@ export function useKeychainPanel() {
       if (state.vaultKey) {
         state.unlock(state.vaultKey, decryptAll(state.vaultKey, state.records), epoch);
       }
-      return created;
+      return { created, ids: inputs.map((input) => input.id) };
+    },
+    [client, refresh, decryptAll],
+  );
+
+  /** Undo an import (UX §1): delete exactly the items it created. */
+  const undoImport = useCallback(
+    async (ids: string[]) => {
+      for (const id of ids) {
+        await client.keychain.items.deleteForever.mutate({ id });
+      }
+      await refresh();
+      const state = useVaultStore.getState();
+      if (state.vaultKey) {
+        state.unlock(state.vaultKey, decryptAll(state.vaultKey, state.records), state.epoch);
+      }
     },
     [client, refresh, decryptAll],
   );
@@ -530,6 +545,7 @@ export function useKeychainPanel() {
     trashOrRestore,
     deleteForever,
     importItems,
+    undoImport,
     checkBreaches,
     checkPasswordBreach,
   };

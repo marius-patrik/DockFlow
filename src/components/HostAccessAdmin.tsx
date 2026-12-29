@@ -33,7 +33,7 @@ export function HostAccessAdmin() {
     }),
   );
 
-  if (users.isPending) return <PanelLoading label="Loading accounts…" />;
+  if (users.isPending) return <PanelLoading layout="list" label="Loading accounts…" />;
   if (users.isError) {
     return (
       <PanelError

@@ -13,12 +13,14 @@ export function EditorExternalChangeBanner({
   comparing,
   onReload,
   onKeepMine,
+  onKeepBoth,
   onToggleCompare,
 }: {
   path: string;
   comparing: boolean;
   onReload: () => void;
   onKeepMine: () => void;
+  onKeepBoth: () => void;
   onToggleCompare: () => void;
 }) {
   const { t } = useTranslation();
@@ -37,6 +39,9 @@ export function EditorExternalChangeBanner({
       </Button>
       <Button type="button" size="sm" variant="outline" onClick={onKeepMine}>
         {t('editorExternal.keepMine')}
+      </Button>
+      <Button type="button" size="sm" variant="outline" onClick={onKeepBoth}>
+        {t('panelStates.conflictKeepBoth', { defaultValue: 'Keep both as a copy' })}
       </Button>
       <Button type="button" size="sm" onClick={onReload}>
         {t('editorExternal.reload')}

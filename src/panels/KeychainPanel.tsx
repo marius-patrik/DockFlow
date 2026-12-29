@@ -106,11 +106,17 @@ export function KeychainPanel() {
     trashOrRestore,
     deleteForever,
     importItems,
+    undoImport,
     checkBreaches,
     checkPasswordBreach,
   } = core;
   if (sessionPending || (loading && status === 'unknown')) {
-    return <PanelLoading label={t('keychain.loading', { defaultValue: 'Loading keychain…' })} />;
+    return (
+      <PanelLoading
+        layout="list"
+        label={t('keychain.loading', { defaultValue: 'Loading keychain…' })}
+      />
+    );
   }
   if (!session || isUnauthorized(loadError)) return <SignInRequired />;
   if (loadError) {
@@ -132,6 +138,7 @@ export function KeychainPanel() {
       vaultKey={vaultKey}
       items={items}
       importItems={importItems}
+      undoImport={undoImport}
       clipboardClearSeconds={clipboardClearSeconds}
       deleteTarget={deleteTarget}
       setDeleteTarget={setDeleteTarget}

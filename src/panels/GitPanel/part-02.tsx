@@ -35,6 +35,7 @@ import { useSession } from '@/lib/auth-client';
 import { sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useKeyCommand } from '@/lib/keybindings';
+import { openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
@@ -580,10 +581,16 @@ export function GitPanel() {
   });
 
   if (!session || isUnauthorized(status.error)) return <SignInRequired />;
-  if (status.isPending) return <PanelLoading label="Loading source control…" />;
+  if (status.isPending) return <PanelLoading layout="list" label="Loading source control…" />;
   if (status.isError) {
     return (
-      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
+      <PanelEmpty
+        kind="offline"
+        title="No git repository"
+        description={status.error.message}
+        primary={{ label: 'Check again', onAction: () => void status.refetch() }}
+        secondary={{ label: 'Open Explorer', onAction: () => openPanel('files') }}
+      />
     );
   }
 
@@ -612,12 +619,28 @@ export function GitPanel() {
           </div>
           <div className="min-h-0 flex-1">
             {selected ? (
-              <DiffView selected={selected} view={diffView} />
+              <DiffView selected={selected} view={diffView} onViewChange={setDiffView} />
             ) : (
               <PanelEmpty
                 kind="no-results"
                 title="No file selected"
                 description="Pick a staged, changed or untracked file on the left."
+                primary={{
+                  label: 'Select first changed file',
+                  onAction: () => {
+                    const staged = gitData?.staged[0];
+                    const unstaged = gitData?.unstaged[0];
+                    const untracked = gitData?.untracked[0];
+                    if (staged) setSelected({ path: staged.path, staged: true });
+                    else if (unstaged) setSelected({ path: unstaged.path, staged: false });
+                    else if (untracked)
+                      setSelected({ path: untracked, staged: false, untracked: true });
+                  },
+                }}
+                secondary={{
+                  label: 'Refresh status',
+                  onAction: () => void status.refetch(),
+                }}
               />
             )}
           </div>

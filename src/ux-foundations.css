@@ -253,3 +253,35 @@ select[class~="h-10"] {
 [data-list-row="lg"] {
   height: var(--list-row-height-lg);
 }
+
+/* §6: nested items sit concentric inside their padded container —
+   menu/command/select items inset by p-1 from a rounded-lg/xl surface
+   take the inner radius, not a second independent scale step. */
+[data-slot="dropdown-menu-item"],
+[data-slot="dropdown-menu-checkbox-item"],
+[data-slot="dropdown-menu-radio-item"],
+[data-slot="dropdown-menu-sub-trigger"],
+[data-slot="select-item"],
+[data-slot="menubar-item"],
+[data-slot="menubar-checkbox-item"] {
+  border-radius: var(--radius-inner-lg);
+}
+[data-slot="command-item"] {
+  border-radius: var(--radius-inner-xl);
+}
+
+/* §6: one component vocabulary — every button, shared component or
+   raw row/tab/button element, speaks the same language: inherited
+   font, button radius token, pointer cursor, quiet disabled state.
+   Surfaces vary by variant/data, never by one-off element styling. */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button:not([data-slot]):not([class*="rounded"]) {
+  border-radius: var(--button-radius, var(--radius-md));
+}

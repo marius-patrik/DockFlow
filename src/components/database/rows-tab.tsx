@@ -717,7 +717,7 @@ export function RowsTab({
 
       <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
         {meta.isPending || rowsQuery.isPending ? (
-          <PanelLoading label="Loading rows…" />
+          <PanelLoading layout="table" label="Loading rows…" />
         ) : (
           <Table>
             <TableHeader>

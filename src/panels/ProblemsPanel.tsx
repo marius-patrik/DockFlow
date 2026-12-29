@@ -85,7 +85,7 @@ export function ProblemsPanel() {
   }, [diagnostics.data, filter, search]);
 
   if (!session || isUnauthorized(diagnostics.error)) return <SignInRequired />;
-  if (diagnostics.isPending) return <PanelLoading label={t('problems.loading')} />;
+  if (diagnostics.isPending) return <PanelLoading layout="list" label={t('problems.loading')} />;
   if (diagnostics.isError) {
     return (
       <PanelError

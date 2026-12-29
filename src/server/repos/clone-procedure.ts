@@ -66,6 +66,7 @@ export const cloneProcedure = {
             destination,
           ],
           {
+            signal: ctx.signal,
             timeout: 180_000,
             maxBuffer: 4 * 1024 * 1024,
             env: {

@@ -17,6 +17,7 @@ export function ConflictChooser(props: {
   mineAt?: string | undefined;
   theirsAt?: string | undefined;
   onChoose: (choice: ConflictChoice) => void;
+  disabled?: boolean | undefined;
 }) {
   const { t } = useTranslation();
   const versions = [
@@ -53,7 +54,12 @@ export function ConflictChooser(props: {
                 {version.summary}
               </p>
             ) : null}
-            <Button size="sm" variant="outline" onClick={() => props.onChoose(version.choice)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={props.disabled}
+              onClick={() => props.onChoose(version.choice)}
+            >
               {version.action}
             </Button>
           </div>
@@ -63,6 +69,7 @@ export function ConflictChooser(props: {
         <Button
           size="sm"
           variant="ghost"
+          disabled={props.disabled}
           className="self-start"
           onClick={() => props.onChoose('keep-both')}
         >

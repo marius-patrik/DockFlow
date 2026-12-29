@@ -52,7 +52,8 @@ export interface ProbeMeasurement {
     | 'dock-offset'
     | 'rail-pitch'
     | 'fractional'
-    | 'target-size';
+    | 'target-size'
+    | 'alignment';
   label: string;
   /** Measured px (gap, inset, pitch, or fractional remainder). */
   value: number;

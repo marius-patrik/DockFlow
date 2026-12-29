@@ -303,6 +303,7 @@ export function RealFileEditor({ path }: { path: string }) {
     rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
   });
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useSession();
   useUserSnippets(Boolean(session));
@@ -409,6 +410,25 @@ export function RealFileEditor({ path }: { path: string }) {
     // it, so the next save overwrites knowingly, never silently.
     setBaseline(file.data.content);
     setComparing(false);
+  };
+  const resolveKeepBoth = async () => {
+    if (!file.data) return;
+    // Keep both versions: buffer lands beside the file as a labelled
+    // conflict copy, then the editor reloads the disk version.
+    const copyPath = `${path}.conflict-copy`;
+    try {
+      await client.files.write.mutate({ path: copyPath, content });
+      toast.add({
+        title: t('panelStates.conflictCopySaved', { defaultValue: 'Conflict copy saved' }),
+        description: copyPath,
+      });
+      resolveReload();
+    } catch (error) {
+      toast.add({
+        title: t('panelStates.conflictCopyFailed', { defaultValue: 'Conflict copy failed' }),
+        description: error instanceof Error ? error.message : String(error),
+      });
+    }
   };
 
   // files.hotExit: restore a persisted dirty draft once per file, then
@@ -720,6 +740,7 @@ export function RealFileEditor({ path }: { path: string }) {
           comparing={comparing}
           onReload={resolveReload}
           onKeepMine={resolveKeepMine}
+          onKeepBoth={() => void resolveKeepBoth()}
           onToggleCompare={() => setComparing((value) => !value)}
         />
       ) : null}

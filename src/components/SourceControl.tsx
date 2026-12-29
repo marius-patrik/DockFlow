@@ -43,6 +43,7 @@ import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
+import { openPanel } from '@/lib/layout';
 
 export {
   consumePendingGitDiff,
@@ -360,7 +361,13 @@ export function SourceControl({
         No git repository. {status.error.message}
       </p>
     ) : (
-      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
+      <PanelEmpty
+        kind="offline"
+        title="No git repository"
+        description={status.error.message}
+        primary={{ label: 'Check again', onAction: () => void status.refetch() }}
+        secondary={{ label: 'Open Explorer', onAction: () => openPanel('files') }}
+      />
     );
   }
 

@@ -322,6 +322,7 @@ const server = Bun.serve<SocketData>({
           createContext: async ({ req }) => ({
             session: await getAuth().api.getSession({ headers: req.headers }),
             headers: req.headers,
+            signal: req.signal,
           }),
         }),
       );

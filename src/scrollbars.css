@@ -77,3 +77,73 @@ html,
     transparent
   );
 }
+
+/*
+ * Overlay feel + native scroll shadows (UX §6): the thumb is quiet
+ * until the container is hovered/focused, the track never paints a
+ * gutter stripe, and native overflow containers (not just the shared
+ * ScrollArea) show edge fades exactly while content lies beyond —
+ * the background-attachment local/scroll technique, so no wrapper or
+ * layout shift is involved.
+ */
+.overflow-auto,
+.overflow-y-auto,
+.overflow-scroll,
+.overflow-y-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--scrollbar-thumb, var(--border)) 45%, transparent)
+    transparent;
+}
+/* Edge fades need a cover colour matching the surface, so they apply
+   to containers that declare their surface (bg-background/popover/card). */
+.bg-background.overflow-auto,
+.bg-background.overflow-y-auto,
+.bg-popover.overflow-auto,
+.bg-popover.overflow-y-auto,
+.bg-card.overflow-auto,
+.bg-card.overflow-y-auto {
+  --scroll-cover: var(--background);
+  background-image:
+    linear-gradient(var(--scroll-cover), var(--scroll-cover)),
+    linear-gradient(var(--scroll-cover), var(--scroll-cover)),
+    linear-gradient(to bottom, var(--scroll-shadow-color), transparent),
+    linear-gradient(to top, var(--scroll-shadow-color), transparent);
+  background-position:
+    0 0,
+    0 100%,
+    0 0,
+    0 100%;
+  background-repeat: no-repeat;
+  background-size:
+    100% var(--scroll-shadow-size),
+    100% var(--scroll-shadow-size),
+    100% var(--scroll-shadow-size),
+    100% var(--scroll-shadow-size);
+  background-attachment: local, local, scroll, scroll;
+}
+.bg-popover.overflow-auto,
+.bg-popover.overflow-y-auto {
+  --scroll-cover: var(--popover);
+}
+.bg-card.overflow-auto,
+.bg-card.overflow-y-auto {
+  --scroll-cover: var(--card);
+}
+.overflow-auto:hover,
+.overflow-y-auto:hover,
+.overflow-scroll:hover,
+.overflow-y-scroll:hover,
+.overflow-auto:focus-within,
+.overflow-y-auto:focus-within {
+  scrollbar-color: var(--scrollbar-thumb, var(--border)) transparent;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--scrollbar-thumb, var(--border)) 45%, transparent);
+}
+*:hover::-webkit-scrollbar-thumb,
+*:focus-within::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--border));
+}

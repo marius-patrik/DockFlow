@@ -48,7 +48,7 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =
-  'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;
+  'context' | 'tour' | 'setup' | 'states' | 'whats-new' | 'docs' | 'about' | 'report' | null;
 
 export function registerShellViewCommands(deps: {
   client: AppClient;
@@ -212,6 +212,7 @@ export function registerShellViewCommands(deps: {
       [
         ['help.tour', 'Guided tour', 'tour'],
         ['help.setup', 'Setup checklist', 'setup'],
+        ['help.states', 'Panel states', 'states'],
         ['help.whats-new', "What's new", 'whats-new'],
         ['help.about', 'About Dockflow', 'about'],
         ['help.report-problem', 'Report a problem', 'report'],

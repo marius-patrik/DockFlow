@@ -57,7 +57,7 @@ import { openPanel } from '@/lib/layout';
 import { classifyGitHubState } from '@/lib/panel-ux/classify-github-state';
 import { githubQuotaNotice } from '@/lib/panel-ux/github-quota-notice';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 export type GitHubTab = GitHubRepoTab;
@@ -234,25 +234,38 @@ export function useGitHubBrowser({
     void queryClient.invalidateQueries(trpc.integrations.pathFilter());
   }, [queryClient, trpc]);
 
-  const clone = useMutation(
-    trpc.repos.clone.mutationOptions({
-      onSuccess: (record) => {
-        setActiveRepo(record.active);
-        void queryClient.invalidateQueries(trpc.repos.pathFilter());
-        void queryClient.invalidateQueries(trpc.files.pathFilter());
-        void queryClient.invalidateQueries(trpc.git.pathFilter());
+  const client = useTRPCClient();
+  const cloneAbort = useRef<AbortController | null>(null);
+  const clone = useMutation({
+    mutationFn: (input: { owner: string; repo: string }) => {
+      const controller = new AbortController();
+      cloneAbort.current = controller;
+      return client.repos.clone.mutate(input, { signal: controller.signal });
+    },
+    onSuccess: (record) => {
+      setActiveRepo(record.active);
+      void queryClient.invalidateQueries(trpc.repos.pathFilter());
+      void queryClient.invalidateQueries(trpc.files.pathFilter());
+      void queryClient.invalidateQueries(trpc.git.pathFilter());
+      toast.add({
+        title: t('repository.clonedIntoWorkspace', {
+          repo: record.active.fullName ?? record.active.label,
+        }),
+        description: t('repository.clonedDescription'),
+      });
+      openPanel('files');
+    },
+    onError: (error) => {
+      if (cloneAbort.current?.signal.aborted) {
         toast.add({
-          title: t('repository.clonedIntoWorkspace', {
-            repo: record.active.fullName ?? record.active.label,
-          }),
-          description: t('repository.clonedDescription'),
+          title: t('panelStates.cloneCancelled', { defaultValue: 'Clone cancelled' }),
         });
-        openPanel('files');
-      },
-      onError: (error) =>
-        toast.add({ title: t('repository.cloneFailed'), description: error.message }),
-    }),
-  );
+        return;
+      }
+      toast.add({ title: t('repository.cloneFailed'), description: error.message });
+    },
+  });
+  const cancelClone = useCallback(() => cloneAbort.current?.abort(), []);
   const cloneRepo = useCallback(
     (fullName: string) => {
       const [owner, repo] = fullName.split('/');
@@ -574,5 +587,7 @@ export function useGitHubBrowser({
     interceptPaste,
     selectedRepo,
     onOpenPanel,
+    clonePending: clone.isPending,
+    cancelClone,
   };
 }

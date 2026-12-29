@@ -7,6 +7,8 @@ import { requireHostAccess } from './host-access';
 export interface Context {
   session: Session | null;
   headers: Headers;
+  /** Request abort signal: long work (clone) cancels with the client. */
+  signal?: AbortSignal;
 }
 
 export const t = initTRPC.context<Context>().create();
@@ -15,7 +17,7 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   if (!ctx.session) {
     throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
   }
-  return next({ ctx: { session: ctx.session, headers: ctx.headers } });
+  return next({ ctx: { session: ctx.session, headers: ctx.headers, signal: ctx.signal } });
 });
 
 /**

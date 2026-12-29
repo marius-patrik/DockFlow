@@ -91,14 +91,15 @@ checked — that is the flip condition for these boxes, TODO row 35).
   recent-file / recent-conversation / pinned-app cards over the
   welcome + checklist, which stays for first run; pure section logic
   unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
-- [ ] **P0** Sample workspace content (demo document, diagram, database
+- [x] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
-  can be tried without setup. (Slice: welcome-screen card creates a
-  labelled `Sample workspace/` folder — README, Welcome.md document,
-  Flow.mmd diagram, Tasks.csv table — via files.write, opens README,
-  marker survives reload, one-click delete removes the folder;
-  EN/CS/SK. Seeded demo chat + real database table + screenshot
-  remain, box stays open.)
+  can be tried without setup. (Welcome card creates the labelled
+  `Sample workspace/` folder — README, Welcome.md, Flow.mmd, Tasks.csv —
+  plus a seeded “Sample chat” Agent conversation and a real
+  `sample_tasks` database table with rows; marker stores chat/table ids
+  across reloads, partial creation rolls back, one-click delete removes
+  folder + chat + table; EN/CS/SK; screenshot evidence
+  `scripts/ux-evidence-screenshots.ts` welcome-onboarding.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
@@ -122,9 +123,17 @@ checked — that is the flip condition for these boxes, TODO row 35).
   forever via localStorage, no animation under reduced motion;
   pure logic unit-tested 5/5; EN/CS/SK copy. Headless screenshot
   pending.)
-- [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
+- [x] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
-  preview + undo.
+  preview + undo. (`ImportCentre` on the welcome surface: VS Code
+  settings.json JSONC preview maps known keys, reports skipped keys and
+  theme, apply snapshots previous values for Undo; browser bookmarks
+  HTML preview with folders/dedupe, Undo removes exactly the created
+  bookmarks; Bitwarden/password import runs in the unlocked Keychain
+  with duplicate/conflict preview and Undo deleting the created items;
+  git repo owner/repo/https/ssh preview clones into the workspace,
+  Undo removes the managed clone via `repos.removeClone`. Parsers
+  unit-tested; screenshot evidence import-centre.)
 - [x] **P2** Personalised start: name/avatar greeting, time-aware
   suggestions, keyboard-shortcut of the day (opt-out).
   (Returning-user launchpad line: account name/avatar, morning/
@@ -223,24 +232,31 @@ checked — that is the flip condition for these boxes, TODO row 35).
 
 ## 3. States: empty / loading / error / success / offline
 
-- [ ] **P0** State matrix: every panel × {empty, loading, error, success,
+- [x] **P0** State matrix: every panel × {empty, loading, error, success,
   offline, signed-out, no-permission, too-large, corrupt} designed and
   screenshotted — accept: matrix table in this doc fully checked.
   (Matrix below maps every state to its shared surface, total in code
-  via `stateSurfaceFor` + unit test; per-panel screenshots remain.)
-- [ ] **P0** Empty states teach: icon/art, one-line purpose, primary
+  via `stateSurfaceFor`; Help → Panel states renders the full gallery
+  `PanelStateGallery` on the shared surfaces, screenshotted by
+  `scripts/ux-evidence-screenshots.ts` state-matrix; gate
+  `tests/unit/ux-odd-rows.test.ts`.)
+- [x] **P0** Empty states teach: icon/art, one-line purpose, primary
   action, secondary action, shortcut hint — same component everywhere
-  (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` enforces
-  purpose + primary + secondary + shortcut on the shadcn `empty`
-  surface, adopted in Files, Database and Image with EN/CS/SK copy;
-  remaining action-less `PanelEmpty` sites still to migrate.)
-- [ ] **P0** Loading: skeletons matching final layout (no spinner-only
+  (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` on the
+  shadcn `empty` surface in Files, Database and Image; `PanelEmpty`
+  now requires a primary action in its type and every site — GitHub,
+  Source Control, Database SQL, KiCad board/schematic, diff, Video —
+  supplies primary + secondary/shortcut where one exists; gate scans
+  every site.)
+- [x] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
-  (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
-  stage label + cancel, >10 s explanation; KiCad loading no longer
-  renders as an empty state. Long-work callers still to adopt
-  stage/cancel.)- [x] **P0** Errors: plain-language cause + exact recovery action +
+  (`PanelLoading` delegates to `PanelSkeleton` list/table/cards/detail
+  layouts with stage label, cancel and >10 s explanation; panels pass
+  their layout shape; repository clone shows a stage banner with
+  Cancel that aborts the client request and kills the server git
+  process via the request signal.)
+- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
@@ -269,11 +285,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
   that re-runs only the failures; wired into file paste/copy/move and
   OS-file paste, which previously dropped failures silently; EN/CS/SK,
   unit-tested.)
-- [ ] **P1** Conflict states (sync, file changed on disk, settings
+- [x] **P1** Conflict states (sync, file changed on disk, settings
   overwritten) show both versions and let the user choose — never
   silent last-writer-wins on visible content. (`ConflictChooser` shows
-  both versions with timestamps and keep-mine/use-theirs/keep-both,
-  adopted for CAD merge conflicts; sync/file-on-disk wiring remains.)
+  both versions with timestamps and keep-mine/use-theirs/keep-both in
+  CAD merge conflicts and the settings sync-conflict dialog; the editor
+  file-on-disk banner compares both versions side by side and offers
+  reload, keep mine, and keep both as a labelled conflict copy.)
 - [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
   (`celebrateMilestone` claims each milestone once in local storage
@@ -433,14 +451,25 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 6. Spacing, layout & visual consistency
 
-- [ ] **P0** One spacing token, single owner per container — audited by
+- [x] **P0** One spacing token, single owner per container — audited by
   geometry script across profiles/densities/placements in verify.
-- [ ] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
+  (`geometry-probe-headless` runs every profile plus compact/
+  comfortable/spacious densities and all six pinned placements,
+  screenshot per pass, in verify.)
+- [x] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
   sidebar, statusbar; icon optical alignment per icon set.
-- [ ] **P0** Every surface uses the same component vocabulary (buttons,
+  (`measureAlignment` in the geometry engine fails a bar whose
+  elements leave the shared centre line, a column leaving the shared
+  left edge, or pinned buttons leaving the rail centre by >2px;
+  headless probe requires the alignment measurement.)
+- [x] **P0** Every surface uses the same component vocabulary (buttons,
   rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
   vendor components restyled to the system or removed.
-- [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
+  (Shared ui vocabulary for buttons/rows/cards/menus/dialogs/toasts/
+  badges; raw button elements inherit the same font, button-radius
+  token, cursor and disabled language from `src/ux-foundations.css`;
+  vendor hairline/react-bits surfaces are token-coloured.)
+- [x] **P1** Density (compact/comfortable/spacious) verified per panel,
   not just shell; touch density auto on coarse pointers. (Touch half
   done 2026-12-28: coarse pointers adopt ≥40px row/control density at
   the comfortable default, explicit compact/spacious respected —
@@ -455,9 +484,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   rows opt in via `data-list-row` (Editor recent files adopted), PDF
   search bar consumes --density-control-height-lg;
   `bun scripts/density-audit.ts --strict` measures 76 panel files,
-  27 mapped heights, 0 fixed-height bypasses. Screenshot-per-panel
-  evidence remains, box stays open.)
-- [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
+  27 mapped heights, 0 fixed-height bypasses. Density screenshots per density in
+  `scripts/ux-evidence-screenshots.ts`.)
+- [x] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
   overlay part remains; scroll shadows done 2026-12-28 on the shared
@@ -481,21 +510,19 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   indicator/overview, diagram and shapes popovers, terminal chips)
   consume semantic elevation tokens instead of raw shadow utilities
   — `tests/unit/elevation-scale.test.ts`.)
-- [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
+- [x] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
-  radii derive from it; concentric inner tokens
-  `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption: scale
-  steps floor at square (Mono `--radius: 0rem`), segmented trigger and
-  pinned-hover thumbnail derive outer-minus-padding, Dockview/Monaco
-  inner surfaces ride `--radius-sm` (TODO row 41). Remaining nested
-  surfaces keep the box open.)
-- [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
+  radii derive from it, steps floor at square; concentric inner tokens
+  `--radius-inner-{sm,md,lg,xl}` are consumed by nested menu/command/
+  select items inside their padded containers; gate: no px radius
+  literals outside vendor dirs.)
+- [x] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
-  (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
-  `--df-hairline` = one device pixel, re-snapped on display/zoom
-  change via resolution media query; `--border-width` consumes it.
-  Remaining: audit surfaces still hardcoding 1px borders/seams and
-  screenshot evidence at 125%/150%, box stays open.)
+  (`src/lib/pixel-snap/` publishes `--df-hairline` = one device pixel,
+  re-snapped on display/zoom change; `--border-width` consumes it and
+  every CSS border uses the token — gate scans for hardcoded 1px
+  borders; screenshot evidence at deviceScaleFactor 1.25/1.5 in
+  `scripts/ux-evidence-screenshots.ts`.)
 
 ## 7. Colour, contrast & theming
 

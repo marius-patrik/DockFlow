@@ -571,7 +571,7 @@ export function DatabasePanel() {
     ],
   });
 
-  if (isPending) return <PanelLoading label="Loading database…" />;
+  if (isPending) return <PanelLoading layout="table" label="Loading database…" />;
   if (!session || isUnauthorized(schemas.error)) return <SignInRequired />;
   if (schemas.error) {
     return (

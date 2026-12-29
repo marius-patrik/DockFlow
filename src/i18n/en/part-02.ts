@@ -612,7 +612,7 @@ export default {
     percyAgent: 'Assistant',
     sampleTitle: 'Try a sample workspace',
     sampleHint:
-      'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table. Delete it in one click when you are done.',
+      'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and sheet, plus a sample Agent chat and database table. Delete it all in one click when you are done.',
     sampleCreate: 'Create sample workspace',
     sampleDelete: 'Delete sample workspace',
     sampleCreated: 'Sample workspace created',

@@ -31,6 +31,55 @@ import { profileSeedSettings, VISUAL_PROFILE_IDS } from './visual-regression';
 /** Every built-in profile, pinned to the resourcepacks by unit test. */
 export const GEOMETRY_PROFILE_IDS = VISUAL_PROFILE_IDS;
 
+/** UX §6 matrix: spacing audited across densities and placements too. */
+export const GEOMETRY_DENSITIES = ['compact', 'comfortable', 'spacious'] as const;
+export const GEOMETRY_PLACEMENTS = [
+  'sidebar',
+  'activity-bar',
+  'activity-bar-top',
+  'activity-bar-bottom',
+  'dock-floating',
+  'hidden',
+] as const;
+
+/** Profile seed with density/placement overrides merged into values. */
+export function geometrySeedSettings(
+  profileId: string,
+  overrides: Record<string, unknown>,
+): string {
+  const seed = JSON.parse(profileSeedSettings(profileId)) as {
+    values: Record<string, unknown>;
+    updatedAt: null;
+  };
+  Object.assign(seed.values, overrides);
+  return JSON.stringify(seed);
+}
+
+export interface GeometryPass {
+  id: string;
+  seed: string | null;
+  signIn: boolean;
+}
+
+/** Every profile, plus density × placement matrix on the default profile. */
+export function geometryPasses(profiles: string[], signedIn: boolean): GeometryPass[] {
+  const base = profiles[0] ?? 'dockflow';
+  return [
+    ...profiles.map((id) => ({ id, seed: profileSeedSettings(id), signIn: false })),
+    ...GEOMETRY_DENSITIES.map((density) => ({
+      id: `${base}-density-${density}`,
+      seed: geometrySeedSettings(base, { 'appearance.density': density }),
+      signIn: false,
+    })),
+    ...GEOMETRY_PLACEMENTS.map((placement) => ({
+      id: `${base}-placement-${placement}`,
+      seed: geometrySeedSettings(base, { 'general.pinnedPlacement': placement }),
+      signIn: false,
+    })),
+    ...(signedIn ? [{ id: 'signed-in', seed: null, signIn: true }] : []),
+  ];
+}
+
 export interface GeometryArgs {
   url: string;
   profiles: string[];
@@ -90,6 +139,8 @@ export function evaluateProfileGeometry(
   if (measurements.length === 0) problems.push('no measurements collected');
   if (!kinds.has('region-inset') && !kinds.has('sibling-gap') && !kinds.has('rail-pitch'))
     problems.push('no junction spacing measurement (region inset, sibling gap or rail pitch)');
+  if (input.regions.some((region) => region.elements.length >= 2) && !kinds.has('alignment'))
+    problems.push('no alignment measurement (shared centre line / left edge)');
   if (input.pinned?.kind === 'dock-floating' && !kinds.has('dock-offset'))
     problems.push('floating dock present but no dock-offset measurement');
   if ((input.pinned?.buttons.length ?? 0) >= 2 && !kinds.has('rail-pitch'))
@@ -257,10 +308,7 @@ async function main(): Promise<void> {
   mkdirSync(args.screenshotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
   let failures = 0;
-  const passes: { id: string; seed: string | null; signIn: boolean }[] = [
-    ...args.profiles.map((id) => ({ id, seed: profileSeedSettings(id), signIn: false })),
-    ...(args.signedIn ? [{ id: 'signed-in', seed: null, signIn: true }] : []),
-  ];
+  const passes = geometryPasses(args.profiles, args.signedIn);
   try {
     for (const pass of passes) {
       const context = await browser.newContext({

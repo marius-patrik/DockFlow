@@ -9,13 +9,12 @@
 import { Cloud, CloudOff, CloudUpload, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConflictChooser } from '@/components/panel-states/ConflictChooser';
 import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -110,34 +109,24 @@ export function SyncStatusElement() {
             <DialogTitle>{t('dataLoss.syncConflictTitle')}</DialogTitle>
             <DialogDescription>{t('dataLoss.syncConflictBody')}</DialogDescription>
           </DialogHeader>
-          <div className="max-h-64 overflow-y-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-muted-foreground">
-                  <th className="py-1 pr-2 font-medium">{t('dataLoss.syncConflictSetting')}</th>
-                  <th className="py-1 pr-2 font-medium">{t('dataLoss.syncConflictMine')}</th>
-                  <th className="py-1 font-medium">{t('dataLoss.syncConflictServer')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(conflict?.entries ?? []).map((entry) => (
-                  <tr key={entry.key} className="border-t">
-                    <td className="py-1 pr-2 font-mono text-xs">{entry.key}</td>
-                    <td className="py-1 pr-2">{summariseSettingValue(entry.local)}</td>
-                    <td className="py-1">{summariseSettingValue(entry.server)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={chooseServer}>
-              {t('dataLoss.syncConflictUseServer')}
-            </Button>
-            <Button disabled={busy} onClick={() => void keepMine()}>
-              {t('dataLoss.syncConflictKeepMine')}
-            </Button>
-          </DialogFooter>
+          <ConflictChooser
+            title={t('dataLoss.syncConflictBody')}
+            mineHeading={t('dataLoss.syncConflictMine')}
+            theirsHeading={t('dataLoss.syncConflictServer')}
+            mineSummary={(conflict?.entries ?? [])
+              .map((entry) => `${entry.key}: ${summariseSettingValue(entry.local)}`)
+              .join('\n')}
+            theirsSummary={(conflict?.entries ?? [])
+              .map((entry) => `${entry.key}: ${summariseSettingValue(entry.server)}`)
+              .join('\n')}
+            theirsAt={conflict?.serverUpdatedAt}
+            allowKeepBoth={false}
+            disabled={busy}
+            onChoose={(choice) => {
+              if (choice === 'mine') void keepMine();
+              else chooseServer();
+            }}
+          />
         </DialogContent>
       </Dialog>
     </>

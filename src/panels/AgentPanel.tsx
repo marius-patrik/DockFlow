@@ -340,7 +340,9 @@ export function AgentPanel() {
   });
 
   if (sessionPending)
-    return <PanelLoading label={t('loadingAgent', { defaultValue: 'Loading agent…' })} />;
+    return (
+      <PanelLoading layout="detail" label={t('loadingAgent', { defaultValue: 'Loading agent…' })} />
+    );
   if (!session || isUnauthorized(conversationsQuery.error)) return <SignInRequired />;
 
   const query = search.trim().toLowerCase();

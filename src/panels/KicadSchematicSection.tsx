@@ -571,11 +571,15 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
           }}
         />
         {schematic.symbols.length === 0 && schematic.sheets.length === 0 && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center">
             <PanelEmpty
               kind="nothing-yet"
               title="Schematic"
               description="Pick a symbol from the library, click to place it, then wire pins together. Import a .kicad_sch from the File menu."
+              primary={{
+                label: 'Search the symbol library',
+                onAction: () => searchInputRef.current?.focus(),
+              }}
             />
           </div>
         )}

@@ -1,3 +1,4 @@
+import { measureAlignment } from './measure-alignment';
 import { measureMainCard, measurePinned } from './measure-surfaces';
 import { measureTargets } from './measure-targets';
 import { gapStatus, insetStatus, mid } from './probe-status';
@@ -97,6 +98,11 @@ export function measureGeometry(input: ProbeInput): ProbeMeasurement[] {
     }
   }
 
-  out.push(...measureMainCard(input), ...measurePinned(input), ...measureTargets(input));
+  out.push(
+    ...measureMainCard(input),
+    ...measurePinned(input),
+    ...measureTargets(input),
+    ...measureAlignment(input),
+  );
   return out;
 }
