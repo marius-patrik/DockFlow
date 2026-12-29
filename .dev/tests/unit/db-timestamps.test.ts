@@ -68,7 +68,9 @@ describe('updated_at trigger (database.md §13)', () => {
   test('registry matches every schema table carrying updated_at', () => {
     const tables = [...Object.values(schema), ...Object.values(authSchema)]
       .filter((value) => is(value, PgTable))
-      .filter((table) => getTableColumns(table).updatedAt !== undefined)
+      .filter((table) =>
+        Object.values(getTableColumns(table)).some((column) => column.name === 'updated_at'),
+      )
       .map((table) => getTableName(table));
     expect([...new Set(tables)].sort()).toEqual([...UPDATED_AT_TABLES].sort());
   });

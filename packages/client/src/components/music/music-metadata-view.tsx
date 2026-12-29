@@ -523,7 +523,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                         {
                           id: track.id,
                           recordingId: match.recordingId as string,
-                          fields: ['title', 'artist', 'album', 'year', 'trackNo'],
+                          fields: ['title', 'artist', 'album', 'year'],
                         },
                         {
                           onSuccess: (data) => onDone(data.undo, t('music.metadataAutoTagged')),

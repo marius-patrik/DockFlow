@@ -41,11 +41,12 @@ describe('jsonb guards (database.md §3)', () => {
 
   test('every jsonb table has schema_version integer not null default 1 with CHECK', () => {
     for (const entry of jsonbTables) {
-      const column = getTableColumns(entry.table).schemaVersion;
+      const column = Object.values(getTableColumns(entry.table)).find(
+        (candidate) => candidate.name === 'schema_version',
+      );
       expect(column, entry.name).toBeDefined();
-      expect(column.name).toBe('schema_version');
-      expect(column.notNull).toBe(true);
-      expect(column.default).toBe(1);
+      expect(column?.notNull).toBe(true);
+      expect(column?.default).toBe(1);
       const checks = getTableConfig(entry.table).checks.map((check) => check.name);
       expect(checks, entry.name).toContain(`${entry.name}_schema_version_positive`);
     }
@@ -55,7 +56,7 @@ describe('jsonb guards (database.md §3)', () => {
     const gin = jsonbTables.flatMap((entry) =>
       getTableConfig(entry.table)
         .indexes.map((index) => index.config.name)
-        .filter((name) => name.endsWith('_gin_idx')),
+        .filter((name): name is string => Boolean(name?.endsWith('_gin_idx'))),
     );
     expect(gin.sort()).toEqual([
       'keychain_items_tags_gin_idx',

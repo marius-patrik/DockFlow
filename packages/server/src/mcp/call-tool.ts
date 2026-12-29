@@ -95,20 +95,24 @@ export async function callDockflowTool(
     if (tool.toolClass !== 'read' && actor) {
       const db = getDb();
       if (db) {
-        await writeAuditAndOutbox(db, {
-          userId: actor.userId,
-          actorType: actor.actorType,
-          actorId: actor.actorId,
-          action: `mcp.${tool.path}`,
-          entityType: 'mcp_tool',
-          entityId: tool.name,
-          metadata: { toolClass: tool.toolClass },
-          requestId: ctx.headers.get('x-request-id'),
-          topic: 'mcp.write',
-          payload: { tool: tool.name, actorId: actor.actorId },
-        }).catch((error: unknown) => {
-          console.error('[mcp] write audit failed:', error);
-        });
+        await db
+          .transaction((tx) =>
+            writeAuditAndOutbox(tx, {
+              userId: actor.userId,
+              actorType: actor.actorType,
+              actorId: actor.actorId,
+              action: `mcp.${tool.path}`,
+              entityType: 'mcp_tool',
+              entityId: tool.name,
+              metadata: { toolClass: tool.toolClass },
+              requestId: ctx.headers.get('x-request-id'),
+              topic: 'mcp.write',
+              payload: { tool: tool.name, actorId: actor.actorId },
+            }),
+          )
+          .catch((error: unknown) => {
+            console.error('[mcp] write audit failed:', error);
+          });
       }
     }
     return { ok: true, result: truncateResult(result) };

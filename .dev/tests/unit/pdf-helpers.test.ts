@@ -31,6 +31,7 @@ describe('pdf helpers', () => {
       type: 'highlight',
       rects: [{ x: 0.1, y: 0.2, w: 0.3, h: 0.05 }],
       rotation: 90,
+      schemaVersion: 1,
       color: 'yellow',
       text: 'note',
       createdAt,
