@@ -324,6 +324,7 @@ export default {
       usernamePlaceholder: 'používateľské meno na blokovanie',
       usernameAria: 'Používateľské meno na blokovanie',
       blockUser: 'Blokovať používateľa',
+      usernameInvalid: 'Zadajte používateľské meno GitHubu (písmená, čísla a pomlčky).',
       sponsorsTitle: 'Sponzori',
       sponsorsDescription: 'Koho sponzorujete, kto sponzoruje vás a či je vaša ponuka aktívna.',
       listing: 'Vaša sponzorská ponuka je',

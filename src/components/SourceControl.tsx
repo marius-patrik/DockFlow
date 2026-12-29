@@ -14,6 +14,7 @@ import {
 } from '@/components/AnimatedIcon';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { FormRecoveredNotice } from '@/components/form-recovered-notice';
+import { InlineAiAssist } from '@/components/InlineAiAssist';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { GitHubSection } from '@/components/source-control/GitHubSection';
 import { Tip } from '@/components/Tip';
@@ -642,6 +643,7 @@ export function SourceControl({
                   }
                 }}
               />
+              <InlineAiAssist value={message} onAccept={setMessage} />
               {messageError ? (
                 <p id={`${commitMessageId}-error`} className="text-xs text-destructive">
                   {messageError.message}

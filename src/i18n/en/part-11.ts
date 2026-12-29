@@ -323,6 +323,7 @@ export default {
       usernamePlaceholder: 'username to block',
       usernameAria: 'Username to block',
       blockUser: 'Block user',
+      usernameInvalid: 'Enter a GitHub username (letters, numbers and hyphens).',
       sponsorsTitle: 'Sponsors',
       sponsorsDescription:
         'Who you sponsor, who sponsors you, and whether your own listing is live.',

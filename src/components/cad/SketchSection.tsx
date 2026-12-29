@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
@@ -58,6 +59,7 @@ export function SketchSection({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hostOffset, setHostOffset] = useState(10);
   const [textValue, setTextValue] = useState('TEXT');
+  const [textError, setTextError] = useState('');
   const [textHeight, setTextHeight] = useState(6);
   const [dimPrecision, setDimPrecision] = useState(2);
   const [dimExpression, setDimExpression] = useState('');
@@ -454,13 +456,27 @@ export function SketchSection({
         </Button>
       </div>
       <div className="mb-2 flex flex-wrap items-center gap-1">
+        <label htmlFor="cad-sketch-text" className="text-xs text-muted-foreground">
+          {t('cadSketch.text')}
+          <RequiredMark />
+        </label>
         <input
-          aria-label={t('cadSketch.text')}
+          id="cad-sketch-text"
+          aria-required
+          aria-invalid={textError ? true : undefined}
           className="h-8 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-xs"
           value={textValue}
           maxLength={200}
-          onChange={(event) => setTextValue(event.target.value)}
+          onChange={(event) => {
+            setTextValue(event.target.value);
+            setTextError('');
+          }}
         />
+        {textError ? (
+          <span role="alert" className="w-full text-xs text-destructive">
+            {textError}
+          </span>
+        ) : null}
         <NumericInput
           id="cad-sketch-text-height"
           value={textHeight}
@@ -471,8 +487,13 @@ export function SketchSection({
           type="button"
           size="sm"
           variant="outline"
-          disabled={!sketch || !textValue}
-          onClick={() =>
+          disabled={!sketch}
+          onClick={() => {
+            if (!textValue.trim()) {
+              setTextError(t('sketchTextRequired'));
+              document.getElementById('cad-sketch-text')?.focus();
+              return;
+            }
             append(
               explodeSketchText({
                 id: `text-${Date.now()}`,
@@ -483,8 +504,8 @@ export function SketchSection({
                 font: 'stroke',
                 align: 'left',
               }),
-            )
-          }
+            );
+          }}
         >
           {t('cadSketch.explodeText')}
         </Button>
@@ -492,8 +513,13 @@ export function SketchSection({
           type="button"
           size="sm"
           variant="outline"
-          disabled={!sketch || !textValue || entities.length === 0}
-          onClick={() =>
+          disabled={!sketch || entities.length === 0}
+          onClick={() => {
+            if (!textValue.trim()) {
+              setTextError(t('sketchTextRequired'));
+              document.getElementById('cad-sketch-text')?.focus();
+              return;
+            }
             append(
               explodeSketchText(
                 {
@@ -507,8 +533,8 @@ export function SketchSection({
                 },
                 entities[0],
               ),
-            )
-          }
+            );
+          }}
         >
           {t('cadSketch.textOnPath')}
         </Button>
