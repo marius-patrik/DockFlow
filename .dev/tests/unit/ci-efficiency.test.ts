@@ -42,7 +42,7 @@ describe('verify shard partition', () => {
 describe('docs-only classification', () => {
   test('all-Markdown change is docs-only', () => {
     expect(isDocsOnly(['.agents/PLAN.md'])).toBe(true);
-    expect(isDocsOnly(['README.md', '.agents/plans/x.md', 'src/lib/AGENTS.md'])).toBe(true);
+    expect(isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'src/lib/AGENTS.md'])).toBe(true);
   });
 
   test('any non-Markdown file, or no files, is full CI', () => {

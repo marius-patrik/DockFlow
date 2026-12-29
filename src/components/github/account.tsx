@@ -33,7 +33,7 @@ import {
 } from './shared';
 
 /**
- * GitHub account settings (parity slice 10, .agents/requirements/github.md §1):
+ * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1):
  * SSH authentication/signing keys, GPG keys, email addresses with
  * primary-email privacy, blocked users, social accounts and Sponsors.
  * Personal access tokens and sessions have no user-token API — noted

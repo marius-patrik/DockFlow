@@ -16,7 +16,7 @@ import {
 import { protectedProcedure } from './procedure';
 
 /**
- * Home Styles cell-style procedures (.agents/plans/sheet-cell-styles.md),
+ * Home Styles cell-style procedures (.agents/notes/plans/sheet-cell-styles.md),
  * spread into the sheet router; auto-project as MCP tools. The plain
  * apply/upsert/duplicate/delete/merge names (slice 15) sit alongside
  * the named-style variants, which additionally record cell->style

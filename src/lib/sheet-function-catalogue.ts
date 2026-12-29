@@ -1,5 +1,5 @@
 /**
- * Sheet function catalogue (.agents/plans/sheet-functions.md): data-only
+ * Sheet function catalogue (.agents/notes/plans/sheet-functions.md): data-only
  * list of supported functions shared by the server procedure and the
  * Insert Function panel section.
  */

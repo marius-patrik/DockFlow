@@ -14,7 +14,7 @@ import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
- * Music slice 24: accessibility & input (.agents/plans/music-accessibility.md).
+ * Music slice 24: accessibility & input (.agents/notes/plans/music-accessibility.md).
  * Caption fetching/parsing and the voice-command parser run server-side
  * through the same pure engine the panel uses; every procedure
  * auto-projects as an MCP tool. Transcript fetches go through the

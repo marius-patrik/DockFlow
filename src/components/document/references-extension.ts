@@ -14,7 +14,7 @@ import { omitUndefined } from '@/lib/omit-undefined';
  * caption, citation, bibliography, index mark/index, authority
  * mark/table. Entries are derived in the References bar and at
  * Typst export; nodes carry options/records only.
- * Contract: .agents/plans/document-references.md.
+ * Contract: .agents/notes/plans/document-references.md.
  */
 
 const jsonAttr = (name: string, fallback: unknown) => ({

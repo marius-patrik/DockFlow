@@ -6,7 +6,7 @@
  * operations (add/remove/move/promote/demote), reset and convert to
  * text/shapes. Pure — shared by the editor SmartArt bar, the node
  * view and the server document.insert.smartArt* procedures
- * (auto-MCP). Contract: .agents/plans/document-smartart.md.
+ * (auto-MCP). Contract: .agents/notes/plans/document-smartart.md.
  */
 
 export type {

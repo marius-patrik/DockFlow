@@ -100,7 +100,7 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
       temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
       messages: await convertToModelMessages(body.messages),
       // Entire app API as tools, same registry/gates as MCP
-      // (.agents/plans/mcp-app-api.md).
+      // (.agents/notes/plans/mcp-app-api.md).
       tools: dockflowAgentTools(ctx),
       stopWhen: stepCountIs(8),
       abortSignal: request.signal,

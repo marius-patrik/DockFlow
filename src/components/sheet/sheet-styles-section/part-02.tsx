@@ -167,7 +167,7 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
 
 /**
  * Home Styles cell-style gallery for the Sheet sidebar
- * (.agents/plans/sheet-cell-styles.md). All style processing runs
+ * (.agents/notes/plans/sheet-cell-styles.md). All style processing runs
  * server-side; this renders the gallery and sends commands. Preview
  * swatches are display formatting of catalogue data only.
  */

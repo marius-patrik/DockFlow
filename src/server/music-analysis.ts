@@ -11,7 +11,7 @@ import {
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
- * Music slice 11: server audio analysis (.agents/plans/music-app.md).
+ * Music slice 11: server audio analysis (.agents/notes/plans/music-app.md).
  * Loudness (ffmpeg loudnorm: integrated LUFS + true peak), BPM, musical
  * key + Camelot, energy/danceability/valence estimation, and
  * silence/segment detection over server-resident tracks. Results are

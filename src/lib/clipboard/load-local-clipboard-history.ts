@@ -6,7 +6,7 @@ import type { ClipboardHistoryItem } from './clipboard-types';
  * Load one account's clipboard mirror
  * (`dockflow-clipboard-history:<userId|anonymous>`). The legacy unkeyed
  * copy migrates once: the first signed-in account claims it
- * (.agents/plans/async-ownership.md).
+ * (.agents/notes/plans/async-ownership.md).
  */
 export function loadLocalClipboardHistory(userId: string | null = null): ClipboardHistoryItem[] {
   try {

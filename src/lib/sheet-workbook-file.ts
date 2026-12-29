@@ -2,7 +2,7 @@ import type { SheetCustomProperty, SheetWorkbook } from './sheet-model';
 import { columnLetters } from './sheet-model';
 
 /**
- * Workbook file checks (.agents/plans/sheet-workbook-file.md): Inspect
+ * Workbook file checks (.agents/notes/plans/sheet-workbook-file.md): Inspect
  * Document, Check Accessibility, Check Compatibility, personal-info
  * removal and custom-property validation. Pure functions over the
  * workbook model; the server runs them (sheet.inspect etc.).

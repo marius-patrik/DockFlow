@@ -1,4 +1,4 @@
-/** Image slice 26 (§41) detail rules — see .agents/plans/image-detail-verification.md. */
+/** Image slice 26 (§41) detail rules — see .agents/notes/plans/image-detail-verification.md. */
 import { clampDetail as clamp, type Rgb } from './catalogue';
 
 /* ---------------- Colour ---------------- */

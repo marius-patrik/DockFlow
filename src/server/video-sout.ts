@@ -17,7 +17,7 @@ import {
 } from '../lib/video-sout';
 import { hostProcedure, protectedProcedure } from './procedure';
 
-/** Video slice 19 (.agents/plans/video-sout-watch.md): sout catalogue
+/** Video slice 19 (.agents/notes/plans/video-sout-watch.md): sout catalogue
  * (destination kinds, SAP defaults, hardware-encoder status),
  * SAP/SDP preview without sending, and watch-together rooms built
  * on the sout surface. Rooms are in-memory with a 6 h expiry, the

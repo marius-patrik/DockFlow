@@ -7,7 +7,7 @@ import {
 } from './sheet-model';
 
 /**
- * Sort & Filter + Data Tools engine (.agents/plans/sheet-sort-filter.md).
+ * Sort & Filter + Data Tools engine (.agents/notes/plans/sheet-sort-filter.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  */
 

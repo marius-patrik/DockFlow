@@ -5,7 +5,7 @@ import { isHiddenBookmark } from '@/lib/document/links';
  * Bookmark anchor (Word parity §3 Links): inline atom carrying the
  * bookmark name; `data-bookmark` in HTML, a visible marker in the
  * editor (hidden `_` bookmarks render without the marker).
- * Contract: .agents/plans/document-links.md.
+ * Contract: .agents/notes/plans/document-links.md.
  */
 export const BookmarkNode = Node.create({
   name: 'bookmark',

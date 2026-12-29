@@ -2,7 +2,7 @@ import { uuid } from 'drizzle-orm/pg-core';
 
 /**
  * UUIDv7 primary keys for new user-visible tables (issue #305,
- * `.agents/plans/database-design.md` D2).
+ * `.agents/notes/plans/database-design.md` D2).
  *
  * Existing serial tables migrate only when touched for another reason;
  * every new user-visible table uses `uuidv7PrimaryKey()` instead of

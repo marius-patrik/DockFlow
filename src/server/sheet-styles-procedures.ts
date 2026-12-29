@@ -16,7 +16,7 @@ import { protectedProcedure } from './procedure';
 import { sheetFormatPatchSchema } from './sheet-format-procedures';
 
 /**
- * Home Styles procedures (slice 12, .agents/plans/sheet-styles.md),
+ * Home Styles procedures (slice 12, .agents/notes/plans/sheet-styles.md),
  * spread into the sheet router; auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

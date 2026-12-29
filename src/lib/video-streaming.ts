@@ -1,5 +1,5 @@
 /**
- * Video slice 15 (.agents/plans/video-player.md): network-streaming
+ * Video slice 15 (.agents/notes/plans/video-player.md): network-streaming
  * remainder (§15) + deinterlace/cadence/frame handling (§16).
  * Pure policy/parsing shared by server (digest auth, UPnP browse,
  * page-URL extraction, cadence probe, MCP) and panel (advanced-open

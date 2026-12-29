@@ -5,7 +5,7 @@ import { equationPreview } from '@/lib/document/symbols';
  * Equation (Word parity §3 Symbols): inline atom carrying the linear
  * source; renders the Unicode preview, `data-equation` in HTML.
  * Cross-reference extraction counts `equation` nodes (§3 Links).
- * Contract: .agents/plans/document-symbols.md.
+ * Contract: .agents/notes/plans/document-symbols.md.
  */
 export const EquationNode = Node.create({
   name: 'equation',

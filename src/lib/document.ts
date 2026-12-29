@@ -407,7 +407,7 @@ export function takePendingDocumentSource(): DocumentSource | null {
 
 // ---------------------------------------------------------------------------
 // Document router types (derived from the inferred tRPC router —
-// .agents/plans/typed-trpc-boundaries.md; call sites use useTRPCClient())
+// .agents/notes/plans/typed-trpc-boundaries.md; call sites use useTRPCClient())
 // ---------------------------------------------------------------------------
 
 export type PandocFormat = RouterInputs['document']['convert']['to'];

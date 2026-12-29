@@ -35,7 +35,7 @@ type Step = 'status' | 'enroll' | 'backup-codes';
  * Two-factor (TOTP + backup codes) management, opened from the
  * account menu. Enrollment is password-gated, shows the QR + manual
  * secret + one-time backup codes, and only enables after a code
- * from the authenticator app verifies (.agents/plans/login-2fa.md).
+ * from the authenticator app verifies (.agents/notes/plans/login-2fa.md).
  */
 export function TwoFactorDialog({
   open,

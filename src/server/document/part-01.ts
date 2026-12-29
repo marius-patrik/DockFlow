@@ -115,7 +115,7 @@ export const documentProceduresPart01 = {
   pdf: pdfProcedures,
   typst: typstProcedures,
   styles: stylesProcedures,
-  /** Editor proofing (.agents/plans/document-dictate-editor.md), server-side. */
+  /** Editor proofing (.agents/notes/plans/document-dictate-editor.md), server-side. */
   proofing: t.router({
     analyze: protectedProcedure
       .input(
@@ -128,7 +128,7 @@ export const documentProceduresPart01 = {
         analyzeProofing(input.paragraphs, { longSentenceWords: input.longSentenceWords }),
       ),
   }),
-  /** Mailings §8 (.agents/plans/document-mailings.md), server-side merge. */
+  /** Mailings §8 (.agents/notes/plans/document-mailings.md), server-side merge. */
   mailings: t.router({
     catalogue: protectedProcedure.query(() => mailingsCatalogue()),
     parseRecipients: protectedProcedure
@@ -197,7 +197,7 @@ export const documentProceduresPart01 = {
         parseDictation(input.transcript, { capitalizeFirst: input.capitalizeFirst }),
       ),
   }),
-  /** Draw tab ink (.agents/plans/document-draw.md); recognition server-side. */
+  /** Draw tab ink (.agents/notes/plans/document-draw.md); recognition server-side. */
   draw: t.router({
     catalogue: protectedProcedure.query(() => ({
       pens: BUILTIN_PENS,
@@ -247,7 +247,7 @@ export const documentProceduresPart01 = {
         return { drawing, svg: drawingSvg(drawing) };
       }),
   }),
-  /** Layout tab (.agents/plans/document-layout.md); pure computation. */
+  /** Layout tab (.agents/notes/plans/document-layout.md); pure computation. */
   layout: t.router({
     catalogue: protectedProcedure.query(() => layoutCatalogue()),
     resolve: protectedProcedure
@@ -267,7 +267,7 @@ export const documentProceduresPart01 = {
         hyphenationCandidates(input.text, omitUndefined({ hyphenateCaps: input.hyphenateCaps })),
       ),
   }),
-  /** Layout > Arrange (.agents/plans/document-arrange.md); pure computation. */
+  /** Layout > Arrange (.agents/notes/plans/document-arrange.md); pure computation. */
   arrange: t.router({
     catalogue: protectedProcedure.query(() => arrangeCatalogue()),
     resolve: protectedProcedure
@@ -355,7 +355,7 @@ export const documentProceduresPart01 = {
         };
       }),
   }),
-  /** Review tab (.agents/plans/document-review.md); pure computation. */
+  /** Review tab (.agents/notes/plans/document-review.md); pure computation. */
   review: t.router({
     catalogue: protectedProcedure.query(() => reviewCatalogue()),
     wordCount: protectedProcedure
@@ -421,7 +421,7 @@ export const documentProceduresPart01 = {
         canEdit(normalizeProtect(input.settings), input.action, omitUndefined(input)),
       ),
   }),
-  /** View tab (.agents/plans/document-view.md); pure computation. */
+  /** View tab (.agents/notes/plans/document-view.md); pure computation. */
   view: t.router({
     catalogue: protectedProcedure.query(() => viewCatalogue()),
     normalize: protectedProcedure
@@ -516,7 +516,7 @@ export const documentProceduresPart01 = {
         browseTargets: browseTargets(input.doc, input.browseKind ?? 'page'),
       })),
   }),
-  /** Fields (.agents/plans/document-fields.md); pure computation. */
+  /** Fields (.agents/notes/plans/document-fields.md); pure computation. */
   fields: t.router({
     catalogue: protectedProcedure.query(() => fieldCatalogue()),
     parse: protectedProcedure
@@ -544,7 +544,7 @@ export const documentProceduresPart01 = {
         return { doc, report, fields: collectFields(doc) };
       }),
   }),
-  /** Equations §16 (.agents/plans/document-equations.md); auto-MCP. */
+  /** Equations §16 (.agents/notes/plans/document-equations.md); auto-MCP. */
   equations: t.router({
     catalogue: protectedProcedure.query(() => equationsCatalogue()),
     convert: protectedProcedure
@@ -597,7 +597,7 @@ export const documentProceduresPart01 = {
       .input(z.object({ source: z.string().max(5000), options: z.unknown().optional() }))
       .mutation(({ input }) => ({ corrected: applyMathAutoCorrect(input.source, input.options) })),
   }),
-  /** Accessibility §17 (.agents/plans/document-accessibility.md); auto-MCP. */
+  /** Accessibility §17 (.agents/notes/plans/document-accessibility.md); auto-MCP. */
   accessibility: t.router({
     catalogue: protectedProcedure.query(() => accessibilityCatalogue()),
     check: protectedProcedure

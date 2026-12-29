@@ -32,7 +32,7 @@ import {
 } from './sheet-view';
 
 /**
- * View procedures (slice 23, .agents/plans/sheet-view.md), spread into
+ * View procedures (slice 23, .agents/notes/plans/sheet-view.md), spread into
  * the sheet router; auto-project as MCP tools.
  */
 const wb = { workbook: sheetWorkbookSchema };

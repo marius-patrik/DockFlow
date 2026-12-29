@@ -6,7 +6,7 @@ import { documentNodeText } from './links';
  * captions, citations & bibliography, index, table of authorities.
  * Pure engine over the Tiptap JSON document; reference objects are
  * editor nodes whose entries are derived, never stored stale.
- * Contract: .agents/plans/document-references.md.
+ * Contract: .agents/notes/plans/document-references.md.
  */
 
 const clamp = (value: unknown, min: number, max: number, fallback: number): number => {

@@ -3,7 +3,7 @@
  * forms are derived from the settings schema and theme registry, so
  * every field/variable the schema allows is editable interactively and
  * new schema entries appear without editor code changes.
- * Contract: .agents/plans/layout-edit-everything.md
+ * Contract: .agents/notes/plans/layout-edit-everything.md
  */
 import type { SettingField, SettingSection } from '@/lib/settings';
 import type { ShellElementStyle } from '@/lib/shell-layout';

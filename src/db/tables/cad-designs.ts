@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** CAD designs, per user. `document` is the feature program
- * (.agents/plans/fusion360-editor.md) as jsonb; geometry is derived by
+ * (.agents/notes/plans/fusion360-editor.md) as jsonb; geometry is derived by
  * the OCCT kernel on recompute, never stored. */
 export const cadDesigns = pgTable(
   'cad_designs',

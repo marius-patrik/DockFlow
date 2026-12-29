@@ -1,6 +1,6 @@
 /**
  * Pure helpers for the Actions completion slice (parity slice 19,
- * .agents/requirements/github.md §7-8): starter-workflow catalogue, workflow
+ * .agents/notes/requirements/github.md §7-8): starter-workflow catalogue, workflow
  * YAML summary/validation (indentation subset, no YAML dependency —
  * same approach as github-workflow-inputs), billable-minutes
  * aggregation from job durations, and release-tag comparison picks.

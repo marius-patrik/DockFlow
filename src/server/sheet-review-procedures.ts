@@ -19,7 +19,7 @@ import {
 } from './sheet-review';
 
 /**
- * Review procedures (slice 22, .agents/plans/sheet-review.md), spread into
+ * Review procedures (slice 22, .agents/notes/plans/sheet-review.md), spread into
  * the sheet router; auto-project as MCP tools.
  */
 const wb = { workbook: sheetWorkbookSchema };

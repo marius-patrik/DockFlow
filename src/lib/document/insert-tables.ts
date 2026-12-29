@@ -3,7 +3,7 @@
  * Text to Table / Table to Text, Quick Tables gallery. Pure engine
  * shared by the editor table bar and the server `document.insert.*`
  * procedures (auto-MCP) — no tiptap imports, plain Tiptap JSON blocks.
- * Contract: .agents/plans/document-insert-tables.md.
+ * Contract: .agents/notes/plans/document-insert-tables.md.
  */
 
 export type TableAutoFit = 'fixed' | 'contents' | 'window';

@@ -20,7 +20,7 @@ function defaultStorage(): AgentDraftStorage | null {
 
 /**
  * Account-scoped storage key: an account switch never surfaces the
- * previous account's drafts (.agents/plans/ux-phase27.md).
+ * previous account's drafts (.agents/notes/plans/ux-phase27.md).
  */
 export function agentDraftsStorageKey(userId?: string | null): string {
   return userId === undefined

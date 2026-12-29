@@ -22,7 +22,7 @@
  */
 
 // Split one-function-per-file into src/server/acp/ (code-quality slice,
-// .agents/requirements/code-quality.md); this path remains the migration barrel
+// .agents/notes/requirements/code-quality.md); this path remains the migration barrel
 // re-exporting the same public API, so importers are untouched.
 export { acpEventsResponse } from './acp/acp-events-response';
 export { acpRouter } from './acp/acp-router';

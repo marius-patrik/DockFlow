@@ -14,7 +14,7 @@ export { sheetFormatPatchSchema } from '../lib/sheet-model';
 
 /**
  * Home Font/Alignment/Number formatting procedures (slice 11,
- * .agents/plans/sheet-format.md), spread into the sheet router;
+ * .agents/notes/plans/sheet-format.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
 

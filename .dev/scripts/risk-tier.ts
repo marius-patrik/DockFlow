@@ -1,5 +1,5 @@
 /**
- * Risk-tier classifier (.agents/plans/autonomy.md): deterministic routing of
+ * Risk-tier classifier (.agents/notes/plans/autonomy.md): deterministic routing of
  * a change to its human gate. Tier 0 auto-merge, 1 agent review + skim,
  * 2 human deep review, 3 human-only decision (agent drafts).
  *
@@ -55,8 +55,8 @@ export function classifyRisk(files: string[]): RiskVerdict {
     files.every(
       (f) =>
         f.endsWith('.md') &&
-        !f.startsWith('.agents/decisions/') &&
-        !f.startsWith('.agents/decisions/'),
+        !f.startsWith('.agents/notes/decisions/') &&
+        !f.startsWith('.agents/notes/decisions/'),
     )
   ) {
     // Docs-only is tier 0 unless a tier-3 rule already fired (AGENTS/ADR).

@@ -8,7 +8,7 @@ import {
 } from './sheet-model';
 
 /**
- * Page Layout > Themes engine (slice 17, .agents/plans/sheet-themes.md).
+ * Page Layout > Themes engine (slice 17, .agents/notes/plans/sheet-themes.md).
  * Pure over SheetWorkbook: gallery, custom colours/fonts/effects,
  * saved custom themes, and consistent recolouring — colours equal to
  * an old-theme slot (or a tint/shade step of one) remap to the new

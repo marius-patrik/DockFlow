@@ -1,6 +1,6 @@
 /**
  * Hand-rolled LSP stdio transport: Content-Length framing + JSON-RPC
- * request/response correlation (.agents/plans/lsp.md dependency pick:
+ * request/response correlation (.agents/notes/plans/lsp.md dependency pick:
  * framing ours, types from vscode-languageserver-protocol).
  */
 

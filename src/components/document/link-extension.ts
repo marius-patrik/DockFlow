@@ -3,7 +3,7 @@ import { Link } from '@tiptap/extension-link';
 /**
  * Hyperlink mark (Word parity §3 Links): stock link attributes
  * (href/target/rel) plus `title` for the Word ScreenTip tooltip.
- * Contract: .agents/plans/document-links.md.
+ * Contract: .agents/notes/plans/document-links.md.
  */
 export const DocumentLink = Link.extend({
   addAttributes() {

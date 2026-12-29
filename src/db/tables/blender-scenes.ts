@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Blender editor scenes, per user. `document` is the authoritative
- * scene document (.agents/plans/blender-editor.md §2) as jsonb. */
+ * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
 export const blenderScenes = pgTable(
   'blender_scenes',
   {

@@ -1,5 +1,5 @@
 /**
- * Interactive routing + track editing (slice 23, .agents/requirements/kicad.md §5):
+ * Interactive routing + track editing (slice 23, .agents/notes/requirements/kicad.md §5):
  * corner modes (45°/90°/free), collision highlight, walk-around detours,
  * push-and-shove of tracks, via types with stackup span rules, width
  * switching, layer switching with automatic via, differential pairs,

@@ -1,10 +1,10 @@
 /**
  * Slice 21 (§36): the Camera Raw panel catalogue as data — every panel
- * named in .agents/requirements/photoshop.md §36 with its controls mapped to the
+ * named in .agents/notes/requirements/photoshop.md §36 with its controls mapped to the
  * RawSettings path each control drives. Client-safe (no server imports);
  * the develop engine is src/server/image-raw.ts and the per-panel
  * verification is src/server/image-raw-verification.ts. Contract:
- * .agents/plans/image-raw-verification.md.
+ * .agents/notes/plans/image-raw-verification.md.
  */
 
 export interface RawPanelControl {

@@ -33,7 +33,7 @@ import { withContentKeys } from '@/lib/with-content-keys';
  * odd-even / link-to-previous toggles, removal, and page-number
  * position/alignment/format/start-at/chapter controls with a live
  * resolved preview. Engine: src/lib/document/header-footer.ts;
- * contract .agents/plans/document-header-footer.md.
+ * contract .agents/notes/plans/document-header-footer.md.
  */
 
 export type HeaderFooterTab = 'header' | 'footer' | 'page-number';

@@ -3,7 +3,7 @@ import { renderGitHubRepoContext, renderGitHubThreadContext } from '@/lib/github
 import { useTRPCClient } from '@/lib/trpc';
 
 /**
- * Always-mounted context producers (.agents/plans/context-bus.md §2).
+ * Always-mounted context producers (.agents/notes/plans/context-bus.md §2).
  * Server-owned capture (diff/file/folder) goes through context.capture;
  * client-owned state (editor/terminal selection, page, DB cell, diagram,
  * document, agent message) is captured from the resolved target/DOM.
