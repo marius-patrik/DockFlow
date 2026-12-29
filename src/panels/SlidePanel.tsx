@@ -594,29 +594,29 @@ export function SlidePanel() {
           <ImagePlus className="h-4 w-4" /> Insert image
         </Button>
         <input
-            id="slide-insert-image"
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const reader = new FileReader();
-              reader.onload = () =>
-                addShape(
-                  makeSlideShape({
-                    kind: 'image',
-                    name: f.name,
-                    x: 4,
-                    y: 2,
-                    w: 5,
-                    h: 3.5,
-                    imageDataUrl: String(reader.result),
-                  }),
-                );
-              reader.readAsDataURL(f);
-            }}
-          />
+          id="slide-insert-image"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () =>
+              addShape(
+                makeSlideShape({
+                  kind: 'image',
+                  name: f.name,
+                  x: 4,
+                  y: 2,
+                  w: 5,
+                  h: 3.5,
+                  imageDataUrl: String(reader.result),
+                }),
+              );
+            reader.readAsDataURL(f);
+          }}
+        />
       </aside>
       <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
         <SlidePanelBanners
