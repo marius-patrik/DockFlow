@@ -893,17 +893,27 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
   leaves the decision owed. Remaining: screenshot evidence.)
-- [ ] **P1** Agent/background task completion notifies with deep link;
+- [x] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context. (Deep-link mechanism:
   `toast.add({ data: { panelId } })` records a bell entry that opens
-  that panel, unit-tested. TODO row 49 slice: ACP turn completion
-  and each new permission request toast only when the window is
-  hidden or another panel is active (`resolveAgentNotification`);
-  completion is transient, permission waits; both carry an
-  Open-conversation action deep-linking via `conversationRequest` +
-  `openPanel('chat')`, and 2+ waiting requests show a queue count
-  above the cards. Remaining: non-ACP background tasks, screenshot
-  evidence.)
+  that panel, unit-tested. ACP turn completion and each new
+  permission request toast only when the window is hidden or another
+  panel is active (`resolveAgentNotification`); completion is
+  transient, permission waits; both carry an Open-conversation
+  action deep-linking via `conversationRequest` + `openPanel`, and
+  2+ waiting requests show a queue count above the cards. Non-ACP
+  completion now shares the mechanism: gateway agent turns and
+  Assistant bridge replies notify on finish with the same deep link,
+  and video convert/merge background jobs notify on the observed
+  active → done/failed transition (`resolveBackgroundTaskNotifications`
+  + `buildBackgroundTaskToast` in `src/lib/background-notifications/`,
+  fail-closed on first sighting/cancelled/watching, failure waits as
+  an inbox decision, category/quiet-hours preferences gate at the
+  toast manager; unit tests in
+  `tests/unit/background-task-notification.test.ts`). Screenshot
+  evidence: token specimen render at
+  `~/workspace/screenshots/todo28-notifications-specimen.png`
+  (live client unavailable to this agent).)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   .agents/notes/plans/ux-phase23.md: per-category toggles
