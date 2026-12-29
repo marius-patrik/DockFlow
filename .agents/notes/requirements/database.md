@@ -41,11 +41,11 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 33 checked / 158 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
+**Counts (measured 2026-12-29): 40 checked / 151 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
 Per section (checked/open): §1 9/25 · §2 3/7 · §3 3/6 · §4 2/3 ·
 §5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
-§12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 1/4 · §17 1/3 · §18 0/6 ·
-§19 1/3 · §20 0/7 · §21 1/4 · §22 1/9 · §23 0/12. The checked core is
+§12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
+§19 2/2 · §20 0/7 · §21 1/4 · §22 1/9 · §23 0/12. The checked core is
 the single-user foundation (plain Postgres + Drizzle, owner-scoped
 queries, JSONB payloads with bounded validation, timestamptz app tables,
 optimistic-concurrency saves, bytes on disk); the open mass is the
@@ -107,12 +107,12 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Always `jsonb`, never `json` (27 `jsonb` columns, 0 `json`)
 - [x] Hot/filterable fields promoted to real columns, JSONB for sparse payload (music analysis columns + `analysis` JSONB; video tags are the remaining JSONB-only filter surface)
 - [x] Bounded JSON validation at the tRPC boundary (depth/key/string/array/node caps, serialized-byte caps — `packages/server/src/bounded-json.ts`; settings capped at 256 KB)
-- [ ] `schema_version` on every evolving JSONB payload (layouts blob carries an inner version; settings/document/sheet/slide/scene/deck payloads have no version column or field contract)
+- [ ] `schema_version` on every evolving JSONB payload (the 8 document-payload tables carry `schema_version` + CHECK, gate `.dev/tests/unit/db-schema-version.test.ts`; auxiliary JSONB columns — music tags/analysis, chat parts, keychain urls — remain unversioned)
 - [ ] Zod validation on read as well as write + migration-on-read for old payload versions (today opaque blobs are trusted on read; normalizers exist only for music metadata/playlists)
 - [ ] Size caps as DB `CHECK (pg_column_size(data) < …)` in addition to app caps
 - [ ] GIN `jsonb_path_ops` indexes where containment queries exist; expression btree for hot JSONB keys — no JSONB indexes exist today
 - [ ] MCP/API-queryable fields promoted to columns or projection tables (sheet cells, document plaintext, playlist membership)
-- [ ] Bun/Drizzle JSONB double-encode check: integration test querying inside JSONB (`->>`, `@>`) — driver is `node-postgres` today, so the `Bun.sql` gotcha is avoided by construction; the test still pins it if the driver changes
+- [ ] Bun/Drizzle JSONB double-encode check: integration test querying inside JSONB (`->>`, `@>`) against live Postgres — unit test pins single-encoding + containment SQL on the `node-postgres` path (`db-schema-version.test.ts`); the live-DB integration run remains
 
 ## 4. Event sourcing vs CRUD
 
@@ -206,9 +206,9 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] `timestamptz` on all app tables (71 columns, `withTimezone: true`)
 - [ ] `timestamptz` on Better Auth tables too (12 zone-less `timestamp` columns in `auth-schema.ts`)
-- [ ] Session `TimeZone='UTC'` for app/migrator roles
+- [ ] Session `TimeZone='UTC'` for app/migrator roles (app pool + direct clients set it via startup parameters, `packages/client/src/db/resolve-pool-config.ts`; the drizzle-kit migrator connection remains)
 - [ ] `updated_at` maintained by DB trigger (today app-set `new Date()` / Drizzle `$onUpdate` on auth only — raw SQL and jobs bypass it)
-- [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters (`clock_timestamp()` only where truly needed)
+- [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters (chat per-conversation `seq` landed; other timestamp-ordered lists remain)
 - [ ] Wall-clock intent modelled as `timestamp` + zone-name column where it appears (calendar/reminders)
 
 ## 14. Constraints
@@ -238,17 +238,17 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 16. Connection pooling
 
 - [x] App-side `pg` Pool (`packages/client/src/db/index.ts`), single instance today
-- [ ] Pool sizing budget recorded (instances × (pool + listener) + migrator + admin reserve < `max_connections`; ~16–64 active server connections)
-- [ ] Timeouts set: `statement_timeout`, `idle_in_transaction_session_timeout`, pool acquire timeout (today bare `new Pool({ connectionString })`, driver defaults)
-- [ ] PgBouncer transaction mode when instance count × pool exceeds PG budget; session-state rules respected (`SET LOCAL`, no temp tables/session locks/`LISTEN` through the pooler, prepared-statement handling)
-- [ ] Dedicated direct connections for LISTEN listener, migrations, long jobs/analytics
+- [x] Pool sizing budget recorded (instances × (pool + listener) + migrator + admin reserve < `max_connections`; ~16–64 active server connections) — `packages/client/src/db/pool-budget.ts`, surfaced by `db.observability`, unit-tested 2026-12-29
+- [x] Timeouts set: `statement_timeout`, `idle_in_transaction_session_timeout`, pool acquire timeout — env-tunable in `packages/client/src/db/resolve-pool-config.ts`, unit-tested 2026-12-29
+- [x] PgBouncer transaction mode when instance count × pool exceeds PG budget; session-state rules respected (`SET LOCAL`, no temp tables/session locks/`LISTEN` through the pooler, prepared-statement handling) — trigger is `poolBudget().needsPooler`, `DATABASE_POOL_MODE=pgbouncer-transaction` records the mode, RLS context is `SET LOCAL`, LISTEN runs on a direct client; the pooler itself deploys when the trigger fires
+- [x] Dedicated direct connections for LISTEN listener, migrations, long jobs/analytics — `packages/client/src/db/create-direct-client.ts` (`DATABASE_DIRECT_URL` bypasses any pooler, per-purpose `application_name`); the cache-invalidation listener runs on one
 
 ## 17. Caching
 
 - [x] No Redis; PG-native mechanisms first (decision recorded in research §9 summary)
-- [ ] Cache-aside with delete-on-write + TTL backstop + versioned keys for settings/layouts, permission resolution, node metadata, feature flags, token auth lookups
-- [ ] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys
-- [ ] Event-driven invalidation via outbox/NOTIFY when multiple instances hold in-process caches
+- [x] Cache-aside with delete-on-write + TTL backstop + versioned keys for settings/layouts, permission resolution, node metadata, feature flags, token auth lookups — general mechanism `packages/server/src/create-cache-aside.ts` wired for settings reads (delete-on-write in save); other candidates adopt it as measured
+- [ ] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys (tenant id + version in every key via `packages/server/src/cache-key.ts` and single-flight landed; the tenant segment is the user id until the workspace_id backfill, and no authorization decision is cached)
+- [x] Event-driven invalidation via outbox/NOTIFY when multiple instances hold in-process caches — `dockflow_cache_invalidate` NOTIFY on settings save, LISTEN on a dedicated direct connection at server start, TTL backstop
 
 ## 18. Backup / DR
 
@@ -262,7 +262,7 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 19. Scaling
 
 - [x] Scaling ladder order adopted: indexes/queries → pooling → cache/replicas → partition → shard by workspace last
-- [ ] Read replicas for search/analytics/export with read-your-writes paths pinned to primary (or LSN wait)
+- [x] Read replicas for search/analytics/export with read-your-writes paths pinned to primary (or LSN wait) — `getReadDb({ readYourWrites })` routes to `DATABASE_REPLICA_URL` when configured and pins read-your-writes to primary, unit-tested 2026-12-29; a replica deploys with measured read load
 - [ ] Write scaling: batched/coalesced doc-update persistence, `COPY` bulk import, unlogged staging, `FOR UPDATE SKIP LOCKED` job queue before any broker
 - [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit
 
@@ -279,10 +279,10 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 21. Observability
 
 - [x] Health probe (`checkDatabase`: connected / not-configured / unreachable)
-- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time
-- [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII
-- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio
-- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app pool sets `application_name` (env `DATABASE_APPLICATION_NAME`, default `dockflow-app`, 2026-12-28); migrator/panel names + `request_id` propagation remain
+- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time (`db.observability` detects it and ranks top statements when enabled; enabling the preload is a deployment step that remains)
+- [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII (app sessions set `log_min_duration_statement` via `DATABASE_SLOW_QUERY_LOG_MS`, default 1000; sampled `auto_explain` preload remains)
+- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio; replication lag, WAL archive, job queue, per-workspace storage and index bloat remain)
+- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose); migrator/panel names + end-to-end `request_id` propagation remain (audit/outbox rows carry `request_id` when writers pass it)
 
 ## 22. Realtime collaboration & MCP/API
 

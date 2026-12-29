@@ -1,11 +1,12 @@
 import { userSettings } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { isMachineOwner } from './assistant';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { settingsCache, settingsCacheKey } from './settings-cache';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;
 
@@ -17,13 +18,17 @@ const MAX_SETTINGS_BYTES = 256 * 1024;
 export const settingsRouter = t.router({
   get: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
-    const [row] = await db
-      .select()
-      .from(userSettings)
-      .where(eq(userSettings.userId, ctx.session.user.id))
-      .limit(1);
-    if (!row) return { data: null, updatedAt: null };
-    return { data: row.data as Record<string, unknown>, updatedAt: row.updatedAt.toISOString() };
+    // Cache-aside (database.md §17): delete-on-write in save below,
+    // TTL backstop, tenant-scoped key.
+    return settingsCache.get(settingsCacheKey(ctx.session.user.id), async () => {
+      const [row] = await db
+        .select()
+        .from(userSettings)
+        .where(eq(userSettings.userId, ctx.session.user.id))
+        .limit(1);
+      if (!row) return { data: null, updatedAt: null };
+      return { data: row.data as Record<string, unknown>, updatedAt: row.updatedAt.toISOString() };
+    });
   }),
   save: protectedProcedure
     .input(
@@ -65,6 +70,15 @@ export const settingsRouter = t.router({
         .onConflictDoUpdate({
           target: userSettings.userId,
           set: { data, updatedAt },
+        });
+      const key = settingsCacheKey(ctx.session.user.id);
+      settingsCache.invalidate(key);
+      // Cross-instance invalidation poke (§17/§22); TTL bounds
+      // staleness if the poke is missed.
+      await db
+        .execute(sql`select pg_notify('dockflow_cache_invalidate', ${key})`)
+        .catch((error: unknown) => {
+          console.error('[cache] invalidation notify failed:', error);
         });
       return { updatedAt: updatedAt.toISOString() };
     }),
