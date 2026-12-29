@@ -28,6 +28,8 @@ describe('typecheck shards (same coverage as full tsc)', () => {
       if (entry.endsWith('.css')) continue;
       expect(srcRoots.filter((r) => r === entry)).toHaveLength(1);
     }
+    expect(roots).toContain('packages/lib/src');
+    expect(roots).toContain('packages/server/src');
     expect(srcRoots).toHaveLength(
       readdirSync(path.join(root, 'packages/client/src')).filter((e) => !e.endsWith('.css')).length,
     );

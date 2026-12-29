@@ -52,6 +52,7 @@ describe('agent helpers', () => {
       serializeConversation({
         id: 7,
         userId: 'u1',
+        workspaceId: null,
         title: 'Hi',
         model: null,
         kind: 'assistant',

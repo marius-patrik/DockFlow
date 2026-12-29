@@ -1,4 +1,4 @@
-import type { Component, Context, Disposable, Effect, Fiber, Inject } from 'cordis';
+import type { Component, Context, Disposable, Effect, Fiber, FiberState, Inject } from 'cordis';
 
 /**
  * The context a Dockflow plugin interacts with. This is the Cordis
@@ -24,18 +24,30 @@ export type { Disposable };
 export type DockflowPlugin<Config = void> = Component.Object<Config>;
 
 /**
- * Lifecycle states of a plugin handle. String-valued, mirroring the
- * underlying fiber states behind the facade.
+ * Lifecycle states of a plugin handle, typed as the underlying
+ * fiber state so `handle.state === PluginState.active` typechecks
+ * behind the facade (cordis' FiberState is a const enum: bare
+ * string literals are not assignable to it).
  */
-export const PluginState = {
-  pending: 'PENDING',
-  validating: 'VALIDATING',
-  loading: 'LOADING',
-  active: 'ACTIVE',
-  updating: 'UPDATING',
-  unloading: 'UNLOADING',
-  failed: 'FAILED',
-  disposed: 'DISPOSED',
-} as const;
+export const PluginState: Record<
+  | 'pending'
+  | 'validating'
+  | 'loading'
+  | 'active'
+  | 'updating'
+  | 'unloading'
+  | 'failed'
+  | 'disposed',
+  FiberState
+> = {
+  pending: 'PENDING' as FiberState,
+  validating: 'VALIDATING' as FiberState,
+  loading: 'LOADING' as FiberState,
+  active: 'ACTIVE' as FiberState,
+  updating: 'UPDATING' as FiberState,
+  unloading: 'UNLOADING' as FiberState,
+  failed: 'FAILED' as FiberState,
+  disposed: 'DISPOSED' as FiberState,
+};
 
-export type PluginState = (typeof PluginState)[keyof typeof PluginState];
+export type PluginState = FiberState;

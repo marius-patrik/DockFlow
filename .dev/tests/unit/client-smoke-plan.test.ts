@@ -5,6 +5,8 @@ import {
   isSmokeBlockerError,
   isSmokeBlockerRequestFailure,
   isSmokeBlockerResponse,
+  orderSmokeControls,
+  smokeControlKey,
   smokeVerdict,
 } from '../../scripts/client-smoke-plan';
 
@@ -211,5 +213,28 @@ describe('client smoke blocker classification', () => {
     const blocker = { where: 'panel:Music', kind: 'console' as const, detail: 'boom' };
     expect(smokeVerdict({ ...base, blockers: [blocker, blocker] }).ok).toBe(false);
     expect(dedupeBlockers([blocker, blocker])).toHaveLength(1);
+  });
+});
+
+describe('client smoke control scope', () => {
+  test('shell chrome dedupes across panels, panel and toolbar controls do not', () => {
+    const shell = { label: 'Notifications', scope: 'shell' as const };
+    expect(smokeControlKey(shell, 'Explorer')).toBe(smokeControlKey(shell, 'Video'));
+    const panel = { label: 'Refresh', scope: 'panel' as const, panelId: 'files' };
+    expect(smokeControlKey(panel, 'Explorer')).not.toBe(
+      smokeControlKey({ ...panel, panelId: 'git' }, 'Source Control'),
+    );
+    const toolbar = { label: 'Save', scope: 'toolbar' as const };
+    expect(smokeControlKey(toolbar, 'Sheet')).not.toBe(smokeControlKey(toolbar, 'Document'));
+  });
+
+  test('ordering spends the click cap on panel controls first', () => {
+    const ordered = orderSmokeControls([
+      { label: 'Account', scope: 'shell' as const },
+      { label: 'Save', scope: 'toolbar' as const },
+      { label: 'Refresh', scope: 'panel' as const, panelId: 'files' },
+      { label: 'Zoom in', scope: 'panel' as const, panelId: 'files' },
+    ]);
+    expect(ordered.map((c) => c.label)).toEqual(['Refresh', 'Zoom in', 'Save', 'Account']);
   });
 });

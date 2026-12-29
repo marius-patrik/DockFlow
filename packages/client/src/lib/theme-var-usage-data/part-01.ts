@@ -364,7 +364,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border': [
     {
       area: 'client',
-      count: 12,
+      count: 13,
     },
     {
       area: 'index.css',

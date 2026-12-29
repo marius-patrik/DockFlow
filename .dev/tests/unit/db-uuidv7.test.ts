@@ -230,7 +230,7 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
       ),
       'utf8',
     );
-    expect(migration).toContain(uuidv7ExpandSql('video_bookmarks').split('\n')[0]);
+    expect(migration).toContain(uuidv7ExpandSql('video_bookmarks').split('\n')[0]!);
     expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx"');
   });
 });

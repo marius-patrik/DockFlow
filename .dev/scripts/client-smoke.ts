@@ -28,8 +28,10 @@ import {
   isSmokeBlockerError,
   isSmokeBlockerRequestFailure,
   isSmokeBlockerResponse,
+  orderSmokeControls,
   type SmokeBlocker,
   type SmokeReport,
+  smokeControlKey,
   smokeVerdict,
 } from './client-smoke-plan';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
@@ -121,7 +123,7 @@ try {
     await page
       .locator('[data-base-ui-inert]')
       .first()
-      .waitFor({ state: 'detached', timeout: 3_000 })
+      .waitFor({ state: 'detached', timeout: 1_500 })
       .catch(() => undefined);
   };
   const dismissServerDialog = async () => {
@@ -314,9 +316,12 @@ try {
           await page.keyboard.press('Escape').catch(() => undefined);
         }
       }
-      for (let waited = 0; waited < 10_000; waited += 500) {
+      for (let waited = 0; waited <= 10_000; waited += 500) {
+        const found = await page
+          .evaluate((text: string) => document.body?.textContent?.includes(text) ?? false, probe)
+          .catch(() => false);
+        if (found) return true;
         await page.waitForTimeout(500);
-        if ((await bodyText()).includes(probe)) return true;
       }
     }
     if ((await bodyText()).includes(probe)) return true;
@@ -331,19 +336,25 @@ try {
   }
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));
+  const seenControls = new Set<string>();
   async function safeClickButtons(panelTitle: string) {
     const controls = await page
       .evaluate(() =>
         [...document.querySelectorAll('button')]
           .filter((el) => {
             const button = el as HTMLButtonElement;
-            if (button.offsetParent === null) return false;
             if (button.closest('[data-slot="menubar"]')) return false;
             if (button.closest('[role="menu"],[role="dialog"]')) return false;
-            return true;
+            return button.offsetParent !== null;
           })
           .map((el) => {
             const button = el as HTMLButtonElement;
+            const panel = button.closest<HTMLElement>('[data-panel-id]');
+            const scope = panel
+              ? ('panel' as const)
+              : button.closest('[data-shell-element="toolbar-actions"]')
+                ? ('toolbar' as const)
+                : ('shell' as const);
             return {
               label: (
                 button.getAttribute('aria-label') ??
@@ -358,19 +369,21 @@ try {
               disabled: button.disabled || button.getAttribute('aria-disabled') === 'true',
               visible: true,
               smokeOptOut: button.dataset.smoke === 'skip',
+              scope,
+              ...(panel?.dataset.panelId ? { panelId: panel.dataset.panelId } : {}),
             };
           }),
       )
       .catch(() => []);
-    const seen = new Set<string>();
     let clickedHere = 0;
-    for (const control of controls) {
+    for (const control of orderSmokeControls(controls)) {
       if (clickedHere >= maxButtons) break;
       if (panelTitles.has(control.label)) continue;
       if (['Show sidebar', 'Hide sidebar', 'Account', 'Sign in', 'Menu'].includes(control.label))
         continue;
-      if (seen.has(control.label)) continue;
-      seen.add(control.label);
+      const key = smokeControlKey(control, panelTitle);
+      if (seenControls.has(key)) continue;
+      seenControls.add(key);
       const decision = classifySmokeControl(control);
       if (!decision.click) {
         report.buttonsSkipped[decision.reason] = (report.buttonsSkipped[decision.reason] ?? 0) + 1;
@@ -378,46 +391,58 @@ try {
       }
       where = `panel:${panelTitle} button:${control.label}`;
       const clicked = await page
-        .evaluate((label: string) => {
-          const target = [...document.querySelectorAll('button')].find((el) => {
-            const button = el as HTMLButtonElement;
-            const text = (
-              button.getAttribute('aria-label') ??
-              button.getAttribute('title') ??
-              button.textContent ??
-              ''
-            )
-              .replace(/\s+/g, ' ')
-              .trim()
-              .slice(0, 80);
-            return (
-              text === label &&
-              button.offsetParent !== null &&
-              !button.disabled &&
-              !button.closest('[data-slot="menubar"]')
-            );
-          }) as HTMLButtonElement | undefined;
-          if (!target) return false;
-          target.click();
-          return true;
-        }, control.label)
+        .evaluate(
+          (want: { label: string; scope: string; panelId: string }) => {
+            const target = [...document.querySelectorAll('button')].find((el) => {
+              const button = el as HTMLButtonElement;
+              const text = (
+                button.getAttribute('aria-label') ??
+                button.getAttribute('title') ??
+                button.textContent ??
+                ''
+              )
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, 80);
+              if (text !== want.label) return false;
+              const panel = button.closest<HTMLElement>('[data-panel-id]');
+              const scope = panel
+                ? 'panel'
+                : button.closest('[data-shell-element="toolbar-actions"]')
+                  ? 'toolbar'
+                  : 'shell';
+              if (scope !== want.scope) return false;
+              if (want.scope === 'panel' && panel?.dataset.panelId !== want.panelId) return false;
+              return (
+                button.offsetParent !== null &&
+                !button.disabled &&
+                !button.closest('[data-slot="menubar"]')
+              );
+            }) as HTMLButtonElement | undefined;
+            if (!target) return false;
+            target.click();
+            return true;
+          },
+          {
+            label: control.label,
+            scope: control.scope ?? 'shell',
+            panelId: control.panelId ?? '',
+          },
+        )
         .catch(() => false);
       if (!clicked) continue;
       report.buttonsClicked++;
       clickedHere++;
       await page.waitForTimeout(settleMs);
       // Close whatever the click opened; never confirm a dialog.
-      const dialogOpen = await page
-        .locator('[role="dialog"]')
-        .first()
-        .isVisible()
+      const overlayOpen = await page
+        .evaluate(() =>
+          [...document.querySelectorAll('[role="dialog"],[role="menu"]')].some(
+            (el) => (el as HTMLElement).offsetParent !== null,
+          ),
+        )
         .catch(() => false);
-      const menuOpen = await page
-        .locator('[role="menu"]')
-        .first()
-        .isVisible()
-        .catch(() => false);
-      if (dialogOpen || menuOpen) await escapeOverlays();
+      if (overlayOpen) await escapeOverlays();
       if (!page.url().startsWith(origin)) {
         block('network', `button navigated away to ${page.url()}`);
         await page.goto(url, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
@@ -436,6 +461,7 @@ try {
       await page.waitForTimeout(1_000);
     }
     for (const panel of E2E_PANELS) {
+      const panelStarted = Date.now();
       where = `panel:${panel.title}`;
       const opened = await openPanel(panel.title, panel.probe);
       if (!opened) {
@@ -446,7 +472,10 @@ try {
       }
       report.panelsChecked.push(panel.title);
       const clicked = await safeClickButtons(panel.title);
-      console.log(`client-smoke: panel ${panel.title} ok, ${clicked} buttons clicked`);
+      console.log(
+        `client-smoke: panel ${panel.title} ok, ${clicked} buttons clicked, ` +
+          `${((Date.now() - panelStarted) / 1000).toFixed(1)}s`,
+      );
       where = `panel:${panel.title}`;
       await escapeOverlays();
     }

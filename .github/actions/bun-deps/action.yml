@@ -39,8 +39,9 @@ runs:
         path: |
           node_modules
           packages/client/node_modules
+          packages/lib/node_modules
           packages/server/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-lib-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
@@ -70,5 +71,6 @@ runs:
         path: |
           node_modules
           packages/client/node_modules
+          packages/lib/node_modules
           packages/server/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-lib-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
