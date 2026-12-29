@@ -102,8 +102,13 @@ function checkIdColumn(
 
 function checkScoping(table: string, block: string, isAuth: boolean, errors: string[]): void {
   const ownerCols = [...block.matchAll(/(\w+): (?:text|uuid)\('(\w+_id)'\)/g)].map((m) => m[1]);
+  // A column's definition ends at the next column: without that bound
+  // a plain text column (host_capability_grants.host) inherits the
+  // .references() of a later column and reads as an unindexed FK.
   const fkCols = [
-    ...block.matchAll(/(\w+): (?:text|integer|uuid)\('(\w+)'\)[^;]*?\.references\(/gs),
+    ...block.matchAll(
+      /(\w+): (?:text|integer|uuid)\('(\w+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.references\(/g,
+    ),
   ].map((m) => m[1]);
   const indexedFirst = new Set(
     [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map((m) => m[1]),
@@ -115,11 +120,20 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       ),
     ].map((m) => m[1]),
   );
+  // A column-level .unique() is a unique index starting with that
+  // column (keychain_vaults.user_id), so it satisfies the FK index rule.
+  const uniqueCols = new Set(
+    [
+      ...block.matchAll(
+        /(\w+): (?:text|integer|uuid)\('[^']+'\)(?:(?!\n {4}\w+:)[\s\S])*?\.unique\(\)/g,
+      ),
+    ].map((m) => m[1]),
+  );
   if (!isAuth && !GLOBAL_TABLES.includes(table) && ownerCols.length === 0 && fkCols.length === 0) {
     errors.push(`${table}: no owner/FK scoping column`);
   }
   for (const col of new Set([...fkCols])) {
-    if (col && !indexedFirst.has(col) && !pkCols.has(col)) {
+    if (col && !indexedFirst.has(col) && !pkCols.has(col) && !uniqueCols.has(col)) {
       errors.push(`${table}: FK column ${col} has no index starting with it`);
     }
   }
