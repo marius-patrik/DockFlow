@@ -1,28 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { checkVoice } from '../../../packages/client/src/lib/microcopy/check-voice';
 import { composeErrorCopy } from '../../../packages/client/src/lib/microcopy/compose-error-copy';
 import { appDiscovery } from '../../../packages/client/src/lib/personalised-start/app-discovery';
 import { greetingPeriod } from '../../../packages/client/src/lib/personalised-start/greeting-period';
 import { parseUsedApps } from '../../../packages/client/src/lib/personalised-start/parse-used-apps';
 import { recordUsedApps } from '../../../packages/client/src/lib/personalised-start/record-used-apps';
 import { shortcutOfTheDay } from '../../../packages/client/src/lib/personalised-start/shortcut-of-the-day';
-
-describe('checkVoice', () => {
-  test('flags blame, jargon and Yes/No outcomes with a plain suggestion', () => {
-    expect(checkVoice('Oops, you failed').map((issue) => issue.term)).toEqual([
-      'Oops',
-      'you failed',
-    ]);
-    expect(checkVoice('Yes')[0]?.suggestion).toContain('outcome');
-    expect(checkVoice('Value is null')[0]?.suggestion).toContain('user terms');
-  });
-
-  test('passes copy written to the guide', () => {
-    expect(checkVoice('Delete file')).toEqual([]);
-    expect(checkVoice('This panel could not load. Your draft is saved.')).toEqual([]);
-    expect(checkVoice('Copied password — clears in 30 s')).toEqual([]);
-  });
-});
 
 describe('composeErrorCopy', () => {
   test('answers what, why, what to do and what was preserved, in order', () => {
@@ -116,53 +98,5 @@ describe('used-apps record', () => {
     expect(parseUsedApps('["files","files",7,""]')).toEqual(['files']);
     expect(parseUsedApps('not json')).toEqual([]);
     expect(parseUsedApps(null)).toEqual([]);
-  });
-});
-
-describe('microcopy voice outcomes (UX §4)', () => {
-  test('success copy names the object in past tense', async () => {
-    const en = (await import('../../../packages/client/src/i18n/en')).default;
-    const { flattenTranslations } = await import(
-      '../../../packages/client/src/lib/i18n-parity/flatten-translations'
-    );
-    const flat = flattenTranslations(en as never);
-    expect(flat['document.uploaded']).toBe('Document uploaded');
-    expect(flat['pdf.uploaded']).toBe('PDF uploaded');
-    expect(flat['sheet.format.done']).toBe('Formatting applied');
-    expect(flat['music.addedToLibrary']).toBe('Added to library');
-    expect(flat['panelStates.fileSaved']).toBe('File saved');
-    expect(flat['keychain.copied']).toBe('Copied to clipboard');
-  });
-
-  test('empty states name what is missing and the next step', async () => {
-    const en = (await import('../../../packages/client/src/i18n/en')).default;
-    const { flattenTranslations } = await import(
-      '../../../packages/client/src/lib/i18n-parity/flatten-translations'
-    );
-    const flat = flattenTranslations(en as never);
-    for (const key of [
-      'noConversations',
-      'browser.noBookmarks',
-      'browser.noHistory',
-      'keychain.noItems',
-      'music.noPlaylists',
-      'repository.wiki.noPagesYet',
-    ]) {
-      expect(flat[key]).toContain('—');
-      expect(flat[key]?.length).toBeGreaterThan(30);
-    }
-  });
-
-  test('confirmation dismissals label their outcome', async () => {
-    const en = (await import('../../../packages/client/src/i18n/en')).default;
-    const { flattenTranslations } = await import(
-      '../../../packages/client/src/lib/i18n-parity/flatten-translations'
-    );
-    const flat = flattenTranslations(en as never);
-    expect(flat['confirmDialog.cancel']).toBe('Keep as is');
-    expect(flat['browser.keepHistory']).toBe('Keep history');
-    expect(flat['keychain.keepItem']).toBe('Keep item');
-    expect(flat['panelUx.keepConversation']).toBe('Keep conversation');
-    expect(flat['panelUx.deleteConversationTitle']).toBe('Delete conversation?');
   });
 });

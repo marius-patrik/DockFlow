@@ -26,4 +26,6 @@ export const PANEL_CATALOGUE = [
   { id: 'video', title: 'Video' },
   { id: 'settings', title: 'Preferences' },
   { id: 'appearance', title: 'Appearance' },
+  { id: 'remote', title: 'Remote' },
+  { id: 'layout', title: 'Layout' },
 ] as const;
