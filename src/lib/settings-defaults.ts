@@ -341,6 +341,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'git.autofetchPeriod': 180,
   'git.blame.editorDecoration.enabled': false,
   'git.diff.ignoreWhitespace': false,
+  'git.commitTemplate': 'type(scope): subject\n\nWhat changed and why.\n\nRefs: ',
+  'git.historyGraph.enabled': true,
   'terminal.fontFamily': '',
   'terminal.copyOnSelection': false,
   'terminal.profiles': '',

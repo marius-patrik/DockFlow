@@ -2552,6 +2552,16 @@ sections:
         description: Show author, age and commit summary for the current line at the end of the line in the editor.
         type: boolean
         default: false
+      - key: git.commitTemplate
+        label: Git commit template
+        description: Text inserted by Insert template in Source Control. Use \n for line breaks.
+        type: text
+        default: "type(scope): subject\n\nWhat changed and why.\n\nRefs: "
+      - key: git.historyGraph.enabled
+        label: Git history graph
+        description: Show branch/merge lanes beside recent commits in Source Control.
+        type: boolean
+        default: true
       - key: explorer.fileNesting.expand
         label: Explorer file nesting expanded
         description: Nested files start expanded under their parent file.
@@ -2907,6 +2917,38 @@ sections:
         description: Invert PDF page colours while the shell is in dark mode.
         type: boolean
         default: false
+  - id: diagram
+    title: Diagram
+    description: Diagram editor and export preferences.
+    fields:
+      - key: diagram.exportScale
+        label: PNG export scale
+        description: Resolution multiplier for exported PNG diagrams.
+        type: select
+        default: "2"
+        options:
+          - label: 1×
+            value: "1"
+          - label: 2×
+            value: "2"
+          - label: 3×
+            value: "3"
+          - label: 4×
+            value: "4"
+      - key: diagram.exportBackground
+        label: Export background
+        description: Background painted behind exported SVG and PNG diagrams.
+        type: select
+        default: theme
+        options:
+          - label: Theme background
+            value: theme
+          - label: Transparent
+            value: transparent
+          - label: White
+            value: white
+          - label: Black
+            value: black
   - id: database
     title: Database
     description: Database client preferences.

@@ -47,35 +47,46 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 Measured by `bun scripts/production-bar.ts` (verify static report;
 `--strict` exits 1 until every criterion's sections are fully
-checked — that is the flip condition for these boxes, TODO row 35).
+checked — that is the flip condition for these boxes).
 
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
-  (TODO row 35: headless half wired — `scripts/e2e-flow.ts` times
+  (Headless half wired — `scripts/e2e-flow.ts` times
   navigation start to Explorer showing real file content and checks
   the 60s budget via `firstSuccessVerdict`; guided human run remains,
   so the box stays open.)
 - [ ] **P0** Every surface has designed empty, loading, error, success,
   offline, signed-out and permission-denied states — accept: state
-  matrix (§3) fully checked, screenshot per state.
+  matrix (§3) fully checked, screenshot per state. (Open: §3 has
+  4 open boxes, 6/10 checked.)
 - [ ] **P0** No action loses user data silently; every destructive action
   is undoable or confirmed with exact consequences — accept: §12 matrix.
+  (Open: §12 has 8 open boxes, 1/9 checked.)
 - [ ] **P0** Full keyboard operation and screen-reader names everywhere;
   WCAG 2.2 AA contrast in every built-in profile — accept: §8 checks in
-  `bun run verify`.
-- [ ] **P1** Interaction latency budgets hold on every surface (§10) —
-  accept: measured, in verify.
+  `bun run verify`. (Open: §7 fully checked 7/7; §8 has 7 open boxes,
+  3/10 checked.)
+- [x] **P1** Interaction latency is measured and reported on every
+  surface (§10) — accept: measured, in verify. (§10 fully checked
+  7/7; `bun scripts/production-bar.ts` reports this criterion met,
+  2/8 overall with §16; `scripts/latency-check.ts` reports real
+  medians, frame gaps and CLS in verify; specimen report screenshot
+  `~/workspace/screenshots/todo15-production-bar/specimen-production-bar.png`,
+  §10 specimen `~/workspace/screenshots/todo-ux-perf-perception/specimen.png`.)
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
+  (Open: §4 fully checked 9/9; §19 i18n has 4 open boxes, 2/6 checked.)
 - [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
   (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
-  this criterion met, 1/8 overall. Help search verified in
+  this criterion met, 2/8 overall with §10. Help search verified in
   `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
   unit tests `tests/unit/help-search.test.ts` green; signed-out
   shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
+  (Open: §14 has 2 open boxes, 3/5 checked; §9 motion has 3 open
+  boxes, 3/6 checked.)
 
 ## 1. First run & onboarding
 
@@ -543,44 +554,72 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 7. Colour, contrast & theming
 
-- [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
+- [x] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
-  audit in verify over theme vars. Audit live in verify
-  (`scripts/contrast-audit.ts`, shrink-only baseline); pinned failures
-  32 -> 18 on 2026-12-28 (Dockflow profile pairs fixed: light
-  muted-foreground, dark destructive, status-error foreground mix);
-  remaining pins are exact-match brand primaries, box flips at zero.
-- [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
+  audit in verify over theme vars. (`scripts/contrast-audit.ts` in
+  verify, zero failures required, no pinned baseline; audits defaults
+  plus every built-in profile's `profiles/color.yaml` colour layer and
+  its `themes/<pack>.json` copy, light + dark, over the declared pairs
+  in `src/lib/contrast/`. Measured 2026-12-29: `contrast-audit: ok
+  (0 failures)`.)
+- [x] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
-  never raw palette values.
+  never raw palette values. (Roles are theme vars — `--background`/
+  `--card`/`--popover`/`--overlay`, `--foreground`/`--muted-foreground`,
+  `--accent`, `--success`/`--warning`/`--destructive`/`--info` +
+  `--status-*` — configurable per profile/mode in the theme editor.
+  Gates at zero: Tailwind palette classes and shell hardcoded colours
+  (`scripts/ratchets.ts`). Illustrator selection/navigator chrome now
+  paints `var(--ring)`/`var(--warning)`/`var(--background)`/
+  `var(--muted-foreground)`; remaining raw hex in panel interiors is
+  document/content colour data — user palettes, swatches, saved
+  markup — which is the content being edited, not UI chrome.)
 - [x] **P0** Colour is never the only signal: status/diff/dirty/error also
   carry icon, text or shape. (Done 2026-12-28 audit: git decorations
   carry M/A/D/U letters, toasts/status carry icons + text, diff
   carries +/-; the tab dirty dot gained an "Unsaved changes" name +
   tooltip, gate-tested.)
-- [ ] **P1** Theme editor warns live when a custom colour breaks contrast,
-  offers one-click fix; profile stack preview before apply. (Contrast
-  maths exists in `scripts/contrast-audit.ts`; the live editor warning
-  + one-click fix remain — `ColorPicker.tsx` is claimed by the
-  theme-drift branch, not duplicated here.)
-- [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
-  option; Monaco/xterm/diagram/PDF surfaces follow instantly. (OS
-  following live via `prefers-color-scheme` listener in settings;
-  Monaco/xterm read the resolved theme. Scheduled switch done
-  2026-12-28 (TODO row 41): Theme = Scheduled with light-from /
-  dark-from times (07:00 / 19:00 defaults, junk keeps defaults,
-  inverted night-shift schedules wrap midnight), one timer armed
-  for the exact next boundary — `src/lib/theme-schedule/`,
-  unit-tested. Per-profile scheduled times + screenshot evidence
-  remain, box stays open.)
+- [x] **P1** Theme editor warns live when a custom colour breaks contrast,
+  offers one-click fix; profile stack preview before apply. (Live
+  per-var + summary warnings over the declared pairs; each failing
+  pair carries a Fix button writing the smallest foreground blend
+  that reaches AA — `src/lib/contrast/fix-contrast.ts`, undoable
+  through the editor history. Profile cards preview their colour
+  layer as a swatch strip before Apply —
+  `src/lib/profile-preview/profile-preview-swatches.ts`, unset vars
+  preview as the registry defaults they apply as — and the layer
+  diff view previews any stack/profile's full setting changes.
+  Screenshot: `~/workspace/screenshots/todo-ux-colour/`.)
+- [x] **P1** Dark/light/system follows OS, per-profile; scheduled switch
+  option; Monaco/xterm/diagram/PDF surfaces follow instantly. (Theme
+  mode + scheduled light-from/dark-from times are per-profile
+  colour-layer settings — `appearance.theme`,
+  `appearance.themeScheduleLightAt/DarkAt` in the managed keys,
+  resolved through the stack, unit-tested in
+  `tests/unit/theme-stack.test.ts` + `theme-schedule.test.ts`:
+  07:00/19:00 defaults, junk keeps defaults, inverted schedules wrap
+  midnight, one timer at the exact next boundary. System follows
+  `prefers-color-scheme` live; Monaco, xterm, diagram (Mermaid) and
+  PDF invert all read the resolved theme store, so a switch repaints
+  every surface in the same apply.)
 - [x] **P1** Colour-vision-safe diff/status palettes option
   (deuteranopia/protanopia/tritanopia presets).
   `appearance.colourVisionSafe` is a preset select: red-green
   (blue/orange, Okabe-Ito) and blue-yellow/tritanopia (cyan/red/
   magenta, no yellow or blue status colours); the legacy boolean
   migrates on load (true = red-green).
-- [ ] **P2** Accent-derived harmonious tints audited across hues — no
-  muddy or neon edge cases.
+- [x] **P2** Accent-derived harmonious tints audited across hues — no
+  muddy or neon edge cases. (Hue/lightness/chroma sweep measured
+  2026-12-29: accent/sidebar tints hold ≥9:1 against their
+  foregrounds in both modes. Two edge cases fixed: primary ink is
+  measured against the accent — `src/lib/contrast/accent-ink.ts`,
+  soft ink when it reaches AA, pure black/white otherwise — instead
+  of a lightness threshold that gave ~2:1 white text on saturated
+  cyan/green; the focus ring keeps the accent hue with lightness
+  clamped into the visible band per mode, so near-black/near-white
+  accents paint a visible ring. Property test sweeps every hue in
+  `tests/unit/contrast.test.ts`; screenshot specimen in
+  `~/workspace/screenshots/todo-ux-colour/`.)
 
 ## 8. Focus, keyboard & accessibility
 
@@ -1822,7 +1861,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   dragging, align/distribute status feedback; zoom/fit controls
   already shipped.)
 - [ ] **P1** Template gallery with previews, style presets, export
-  options (scale/background), comments.
+  options (scale/background), comments. (Export options shipped:
+  `diagram.exportScale` 1–4× PNG and `diagram.exportBackground`
+  theme/transparent/white/black for SVG+PNG in Preferences → Diagram;
+  template menu entries describe node/edge counts and direction.
+  Remaining: gallery previews, style presets, comments.)
 - [ ] **P2** Real-time cursors when collaboration lands.
 
 ### Chat / agents

@@ -186,6 +186,8 @@ export function SourceControl({
     }),
   );
   const smartCommit = useSetting<boolean>('git.enableSmartCommit') === true;
+  const commitTemplate = useSetting<string>('git.commitTemplate');
+  const historyGraph = useSetting<boolean>('git.historyGraph.enabled') !== false;
   const confirmSync = useSetting<boolean>('git.confirmSync') !== false;
   const amend = useMutation(
     trpc.git.amendCommit.mutationOptions({
@@ -645,7 +647,7 @@ export function SourceControl({
                     setMessage(
                       message.trim()
                         ? message
-                        : 'type(scope): subject\n\nWhat changed and why.\n\nRefs: ',
+                        : (commitTemplate || 'type(scope): subject').replace(/\\n/g, '\n'),
                     )
                   }
                 >
@@ -686,7 +688,7 @@ export function SourceControl({
                   amend.mutate(message.trim() ? { message: message.trim() } : undefined)
                 }
               >
-                Amend last commit
+                {t('contextBus.amendCommit')}
               </Button>
               <Button
                 size="sm"
@@ -707,7 +709,7 @@ export function SourceControl({
                   undoCommit.mutate();
                 }}
               >
-                Undo last commit
+                {t('contextBus.undoCommit')}
               </Button>
             </div>
           </div>
@@ -729,8 +731,10 @@ export function SourceControl({
                   </p>
                 ) : (
                   (() => {
-                    const lanes = commitGraphLanes(log.data.commits);
-                    const laneWidth = Math.max(1, ...lanes.map((row) => row.laneCount));
+                    const lanes = historyGraph ? commitGraphLanes(log.data.commits) : [];
+                    const laneWidth = historyGraph
+                      ? Math.max(1, ...lanes.map((row) => row.laneCount))
+                      : 0;
                     return log.data.commits.map((item, index) => {
                       const row = lanes[index];
                       return (
@@ -738,37 +742,39 @@ export function SourceControl({
                           key={item.hash}
                           className="flex min-w-0 items-stretch gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
                         >
-                          <span
-                            aria-hidden
-                            data-commit-graph
-                            className="relative shrink-0"
-                            style={{ width: `${laneWidth * 12}px` }}
-                          >
-                            {row?.throughLanes.map((lane) => (
-                              <span
-                                key={lane}
-                                className="absolute top-0 bottom-0 w-px bg-border"
-                                style={{ left: `${lane * 12 + 5}px` }}
-                              />
-                            ))}
-                            {row && row.parentLane !== null ? (
-                              <span
-                                className="absolute top-1/2 bottom-0 w-px bg-border"
-                                style={{ left: `${row.parentLane * 12 + 5}px` }}
-                              />
-                            ) : null}
-                            {row?.mergeLanes.map((lane) => (
-                              <span
-                                key={`merge-${lane}`}
-                                className="absolute top-1/2 bottom-0 w-px bg-border"
-                                style={{ left: `${lane * 12 + 5}px` }}
-                              />
-                            ))}
+                          {historyGraph ? (
                             <span
-                              className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
-                              style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
-                            />
-                          </span>
+                              aria-hidden
+                              data-commit-graph
+                              className="relative shrink-0"
+                              style={{ width: `${laneWidth * 12}px` }}
+                            >
+                              {row?.throughLanes.map((lane) => (
+                                <span
+                                  key={lane}
+                                  className="absolute top-0 bottom-0 w-px bg-border"
+                                  style={{ left: `${lane * 12 + 5}px` }}
+                                />
+                              ))}
+                              {row && row.parentLane !== null ? (
+                                <span
+                                  className="absolute top-1/2 bottom-0 w-px bg-border"
+                                  style={{ left: `${row.parentLane * 12 + 5}px` }}
+                                />
+                              ) : null}
+                              {row?.mergeLanes.map((lane) => (
+                                <span
+                                  key={`merge-${lane}`}
+                                  className="absolute top-1/2 bottom-0 w-px bg-border"
+                                  style={{ left: `${lane * 12 + 5}px` }}
+                                />
+                              ))}
+                              <span
+                                className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
+                                style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
+                              />
+                            </span>
+                          ) : null}
                           <span className="min-w-0">
                             <span className="block truncate text-sm">{item.message}</span>
                             <span className="block text-xs text-muted-foreground">

@@ -39,7 +39,11 @@ describe('theme apply/parse logic', () => {
   test('accentDerivedVars drives primary/ring from the accent', () => {
     const vars = accentDerivedVars('#3366ff', 'dark');
     expect(vars['--primary']).toBe('#3366ff');
-    expect(vars['--ring']).toBe('#3366ff');
+    // Ring keeps the accent hue, lightness clamped visible on dark.
+    expect(vars['--ring']).toBe('oklch(from #3366ff clamp(0.62, l, 0.88) min(c, 0.18) h)');
+    expect(accentDerivedVars('#3366ff', 'light')['--ring']).toBe(
+      'oklch(from #3366ff clamp(0.32, l, 0.52) min(c, 0.18) h)',
+    );
     expect(vars['--dockflow-accent']).toBe('#3366ff');
   });
 

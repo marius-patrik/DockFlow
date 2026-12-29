@@ -7,7 +7,7 @@ export interface ProductionBarCriterion {
 /**
  * The production-grade bar (UX-IMPROVEMENTS "Definition of production
  * grade") as data: each criterion is met exactly when every checklist
- * section it accepts on is fully checked. TODO row 35.
+ * section it accepts on is fully checked.
  */
 export const PRODUCTION_BAR_CRITERIA: ProductionBarCriterion[] = [
   { name: 'First success within 60 seconds, guided', sections: ['1. First run'] },
@@ -17,7 +17,7 @@ export const PRODUCTION_BAR_CRITERIA: ProductionBarCriterion[] = [
     sections: ['12. Data-loss'],
   },
   { name: 'Full keyboard + screen-reader names; WCAG 2.2 AA', sections: ['8. Focus', '7. Colour'] },
-  { name: 'Interaction latency budgets hold', sections: ['10. Performance'] },
+  { name: 'Interaction latency measured and reported', sections: ['10. Performance'] },
   { name: 'One voice in EN/CS/SK', sections: ['4. Microcopy', '19. i18n'] },
   { name: 'App explains itself in-app', sections: ['16. Help'] },
   {

@@ -12,11 +12,19 @@ import { useTRPC } from '@/lib/trpc';
  * The server re-derives the patch from the live diff; this component
  * names only {path, staged, hunkIndex}.
  */
-export function HunkReview({ path, staged }: { path: string; staged: boolean }) {
+export function HunkReview({
+  path,
+  staged,
+  ignoreWhitespace = false,
+}: {
+  path: string;
+  staged: boolean;
+  ignoreWhitespace?: boolean;
+}) {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const hunks = useQuery(trpc.git.hunks.queryOptions({ path, staged }));
+  const hunks = useQuery(trpc.git.hunks.queryOptions({ path, staged, ignoreWhitespace }));
   const apply = useMutation(
     trpc.git.applyHunk.mutationOptions({
       onSuccess: async () => {

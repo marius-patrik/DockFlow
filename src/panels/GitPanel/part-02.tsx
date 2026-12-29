@@ -35,6 +35,7 @@ import { useSession } from '@/lib/auth-client';
 import { sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { classifyGitConflict } from '@/lib/git/classify-git-conflict';
+import { gitErrorGuidance } from '@/lib/git/git-error-guidance';
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -91,7 +92,8 @@ export function GitPanel() {
   const onError = (error: { message: string }) =>
     toast.add({
       title: 'Git operation failed',
-      description: classifyGitConflict(error.message) ?? error.message,
+      description:
+        classifyGitConflict(error.message) ?? gitErrorGuidance(error.message) ?? error.message,
     });
   const mutationOptions = {
     onSuccess: async () => {
