@@ -2900,6 +2900,38 @@ sections:
         description: Invert PDF page colours while the shell is in dark mode.
         type: boolean
         default: false
+  - id: diagram
+    title: Diagram
+    description: Diagram editor and export preferences.
+    fields:
+      - key: diagram.exportScale
+        label: PNG export scale
+        description: Resolution multiplier for exported PNG diagrams.
+        type: select
+        default: "2"
+        options:
+          - label: 1×
+            value: "1"
+          - label: 2×
+            value: "2"
+          - label: 3×
+            value: "3"
+          - label: 4×
+            value: "4"
+      - key: diagram.exportBackground
+        label: Export background
+        description: Background painted behind exported SVG and PNG diagrams.
+        type: select
+        default: theme
+        options:
+          - label: Theme background
+            value: theme
+          - label: Transparent
+            value: transparent
+          - label: White
+            value: white
+          - label: Black
+            value: black
   - id: database
     title: Database
     description: Database client preferences.

@@ -18,6 +18,7 @@ import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { checkContrast } from '@/lib/contrast/check-contrast';
+import { fixContrast } from '@/lib/contrast/fix-contrast';
 import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -204,13 +205,27 @@ export function ThemeEditor() {
   // the effective editor values: registry defaults + this mode's
   // overrides (profile activation writes its stack into the same
   // overrides, so this is what the shell paints).
-  const contrast = useMemo(() => {
+  const colorVars = useMemo(() => {
     const vars = new Map<string, string>();
     for (const variable of THEME_VARIABLES) {
       if (variable.type === 'color') vars.set(variable.name, themeValue(variable, mode, overrides));
     }
-    return checkContrast(vars);
+    return vars;
   }, [mode, overrides]);
+  const contrast = useMemo(() => checkContrast(colorVars), [colorVars]);
+  // One-click fix: smallest foreground blend reaching AA, written
+  // into the foreground var through the same save path (undoable).
+  const fixFailure = useCallback(
+    (foreground: string, background: string, threshold: number) => {
+      const variable = THEME_VARIABLES.find((entry) => entry.name === foreground);
+      const foregroundRaw = colorVars.get(foreground);
+      const backgroundRaw = colorVars.get(background);
+      if (!variable || foregroundRaw === undefined || backgroundRaw === undefined) return;
+      const fixed = fixContrast(foregroundRaw, backgroundRaw, colorVars, threshold);
+      if (fixed) setVar(variable, fixed);
+    },
+    [colorVars, setVar],
+  );
   const contrastFailures = useMemo(() => contrast.filter((result) => !result.pass), [contrast]);
   const contrastWarningByVar = useMemo(() => {
     const byVar = new Map<string, string>();
@@ -315,7 +330,10 @@ export function ThemeEditor() {
           </p>
           <ul className="space-y-0.5">
             {contrastFailures.slice(0, 12).map((failure) => (
-              <li key={`${failure.foreground} on ${failure.background}`}>
+              <li
+                key={`${failure.foreground} on ${failure.background}`}
+                className="flex items-center gap-2"
+              >
                 <Button
                   variant="plain"
                   size="none"
@@ -325,6 +343,17 @@ export function ThemeEditor() {
                 >
                   {failure.foreground} on {failure.background}: {failure.ratio}:1 &lt;{' '}
                   {failure.threshold}:1
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  type="button"
+                  className="h-5 px-1.5 text-caption"
+                  onClick={() =>
+                    fixFailure(failure.foreground, failure.background, failure.threshold)
+                  }
+                >
+                  Fix
                 </Button>
               </li>
             ))}
