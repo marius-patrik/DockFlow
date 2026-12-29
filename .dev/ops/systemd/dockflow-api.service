@@ -12,6 +12,8 @@ Environment=PATH=@DOCKFLOW_PATH@
 # broke ~/workspace/tools binary lookup (pandoc/typst) and anything else
 # home-relative. Pin HOME and the document tool binaries explicitly.
 Environment=HOME=@DOCKFLOW_HOME@
+# Public origin (empty = derive from HOST/PORT; .dev/ops/README.md).
+Environment=PUBLIC_URL=@DOCKFLOW_PUBLIC_URL@
 Environment=PANDOC_BIN=@PANDOC_BIN@
 Environment=TYPST_BIN=@TYPST_BIN@
 Environment=DOCKFLOW_NGSPICE=@DOCKFLOW_NGSPICE_BIN@

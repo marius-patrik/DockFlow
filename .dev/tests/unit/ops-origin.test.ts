@@ -1,0 +1,71 @@
+import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const root = path.join(import.meta.dir, '../../..');
+const ensureStack = path.join(root, '.dev/ops/ensure-stack.sh');
+
+/** Parameterised ops origin (TODO row 47): defaults derive from the
+ * deployment; render + setup check prove it behaviourally. */
+describe('parameterised ops origin (TODO row 47)', () => {
+  test('render derives home/bun/origin from the environment', () => {
+    const out = mkdtempSync(path.join(tmpdir(), 'ops-render-'));
+    try {
+      const result = spawnSync('sh', [ensureStack, '--render-only', out], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          HOME: '/home/alice',
+          DOCKFLOW_HOME: '/home/alice',
+          DOCKFLOW_BUN_BIN: '/home/alice/.bun/bin/bun',
+          DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
+          DOCKFLOW_EGRESS_PROXY: '',
+        },
+      });
+      expect(result.status).toBe(0);
+      const api = readFileSync(path.join(out, 'dockflow-api.service'), 'utf8');
+      expect(api).toContain('Environment=HOME=/home/alice');
+      expect(api).toContain('Environment=PUBLIC_URL=https://dockflow.example.ts.net:8443');
+      expect(api).toContain('ExecStart=/home/alice/.bun/bin/bun run server');
+      expect(api).toContain('Environment=HTTPS_PROXY=\n');
+      const pitr = readFileSync(path.join(out, 'dockflow-pitr.service'), 'utf8');
+      expect(pitr).toContain(
+        'Environment=DOCKFLOW_PITR_DIR=/home/alice/workspace/backups/dockflow-pitr',
+      );
+      expect(pitr).toContain('.dev/scripts/pitr.ts base-backup');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 60_000);
+
+  test('setup check names missing items and passes when complete', () => {
+    const home = mkdtempSync(path.join(tmpdir(), 'ops-home-'));
+    try {
+      const envFile = path.join(home, '.env');
+      const baseEnv = {
+        ...process.env,
+        HOME: home,
+        DOCKFLOW_HOME: home,
+        DOCKFLOW_ENV_FILE: envFile,
+        DOCKFLOW_PUBLIC_URL: 'not-an-origin',
+      };
+      const bad = spawnSync('sh', [ensureStack, '--check'], { encoding: 'utf8', env: baseEnv });
+      expect(bad.status).toBe(1);
+      expect(bad.stdout).toContain(`missing: env file ${envFile}`);
+      expect(bad.stdout).toContain('invalid: DOCKFLOW_PUBLIC_URL');
+
+      writeFileSync(envFile, 'DATABASE_URL=postgres://example\n');
+      const good = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: { ...baseEnv, DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443' },
+      });
+      expect(good.status).toBe(0);
+      expect(good.stdout).toContain('setup check ok');
+      expect(good.stdout).toContain('origin=https://dockflow.example.ts.net:8443');
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
