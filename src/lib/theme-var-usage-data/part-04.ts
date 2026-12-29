@@ -198,7 +198,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--muted-foreground': [
     {
       area: 'components',
-      count: 21,
+      count: 22,
     },
     {
       area: 'panels',

@@ -120,7 +120,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'components',
-      count: 4,
+      count: 5,
     },
   ],
   '--form-content-gap': [

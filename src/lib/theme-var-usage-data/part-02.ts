@@ -28,7 +28,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--card': [
     {
       area: 'components',
-      count: 2,
+      count: 3,
     },
     {
       area: 'index.css',
