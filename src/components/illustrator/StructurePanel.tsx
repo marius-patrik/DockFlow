@@ -72,7 +72,7 @@ export function StructurePanel({
   );
   const activeLayer =
     doc.layers.find((l) => l.id === doc.activeLayerId) ?? doc.layers[0] ?? defaultLayer();
-  const small = 'h-6 px-1.5 text-caption';
+  const small = 'h-6 shrink-0 px-1.5 text-caption';
   return (
     <div>
       <section className={panelSection} aria-label="Artboards">
@@ -108,7 +108,7 @@ export function StructurePanel({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 justify-start truncate text-left"
                 onClick={() => onDoc({ ...doc, activeArtboardId: b.id })}
               >
                 {index + 1}. {b.name} · {Math.round(b.width)}×{Math.round(b.height)}
@@ -384,7 +384,7 @@ export function StructurePanel({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 justify-start truncate text-left"
                 aria-pressed={layer.id === doc.activeLayerId}
                 onClick={() => onDoc({ ...doc, activeLayerId: layer.id })}
               >
@@ -607,7 +607,7 @@ export function StructurePanel({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 justify-start truncate text-left"
                 onClick={(e) => onSelect(node.id, e.shiftKey)}
               >
                 {node.name} · {node.kind}

@@ -147,12 +147,14 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
               type="button"
               aria-pressed={sidebarTab === id}
               className={cn(
-                'flex-1 px-1 py-1.5 text-caption font-medium whitespace-nowrap',
-                sidebarTab === id ? 'bg-accent' : 'text-muted-foreground',
+                'min-w-0 flex-auto px-2 py-1.5 text-caption font-medium whitespace-nowrap',
+                sidebarTab === id
+                  ? 'bg-(--highlight-fill) text-(--highlight-foreground)'
+                  : 'text-muted-foreground',
               )}
               onClick={() => setSidebarTab(id)}
             >
-              {label}
+              <span className="max-w-full truncate">{label}</span>
             </Button>
           ))}
       </div>
@@ -479,7 +481,7 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
           />
         </div>
       )}
-      <div className="border-t p-2 text-xs text-muted-foreground">
+      <div className="min-w-0 border-t p-2 text-xs break-words text-muted-foreground">
         {selected ? `${selected.name} · ${selected.kind}` : 'Nothing selected'} · {backend}
         {sessionFlags.dirty ? ' • unsaved' : ''}
         {sessionFlags.readOnly ? ' • read-only' : ''}

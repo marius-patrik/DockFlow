@@ -30,7 +30,7 @@ export function Num({
       htmlFor={id}
       className="flex items-center justify-between gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)"
     >
-      <span className="text-muted-foreground">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
       <NumericInput
         id={id}
         aria-label={label}
@@ -39,7 +39,7 @@ export function Num({
         min={min}
         max={max}
         unit={unit}
-        className="h-7 w-20 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5 text-right text-xs"
+        className="h-7 w-20 shrink-0 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5 text-right text-xs"
         onChange={onCommit}
       />
     </label>
@@ -59,10 +59,10 @@ export function Sel<T extends string>({
 }) {
   return (
     <label className="flex items-center justify-between gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)">
-      <span className="text-muted-foreground">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
       <select
         value={value}
-        className="w-32 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5"
+        className="w-32 min-w-0 shrink rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5"
         onChange={(e) => onCommit(e.target.value as T)}
       >
         {options.map(([v, text]) => (
