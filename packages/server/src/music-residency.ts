@@ -14,8 +14,10 @@ import {
   SOURCE_CAPABILITIES,
   storedLocations,
   type TrackLocation,
+  unifyLibraryRows,
   withStoredLocations,
 } from '@dockflow/client/lib/music-residency';
+import { planChunkedUpload, uploadProgress } from '@dockflow/client/lib/music-upload';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -109,6 +111,29 @@ export const musicResidencyProcedures = {
           .filter((entry) => matchesResidencyFilter(entry.locations, filter, input?.context)),
       };
     }),
+  residencyUnifiedRows: protectedProcedure
+    .input(
+      z
+        .object({
+          query: z.string().max(500).optional(),
+          filter: z.enum(RESIDENCY_FILTERS as unknown as [string, ...string[]]).optional(),
+          context: contextInput,
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const tracks = await db
+        .select()
+        .from(musicTracks)
+        .where(eq(musicTracks.userId, ctx.session.user.id));
+      const filter = (input?.filter ?? 'all') as (typeof RESIDENCY_FILTERS)[number];
+      return {
+        rows: unifyLibraryRows(tracks, input?.context, input?.query ?? '').filter((row) =>
+          matchesResidencyFilter(row.locations, filter, input?.context),
+        ),
+      };
+    }),
   trackLocations: protectedProcedure
     .input(z.object({ id: z.number().int(), context: contextInput }))
     .query(async ({ ctx, input }) => {
@@ -194,4 +219,25 @@ export const musicResidencyProcedures = {
     .query(({ input }) =>
       diffClientManifest(normalizeManifest(input.previous), normalizeManifest(input.current)),
     ),
+  chunkedUploadPlan: protectedProcedure
+    .input(
+      z.object({
+        sizeBytes: z.number().int().positive().max(10_000_000_000_000),
+        chunkBytes: z.number().int().positive().optional(),
+        hash: z.string().max(256).optional(),
+        existingHashes: z.array(z.string().max(256)).max(10000).optional(),
+      }),
+    )
+    .query(({ input }) => planChunkedUpload(input)),
+  chunkedUploadProgress: protectedProcedure
+    .input(
+      z.object({
+        sizeBytes: z.number().int().positive().max(10_000_000_000_000),
+        chunkBytes: z.number().int().positive().optional(),
+        hash: z.string().max(256).optional(),
+        existingHashes: z.array(z.string().max(256)).max(10000).optional(),
+        ackedIndexes: z.array(z.number().int().min(0)).max(100000),
+      }),
+    )
+    .query(({ input }) => uploadProgress(planChunkedUpload(input), input.ackedIndexes)),
 };

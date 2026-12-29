@@ -260,6 +260,23 @@ describe('idempotent execution (API/MCP wiring)', () => {
     expect(idempotencyRefusalReason('notes.create')).toBeNull();
   });
 
+  test('request hash refuses circular input and invalid Dates by name', () => {
+    const cyclic: Record<string, unknown> = { title: 'x' };
+    cyclic.self = cyclic;
+    expect(() => hashIdempotentProcedureRequest('a.b', cyclic)).toThrow('circular');
+    const cyclicArray: unknown[] = ['x'];
+    cyclicArray.push(cyclicArray);
+    expect(() => hashIdempotentProcedureRequest('a.b', { items: cyclicArray })).toThrow('circular');
+    expect(() => hashIdempotentProcedureRequest('a.b', { at: new Date(Number.NaN) })).toThrow(
+      'invalid Date',
+    );
+    // A shared (non-cyclic) reference hashes exactly like its expansion.
+    const shared = { x: 1 };
+    expect(hashIdempotentProcedureRequest('a.b', { first: shared, second: shared })).toBe(
+      hashIdempotentProcedureRequest('a.b', { first: { x: 1 }, second: { x: 1 } }),
+    );
+  });
+
   test('replay window is configurable and invalid values fail closed', () => {
     expect(resolveIdempotencyTtlMs({})).toBe(24 * 60 * 60 * 1000);
     expect(resolveIdempotencyTtlMs({ DOCKFLOW_IDEMPOTENCY_TTL_HOURS: '48' })).toBe(

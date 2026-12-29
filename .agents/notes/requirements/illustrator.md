@@ -633,7 +633,7 @@ verification (ADR-0022).
 - [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain — slice 26: free/perspective distort homography engine + transformOp quad; Ctrl-drag canvas corners remain
 - [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
 - [x] Transform panel: flip horizontal/vertical buttons, shear, reference point (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
-- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan) — slice 26: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan) — slice 26: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form — engine on branch `agent/annie-even-72-74`: `recordTransform`/`transformAgain` repeat with copy chaining, absolute Alt-click pivot vs re-derived reference pivot, named refusals, `illustrator.transformAgain`; canvas Ctrl+D wiring remains
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10
 - [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending) — slice 26: pin depth order + depth-weighted overlap; on-canvas pin depth UI remains
 - [x] Puppet Warp options: density, expansion, show mesh (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
@@ -875,7 +875,7 @@ verification (ADR-0022).
 - [ ] Theme integration: Dockflow theme vars drive panel/canvas chrome; canvas colour independent option
 - [ ] Omnibar contributions: every menu command searchable/runnable by name
 - [ ] Toolbar contributions: tools/actions in global toolbar per panel contract; focused-target actions for selection
-- [ ] Context menus target-aware per object/tool/layer/artboard (customisable via context-menu config)
+- [ ] Context menus target-aware per object/tool/layer/artboard (customisable via context-menu config) — engine on branch `agent/annie-even-72-74`: `resolveContextMenu` per-target catalogue (object/group/layer/artboard/canvas/text/placed-image/guide), named disabled reasons, hide/order/separator config with unknown ids reported, `illustrator.contextMenu`; menu rendering remains
 - [ ] Tooltips via Tip component with shortcut + rich description; never native title
 - [ ] Animated icons where equivalent exists; reduced-motion respected
 - [ ] Touch workspace: larger hit targets, touch gestures (pinch zoom, two-finger pan/rotate view)

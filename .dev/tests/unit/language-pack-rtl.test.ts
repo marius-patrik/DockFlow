@@ -62,6 +62,34 @@ describe('locale direction derivation (plan §3/§8.4)', () => {
     expect(localeDirection('ku')).toBe('ltr');
   });
 
+  test('every right-to-left script subtag mirrors, not just the common ones', () => {
+    for (const locale of [
+      'und-Adlm',
+      'und-Armi',
+      'und-Chrs',
+      'und-Elym',
+      'und-Hatr',
+      'und-Hung',
+      'und-Mani',
+      'und-Mend',
+      'und-Merc',
+      'und-Narb',
+      'und-Orkh',
+      'und-Ougr',
+      'und-Phli',
+      'und-Phlp',
+      'und-Phnx',
+      'und-Prti',
+      'und-Sarb',
+      'und-Sogd',
+    ]) {
+      expect(localeDirection(locale)).toBe('rtl');
+    }
+    for (const locale of ['syr', 'prs', 'pnb', 'rhg']) {
+      expect(localeDirection(locale)).toBe('rtl');
+    }
+  });
+
   test('junk input resolves ltr', () => {
     for (const locale of ['', '  ', undefined, null, 42, {}]) {
       expect(localeDirection(locale)).toBe('ltr');

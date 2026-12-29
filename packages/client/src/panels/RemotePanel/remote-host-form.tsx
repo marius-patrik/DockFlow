@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { SshConfigImportDialog } from '@/components/SshIdentitySettings';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -33,8 +34,8 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
     vaultItems,
     vaultStatus,
     createHost,
-    importConfig,
   } = core;
+  const [importOpen, setImportOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const draft = {
     name: hostName,
@@ -163,9 +164,10 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
         >
           <Plus className="size-4" /> {t('hosts.add')}
         </Button>
-        <Button variant="outline" onClick={() => importConfig.mutate()}>
+        <Button variant="outline" onClick={() => setImportOpen(true)}>
           {t('hosts.importConfig')}
         </Button>
+        <SshConfigImportDialog open={importOpen} onOpenChange={setImportOpen} />
       </div>
     </>
   );

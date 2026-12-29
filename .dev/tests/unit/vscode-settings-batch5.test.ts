@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
@@ -11,7 +12,7 @@ import {
   resolveWorkspaceTrustEnabled,
 } from '@/lib/workbench-options/resolve-settings-batch5';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../../settings.json';
+import schemaYaml from '../../../settings.yaml';
 
 const KEYS = [
   'git.openRepositoryInParentFolders',
@@ -41,9 +42,12 @@ describe('settings batch 5 resolvers', () => {
     expect(resolveSimpleDialogEnable(true)).toBe(true);
   });
   test('schema/defaults/workspace/theme-managed contract', () => {
-    const schemaText = JSON.stringify(schemaJson);
+    const schema = parseYaml<{ sections: { fields: { key: string }[] }[] }>(schemaYaml);
+    const schemaKeys = schema.sections.flatMap((section) =>
+      section.fields.map((field) => field.key),
+    );
     for (const key of KEYS) {
-      expect(schemaText).toContain(`"key":"${key}"`);
+      expect(schemaKeys).toContain(key);
       expect(SETTING_DEFAULTS[key]).toBeDefined();
       expect(WORKSPACE_SETTING_KEYS).toContain(key);
       expect(THEME_MANAGED_KEYS).toContain(key);

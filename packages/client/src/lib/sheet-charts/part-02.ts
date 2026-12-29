@@ -255,7 +255,78 @@ export function chartData(
     });
   }
 
-  const allValues = seriesData.flatMap((s) => s.values.filter(isNumber));
+  // Histogram / Pareto (PLAN 88): one visible series, computed here so
+  // the panel only renders columns (+ the Pareto cumulative line).
+  let chartCategories = categories;
+  let chartSeries = seriesData;
+  const source = seriesData[0];
+  if ((chart.type === 'histogram' || chart.type === 'pareto') && source) {
+    if (chart.type === 'histogram') {
+      const values = source.values.filter(isNumber);
+      if (!values.length) {
+        chartCategories = [];
+        chartSeries = [
+          {
+            ...source,
+            values: [],
+            percents: [],
+            errorBars: undefined,
+            trendline: undefined,
+            pointColors: undefined,
+          },
+        ];
+      } else {
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        // Excel-style automatic bins: Sturges' rule, capped for legibility.
+        const binCount =
+          min === max ? 1 : Math.min(20, Math.max(1, Math.ceil(Math.log2(values.length)) + 1));
+        const width = min === max ? 1 : (max - min) / binCount;
+        const counts = Array.from({ length: binCount }, () => 0);
+        for (const value of values) {
+          const bin = Math.min(binCount - 1, Math.floor((value - min) / width));
+          counts[bin] = (counts[bin] as number) + 1;
+        }
+        chartCategories = counts.map((_, i) =>
+          min === max ? fmt(min) : `${fmt(min + i * width)}–${fmt(min + (i + 1) * width)}`,
+        );
+        chartSeries = [
+          {
+            ...source,
+            values: counts,
+            percents: counts.map((count) => count / values.length),
+            errorBars: undefined,
+            trendline: undefined,
+            pointColors: undefined,
+          },
+        ];
+      }
+    } else {
+      const pairs = categories
+        .map((category, i) => ({ category, value: source.values[i] }))
+        .filter(
+          (pair): pair is { category: string; value: number } =>
+            isNumber(pair.value) && pair.value >= 0,
+        )
+        .sort((a, b) => b.value - a.value);
+      const total = pairs.reduce((sum, pair) => sum + pair.value, 0);
+      let cumulative = 0;
+      const cumulativeValues = pairs.map((pair) => (cumulative += pair.value));
+      chartCategories = pairs.map((pair) => pair.category);
+      chartSeries = [
+        {
+          ...source,
+          values: pairs.map((pair) => pair.value),
+          percents: cumulativeValues.map((value) => (total ? value / total : null)),
+          errorBars: undefined,
+          pointColors: undefined,
+          trendline: { points: cumulativeValues.map((y, x) => ({ x, y })) },
+        },
+      ];
+    }
+  }
+
+  const allValues = chartSeries.flatMap((s) => s.values.filter(isNumber));
   let dataMin = allValues.length ? Math.min(...allValues) : 0;
   let dataMax = allValues.length ? Math.max(...allValues) : 1;
   if (isPercentStacked(chart.type)) {
@@ -269,6 +340,14 @@ export function chartData(
     dataMax = Math.max(0, ...stacked.map((s) => s.pos));
     dataMin = Math.min(0, ...stacked.map((s) => s.neg));
   }
+  if (chart.type === 'pareto') {
+    // The cumulative line ends at the total, above the tallest bar.
+    const cumulativeMax = Math.max(
+      0,
+      ...(chartSeries[0]?.trendline?.points.map((point) => point.y) ?? []),
+    );
+    dataMax = Math.max(dataMax, cumulativeMax);
+  }
   if (chart.valueAxis.logScale) dataMin = Math.min(...allValues.filter((v) => v > 0), dataMax);
   const axis = niceAxis(dataMin, dataMax, chart.valueAxis);
   return {
@@ -279,8 +358,8 @@ export function chartData(
       title: resolveText(sheet, chart.titleRef, chart.title),
       categoryAxisTitle: chart.categoryAxisTitle,
       valueAxisTitle: chart.valueAxisTitle,
-      categories,
-      series: seriesData,
+      categories: chartCategories,
+      series: chartSeries,
       axis: { ...axis, logScale: chart.valueAxis.logScale, reverse: chart.valueAxis.reverse },
       legend: chart.legend,
       dataLabels: chart.dataLabels,

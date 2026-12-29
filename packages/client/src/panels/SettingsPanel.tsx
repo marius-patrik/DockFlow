@@ -54,6 +54,12 @@ const HostAccessAdmin = lazy(() =>
   })),
 );
 
+const WorkspaceInvites = lazy(() =>
+  import('@/components/WorkspaceInvites').then((module) => ({
+    default: module.WorkspaceInvites,
+  })),
+);
+
 const RemoteServerSettings = lazy(() =>
   import('@/components/RemoteServerSwitcher').then((module) => ({
     default: module.RemoteServerSettings,
@@ -257,6 +263,12 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading context menu editor…" />}>
               <ContextMenuEditor />
+            </Suspense>
+          </div>
+        ) : tab === 'workspaces' ? (
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <Suspense fallback={<ViewFallback label="Loading workspaces…" />}>
+              <WorkspaceInvites />
             </Suspense>
           </div>
         ) : tab === 'host-access' && adminStatus.data?.isOwner ? (

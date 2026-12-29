@@ -453,7 +453,7 @@ with simulation and output generation on the server.
 
 - [x] Import footprints from schematic update (§2 sync) — slice 2, verified .dev/scripts/kicad-smoke.ts
 - [x] Place footprint manually from library browser — slice 2, verified .dev/scripts/kicad-smoke.ts
-- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag pending
+- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag engine + `kicad.placement.dragConnected` API landed on `agent/annie-even-64-66` (coincident same-net/layer endpoints follow, locked tracks reported; unit-tested in `.dev/tests/unit/kicad-placement.test.ts`), canvas drag wiring remains
 - [x] Position dialog: X/Y, orientation, side, locked flag — slice 10 Placement sidebar (exact X/Y/any-angle/side/lock), verified .dev/tests/unit/kicad-placement.test.ts
 - [x] Align/distribute footprints, arrange in grid/circle — slice 10 (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified .dev/tests/unit/kicad-placement.test.ts
 - [x] Footprint properties: reference, value, fields, DNP, exclude flags — slice 37, verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks

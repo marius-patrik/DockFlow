@@ -23,6 +23,7 @@ import { getHostCredential, materialiseCredential } from './hosts/credential-ses
 import { effectiveHost } from './hosts/effective-host';
 import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
+import { userSshHome } from './hosts/user-ssh-dir';
 import { idempotencyBatchRefusal } from './idempotency-batch-refusal';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
@@ -284,7 +285,10 @@ const server = Bun.serve<SocketData>({
           cwd,
           profileEnv,
           sshCommand,
-          sshEnv: materialised?.env,
+          sshEnv:
+            host.kind === 'ssh'
+              ? { HOME: userSshHome(session.user.id), ...(materialised?.env ?? {}) }
+              : materialised?.env,
           sshCleanup: materialised?.cleanup,
           watchHost: host.kind === 'ssh' ? host : undefined,
         },

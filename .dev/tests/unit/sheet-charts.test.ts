@@ -217,6 +217,39 @@ describe('sheet charts', () => {
     expect(object?.firstSliceAngle).toBe(40);
   });
 
+  test('histogram bins the first series and reports bin shares', () => {
+    const { workbook, chart } = createChart(salesWorkbook(), {
+      range: 'A1:B5',
+      type: 'histogram',
+    });
+    const { chart: data } = chartData(workbook, { chartId: chart.id });
+    // Values 10/20/30/40: Sturges bins = ceil(log2(4)) + 1 = 3 bins of width 10.
+    expect(data.categories).toEqual(['10\u201320', '20\u201330', '30\u201340']);
+    expect(data.series).toHaveLength(1);
+    expect(data.series[0]?.values).toEqual([1, 1, 2]);
+    expect(data.series[0]?.percents).toEqual([0.25, 0.25, 0.5]);
+    expect(sheetWorkbookSchema.parse(JSON.parse(JSON.stringify(workbook)))).toBeTruthy();
+  });
+
+  test('pareto sorts descending with cumulative share and line', () => {
+    const { workbook, chart } = createChart(salesWorkbook(), {
+      range: 'A1:B5',
+      type: 'pareto',
+    });
+    const { chart: data } = chartData(workbook, { chartId: chart.id });
+    expect(data.categories).toEqual(['Apr', 'Mar', 'Feb', 'Jan']);
+    expect(data.series[0]?.values).toEqual([40, 30, 20, 10]);
+    expect(data.series[0]?.percents).toEqual([0.4, 0.7, 0.9, 1]);
+    expect(data.series[0]?.trendline?.points).toEqual([
+      { x: 0, y: 40 },
+      { x: 1, y: 70 },
+      { x: 2, y: 90 },
+      { x: 3, y: 100 },
+    ]);
+    // Axis reaches the cumulative total, not just the tallest bar.
+    expect(data.axis.max).toBeGreaterThanOrEqual(100);
+  });
+
   test('invalid ranges and unknown charts throw', () => {
     expect(() => createChart(salesWorkbook(), { range: 'nope' })).toThrow(/Invalid/);
     expect(() => chartData(salesWorkbook(), { chartId: 'missing' })).toThrow(/not found/);

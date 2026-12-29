@@ -111,7 +111,7 @@ export default {
   hostAccessAdmin: {
     title: 'Prístup k hostiteľovi',
     description:
-      'Prístup k hostiteľovi umožňuje účtu používať tento počítač: terminál, súbory, git, zápisy do databázy, ACP agentov a deštruktívne MCP nástroje. Registrácia je otvorená; nové účty začínajú ako členovia bez neho. Roly prideľuje výslovne vlastník; povýšenie iného účtu na vlastníka prevádza vlastníctvo. Správcovia spravujú prístup k hostiteľovi ostatným účtom, nikdy sebe ani vlastníkovi.',
+      'Prístup k hostiteľovi umožňuje účtu používať tento počítač: terminál, súbory, git, zápisy do databázy, ACP agentov a deštruktívne MCP nástroje. Prihlásenie k hostiteľovi je brána: registrácia sa riadi režimom servera, pozvánkový odkaz do pracovného priestoru ju tiež povolí a nové účty začínajú ako členovia bez prístupu k hostiteľovi. Roly prideľuje výslovne vlastník; povýšenie iného účtu na vlastníka prevádza vlastníctvo. Správcovia spravujú prístup k hostiteľovi ostatným účtom, nikdy sebe ani vlastníkovi.',
     loading: 'Načítavanie účtov…',
     loadError: 'Účty sa nepodarilo načítať',
     roleFor: 'Rola pre {{email}}',
