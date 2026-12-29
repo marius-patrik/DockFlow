@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { flowProgress } from '../../src/lib/multi-step-flow/flow-progress';
 import { flowSummaryRows } from '../../src/lib/multi-step-flow/flow-summary-rows';
+import { githubConnectStepId } from '../../src/lib/multi-step-flow/github-connect-step-id';
 import { previousStepId } from '../../src/lib/multi-step-flow/previous-step-id';
 
 const steps = [
@@ -56,5 +57,47 @@ describe('flowSummaryRows', () => {
       { label: 'Sign-in', value: 'Authenticator code' },
       { label: 'Backup codes', value: '10 generated' },
     ]);
+  });
+});
+
+describe('githubConnectStepId', () => {
+  const connectSteps = [
+    { id: 'host', label: 'Choose host' },
+    { id: 'code', label: 'Enter code' },
+    { id: 'connected', label: 'Connected' },
+  ];
+
+  test('server states land on their flow step', () => {
+    expect(githubConnectStepId('not-connected')).toBe('host');
+    expect(githubConnectStepId('expired')).toBe('host');
+    expect(githubConnectStepId('error')).toBe('host');
+    expect(githubConnectStepId('starting')).toBe('code');
+    expect(githubConnectStepId('pending')).toBe('code');
+    expect(githubConnectStepId('connected')).toBe('connected');
+  });
+
+  test('code step shows progress and Back returns to the host step', () => {
+    const progress = flowProgress(connectSteps, githubConnectStepId('pending'));
+    expect(progress.current).toBe(2);
+    expect(progress.total).toBe(3);
+    expect(progress.canGoBack).toBe(true);
+    expect(previousStepId(connectSteps, githubConnectStepId('pending'))).toBe('host');
+  });
+
+  test('connected step completes the flow', () => {
+    const progress = flowProgress(connectSteps, githubConnectStepId('connected'));
+    expect(progress.percent).toBe(100);
+    expect(progress.isLast).toBe(true);
+    expect(progress.states.map((step) => step.state)).toEqual(['done', 'done', 'current']);
+  });
+
+  test('summary before connecting lists host, authorisation and token', () => {
+    expect(
+      flowSummaryRows([
+        { label: 'Host', value: 'github.example.com' },
+        { label: 'Authorisation', value: 'One-time device code' },
+        { label: 'Token', value: 'Stored encrypted on the server' },
+      ]),
+    ).toHaveLength(3);
   });
 });

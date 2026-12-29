@@ -1609,7 +1609,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   steps EN/CS/SK with Step n of m, Back/Next keeping every field,
   summary (merge type, included recipients, issues) before
   Finish & merge; screenshot specimen
-  `~/workspace/screenshots/todo21-forms/`.)
+  `~/workspace/screenshots/todo21-forms/`.
+  GitHub connect dialog also adopts the engine: Choose host ->
+  Enter code -> Connected progress, Back cancels the one-time
+  code keeping the hostname, host step summarises host/
+  authorisation/token storage before connecting, hostname is a
+  marked required field with inline error and focus on invalid
+  submit; EN/CS/SK, unit tests in multi-step-flow.)
 - [x] **P2** Inline AI assist in long text fields (opt-in) with diff
   accept/reject. (Close-out 2026-12-29, TODO row 21: setting
   `agent.inlineAssist` default off; `agent.inlineAssist` server

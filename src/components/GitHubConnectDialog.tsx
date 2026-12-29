@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, ExternalLink, LoaderCircle, RefreshCw, Unplug } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MultiStepProgress } from '@/components/MultiStepProgress';
+import { MultiStepSummary } from '@/components/MultiStepSummary';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +21,9 @@ import { siGithub } from '@/lib/brand-icons';
 import { writeClipboardText } from '@/lib/clipboard';
 import { BrandIcon } from '@/lib/file-icons';
 import { normalizeGithubHostname } from '@/lib/github-enterprise';
+import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
+import { githubConnectStepId } from '@/lib/multi-step-flow/github-connect-step-id';
+import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -142,6 +147,24 @@ export function GitHubConnectDialog({
     ? Math.max(0, Math.round((new Date(data.expiresAt).getTime() - Date.now()) / 60_000))
     : null;
 
+  // Multi-step flow (UX §18): host -> device code -> connected, with
+  // progress throughout, Back from the code step keeping the entered
+  // hostname, and a summary of what connecting does before it starts.
+  const flowSteps = [
+    { id: 'host', label: t('repository.connectDialog.stepHost') },
+    { id: 'code', label: t('repository.connectDialog.stepCode') },
+    { id: 'connected', label: t('repository.connectDialog.stepConnected') },
+  ];
+  const stepId = githubConnectStepId(state);
+  const progress = flowProgress(flowSteps, stepId);
+  const goBack = () => {
+    if (!previousStepId(flowSteps, stepId)) return;
+    // Back abandons the one-time code server-side and returns to the
+    // host step; the hostname stays in state, so nothing typed is lost.
+    setCancelled(true);
+    cancel.mutate();
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
@@ -152,6 +175,15 @@ export function GitHubConnectDialog({
           </DialogTitle>
           <DialogDescription>{t('repository.connectDialog.description')}</DialogDescription>
         </DialogHeader>
+
+        <MultiStepProgress
+          steps={flowSteps}
+          currentId={stepId}
+          stepOfLabel={t('multiStepFlow.stepOf', {
+            current: progress.current,
+            total: progress.total,
+          })}
+        />
 
         {state === 'starting' || (state === 'pending' && !data?.code) ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
@@ -243,21 +275,14 @@ export function GitHubConnectDialog({
                   ? t('repository.connectDialog.expired')
                   : t('repository.connectDialog.loginFailed'))}
             </p>
-            <div className="grid gap-1.5">
-              <Label htmlFor="github-hostname">{t('repository.connectDialog.hostname')}</Label>
-              <Input
-                id="github-hostname"
-                value={hostname}
-                onChange={(event) => {
-                  setHostname(event.target.value);
-                  setHostnameError(null);
-                }}
-                placeholder={t('repository.connectDialog.hostnamePlaceholder')}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              {hostnameError ? <p className="text-sm text-destructive">{hostnameError}</p> : null}
-            </div>
+            <HostnameField
+              hostname={hostname}
+              hostnameError={hostnameError}
+              onHostnameChange={(next) => {
+                setHostname(next);
+                setHostnameError(null);
+              }}
+            />
           </div>
         ) : (
           <div className="grid gap-3 py-2">
@@ -266,24 +291,14 @@ export function GitHubConnectDialog({
                 ? t('repository.connectDialog.ghMissing')
                 : t('repository.connectDialog.notConnectedYet')}
             </p>
-            <div className="grid gap-1.5">
-              <Label htmlFor="github-hostname">{t('repository.connectDialog.hostname')}</Label>
-              <Input
-                id="github-hostname"
-                value={hostname}
-                onChange={(event) => {
-                  setHostname(event.target.value);
-                  setHostnameError(null);
-                }}
-                placeholder={t('repository.connectDialog.hostnamePlaceholder')}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t('repository.connectDialog.hostnameHint')}
-              </p>
-              {hostnameError ? <p className="text-sm text-destructive">{hostnameError}</p> : null}
-            </div>
+            <HostnameField
+              hostname={hostname}
+              hostnameError={hostnameError}
+              onHostnameChange={(next) => {
+                setHostname(next);
+                setHostnameError(null);
+              }}
+            />
           </div>
         )}
 
@@ -291,15 +306,8 @@ export function GitHubConnectDialog({
 
         <DialogFooter>
           {state === 'pending' || state === 'starting' ? (
-            <Button
-              variant="ghost"
-              disabled={cancel.isPending}
-              onClick={() => {
-                setCancelled(true);
-                cancel.mutate();
-              }}
-            >
-              {t('repository.connectDialog.cancel')}
+            <Button variant="outline" disabled={cancel.isPending} onClick={goBack}>
+              {t('multiStepFlow.back')}
             </Button>
           ) : state === 'connected' ? (
             <>
@@ -333,6 +341,7 @@ export function GitHubConnectDialog({
                         ? error.message
                         : t('repository.connectDialog.invalidHostname'),
                     );
+                    document.getElementById('github-hostname')?.focus();
                     return;
                   }
                   setHostname(normalized);
@@ -350,5 +359,70 @@ export function GitHubConnectDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Host step of the connect flow: required hostname with inline
+ * error, plus the summarise-before-commit box (host, authorisation
+ * method, token storage) shown before the flow starts.
+ */
+function HostnameField({
+  hostname,
+  hostnameError,
+  onHostnameChange,
+}: {
+  hostname: string;
+  hostnameError: string | null;
+  onHostnameChange: (hostname: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor="github-hostname">
+        {t('repository.connectDialog.hostname')}
+        <span aria-hidden="true" className="text-destructive">
+          {' *'}
+        </span>
+      </Label>
+      <Input
+        id="github-hostname"
+        value={hostname}
+        onChange={(event) => {
+          onHostnameChange(event.target.value);
+        }}
+        placeholder={t('repository.connectDialog.hostnamePlaceholder')}
+        autoComplete="off"
+        spellCheck={false}
+        aria-required="true"
+        aria-invalid={hostnameError ? 'true' : undefined}
+        aria-describedby={hostnameError ? 'github-hostname-error' : 'github-hostname-hint'}
+      />
+      <p id="github-hostname-hint" className="text-xs text-muted-foreground">
+        {t('repository.connectDialog.hostnameHint')}
+      </p>
+      {hostnameError ? (
+        <p id="github-hostname-error" role="alert" className="text-sm text-destructive">
+          {hostnameError}
+        </p>
+      ) : null}
+      <MultiStepSummary
+        title={t('multiStepFlow.summaryTitle')}
+        rows={[
+          {
+            label: t('repository.connectDialog.summaryHost'),
+            value: hostname.trim() || 'github.com',
+          },
+          {
+            label: t('repository.connectDialog.summaryAuthorisation'),
+            value: t('repository.connectDialog.summaryAuthorisationValue'),
+          },
+          {
+            label: t('repository.connectDialog.summaryToken'),
+            value: t('repository.connectDialog.summaryTokenValue'),
+          },
+        ]}
+      />
+    </div>
   );
 }
