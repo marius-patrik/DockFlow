@@ -2,19 +2,29 @@ export interface ShellIntegrationState {
   cwd: string | null;
   lastExitCode: number | null;
   promptSeen: boolean;
+  /** Last command line reported by OSC 633 `E` (preexec), unescaped. */
+  lastCommand: string | null;
 }
 
 export const EMPTY_SHELL_INTEGRATION_STATE: ShellIntegrationState = {
   cwd: null,
   lastExitCode: null,
   promptSeen: false,
+  lastCommand: null,
 };
+
+/** Unescape an OSC 633 `E` command line: hooks escape `\` as `\\` and
+ * `;` as `\x3b` (the VS Code shell-integration convention). */
+export function unescapeOsc633Command(raw: string): string {
+  return raw.replace(/\\x3b/g, ';').replace(/\\\\/g, '\\');
+}
 
 /**
  * Fold one OSC 633 payload (the part after `633;`) into the state.
  * `A` = prompt start, `D;<exit>` = command finished, `P;Cwd=<path>` =
- * working directory. The first `D` before any prompt is ignored: the
- * hook fires it on the first prompt when no command has run yet.
+ * working directory, `E;<command>` = command line about to run. The
+ * first `D` before any prompt is ignored: the hook fires it on the
+ * first prompt when no command has run yet.
  */
 export function applyShellIntegrationOsc(
   state: ShellIntegrationState,
@@ -32,6 +42,10 @@ export function applyShellIntegrationOsc(
   if (payload.startsWith('P;Cwd=')) {
     const cwd = payload.slice('P;Cwd='.length);
     return cwd ? { ...state, cwd } : state;
+  }
+  if (payload.startsWith('E;')) {
+    const command = unescapeOsc633Command(payload.slice(2)).trim();
+    return command ? { ...state, lastCommand: command } : state;
   }
   return state;
 }

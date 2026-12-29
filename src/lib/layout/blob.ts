@@ -17,6 +17,8 @@ import {
   panelTitle,
   pathFromPanelId,
   SEARCH_EDITOR_PREFIX,
+  TERMINAL_SESSION_COMPONENT,
+  TERMINAL_SESSION_PREFIX,
 } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
@@ -53,6 +55,7 @@ const KNOWN_COMPONENTS = new Set<string>([
   BROWSER_PAGE_COMPONENT,
   DOCUMENT_FILE_COMPONENT,
   LEGACY_PDF_FILE_COMPONENT,
+  TERMINAL_SESSION_COMPONENT,
   'pdf',
 ]);
 
@@ -356,7 +359,10 @@ export function retitlePanels() {
       !pathFromPanelId(panel.id) &&
       !documentPathFromPanelId(panel.id) &&
       !panel.id.startsWith(BROWSER_PAGE_PREFIX) &&
-      !panel.id.startsWith(SEARCH_EDITOR_PREFIX)
+      !panel.id.startsWith(SEARCH_EDITOR_PREFIX) &&
+      // Terminal titles carry the live cwd; the panel owns them.
+      !panel.id.startsWith(TERMINAL_SESSION_PREFIX) &&
+      panel.id !== 'terminal'
     )
       panel.api.setTitle(panelTitle(panel.id));
   }
