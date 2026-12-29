@@ -551,8 +551,13 @@ Upload-flow wiring (`blobs.upload`/`versions`/`download` procedures +
 digest-verified, audited in the upload transaction) and the GC job
 (hourly maintenance in `packages/server/src/db-maintenance.ts`, advisory-locked
 against concurrent uploads) are wired and integration-tested
-(`.dev/scripts/db-wiring-smoke.ts`). Music/video registration and the
-S3 implementation are the remaining DB-8 steps.
+(`.dev/scripts/db-wiring-smoke.ts`). Music/video registration is wired
+(migration `0014_blobs_register_media` adds nullable `blob_sha` FKs;
+`packages/server/src/blob-register-media.ts` registers existing bytes
+by hardlink into the store from maintenance before GC, GC counts
+music/video references, and the music import writer catalogues its
+bytes at import; `location`/`path` stay the read paths until the
+contract step). The S3 implementation is the remaining DB-8 step.
 
 ```sql
 blobs(sha256 text PK, size bigint NOT NULL, content_type text,

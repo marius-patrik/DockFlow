@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, link, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /**
@@ -95,6 +95,55 @@ export class LocalBlobStore implements BlobStore {
       throw error;
     }
     return { sha256, sizeBytes: bytes.byteLength, storageKey, deduped: false };
+  }
+
+  /**
+   * Register an existing file's bytes without loading them into memory
+   * (music/video registration, #323): stream-hash the source, then
+   * hardlink it into the content-addressed layout — same filesystem
+   * means no second copy of the bytes; cross-device falls back to a
+   * copy via temp + rename. The source path stays untouched (expand
+   * step: `location`/`path` remain the read paths). An existing object
+   * with a different size is corruption and refuses, like `put`.
+   */
+  async putFile(sourcePath: string): Promise<BlobPutResult> {
+    const hash = createHash('sha256');
+    let sizeBytes = 0;
+    for await (const chunk of Bun.file(sourcePath).stream()) {
+      hash.update(chunk);
+      sizeBytes += chunk.byteLength;
+    }
+    const sha256 = hash.digest('hex');
+    const storageKey = blobStorageKey(sha256);
+    const target = this.#pathFor(sha256);
+    const existing = await this.head(sha256);
+    if (existing) {
+      if (existing.sizeBytes !== sizeBytes) {
+        throw new Error(
+          `blob ${sha256} exists with size ${existing.sizeBytes}, refusing registration of ${sizeBytes}`,
+        );
+      }
+      return { sha256, sizeBytes, storageKey, deduped: true };
+    }
+    await mkdir(path.dirname(target), { recursive: true });
+    try {
+      await link(sourcePath, target);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'EEXIST') {
+        return { sha256, sizeBytes, storageKey, deduped: true };
+      }
+      if (code !== 'EXDEV' && code !== 'EPERM' && code !== 'EOPNOTSUPP') throw error;
+      const tmp = `${target}.tmp-${randomUUID()}`;
+      try {
+        await copyFile(sourcePath, tmp);
+        await rename(tmp, target);
+      } catch (copyError) {
+        await rm(tmp, { force: true });
+        throw copyError;
+      }
+    }
+    return { sha256, sizeBytes, storageKey, deduped: false };
   }
 
   async get(sha256: string): Promise<Uint8Array> {

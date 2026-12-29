@@ -12,6 +12,7 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { blobs } from '../blob-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
@@ -25,6 +26,9 @@ export const videoLibraryItems = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     path: text('path').notNull(),
+    /** Registered blob for the file bytes (DB-8, #323): expand step —
+     *  `path` stays the read path until the contract step drops it. */
+    blobSha: text('blob_sha').references(() => blobs.sha256, { onDelete: 'restrict' }),
     title: text('title').notNull(),
     kind: text('kind').notNull().default('other'),
     year: integer('year'),
@@ -50,6 +54,7 @@ export const videoLibraryItems = pgTable(
   },
   (table) => [
     index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
+    index('video_library_items_blob_idx').on(table.blobSha),
     check(
       'video_library_items_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

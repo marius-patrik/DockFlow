@@ -13,6 +13,7 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { blobs } from '../blob-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
@@ -35,6 +36,9 @@ export const musicTracks = pgTable(
     previewUrl: text('preview_url'),
     residency: text('residency').notNull().default('remote'),
     location: text('location'),
+    /** Registered blob for the server bytes (DB-8, #323): expand step —
+     *  `location` stays the read path until the contract step drops it. */
+    blobSha: text('blob_sha').references(() => blobs.sha256, { onDelete: 'restrict' }),
     format: text('format'),
     sizeBytes: bigint('size_bytes', { mode: 'number' }),
     source: text('source').notNull().default('catalogue'),
@@ -73,6 +77,7 @@ export const musicTracks = pgTable(
     index('music_tracks_user_created_idx').on(table.userId, table.createdAt),
     index('music_tracks_user_title_idx').on(table.userId, table.title),
     index('music_tracks_user_artist_idx').on(table.userId, table.artist),
+    index('music_tracks_blob_idx').on(table.blobSha),
     check(
       'music_tracks_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
