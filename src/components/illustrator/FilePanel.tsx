@@ -316,8 +316,8 @@ export function FilePanel({
               size="icon-sm"
               key={template.id}
               type="button"
+              aria-label={`${template.name} · ${template.category}`}
               className="rounded border p-1 text-left text-xs hover:bg-accent"
-              aria-label={template.name}
               onClick={() => open(instantiateTemplate(template), null)}
             >
               <span

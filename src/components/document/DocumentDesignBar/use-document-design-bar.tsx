@@ -167,10 +167,10 @@ export function useDocumentDesignBar({
 
   const galleryButton = (
     key: string,
-    label: string,
     checked: boolean,
     onSelect: () => void,
     content: React.ReactNode,
+    label: string = key,
   ) => (
     <Button
       variant="ghost"
