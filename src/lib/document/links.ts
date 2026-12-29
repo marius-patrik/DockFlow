@@ -5,7 +5,7 @@ import type { TiptapNode } from '../document-types';
  * bookmark naming, and cross-reference target extraction over the
  * Tiptap JSON document. Pure — shared by the editor Links bar and
  * the server `document.insert.*` procedures (auto-MCP).
- * Contract: docs/plans/document-links.md.
+ * Contract: .agents/plans/document-links.md.
  */
 
 export const HYPERLINK_KINDS = ['web', 'email', 'file', 'place'] as const;

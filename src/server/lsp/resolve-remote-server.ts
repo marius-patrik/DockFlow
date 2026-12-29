@@ -5,7 +5,7 @@ import type { LanguageServerDefinition } from './registry';
 import type { ResolvedServerCommand } from './resolve-server-command';
 
 /**
- * Remote workspace + server resolution (docs/plans/lsp.md slice 4).
+ * Remote workspace + server resolution (.agents/plans/lsp.md slice 4).
  * One SSH probe resolves the absolute workspace root (defaultPath may
  * be relative or `~/…`) and what can serve it on that host: the
  * project's own TypeScript >= 7 via node/bun (`tsc --lsp`), else a

@@ -84,7 +84,7 @@ profile special cases. Until that migration lands, every pack's
 `bun run verify` runs i18n parity checks, help-search and
 tutorial-progress unit tests, and the shipped PRD-corpus freshness
 check; screenshots evidence localised surfaces. The UX checklist
-(`.agents/notes/UX-IMPROVEMENTS.md` §1, §16) flips boxes only with
+(`.agents/requirements/ux.md` §1, §16) flips boxes only with
 verification.
 
 ## Links
@@ -93,9 +93,9 @@ verification.
   work list: [PLAN.md](../PLAN.md)
 - Decisions: [ADR-0024 stacking themes](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0019 settings schema](../decisions/0019-settings-schema-custom-renderer.md)
-- Plans: [language-pack-format](../notes/plans/language-pack-format.md),
-  [github-i18n](../notes/plans/github-i18n.md),
-  [app-version-display](../notes/plans/app-version-display.md)
+- Plans: [language-pack-format](../plans/language-pack-format.md),
+  [github-i18n](../plans/github-i18n.md),
+  [app-version-display](../plans/app-version-display.md)
 - Requirements: [github.md](../requirements/github.md),
   [vscode.md](../requirements/vscode.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md),

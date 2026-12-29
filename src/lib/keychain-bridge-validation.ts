@@ -1,7 +1,7 @@
 /**
  * Pure validation for keychain bridge requests: host normalisation,
  * public-suffix awareness, autofill host matching, and passkey rpId
- * binding. Contract: docs/plans/browser-keychain-trust-boundary.md
+ * binding. Contract: .agents/plans/browser-keychain-trust-boundary.md
  */
 
 // Two-level public suffixes: registrable domain has three labels.

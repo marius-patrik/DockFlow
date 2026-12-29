@@ -91,10 +91,10 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [slide-app](../notes/plans/slide-app.md) (master plan +
-  contract), [slide-show](../notes/plans/slide-show.md),
-  [slide-transitions](../notes/plans/slide-transitions.md),
-  [slide-review](../notes/plans/slide-review.md),
-  [slide-record](../notes/plans/slide-record.md)
+- Plans: [slide-app](../plans/slide-app.md) (master plan +
+  contract), [slide-show](../plans/slide-show.md),
+  [slide-transitions](../plans/slide-transitions.md),
+  [slide-review](../plans/slide-review.md),
+  [slide-record](../plans/slide-record.md)
 - Sibling contracts: [shell.md](shell.md), [sheet.md](sheet.md),
   [document.md](document.md)

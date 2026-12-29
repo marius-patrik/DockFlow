@@ -30,7 +30,7 @@ import { withContentKeys } from '@/lib/with-content-keys';
  * PDF tools drawer for the Document panel: page management
  * (reorder/delete/rotate/split/merge), AcroForm fill, redaction and
  * text extraction. Operations run server-side (document.pdf.* tRPC,
- * docs/plans/server-processing-phase-1.md): the client sends the
+ * .agents/plans/server-processing-phase-1.md): the client sends the
  * current bytes + edits and receives result bytes, which replace the
  * viewer bytes (panel keeps an undo stack). Redaction defaults to
  * rasterising affected pages (canvas, client rendering) so text is

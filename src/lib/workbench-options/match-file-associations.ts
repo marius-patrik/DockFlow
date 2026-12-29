@@ -2,7 +2,7 @@ import { EDITOR_LANGUAGES } from '@/lib/editor-status';
 
 /**
  * `files.associations` glob -> language mapping for the editor
- * (docs/plans/vscode-settings-batch2.md). VS Code uses an object;
+ * (.agents/plans/vscode-settings-batch2.md). VS Code uses an object;
  * Dockflow settings are scalar, so the text form is
  * `*.foo: json; **\/Dockerfile.*: dockerfile` and a JSON object string
  * is accepted verbatim. Later entries win. Junk is dropped.

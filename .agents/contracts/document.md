@@ -93,8 +93,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
   [ADR-0027 save queue](../decisions/0027-async-ownership-save-queue-account-epoch.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
 - Plans: the `document-*.md` slice contracts in
-  [notes/plans/](../notes/plans/) (design, layout, arrange, tables,
+  [plans/](../plans/) (design, layout, arrange, tables,
   charts, fields, references, review, collaboration, content controls,
   file formats, printing, accessibility, and the insert/draw/view
-  slices), [server-processing-phase-1](../notes/plans/server-processing-phase-1.md)
+  slices), [server-processing-phase-1](../plans/server-processing-phase-1.md)
 - Sibling contracts: [shell.md](shell.md)

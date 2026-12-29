@@ -1,5 +1,5 @@
 /**
- * Setup state (docs/plans/setup-state.md): one query reporting every
+ * Setup state (.agents/plans/setup-state.md): one query reporting every
  * first-run blocker with a one-click fix, so the empty workspace and
  * the setup-status shell element share a single source of truth.
  * Signed-out callers receive only the account item (slice 2B): gateway,

@@ -126,11 +126,11 @@ console.
   [ADR-0023 secondary sidebar](../decisions/0023-secondary-sidebar-edge-area.md),
   [ADR-0025 pinned placement](../decisions/0025-pinned-apps-placement.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
-- Plans: [desktop-tiling](../notes/plans/desktop-tiling.md),
-  [global-toolbar](../notes/plans/global-toolbar.md),
-  [declarative-layout](../notes/plans/declarative-layout.md),
-  [layout-edit-everything](../notes/plans/layout-edit-everything.md),
-  [motion-and-focus](../notes/plans/motion-and-focus.md)
+- Plans: [desktop-tiling](../plans/desktop-tiling.md),
+  [global-toolbar](../plans/global-toolbar.md),
+  [declarative-layout](../plans/declarative-layout.md),
+  [layout-edit-everything](../plans/layout-edit-everything.md),
+  [motion-and-focus](../plans/motion-and-focus.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md),
   [data-server-api.md](data-server-api.md),
   [quality-ci.md](quality-ci.md)

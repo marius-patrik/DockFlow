@@ -110,10 +110,10 @@ surface it governs.
   [ADR-0006 shadcn/Base UI](../decisions/0006-shadcn-base-ui.md),
   [ADR-0010 tab vs highlight](../decisions/0010-tab-shape-vs-highlight.md),
   [ADR-0034 text-safe foregrounds](../decisions/0034-verify-gate-text-safe-foregrounds.md)
-- Plans: [settings-per-profile](../notes/plans/settings-per-profile.md),
-  [settings-cleanup](../notes/plans/settings-cleanup.md),
-  [styling-theme-import](../notes/plans/styling-theme-import.md),
-  [vscode-theme-format](../notes/plans/vscode-theme-format.md),
-  [declarative-layout](../notes/plans/declarative-layout.md)
+- Plans: [settings-per-profile](../plans/settings-per-profile.md),
+  [settings-cleanup](../plans/settings-cleanup.md),
+  [styling-theme-import](../plans/styling-theme-import.md),
+  [vscode-theme-format](../plans/vscode-theme-format.md),
+  [declarative-layout](../plans/declarative-layout.md)
 - Sibling contracts: [shell.md](shell.md),
   [i18n-help.md](i18n-help.md), [quality-ci.md](quality-ci.md)

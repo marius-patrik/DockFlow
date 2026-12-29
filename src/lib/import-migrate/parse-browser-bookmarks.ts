@@ -1,6 +1,6 @@
 /**
  * Browser bookmark export → importable entries (UX §1 import,
- * contract .agents/notes/plans/import-migrate.md). Accepts the
+ * contract .agents/plans/import-migrate.md). Accepts the
  * Netscape bookmark HTML every browser exports (Chrome, Firefox,
  * Safari, Edge) and Chrome's raw `Bookmarks` JSON. Only http(s) URLs
  * import; duplicates within the file collapse to the first entry.

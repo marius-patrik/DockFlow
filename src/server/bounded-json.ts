@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Bounded-JSON zod schemas for opaque client blobs (layouts, settings,
  * profile layers, document trees, agent parts, database cell values).
- * Contract: docs/plans/typed-trpc-boundaries.md — JSON values only,
+ * Contract: .agents/plans/typed-trpc-boundaries.md — JSON values only,
  * bounded depth / key / string / array sizes, bounded serialized bytes,
  * validated at the tRPC boundary before handler logic runs.
  * Validation is one iterative walk (no recursive schema construction),

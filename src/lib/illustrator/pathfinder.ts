@@ -1,5 +1,5 @@
 /**
- * Pathfinder boolean set (docs/plans/illustrator-editor.md slice 3,
+ * Pathfinder boolean set (.agents/plans/illustrator-editor.md slice 3,
  * parity §6) over Clipper2 WASM. Shared: the server router loads the
  * WASM and wraps this as the `illustrator.pathfinder` MCP tool.
  */

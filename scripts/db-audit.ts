@@ -1,5 +1,5 @@
 /**
- * Static database-design audit (docs/plans/database-design.md).
+ * Static database-design audit (.agents/plans/database-design.md).
  * Checks every Drizzle table in src/db/*-schema.ts + schema.ts +
  * src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)

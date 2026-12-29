@@ -1,6 +1,6 @@
 /**
  * Production-grade bar report: measures every bar
- * criterion in .agents/notes/UX-IMPROVEMENTS.md from the checklist
+ * criterion in .agents/requirements/ux.md from the checklist
  * sections it accepts on. Report mode (default, wired into verify
  * static) prints measured checked/open per criterion and exits 0;
  * `--strict` exits 1 until every criterion is met, which is the
@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { parseChecklistSections } from '../src/lib/measurement/parse-checklist-sections';
 import { productionBarVerdict } from '../src/lib/measurement/production-bar-verdict';
 
-const markdown = readFileSync('.agents/notes/UX-IMPROVEMENTS.md', 'utf8');
+const markdown = readFileSync('.agents/requirements/ux.md', 'utf8');
 const results = productionBarVerdict(parseChecklistSections(markdown));
 for (const result of results) {
   console.log(

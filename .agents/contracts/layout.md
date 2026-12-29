@@ -88,11 +88,11 @@ peers — one general layout system for every profile and user.
 ## Links
 
 - PRD §4, §5.23: [`../PRD.md`](../PRD.md)
-- Plans: [`../notes/plans/desktop-tiling.md`](../notes/plans/desktop-tiling.md),
-  [`../notes/plans/layout-edit-everything.md`](../notes/plans/layout-edit-everything.md),
-  [`../notes/plans/declarative-layout.md`](../notes/plans/declarative-layout.md),
-  [`../notes/plans/one-shell-sidebar.md`](../notes/plans/one-shell-sidebar.md),
-  [`../notes/plans/global-toolbar.md`](../notes/plans/global-toolbar.md)
+- Plans: [`../plans/desktop-tiling.md`](../plans/desktop-tiling.md),
+  [`../plans/layout-edit-everything.md`](../plans/layout-edit-everything.md),
+  [`../plans/declarative-layout.md`](../plans/declarative-layout.md),
+  [`../plans/one-shell-sidebar.md`](../plans/one-shell-sidebar.md),
+  [`../plans/global-toolbar.md`](../plans/global-toolbar.md)
 - Decisions: [`../decisions/0003-dockview-layout.md`](../decisions/0003-dockview-layout.md),
   [`../decisions/0023-secondary-sidebar-edge-area.md`](../decisions/0023-secondary-sidebar-edge-area.md),
   [`../decisions/0025-pinned-apps-placement.md`](../decisions/0025-pinned-apps-placement.md),

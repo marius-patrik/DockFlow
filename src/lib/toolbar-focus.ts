@@ -2,7 +2,7 @@ import { useEffect, useId } from 'react';
 import type { ToolbarAction } from '@/lib/toolbar';
 
 /**
- * Focused-target layer of the global toolbar (docs/plans/global-toolbar.md).
+ * Focused-target layer of the global toolbar (.agents/plans/global-toolbar.md).
  *
  * The active panel contributes its tools via `useToolbarContributions`;
  * the thing focused *inside* that panel (selected file, grid cell,

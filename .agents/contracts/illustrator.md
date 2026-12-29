@@ -103,9 +103,9 @@ verification (ADR-0022).
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0024 stacking themes/profiles](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [illustrator-editor](../notes/plans/illustrator-editor.md)
+- Plans: [illustrator-editor](../plans/illustrator-editor.md)
   (master plan + contract) and the `vector-*.md` slice contracts in
-  [notes/plans/](../notes/plans/) (core engine, path operations,
+  [plans/](../plans/) (core engine, path operations,
   selection/canvas, colour system, appearance styles, type, align,
   view system, preferences, print)
 - Sibling contracts: [shell.md](shell.md), [image.md](image.md)

@@ -27,7 +27,7 @@ import { fetchGuardedText } from './video-network';
  * phone-remote pairing + command queue with its tokenised web UI.
  * Extensions never execute code: manifests are validated data, every
  * fetch goes through the stream SSRF guard, and remote commands are
- * transport-only. Contract: docs/plans/video-extensions-control.md.
+ * transport-only. Contract: .agents/plans/video-extensions-control.md.
  */
 
 const stateInput = z

@@ -1,6 +1,6 @@
 /**
  * Optimistic-concurrency recovery for whole-record saves
- * (docs/plans/async-ownership.md): when the server refuses a save with
+ * (.agents/plans/async-ownership.md): when the server refuses a save with
  * CONFLICT because the stored row moved past our base (another tab,
  * device, or an earlier save from this client), re-read the current
  * base and retry the same write against it, silently. The local state

@@ -12,7 +12,7 @@ import {
 
 /**
  * Page Layout > Page Setup & Scale to Fit engine
- * (docs/plans/sheet-page-setup.md). Pure functions over
+ * (.agents/plans/sheet-page-setup.md). Pure functions over
  * SheetWorkbook; procedures run them server-side. Row page breaks
  * share the slice-14 outline store; column breaks live on the setup.
  */

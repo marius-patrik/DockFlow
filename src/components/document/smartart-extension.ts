@@ -13,7 +13,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * the normalised DocumentSmartArt model; the node view renders the
  * pure engine's SVG at real cm size, and HTML carries
  * `data-document-smartart` JSON so export agrees with the editor.
- * Contract: docs/plans/document-smartart.md.
+ * Contract: .agents/plans/document-smartart.md.
  */
 export const DocumentSmartArtNode = Node.create({
   name: 'documentSmartArt',

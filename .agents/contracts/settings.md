@@ -76,8 +76,8 @@ through general mechanisms, identical for every profile and user.
 ## Links
 
 - PRD §4, §5.23: [`../PRD.md`](../PRD.md)
-- Plans: [`../notes/plans/settings-cleanup.md`](../notes/plans/settings-cleanup.md),
-  [`../notes/plans/settings-per-profile.md`](../notes/plans/settings-per-profile.md)
+- Plans: [`../plans/settings-cleanup.md`](../plans/settings-cleanup.md),
+  [`../plans/settings-per-profile.md`](../plans/settings-per-profile.md)
 - Decisions: [`../decisions/0019-settings-schema-custom-renderer.md`](../decisions/0019-settings-schema-custom-renderer.md),
   [`../decisions/0024-stacking-themes-profiles.md`](../decisions/0024-stacking-themes-profiles.md),
   [`../decisions/0027-async-ownership-save-queue-account-epoch.md`](../decisions/0027-async-ownership-save-queue-account-epoch.md)

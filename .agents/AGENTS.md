@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 # AGENTS.md — Dockflow
 
-**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); Patrik's verbatim asks = `.agents/requests/`. Secrets/personal data stay out.
+**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); Patrik's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; contracts, decisions and requirements each live in their own `.agents/` directory — there is no notes directory. Secrets/personal data stay out.
 
 ## What this is
 
@@ -35,7 +35,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 - **No profile or person special cases** (hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
-  VS Code exact match, `.agents/notes/plans/vscode-profile.md`) needs something,
+  VS Code exact match, `.agents/plans/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts**: before building a
   feature/system, write the plan + contract (types, APIs, JSON schemas,
@@ -43,7 +43,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   update the contract when reality changes. Every implemented panel and
   system has a current contract in `.agents/contracts/` (index
   `.agents/contracts/README.md`, coverage gate-tested against the panel
-  registry); detailed slice contracts stay in `.agents/notes/plans/` and
+  registry); detailed slice contracts stay in `.agents/plans/` and
   are linked from the owning contract. Architecture decisions live in
   `.agents/decisions/`; feature requirements checklists live in
   `.agents/requirements/`.
@@ -69,7 +69,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 - **Production commercial grade**: Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
-  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid).
+  `.agents/requirements/ux.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid).
 - **Consistent, polished, unified, powerful**: every
   surface follows the same systems (hooks, spacing token, highlight style,
   context targets, omnibar contributions); polish is a requirement, not a
@@ -85,7 +85,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win both shells.
 - **One global toolbar for every tab** (ADR-0026,
-  contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
+  contract `.agents/plans/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
@@ -136,7 +136,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -193,12 +193,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   without being mobile-first, and no grayscale/no-purple palette is imposed.
   No page titles (`<h1>` in app surfaces), one shell sidebar. The user-visible
   name for chat is **Agent**.
-- Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
+- Motion/focus contract (`.agents/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
   motion (dock magnification, icons) via `src/lib/motion-preference.ts`
-  (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
+  (`useReducedMotion`, `.agents/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
   instant. UX foundations (`src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `tests/unit/ux-foundations.test.ts`.
@@ -212,8 +212,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB,
   Blender 3D, Fusion 360 CAD — checklists in `.agents/requirements/`, contracts in
-  `.agents/contracts/` with detailed slice contracts in `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
-  inventories in `.agents/notes/agents/parity-status.md` (deferred under the
+  `.agents/contracts/` with detailed slice contracts in `.agents/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
+  inventories in `.agents/requirements/parity-status.md` (deferred under the
   freeze, PLAN BACKLOG). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
   `kicad.*` auto-MCP, `scripts/kicad-smoke.ts`; Blender server-side `src/lib/blender/`;
@@ -225,7 +225,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   README; skill `record_dockflow_requests`). Source of truth for asks.
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`);
-  tool-mandated JSON stays (`.agents/notes/plans/yaml-swap.md`).
+  tool-mandated JSON stays (`.agents/plans/yaml-swap.md`).
 
 ## Performance (lag/input latency first, load second)
 
@@ -241,9 +241,9 @@ Measure and report real numbers (`scripts/latency-check.ts` medians/frame gaps/C
 
 ## Gotchas
 
-Architecture reference detail: [`.agents/notes/agents/architecture.md`](notes/agents/architecture.md) (update same-change); this file holds binding rules + gotchas.
+Architecture reference detail: [`.agents/contracts/architecture.md`](contracts/architecture.md) (update same-change); this file holds binding rules + gotchas.
 
-Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
+Full list with mechanisms: [`.agents/contracts/gotchas.md`](contracts/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
   `src/server/workspace-path.ts` (requested + symlink-resolved targets,
@@ -277,7 +277,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   zero dead files/deps/exports), smoke tests (`scripts/*-smoke.ts`, app run
   in a container in CI), headless screenshot/DOM + flow tests
   (`scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
-  available. Contract: `.agents/notes/plans/test-floor.md`. Exit 1 on any
+  available. Contract: `.agents/plans/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:
   `tests/AGENTS.md`; script-local rules: `scripts/AGENTS.md`.
 - **Preflight before every push:** `bun run preflight` (changed-files
@@ -394,7 +394,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 
 ## Autonomy & gates
 
-Plan: `.agents/notes/plans/autonomy.md`. Bottleneck is
+Plan: `.agents/plans/autonomy.md`. Bottleneck is
 verification/integration: deterministic gates first, LLM review second,
 human only for irreversible risk.
 

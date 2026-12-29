@@ -1,6 +1,6 @@
 /**
  * Streaming caps / SSRF / redirect-credential smoke checks
- * (docs/plans/streaming-caps.md). No network: fetch is stubbed.
+ * (.agents/plans/streaming-caps.md). No network: fetch is stubbed.
  */
 
 import { capRequestBody } from '../src/server/cap-request-body';

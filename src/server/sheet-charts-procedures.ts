@@ -15,7 +15,7 @@ import { sheetChartTypeSchema, sheetWorkbookSchema } from '../lib/sheet-model';
 import { protectedProcedure } from './procedure';
 
 /**
- * Insert > Charts procedures (slice 18, docs/plans/sheet-charts.md),
+ * Insert > Charts procedures (slice 18, .agents/plans/sheet-charts.md),
  * spread into the sheet router; auto-project as MCP tools. Chart
  * computation runs here on the server; the panel only renders.
  */

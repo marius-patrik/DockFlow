@@ -1,5 +1,5 @@
 /**
- * Serial integration queue (.agents/notes/plans/autonomy.md phase 2): merges
+ * Serial integration queue (.agents/plans/autonomy.md phase 2): merges
  * one agent branch into dev at a time under an integration lock,
  * then runs the fast deterministic gates on the merged tree. A
  * failed gate leaves the merge in place and reports — reverting is a

@@ -8,9 +8,10 @@ function, and everything is configurable through general mechanisms.
 Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as
 `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS work list; root `PLAN.md`
-symlink), `.agents/decisions/` (decisions), `.agents/notes/plans/`
-(plan + contract per system), `.agents/notes/IMPROVEMENTS.md`
-(prioritised improvement proposals).
+symlink), `.agents/decisions/` (decisions), `.agents/contracts/`
+(implemented panel/system contracts), `.agents/plans/` (detailed
+plan per system), `.agents/requirements/` (feature checklists),
+`.agents/templates/` (task brief template).
 
 ## Stack
 
@@ -34,7 +35,7 @@ symlink), `.agents/decisions/` (decisions), `.agents/notes/plans/`
 - **Animation:** Motion (`motion/react`)
 - **i18n:** i18next + react-i18next (EN / CS / SK in `src/i18n/`;
   runtime-editable language packs are approved BACKLOG work per
-  `.agents/notes/plans/language-pack-format.md`)
+  `.agents/plans/language-pack-format.md`)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
 - **Icons:** Lucide, Lucide Animated, Simple Icons, Codicons (CC-BY-4.0, Microsoft), Seti-UI icons (MIT)

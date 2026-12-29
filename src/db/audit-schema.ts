@@ -14,7 +14,7 @@ import { user } from './auth-schema';
 /**
  * DB slice 3 foundation (PLAN row 116, issue #296): append-only
  * `audit_events` + transactional `outbox_events`, per
- * .agents/notes/plans/database-design.md. Tenant key is `user_id` until
+ * .agents/plans/database-design.md. Tenant key is `user_id` until
  * workspaces land (row 118); both are nullable so system/token actors and
  * account erasure do not lose the audit trail (FK set-null, never cascade).
  * Writers must insert in the same transaction as the business write —

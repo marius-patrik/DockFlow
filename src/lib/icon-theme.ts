@@ -7,7 +7,7 @@
  * `folder`, `folder-open` and `folder:<name>` keys included), and
  * customIcons ([{id,name,svg}] uploaded SVGs, per account). Standalone
  * packs import/export via `src/lib/icon-pack/` (native JSON + VS Code
- * file/product icon themes), contract docs/plans/styling-icon-pack.md.
+ * file/product icon themes), contract .agents/plans/styling-icon-pack.md.
  */
 import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
 import { sanitizeSvg } from '@/lib/sanitize-svg';

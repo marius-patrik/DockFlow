@@ -2,7 +2,7 @@ import { buildSshLoginTarget } from './build-ssh-login-target';
 import type { RemoteServerEntry } from './remote-server-types';
 
 /**
- * Per-server login/session model (docs/plans/remote-server-login.md).
+ * Per-server login/session model (.agents/plans/remote-server-login.md).
  *
  * A session is bound to exactly one registry entry. Switching server
  * starts a fresh session; nothing (cookies, query cache, sockets)

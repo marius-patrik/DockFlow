@@ -1,5 +1,5 @@
 /**
- * Evidence bundle (.agents/notes/plans/autonomy.md item 13): deterministic
+ * Evidence bundle (.agents/plans/autonomy.md item 13): deterministic
  * review packet for a slice branch, so review capacity — the stated
  * bottleneck — is spent on judgement, not on re-deriving facts.
  *
@@ -85,7 +85,7 @@ function areaOf(path: string): string {
   if (path.startsWith('src/')) return 'src-other';
   if (path.startsWith('tests/')) return 'tests';
   if (path.startsWith('scripts/')) return 'scripts';
-  if (path.startsWith('.agents/notes/') || ['.agents/PLAN.md', 'PLAN.md'].includes(path))
+  if (path.startsWith('.agents/') || ['.agents/PLAN.md', 'PLAN.md'].includes(path))
     return 'docs';
   if (path.startsWith('.data/resourcepacks/')) return 'resourcepacks';
   return 'root-other';
@@ -152,7 +152,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
   });
   const docsTouched = paths.some(
     (p) =>
-      p.startsWith('.agents/notes/') ||
+      p.startsWith('.agents/') ||
       ['.agents/PLAN.md', 'PLAN.md'].includes(p) ||
       p.includes('whats-new'),
   );

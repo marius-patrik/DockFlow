@@ -96,10 +96,10 @@ processing on the server.
 
 - PRD §5.2, §5.21: [`../PRD.md`](../PRD.md)
 - Requirements: [`../requirements/vscode.md`](../requirements/vscode.md)
-- Plans: [`../notes/plans/lsp.md`](../notes/plans/lsp.md),
-  [`../notes/plans/vscode-search-editor.md`](../notes/plans/vscode-search-editor.md),
-  [`../notes/plans/vscode-workbench-behaviour.md`](../notes/plans/vscode-workbench-behaviour.md),
-  [`../notes/plans/global-toolbar.md`](../notes/plans/global-toolbar.md)
+- Plans: [`../plans/lsp.md`](../plans/lsp.md),
+  [`../plans/vscode-search-editor.md`](../plans/vscode-search-editor.md),
+  [`../plans/vscode-workbench-behaviour.md`](../plans/vscode-workbench-behaviour.md),
+  [`../plans/global-toolbar.md`](../plans/global-toolbar.md)
 - Decisions: [`../decisions/0031-lsp-host-editor-and-agents.md`](../decisions/0031-lsp-host-editor-and-agents.md),
   [`../decisions/0007-hook-contribution-systems.md`](../decisions/0007-hook-contribution-systems.md),
   [`../decisions/0008-omnibar-contributions.md`](../decisions/0008-omnibar-contributions.md),

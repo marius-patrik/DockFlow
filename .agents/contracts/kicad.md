@@ -73,7 +73,7 @@ with simulation and output generation on the server.
 
 - PRD §5.16: [`../PRD.md`](../PRD.md)
 - Requirements: [`../requirements/kicad.md`](../requirements/kicad.md)
-- Plan: [`../notes/plans/kicad-editor.md`](../notes/plans/kicad-editor.md)
+- Plan: [`../plans/kicad-editor.md`](../plans/kicad-editor.md)
   (slice plans alongside it: `kicad-board-canvas.md`,
   `kicad-board-graphics.md`, `kicad-board-navigation.md`,
   `kicad-board-setup.md`, `kicad-board-sync.md`,

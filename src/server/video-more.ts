@@ -25,7 +25,7 @@ import { hostProcedure, requireDb } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
- * Video slice 7 (docs/plans/video-player.md §9.7, parity §32): the
+ * Video slice 7 (.agents/plans/video-player.md §9.7, parity §32): the
  * "and more" set — transcript + spoken-word search from text subtitle
  * tracks (AI speech-to-text stays a stated future: no model ships in
  * the stack yet, and inventing one would be a dependency decision),

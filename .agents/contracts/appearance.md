@@ -90,11 +90,11 @@ choices, never product doctrine.
 ## Links
 
 - PRD §4, §5.23: [`../PRD.md`](../PRD.md)
-- Plans: [`../notes/plans/settings-per-profile.md`](../notes/plans/settings-per-profile.md),
-  [`../notes/plans/icon-size-tokens.md`](../notes/plans/icon-size-tokens.md),
-  [`../notes/plans/motion-and-focus.md`](../notes/plans/motion-and-focus.md),
-  [`../notes/plans/styling-profile-inheritance.md`](../notes/plans/styling-profile-inheritance.md),
-  [`../notes/plans/styling-theme-import.md`](../notes/plans/styling-theme-import.md)
+- Plans: [`../plans/settings-per-profile.md`](../plans/settings-per-profile.md),
+  [`../plans/icon-size-tokens.md`](../plans/icon-size-tokens.md),
+  [`../plans/motion-and-focus.md`](../plans/motion-and-focus.md),
+  [`../plans/styling-profile-inheritance.md`](../plans/styling-profile-inheritance.md),
+  [`../plans/styling-theme-import.md`](../plans/styling-theme-import.md)
 - Decisions: [`../decisions/0009-unified-chrome-spacing-token.md`](../decisions/0009-unified-chrome-spacing-token.md),
   [`../decisions/0010-tab-shape-vs-highlight.md`](../decisions/0010-tab-shape-vs-highlight.md),
   [`../decisions/0024-stacking-themes-profiles.md`](../decisions/0024-stacking-themes-profiles.md),

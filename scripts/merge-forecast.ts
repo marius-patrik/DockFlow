@@ -1,5 +1,5 @@
 /**
- * Merge-conflict forecast (docs/plans/autonomy.md item 16).
+ * Merge-conflict forecast (.agents/plans/autonomy.md item 16).
  *
  * Max-parallel dispatch means dozens of agent branches are in flight
  * against a main that moves every few minutes. The recurring failure

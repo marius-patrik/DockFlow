@@ -13,7 +13,7 @@ import {
  * signature line / embedded object); the node view renders the pure
  * engine's SVG at real cm size, and HTML carries
  * `data-document-text-object` JSON so export agrees with the editor.
- * Contract: docs/plans/document-insert-text.md.
+ * Contract: .agents/plans/document-insert-text.md.
  */
 export const DocumentTextBoxNode = Node.create({
   name: 'documentTextBox',

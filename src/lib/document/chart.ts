@@ -4,7 +4,7 @@
  * `document.insert.chart*` (auto-MCP): type catalogue, model
  * normalisation, data-sheet operations, statistics (trendline,
  * quartiles, histogram) and deterministic SVG rendering.
- * Contract: docs/plans/document-charts.md.
+ * Contract: .agents/plans/document-charts.md.
  */
 
 export const CHART_CATEGORIES = [

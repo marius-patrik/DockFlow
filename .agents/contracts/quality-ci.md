@@ -63,7 +63,7 @@ Product requirements live in `.agents/PRD.md`, binding rules in
 `.agents/AGENTS.md`, decisions in `.agents/decisions/`, requirements
 checklists in `.agents/requirements/`, contracts in
 `.agents/contracts/`, and detailed slice contracts in
-`.agents/notes/plans/`. Artefacts are positive-only and current; git
+`.agents/plans/`. Artefacts are positive-only and current; git
 history is the record of the past.
 
 ## Configuration
@@ -109,10 +109,10 @@ to the total) in every status report.
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),
   [ADR-0036 CI desktop pool](../decisions/0036-ci-desktop-pool-stack-child-queue.md),
   [ADR-0037 DIY batch train](../decisions/0037-merge-queue-diy-batch-train.md)
-- Plans: [test-floor](../notes/plans/test-floor.md),
-  [ci-up-to-date-branches](../notes/plans/ci-up-to-date-branches.md),
-  [autonomy](../notes/plans/autonomy.md),
-  [release-assets](../notes/plans/release-assets.md)
+- Plans: [test-floor](../plans/test-floor.md),
+  [ci-up-to-date-branches](../plans/ci-up-to-date-branches.md),
+  [autonomy](../plans/autonomy.md),
+  [release-assets](../plans/release-assets.md)
 - Requirements: [database.md](../requirements/database.md),
   [github.md](../requirements/github.md),
   [vscode.md](../requirements/vscode.md)

@@ -1,8 +1,8 @@
 /**
- * Docs drift checks (.agents/notes/plans/autonomy.md): stale docs are prompt
+ * Docs drift checks (.agents/plans/autonomy.md): stale docs are prompt
  * injection agents wrote themselves. Fails on: ADR files missing from
  * the index (or index entries with no file), ADR index lines without a
- * status, and broken relative links in .agents/AGENTS.md + .agents/notes/plans + ADR
+ * status, and broken relative links in .agents/AGENTS.md + .agents/plans + ADR
  * index. AI checks; humans attest.
  *
  * Usage: bun scripts/docs-drift.ts
@@ -38,7 +38,7 @@ for (const line of index.split('\n')) {
 const linkSources = [
   '.agents/AGENTS.md',
   '.agents/decisions/README.md',
-  ...globSync('.agents/notes/plans/*.md', { cwd: root }),
+  ...globSync('.agents/plans/*.md', { cwd: root }),
 ];
 let linksChecked = 0;
 for (const src of linkSources) {

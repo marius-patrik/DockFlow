@@ -14,7 +14,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 
-/** Music library tracks (docs/plans/music-app.md): one logical recording,
+/** Music library tracks (.agents/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
 export const musicTracks = pgTable(
   'music_tracks',

@@ -2,7 +2,7 @@ import type { RevisionedSaveQueue, SaveTask } from './save-queue-types';
 
 /**
  * The one save-sequencing pattern for the whole app
- * (docs/plans/async-ownership.md): single-flight, coalescing (only the
+ * (.agents/plans/async-ownership.md): single-flight, coalescing (only the
  * newest queued save runs), monotonic revisions, and a generation
  * tombstone for delete/account-switch so stale completions are
  * recognisable and never resurrect or clobber newer state.

@@ -15,7 +15,7 @@
  * code/dead-code sections run as CI's named required-check jobs).
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See .agents/notes/plans/test-floor.md.
+ * screenshot. See .agents/plans/test-floor.md.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
@@ -96,7 +96,7 @@ async function run(
 }
 
 // --- Docs presence (no freshness gate: arbitrary commit count, Patrik 2026-12-29) -------------------------------------------
-// Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
+// Artefacts live under .agents/ (contracts, decisions, plans, requirements, templates).
 const docFiles = [
   '.agents/AGENTS.md',
   '.agents/PRD.md',
@@ -138,7 +138,7 @@ if (inSection('code')) {
 if (inSection('tests'))
   await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
 
-// --- Frozen acceptance tests (.agents/notes/plans/autonomy.md): spec-derived,
+// --- Frozen acceptance tests (.agents/plans/autonomy.md): spec-derived,
 // hash-pinned in tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
 if (inSection('tests')) {

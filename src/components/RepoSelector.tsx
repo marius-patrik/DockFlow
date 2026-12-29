@@ -38,7 +38,7 @@ interface GithubRepoRow {
  * dropdown over workspace folders + clones, ALL of the user's GitHub
  * repos, and public GitHub search. Switching sets the active repo
  * context Files / Git / GitHub / new terminals follow
- * (docs/plans/repo-selector.md). Uncloned GitHub repos offer clone &
+ * (.agents/plans/repo-selector.md). Uncloned GitHub repos offer clone &
  * open, or open in the GitHub tab — in-app, never an external site.
  */
 export function RepoSelector({ region }: { region: ShellRegionId }) {

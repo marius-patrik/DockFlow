@@ -1,5 +1,5 @@
 /**
- * Worktree-by-default dispatch (docs/plans/autonomy.md phase 2): the
+ * Worktree-by-default dispatch (.agents/plans/autonomy.md phase 2): the
  * one entry point a coordinator uses to start an implementation
  * agent. Claims a slot, creates its worktree/branch (always — there
  * is no shared-checkout mode), writes the slot env file into the
@@ -266,7 +266,7 @@ console.log(
   `  env:      source ${envFile}  (dev ${slot.devPort}, api ${slot.apiPort}, schema ${slot.dbSchema})`,
 );
 console.log(
-  '  brief:    docs/templates/task-brief.md (owned/forbidden globs, done-command, risk tier)',
+  '  brief:    .agents/templates/task-brief.md (owned/forbidden globs, done-command, risk tier)',
 );
 console.log(
   `  integrate: auto-assigned ${admission.batch} (bun run land picks up the tip); merge-queue: bun scripts/merge-queue.ts ${slot.branch}`,

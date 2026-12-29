@@ -5,7 +5,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Fillet + chamfer dress-up procedures (Fusion parity §4, slice 29;
- * contract docs/plans/cad-dress-up.md): mode catalogue and feature
+ * contract .agents/plans/cad-dress-up.md): mode catalogue and feature
  * resolution. Auto-MCP (dockflow_cad_dressUp_*).
  */
 

@@ -64,9 +64,9 @@ is the smoke-tested preset.
 ## Links
 
 - [PRD §5.8](../PRD.md)
-- Plans: [context bus](../notes/plans/context-bus.md),
-  [MCP app API](../notes/plans/mcp-app-api.md),
-  [host access](../notes/plans/host-access.md)
+- Plans: [context bus](../plans/context-bus.md),
+  [MCP app API](../plans/mcp-app-api.md),
+  [host access](../plans/host-access.md)
 - Decisions: [0011 LiteLLM gateway](../decisions/0011-litellm-gateway.md),
   [0012 ACP agents](../decisions/0012-acp-agents.md),
   [0013 Assistant bridge](../decisions/0013-assistant-bridge.md),

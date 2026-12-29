@@ -7,7 +7,7 @@ import { useTRPCClient } from '@/lib/trpc';
 
 /**
  * Executes MCP UI-intent commands queued by agents
- * (docs/plans/mcp-app-api.md) through the same registries a click
+ * (.agents/plans/mcp-app-api.md) through the same registries a click
  * uses: open panel, keybinding command, toolbar/context action.
  */
 export function McpUiCommandHost() {

@@ -75,7 +75,7 @@ controls.
 
 - PRD §5.18: [`../PRD.md`](../PRD.md)
 - Requirements: [`../requirements/blender.md`](../requirements/blender.md)
-- Plan: [`../notes/plans/blender-editor.md`](../notes/plans/blender-editor.md)
+- Plan: [`../plans/blender-editor.md`](../plans/blender-editor.md)
   (slice plans alongside it: `blender-animation.md`,
   `blender-armature.md`, `blender-geometry-nodes.md`,
   `blender-grease-pencil.md`, `blender-node-groups.md`,

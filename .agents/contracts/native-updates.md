@@ -91,9 +91,9 @@ with health green and the client signed in.
   [AGENTS.md](../AGENTS.md); work list: [PLAN.md](../PLAN.md)
 - Decisions: [ADR-0001 Tauri](../decisions/0001-tauri-not-electron.md),
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md)
-- Plans: [update-and-version-switching](../notes/plans/update-and-version-switching.md),
-  [release-assets](../notes/plans/release-assets.md),
-  [commit-count-versioning](../notes/plans/commit-count-versioning.md),
-  [app-version-display](../notes/plans/app-version-display.md)
+- Plans: [update-and-version-switching](../plans/update-and-version-switching.md),
+  [release-assets](../plans/release-assets.md),
+  [commit-count-versioning](../plans/commit-count-versioning.md),
+  [app-version-display](../plans/app-version-display.md)
 - Sibling contracts: [data-server-api.md](data-server-api.md),
   [i18n-help.md](i18n-help.md), [quality-ci.md](quality-ci.md)

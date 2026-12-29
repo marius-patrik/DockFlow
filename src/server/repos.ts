@@ -1,5 +1,5 @@
 /**
- * Repo selector procedures (docs/plans/repo-selector.md): local
+ * Repo selector procedures (.agents/plans/repo-selector.md): local
  * workspace folders + clones, ALL of the user's GitHub repos (full
  * pagination), public GitHub search, clone-and-activate.
  *

@@ -1,5 +1,5 @@
 /**
- * Merge-artefact gate (.agents/notes/plans/autonomy.md item 17, TODO row 108):
+ * Merge-artefact gate (.agents/plans/autonomy.md item 17, TODO row 108):
  * deterministic, no-dependency check for the failure mode parallel
  * slices keep producing — a merge that "succeeded" but left fused
  * content behind. Recurring examples: conflict markers committed in a
@@ -1028,7 +1028,7 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     if (BINARY_EXTENSIONS.has(path.extname(relPath).toLowerCase())) continue;
     if (path.basename(relPath) === 'bun.lock') continue;
     const stat = statSync(absPath);
-    if (!stat.isFile() || stat.size > MAX_BYTES) continue; // e.g. docs -> .agents/notes symlink
+    if (!stat.isFile() || stat.size > MAX_BYTES) continue; // e.g. PLAN.md -> .agents/PLAN.md symlink
     const buffer = readFileSync(absPath);
     if (buffer.includes(0)) continue;
     findings.push(...scanText(relPath, buffer.toString('utf8')));

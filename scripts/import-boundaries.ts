@@ -1,5 +1,5 @@
 /**
- * Import boundaries (docs/plans/autonomy.md item 4, no new dependency):
+ * Import boundaries (.agents/plans/autonomy.md item 4, no new dependency):
  * the client/server split Patrik mandated ("everything through the
  * server, client frontend only") enforced statically, so a stray
  * runtime import cannot pull server code (secrets, fs, DB) into the

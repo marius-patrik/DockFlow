@@ -311,7 +311,7 @@
 
 ## 4. Draw
 
-- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (.agents/notes/plans/document-draw.md)
+- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (.agents/plans/document-draw.md)
 - [x] Pens: ballpoint, pencil, highlighter, brush variants — pen kinds with distinct rendering (pencil texture, highlighter multiply, brush pressure)
 - [x] Pen colour, thickness, custom pen set (add/remove pens) — persisted pen set, colour/thickness/opacity per pen
 - [x] Eraser: stroke eraser, point eraser, segment eraser
@@ -392,7 +392,7 @@
 
 ### Arrange
 
-> Landed 2026-12-27 (`.agents/notes/plans/document-arrange.md`): shared
+> Landed 2026-12-27 (`.agents/plans/document-arrange.md`): shared
 > `ObjectArrange` engine (`src/lib/document/arrange.ts`) on every object
 > kind, Arrange section in the Layout bar, Selection pane, floating
 > Layout Options button, `document.arrange.*` auto-MCP, Typst
@@ -723,7 +723,7 @@
 
 ## 12. Sections, Headers & Footers
 
-Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
+Built 2026-12-27 (`.agents/plans/document-sections.md`, engine
 `src/lib/document/sections.ts`, Layout → Breaks, `document.sections.*`).
 
 - [x] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
@@ -892,7 +892,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent — partial: catalogue + Save/Print wired; New/Open/Close are shell file commands
 - [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
 - [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline — word underline approximates words-only with single underline style
-> Landed 2026-12-28 (`.agents/notes/plans/document-keyboard-shortcuts.md`): one
+> Landed 2026-12-28 (`.agents/plans/document-keyboard-shortcuts.md`): one
 > catalogue (`src/lib/document/keyboard-shortcut-catalogue.ts`, 131
 > commands EN/CS/SK) registered in the shell keybinding registry,
 > capture-phase editor dispatch merging `keybindings.overrides` with
@@ -979,7 +979,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 > Slice 22 (2026-12-28): format registry + content sniffing +
 > compatibility checker + fidelity matrix + txt encodings live
 > (`src/lib/document/file-formats.ts`, Formats bar in View menu,
-> contract `.agents/notes/plans/document-file-formats.md`, unit 17/17).
+> contract `.agents/plans/document-file-formats.md`, unit 17/17).
 > Conversion runs server-side (pandoc/Typst). Boxes below flip only
 > where the behaviour is real today; partial = engine path exists,
 > fidelity/dialog wiring still open.

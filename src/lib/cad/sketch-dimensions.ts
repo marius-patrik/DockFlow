@@ -8,7 +8,7 @@ import { cadExpressionDependencies, evaluateCadExpression } from './evaluate-cad
 
 /**
  * Sketch dimensions + constraint glyphs (Fusion parity §3, slice 27;
- * contract docs/plans/cad-sketch-dimensions.md): measure/format every
+ * contract .agents/plans/cad-sketch-dimensions.md): measure/format every
  * dimension constraint from live geometry, radius ⇄ diameter toggle,
  * expression/parameter value entry, ordinate dimensions, placement /
  * leader geometry, auto-dimension generation, glyph catalogue +

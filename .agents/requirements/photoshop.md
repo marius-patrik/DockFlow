@@ -15,7 +15,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs PSD fixture`).
 >
-> Plan + contract: `.agents/notes/plans/photoshop-editor.md`. Items naming Adobe
+> Plan + contract: `.agents/plans/photoshop-editor.md`. Items naming Adobe
 > cloud/AI services are parity targets served by Dockflow equivalents
 > (server models/services), verified by behaviour, not by Adobe branding.
 
@@ -27,7 +27,7 @@
   beyond rendering server-produced tiles and capturing input.
 - **Server owns the document**: tile store, layer stack, history, colour
   pipeline, and every operation in this list execute server-side
-  (ADR-0017; latency tiers in `.agents/notes/plans/photoshop-editor.md`).
+  (ADR-0017; latency tiers in `.agents/plans/photoshop-editor.md`).
 - **Client renders tiles + chrome, sends operations, receives tile diffs.**
   Interactive strokes/transforms use the plan's optimistic-preview tier and
   reconcile against the authoritative server result on ack.
