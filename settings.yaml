@@ -50,6 +50,21 @@ sections:
             value: keep
           - label: Render empty
             value: empty
+      - key: general.languagePackPayload
+        label: Language pack payload
+        description: Canonical payload exports translations as VS Code contents modules grouped by namespace (dockflow/shell, dockflow/browser, …) with sorted keys; flat exports one module. Import accepts both.
+        type: select
+        default: canonical
+        options:
+          - label: Canonical (contents modules by namespace)
+            value: canonical
+          - label: Flat (single module)
+            value: flat
+      - key: general.deepLinkWriteConfirmation
+        label: Confirm deep-link write actions
+        description: dockflow:// and /link/ write actions ask before running, showing the decoded input. Read actions run immediately; destructive and secret actions always ask.
+        type: boolean
+        default: true
       - key: auth.preferPasskey
         label: Passkey first at sign-in
         description: Offer the passkey before email and password when this server and browser support passkeys. Email sign-in always stays available.
@@ -3025,6 +3040,35 @@ sections:
         description: Show an unmistakable banner in private tabs explaining that nothing is saved to history.
         type: boolean
         default: true
+      - key: browser.tabGroups
+        label: Named tab groups
+        description: Show named, coloured tab groups in the Browser panel and let tabs join, leave and reopen as a group. Groups persist per account; private tabs never join.
+        type: boolean
+        default: true
+      - key: browser.tabGroupDefaultColor
+        label: New tab group colour
+        description: Colour a newly created tab group starts with. Existing groups keep their colour.
+        type: select
+        default: blue
+        options:
+          - label: Grey
+            value: grey
+          - label: Blue
+            value: blue
+          - label: Red
+            value: red
+          - label: Yellow
+            value: yellow
+          - label: Green
+            value: green
+          - label: Pink
+            value: pink
+          - label: Purple
+            value: purple
+          - label: Cyan
+            value: cyan
+          - label: Orange
+            value: orange
       - key: browser.loadProgress
         label: Page load progress
         description: Show a progress bar at the top of the Browser panel while a page loads.
@@ -3217,6 +3261,36 @@ sections:
         description: Resolved diagram comments stay visible in the comments dialog.
         type: boolean
         default: true
+      - key: diagram.realtimeCursors
+        label: Real-time cursors
+        description: Show other editors' live cursors on the diagram canvas when they have the same diagram open.
+        type: boolean
+        default: true
+      - key: diagram.shareCursor
+        label: Share my cursor
+        description: Broadcast your cursor position to other editors of the same diagram. Turning this off still shows theirs.
+        type: boolean
+        default: true
+      - key: diagram.cursorLabel
+        label: Cursor label
+        description: How much identity a real-time cursor chip shows — full name, initials, or just the pointer.
+        type: select
+        default: name
+        options:
+          - label: Name
+            value: name
+          - label: Initials
+            value: initials
+          - label: Pointer only
+            value: hidden
+      - key: diagram.cursorStaleSeconds
+        label: Cursor disappears after
+        description: Seconds without a cursor update before a peer cursor is removed from the canvas.
+        type: number
+        unit: s
+        default: 5
+        min: 2
+        max: 60
   - id: database
     title: Database
     description: Database client preferences.

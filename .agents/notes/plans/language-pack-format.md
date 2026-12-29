@@ -15,8 +15,15 @@ parser, Intl-backed formatter, validator, configurable
 safety validation, `.vsix` export round-trip, installed-pack registry
 layering per key over built-in locales, install from file or
 `general.languagePackSourceUrl`, optional auto-update via pack
-`updateUrl`). EN/CS/SK still ship from `packages/client/src/i18n/`; the canonical
-payload migration (§7) and RTL approach remain their own PLAN rows. Built-in packs land under
+`updateUrl`). EN/CS/SK still ship from `packages/client/src/i18n/`. Canonical payload
+(§8.1 decision, row 75): `translations/*.i18n.json` `contents` modules
+grouped `dockflow/<namespace>` by first key segment, sorted keys,
+`{name}` placeholders, duplicate-key refusal on import, manifest
+`namespaces` projection, export from the language menu configurable via
+`general.languagePackPayload` (canonical|flat)
+(`packages/client/src/lib/language-pack/build-canonical-payload.ts`).
+Built-in-pack folder migration (§7.2) and RTL approach remain their own
+PLAN rows. Built-in packs land under
 `.data/resourcepacks/<pack>/languages/`, not a top-level
 `language-packs/` tree. Sibling plans cover themes, icon/file
 icon themes, settings, profiles and declarative layout in the same

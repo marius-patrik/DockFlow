@@ -15,6 +15,7 @@ import type {
   LanguagePackManifest,
   LanguagePackMessageFormat,
 } from './language-pack-types';
+import { parseCanonicalPayload } from './parse-canonical-payload';
 import { validateLanguagePack } from './validate-language-pack';
 
 export interface ImportLanguagePackOptions {
@@ -44,15 +45,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function flattenMessages(parsed: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   if (!isRecord(parsed)) return out;
-  const contents = isRecord(parsed.contents) ? parsed.contents : null;
-  if (contents) {
-    for (const moduleMessages of Object.values(contents)) {
-      if (!isRecord(moduleMessages)) continue;
-      for (const [key, value] of Object.entries(moduleMessages)) {
-        if (typeof value === 'string') out[key] = value;
-      }
-    }
-    return out;
+  if (isRecord(parsed.contents)) {
+    // Canonical payload (row 75): duplicate keys across modules refuse.
+    return parseCanonicalPayload(parsed).messages;
   }
   for (const [key, value] of Object.entries(parsed)) {
     if (typeof value === 'string') out[key] = value;

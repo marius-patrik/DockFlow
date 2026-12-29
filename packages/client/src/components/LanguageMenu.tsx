@@ -20,6 +20,7 @@ import {
   buildTranslationReportUrl,
   translationContributionUrl,
 } from '@/lib/i18n-polish/build-translation-report-url';
+import { exportLanguagePack } from '@/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
 import {
   installedPackLanguages,
@@ -129,6 +130,19 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
 function TranslationFlowItems() {
   const { t, i18n } = useTranslation();
   const sourceUrl = useSetting<string>('general.languagePackSourceUrl');
+  const payload = useSetting<string>('general.languagePackPayload');
+  const installedPacks = loadLanguagePacks();
+  const exportPack = (pack: (typeof installedPacks)[number]) => {
+    const blob = exportLanguagePack(pack, {
+      payload: payload === 'flat' ? 'flat' : 'canonical',
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${pack.manifest.name}-${pack.manifest.version}.vsix`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
   const changeLanguage = useChangeLanguage();
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
   const install = async (blob: Blob, source: string) => {
@@ -180,6 +194,11 @@ function TranslationFlowItems() {
       <DropdownMenuItem onClick={installFromSource}>
         {t('languageMenu.installPack')}
       </DropdownMenuItem>
+      {installedPacks.map((pack) => (
+        <DropdownMenuItem key={pack.manifest.name} onClick={() => exportPack(pack)}>
+          {t('languageMenu.exportPack', { name: pack.manifest.name })}
+        </DropdownMenuItem>
+      ))}
       <DropdownMenuItem onClick={() => open(buildTranslationReportUrl({ locale: i18n.language }))}>
         {t('languageMenu.reportIssue')}
       </DropdownMenuItem>
