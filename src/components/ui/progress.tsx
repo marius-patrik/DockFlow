@@ -2,6 +2,7 @@
 
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 import { cn } from 'cn';
+import { resolveJobProgress } from '@/lib/progress/resolve-job-progress';
 import { resolveProgressDisplay } from '@/lib/progress/resolve-progress-display';
 
 function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
@@ -75,15 +76,23 @@ function HonestProgress({
   total,
   stage,
   elapsedMs,
+  fraction,
+  status,
   className,
 }: {
   done?: number | undefined;
   total?: number | undefined;
   stage?: string | undefined;
   elapsedMs?: number | undefined;
+  /** Fraction-reporting job: measured 0–1 plus its status. */
+  fraction?: number | null | undefined;
+  status?: string | undefined;
   className?: string | undefined;
 }) {
-  const display = resolveProgressDisplay({ done, total, stage, elapsedMs });
+  const display =
+    status !== undefined
+      ? resolveJobProgress({ status, progress: fraction, stage })
+      : resolveProgressDisplay({ done, total, stage, elapsedMs });
   if (display.kind === 'indeterminate') {
     return (
       <div className={cn('flex flex-col gap-2', className)} role="status">

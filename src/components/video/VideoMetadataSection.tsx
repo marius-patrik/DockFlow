@@ -321,7 +321,7 @@ export function VideoMetadataSection({
             <img
               src={artwork}
               alt="Poster or thumbnail"
-              className="max-h-40 w-full rounded object-cover"
+              className="aspect-video max-h-40 w-full rounded object-cover"
             />
           ) : null}
           {poster.data ? (

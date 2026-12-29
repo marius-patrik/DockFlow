@@ -288,7 +288,7 @@ function FilePart({ part }: { part: Record<string, unknown> }) {
       <img
         src={url}
         alt={filename}
-        className="max-h-80 max-w-full rounded-md border border-border object-contain"
+        className="aspect-[4/3] max-h-80 w-full max-w-xl rounded-md border border-border object-contain"
       />
     );
   }

@@ -206,6 +206,11 @@ function AgentConversation({
   const [editingId, setEditingId] = useState<string | null>(null);
   const pendingRef = useRef<PendingPersist>(null);
   const lastPendingRef = useRef<PendingPersist>(null);
+  // Pre-edit transcript snapshot: editing truncates optimistically,
+  // a failed send rolls back to exactly this (§10).
+  const editSnapshotRef = useRef<UIMessage[] | null>(null);
+  const editDraftRef = useRef<string | null>(null);
+  const setMessagesRef = useRef<((messages: UIMessage[]) => void) | null>(null);
 
   // Latest request settings, read by the transport at send time.
   const requestRef = useRef({ model, system, temperature, conversationId: conversation.id });
@@ -300,6 +305,8 @@ function AgentConversation({
     transport,
     onFinish: ({ message, messages, isAbort, isError }) => {
       if (isError) return; // onError reports; nothing persisted for a failed turn
+      editSnapshotRef.current = null;
+      editDraftRef.current = null;
       void persist(message, messages, isAbort);
       // Completion away from the panel notifies with a deep link
       // back to this conversation (UX §13), like ACP turns; the
@@ -330,6 +337,12 @@ function AgentConversation({
       const parsed = parseAgentError(agentError);
       lastPendingRef.current = pendingRef.current;
       pendingRef.current = null;
+      if (editSnapshotRef.current) {
+        setMessagesRef.current?.(editSnapshotRef.current);
+        editSnapshotRef.current = null;
+        if (editDraftRef.current !== null) setDraft(editDraftRef.current);
+        editDraftRef.current = null;
+      }
       setError(parsed);
       toast.add({
         title:
@@ -343,6 +356,7 @@ function AgentConversation({
     },
   });
 
+  setMessagesRef.current = agent.setMessages;
   const busy = agent.status === 'submitted' || agent.status === 'streaming';
   const wasBusyRef = useRef(false);
   const [completionAnnouncement, setCompletionAnnouncement] = useState('');
@@ -383,6 +397,8 @@ function AgentConversation({
     const fileParts = attachments.fileParts;
     if (editingId) {
       const editIndex = agent.messages.findIndex((message) => message.id === editingId);
+      editSnapshotRef.current = agent.messages;
+      editDraftRef.current = text;
       if (editIndex >= 0) agent.setMessages(agent.messages.slice(0, editIndex));
       pendingRef.current = { kind: 'replace' };
       setEditingId(null);

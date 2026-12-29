@@ -53,6 +53,7 @@ import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-r
 import { type GridCellPosition, gridCellTarget } from '@/lib/panel-ux/grid-cell-target';
 import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
+import { virtualWindow } from '@/lib/perf/virtual-window';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -537,10 +538,49 @@ export function RowsTab({
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
 
+  // Long-list virtualisation (UX §10): a 500-row page mounts only the
+  // viewport window plus overscan through the shared engine; spacer
+  // rows keep the scrollbar and scroll anchor exact. Row pitch is
+  // measured from the first mounted row, so density/theme sizing
+  // stays in charge. The row being edited always stays mounted.
+  const [gridScroll, setGridScroll] = useState({ top: 0, height: 0 });
+  const [rowPitch, setRowPitch] = useState(45);
+  const scrollFrameRef = useRef(0);
+  const virtualised = rows.length > 80;
+  const editingIndex = editing
+    ? rows.findIndex((row) => pkColumns.every((name) => editing.row[name] === row[name]))
+    : -1;
+  const win = virtualised
+    ? virtualWindow({
+        scrollTop: Math.max(0, gridScroll.top - 41),
+        viewportHeight: gridScroll.height || 600,
+        rowHeight: rowPitch,
+        count: rows.length,
+        overscan: 8,
+      })
+    : { start: 0, end: rows.length, offsetTop: 0, totalHeight: rows.length * rowPitch };
+  const windowStart = editingIndex >= 0 ? Math.min(win.start, editingIndex) : win.start;
+  const windowEnd = editingIndex >= 0 ? Math.max(win.end, editingIndex + 1) : win.end;
+  const gridRows = grid.getRowModel().rows;
+  const mountedRows = gridRows.slice(windowStart, windowEnd);
+
   const columnNames = useMemo(() => columnsMeta.map((column) => column.name), [columnsMeta]);
 
   // Clipboard context for grid cells: copy cell value, paste into cell
   // (opens inline edit with the pasted draft), copy row in any format.
+  useEffect(() => {
+    // Trigger only: a new page/table starts at the top of its window.
+    void [page, pageSize, table, schema, connectionId];
+    const element = gridRef.current;
+    if (!element) return;
+    element.scrollTop = 0;
+    setGridScroll({ top: 0, height: element.clientHeight });
+    const observer = new ResizeObserver(() =>
+      setGridScroll((current) => ({ ...current, height: element.clientHeight })),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [page, pageSize, table, schema, connectionId]);
   useEffect(() => {
     const element = gridRef.current;
     if (!element) return;
@@ -873,7 +913,20 @@ export function RowsTab({
         />
       ) : null}
 
-      <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
+      <div
+        ref={gridRef}
+        className="min-h-0 flex-1 overflow-auto"
+        data-db-virtualised={virtualised || undefined}
+        data-db-mounted-rows={mountedRows.length}
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          if (scrollFrameRef.current) return;
+          scrollFrameRef.current = requestAnimationFrame(() => {
+            scrollFrameRef.current = 0;
+            setGridScroll({ top: element.scrollTop, height: element.clientHeight });
+          });
+        }}
+      >
         {meta.isPending || rowsQuery.isPending ? (
           <PanelLoading label="Loading rows…" />
         ) : (
@@ -892,8 +945,29 @@ export function RowsTab({
               ))}
             </TableHeader>
             <TableBody>
-              {grid.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+              {virtualised && windowStart > 0 ? (
+                <TableRow aria-hidden className="border-0 hover:bg-transparent">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="p-0"
+                    style={{ height: windowStart * rowPitch }}
+                  />
+                </TableRow>
+              ) : null}
+              {mountedRows.map((row, index) => (
+                <TableRow
+                  key={row.id}
+                  ref={
+                    index === 0
+                      ? (element: HTMLTableRowElement | null) => {
+                          const height = element?.getBoundingClientRect().height ?? 0;
+                          if (height > 0 && Math.abs(height - rowPitch) > 0.5) {
+                            setRowPitch(height);
+                          }
+                        }
+                      : undefined
+                  }
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -901,6 +975,15 @@ export function RowsTab({
                   ))}
                 </TableRow>
               ))}
+              {virtualised && windowEnd < rows.length ? (
+                <TableRow aria-hidden className="border-0 hover:bg-transparent">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="p-0"
+                    style={{ height: (rows.length - windowEnd) * rowPitch }}
+                  />
+                </TableRow>
+              ) : null}
               {rows.length === 0 ? (
                 <TableRow>
                   <TableCell
