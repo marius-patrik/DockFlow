@@ -11,6 +11,7 @@ import {
   sheetWorkbooks,
   userSettings,
 } from '@dockflow/client/db/schema';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
 import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -148,20 +149,38 @@ export const backupRouter = t.router({
     if (input.settings) {
       await db
         .insert(userSettings)
-        .values({ userId, data: input.settings, updatedAt: new Date() })
+        .values({
+          userId,
+          data: input.settings,
+          schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+          updatedAt: new Date(),
+        })
         .onConflictDoUpdate({
           target: userSettings.userId,
-          set: { data: input.settings, updatedAt: new Date() },
+          set: {
+            data: input.settings,
+            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+            updatedAt: new Date(),
+          },
         });
       restored += 1;
     }
     if (input.layout) {
       await db
         .insert(layouts)
-        .values({ userId, data: input.layout, updatedAt: new Date() })
+        .values({
+          userId,
+          data: input.layout,
+          schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+          updatedAt: new Date(),
+        })
         .onConflictDoUpdate({
           target: layouts.userId,
-          set: { data: input.layout, updatedAt: new Date() },
+          set: {
+            data: input.layout,
+            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+            updatedAt: new Date(),
+          },
         });
       restored += 1;
     }

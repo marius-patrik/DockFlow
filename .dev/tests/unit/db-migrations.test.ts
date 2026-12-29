@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import {
+  analyzeMigrationSql,
+  hasContractMarker,
+  migrationGateFailures,
+} from '../../scripts/db-migration-safety';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
@@ -51,5 +56,120 @@ describe('db migrations', () => {
       .map((f) => f.replace(/\.sql$/, ''))
       .sort();
     expect(journal.entries.map((e) => e.tag).sort()).toEqual(files);
+  });
+});
+
+import {
+  migrationCreatedTables,
+  migrationHash,
+  migratorChildEnv,
+  planRecordApplied,
+} from '../../scripts/db-migrate';
+
+describe('expand-contract migration safety (#337)', () => {
+  test('additive expand migration passes the gate', () => {
+    const sql = [
+      'ALTER TABLE "music_tracks" ADD COLUMN "blob_sha" text;--> statement-breakpoint',
+      'CREATE INDEX "music_tracks_blob_idx" ON "music_tracks" USING btree ("blob_sha");',
+    ].join('\n');
+    expect(migrationGateFailures(sql)).toEqual([]);
+    // The plain index build is surfaced for lock review, not blocking.
+    expect(analyzeMigrationSql(sql).map((finding) => finding.kind)).toEqual([
+      'create-index-nonconcurrent',
+    ]);
+  });
+
+  test('contract hazards block without their marker and pass with it', () => {
+    const hazards = [
+      'ALTER TABLE "music_tracks" DROP COLUMN "location";',
+      'DROP TABLE "old_thing";',
+      'ALTER TABLE "music_tracks" RENAME COLUMN "location" TO "path";',
+      'ALTER TABLE "music_tracks" ADD COLUMN "blob_sha" text NOT NULL;',
+      'ALTER TABLE "music_tracks" ALTER COLUMN "blob_sha" SET NOT NULL;',
+      'ALTER TABLE "music_tracks" ALTER COLUMN "size_bytes" SET DATA TYPE integer;',
+    ];
+    for (const sql of hazards) {
+      expect(migrationGateFailures(sql).length, sql).toBe(1);
+      const marked = `-- contract: previous release no longer reads the old shape\n${sql}`;
+      expect(hasContractMarker(marked)).toBe(true);
+      expect(migrationGateFailures(marked)).toEqual([]);
+    }
+  });
+
+  test('nullable/defaulted column adds are expand-safe', () => {
+    expect(
+      migrationGateFailures('ALTER TABLE "t" ADD COLUMN "v" integer NOT NULL DEFAULT 1;'),
+    ).toEqual([]);
+    expect(migrationGateFailures('ALTER TABLE "t" ADD COLUMN "v" text;')).toEqual([]);
+  });
+
+  test('checked-in migrations from 0014 pass the gate', () => {
+    const dir = path.join(root, 'packages/server/src/db/migrations');
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.sql'))) {
+      if (Number.parseInt(file.slice(0, 4), 10) < 14) continue;
+      expect(migrationGateFailures(readFileSync(path.join(dir, file), 'utf8')), file).toEqual([]);
+    }
+  });
+});
+
+describe('production migrator contract (#337)', () => {
+  test('child session carries lock_timeout and row_security=off', () => {
+    expect(migratorChildEnv({}).PGOPTIONS).toBe('-c lock_timeout=5000 -c row_security=off');
+    expect(migratorChildEnv({ PGOPTIONS: '-c search_path=public' }).PGOPTIONS).toBe(
+      '-c search_path=public -c lock_timeout=5000 -c row_security=off',
+    );
+  });
+
+  const entries = [
+    { idx: 0, when: 100, tag: '0000_baseline' },
+    { idx: 1, when: 200, tag: '0001_next' },
+    { idx: 2, when: 300, tag: '0002_later' },
+  ];
+  const sqlByTag = {
+    '0000_baseline': 'CREATE TABLE "user" ("id" text);',
+    '0001_next': 'CREATE TABLE "nodes" ("id" uuid);',
+    '0002_later': 'ALTER TABLE "nodes" ADD COLUMN "name" text;',
+  };
+
+  test('record-applied plan lists journal rows and required tables', () => {
+    const plan = planRecordApplied({
+      entries,
+      sqlByTag,
+      throughTag: '0001_next',
+      existingHashes: [],
+    });
+    expect(plan.record.map((entry) => entry.tag)).toEqual(['0000_baseline', '0001_next']);
+    expect(plan.record[0]?.hash).toBe(migrationHash(sqlByTag['0000_baseline']));
+    expect(plan.requiredTables).toEqual(['nodes', 'user']);
+    expect(migrationCreatedTables(sqlByTag['0002_later'])).toEqual([]);
+  });
+
+  test('already-recorded migrations are skipped, unknown/newer refuse', () => {
+    const plan = planRecordApplied({
+      entries,
+      sqlByTag,
+      throughTag: '0001_next',
+      existingHashes: [migrationHash(sqlByTag['0000_baseline'])],
+    });
+    expect(plan.record.map((entry) => entry.tag)).toEqual(['0001_next']);
+    expect(() =>
+      planRecordApplied({
+        entries,
+        sqlByTag,
+        throughTag: '0001_next',
+        existingHashes: ['deadbeef'],
+      }),
+    ).toThrow('unknown migration hash');
+    expect(() =>
+      planRecordApplied({
+        entries,
+        sqlByTag,
+        throughTag: '0000_baseline',
+        existingHashes: [migrationHash(sqlByTag['0001_next'])],
+      }),
+    ).toThrow('newer than');
+    expect(() =>
+      planRecordApplied({ entries, sqlByTag, throughTag: '9999_nope', existingHashes: [] }),
+    ).toThrow('unknown migration tag');
   });
 });

@@ -60,6 +60,7 @@ import {
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { snapshotCadVersion } from '../cad-versioning';
+import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { solveSketchPlanegcs } from './planegcs-solve';
 import {
@@ -120,6 +121,12 @@ export const cadProceduresPart01 = {
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: input.document })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'cad',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       await snapshotCadVersion(ctx.session.user, row!.id, input.document as CadDesign, {
         source: 'save',
       });
@@ -151,6 +158,12 @@ export const cadProceduresPart01 = {
         .where(eq(cadDesigns.id, input.id))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
+      await syncNodeIdentity(db, {
+        ownerId: row.userId,
+        kind: 'cad',
+        sourceId: row.id,
+        name: row.name,
+      });
       if (input.document !== undefined) {
         await snapshotCadVersion(
           {
@@ -177,6 +190,11 @@ export const cadProceduresPart01 = {
       if (deleted.length === 0) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
       }
+      await removeNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'cad',
+        sourceId: input.id,
+      });
       return { deleted: true };
     }),
   solveSketch: protectedProcedure

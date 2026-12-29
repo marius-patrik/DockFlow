@@ -1,4 +1,5 @@
 import { getDb } from '@dockflow/client/db/index';
+import { registerMediaBlobs } from './blob-register-media';
 import { LocalBlobStore } from './blob-store';
 import { runBlobGc } from './blob-upload';
 import { sweepExpiredIdempotencyKeys } from './idempotency';
@@ -16,6 +17,7 @@ import { backfillNodes } from './nodes-backfill';
 
 interface DbMaintenanceResult {
   nodesInserted: number;
+  mediaRegistered: number;
   blobsDeleted: number;
   idempotencyDeleted: number;
 }
@@ -27,6 +29,7 @@ async function runDbMaintenance(
   if (!db) return null;
   const result: DbMaintenanceResult = {
     nodesInserted: 0,
+    mediaRegistered: 0,
     blobsDeleted: 0,
     idempotencyDeleted: 0,
   };
@@ -38,6 +41,21 @@ async function runDbMaintenance(
     }
   } catch (error) {
     console.error('[db-maintenance] nodes backfill failed:', error);
+  }
+  try {
+    // Registration before GC: newly catalogued media bytes carry their
+    // reference before any collection pass can see them (#323).
+    const registered = await registerMediaBlobs(db, new LocalBlobStore());
+    result.mediaRegistered = registered.registered;
+    if (registered.registered > 0) {
+      log(
+        `[db-maintenance] registered ${registered.registered} media blobs ` +
+          `(music ${registered.byKind.music.registered}, video ${registered.byKind.video.registered}, ` +
+          `${registered.missing} missing files skipped)`,
+      );
+    }
+  } catch (error) {
+    console.error('[db-maintenance] media blob registration failed:', error);
   }
   try {
     const gc = await runBlobGc(db, new LocalBlobStore());

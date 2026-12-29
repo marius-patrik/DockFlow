@@ -120,6 +120,13 @@
       "when": 1798572254469,
       "tag": "0016_workspace-backfill-doc-log",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798572357966,
+      "tag": "0017_blobs_register_media",
+      "breakpoints": true
     }
   ]
 }

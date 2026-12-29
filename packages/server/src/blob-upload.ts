@@ -2,7 +2,9 @@ import {
   blobs,
   fileVersions,
   mediaDerivatives,
+  musicTracks,
   nodes,
+  videoLibraryItems,
   workspaceMembers,
 } from '@dockflow/client/db/schema';
 import { and, eq, sql } from 'drizzle-orm';
@@ -27,7 +29,8 @@ import type { requireDb } from './procedure';
  * never be collected underneath the upload.
  *
  * GC: catalogue rows with zero derived references (file_versions +
- * media_derivatives) past the grace period are deleted first, then
+ * media_derivatives + registered music/video rows) past the grace
+ * period are deleted first, then
  * their bytes — a crash leaves dangling bytes (cheap, re-collectable
  * by key scan) rather than a catalogue row pointing at missing bytes
  * (broken). The delete re-checks references under the same advisory
@@ -230,6 +233,13 @@ export async function runBlobGc(
     const rows = await db.selectDistinct({ sha256: table.blobSha }).from(table);
     for (const row of rows) referenced.add(row.sha256);
   }
+  for (const table of [musicTracks, videoLibraryItems] as const) {
+    const rows = await db
+      .selectDistinct({ sha256: table.blobSha })
+      .from(table)
+      .where(sql`${table.blobSha} is not null`);
+    for (const row of rows) if (row.sha256) referenced.add(row.sha256);
+  }
   const candidates = blobGcCandidates({
     catalogue,
     referencedShas: referenced,
@@ -250,6 +260,8 @@ export async function runBlobGc(
             eq(blobs.sha256, sha256),
             sql`not exists (select 1 from ${fileVersions} where ${fileVersions.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
           ),
         )
         .returning({ sha256: blobs.sha256 });

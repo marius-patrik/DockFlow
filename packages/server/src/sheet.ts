@@ -46,6 +46,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
@@ -136,6 +137,12 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'sheet',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row!);
     }),
   update: protectedProcedure
@@ -171,6 +178,12 @@ export const sheetRouter = t.router({
         })
         .where(eq(sheetWorkbooks.id, input.id))
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'sheet',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row!);
     }),
   delete: protectedProcedure
@@ -179,6 +192,11 @@ export const sheetRouter = t.router({
       const db = requireDb();
       await ownedWorkbook(ctx.session.user.id, input.id);
       await db.delete(sheetWorkbooks).where(eq(sheetWorkbooks.id, input.id));
+      await removeNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'sheet',
+        sourceId: input.id,
+      });
       return { ok: true };
     }),
   /** Server formula calculation over an ad-hoc workbook snapshot. */

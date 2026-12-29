@@ -201,6 +201,13 @@ nodes(id uuid PK,                      -- UUIDv7
 - Git objects stay git objects: bare repos on disk (later object
   store packs), Postgres holds `git_repos`/`git_refs` metadata and
   permissions only.
+- Writer switch-over: the document/sheet/slide/diagram/vector/CAD/3D
+  create, save and delete procedures maintain their `nodes` row in
+  the same request (`packages/server/src/nodes-writer.ts`,
+  deterministic `legacyNodeId` identity, upsert bumps `version`,
+  delete removes the row); the maintenance backfill
+  (`nodes-backfill.ts`) reconciles rows from other paths (imports,
+  restores, recovery/version rows).
 
 ### 3.1 Trash, versions, shares
 
@@ -328,7 +335,12 @@ for sparse, evolving, app-owned payloads. Always `jsonb`, never
   the payload, or `v` field inside where the payload is the row's
   whole point, e.g. layouts) and is Zod-validated on write and on
   read; old versions migrate on read, and the migrated form is what
-  the next save persists. Size cap per payload:
+  the next save persists. The read contract is
+  `packages/client/src/db/schema-version.ts`
+  (`CURRENT_PAYLOAD_SCHEMA_VERSION`, `readVersionedObjectPayload`
+  step migrators, newer-build payloads refused on read and on
+  overwrite), wired for `user_settings`/`layouts` reads, saves and
+  backup restore; writers stamp the current version explicitly. Size cap per payload:
   `CHECK (pg_column_size(data) < $cap)` with the cap named in the
   payload registry below.
 - Hot fields promote to real columns (or generated columns
@@ -418,6 +430,17 @@ and does not ship.
   `dockflow_migrator` with `SET row_security = off` so accidental
   RLS filtering errors instead of silently updating zero rows.
   Seed/reference data ships separate from schema migrations.
+  Wired: `bun run db:migrate` (`.dev/scripts/db-migrate.ts`) holds
+  the advisory lock and passes `lock_timeout=5000` +
+  `row_security=off` to the drizzle-kit session via PGOPTIONS;
+  `bun run db:check-migrations`
+  (`.dev/scripts/db-migration-safety.ts`) gates contract-phase
+  hazards (drop/rename/set-not-null/type change) behind a
+  `-- contract:` justification marker in the migration file from
+  `0014` on. A push-converged database adopts the journal with
+  `bun run db:migrate -- --record-applied-through <tag>`: it
+  verifies every table the recorded migrations create already
+  exists, then writes journal rows without executing DDL.
 - CI: migrations apply from empty and from the previous release
   snapshot (§12); both are merge gates for schema changes.
 
@@ -539,8 +562,13 @@ Upload-flow wiring (`blobs.upload`/`versions`/`download` procedures +
 digest-verified, audited in the upload transaction) and the GC job
 (hourly maintenance in `packages/server/src/db-maintenance.ts`, advisory-locked
 against concurrent uploads) are wired and integration-tested
-(`.dev/scripts/db-wiring-smoke.ts`). Music/video registration and the
-S3 implementation are the remaining DB-8 steps.
+(`.dev/scripts/db-wiring-smoke.ts`). Music/video registration is wired
+(migration `0017_blobs_register_media` adds nullable `blob_sha` FKs;
+`packages/server/src/blob-register-media.ts` registers existing bytes
+by hardlink into the store from maintenance before GC, GC counts
+music/video references, and the music import writer catalogues its
+bytes at import; `location`/`path` stay the read paths until the
+contract step). The S3 implementation is the remaining DB-8 step.
 
 ```sql
 blobs(sha256 text PK, size bigint NOT NULL, content_type text,

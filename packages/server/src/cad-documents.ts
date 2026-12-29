@@ -19,6 +19,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
+import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -128,6 +129,12 @@ export const cadDocumentsRouter = t.router({
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: design })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'cad',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return {
         id: row!.id,
         name: row!.name,
@@ -228,6 +235,11 @@ export const cadDocumentsRouter = t.router({
     }
     const db = requireDb();
     await db.delete(cadDesigns).where(eq(cadDesigns.id, row.id));
+    await removeNodeIdentity(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'cad',
+      sourceId: row.id,
+    });
     await db
       .delete(cadDesigns)
       .where(

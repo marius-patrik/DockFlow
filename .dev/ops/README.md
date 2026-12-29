@@ -169,6 +169,13 @@ connect as the app role (or an equally contained read role), never
 the migrator/owner — the startup gate proves the primary pool, and
 a bypassing side connection would reopen the hole.
 
+Adopting reviewed migrations on a push-converged host database:
+`bun run db:migrate -- --record-applied-through <latest-tag>` verifies
+the schema already contains every table those migrations create and
+records them in the drizzle journal without executing DDL; after that
+`bun run db:migrate` applies only newer migrations and is the
+production schema path (`db:push` refuses production).
+
 In `enforce` mode schema changes run as the migrator only:
 `db:migrate`/`db:push` already prefer `MIGRATION_DATABASE_URL`, and
 the host scaffold update uses it for its schema push. Built-in

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { blobs, musicTracks } from '@dockflow/client/db/schema';
 import { metadataFromFilename } from '@dockflow/client/lib/music-metadata';
 import {
   normalizeExtendedMetadata,
@@ -9,6 +9,8 @@ import {
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
 import { eq } from 'drizzle-orm';
+import { mediaContentType } from '../blob-register-media';
+import { LocalBlobStore } from '../blob-store';
 import { requireDb } from '../procedure';
 import { extractEmbeddedArtwork, storeArtworkBytes } from './artwork-store';
 import { fileMetadataSnapshot } from './metadata-snapshot';
@@ -82,6 +84,19 @@ export async function importAudioFile(
   });
 
   const db = requireDb();
+  // Register the bytes in the blob catalogue (#323): hardlink into the
+  // content-addressed store, catalogue row first so the track's
+  // blob_sha FK resolves. location stays the read path (expand step).
+  const put = await new LocalBlobStore().putFile(objectPath);
+  await db
+    .insert(blobs)
+    .values({
+      sha256: put.sha256,
+      sizeBytes: put.sizeBytes,
+      contentType: mediaContentType(objectPath),
+      storageKey: put.storageKey,
+    })
+    .onConflictDoNothing({ target: blobs.sha256 });
   const [row] = await db
     .insert(musicTracks)
     .values({
@@ -104,6 +119,7 @@ export async function importAudioFile(
       fileMetadata: probe ? fileMetadataSnapshot(probe) : null,
       residency: 'server',
       location: objectPath,
+      blobSha: put.sha256,
       format: probe?.format ?? ext.slice(1),
       sizeBytes: info.size,
       source: fallback.source,

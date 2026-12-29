@@ -2,7 +2,6 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { documentStates } from '@dockflow/client/db/document-schema';
-import { nodes } from '@dockflow/client/db/nodes-schema';
 import {
   abstractNumXml,
   applyNumberingValue,
@@ -20,7 +19,7 @@ import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/nor
 import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { appendDocUpdate } from '../doc-log';
@@ -35,7 +34,7 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
-import { legacyNodeId } from '../nodes-backfill';
+import { syncNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { withTypstPreamble } from '../tiptap-typst';
@@ -237,21 +236,13 @@ export const documentProceduresPart03 = {
             })
             .returning({ id: documentStates.id });
           if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-          const nodeId = legacyNodeId(ctx.session.user.id, 'document', row.id);
-          await tx
-            .insert(nodes)
-            .values({
-              id: nodeId,
-              ownerId: ctx.session.user.id,
-              workspaceId,
-              kind: 'document',
-              name: values.title,
-            })
-            .onConflictDoNothing();
-          await tx
-            .update(nodes)
-            .set({ workspaceId })
-            .where(and(eq(nodes.id, nodeId), isNull(nodes.workspaceId)));
+          const nodeId = await syncNodeIdentity(tx as never, {
+            ownerId: ctx.session.user.id,
+            workspaceId,
+            kind: 'document',
+            sourceId: row.id,
+            name: values.title || 'Untitled document',
+          });
           await appendDocUpdate(tx, {
             nodeId,
             workspaceId,

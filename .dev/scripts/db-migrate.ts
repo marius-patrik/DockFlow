@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { Client } from 'pg';
 import { migratorUrl } from '../../packages/client/src/db/migrator-url';
 
@@ -7,6 +10,20 @@ import { migratorUrl } from '../../packages/client/src/db/migrator-url';
  * migrator. The lock connection runs as the migrator role in UTC
  * with `application_name=dockflow-migrator` (`migratorUrl`), the same
  * session contract drizzle-kit gets from `drizzle.config.ts`.
+ *
+ * Every migration runs with `lock_timeout` (a queued ACCESS EXCLUSIVE
+ * must fail fast, never block the app behind it) and
+ * `row_security=off` (data migrations as the BYPASSRLS migrator error
+ * instead of silently updating zero rows), passed to the drizzle-kit
+ * child session via PGOPTIONS (database-contracts §7).
+ *
+ * `--record-applied-through <tag>` is the baseline adoption step for a
+ * database whose schema was converged by `db:push` (the serving host):
+ * it verifies every table the recorded migrations create already
+ * exists, then writes the drizzle journal rows without executing DDL,
+ * so the next `db:migrate` applies only newer migrations. It refuses
+ * when the schema is missing tables or the journal already holds
+ * unknown/newer entries — recording is never a guess.
  */
 export const MIGRATOR_LOCK_KEY = 'dockflow-migrator';
 
@@ -17,15 +34,158 @@ export function migratorLockSql(): { lock: string; unlock: string } {
   };
 }
 
+/** Child env for drizzle-kit: session lock/RLS contract via PGOPTIONS. */
+export function migratorChildEnv(
+  env: Record<string, string | undefined>,
+): Record<string, string | undefined> {
+  const contract = '-c lock_timeout=5000 -c row_security=off';
+  const existing = env.PGOPTIONS?.trim();
+  return { ...env, PGOPTIONS: existing ? `${existing} ${contract}` : contract };
+}
+
+export interface MigrationJournalEntry {
+  idx: number;
+  when: number;
+  tag: string;
+}
+
+/** Drizzle's journal hash: sha256 hex of the migration file content. */
+export function migrationHash(sql: string): string {
+  return createHash('sha256').update(sql).digest('hex');
+}
+
+/** Tables a migration creates — the convergence evidence for recording. */
+export function migrationCreatedTables(sql: string): string[] {
+  return [...sql.matchAll(/CREATE TABLE(?: IF NOT EXISTS)? "([a-z0-9_]+)"/gi)].map(
+    (match) => match[1] as string,
+  );
+}
+
+export interface RecordAppliedPlan {
+  /** Entries to insert into the journal, in order. */
+  record: { tag: string; hash: string; when: number }[];
+  /** Tables that must already exist before recording is allowed. */
+  requiredTables: string[];
+}
+
+/**
+ * Plan a `--record-applied-through` run. Pure: journal + file contents
+ * + existing journal hashes in, plan or refusal out.
+ */
+export function planRecordApplied(input: {
+  entries: readonly MigrationJournalEntry[];
+  sqlByTag: Readonly<Record<string, string>>;
+  throughTag: string;
+  existingHashes: readonly string[];
+}): RecordAppliedPlan {
+  const throughIndex = input.entries.findIndex((entry) => entry.tag === input.throughTag);
+  if (throughIndex < 0) {
+    throw new Error(
+      `unknown migration tag ${input.throughTag}; known tags: ${input.entries.map((e) => e.tag).join(', ')}`,
+    );
+  }
+  const knownHashes = new Map(
+    input.entries.map((entry) => {
+      const sql = input.sqlByTag[entry.tag];
+      if (sql === undefined) throw new Error(`missing migration file for ${entry.tag}`);
+      return [migrationHash(sql), entry.tag] as const;
+    }),
+  );
+  for (const hash of input.existingHashes) {
+    const tag = knownHashes.get(hash);
+    if (!tag) {
+      throw new Error('journal already holds an unknown migration hash; refusing to record');
+    }
+    const index = input.entries.findIndex((entry) => entry.tag === tag);
+    if (index > throughIndex) {
+      throw new Error(
+        `journal already records ${tag}, newer than ${input.throughTag}; refusing to record backwards`,
+      );
+    }
+  }
+  const existing = new Set(input.existingHashes);
+  const record: RecordAppliedPlan['record'] = [];
+  const requiredTables = new Set<string>();
+  for (const entry of input.entries.slice(0, throughIndex + 1)) {
+    const sql = input.sqlByTag[entry.tag] as string;
+    for (const table of migrationCreatedTables(sql)) requiredTables.add(table);
+    const hash = migrationHash(sql);
+    if (!existing.has(hash)) record.push({ tag: entry.tag, hash, when: entry.when });
+  }
+  return { record, requiredTables: [...requiredTables].sort() };
+}
+
+const MIGRATIONS_DIR = path.join(import.meta.dir, '..', '..', 'packages/server/src/db/migrations');
+
+async function recordAppliedThrough(client: Client, throughTag: string): Promise<void> {
+  const journal = JSON.parse(
+    readFileSync(path.join(MIGRATIONS_DIR, 'meta/_journal.json'), 'utf8'),
+  ) as { entries: MigrationJournalEntry[] };
+  const sqlByTag: Record<string, string> = {};
+  for (const entry of journal.entries) {
+    sqlByTag[entry.tag] = readFileSync(path.join(MIGRATIONS_DIR, `${entry.tag}.sql`), 'utf8');
+  }
+  await client.query('create schema if not exists drizzle');
+  await client.query(
+    'create table if not exists drizzle.__drizzle_migrations (id serial primary key, hash text not null, created_at bigint)',
+  );
+  const existing = await client.query<{ hash: string }>(
+    'select hash from drizzle.__drizzle_migrations',
+  );
+  const plan = planRecordApplied({
+    entries: journal.entries,
+    sqlByTag,
+    throughTag,
+    existingHashes: existing.rows.map((row) => row.hash),
+  });
+  const present = await client.query<{ tablename: string }>(
+    "select tablename from pg_tables where schemaname = 'public'",
+  );
+  const presentTables = new Set(present.rows.map((row) => row.tablename));
+  const missing = plan.requiredTables.filter((table) => !presentTables.has(table));
+  if (missing.length > 0) {
+    throw new Error(
+      `schema has not converged: missing tables ${missing.join(', ')}; ` +
+        'run db:push (dev) or db:migrate from empty instead of recording',
+    );
+  }
+  for (const entry of plan.record) {
+    await client.query(
+      'insert into drizzle.__drizzle_migrations (hash, created_at) values ($1, $2)',
+      [entry.hash, entry.when],
+    );
+    console.log(`recorded ${entry.tag} as applied (no DDL executed)`);
+  }
+  console.log(
+    plan.record.length === 0
+      ? `journal already records through ${throughTag}; nothing to do`
+      : `recorded ${plan.record.length} migration(s) through ${throughTag}; ` +
+          'the next db:migrate applies only newer migrations',
+  );
+}
+
 if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const recordIndex = args.indexOf('--record-applied-through');
   const client = new Client({ connectionString: migratorUrl(process.env) });
   await client.connect();
   try {
     await client.query(migratorLockSql().lock);
-    const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'migrate', ...process.argv.slice(2)], {
+    if (recordIndex >= 0) {
+      const throughTag = args[recordIndex + 1];
+      if (!throughTag) {
+        console.error('usage: bun run db:migrate -- --record-applied-through <tag>');
+        process.exit(1);
+      }
+      await recordAppliedThrough(client, throughTag);
+      await client.query(migratorLockSql().unlock).catch(() => undefined);
+      process.exit(0);
+    }
+    const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'migrate', ...args], {
       stdin: 'inherit',
       stdout: 'inherit',
       stderr: 'inherit',
+      env: migratorChildEnv(process.env),
     });
     const code = await proc.exited;
     await client.query(migratorLockSql().unlock).catch(() => undefined);
