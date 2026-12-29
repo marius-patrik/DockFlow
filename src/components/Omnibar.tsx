@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { useChromePlan } from '@/hooks/use-breakpoint';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -43,12 +44,14 @@ import {
   useActiveOmnibarContribution,
   useOmnibarMode,
 } from '@/lib/omnibar';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { useSetting } from '@/lib/settings';
 import {
   isShellElementPlaced,
   isShellElementVisible,
   type ShellRegionId,
 } from '@/lib/shell-layout';
+import { computedThemeVar } from '@/lib/theme';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
@@ -85,6 +88,15 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
 
 function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
+  const chromePlan = useChromePlan();
+  // Usable minimum per breakpoint (UX §11): the theme var wins when a
+  // profile/user sets one; otherwise the chrome plan's minimum holds,
+  // capped to a viewport share so compact windows never clip controls.
+  const themeOmnibarMin = parseThemeVarNumber(computedThemeVar('--omnibar-min-width'), 0, 0, 960);
+  const omnibarMinWidth =
+    variant === 'header' || variant === 'statusbar'
+      ? `min(${themeOmnibarMin > 0 ? themeOmnibarMin : chromePlan.omnibarMinWidthPx}px, 45vw)`
+      : undefined;
   // Location selector + chevron are part of the omnibar by default
   // (Patrik 2026-12-29); general.omnibarLocationSelector hides the
   // segment, and placing the location-switcher element separately
@@ -323,7 +335,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   if (mode === 'global' || !contribution) {
     const canReturn = Boolean(active);
     return (
-      <div className={barClass}>
+      <div className={barClass} style={{ minWidth: omnibarMinWidth }} data-omnibar-bar={variant}>
         {locationSegment}
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <Button
@@ -396,7 +408,11 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   };
 
   return (
-    <div className={cn(barClass, showDropdown && 'z-50')}>
+    <div
+      className={cn(barClass, showDropdown && 'z-50')}
+      style={{ minWidth: omnibarMinWidth }}
+      data-omnibar-bar={variant}
+    >
       {locationSegment}
       <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
       {multiline ? (

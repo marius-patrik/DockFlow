@@ -670,10 +670,14 @@ export default {
         'Len stav: GitHub neponúka SAML zápisové API pre používateľské tokeny, takže konfigurácia zostáva v nastaveniach organizácie na GitHube.',
       samlConfigured: 'nakonfigurované',
       samlNotConfigured: 'nenakonfigurované',
-      samlSummaryConfigured_one: 'SAML SSO je nakonfigurované ({{count}} prepojená externá identita).',
-      samlSummaryConfigured_few: 'SAML SSO je nakonfigurované ({{count}} prepojené externé identity).',
-      samlSummaryConfigured_many: 'SAML SSO je nakonfigurované ({{count}} prepojených externých identít).',
-      samlSummaryConfigured_other: 'SAML SSO je nakonfigurované ({{count}} prepojených externých identít).',
+      samlSummaryConfigured_one:
+        'SAML SSO je nakonfigurované ({{count}} prepojená externá identita).',
+      samlSummaryConfigured_few:
+        'SAML SSO je nakonfigurované ({{count}} prepojené externé identity).',
+      samlSummaryConfigured_many:
+        'SAML SSO je nakonfigurované ({{count}} prepojených externých identít).',
+      samlSummaryConfigured_other:
+        'SAML SSO je nakonfigurované ({{count}} prepojených externých identít).',
       samlSummaryNot: 'SAML SSO nie je pre túto organizáciu nakonfigurované.',
       samlSsoUrl: 'SSO URL: {{url}}',
       samlIssuer: 'Vydavateľ: {{value}}',

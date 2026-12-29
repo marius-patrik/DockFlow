@@ -90,6 +90,7 @@ import {
   isSecondarySidebarSide,
   PANEL_IDS,
   prefetchPanelsOnIdle,
+  recoverFloatingWindows,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarVisible,
@@ -196,6 +197,22 @@ function DockflowShell() {
 
   // Clipboard history capture (copy/cut/paste anywhere in the app).
   useEffect(() => installClipboardCapture(), []);
+  // Off-screen recovery (UX §11): a shrinking viewport (display
+  // unplugged, foldable, window resize) clamps stranded floating
+  // windows back inside, rAF-coalesced so a drag-resize commits once
+  // per frame at most and only moves windows that no longer fit.
+  useEffect(() => {
+    let frame = 0;
+    const onResize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => recoverFloatingWindows());
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
   // Spatial continuity (UX §9): remember the dock/tab/button a panel
   // or dialog opens from so it can animate from that control.
   useEffect(() => installMotionOriginCapture(), []);

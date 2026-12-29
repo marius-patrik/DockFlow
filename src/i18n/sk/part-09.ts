@@ -417,10 +417,14 @@ export default {
       commitsCount_many: '{{count}} commitu',
       commitsCount_other: '{{count}} commitov',
       reviewers: 'recenzenti',
-      queuedNotice_one: '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
-      queuedNotice_few: '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
-      queuedNotice_many: '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
-      queuedNotice_other: '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
+      queuedNotice_one:
+        '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
+      queuedNotice_few:
+        '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
+      queuedNotice_many:
+        '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
+      queuedNotice_other:
+        '{{count}} riadkových {{comments}} zaradených. Otvorte sekciu Konverzácia a začnite a odošlite čakajúcu recenziu.',
       noChecks: 'Pre tento commit nie sú hlásené žiadne kontroly.',
       sideLeft: 'vľavo',
       sideRight: 'vpravo',

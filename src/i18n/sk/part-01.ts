@@ -211,10 +211,14 @@ export default {
     category: 'Kategória',
     allCategories: 'Všetky kategórie',
     scanUserTemplates: 'Načítať používateľské šablóny…',
-    scanReport_one: 'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
-    scanReport_few: 'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
-    scanReport_many: 'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
-    scanReport_other: 'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
+    scanReport_one:
+      'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
+    scanReport_few:
+      'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
+    scanReport_many:
+      'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
+    scanReport_other:
+      'Skenovanie dokončené — nájdených používateľských šablón: {{count}}, chýb: {{errors}}',
     userTemplate: 'používateľská',
     titleBlock: 'Pečiatka / nastavenia stránky',
     paper: 'Papier',

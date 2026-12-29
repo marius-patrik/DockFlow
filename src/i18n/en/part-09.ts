@@ -415,10 +415,14 @@ export default {
       commitsCount_many: '{{count}} commits',
       commitsCount_other: '{{count}} commits',
       reviewers: 'reviewers',
-      queuedNotice_one: '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
-      queuedNotice_few: '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
-      queuedNotice_many: '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
-      queuedNotice_other: '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
+      queuedNotice_one:
+        '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
+      queuedNotice_few:
+        '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
+      queuedNotice_many:
+        '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
+      queuedNotice_other:
+        '{{count}} inline {{comments}} queued. Open the Conversation section to start and submit the pending review.',
       noChecks: 'No checks reported for this commit.',
       sideLeft: 'left',
       sideRight: 'right',

@@ -4,10 +4,14 @@ export default {
     autofill: {
       confirmAction: 'Vyplnit přihlášení',
       confirmDescription: 'Vyplnit {{title}} ({{username}}) na {{host}}?',
-      confirmDescriptionMore_one: 'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
-      confirmDescriptionMore_few: 'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídají ještě {{count}} přihlášení.',
-      confirmDescriptionMore_many: 'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
-      confirmDescriptionMore_other: 'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
+      confirmDescriptionMore_one:
+        'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
+      confirmDescriptionMore_few:
+        'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídají ještě {{count}} přihlášení.',
+      confirmDescriptionMore_many:
+        'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
+      confirmDescriptionMore_other:
+        'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
       confirmTitle: 'Vyplnit přihlášení?',
       notNow: 'Teď ne',
       save: 'Uložit přihlášení',
@@ -205,8 +209,10 @@ export default {
       checking: 'Kontroluji úniky…',
       warning_one: 'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
       warning_few: 'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
-      warning_many: 'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
-      warning_other: 'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
+      warning_many:
+        'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
+      warning_other:
+        'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
       clean: 'Žádná prolomená hesla',
       notBreached: 'Není v únicích',
     },
@@ -386,11 +392,14 @@ export default {
     a11yAuditClean_one: 'Audit přístupnosti bez nálezů — zkontrolován {{count}} ovládací prvek',
     a11yAuditClean_few: 'Audit přístupnosti bez nálezů — zkontrolovány {{count}} ovládací prvky',
     a11yAuditClean_many: 'Audit přístupnosti bez nálezů — zkontrolováno {{count}} ovládacích prvků',
-    a11yAuditClean_other: 'Audit přístupnosti bez nálezů — zkontrolováno {{count}} ovládacích prvků',
+    a11yAuditClean_other:
+      'Audit přístupnosti bez nálezů — zkontrolováno {{count}} ovládacích prvků',
     a11yAuditFindings_one: 'Audit přístupnosti: {{count}} nález v {{controls}} ovládacích prvcích',
     a11yAuditFindings_few: 'Audit přístupnosti: {{count}} nálezy v {{controls}} ovládacích prvcích',
-    a11yAuditFindings_many: 'Audit přístupnosti: {{count}} nálezů v {{controls}} ovládacích prvcích',
-    a11yAuditFindings_other: 'Audit přístupnosti: {{count}} nálezů v {{controls}} ovládacích prvcích',
+    a11yAuditFindings_many:
+      'Audit přístupnosti: {{count}} nálezů v {{controls}} ovládacích prvcích',
+    a11yAuditFindings_other:
+      'Audit přístupnosti: {{count}} nálezů v {{controls}} ovládacích prvcích',
     a11yAuditCopied: 'Nálezy byly zkopírovány do schránky jako zpráva.',
   },
   greasePencil: {

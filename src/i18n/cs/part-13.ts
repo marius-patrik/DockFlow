@@ -152,10 +152,14 @@ export default {
     restoreBackup: 'Obnovit zálohu',
     backupRestoreInvalid: 'Tento soubor není záloha Dockflow — nic nebylo obnoveno',
     backupRestoreConfirmTitle: 'Obnovit tuto zálohu?',
-    backupRestoreConfirmBody_one: '{{count}} místní položka z {{date}} nahradí současné a Dockflow se znovu načte, aby ji použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
-    backupRestoreConfirmBody_few: '{{count}} místní položky z {{date}} nahradí současné a Dockflow se znovu načte, aby je použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
-    backupRestoreConfirmBody_many: '{{count}} místních položek z {{date}} nahradí současné a Dockflow se znovu načte, aby je použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
-    backupRestoreConfirmBody_other: '{{count}} místních položek z {{date}} nahradí současné a Dockflow se znovu načte, aby je použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
+    backupRestoreConfirmBody_one:
+      '{{count}} místní položka z {{date}} nahradí současné a Dockflow se znovu načte, aby ji použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
+    backupRestoreConfirmBody_few:
+      '{{count}} místní položky z {{date}} nahradí současné a Dockflow se znovu načte, aby je použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
+    backupRestoreConfirmBody_many:
+      '{{count}} místních položek z {{date}} nahradí současné a Dockflow se znovu načte, aby je použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
+    backupRestoreConfirmBody_other:
+      '{{count}} místních položek z {{date}} nahradí současné a Dockflow se znovu načte, aby je použil. Tajné a cizí klíče v souboru jsou odmítnuty.',
     backupRestored_one: 'Záloha obnovena — {{count}} místní položka',
     backupRestored_few: 'Záloha obnovena — {{count}} místní položky',
     backupRestored_many: 'Záloha obnovena — {{count}} místních položek',

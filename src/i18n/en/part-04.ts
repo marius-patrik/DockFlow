@@ -425,10 +425,14 @@ export default {
     automixSavePlaylist: 'Save as playlist',
     automixSaved: 'Automix playlist saved',
     automixEmpty: 'No tracks yet — import music and run Analysis for harmonic mixing.',
-    automixSummary_one: '{{count}} track · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
-    automixSummary_few: '{{count}} tracks · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
-    automixSummary_many: '{{count}} tracks · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
-    automixSummary_other: '{{count}} tracks · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
+    automixSummary_one:
+      '{{count}} track · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
+    automixSummary_few:
+      '{{count}} tracks · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
+    automixSummary_many:
+      '{{count}} tracks · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
+    automixSummary_other:
+      '{{count}} tracks · average transition {{score}}/100 · {{analysed}} of {{total}} tracks analysed',
     automixTempoAdjust: 'tempo {{pct}}%',
     automixCrossfade: '{{sec}}s {{curve}} crossfade',
     keyRelation_same: 'same key',
@@ -524,10 +528,14 @@ export default {
     playlistExportTools: 'Export & tools',
     playlistToolsEmpty: 'No playlists yet — import one above or create one in the sidebar.',
     playlistExport: 'Export',
-    playlistStatsSummary_one: '{{count}} track · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
-    playlistStatsSummary_few: '{{count}} tracks · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
-    playlistStatsSummary_many: '{{count}} tracks · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
-    playlistStatsSummary_other: '{{count}} tracks · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
+    playlistStatsSummary_one:
+      '{{count}} track · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
+    playlistStatsSummary_few:
+      '{{count}} tracks · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
+    playlistStatsSummary_many:
+      '{{count}} tracks · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
+    playlistStatsSummary_other:
+      '{{count}} tracks · {{duration}} · {{size}} · {{lossless}} lossless · {{duplicates}} duplicates',
     playlistDedupe: 'Remove duplicates',
     playlistDeduped_one: 'Removed {{count}} duplicate',
     playlistDeduped_few: 'Removed {{count}} duplicates',

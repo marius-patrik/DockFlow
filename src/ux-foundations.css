@@ -390,3 +390,45 @@ select[class~="h-10"] {
     border-bottom-width: var(--border-width);
   }
 }
+
+/* §11 touch: hover-only actions are visible where hover does not
+   exist. Row/message actions reveal on group-hover on fine pointers;
+   on coarse/no-hover pointers they stay painted (still focusable,
+   still named) instead of being undiscoverable. */
+@media (hover: none) {
+  [class*="group-hover"][class*="opacity-100"],
+  [class*="group-hover/"][class*="opacity-100"] {
+    opacity: 1;
+  }
+}
+
+/* §11 narrow windows: panels scroll internally instead of forcing
+   the shell wider; dialogs keep a spacing-token margin on every
+   side (transient caps in the ui primitives bound the rest). */
+@media (max-width: 639px) {
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
+    max-width: calc(100vw - 2 * var(--shell-spacing, 4px));
+    max-height: calc(100dvh - 2 * var(--shell-spacing, 4px));
+  }
+  .dv-groupview,
+  .dv-content-container {
+    min-width: 0;
+  }
+}
+
+/* §11 foldable: keep chrome clear of the hinge segment; the main
+   card pads past the fold instead of painting controls under it. */
+@media (horizontal-viewport-segments: 2) {
+  [data-window-backdrop] {
+    padding-inline: env(viewport-segment-left 0 0, 0px);
+  }
+}
+
+/* §11 ultrawide: the launchpad/welcome column is centred with a
+   capped measure (theme-overridable); centred-layout setting caps
+   the whole main area for prose-first work. */
+[data-empty-workspace] > div {
+  max-width: var(--launchpad-max-width, 42rem);
+  margin-inline: auto;
+}

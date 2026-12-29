@@ -416,10 +416,14 @@ export default {
       commitsCount_many: '{{count}} commitu',
       commitsCount_other: '{{count}} commitů',
       reviewers: 'recenzenti',
-      queuedNotice_one: '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
-      queuedNotice_few: '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
-      queuedNotice_many: '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
-      queuedNotice_other: '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
+      queuedNotice_one:
+        '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
+      queuedNotice_few:
+        '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
+      queuedNotice_many:
+        '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
+      queuedNotice_other:
+        '{{count}} řádkových {{comments}} zařazeno. Otevřete sekci Konverzace a zahajte a odešlete čekající revizi.',
       noChecks: 'Pro tento commit nejsou hlášeny žádné kontroly.',
       sideLeft: 'vlevo',
       sideRight: 'vpravo',
