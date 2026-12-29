@@ -41,11 +41,11 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 61 checked / 130 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
-Per section (checked/open): §1 9/25 · §2 3/7 · §3 6/3 · §4 4/1 ·
+**Counts (measured 2026-12-29): 64 checked / 127 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
+Per section (checked/open): §1 9/25 · §2 3/7 · §3 6/3 · §4 5/0 ·
 §5 2/9 · §6 4/4 · §7 3/0 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
-§12 2/3 · §13 4/2 · §14 6/4 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
-§19 2/2 · §20 0/7 · §21 1/4 · §22 3/7 · §23 0/12. The checked core is
+§12 2/3 · §13 4/2 · §14 6/4 · §15 0/8 · §16 5/0 · §17 4/0 · §18 0/6 ·
+§19 2/2 · §20 0/7 · §21 1/4 · §22 4/6 · §23 0/12. The checked core is
 the single-user foundation (plain Postgres + Drizzle, owner-scoped
 queries, JSONB payloads with bounded validation, timestamptz app tables,
 optimistic-concurrency saves, bytes on disk); the open mass is the
@@ -286,8 +286,8 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 22. Realtime collaboration & MCP/API
 
-- [ ] Transactional outbox: business write + outbox row in one transaction; relay `FOR UPDATE SKIP LOCKED`, at-least-once, consumers dedupe
-- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq (cache-invalidation listener on a direct connection, `packages/server/src/notify-payload.ts` guards payload size at the writer; reconnect catch-up remains)
+- [x] Transactional outbox: business write + outbox row in one transaction; relay `FOR UPDATE SKIP LOCKED`, at-least-once, consumers dedupe — same-transaction writer `packages/server/src/audit-outbox.ts`; relay `packages/server/src/outbox-relay.ts` claims under a lease (expired leases reclaim, completions fenced by `claimed_by`), retries with exponential backoff, dead-letters with `last_error` after the attempt budget, `outbox_deliveries` ledger dedupes consumers in their effect transaction, migration `0018_outbox-relay`, gate `outbox-relay.test.ts`, 2026-12-29; topics without a registered consumer (`blob.uploaded`, `mcp.write`, `mcp.token.changed`) stay pending until their slices register one
+- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq (cache-invalidation and outbox-relay listeners on direct connections, relay poll fallback covers missed pokes and reconnects, `packages/server/src/notify-payload.ts` guards payload size at the writer; cursor/seq catch-up for realtime clients remains)
 - [ ] CRDT persistence: `doc_snapshots(node_id, state bytea, upto_seq)` + `doc_updates(node_id, seq, update bytea, actor_id)` with periodic compaction; plaintext projection at snapshot time
 - [ ] Multi-instance document routing (sticky by node_id or Redis pub/sub); presence over WS only
 - [x] MCP confirmation gate for destructive tools (single-use token bound to identical call — `packages/server/src/mcp/confirmation-gate.ts`)

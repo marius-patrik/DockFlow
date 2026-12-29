@@ -44,11 +44,14 @@ export async function collectDbObservability(input: {
   );
   const outbox = await input
     .query(
-      `select extract(epoch from now() - min(created_at)) as oldest_seconds,
-            count(*) as pending
-       from outbox_events where delivered_at is null`,
+      `select extract(epoch from now() - min(created_at)
+                filter (where status in ('pending', 'claimed'))) as oldest_seconds,
+            count(*) filter (where status in ('pending', 'claimed')) as pending,
+            count(*) filter (where status = 'claimed') as claimed,
+            count(*) filter (where status = 'dead_letter') as dead_lettered
+       from outbox_events`,
     )
-    .catch(() => ({ rows: [{ oldest_seconds: null, pending: 0 }] }));
+    .catch(() => ({ rows: [{ oldest_seconds: null, pending: 0, claimed: 0, dead_lettered: 0 }] }));
   const replication = await input
     .query(
       `select extract(epoch from max(replay_lag)) as lag_seconds
@@ -108,6 +111,8 @@ export async function collectDbObservability(input: {
     deadTupleRatio: live + dead === 0 ? 0 : dead / (live + dead),
     cacheHitRatio: hit + read === 0 ? 0 : hit / (hit + read),
     outboxPending: num(outbox.rows[0]?.pending),
+    outboxClaimed: num(outbox.rows[0]?.claimed),
+    outboxDeadLettered: num(outbox.rows[0]?.dead_lettered),
     outboxOldestPendingSeconds: oldest === null || oldest === undefined ? null : num(oldest),
     replicationLagSeconds:
       replication?.rows[0]?.lag_seconds === null || replication?.rows[0]?.lag_seconds === undefined
@@ -149,6 +154,7 @@ export async function collectDbObservability(input: {
       longTransactions: snapshot.longTransactions,
       lockWaits: snapshot.lockWaits,
       outboxOldestPendingSeconds: snapshot.outboxOldestPendingSeconds,
+      outboxDeadLettered: snapshot.outboxDeadLettered,
       deadTupleRatio: snapshot.deadTupleRatio,
       cacheHitRatio: snapshot.cacheHitRatio,
       pgStatStatements: snapshot.pgStatStatements,

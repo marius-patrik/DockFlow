@@ -2,6 +2,7 @@ import { getPool } from '@dockflow/client/db/index';
 import { poolBudget } from '@dockflow/client/db/pool-budget';
 import { resolvePoolConfig } from '@dockflow/client/db/resolve-pool-config';
 import { TRPCError } from '@trpc/server';
+import { outboxRelayStatus } from '../outbox-relay';
 import { hostProcedure } from '../procedure';
 import { settingsCache } from '../settings-cache';
 import { collectDbObservability } from './collect-db-observability';
@@ -39,6 +40,7 @@ export const databaseObservabilityProcedure = {
       ...snapshot,
       budget,
       settingsCache: settingsCache.stats(),
+      outboxRelay: outboxRelayStatus(),
     };
   }),
 };
