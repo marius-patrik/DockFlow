@@ -2,6 +2,9 @@
  * Stage and archive a Dockflow server release asset
  * (.agents/notes/plans/release-assets.md): Bun runtime binary + bundled
  * server.js + web client (dist/) + runtime files + native sidecars.
+ * Packaging is fail-closed: every manifest entry below is required,
+ * and a missing runtime file, sidecar or staged path aborts before
+ * any archive is written — a partial server never ships.
  *
  * Why not `bun build --compile`: compiled executables cannot resolve
  * --external packages at runtime (verified 2026-12-27: "Cannot find
@@ -51,7 +54,68 @@ export const RUNTIME_FILES = [
   ['packages/server/src/cad/kernel.py', 'cad/kernel.py'],
   ['packages/server/src/acp/mock-agent.ts', 'acp/mock-agent.ts'],
   ['packages/server/src/db/migrations', 'db/migrations'],
+  ['packages/server/src/db/migrate.ts', 'db/migrate.ts'],
 ] as const;
+
+/**
+ * Non-code files the archive carries beside server.js:
+ * [repo-relative source, archive-relative destination]. `LICENSE`
+ * ships with every redistributed archive; `settings.yaml` is the
+ * canonical settings schema (the client bundles it, the archive
+ * copy is the operator-readable source); `.data/resourcepacks/`
+ * is the built-in profile/theme data the server mirrors user
+ * profiles beside (`.data/user-profiles/` is runtime state and
+ * never ships — packaging copies the tracked resourcepacks tree
+ * only, so a checkout's user data cannot leak into a release).
+ */
+export const ARCHIVE_FILES = [
+  ['dist', 'dist'],
+  ['LICENSE', 'LICENSE'],
+  ['settings.yaml', 'settings.yaml'],
+  ['.env.example', '.env.example'],
+  ['README.md', 'README.md'],
+  ['.agents/notes/plans/release-assets.md', 'RELEASE.md'],
+  ['.data/resourcepacks', '.data/resourcepacks'],
+] as const;
+
+/** Packages copied into the archive's node_modules: the bundle
+ *  externals plus the raw runtime files' imports (mock ACP agent,
+ *  packaged migrator). */
+export const SIDECAR_PACKAGES = [
+  ...SERVER_EXTERNAL_PACKAGES,
+  '@agentclientprotocol/sdk',
+  'pg',
+] as const;
+
+/** Archive paths a complete server must contain after staging. */
+export const REQUIRED_ARCHIVE_PATHS = [
+  'server.js',
+  'dist/index.html',
+  'LICENSE',
+  'settings.yaml',
+  '.env.example',
+  'README.md',
+  'RELEASE.md',
+  '.data/resourcepacks',
+  'cad/kernel.py',
+  'acp/mock-agent.ts',
+  'db/migrations/meta/_journal.json',
+  'db/migrate.ts',
+  'node_modules/pg/package.json',
+] as const;
+
+/** Staged paths from REQUIRED_ARCHIVE_PATHS absent under `staging`. */
+export function missingArchivePaths(staging: string): string[] {
+  return REQUIRED_ARCHIVE_PATHS.filter((entry) => !existsSync(path.join(staging, entry)));
+}
+
+/** Throw naming every missing piece; packaging writes no archive. */
+export function assertArchiveComplete(missing: readonly string[]): void {
+  if (missing.length > 0)
+    throw new Error(
+      `package-server: incomplete archive, refusing to package; missing: ${[...missing].sort().join(', ')}`,
+    );
+}
 
 export interface SidecarClosure {
   /** Package names to copy from node_modules, sorted. */
@@ -132,39 +196,34 @@ if (import.meta.main) {
   cpSync(serverJs, path.join(staging, 'server.js'));
   cpSync(bunBinary, path.join(staging, isWindows ? 'bun.exe' : 'bun'));
   if (!isWindows) chmodSync(path.join(staging, 'bun'), 0o755);
-  const launcher = isWindows
-    ? '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\n"%~dp0bun.exe" server.js %*\r\n'
-    : '#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./bun server.js "$@"\n';
-  const launcherPath = path.join(staging, isWindows ? 'dockflow-server.cmd' : 'dockflow-server');
-  writeFileSync(launcherPath, launcher);
-  if (!isWindows) chmodSync(launcherPath, 0o755);
+  const launchers: Array<[string, string]> = [
+    ['dockflow-server', 'server.js'],
+    ['dockflow-migrate', 'db/migrate.ts'],
+  ];
+  for (const [name_, entry] of launchers) {
+    const launcher = isWindows
+      ? `@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\n"%~dp0bun.exe" ${entry} %*\r\n`
+      : `#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./bun ${entry} "$@"\n`;
+    const launcherPath = path.join(staging, isWindows ? `${name_}.cmd` : name_);
+    writeFileSync(launcherPath, launcher);
+    if (!isWindows) chmodSync(launcherPath, 0o755);
+  }
 
-  copyIfExists(path.join(root, 'dist'), path.join(staging, 'dist'), missing);
-  for (const [from, to] of RUNTIME_FILES) {
+  for (const [from, to] of [...ARCHIVE_FILES, ...RUNTIME_FILES]) {
     mkdirSync(path.join(staging, path.dirname(to)), { recursive: true });
     copyIfExists(path.join(root, from), path.join(staging, to), missing);
   }
-  copyIfExists(path.join(root, 'settings.json'), path.join(staging, 'settings.json'), missing);
-  copyIfExists(path.join(root, '.env.example'), path.join(staging, '.env.example'), missing);
-  copyIfExists(path.join(root, 'README.md'), path.join(staging, 'README.md'), missing);
-  copyIfExists(
-    path.join(root, '.agents/notes/plans/release-assets.md'),
-    path.join(staging, 'RELEASE.md'),
-    missing,
-  );
 
   const modulesDir = path.join(root, 'node_modules');
-  const closure = collectSidecarClosure(modulesDir, [
-    ...SERVER_EXTERNAL_PACKAGES,
-    '@agentclientprotocol/sdk',
-  ]);
+  const closure = collectSidecarClosure(modulesDir, SIDECAR_PACKAGES);
   for (const pkg of closure.packages) {
     copyIfExists(path.join(modulesDir, pkg), path.join(staging, 'node_modules', pkg), missing);
   }
   console.log(`package-server: sidecars copied: ${closure.packages.join(', ')}`);
-  const allMissing = [...missing, ...closure.missingRequired];
+  const allMissing = [...missing, ...closure.missingRequired, ...missingArchivePaths(staging)];
   if (allMissing.length > 0) {
-    console.warn(`package-server: MISSING (reported, not silent): ${allMissing.join(', ')}`);
+    rmSync(staging, { recursive: true, force: true });
+    assertArchiveComplete(allMissing);
   }
 
   const archive = path.join(outDir, `${name}.${isWindows ? 'zip' : 'tar.gz'}`);

@@ -1,20 +1,25 @@
-# PR screenshots: capture the client surfaces
-# a PR changed and post them inline on the PR, so visual review is
-# evidence-based and nobody click-throughs the client hunting errors.
+# UI screenshots: capture the client surfaces a change touched and
+# publish them inline, so visual review is evidence-based and
+# nobody click-throughs the client hunting errors. Two triggers:
+# a PR (inline comment) and a direct `dev` landing push (step
+# summary) — slices land by direct push and never open a PR, so
+# the landing batch is where most UI evidence is owed.
 #
 # Non-required by design: it never blocks landing or auto-merge.
 # The plan step (.dev/scripts/pr-screenshots.ts --plan, pure mapping)
-# runs first with no dependencies; PRs with no UI surface, draft
-# PRs, and behind-base heads skip the expensive client setup.
-# Same-repo PRs get an upserted comment with inline images (stored
-# on the dedicated `screenshots` branch — GitHub has no image
-# attachment API); fork PRs get the workflow artifact only, since
-# their token cannot write to this repo.
-name: PR screenshots
+# runs first with no dependencies; changes with no UI surface,
+# draft PRs, and behind-base heads skip the expensive client setup.
+# Inline images live on the dedicated `screenshots` branch (GitHub
+# has no image attachment API): pr-<n>/ for PRs, dev-<short-sha>/
+# per landing batch. Fork PRs get the workflow artifact only,
+# since their token cannot write to this repo.
+name: UI screenshots
 
 "on":
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [dev]
 
 permissions:
   contents: write
@@ -25,13 +30,15 @@ env:
   BUN_VERSION: 1.4.4
 
 concurrency:
-  group: pr-screenshots-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # PR pushes supersede each other; landing batches queue so every
+  # batch that changed UI keeps its own capture.
+  group: ui-screenshots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   screenshots:
-    name: PR screenshots
-    if: "!github.event.pull_request.draft"
+    name: UI screenshots
+    if: "github.event_name == 'push' || !github.event.pull_request.draft"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -53,8 +60,8 @@ jobs:
       BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
       BETTER_AUTH_URL: http://127.0.0.1:5173
       API_PORT: "3001"
-      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Check out repository
@@ -143,9 +150,10 @@ jobs:
         if: steps.plan.outputs.has_surfaces == 'true'
         run: bun run .dev/scripts/ci-seed-e2e.ts
 
-      # Capture always; post inline only for same-repo heads (fork
-      # tokens are read-only). A surface that fails to open still
-      # screenshots and is named in the comment/manifest.
+      # Capture always; publish inline for same-repo PR heads (fork
+      # tokens are read-only) and for dev landing pushes. A surface
+      # that fails to open still screenshots and is named in the
+      # comment/summary/manifest.
       - name: Capture changed surfaces
         if: steps.plan.outputs.has_surfaces == 'true'
         env:
@@ -153,7 +161,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+          if [ "${{ github.event_name }}" = "push" ]; then
+            bun .dev/scripts/pr-screenshots.ts --post-dev --out pr-screenshots
+          elif [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
             bun .dev/scripts/pr-screenshots.ts --post --out pr-screenshots
           else
             bun .dev/scripts/pr-screenshots.ts --out pr-screenshots
@@ -163,7 +173,7 @@ jobs:
         if: steps.plan.outputs.has_surfaces == 'true' && always()
         uses: actions/upload-artifact@v4
         with:
-          name: pr-${{ github.event.pull_request.number }}-screenshots
+          name: ui-screenshots-${{ github.event.pull_request.number || github.sha }}
           path: pr-screenshots/
           if-no-files-found: ignore
 
@@ -171,7 +181,7 @@ jobs:
         if: failure() && steps.plan.outputs.has_surfaces == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: pr-screenshots-server-logs
+          name: ui-screenshots-server-logs
           path: |
             ${{ runner.temp }}/api.log
             ${{ runner.temp }}/dev.log

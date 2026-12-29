@@ -4,7 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveWebClient } from '../../../packages/server/src/serve-web-client';
 import { clientAssetName } from '../../scripts/collect-client-assets';
-import { collectSidecarClosure } from '../../scripts/package-server';
+import {
+  ARCHIVE_FILES,
+  assertArchiveComplete,
+  collectSidecarClosure,
+  missingArchivePaths,
+  REQUIRED_ARCHIVE_PATHS,
+  SIDECAR_PACKAGES,
+} from '../../scripts/package-server';
 import { formatChecksumLine } from '../../scripts/release-checksums';
 import { buildReleaseNotes, formatBytes } from '../../scripts/release-notes';
 import { parseReleaseTag, releaseVersionFromCommitCount } from '../../scripts/release-version';
@@ -125,5 +132,43 @@ describe('serveWebClient', () => {
   test('absent dist = API-only (null)', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-web-'));
     expect(serveWebClient(new Request('http://x/'), root)).toBeNull();
+  });
+});
+
+describe('server archive completeness (fail-closed)', () => {
+  test('manifest carries licence, settings schema, resourcepacks and migrator inputs', () => {
+    const destinations = ARCHIVE_FILES.map(([, to]) => to);
+    expect(destinations).toEqual([
+      'dist',
+      'LICENSE',
+      'settings.yaml',
+      '.env.example',
+      'README.md',
+      'RELEASE.md',
+      '.data/resourcepacks',
+    ]);
+    expect(SIDECAR_PACKAGES).toContain('pg');
+    expect(REQUIRED_ARCHIVE_PATHS).toContain('db/migrate.ts');
+    expect(REQUIRED_ARCHIVE_PATHS).toContain('db/migrations/meta/_journal.json');
+  });
+
+  test('a fully staged tree reports nothing missing and packages', () => {
+    const staging = mkdtempSync(path.join(tmpdir(), 'dockflow-archive-'));
+    for (const entry of REQUIRED_ARCHIVE_PATHS) {
+      mkdirSync(path.join(staging, path.dirname(entry)), { recursive: true });
+      writeFileSync(path.join(staging, entry), 'x');
+    }
+    expect(missingArchivePaths(staging)).toEqual([]);
+    expect(() => assertArchiveComplete([])).not.toThrow();
+  });
+
+  test('missing runtime pieces are named and refuse packaging', () => {
+    const staging = mkdtempSync(path.join(tmpdir(), 'dockflow-archive-'));
+    const missing = missingArchivePaths(staging);
+    expect(missing).toEqual([...REQUIRED_ARCHIVE_PATHS]);
+    expect(() => assertArchiveComplete(missing)).toThrow('LICENSE');
+    expect(() => assertArchiveComplete(['settings.yaml'])).toThrow(
+      'incomplete archive, refusing to package; missing: settings.yaml',
+    );
   });
 });

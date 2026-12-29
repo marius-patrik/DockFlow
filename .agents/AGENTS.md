@@ -308,11 +308,13 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
 - **Screenshots for any UI change:** capture the changed surfaces (headless,
   `~/workspace/tools/pwtest/` against `http://127.0.0.1:5173`, test account
   only, never a real user's credentials) and attach them as evidence on the slice;
-  when a PR exists, `.github/workflows/pr-screenshots.yml` (non-required)
-  plans surfaces from the diff (`.dev/scripts/pr-screenshots.ts --plan`, capped,
-  omitted named), captures as the e2e account, uploads an artifact and
-  upserts an inline-image comment for same-repo heads (`screenshots` branch;
-  forks artifact-only). Drafts/behind-base/non-UI PRs skip client setup.
+  `.github/workflows/pr-screenshots.yml` (non-required) plans surfaces from
+  the diff (`.dev/scripts/pr-screenshots.ts --plan`, capped, omitted named),
+  captures as the e2e account and uploads an artifact — on a PR it upserts
+  an inline-image comment for same-repo heads (forks artifact-only), and on
+  every direct `dev` landing push it publishes the batch under
+  `dev-<short-sha>/` on the `screenshots` branch with inline images in the
+  run step summary. Drafts/behind-base/non-UI changes skip client setup.
   The maintainer reviews judgement, not click-throughs: error hunting is automated
   (e2e/visual/headless gates). Measure geometry instead of guessing.
 - **Gates: mechanism where mechanical, judgement where semantic.** A

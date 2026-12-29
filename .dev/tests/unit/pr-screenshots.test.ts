@@ -6,9 +6,12 @@ import {
 import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed';
 import {
   COMMENT_MARKER,
+  devScreenshotPrefix,
   MAX_SURFACES,
   planScreenshots,
+  resolveDiffBase,
   screenshotComment,
+  screenshotSummary,
 } from '../../scripts/pr-screenshots';
 
 describe('PR screenshot surface planning', () => {
@@ -115,5 +118,35 @@ describe('PR screenshot tour handling', () => {
       [COACH_MARK_STORAGE_KEY, JSON.stringify(COACH_MARK_IDS)],
     ]);
     expect(COACH_MARK_IDS.length).toBeGreaterThan(0);
+  });
+});
+
+describe('dev landing screenshots', () => {
+  test('landing batch diffs before...after, first push diffs the head commit', () => {
+    expect(resolveDiffBase('abc123', 'def456')).toBe('abc123');
+    expect(resolveDiffBase('0000000000000000000000000000000000000000', 'def456')).toBe('def456^');
+    expect(resolveDiffBase(undefined, 'HEAD')).toBe('HEAD^');
+    expect(resolveDiffBase('', 'HEAD')).toBe('HEAD^');
+  });
+
+  test('summary renders inline images under the dev-<sha> prefix', () => {
+    const sha = 'abcdef1234567890';
+    expect(devScreenshotPrefix(sha)).toBe('dev-abcdef123');
+    const summary = screenshotSummary({
+      repo: 'example-org/example-repo',
+      sha,
+      captured: [
+        { id: 'shell', label: 'Shell', file: 'shell.png', errors: [] },
+        { id: 'music', label: 'Music', file: null, errors: ['boom'] },
+      ],
+      omitted: ['video'],
+    });
+    expect(summary).toContain('## Dev landing screenshots');
+    expect(summary).toContain(
+      '![Shell](https://raw.githubusercontent.com/example-org/example-repo/screenshots/dev-abcdef123/shell.png?v=abcdef1234567890)',
+    );
+    expect(summary).toContain('Capture failed for this surface');
+    expect(summary).toContain('Console errors: `boom`');
+    expect(summary).toContain('also changed: video');
   });
 });

@@ -350,7 +350,7 @@ parameter values. Every row must be a Dockflow parameter:
   `html[data-density-region-*]`; CSS rewrites the full `--density-*`
   bundle scoped to the region container (main = `.dockflow-main-card`)
   after the per-surface blocks, so a region wins inside itself only;
-  bar heights stay global; `.agents/notes/plans/styling-region-density.md`)
+  bar heights stay global)
 
 ## C. Spacing system
 
@@ -670,7 +670,7 @@ parameter values. Every row must be a Dockflow parameter:
   (`general.pinnedDockShowRecents`/`RecentsCount`/`Separator`:
   open unpinned panels in MRU order on dock + horizontal bar,
   separator before-settings/before-recents/both/none; macOS ships
-  recents on as layout data; `.agents/notes/plans/styling-dock-recents.md`)
+  recents on as layout data)
 - [x] Dock minimise-into-icon + open-app bounce (§H)
   (`general.pinnedDockMinimizeIntoIcon`: window animates into its
   button on dock/taskbar/activity bar/pinned list, in-place
@@ -681,8 +681,7 @@ parameter values. Every row must be a Dockflow parameter:
   dock/activity bars/sidebar list shows a PreviewCard with schematic
   thumbnail, open/active state, badge and Open/Focus, Close panel,
   Pin/Unpin jump actions; `--pinned-hover-*` vars; Windows ships
-  `both`, macOS ships `preview` as layout data;
-  `.agents/notes/plans/styling-hover-preview.md`)
+  `both`, macOS ships `preview` as layout data)
 - [x] Taskbar labels mode never/always/when-full
   (`general.activityBarLabels` select; legacy booleans resolve
   true->always/false->never; when-full hides labels once labelled
@@ -806,8 +805,7 @@ parameter values. Every row must be a Dockflow parameter:
   height/padding/gap/font/size/weight/foreground/active/separator/
   hover/item, Editor group; `EditorBreadcrumbs` consumes via
   `[data-editor-breadcrumbs]`, stock defaults reproduce the slim
-  bar, VS Code ships 22px/13px + colours as data both modes;
-  `.agents/notes/plans/styling-breadcrumb.md`)
+  bar, VS Code ships 22px/13px + colours as data both modes)
 - [x] Terminal padding vars (`--terminal-padding-x/-y` container
   inset, FitAddon accounts for it; `--terminal-line-height`/
   `-letter-spacing`/`-cursor-width` xterm options, live on theme

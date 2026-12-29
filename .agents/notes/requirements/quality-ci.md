@@ -51,8 +51,11 @@ numbers are measured, timestamped, and reconciled before quoting.
   cleaned up, and verified live on the client; merged branches and
   worktrees are deleted and local branches always match GitHub.
 - UI changes carry headless screenshots of the changed surfaces,
-  captured as the e2e test account; PR screenshot automation plans
-  surfaces from the diff and names any omitted.
+  captured as the e2e test account; screenshot automation plans
+  surfaces from the diff and names any omitted, on PRs (inline
+  comment) and on every direct `dev` landing push (step summary,
+  images under `dev-<short-sha>/` on the screenshots branch), so a
+  landed batch carries its visual evidence without a PR.
 
 ## Data and persistence
 
