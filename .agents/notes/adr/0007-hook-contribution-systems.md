@@ -14,3 +14,7 @@ Registries the active panel contributes to: toolbar (`src/lib/toolbar.ts`), cont
 ## Consequences
 
 One consistent chrome; panels stay content. Contribution wiring is invisible when broken (stale HMR) — features need discoverable entry points (menus/palette) too.
+
+## Amendment (2026-12-29)
+
+The global toolbar is the default titlebar surface for panel tools (ADR-0026); it is configurable, and when the global toolbar is not placed, apps get their own. User-visible naming: Agent, Preferences/Appearance.

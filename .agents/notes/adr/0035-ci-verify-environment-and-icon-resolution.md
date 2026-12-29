@@ -40,3 +40,7 @@ Verify's remaining sections (docs freshness via this ADR, ratchets,
 blender smoke, e2e, latency) pass on the same code that ships;
 a missing icon name or missing font can no longer silently take
 down the shell or the smoke gate.
+
+## Amendment (2026-12-29)
+
+Superseded in part (2026-12-29): no ratchets/baselines/budgets and no docs-freshness gate; defect counts are zero in CI. Icon-resolution and CI environment-parity decisions remain governing. CI is green on current `dev`.

@@ -14,3 +14,7 @@ Plain PostgreSQL everywhere: embedded cluster on the VM (data `.postgres-data/`,
 ## Consequences
 
 Full control, no vendor auth/storage coupling; we own backups/ops. Embedded-Postgres-as-root quirks are handled in `ops/ensure-stack.sh` (user recreation, perms).
+
+## Amendment (2026-12-29)
+
+Plain PostgreSQL + Drizzle remains governing. Deployment is self-hosting with the server able to run anywhere (live client currently served from Patrik's Windows desktop); the embedded-VM-cluster detail above is historical. DB wiring is BACKLOG after PLAN TODO zero.

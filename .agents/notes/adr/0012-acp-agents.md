@@ -14,3 +14,7 @@ Agent Client Protocol via `@agentclientprotocol/sdk`: presets spawned on explici
 ## Consequences
 
 Standard protocol, agent-agnostic UI. Sessions in-memory (die on API restart); real agents untested until CLIs/keys exist.
+
+## Amendment (2026-12-29)
+
+User-visible surface is the Agent panel (not Chat).

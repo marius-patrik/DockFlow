@@ -1,5 +1,7 @@
 # Music — Spotify + Apple Music Parity (and more) Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box checked + verified.** A box is checked only when the
 > feature works end-to-end and has been verified against Spotify / Apple
 > Music behaviour (adapted to personal files + legal free sources), not
@@ -555,10 +557,10 @@
 - [x] Status-bar now-playing shell element (optional)
 - [x] Sidebar lower-section Music switcher entry (slice 22: compact now-playing + searchable library, lazy)
 - [x] Explorer open-with for audio files/folders (slice 22: Open in Music imports via host-gated importFromHost and plays)
-- [x] Document/Chat context send (track/playlist as context item)
+- [x] Document/Agent context send (track/playlist as context item)
 - [x] Send-to from other panels (audio file to Music library) (slice 22: Explorer Add to Music library for audio files/folders)
 - [x] Profile/theme variables honoured (no hardcoded colours)
-- [x] Settings schema section music.* in settings.json
+- [x] Settings schema section music.* in settings.yaml
 - [x] Per-account persistence localStorage + Postgres
 - [x] Host-access gating for filesystem roots and downloads (slice 22 audit: importFromHost/uploadToLibrary/acquireFromLink hostProcedure; shared transcode-cache clear now host-gated too)
 
@@ -591,7 +593,7 @@
 - [x] Scan 10k files with progress and resumability (slice 25: host-gated `music.scanHostFolder` imports ≤250 files per chunk through the probe/content-addressed pipeline, returns total/percent/errors/nextOffset; Performance view drives chunks with progress bar + ETA, cancel keeps a localStorage checkpoint, resume continues from offset; workspace folders, SSH keeps `importFromHost`)
 - [x] Artwork thumbnail cache (multiple sizes, server-generated) (slice 25: `music.artworkThumbnail` 64/128/256/512 WebP via sharp, SSRF-guarded fetch, disk cache keyed by URL hash+size, LRU-pruned to 256 MB, stats + host-gated clear)
 - [x] Initial panel chunk lazy, heavy visualizer code deferred (slice 25: Now Playing — which carries the canvas visualizer — and the Performance view are `lazy()` out of the initial Music panel chunk)
-- [ ] Playback starts under 300 ms from local server on LAN (slice 25: 300 ms budget + `playbackStartStats` p50/p95 + next-track preload policy in the pure engine; live LAN measurement remains)
+- [ ] Playback starts under 300 ms from local server on LAN (slice 25: 300 ms target + `playbackStartStats` p50/p95 + next-track preload policy in the pure engine; live LAN measurement remains)
 - [ ] No audio glitches during panel switches/tab churn (audio element still lives in the panel; shell-level playback engine remains the follow-up)
 - [x] Memory-bounded artwork/queue caches (slice 25: `BoundedCache` LRU with entry+byte budgets — search cache 128 entries/8 MB, artwork disk cache 256 MB LRU-pruned; oversize values refused)
 

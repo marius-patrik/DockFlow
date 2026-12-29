@@ -1,5 +1,7 @@
 # Image Editor — Adobe Photoshop Parity Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
 > client, and verified against Photoshop behaviour (including file round-trip

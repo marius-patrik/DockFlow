@@ -1,5 +1,7 @@
 # Anyone audit — where Dockflow is not designed for anyone
 
+> **Status (2026-12-29): dated audit snapshot, not the current queue.** Assistant-bridge generalisation, account/workspace roles and workspace invites have landed since; remaining anyone work is PLAN BACKLOG (per-user workspace data/SSH, admin roles, ownership transfer, parameterised ops origin, locale/timezone). Anyone invites are **not approved** — host login is the gate, invite mechanism to be rethought. Counts/findings below describe 2026-12-27 `dev` unless marked fixed.
+
 2026-12-27 23:10, Patrik: audit places the app is not designed for
 anyone (hardcoded Patrik/Percy/Mac/tailnet/account/host/paths,
 single-user assumptions, owner-only, locale/timezone defaults).
@@ -40,9 +42,9 @@ The assistant is not "the user's agent", it is literally Percy:
   silently becomes owner; there is no admin role, invite flow, or
   transfer.
 - Context-bus default destination was Percy (fixed in this slice:
-  now Chat).
+  now Agent).
 
-Fix direction (queued, PLAN row 21): generalise to a configurable
+Fix direction (PLAN BACKLOG): generalise to a configurable
 assistant bridge (name/avatar/transport per deployment or per
 user), conversation kind `assistant`, env `ASSISTANT_BRIDGE_*`
 with legacy aliases during migration, and a real `role`
@@ -140,10 +142,10 @@ examples read as personal. Rename to `example-org/example-repo`,
 
 ## Fixed in this slice
 
-- Context-bus default destination Percy → Chat.
+- Context-bus default destination Percy → Agent.
 - Review author default `Patrik` → empty (both call sites).
 - SSH username placeholder `patrik` → `username`.
 - Music metadata user-agent personal GitHub URL → `Dockflow/0.1`.
 - i18n first-run language detection from `navigator.languages`.
 
-Everything else above is queued in PLAN row 21.
+Remaining items are tracked as individual PLAN BACKLOG rows.

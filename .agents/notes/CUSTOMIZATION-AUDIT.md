@@ -1,5 +1,7 @@
 # Customisation audit
 
+> **Status (2026-12-29): dated audit snapshot.** Everything configurable is the governing rule; remaining rework below is BACKLOG under the TODO freeze. Defect counts are zero in CI — no ratchets/baselines/budgets. Schema is `settings.yaml`; user-visible surfaces are Appearance (all appearance settings) and Preferences.
+
 Date: 2026-12-27. Scope: every customisation surface — theme variables,
 settings schema, profile layers, shell layout, pinned placement, icons,
 keybindings, context menus, toolbar/omnibar contributions — audited
@@ -21,7 +23,7 @@ counts over `src/` excluding vendored `components/hairline` and
 | Surface | Mechanism | Size |
 | --- | --- | --- |
 | Theme variables | `src/lib/theme.ts` registry → ThemeEditor + `appearance.themeVars` (per mode) + profile `color.json` | 191 registered (+12 this audit) |
-| Settings | repo-root `settings.json` schema, custom renderer, localStorage + Postgres, per-profile snapshots | 94 fields |
+| Preferences/Appearance | repo-root `settings.yaml` schema, custom renderer, localStorage + Postgres, per-profile snapshots | dated count below |
 | Profiles | folder of layer JSONs (`layout/color/ui-icons/file-icons/context-menu`), stacking, user tweaks preserved, zip import/export, VS Code theme import | 6 built-ins |
 | Shell layout | element registry + regions + edit mode, `general.shellLayout`, hidden regions | ~29 elements |
 | Pinned placement | sidebar / activity-bar (side/top/bottom) / hidden / dock-floating | 6 placements |
@@ -82,7 +84,7 @@ with parallel in-flight edits (keychain strength scale, document
 template thumbnail, terminal/keychain status dots, file-icon folder
 colour, GitHub connect check, PDF redaction outline) plus 2 legitimate
 content colours (PDF note-pin ink on user-chosen highlight colour,
-slide table border). A ratchet now caps the count (F10).
+slide table border). The count is a zero-defect CI gate (F10).
 
 ### F3. Canvas/editor chrome hardcoded (3D fixed; rest backlog)
 
@@ -182,9 +184,9 @@ streaming-answer, tool-call) need a check.
 
 ### F10. No gate prevented any of this (fixed)
 
-Verify had no customisation checks. **Fix (this audit):** two ratchets
-in `scripts/ratchets.ts` — `paletteColorClasses` (baseline 15, only
-shrinks) and `profileIdentityBranches` (baseline 0). Recommended next
+Verify had no customisation checks. **Fix (this audit):** two zero-defect
+gates in `scripts/ratchets.ts` — `paletteColorClasses` and
+`profileIdentityBranches` (both must be zero; no baselines). Recommended next
 gates: profile layer vars ⊆ registry; registry defaults = CSS
 defaults (F8); new `text-[<n>px]` count.
 
@@ -216,7 +218,7 @@ canvas-consumer fallbacks in `themeColorHex(name, fallback)` calls.
    status, CAD, PDF search, hunk review (F2; 76 → 15).
 3. 3D viewport + CAD sketch colours from theme vars, live on theme
    switch (F3).
-4. Ratchets: `paletteColorClasses`, `profileIdentityBranches` (F10).
+4. Zero-defect gates: `paletteColorClasses`, `profileIdentityBranches` (F10).
 
 ## Rework backlog (general options, in order)
 

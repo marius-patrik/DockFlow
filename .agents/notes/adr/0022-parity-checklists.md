@@ -14,3 +14,7 @@ Patrik: 'what exactly cant you have full parity bro just write down all the feat
 ## Consequences
 
 Parity becomes measurable instead of argued. Counts are reported by `bun run verify`; a rising checked count is the only progress claim allowed.
+
+## Amendment (2026-12-29)
+
+Parity checklists now cover every parity programme in `.agents/notes/parity/`, not only Office. Parity is deferred under the freeze until PLAN TODO is zero and Patrik has tested the client; counts are measured from the checklists, not restated here.

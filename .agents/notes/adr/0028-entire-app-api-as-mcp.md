@@ -25,3 +25,7 @@ gated by a two-step confirmation token bound to user+tool+input.
   schema; the `mcp.*` polling router is the one exclusion.
 - Confirmation summaries must be surfaced to the human by consumers;
   the gate enforces the pause, the consumer enforces the conversation.
+
+## Amendment (2026-12-29)
+
+Consumers are the Agent panel, ACP agents and the assistant bridge.

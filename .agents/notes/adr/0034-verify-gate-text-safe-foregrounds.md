@@ -46,3 +46,7 @@ acceptance hash) pass on `agent/ci-green-verify`; baselines shrank
 (theme drift 128→123, contrast 35→32 pinned, styling counts down
 across nine metrics, secret-scan allowlist emptied). Frozen
 acceptance re-pin and gate edits remain tier 3: human merge decision.
+
+## Amendment (2026-12-29)
+
+Superseded in part (2026-12-29): no ratchets, baselines or budgets — defect counts must be zero in CI, docs-freshness gate dropped, size limits warn only. The text-safe foreground, registry-default and shared scale decisions remain governing; 'baselines only shrink' and pinned counts above are historical.

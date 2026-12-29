@@ -1,4 +1,4 @@
-# ADR-0019: Settings: settings.json schema + custom renderer
+# ADR-0019: Preferences/Appearance: settings schema + custom renderer
 
 - Status: Accepted 2026-12-27
 - Date: 2026-12-27 (backfilled from AGENTS.md/README/git history)
@@ -14,3 +14,7 @@ Schema in repo-root `settings.json`; custom renderer with shadcn field component
 ## Consequences
 
 Full control of control types/layout; renderer is ours to maintain. Schema edits must keep defaults/migrations (`mergeWithDefaults`) correct.
+
+## Amendment (2026-12-29)
+
+Superseded in part: the canonical schema is repo-root `settings.yaml` (`settings.json` is a stale duplicate; keys defined only there are dead). User-visible surfaces are Appearance (all appearance settings, no duplication) and Preferences. Everything configurable through general mechanisms.

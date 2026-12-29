@@ -14,3 +14,7 @@ LiteLLM proxy (`litellm[proxy]`, systemd `dockflow-litellm`, 127.0.0.1:4000, `op
 ## Consequences
 
 Provider-agnostic chat; another service to keep alive (watchdog covers it). Startup traps fixed in unit (DATABASE_URL hijack, httpx IPv6 NO_PROXY). Token-usage footer likely never shows.
+
+## Amendment (2026-12-29)
+
+User-visible surface is the Agent panel (not Chat).

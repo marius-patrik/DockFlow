@@ -1,5 +1,7 @@
 # Slide — PowerPoint Parity Checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Parity = every box checked + verified.** A feature is not done because it
 > exists in some form; it is done when it behaves like Microsoft PowerPoint
 > (current Microsoft 365 PowerPoint for Windows, unless noted), including

@@ -61,3 +61,7 @@
 - Server restart is required for the new `profiles` router; until then
   user profiles still persist via the settings record, folder mirroring
   just fails soft with a toast.
+
+## Amendment (2026-12-29)
+
+User-visible surfaces are Appearance (profile/theme editing) and Preferences; schema is `settings.yaml`.

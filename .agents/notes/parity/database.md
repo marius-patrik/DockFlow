@@ -1,5 +1,7 @@
 # DB programme — PostgreSQL + Drizzle checklist
 
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+
 > **Done = every box below checked + verified.** Each item is implemented
 > in the schema/server/ops code and verified against a real PostgreSQL
 > database (integration test, migration run, or live query), not merely
@@ -21,7 +23,7 @@
 > **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change
 > that lands + verifies the item, with the verification method/date.
 
-## Current schema inventory (audit snapshot)
+## Schema inventory at audit (2026-12-28 snapshot; superseded counts above)
 
 46 tables: auth `user/session/account/verification`; shell
 `layouts/user_settings`; documents `document_states/pdf_annotations`;
@@ -39,7 +41,7 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (2026-12-28 audit): 33 checked / 158 open / 191 total.**
+**Counts (measured 2026-12-29): 34 checked / 159 open / 193 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `drizzle/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
 Per section (checked/open): §1 9/25 · §2 3/7 · §3 3/6 · §4 2/3 ·
 §5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
 §12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 1/4 · §17 1/3 · §18 0/6 ·
@@ -123,7 +125,7 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 5. Migrations (Drizzle)
 
 - [x] `db:generate` / `db:migrate` / `db:push` / `db:studio` scripts defined
-- [ ] Committed migration history: `drizzle/` directory with generated SQL reviewed + committed (today no migrations directory; schema comments instruct `db:push`)
+- [ ] Committed migration history: `drizzle/` directory with generated SQL reviewed + committed (foundation: committed `drizzle/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
 - [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY`
