@@ -10,6 +10,7 @@ import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
+import { startDbMaintenance } from './db-maintenance';
 import { hasHostAccess } from './host-access';
 import { ownedHostById } from './hosts/active-host';
 import { getHostCredential, materialiseCredential } from './hosts/credential-session';
@@ -135,6 +136,10 @@ function ensureWatcher(): void {
     watcherPromise = undefined;
   });
 }
+
+// Nodes backfill + blob GC + idempotency expiry sweep (idempotent,
+// bounded, env-tunable; never blocks serving).
+startDbMaintenance();
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server

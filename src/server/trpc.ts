@@ -10,6 +10,7 @@ import { assistantRouter } from './assistant';
 import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
 import { backupRouter } from './backup';
 import { blenderRouter } from './blender';
+import { blobsRouter } from './blobs';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
 import { cadRouter } from './cad';
@@ -88,6 +89,7 @@ export const appRouter = t.router({
   admin: adminRouter,
   backup: backupRouter,
   workspaces: workspacesRouter,
+  blobs: blobsRouter,
   db: databaseRouter,
   settings: settingsRouter,
   setup: setupRouter,

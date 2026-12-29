@@ -1,0 +1,211 @@
+import { createHash } from 'node:crypto';
+import { asc } from 'drizzle-orm';
+import {
+  blenderScenes,
+  cadDesigns,
+  diagrams,
+  documentStates,
+  illustratorDocuments,
+  nodes,
+  presentations,
+  sheetWorkbooks,
+} from '../db/schema';
+import type { requireDb } from './procedure';
+
+/**
+ * Nodes backfill for existing document types (DB slice 6, issue #298).
+ *
+ * Every pre-nodes document row gets a `nodes` identity row with a
+ * deterministic id derived from (owner, kind, source id), so the
+ * backfill is idempotent — re-running it inserts nothing — and the
+ * writer switch-over can compute the same id for a document it is
+ * about to save instead of looking a mapping up. Existing node rows
+ * are never overwritten: once a node exists its name/trash state is
+ * the node's own, and the backfill only fills gaps.
+ */
+
+type Db = ReturnType<typeof requireDb>;
+
+export const NODE_BACKFILL_KINDS = [
+  'document',
+  'diagram',
+  'slide',
+  'sheet',
+  'vector',
+  'cad',
+  'blender',
+] as const;
+export type NodeBackfillKind = (typeof NODE_BACKFILL_KINDS)[number];
+
+/** Deterministic UUID (RFC 9562 v8 layout) for a legacy document row. */
+export function legacyNodeId(ownerId: string, kind: NodeBackfillKind, sourceId: number): string {
+  if (!ownerId.trim()) throw new Error('nodes-backfill: ownerId must not be empty');
+  if (!Number.isSafeInteger(sourceId) || sourceId < 0) {
+    throw new Error(`nodes-backfill: sourceId must be a non-negative integer, got ${sourceId}`);
+  }
+  const bytes = createHash('sha256')
+    .update(`dockflow-node:${ownerId}:${kind}:${sourceId}`)
+    .digest()
+    .subarray(0, 16);
+  bytes[6] = 0x80 | ((bytes[6] ?? 0) & 0x0f); // version 8 (custom)
+  bytes[8] = 0x80 | ((bytes[8] ?? 0) & 0x3f); // variant 10
+  const hex = bytes.toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export interface NodeBackfillSource {
+  kind: NodeBackfillKind;
+  rows: readonly { id: number; ownerId: string; name: string; createdAt: Date; updatedAt: Date }[];
+}
+
+/** Pure planning: source rows → node inserts (deduped by node id). */
+export function planNodeBackfill(sources: readonly NodeBackfillSource[]) {
+  const planned = new Map<string, typeof nodes.$inferInsert>();
+  for (const source of sources) {
+    for (const row of source.rows) {
+      const id = legacyNodeId(row.ownerId, source.kind, row.id);
+      if (planned.has(id)) continue;
+      planned.set(id, {
+        id,
+        ownerId: row.ownerId,
+        parentId: null,
+        kind: source.kind,
+        name: row.name,
+        version: 1,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      });
+    }
+  }
+  return [...planned.values()];
+}
+
+export interface NodeBackfillResult {
+  scanned: number;
+  inserted: number;
+  byKind: Record<string, { scanned: number; inserted: number }>;
+}
+
+const BATCH = 500;
+
+/**
+ * Backfill node identity rows for every existing document type.
+ * Batched inserts with ON CONFLICT DO NOTHING; safe to run on every
+ * maintenance tick and concurrently with itself.
+ */
+export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
+  const sources: NodeBackfillSource[] = [
+    {
+      kind: 'document',
+      rows: (
+        await db
+          .select({
+            id: documentStates.id,
+            ownerId: documentStates.userId,
+            name: documentStates.title,
+            createdAt: documentStates.createdAt,
+            updatedAt: documentStates.updatedAt,
+          })
+          .from(documentStates)
+          .orderBy(asc(documentStates.id))
+      ).map((row) => ({ ...row, name: row.name || 'Untitled document' })),
+    },
+    {
+      kind: 'diagram',
+      rows: await db
+        .select({
+          id: diagrams.id,
+          ownerId: diagrams.userId,
+          name: diagrams.name,
+          createdAt: diagrams.createdAt,
+          updatedAt: diagrams.updatedAt,
+        })
+        .from(diagrams)
+        .orderBy(asc(diagrams.id)),
+    },
+    {
+      kind: 'slide',
+      rows: await db
+        .select({
+          id: presentations.id,
+          ownerId: presentations.userId,
+          name: presentations.name,
+          createdAt: presentations.createdAt,
+          updatedAt: presentations.updatedAt,
+        })
+        .from(presentations)
+        .orderBy(asc(presentations.id)),
+    },
+    {
+      kind: 'sheet',
+      rows: await db
+        .select({
+          id: sheetWorkbooks.id,
+          ownerId: sheetWorkbooks.userId,
+          name: sheetWorkbooks.name,
+          createdAt: sheetWorkbooks.createdAt,
+          updatedAt: sheetWorkbooks.updatedAt,
+        })
+        .from(sheetWorkbooks)
+        .orderBy(asc(sheetWorkbooks.id)),
+    },
+    {
+      kind: 'vector',
+      rows: await db
+        .select({
+          id: illustratorDocuments.id,
+          ownerId: illustratorDocuments.userId,
+          name: illustratorDocuments.name,
+          createdAt: illustratorDocuments.createdAt,
+          updatedAt: illustratorDocuments.updatedAt,
+        })
+        .from(illustratorDocuments)
+        .orderBy(asc(illustratorDocuments.id)),
+    },
+    {
+      kind: 'cad',
+      rows: await db
+        .select({
+          id: cadDesigns.id,
+          ownerId: cadDesigns.userId,
+          name: cadDesigns.name,
+          createdAt: cadDesigns.createdAt,
+          updatedAt: cadDesigns.updatedAt,
+        })
+        .from(cadDesigns)
+        .orderBy(asc(cadDesigns.id)),
+    },
+    {
+      kind: 'blender',
+      rows: await db
+        .select({
+          id: blenderScenes.id,
+          ownerId: blenderScenes.userId,
+          name: blenderScenes.name,
+          createdAt: blenderScenes.createdAt,
+          updatedAt: blenderScenes.updatedAt,
+        })
+        .from(blenderScenes)
+        .orderBy(asc(blenderScenes.id)),
+    },
+  ];
+
+  const result: NodeBackfillResult = { scanned: 0, inserted: 0, byKind: {} };
+  for (const source of sources) {
+    const planned = planNodeBackfill([source]);
+    let inserted = 0;
+    for (let offset = 0; offset < planned.length; offset += BATCH) {
+      const batch = planned.slice(offset, offset + BATCH);
+      const rows = await db
+        .insert(nodes)
+        .values(batch)
+        .onConflictDoNothing({ target: nodes.id })
+        .returning({ id: nodes.id });
+      inserted += rows.length;
+    }
+    result.byKind[source.kind] = { scanned: source.rows.length, inserted };
+    result.scanned += source.rows.length;
+    result.inserted += inserted;
+  }
+  return result;
+}
