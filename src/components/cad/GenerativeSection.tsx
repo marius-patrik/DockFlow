@@ -497,7 +497,7 @@ export function GenerativeSection({
                 {outcomes.map((outcome) => (
                   <Button
                     variant="outline"
-                    size="icon-sm"
+                    size="none"
                     key={outcome.id}
                     type="button"
                     className={`rounded-md border p-1 text-left text-xs ${

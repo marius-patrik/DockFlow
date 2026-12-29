@@ -433,8 +433,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 6. Spacing, layout & visual consistency
 
-- [ ] **P0** One spacing token, single owner per container — audited by
+- [x] **P0** One spacing token, single owner per container — audited by
   geometry script across profiles/densities/placements in verify.
+  (Geometry probe runs every built-in profile plus compact/spacious
+  density passes on the default profile, screenshot per pass,
+  `scripts/geometry-probe-headless.ts` in verify; placements are the
+  ones the profiles ship. Not live-verified in Patrik's client.)
 - [ ] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
   sidebar, statusbar; icon optical alignment per icon set.
 - [ ] **P0** Every surface uses the same component vocabulary (buttons,
@@ -460,12 +464,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
-  overlay part remains; scroll shadows done 2026-12-28 on the shared
-  ScrollArea (38 consumers): edge fades show exactly while content
-  lies beyond the edge (`resolve-scroll-shadow`, unit-tested),
-  native overflow containers still unshadowed; overscroll contained per
-  scroll container so wheeling a list never chains to the panel
-  behind it, `src/ux-foundations.css`.)
+  overlay part remains; scroll shadows on the shared ScrollArea
+  (edge fades exactly while content lies beyond the edge,
+  `resolve-scroll-shadow`, unit-tested) and on native overflow
+  containers via scroll-timeline inset shadows on the same
+  `--scroll-shadow-*` tokens, `src/scrollbars.css`; overscroll
+  contained per scroll container so wheeling a list never chains to
+  the panel behind it, `src/ux-foundations.css`. Screenshot evidence
+  remains, box stays open.)
 - [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
@@ -487,15 +493,22 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption: scale
   steps floor at square (Mono `--radius: 0rem`), segmented trigger and
   pinned-hover thumbnail derive outer-minus-padding, Dockview/Monaco
-  inner surfaces ride `--radius-sm` (TODO row 41). Remaining nested
-  surfaces keep the box open.)
+  inner surfaces ride `--radius-sm` (TODO row 41); ui primitives now
+  consume the semantic tokens (`--dialog-radius`, `--popover-radius`,
+  `--menu-radius`/`--menu-item-radius` concentric, `--input-radius`,
+  `--toast-radius`, `--badge-radius`, palette `--radius-inner-xl`
+  items) instead of fixed rounded-* steps, so one theme setting moves
+  every surface. Remaining nested panel surfaces keep the box open.)
 - [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
   (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
   `--df-hairline` = one device pixel, re-snapped on display/zoom
   change via resolution media query; `--border-width` consumes it.
-  Remaining: audit surfaces still hardcoding 1px borders/seams and
-  screenshot evidence at 125%/150%, box stays open.)
+  Plain Tailwind border/divide utilities and the dialog/popover/menu
+  ring hairlines now consume `--border-width` too
+  (`src/ux-foundations.css`), so panel borders snap with the shell
+  instead of rendering 1.25/1.5 device px. Remaining: screenshot
+  evidence at 125%/150%, box stays open.)
 
 ## 7. Colour, contrast & theming
 
@@ -542,13 +555,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [ ] **P0** Visible focus ring on every interactive element, consistent
   style, never clipped by overflow — accept: keyboard walk screenshot
-  set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
-  `index.css` and fields — input/select/textarea/contenteditable — in
-  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.
-  Role controls — menuitem/option/treeitem/switch/slider/link — and
-  contenteditable variants now share the ring, and focusable elements
-  carry scroll-margin so focus is not clipped/hidden (WCAG 2.4.11);
-  gate `tests/unit/ux-checklist-h-a11y.test.ts`.)
+  set per panel. (Shell ring covers buttons/links/tabs/[tabindex] and
+  fields — input/select/textarea/contenteditable — plus role controls
+  — menuitem/option/treeitem/switch/slider/link — in
+  `src/focus-ring.css`, gate-tested; every surface now reads the one
+  configurable `--ring-width` (shell outline, field outline and ui
+  ring utilities previously hardcoded 2px/3px/1px, so the setting
+  moved only some surfaces). Focusable elements carry scroll-margin
+  so focus is not clipped/hidden (WCAG 2.4.11); gate
+  `tests/unit/ux-checklist-h-a11y.test.ts`. Box flips after the
+  screenshot set.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
   (Base UI dialog/menu/select primitives trap + restore focus and
@@ -560,8 +576,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   evidence remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
-- [ ] **P0** Every icon-only control has an accessible name (done
-  2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
+- [x] **P0** Every icon-only control has an accessible name (gate
+  `icon-button-accessible-names.test.ts`, green again after six
+  card/thumbnail buttons misusing `size="icon-sm"` — fixed at 28px
+  square with their text name hidden from the gate — moved to
+  `size="none"`, PDF/slide thumbnails labelled by page/slide);
   every input a label; live regions announce toasts, save state, chat
   streaming completion, terminal bell (opt-in). (120+ previously
   unlabelled inputs/selects/textareas labelled from their visible
@@ -572,7 +591,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   live text. Terminal bell: visual badge plus opt-in
   `terminal.bellAnnounce` polite live region that re-announces every
   ring, TODO row 43.)
-- [ ] **P0** Full keyboard paths for drag operations (tab move, panel
+- [x] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators. (Tab move left/right buttons in the group header;
   split/float buttons, pinned move earlier/later context actions,
@@ -580,7 +599,8 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   already existed. Drop indicators now render through the shell
   `data-drop-indicator` system (profile outline/fill/dashed styles):
   file-tree folder targets and pinned-app reorder targets carry it via
-  `dropIndicatorAttrs`, unit-tested. Screenshot evidence remains.)
+  `dropIndicatorAttrs`, unit-tested. Not live-verified in Patrik's
+  client.)
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
   sub-24 px shell targets fixed or padded.
 - [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each

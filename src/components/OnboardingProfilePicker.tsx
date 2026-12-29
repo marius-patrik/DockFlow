@@ -66,7 +66,7 @@ export function OnboardingProfilePicker() {
             aria-pressed={entry.active}
             data-profile-picker={entry.id}
             onClick={() => activate(entry.id)}
-            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-left whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-left whitespace-normal transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring ${
               entry.active
                 ? 'border-ring bg-accent text-accent-foreground'
                 : 'border-border bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground'

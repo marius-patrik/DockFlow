@@ -77,3 +77,73 @@ html,
     transparent
   );
 }
+
+/*
+ * Native overflow containers get the same edge indication as the
+ * shared ScrollArea (UX §6): an inset shadow at each edge exactly
+ * while content lies beyond it, scrubbed by the container's own
+ * scroll timeline. No overflow = inactive timeline = no shadow.
+ * Size/tint are the shared --scroll-shadow-* tokens. Containers
+ * carrying their own animate-* utility keep it (animation is one
+ * property); the ScrollArea viewport has no overflow utility and
+ * keeps its overlay fades. Browsers without scroll timelines keep
+ * the previous unshadowed native scrolling.
+ */
+@supports (animation-timeline: scroll()) {
+  .overflow-y-auto:not([class*="animate-"]):not([class*="shadow-"]),
+  .overflow-auto:not([class*="animate-"]):not([class*="shadow-"]),
+  .overflow-y-scroll:not([class*="animate-"]):not([class*="shadow-"]),
+  .overflow-scroll:not([class*="animate-"]):not([class*="shadow-"]) {
+    animation: dockflow-scroll-shadow-y linear both;
+    /* Reduced-motion collapse sets a near-zero duration !important;
+       a scroll-scrubbed shadow is position, not motion. */
+    /* biome-ignore lint/complexity/noImportantStyles: beats reduced-motion duration collapse */
+    animation-duration: auto !important;
+    animation-timeline: scroll(self y);
+  }
+  .overflow-x-auto:not([class*="animate-"]):not([class*="shadow-"]),
+  .overflow-x-scroll:not([class*="animate-"]):not([class*="shadow-"]) {
+    animation: dockflow-scroll-shadow-x linear both;
+    /* biome-ignore lint/complexity/noImportantStyles: beats reduced-motion duration collapse */
+    animation-duration: auto !important;
+    animation-timeline: scroll(self x);
+  }
+}
+
+@keyframes dockflow-scroll-shadow-y {
+  0% {
+    box-shadow: inset 0 calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color);
+  }
+  0.1%,
+  99.9% {
+    box-shadow:
+      inset 0 var(--scroll-shadow-size) var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color),
+      inset 0 calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color);
+  }
+  100% {
+    box-shadow: inset 0 var(--scroll-shadow-size) var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color);
+  }
+}
+
+@keyframes dockflow-scroll-shadow-x {
+  0% {
+    box-shadow: inset calc(-1 * var(--scroll-shadow-size)) 0 var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color);
+  }
+  0.1%,
+  99.9% {
+    box-shadow:
+      inset var(--scroll-shadow-size) 0 var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color),
+      inset calc(-1 * var(--scroll-shadow-size)) 0 var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color);
+  }
+  100% {
+    box-shadow: inset var(--scroll-shadow-size) 0 var(--scroll-shadow-size)
+      calc(-1 * var(--scroll-shadow-size)) var(--scroll-shadow-color);
+  }
+}

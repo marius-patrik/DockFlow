@@ -310,7 +310,7 @@ export function DocumentAccessibilityBar({
                     variant="plain"
                     size="none"
                     type="button"
-                    className="text-left font-medium underline-offset-2 hover:underline focus-visible:outline-2"
+                    className="text-left font-medium underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
                     onClick={() => {
                       if (issue.blockIndex >= 0) jumpToBlock(editor, issue.blockIndex);
                     }}
@@ -425,7 +425,7 @@ export function DocumentAccessibilityBar({
                       variant="plain"
                       size="none"
                       type="button"
-                      className="text-left text-xs underline-offset-2 hover:underline focus-visible:outline-2"
+                      className="text-left text-xs underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
                       style={{ paddingLeft: `${heading.depth * 12}px` }}
                       onClick={() => jumpToBlock(editor, heading.blockIndex)}
                     >

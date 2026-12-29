@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import {
+  densitySeedSettings,
   evaluateProfileGeometry,
+  GEOMETRY_DENSITIES,
   GEOMETRY_PROFILE_IDS,
   parseGeometryArgs,
 } from '../../scripts/geometry-probe-headless';
@@ -114,5 +116,15 @@ describe('geometry assertions per profile', () => {
     expect(some.screenshotDir).toBe('/tmp/shots');
     expect(some.signedIn).toBe(false);
     expect(() => parseGeometryArgs(['--profile', 'nope'])).toThrow('unknown profile');
+  });
+  test('density passes seed an explicit density on the default profile', () => {
+    expect([...GEOMETRY_DENSITIES]).toEqual(['compact', 'spacious']);
+    for (const density of GEOMETRY_DENSITIES) {
+      const seed = JSON.parse(densitySeedSettings('dockflow', density)) as {
+        values: Record<string, unknown>;
+      };
+      expect(seed.values['appearance.density']).toBe(density);
+      expect(seed.values['appearance.profileState']).toBeDefined();
+    }
   });
 });

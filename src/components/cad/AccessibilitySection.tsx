@@ -31,7 +31,7 @@ import type { CadAccessibilityState, CadDesign } from '@/lib/cad-types';
  */
 
 const selectClass =
-  'h-7 w-full rounded-md border border-border bg-background px-1 text-xs focus-visible:outline-2 focus-visible:outline-ring';
+  'h-7 w-full rounded-md border border-border bg-background px-1 text-xs focus-visible:outline-(length:--ring-width) focus-visible:outline-ring';
 
 const STATE_ICONS: Record<string, typeof Ban> = {
   suppressed: Ban,
@@ -91,7 +91,7 @@ export function AccessibilitySection({
         type="checkbox"
         checked={checked}
         onChange={(event) => onToggle(event.target.checked)}
-        className="focus-visible:outline-2 focus-visible:outline-ring"
+        className="focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
       />
       <span>{label}</span>
     </label>
@@ -173,7 +173,7 @@ export function AccessibilitySection({
           step={0.125}
           value={prefs.textScale}
           onChange={(event) => updatePrefs({ textScale: Number(event.target.value) })}
-          className="w-full focus-visible:outline-2 focus-visible:outline-ring"
+          className="w-full focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
         />
       </label>
 
@@ -294,7 +294,7 @@ export function AccessibilitySection({
                 if (item.kind === 'feature') onSelectFeature?.(item.id.slice('feature:'.length));
               }}
               className={cn(
-                'flex cursor-pointer items-center gap-1 rounded px-1 text-xs focus-visible:outline-2 focus-visible:outline-ring',
+                'flex cursor-pointer items-center gap-1 rounded px-1 text-xs focus-visible:outline-(length:--ring-width) focus-visible:outline-ring',
                 item.kind === 'group' && 'font-medium text-muted-foreground',
                 index === focusIndex && 'bg-muted',
               )}
