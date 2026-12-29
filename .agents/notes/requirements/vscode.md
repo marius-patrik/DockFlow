@@ -530,9 +530,9 @@
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
 - [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3, renamed to exact key 2026-12-28 (theme-managed, stock default off); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP), age + uncommitted label EN/CS/SK
-- [ ] Setting `git.openRepositoryInParentFolders`
-- [ ] Setting `debug.toolBarLocation`
-- [ ] Setting `debug.openDebug`
+- [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
+- [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
+- [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
 - [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
 - [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (.agents/notes/plans/vscode-settings-batch5.md)
 - [x] Setting `debug.toolBarLocation` — next21 settings batch 5

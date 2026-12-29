@@ -680,9 +680,9 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
-- [ ] Editable ranges with per-user/group exceptions
+- [x] Editable ranges with per-user/group exceptions — `packages/client/src/lib/document/restrict-editing.ts` (user + `group:<name>` + everyone exceptions, legacy `who` shape kept, named validation issues), `document.review.restrictEditing` auto-MCP, unit-tested; restrict-editing pane + editor enforcement remain
 - [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
-- [ ] Block authors (range locking for co-authoring)
+- [x] Block authors (range locking for co-authoring) — restrict-editing engine above: blocked author loses over every exception and protect mode, conflict with a named range is a named validation issue, unit-tested; co-authoring presence wiring remains
 - [ ] Protect form / legacy form fields (§11)
 
 ### Review-adjacent
