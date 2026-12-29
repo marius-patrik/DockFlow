@@ -219,13 +219,19 @@ function SortableElement({
           }}
         />
       ) : null}
-      {/* flex-1 in every region: the wrapper above carries the instance's
-          flexGrow/Shrink/Basis, and this inner box must actually fill it
-          or a growing element (omnibar in the status bar) allocates space
-          its content never receives. Children keep their natural size
-          unless they opt into w-full/flex-1 themselves. */}
+      {/* Grow to fill the wrapper in every region: the wrapper above
+          carries the instance's flexGrow/Shrink/Basis, and this inner
+          box must actually fill it or a growing element (omnibar in
+          the status bar) allocates space its content never receives.
+          In the bars the basis is auto, not flex-1's 0%: the wrapper's
+          intrinsic size must carry the content's measured basis (the
+          global toolbar's full action row) or its allocation follows
+          the partitioned visible row and collapses to More+help.
+          Sidebar keeps flex-1 (column sizing contract above).
+          Children keep their natural size unless they opt into
+          w-full/flex-1 themselves. */}
       <div
-        className={`flex min-w-0 flex-1 ${
+        className={`flex min-w-0 ${region === 'sidebar' ? 'flex-1' : 'flex-[1_1_auto]'} ${
           region === 'sidebar'
             ? // Collapsed rail: centre fixed-width children (the 24/28/32px
               // sidebar toggle) in the 32px column instead of left-aligning

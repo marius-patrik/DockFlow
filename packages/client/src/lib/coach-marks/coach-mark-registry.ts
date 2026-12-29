@@ -41,3 +41,6 @@ export const COACH_MARKS: CoachMark[] = [
 ];
 
 export const COACH_MARK_IDS: string[] = COACH_MARKS.map((mark) => mark.id);
+
+/** localStorage key holding the seen coach-mark ids (JSON array). */
+export const COACH_MARK_STORAGE_KEY = 'dockflow-coach-marks-v1';

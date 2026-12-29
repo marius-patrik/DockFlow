@@ -70,7 +70,7 @@ export function OtpConfigEditor({
       </div>
       <div className="grid grid-cols-3 gap-2">
         <div className="flex flex-col gap-1">
-          <Label className="text-xs text-muted-foreground">
+          <Label htmlFor="keychain-otp-kind" className="text-xs text-muted-foreground">
             {t('keychain.otp.kind', { defaultValue: 'Type' })}
           </Label>
           <Select
@@ -79,7 +79,7 @@ export function OtpConfigEditor({
               if (next) onChange({ ...config, kind: next as OtpSecretConfig['kind'] });
             }}
           >
-            <SelectTrigger className="h-8 w-full">
+            <SelectTrigger id="keychain-otp-kind" className="h-8 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -89,7 +89,7 @@ export function OtpConfigEditor({
           </Select>
         </div>
         <div className="flex flex-col gap-1">
-          <Label className="text-xs text-muted-foreground">
+          <Label htmlFor="keychain-otp-algorithm" className="text-xs text-muted-foreground">
             {t('keychain.otp.algorithm', { defaultValue: 'Algorithm' })}
           </Label>
           <Select
@@ -98,7 +98,7 @@ export function OtpConfigEditor({
               if (next) onChange({ ...config, algorithm: next as OtpSecretConfig['algorithm'] });
             }}
           >
-            <SelectTrigger className="h-8 w-full">
+            <SelectTrigger id="keychain-otp-algorithm" className="h-8 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
