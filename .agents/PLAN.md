@@ -70,7 +70,7 @@ updated: 2026-12-29
 | 32. Licensed colour books import only | P1 | no | — | `.agents/notes/requirements/illustrator.md` | Licensed books import-only; Pantone stays user-supplied · Issue #330 |
 | 33. Install Stryker mutation testing | P1 | no | — | `.agents/notes/plans/autonomy.md` | Blocked: @stryker-mutator/core dependency approval needed; status/config adapter at .dev/scripts/mutation-status.ts (bun run test:mutation) · Issue #327 |
 | 34. Purge source-snippet test pins | P1 | no | — | .dev/tests/unit/ | Rules audit 2026-12-29: 451+ source toContain/toMatch in 76 files; replace by class with behavioural/registry/output tests or delete · Issue #206 |
-| 35. Replace catalogue floors with ID-set checks | P1 | no | — | .dev/tests/unit/ | 343 length floors; assert exact ID sets, uniqueness and handler resolution · Issue #206 |
+| 35. Replace catalogue floors with ID-set checks | P1 | yes | `agent/slot-12-percy-odd-35-47` | .dev/tests/unit/ | Measured 2026-12-29: 336 length floors in 188 files, 36 catalogue-constant floors in 31 files converting to exact ID sets + uniqueness + handler resolution on branch; remainder behavioural floors · Issue #206 |
 | 36. Delete stale settings.json schema duplicate | P1 | no | — | settings.json, .dev/tests/unit/ | 408-key stale duplicate ships in archive; settings.yaml only, tests/package-server use YAML · Issue #206 |
 | 37. Strangler package and plugin extraction | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md`, `.agents/notes/plans/cordis-plugin-system.md` | Approved programme; extract app by app riding other work, make each a plugin while extracting · Issue #319, Issue #570 |
 | 38. Extract shared core package from client | P1 | no | — | packages/ | Server imports client 1143x, engines+db in client; core package, server-side processing · Issue #206 |
@@ -82,7 +82,7 @@ updated: 2026-12-29
 | 44. Run smoke tests in app container in CI | P1 | no | — | .github/workflows/ci.yml, .dev/scripts/ | 71 smokes on runner, Postgres only containerised; app image + smokes against it · Issue #206 |
 | 45. Remove PR-arming from branch hygiene | P1 | no | — | `.dev/scripts/branch-hygiene.ts`, `.dev/scripts/landing-policy.ts` | Landing tooling now serial direct-push; hygiene/policy still arm batch PRs and encode ready-PR-pile trigger · Issue #206 |
 | 46. Unify version scheme across manifests | P1 | no | — | package.json, apps/ | AGENTS semver-sum vs 0.1.count vs release 0.0.count; stamp every manifest · Issue #206 |
-| 47. Retire implemented and unreferenced plans | P1 | no | — | .agents/notes/plans/ | 294 plans, 80 implemented-status, 25 unreferenced; requirements or delete, fix plans index · Issue #206 |
+| 47. Retire implemented and unreferenced plans | P1 | yes | `agent/slot-12-percy-odd-35-47` | .agents/notes/plans/ | Measured 2026-12-29: 267 plans, 61 implemented-status, 6 unreferenced outside plans/; retiring implemented slice plans carried by requirements on branch, fixing index · Issue #206 |
 | 48. Wire or delete unwired quality gates | P1 | no | — | .dev/scripts/verify.ts | density/visual/checklist-duplicates/test-weakening unwired; strict thresholds are arbitrary numbers · Issue #206 |
 | 49. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `packages/server/src/` | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #315 |
 | 50. DB slice 5 workspace_id backfill | P1 | no | — | `packages/client/src/db/workspace-schema.ts`, `packages/server/src/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 |
