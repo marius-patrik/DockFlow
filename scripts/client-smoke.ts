@@ -146,21 +146,38 @@ try {
 
   // --- Sign in with the fixed test account (create on first run) ---------
   where = 'sign-in';
-  const signInButtons = page.locator('button', { hasText: 'Sign in' });
-  let signInButton = signInButtons.first();
-  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
-    if (
-      await signInButtons
-        .nth(i)
-        .isVisible()
-        .catch(() => false)
-    ) {
-      signInButton = signInButtons.nth(i);
-      break;
+  // Exact text only: the statusbar's "sign in for git" also contains
+  // "Sign in" (case-insensitive substring) and opens the branch menu,
+  // not the auth dialog — matching it made every CI smoke run click
+  // the statusbar four times and report "auth dialog did not open"
+  // while the real account button sat in the collapsed sidebar
+  // (same trap e2e-flow.ts already guards against).
+  const signInButtons = page.locator('button', { hasText: /^Sign in$/ });
+  const visibleSignInButton = async () => {
+    for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+      if (
+        await signInButtons
+          .nth(i)
+          .isVisible()
+          .catch(() => false)
+      )
+        return signInButtons.nth(i);
     }
+    return undefined;
+  };
+  // Expand the sidebar when the default layout collapsed it, as a user
+  // would to reach the account Sign in button; retry the expand until
+  // the button is actually visible.
+  for (let attempt = 0; attempt < 4 && !(await visibleSignInButton()); attempt++) {
+    const showSidebar = page.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+    if ((await showSidebar.count().catch(() => 0)) === 0) break;
+    await domClick(showSidebar);
+    await page.waitForTimeout(1_200);
   }
-  if ((await signInButtons.count().catch(() => 0)) > 0) {
+  if (await visibleSignInButton()) {
     for (let attempt = 0; attempt < 4; attempt++) {
+      const signInButton = await visibleSignInButton();
+      if (!signInButton) break;
       await domClick(signInButton);
       const opened = await page
         .locator('#auth-email')
