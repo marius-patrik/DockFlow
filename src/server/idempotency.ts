@@ -71,7 +71,7 @@ export function idempotencyExpiry(now: Date = new Date()): Date {
 
 type Db = ReturnType<typeof requireDb>;
 
-export interface IdempotencySweepResult {
+interface IdempotencySweepResult {
   deleted: number;
   batches: number;
 }

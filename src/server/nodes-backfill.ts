@@ -26,7 +26,7 @@ import type { requireDb } from './procedure';
 
 type Db = ReturnType<typeof requireDb>;
 
-export const NODE_BACKFILL_KINDS = [
+const NODE_BACKFILL_KINDS = [
   'document',
   'diagram',
   'slide',
@@ -35,7 +35,7 @@ export const NODE_BACKFILL_KINDS = [
   'cad',
   'blender',
 ] as const;
-export type NodeBackfillKind = (typeof NODE_BACKFILL_KINDS)[number];
+type NodeBackfillKind = (typeof NODE_BACKFILL_KINDS)[number];
 
 /** Deterministic UUID (RFC 9562 v8 layout) for a legacy document row. */
 export function legacyNodeId(ownerId: string, kind: NodeBackfillKind, sourceId: number): string {
@@ -53,7 +53,7 @@ export function legacyNodeId(ownerId: string, kind: NodeBackfillKind, sourceId: 
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export interface NodeBackfillSource {
+interface NodeBackfillSource {
   kind: NodeBackfillKind;
   rows: readonly { id: number; ownerId: string; name: string; createdAt: Date; updatedAt: Date }[];
 }
@@ -80,7 +80,7 @@ export function planNodeBackfill(sources: readonly NodeBackfillSource[]) {
   return [...planned.values()];
 }
 
-export interface NodeBackfillResult {
+interface NodeBackfillResult {
   scanned: number;
   inserted: number;
   byKind: Record<string, { scanned: number; inserted: number }>;

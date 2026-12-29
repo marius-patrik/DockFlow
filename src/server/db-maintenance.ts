@@ -14,13 +14,13 @@ import { backfillNodes } from './nodes-backfill';
  * hourly; `0` disables, e.g. for a dedicated maintenance host).
  */
 
-export interface DbMaintenanceResult {
+interface DbMaintenanceResult {
   nodesInserted: number;
   blobsDeleted: number;
   idempotencyDeleted: number;
 }
 
-export async function runDbMaintenance(
+async function runDbMaintenance(
   log: (message: string) => void = (message) => console.log(message),
 ): Promise<DbMaintenanceResult | null> {
   const db = getDb();

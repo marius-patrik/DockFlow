@@ -35,7 +35,7 @@ export type AuditOutboxTx = Parameters<Parameters<Db['transaction']>[0]>[0];
 const ACTOR_TYPES: ReadonlySet<string> = new Set(['user', 'token', 'system']);
 const SENSITIVE_KEY =
   /(^|[-_])(token|secret|password|passwd|credential|credentials|authorization|cookie)($|[-_])|api[-_]?key|private[-_]?key|access[-_]?token|refresh[-_]?token|session[-_]?token/i;
-export const REDACTED = '[redacted]';
+const REDACTED = '[redacted]';
 
 /** Deep-copy a JSON-shaped value with secret-shaped keys redacted. */
 export function redactAuditValue(value: unknown): unknown {

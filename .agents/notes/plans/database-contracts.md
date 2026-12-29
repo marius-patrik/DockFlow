@@ -294,6 +294,16 @@ CREATE POLICY tenant_isolation ON nodes
   attempt cross-workspace read/write/join/update/delete, unset-
   context, app-role-vs-owner, share-path access, FK-to-other-tenant
   insert (composite FK rejects). RLS without this suite is a hope.
+  Landed for the workspace tables as
+  `.dev/scripts/workspace-rls-smoke.ts` (verify build shard, real
+  Postgres, fresh non-owner NOBYPASSRLS role): membership inside
+  policies is answered by the SECURITY DEFINER helper
+  `dockflow_private.has_workspace_role` (`src/server/db/rls-helpers.ts`,
+  migration `0006_workspace_rls_helpers`), because a policy subquery
+  on `workspace_members` recurses infinitely; invite acceptance
+  exposes exactly the presented token hash via the
+  `app.invite_token_hash` GUC. Composite-FK cases arrive with
+  `workspace_id` on tenant tables.
 
 ## 5. JSONB contract
 
@@ -511,8 +521,13 @@ Foundation landed 2026-12-28 (DB-8 slice 1): catalogue tables in
 node/workspace FKs follow DB-4/DB-2) and the local `BlobStore` in
 `src/server/blob-store.ts` (sha256 dedup, atomic put, digest-verified
 get, quota gate, derived-refcount GC selection with 7-day grace).
-Upload-flow wiring, music/video registration, the GC job and the S3
-implementation are the remaining DB-8 steps.
+Upload-flow wiring (`blobs.upload`/`versions`/`download` procedures +
+`src/server/blob-upload.ts`, membership-gated, quota-checked,
+digest-verified, audited in the upload transaction) and the GC job
+(hourly maintenance in `src/server/db-maintenance.ts`, advisory-locked
+against concurrent uploads) are wired and integration-tested
+(`.dev/scripts/db-wiring-smoke.ts`). Music/video registration and the
+S3 implementation are the remaining DB-8 steps.
 
 ```sql
 blobs(sha256 text PK, size bigint NOT NULL, content_type text,

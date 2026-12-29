@@ -38,7 +38,7 @@ export class BlobUploadError extends Error {
   }
 }
 
-export interface BlobUploadInput {
+interface BlobUploadInput {
   userId: string;
   workspaceId: string;
   /** Existing node to version; omitted creates a `file` node. */
@@ -52,7 +52,7 @@ export interface BlobUploadInput {
   quotaBytes?: number | null;
 }
 
-export interface BlobUploadResult {
+interface BlobUploadResult {
   sha256: string;
   sizeBytes: number;
   storageKey: string;
@@ -192,7 +192,7 @@ export async function uploadBlob(
   });
 }
 
-export interface BlobGcResult {
+interface BlobGcResult {
   candidates: number;
   deletedRows: number;
   deletedBytes: number;
