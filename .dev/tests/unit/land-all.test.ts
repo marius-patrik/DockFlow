@@ -451,7 +451,11 @@ describe('land-all / merge-queue in real git repos', () => {
     try {
       repo.branchWith('screenshots', 'shots.txt', 'shots\n');
       repo.branchWith('agent/ok', 'ok.txt', 'ok\n');
-      for (const args of [['--limit', '-1'], ['--limit', '0'], ['--limit', 'many']]) {
+      for (const args of [
+        ['--limit', '-1'],
+        ['--limit', '0'],
+        ['--limit', 'many'],
+      ]) {
         const refused = repo.run('land-all.ts', ...args);
         expect(refused.code).toBe(2);
         expect(refused.out).toContain('--limit');
@@ -532,5 +536,4 @@ describe('land-all / merge-queue in real git repos', () => {
       repo.cleanup();
     }
   });
-
 });

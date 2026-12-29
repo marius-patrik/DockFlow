@@ -463,16 +463,13 @@ export async function verifyTree(dir: string, fromRef: string): Promise<string |
  * once before the direct push instead of pushing unverified.
  * Checkouts without a preflight script (temp repos) pass.
  */
-export function batchPreflightGate(
-  remote: string,
-): (dir: string) => Promise<string | null> {
+export function batchPreflightGate(remote: string): (dir: string) => Promise<string | null> {
   return async (dir) => {
     const pkgPath = path.join(dir, 'package.json');
     if (!existsSync(pkgPath)) return null;
     let scripts: Record<string, string> | undefined;
     try {
-      scripts = (JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: typeof scripts })
-        .scripts;
+      scripts = (JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: typeof scripts }).scripts;
     } catch {
       return 'package.json does not parse; batch held unpushed';
     }
@@ -482,8 +479,7 @@ export function batchPreflightGate(
       stdout: 'pipe',
       stderr: 'pipe',
     });
-    const out =
-      (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+    const out = (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
     return (await proc.exited) === 0 ? null : `batch preflight failed:\n${out.slice(-3000)}`;
   };
 }
