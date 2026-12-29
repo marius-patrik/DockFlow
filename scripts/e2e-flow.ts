@@ -95,6 +95,9 @@ try {
   );
 
   const firstSuccessStart = Date.now();
+  const laps: string[] = [];
+  const lap = (label: string) =>
+    laps.push(`${label} ${((Date.now() - firstSuccessStart) / 1000).toFixed(1)}s`);
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   // Exact text only: the statusbar's "sign in for git" also contains
   // "Sign in" (case-insensitive substring) and opens no auth dialog —
@@ -117,6 +120,7 @@ try {
       { timeout: 90_000 },
     )
     .catch(() => undefined);
+  lap('shell');
   check('shell renders', (await bodyText()).includes('Dockflow'));
   await dismissServerDialog();
   // Expand the sidebar when the default layout collapsed it, as a user
@@ -191,6 +195,7 @@ try {
       if (opened) break;
       if (attempt === 3) throw new Error('auth dialog did not open');
     }
+    lap('auth-dialog');
     await page.locator('#auth-email').fill(EMAIL);
     await page.locator('#auth-password').fill(PASSWORD);
     const filled = await page
@@ -205,14 +210,30 @@ try {
       .catch(() => 'evaluate failed');
     authDiagnostics.push(`auth-filled: ${filled}`);
     await page.locator('#auth-password').press('Enter');
-    await page
-      .locator('#auth-email')
-      .waitFor({ state: 'hidden', timeout: 20_000 })
-      .catch(() => undefined);
+    lap('auth-submitted');
+    // Poll for the outcome: dialog closes on success (slow on a dev
+    // server compiling the signed-in shell), or shows the incorrect-
+    // credentials error when the account does not exist yet. A fixed
+    // 20s hidden-wait fell through to the create-account path on a
+    // slow-but-successful sign-in and burned another 30s there.
+    for (let waited = 0; waited < 90_000; waited += 1000) {
+      const emailVisible = await page
+        .locator('#auth-email')
+        .isVisible()
+        .catch(() => false);
+      if (!emailVisible) break;
+      const text = await page
+        .locator('[role="dialog"]')
+        .first()
+        .innerText({ timeout: 1000 })
+        .catch(() => '');
+      if (/incorrect|failed/i.test(text)) break;
+      await page.waitForTimeout(1000);
+    }
     const dialogText = await page
       .locator('[role="dialog"]')
       .first()
-      .innerText()
+      .innerText({ timeout: 1000 })
       .catch(() => '');
     authDiagnostics.push(
       `auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
@@ -250,6 +271,7 @@ try {
   const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
   const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
   if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);
+  lap('signed-in');
   check(
     'sign in with test account',
     signedIn,
@@ -445,6 +467,7 @@ try {
     await showSidebar.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
     await page.waitForTimeout(1200);
   }
+  lap('layout');
   const explorerOpened = await openPanel('Explorer', async () =>
     (await bodyText()).includes('package.json'),
   );
@@ -456,7 +479,12 @@ try {
     elapsedMs: Date.now() - firstSuccessStart,
     succeeded: explorerOpened === true,
   });
-  check('first success within 60s (headless)', firstSuccess.met, firstSuccess.detail);
+  lap('explorer');
+  check(
+    'first success within 60s (headless)',
+    firstSuccess.met,
+    `${firstSuccess.detail} laps: ${laps.join(', ')} auth: ${authResponses.join(' | ')}`,
+  );
   await openPanel('Preferences', async () =>
     page
       .locator('[data-setting-key], input[placeholder*="Search" i]')
