@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
 import { BrowserIcons, toolbarIcon } from '@/components/browser/icons';
-import { displayUrl } from '@/lib/browser-url';
+import { displayUrl, siteIdentity } from '@/lib/browser-url';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ToolbarContributions } from '@/lib/toolbar';
 
@@ -29,6 +29,9 @@ interface BrowserToolbarOptions {
   stop: () => void;
   t: TFunction;
   toggleBookmark: () => Promise<void>;
+  bookmarkToFolder: () => Promise<void>;
+  addToReadingList: () => void;
+  setPermissionsOpen: Dispatch<SetStateAction<boolean>>;
   toggleEruda: () => Promise<void>;
   toggleSidebar: () => void;
   url: string;
@@ -68,6 +71,9 @@ export function buildBrowserToolbarContributions(
     stop,
     t,
     toggleBookmark,
+    bookmarkToFolder,
+    addToReadingList,
+    setPermissionsOpen,
     toggleEruda,
     toggleSidebar,
     url,
@@ -102,6 +108,27 @@ export function buildBrowserToolbarContributions(
             separatorBefore: true,
             disabled: url === 'about:newtab',
             onSelect: () => void toggleBookmark(),
+          },
+          {
+            id: 'browser.bookmark-folder',
+            label: t('browser.bookmarkToFolder'),
+            icon: toolbarIcon(BrowserIcons.bookmark),
+            disabled: url === 'about:newtab',
+            onSelect: () => void bookmarkToFolder(),
+          },
+          {
+            id: 'browser.reading-list-add',
+            label: t('browser.addToReadingList'),
+            icon: toolbarIcon(BrowserIcons.pdf),
+            disabled: url === 'about:newtab',
+            onSelect: addToReadingList,
+          },
+          {
+            id: 'browser.site-permissions',
+            label: t('browser.sitePermissions'),
+            icon: toolbarIcon(BrowserIcons.lock),
+            disabled: url === 'about:newtab',
+            onSelect: () => setPermissionsOpen(true),
           },
           {
             id: 'browser.download-page',
@@ -289,7 +316,7 @@ export function buildBrowserToolbarContributions(
             ? t('browser.privateTab')
             : url === 'about:newtab'
               ? t('browser.newTab')
-              : `${displayUrl(url)}${adBlock ? ` · ${t('browser.adBlockOn')}` : ''}${extensionPresent ? ` · ${t('browser.extension')}` : ''}`
+              : `${displayUrl(url)} · ${t(`browser.identity.${siteIdentity(url).kind}`)}${adBlock ? ` · ${t('browser.adBlockOn')}` : ''}${extensionPresent ? ` · ${t('browser.extension')}` : ''}`
         }`,
         icon: toolbarIcon(isPrivate ? BrowserIcons.privateTab : BrowserIcons.shield),
       },

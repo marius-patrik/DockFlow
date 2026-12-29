@@ -17,4 +17,9 @@ export { isPdfUrl } from './browser-url/is-pdf-url';
 export { normalizeOmniboxInput } from './browser-url/normalize-omnibox-input';
 export { proxiedUrl } from './browser-url/proxied-url';
 export { searchUrl } from './browser-url/search-url';
+export {
+  type SiteIdentity,
+  type SiteIdentityKind,
+  siteIdentity,
+} from './browser-url/site-identity';
 export { unproxiedUrl } from './browser-url/unproxied-url';

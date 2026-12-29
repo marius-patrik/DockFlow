@@ -4,6 +4,7 @@
  */
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import {
   type DocumentComment,
   type DocumentMode,
@@ -17,9 +18,15 @@ import {
   type PandocFormat,
   type PandocInputFormat,
 } from '@/lib/document';
+import {
+  checkCompatibility,
+  type FidelityFeature,
+  scanDocumentFeatures,
+} from '@/lib/document/file-formats';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
 import { base64ToBytes, bytesToBase64 } from '@/lib/pdf';
+import { useSetting } from '@/lib/settings';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';
 
@@ -66,9 +73,52 @@ export function useDocumentExport({
   pandoc,
   stateRef,
 }: UseDocumentExportOptions) {
+  const warnLossyValue = useSetting('document.warnLossyExport');
+  const warnLossyExport = warnLossyValue !== false;
   const exportAs = useCallback(
     async (format: 'pdf' | 'docx' | 'odt' | 'md' | 'tex' | 'html' | 'typ' | 'txt') => {
       const base = title.replace(/\.[^.]+$/, '') || 'document';
+      // Fidelity warning before a lossy export (UX Document P0): the
+      // compatibility checker runs over the features actually present,
+      // and nothing is written until the user accepts the loss.
+      if (warnLossyExport) {
+        const current = stateRef.current;
+        const features = new Set<FidelityFeature>(scanDocumentFeatures(current.docJson));
+        if (current.comments.length > 0) features.add('comments');
+        if (current.customStyles.length > 0) features.add('styles');
+        const report = checkCompatibility(format, [...features]);
+        if (report.issues.length > 0) {
+          const accepted = await requestConfirm({
+            title: t('document.exportFidelityTitle', {
+              format: format.toUpperCase(),
+              defaultValue: 'Export to {{format}} will change some content',
+            }),
+            description: `${t('document.exportFidelityScore', {
+              score: report.fidelityScore,
+              defaultValue: 'Fidelity {{score}}%.',
+            })} ${report.issues
+              .map(
+                (issue) =>
+                  `${t(`document.formatsFeature.${issue.feature}`, issue.feature)} — ${t(
+                    `document.formatsOutcome.${issue.outcome}`,
+                    issue.outcome,
+                  )}`,
+              )
+              .join('; ')}`,
+            actionLabel: t('document.exportAnyway', 'Export anyway'),
+            cancelLabel: t('document.cancel', 'Cancel'),
+          });
+          if (!accepted) return;
+        }
+      }
+      const progressId = toast.add({
+        type: 'loading',
+        title: t('document.exporting', {
+          format: format.toUpperCase(),
+          defaultValue: 'Exporting {{format}}…',
+        }),
+        description: t('document.exportConverting', 'Converting on the server…'),
+      });
       try {
         if (format === 'pdf') {
           downloadBytes(
@@ -76,12 +126,26 @@ export function useDocumentExport({
             `${base}.pdf`,
             EXPORT_MIME.pdf ?? 'application/pdf',
           );
+          toast.update(progressId, {
+            type: 'success',
+            title: t('document.exported', {
+              file: `${base}.pdf`,
+              defaultValue: 'Exported {{file}}',
+            }),
+          });
           return;
         }
         const current = stateRef.current;
         if (format === 'typ') {
           const source = await withPageSetupSource(await toTypstBody(), current.pageSetup);
           downloadText(source, `${base}.typ`);
+          toast.update(progressId, {
+            type: 'success',
+            title: t('document.exported', {
+              file: `${base}.typ`,
+              defaultValue: 'Exported {{file}}',
+            }),
+          });
           return;
         }
         const to: PandocFormat =
@@ -111,6 +175,13 @@ export function useDocumentExport({
             `${base}.${format}`,
             EXPORT_MIME[format] ?? 'application/octet-stream',
           );
+          toast.update(progressId, {
+            type: 'success',
+            title: t('document.exported', {
+              file: `${base}.${format}`,
+              defaultValue: 'Exported {{file}}',
+            }),
+          });
           return;
         }
         const result = await pandoc(from, to, input, false, to === 'html');
@@ -127,8 +198,16 @@ export function useDocumentExport({
             EXPORT_MIME[format] ?? 'application/octet-stream',
           );
         }
+        toast.update(progressId, {
+          type: 'success',
+          title: t('document.exported', {
+            file: `${base}.${format}`,
+            defaultValue: 'Exported {{file}}',
+          }),
+        });
       } catch (error) {
-        toast.add({
+        toast.update(progressId, {
+          type: 'error',
           title: t('document.exportFailed', 'Export failed'),
           description: error instanceof Error ? error.message : String(error),
         });
@@ -145,6 +224,7 @@ export function useDocumentExport({
       toTypstBody,
       withPageSetupSource,
       stateRef.current,
+      warnLossyExport,
     ],
   );
 

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BrowserBookmark, BrowserDownload, BrowserHistoryEntry } from '@/lib/browser-client';
+import type { ReadingListEntry } from '@/lib/browser-reading-list/reading-list-entry';
 import { displayUrl, hostnameOf } from '@/lib/browser-url';
 
 /**
@@ -14,7 +15,7 @@ import { displayUrl, hostnameOf } from '@/lib/browser-url';
  * the Agent panel's conversation sidebar (shell surface vars, h-7 rows).
  */
 
-export type BrowserSidebarTab = 'history' | 'bookmarks' | 'downloads';
+export type BrowserSidebarTab = 'history' | 'bookmarks' | 'downloads' | 'reading';
 
 interface BrowserSidebarProps {
   tab: BrowserSidebarTab;
@@ -22,6 +23,9 @@ interface BrowserSidebarProps {
   history: BrowserHistoryEntry[];
   bookmarks: BrowserBookmark[];
   downloads: BrowserDownload[];
+  readingList: ReadingListEntry[];
+  onToggleRead: (url: string, read: boolean) => void;
+  onRemoveReading: (url: string) => void;
   loading: boolean;
   onNavigate: (url: string) => void;
   onOpenInNewTab: (url: string) => void;
@@ -61,6 +65,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
     { id: 'history', label: t('browser.history'), icon: BrowserIcons.history },
     { id: 'bookmarks', label: t('browser.bookmarks'), icon: BrowserIcons.bookmark },
     { id: 'downloads', label: t('browser.downloads'), icon: BrowserIcons.downloads },
+    { id: 'reading', label: t('browser.readingList'), icon: BrowserIcons.pdf },
   ];
 
   const row = (
@@ -187,6 +192,51 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           ) : (
             <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
               {t('browser.noBookmarks')}
+            </p>
+          )
+        ) : props.tab === 'reading' ? (
+          props.readingList.filter((entry) => matches(entry.title, entry.url)).length > 0 ? (
+            props.readingList
+              .filter((entry) => matches(entry.title, entry.url))
+              .map((entry) => (
+                <div
+                  key={`r-${entry.url}`}
+                  className={`group flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${entry.read ? 'opacity-50' : ''}`}
+                >
+                  <Tip content={entry.url}>
+                    <Button
+                      variant="plain"
+                      size="none"
+                      type="button"
+                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                      onClick={() => {
+                        props.onToggleRead(entry.url, true);
+                        props.onNavigate(entry.url);
+                      }}
+                      onAuxClick={(event) => {
+                        if (event.button === 1) props.onOpenInNewTab(entry.url);
+                      }}
+                    >
+                      <Favicon url={entry.url} />
+                      <span className="min-w-0 flex-1 truncate">
+                        {entry.title || displayUrl(entry.url)}
+                      </span>
+                      <span className="max-w-24 shrink-0 truncate text-caption text-(--shell-foreground)/50">
+                        {entry.read ? t('browser.readingRead') : hostnameOf(entry.url)}
+                      </span>
+                    </Button>
+                  </Tip>
+                  <BrowserIconButton
+                    icon={BrowserIcons.close}
+                    label={t('browser.remove')}
+                    onClick={() => props.onRemoveReading(entry.url)}
+                    className="size-5 opacity-0 group-hover:opacity-100"
+                  />
+                </div>
+              ))
+          ) : (
+            <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
+              {t('browser.noReadingList')}
             </p>
           )
         ) : props.downloads.length > 0 ? (

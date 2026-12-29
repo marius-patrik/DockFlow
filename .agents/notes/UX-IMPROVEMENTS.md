@@ -2008,16 +2008,33 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   unit tests in `tests/unit/panel-ux.test.ts`.)
 
 ### Browser
-- [ ] **P0** Address bar: lock/identity, search vs URL clarity, history
-  suggestions, per-site permissions UI.
-- [ ] **P0** Load progress, failure page with cause + retry + open
-  externally; download shelf with progress/open/reveal.
-- [ ] **P1** Bookmarks bar/folders, reading list, find-in-page, zoom per
-  site, private-mode unmistakable chrome. (Zoom per site live: remembered
-  per origin, applied on navigation, forgotten at the default, never
-  recorded in private tabs — `src/lib/browser-zoom/`, unit tests 4/4.
-  Bookmarks bar/reading list/private chrome remain.)
+- [x] **P0** Address bar: lock/identity, search vs URL clarity, history
+  suggestions, per-site permissions UI. (Site identity from the real URL —
+  secure lock / not-secure / local / internal — in the omnibar mode label
+  and status bar, `src/lib/browser-url/site-identity.ts`; suggestions label
+  Open address vs Search for, grouped Bookmarks/History/Search; per-site
+  permissions dialog enforces pop-ups/downloads/autofill in the page-event
+  bridge and camera/mic/location/clipboard/fullscreen/autoplay via the
+  iframe Permissions-Policy, persisted per origin, session-only in private
+  tabs — `src/lib/browser-permissions/`, unit tests in
+  `tests/unit/browser-panel-ux.test.ts`.)
+- [x] **P0** Load progress, failure page with cause + retry + open
+  externally; download shelf with progress/open/reveal. (Indeterminate
+  load-progress bar, `browser.loadProgress`; load/engine failures render a
+  failure page with cause, Retry and Open externally instead of a toast;
+  download shelf tracks this tab's downloads downloading/complete/failed
+  with Open (document/editor) and Reveal in Files, `browser.downloadShelf`.)
+- [x] **P1** Bookmarks bar/folders, reading list, find-in-page, zoom per
+  site, private-mode unmistakable chrome. (Bookmarks bar grouped unfiled
+  first then folders alphabetically, `browser.bookmarksBar`, bookmark-to-
+  folder prompt writes the account folder; reading list in the sidebar
+  with read state, never saved from private tabs; find-in-page and per-site
+  zoom already live; private tabs carry an unmistakable banner,
+  `browser.privateBanner`, plus private omnibar/status identity.)
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
+  (Vertical tab bars via `appearance.tabBarPosition` left/right and panel
+  picture-in-picture via the window command already live; named/coloured
+  browser tab groups remain.)
 
 ### Keychain
 - [x] **P0** Lock/unlock states unmistakable; auto-lock countdown;
@@ -2060,13 +2077,26 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   revocation — that is new implementation, held by the TODO freeze.)
 
 ### Document (+ Sheet/Slide when built)
-- [ ] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
-  conversion progress + fidelity warnings before lossy export.
-- [ ] **P0** Styles/outline/word-count/find-replace; comments +
-  track-changes states; page setup preview.
-- [ ] **P1** Template gallery with real previews, recent documents,
-  version history, print preview.
+- [x] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
+  conversion progress + fidelity warnings before lossy export. (Mode menu
+  + status label name the active mode; save status in the status bar;
+  export runs the compatibility checker over features actually present and
+  asks before flattening/dropping any of them, `document.warnLossyExport`,
+  then reports converting → exported/failed as a progress toast.)
+- [x] **P0** Styles/outline/word-count/find-replace; comments +
+  track-changes states; page setup preview. (Sidebar Styles/Outline/
+  Comments tabs, word-count status + dialog, find/replace bar, review bar
+  track-changes states; Page tab now draws a true-aspect page preview with
+  margin box, header/footer and page number, `DocumentPagePreview`.)
+- [x] **P1** Template gallery with real previews, recent documents,
+  version history, print preview. (Empty-state template gallery renders
+  real mini previews with search/categories; Backstage carries recent
+  documents and version history with compare; print bar previews sheets
+  with margins, zoom and page navigation.)
 - [ ] **P2** Collaboration presence; citation/reference manager.
+  (Citation/reference manager live in the References bar — sources, styles,
+  bibliography; collaboration presence is local-only until the transport
+  lands, so the box stays open.)
 
 ### Settings / profiles / themes
 - [x] Covered in §7/§15; **P0** profile switch is instant, reversible,

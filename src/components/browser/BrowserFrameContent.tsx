@@ -20,6 +20,11 @@ interface BrowserFrameContentProps {
   onRestoreSession: (tabs: BrowserTabState[]) => void;
   savedSessionTabs: BrowserTabState[];
   setLoading: Dispatch<SetStateAction<boolean>>;
+  /** Page load failure cause; renders the failure page with retry. */
+  loadError: string | null;
+  onRetry: () => void;
+  /** Permissions-Policy allow value from per-site permissions. */
+  frameAllow: string;
   sourceText: string | null;
   tabId: string;
   title: string;
@@ -42,6 +47,9 @@ export function BrowserFrameContent(props: BrowserFrameContentProps) {
     onRestoreSession,
     savedSessionTabs,
     setLoading,
+    loadError,
+    onRetry,
+    frameAllow,
     sourceText,
     tabId,
     title,
@@ -49,15 +57,33 @@ export function BrowserFrameContent(props: BrowserFrameContentProps) {
   } = props;
   return (
     <>
-      {engineError ? (
-        <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+      {engineError || loadError ? (
+        <div
+          role="alert"
+          className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"
+        >
           <BrowserIcons.clear className="size-5" />
+          <p className="text-sm font-medium">{t('browser.loadFailed')}</p>
           <p className="max-w-md text-sm break-words whitespace-pre-wrap text-muted-foreground">
-            {t('browser.engineFailed')}: {engineError}
+            {engineError ? `${t('browser.engineFailed')}: ${engineError}` : loadError}
           </p>
-          <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
-            {t('browser.reload')}
-          </Button>
+          {url !== 'about:newtab' ? (
+            <p className="max-w-md truncate text-xs text-muted-foreground">{url}</p>
+          ) : null}
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button size="sm" onClick={() => (engineError ? window.location.reload() : onRetry())}>
+              {t('browser.retry')}
+            </Button>
+            {url !== 'about:newtab' ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}
+              >
+                {t('browser.openExternally')}
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : sourceText !== null ? (
         <div className="flex h-full flex-col">
@@ -92,7 +118,7 @@ export function BrowserFrameContent(props: BrowserFrameContentProps) {
           src={frameSrc}
           title={title || url}
           className="h-full w-full border-0 bg-white"
-          allow="autoplay; fullscreen"
+          allow={frameAllow}
           onLoad={() => setLoading(false)}
         />
       )}
