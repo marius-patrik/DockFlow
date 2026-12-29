@@ -27,7 +27,13 @@ host/user/path/port is a placeholder rendered by
 HOST/PORT) — no operator or machine is baked in. On a new host, set
 the variables below and run the installer — no file edits needed.
 `.dev/ops/ensure-stack.sh --check` names anything missing or invalid
-(home, bun, env file, public origin) before installing.
+(home, bun, env file, public origin, PITR retention) before
+installing. `DOCKFLOW_PUBLIC_URL` must be an origin only — scheme
+plus host[:port], no path/query/fragment/credentials — and
+`DOCKFLOW_PITR_RETENTION_DAYS` a positive integer. Rendering fails
+closed on any unrendered `@VAR@` placeholder, and installing
+verifies the backup/PITR timers actually enabled instead of
+reporting a healthy stack with backups silently off.
 
 ```sh
 # Preview what would be installed (no systemctl, no downloads):
@@ -167,7 +173,13 @@ grants stay in place, so re-applying is idempotent.
 `DATABASE_DIRECT_URL`/`DATABASE_REPLICA_URL`, when set, must also
 connect as the app role (or an equally contained read role), never
 the migrator/owner — the startup gate proves the primary pool, and
-a bypassing side connection would reopen the hole.
+a bypassing side connection would reopen the hole. `db:roles
+--check` names a direct/replica URL connecting as the migrator or
+panel role as a blocker (exit 1 even when the primary pool is
+enforced), and `--apply` refuses before any database change while
+one is set. The `.env` rewrite also collapses duplicate key lines,
+so a stale second `DATABASE_URL`/`DATABASE_RLS_ENFORCEMENT` line
+cannot override the flip depending on loader duplicate handling.
 
 Adopting reviewed migrations on a push-converged host database:
 `bun run db:migrate -- --record-applied-through <latest-tag>` verifies

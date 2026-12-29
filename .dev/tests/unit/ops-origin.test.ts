@@ -69,4 +69,58 @@ describe('parameterised ops origin (TODO row 47)', () => {
       rmSync(home, { recursive: true, force: true });
     }
   });
+
+  test('setup check rejects a public URL with a path and zero PITR retention', () => {
+    const home = mkdtempSync(path.join(tmpdir(), 'ops-home-'));
+    try {
+      const envFile = path.join(home, '.env');
+      writeFileSync(envFile, 'DATABASE_URL=postgres://dockflow@127.0.0.1:5432/dockflow\n');
+      const baseEnv = {
+        ...process.env,
+        HOME: home,
+        DOCKFLOW_HOME: home,
+        DOCKFLOW_ENV_FILE: envFile,
+      };
+      const withPath = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: { ...baseEnv, DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443/app' },
+      });
+      expect(withPath.status).toBe(1);
+      expect(withPath.stdout).toContain('must be an http(s) origin (no path');
+      const zeroRetention = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: {
+          ...baseEnv,
+          DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
+          DOCKFLOW_PITR_RETENTION_DAYS: '0',
+        },
+      });
+      expect(zeroRetention.status).toBe(1);
+      expect(zeroRetention.stdout).toContain(
+        'invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer',
+      );
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  test('render-only fails closed on an unrendered placeholder value', () => {
+    const out = mkdtempSync(path.join(tmpdir(), 'ops-render-'));
+    try {
+      const result = spawnSync('sh', [ensureStack, '--render-only', out], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          HOME: '/home/alice',
+          DOCKFLOW_HOME: '/home/@DOCKFLOW_HOME@',
+          DOCKFLOW_BUN_BIN: '/home/alice/.bun/bin/bun',
+          DOCKFLOW_EGRESS_PROXY: '',
+        },
+      });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('unrendered placeholder @DOCKFLOW_HOME@');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
