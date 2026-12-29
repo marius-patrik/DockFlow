@@ -84,7 +84,11 @@ schema and theme registry (see
 [settings-theme.md](settings-theme.md)): `general.panelToolbar`
 (auto/always/never — an app renders its own toolbar only when the
 global toolbar is not placed or visible), `general.appSearchInputs`
-as a preference separate from the omnibar,
+as a preference separate from the omnibar (every app search input is
+the one `AppSearchInput` component — same icon, inset and text size
+on Explorer, Search, Database, Repository, Keychain, Problems and
+Preferences; search-match highlighting is the one global `mark`
+mechanism driven by the `--search-match-*` theme tokens),
 `general.omnibarLocationSelector`, omnibar placement and backdrop, tab
 shape, highlight style, density, sidebar side and width (180–480),
 secondary-area side/width/toggle location, and motion. Profiles set
@@ -95,6 +99,12 @@ defaults as data; no profile gets special-case components.
 - One uniform spacing token (`--shell-spacing`) governs every gap,
   with one owner per container and per junction; tab style chooses
   shape only and one highlight token drives every active indication.
+- Explorer file/folder context menus keep primary verbs top-level
+  and collect secondary actions into New/Organize/Music submenus
+  (default grouping only; `general.contextMenu` regroups freely,
+  panel contributions duplicating target actions are deduped and the
+  rest collect into the Panel submenu). Explorer file names
+  left-align with their icon in tree, gallery and columns rows.
 - One button system and exactly three adjustable icon-size tokens
   serve the whole UI; animated icons respect reduced motion.
 - The titlebar carries no decorative window-control buttons, and

@@ -223,7 +223,13 @@ export function DirectoryNode({
           />
         </span>
         <FolderTypeIcon name={entry.name} open={open} />
-        <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
+        <span
+          className={
+            horizontalScrolling
+              ? 'min-w-0 flex-1 text-left whitespace-nowrap'
+              : 'min-w-0 flex-1 truncate text-left'
+          }
+        >
           {label}
         </span>
         {favourites.includes(entry.path) ? (

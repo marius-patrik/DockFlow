@@ -61,7 +61,7 @@ export function WorkspaceSearchResults({
   replacePreview?:
     | {
         replacement: string;
-        onReplaceSingle?: (result: SearchMatchResult) => void | undefined;
+        onReplaceSingle?: (result: SearchMatchResult) => undefined | undefined;
       }
     | undefined;
 }) {
@@ -166,12 +166,7 @@ export function WorkspaceSearchResults({
       const key = `${offset}-${segment.text}`;
       offset += segment.text.length;
       return segment.match ? (
-        <mark
-          key={key}
-          className="rounded-xs bg-[var(--search-match-background)] text-[var(--search-match-foreground,inherit)] outline outline-(length:--border-width) outline-[var(--search-match-border,transparent)]"
-        >
-          {segment.text}
-        </mark>
+        <mark key={key}>{segment.text}</mark>
       ) : (
         <span key={key}>{segment.text}</span>
       );

@@ -19,8 +19,12 @@ const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
         row: 'w-full min-w-0 shrink justify-start whitespace-normal text-left text-muted-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground',
         // Cards, tiles, canvas and row controls whose form is not button
-        // chrome: canonical focus/disabled behaviour, layout from className.
-        plain: 'min-w-0 shrink whitespace-normal',
+        // chrome: canonical focus/disabled behaviour, layout from
+        // className. Content starts at the left like `row` — a plain
+        // full-width row must never centre its label (file names in
+        // Explorer/Source Control/search rows); centred tiles opt in
+        // with justify-center in className, which wins the merge.
+        plain: 'min-w-0 shrink justify-start whitespace-normal text-left',
       },
       shape: {
         default: '',

@@ -108,7 +108,7 @@ function GalleryView(props: FileTreeViewsProps) {
         ) : (
           <FileTypeIcon name={entry.name} />
         )}
-        <span className="w-full min-w-0 truncate text-sm">{entry.name}</span>
+        <span className="w-full min-w-0 truncate text-left text-sm">{entry.name}</span>
         <span className="text-caption text-muted-foreground">
           {entry.type === 'directory' ? 'Folder' : formatPreviewSize(entry.size)}
         </span>
@@ -208,7 +208,7 @@ function Column({
               ) : (
                 <FileTypeIcon name={entry.name} />
               )}
-              <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+              <span className="min-w-0 flex-1 truncate text-left">{entry.name}</span>
               {entry.type === 'directory' ? (
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
               ) : null}

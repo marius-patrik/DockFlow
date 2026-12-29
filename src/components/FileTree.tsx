@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
+import { ChevronRight, FolderPlus, SquarePen } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
@@ -38,6 +39,7 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
+import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
 import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { parseFileFavourites } from '@/lib/file-tree/parse-file-favourites';
 import { parseFileTags } from '@/lib/file-tree/parse-file-tags';
@@ -500,7 +502,11 @@ export function FileTree({
             },
           ]
         : [];
-    return [
+    // Consolidated menu: primary verbs top-level, secondary actions in
+    // New / Organize / Music submenus (explorerActionGroup defaults;
+    // general.contextMenu config regroups freely). A multi-selection's
+    // bulk copy/cut/delete replace the single-item duplicates.
+    const actions: ToolbarAction[] = [
       ...bulk,
       ...(entry.type === 'file'
         ? [{ id: 'file.open', label: 'Open', onSelect: () => openFile(entry.path) }]
@@ -535,24 +541,29 @@ export function FileTree({
         icon: FolderPlus,
         onSelect: () => openDialog({ kind: 'create-folder', parentPath }),
       },
-      {
-        id: 'file.copy',
-        label: 'Copy',
-        icon: Copy,
-        separatorBefore: true,
-        onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'copy' }),
-      },
-      {
-        id: 'file.cut',
-        label: 'Cut',
-        icon: Scissors,
-        onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'cut' }),
-      },
+      ...(bulk.length === 0
+        ? [
+            {
+              id: 'file.copy',
+              label: 'Copy',
+              icon: Copy,
+              separatorBefore: true,
+              onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'copy' }),
+            },
+            {
+              id: 'file.cut',
+              label: 'Cut',
+              icon: Scissors,
+              onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'cut' }),
+            },
+          ]
+        : []),
       {
         id: 'file.paste',
         label: 'Paste',
         icon: ClipboardPaste,
         disabled: !fileClipboard,
+        disabledReason: fileClipboard ? undefined : 'Copy or cut a file first',
         onSelect: () => void pasteFilesInto(parentPath),
       },
       {
@@ -566,7 +577,6 @@ export function FileTree({
           ? t('panelStates.removeFavourite')
           : t('panelStates.addFavourite'),
         icon: Star,
-        separatorBefore: true,
         onSelect: () => toggleFavourite(entry.path),
       },
       {
@@ -581,14 +591,19 @@ export function FileTree({
         separatorBefore: true,
         onSelect: () => openDialog({ kind: 'rename', entry }),
       },
-      {
-        id: 'file.delete',
-        label: 'Delete',
-        icon: Trash2,
-        destructive: true,
-        onSelect: () => openDialog({ kind: 'delete', entry }),
-      },
+      ...(bulk.length === 0
+        ? [
+            {
+              id: 'file.delete',
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => openDialog({ kind: 'delete', entry }),
+            },
+          ]
+        : []),
     ];
+    return actions.map((action) => ({ ...action, group: explorerActionGroup(action.id) }));
   };
 
   useContextActions(['file', 'folder'], (target) => {
@@ -792,7 +807,8 @@ export function FileTree({
           <FileTypeIcon name={entry.name} />
           <span
             className={cn(
-              listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
+              'min-w-0 flex-1 text-left',
+              listHorizontalScrolling ? 'whitespace-nowrap' : 'truncate',
               decorationsColors &&
                 decorationFor(entry.path) &&
                 (decorationFor(entry.path) === 'U'
@@ -959,17 +975,14 @@ export function FileTree({
       }}
     >
       {!compact ? (
-        <div className="flex items-center gap-1 p-2 pb-1">
+        <div className="flex items-center justify-end gap-1 p-2 pb-1">
           {showSearchInput ? (
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Search files…"
-                className="h-8 pl-7"
-              />
-            </div>
+            <AppSearchInput
+              value={searchInput}
+              onValueChange={setSearchInput}
+              placeholder="Search files…"
+              className="flex-1"
+            />
           ) : null}
           <Tip
             content={t(showHidden ? 'panelStates.hideHiddenFiles' : 'panelStates.showHiddenFiles')}
