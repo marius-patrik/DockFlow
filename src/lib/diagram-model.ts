@@ -7,7 +7,7 @@ export { applyDiagramStylePreset } from './diagram/apply-diagram-style-preset';
 export { defaultNodeSize } from './diagram/default-node-size';
 export { detectDiagramType } from './diagram/detect-diagram-type';
 export type { DiagramComment } from './diagram/diagram-comment';
-export { DIAGRAM_STYLE_PRESETS, type DiagramStylePreset } from './diagram/diagram-style-presets';
+export { DIAGRAM_STYLE_PRESETS } from './diagram/diagram-style-presets';
 export { emptyModel } from './diagram/empty-model';
 export { generateMermaid } from './diagram/generate-mermaid';
 export { layoutModel } from './diagram/layout-model';

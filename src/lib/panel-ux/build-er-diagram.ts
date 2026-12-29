@@ -1,7 +1,7 @@
 import type { ErEdge, ErNode, ErTable } from './er-diagram-types';
 import { parseForeignKey } from './parse-foreign-key';
 
-export type { ErColumn, ErEdge, ErNode, ErTable } from './er-diagram-types';
+export type { ErEdge, ErNode, ErTable } from './er-diagram-types';
 
 export const ER_NODE_WIDTH = 220;
 const ER_HEADER_HEIGHT = 28;
