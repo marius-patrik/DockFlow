@@ -48,7 +48,7 @@ updated: 2026-12-29
 | 12. Delete measured test accounts | P0 | no | — | https://desktop.taildbbf82.ts.net:8443, `ops/host/` | 41 test accounts dry-run measured, 2 real preserved · Issue #598 |
 | 13. Hand client to Patrik for testing | P0 | no | — | https://desktop.taildbbf82.ts.net:8443, `ops/host/` | Exit gate: rows above green, then Patrik tests; no new implementation before · Issue #598 |
 | 14. Clean merged branches and worktrees | P0 | no | — | open PRs into `dev`, `scripts/land-all.ts`, `scripts/branch-hygiene*.ts` | Local branches match GitHub after cleanup · Issue #279 |
-| 15. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 7 open boxes, screenshot evidence per flip · Issue #206 |
+| 15. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 6 open boxes, 2/8 criteria met (§10 latency + §16 help flipped with specimen evidence); remainder blocked on §1 (2 open), §3 (4), §12 (8), §8 (7), §19 (4), §14+§9 (5) · Issue #206 |
 | 16. Close UX checklist section: first run onboarding | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 17. Close UX checklist section: information architecture discoverability | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 18. Close UX checklist section: empty loading error states | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |

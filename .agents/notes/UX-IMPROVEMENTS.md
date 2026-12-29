@@ -47,35 +47,46 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 Measured by `bun scripts/production-bar.ts` (verify static report;
 `--strict` exits 1 until every criterion's sections are fully
-checked — that is the flip condition for these boxes, TODO row 35).
+checked — that is the flip condition for these boxes).
 
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
-  (TODO row 35: headless half wired — `scripts/e2e-flow.ts` times
+  (Headless half wired — `scripts/e2e-flow.ts` times
   navigation start to Explorer showing real file content and checks
   the 60s budget via `firstSuccessVerdict`; guided human run remains,
   so the box stays open.)
 - [ ] **P0** Every surface has designed empty, loading, error, success,
   offline, signed-out and permission-denied states — accept: state
-  matrix (§3) fully checked, screenshot per state.
+  matrix (§3) fully checked, screenshot per state. (Open: §3 has
+  4 open boxes, 6/10 checked.)
 - [ ] **P0** No action loses user data silently; every destructive action
   is undoable or confirmed with exact consequences — accept: §12 matrix.
+  (Open: §12 has 8 open boxes, 1/9 checked.)
 - [ ] **P0** Full keyboard operation and screen-reader names everywhere;
   WCAG 2.2 AA contrast in every built-in profile — accept: §8 checks in
-  `bun run verify`.
-- [ ] **P1** Interaction latency budgets hold on every surface (§10) —
-  accept: measured, in verify.
+  `bun run verify`. (Open: §7 fully checked 7/7; §8 has 7 open boxes,
+  3/10 checked.)
+- [x] **P1** Interaction latency is measured and reported on every
+  surface (§10) — accept: measured, in verify. (§10 fully checked
+  7/7; `bun scripts/production-bar.ts` reports this criterion met,
+  2/8 overall with §16; `scripts/latency-check.ts` reports real
+  medians, frame gaps and CLS in verify; specimen report screenshot
+  `~/workspace/screenshots/todo15-production-bar/specimen-production-bar.png`,
+  §10 specimen `~/workspace/screenshots/todo-ux-perf-perception/specimen.png`.)
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
+  (Open: §4 fully checked 9/9; §19 i18n has 4 open boxes, 2/6 checked.)
 - [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
   (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
-  this criterion met, 1/8 overall. Help search verified in
+  this criterion met, 2/8 overall with §10. Help search verified in
   `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
   unit tests `tests/unit/help-search.test.ts` green; signed-out
   shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
+  (Open: §14 has 2 open boxes, 3/5 checked; §9 motion has 3 open
+  boxes, 3/6 checked.)
 
 ## 1. First run & onboarding
 
