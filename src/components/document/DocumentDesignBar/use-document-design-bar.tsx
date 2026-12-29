@@ -167,6 +167,7 @@ export function useDocumentDesignBar({
 
   const galleryButton = (
     key: string,
+    label: string,
     checked: boolean,
     onSelect: () => void,
     content: React.ReactNode,
@@ -176,6 +177,7 @@ export function useDocumentDesignBar({
       size="icon-sm"
       key={key}
       type="button"
+      aria-label={label}
       aria-pressed={checked}
       onClick={onSelect}
       className={`min-w-0 rounded-md p-1 text-left ${checked ? 'ring-2 ring-primary' : 'hover:bg-muted'}`}

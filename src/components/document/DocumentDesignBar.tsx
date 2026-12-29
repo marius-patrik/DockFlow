@@ -166,6 +166,7 @@ export function DocumentDesignBar({
             {DOCUMENT_THEMES.map((theme) =>
               galleryButton(
                 theme.id,
+                theme.name,
                 design.themeId === theme.id,
                 () => apply(designFromTheme(theme, design)),
                 preview(theme.colours, theme.fonts.heading, theme.fonts.body, theme.name),
@@ -174,6 +175,7 @@ export function DocumentDesignBar({
             {savedThemes.map((saved) =>
               galleryButton(
                 saved.id,
+                saved.name,
                 design.themeName === saved.name && design.themeId === 'custom',
                 () =>
                   apply({
@@ -262,6 +264,7 @@ export function DocumentDesignBar({
             {COLOUR_SETS.map((set) =>
               galleryButton(
                 set.id,
+                set.name,
                 design.colours.accent1 === set.colours.accent1 &&
                   design.colours.text === set.colours.text,
                 () => apply(applyColourSet(design, set)),
@@ -308,6 +311,7 @@ export function DocumentDesignBar({
             {FONT_PAIRS.map((pair) =>
               galleryButton(
                 pair.id,
+                pair.name,
                 design.fonts.heading === pair.heading && design.fonts.body === pair.body,
                 () => apply(applyFontPair(design, pair)),
                 preview(design.colours, pair.heading, pair.body, pair.name),
@@ -362,6 +366,7 @@ export function DocumentDesignBar({
           {EFFECTS_SETS.map((set) =>
             galleryButton(
               set.id,
+              set.name,
               design.effects === set.id,
               () => patch({ effects: set.id }),
               <span className="block rounded border bg-white p-3">
@@ -382,6 +387,7 @@ export function DocumentDesignBar({
           {STYLE_SETS.map((set) =>
             galleryButton(
               set.id,
+              set.name,
               design.styleSet === set.id,
               () => patch({ styleSet: set.id }),
               <span
@@ -418,6 +424,7 @@ export function DocumentDesignBar({
           {SPACING_SETS.map((set) =>
             galleryButton(
               set.id,
+              set.name,
               design.spacing === set.id,
               () => apply(applySpacingSet(design, set)),
               <span

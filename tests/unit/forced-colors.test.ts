@@ -10,7 +10,7 @@ const indexCss =
 const entry = readFileSync(path.join(root, 'src/index.tsx'), 'utf8');
 
 const SYSTEM =
-  /^(Canvas|CanvasText|Highlight|HighlightText|ButtonFace|ButtonText|Field|GrayText|LinkText|none|0px|1|2px)$/;
+  /^(Canvas|CanvasText|Highlight|HighlightText|ButtonFace|ButtonText|Field|GrayText|LinkText|none|transparent|0px|1|2px)$/;
 
 describe('forced-colors completeness (UX §8)', () => {
   test('imported after index.css so mappings win', () => {

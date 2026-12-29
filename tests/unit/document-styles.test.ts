@@ -92,7 +92,7 @@ describe('style CSS', () => {
 
   test('character style CSS', () => {
     expect(characterStyleCss('emphasis')).toContain('font-style: italic');
-    expect(characterStyleCss('strong')).toContain('font-weight: 700');
+    expect(characterStyleCss('strong')).toContain('font-weight: var(--font-weight-bold)');
     expect(characterStyleCss('book-title')).toContain('font-variant-caps: small-caps');
     expect(characterStyleCss('title')).toBe('');
   });

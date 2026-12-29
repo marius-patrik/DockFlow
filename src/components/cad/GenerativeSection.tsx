@@ -503,6 +503,7 @@ export function GenerativeSection({
                     className={`rounded-md border p-1 text-left text-xs ${
                       detail?.id === outcome.id ? 'border-primary' : 'border-border'
                     }`}
+                    aria-label={`${outcome.materialName} · ${outcome.method}`}
                     onClick={() => setDetailId(outcome.id)}
                   >
                     {/* Thumbnail SVG renders as a CSS mask over
