@@ -1,12 +1,26 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
+import {
+  ClipboardPaste,
+  Columns3,
+  Copy,
+  Eye,
+  EyeOff,
+  FilePlus2,
+  LayoutGrid,
+  ListTree,
+  Music2,
+  Scissors,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -24,15 +38,22 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
+import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
+import { parseFileFavourites } from '@/lib/file-tree/parse-file-favourites';
+import { parseFileTags } from '@/lib/file-tree/parse-file-tags';
+import { resolveInlineEdit } from '@/lib/file-tree/resolve-inline-edit';
+import { setFileTags } from '@/lib/file-tree/set-file-tags';
+import { toggleFileFavourite } from '@/lib/file-tree/toggle-file-favourite';
 import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
 import { isMusicAudioPath } from '@/lib/music-shell';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { confirmDestructiveEnabled, updateSettingsValues, useSetting } from '@/lib/settings';
 import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
@@ -60,6 +81,7 @@ import {
   type TreeDragAndDrop,
   treeGuideStyle,
 } from './FileTreeShared';
+import { FileTreeViews } from './FileTreeViews';
 
 export { getFileTreeActions } from './FileTreeShared';
 
@@ -104,9 +126,15 @@ export function FileTree({
   const [dialogValue, setDialogValue] = useState('');
   const dialogToken = useRef(0);
   const [searchInput, setSearchInput] = useState('');
+  const showSearchInput = useAppSearchInputVisible() || searchInput.length > 0;
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
   const [selectedPaths, setSelectedPaths] = useState<ReadonlySet<string>>(new Set());
+  type InlineEdit =
+    | { kind: 'create-file' | 'create-folder'; parentPath: string; value: string }
+    | { kind: 'rename'; entry: FileEntry; value: string };
+  const [inlineEdit, setInlineEdit] = useState<InlineEdit | null>(null);
+  const [inlineError, setInlineError] = useState<string | null>(null);
   const fileClipboard = useFileClipboard();
   const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
   const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
@@ -121,6 +149,18 @@ export function FileTree({
   const compactFolders = useSetting<boolean>('explorer.compactFolders') === true;
   const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
   const confirmDragAndDrop = useSetting<boolean>('explorer.confirmDragAndDrop') !== false;
+  const inlineEditing = useSetting<boolean>('explorer.inlineEditing') !== false;
+  const showHidden = useSetting<boolean>('explorer.showHiddenFiles') !== false;
+  const hoverPreview = useSetting<boolean>('explorer.hoverPreview') !== false;
+  const viewModeSetting = useSetting<string>('explorer.viewMode');
+  const viewMode =
+    viewModeSetting === 'gallery' || viewModeSetting === 'columns' ? viewModeSetting : 'tree';
+  const favourites = parseFileFavourites(useSetting('explorer.favourites'));
+  const fileTags = parseFileTags(useSetting('explorer.fileTags'));
+  const toggleFavourite = (path: string) =>
+    updateSettingsValues({
+      'explorer.favourites': JSON.stringify(toggleFileFavourite(favourites, path)),
+    });
   const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
   const listHorizontalScrolling = useSetting<boolean>('workbench.listHorizontalScrolling') === true;
   const incrementalNaming = resolveIncrementalNaming(useSetting('explorer.incrementalNaming'));
@@ -162,9 +202,11 @@ export function FileTree({
   };
 
   const visibleEntries = (entries: FileEntry[]): FileEntry[] =>
-    excludePatterns.length === 0
-      ? entries
-      : entries.filter((entry) => !isExcludedPath(entry.path, excludePatterns));
+    entries.filter(
+      (entry) =>
+        (showHidden || !entry.name.startsWith('.')) &&
+        (excludePatterns.length === 0 || !isExcludedPath(entry.path, excludePatterns)),
+    );
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
@@ -269,6 +311,52 @@ export function FileTree({
   };
 
   const openDialog = (state: NonNullable<DialogState>) => {
+    if (
+      inlineEditing &&
+      (state.kind === 'create-file' || state.kind === 'create-folder' || state.kind === 'rename')
+    ) {
+      setInlineError(null);
+      if (state.kind === 'rename') {
+        setInlineEdit({ kind: 'rename', entry: state.entry, value: state.entry.name });
+        return;
+      }
+      const kind = state.kind === 'create-file' ? 'file' : 'folder';
+      const activeFileName = selectedFile?.split('/').pop();
+      const generic =
+        incrementalNaming === 'disabled'
+          ? ''
+          : incrementalNaming === 'simple'
+            ? incrementalName(kind)
+            : kind === 'file'
+              ? suggestFileName({ activeFileName })
+              : suggestFolderName();
+      setInlineEdit({ kind: state.kind, parentPath: state.parentPath, value: generic });
+      if (incrementalNaming !== 'disabled') {
+        void queryClient
+          .fetchQuery(
+            trpc.files.list.queryOptions(state.parentPath ? { path: state.parentPath } : {}),
+          )
+          .then((data) => {
+            const suggestion =
+              incrementalNaming === 'simple'
+                ? incrementalName(kind, data.entries)
+                : kind === 'file'
+                  ? suggestFileName({ siblings: data.entries, activeFileName })
+                  : suggestFolderName(data.entries);
+            setInlineEdit((current) =>
+              current &&
+              current.kind === state.kind &&
+              'parentPath' in current &&
+              current.parentPath === state.parentPath &&
+              current.value === generic
+                ? { ...current, value: suggestion }
+                : current,
+            );
+          })
+          .catch(() => undefined);
+      }
+      return;
+    }
     if (state.kind === 'delete' && (!confirmDelete || !confirmDestructiveEnabled())) {
       remove.mutate({ path: state.entry.path });
       return;
@@ -276,7 +364,13 @@ export function FileTree({
     setDialog(state);
     dialogToken.current += 1;
     if (state.kind !== 'create-file' && state.kind !== 'create-folder') {
-      setDialogValue(state.kind === 'rename' ? state.entry.name : '');
+      setDialogValue(
+        state.kind === 'rename'
+          ? state.entry.name
+          : state.kind === 'tags'
+            ? (fileTags[state.entry.path] ?? []).join(', ')
+            : '',
+      );
       return;
     }
     // explorer.incrementalNaming: smart = sibling/active inference
@@ -339,6 +433,11 @@ export function FileTree({
         from: dialog.entry.path,
         to: joinPath(parentOf(dialog.entry.path), value),
       });
+    } else if (dialog.kind === 'tags') {
+      updateSettingsValues({
+        'explorer.fileTags': JSON.stringify(setFileTags(fileTags, dialog.entry.path, value)),
+      });
+      setDialog(null);
     } else if (dialog.kind === 'delete') {
       remove.mutate({ path: dialog.entry.path });
     } else if (dialog.kind === 'move') {
@@ -376,7 +475,8 @@ export function FileTree({
                 void requestConfirm({
                   title: `Delete ${paths.length} items?`,
                   description: paths.join(', '),
-                  actionLabel: 'Delete',
+                  actionLabel: 'Delete items',
+                  cancelLabel: 'Keep items',
                   destructive: true,
                 }).then((confirmed) => {
                   if (!confirmed) return;
@@ -448,6 +548,20 @@ export function FileTree({
         onSelect: () => void writeClipboardText(entry.path, { source: 'File path' }),
       },
       {
+        id: 'file.favourite',
+        label: favourites.includes(entry.path)
+          ? t('panelStates.removeFavourite')
+          : t('panelStates.addFavourite'),
+        icon: Star,
+        separatorBefore: true,
+        onSelect: () => toggleFavourite(entry.path),
+      },
+      {
+        id: 'file.tags',
+        label: t('panelStates.editTags'),
+        onSelect: () => openDialog({ kind: 'tags', entry }),
+      },
+      {
         id: 'file.rename',
         label: 'Rename',
         icon: SquarePen,
@@ -498,12 +612,114 @@ export function FileTree({
     );
   }
 
+  const commitInlineEdit = () => {
+    if (!inlineEdit) return;
+    const verdict = resolveInlineEdit(
+      inlineEdit.value,
+      inlineEdit.kind === 'rename' ? inlineEdit.entry.name : undefined,
+    );
+    if (!verdict.ok) {
+      setInlineError(verdict.error);
+      return;
+    }
+    const edit = inlineEdit;
+    setInlineEdit(null);
+    setInlineError(null);
+    if (verdict.unchanged) return;
+    if (edit.kind === 'rename') {
+      rename.mutate({
+        from: edit.entry.path,
+        to: joinPath(parentOf(edit.entry.path), verdict.name),
+      });
+    } else {
+      create.mutate({
+        path: joinPath(edit.parentPath, verdict.name),
+        type: edit.kind === 'create-file' ? 'file' : 'directory',
+      });
+    }
+  };
+  const inlineEditorNode = inlineEdit ? (
+    <div className="grid min-w-0 gap-0.5 px-1.5 py-0.5" data-inline-edit>
+      <Input
+        value={inlineEdit.value}
+        aria-label={inlineEdit.kind === 'rename' ? 'Rename' : 'Name'}
+        aria-invalid={inlineError ? true : undefined}
+        className="h-6 text-sm"
+        autoFocus
+        onFocus={(event) => {
+          const dot = inlineEdit.value.lastIndexOf('.');
+          event.target.setSelectionRange(0, dot > 0 ? dot : inlineEdit.value.length);
+        }}
+        onChange={(event) => {
+          setInlineEdit({ ...inlineEdit, value: event.target.value });
+          setInlineError(null);
+        }}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.key === 'Enter') commitInlineEdit();
+          if (event.key === 'Escape') {
+            setInlineEdit(null);
+            setInlineError(null);
+          }
+        }}
+        onBlur={() => {
+          const verdict = resolveInlineEdit(
+            inlineEdit.value,
+            inlineEdit.kind === 'rename' ? inlineEdit.entry.name : undefined,
+          );
+          if (verdict.ok) commitInlineEdit();
+          else {
+            setInlineEdit(null);
+            setInlineError(null);
+          }
+        }}
+      />
+      {inlineError ? <p className="text-xs text-destructive">{inlineError}</p> : null}
+    </div>
+  ) : null;
+  const inlineEditor = inlineEdit
+    ? {
+        renamePath: inlineEdit.kind === 'rename' ? inlineEdit.entry.path : undefined,
+        createParentPath: inlineEdit.kind === 'rename' ? undefined : inlineEdit.parentPath,
+        node: inlineEditorNode,
+      }
+    : null;
+
+  const hoverWrap = (node: React.ReactNode, entry: FileEntry) =>
+    hoverPreview ? (
+      <Tip
+        side="right"
+        content={
+          <span className="grid gap-0.5">
+            {fileHoverPreviewLines(
+              {
+                ...entry,
+                gitStatus: decorationFor(entry.path),
+                tags: fileTags[entry.path],
+                favourite: favourites.includes(entry.path),
+              },
+              i18n.language,
+            ).map((line) => (
+              <span key={line} className="break-all">
+                {line}
+              </span>
+            ))}
+          </span>
+        }
+      >
+        {node as React.ReactElement}
+      </Tip>
+    ) : (
+      node
+    );
+
   const renderEntry = (
     entry: FileEntry,
     depth: number,
     nested: NestedEntry<FileEntry>[] = [],
   ): React.ReactNode => {
     if (entry.type === 'file') {
+      if (inlineEditor?.renamePath === entry.path) return inlineEditor.node;
       const row = (nestedOpen: boolean, toggleNested?: () => void) => (
         <Button
           variant="secondary"
@@ -578,6 +794,20 @@ export function FileTree({
           >
             {entry.name}
           </span>
+          {favourites.includes(entry.path) ? (
+            <Star
+              className="ml-auto size-3 shrink-0 fill-current text-warning"
+              aria-label={t('panelStates.favourites')}
+            />
+          ) : null}
+          {(fileTags[entry.path] ?? []).map((tag) => (
+            <span
+              key={tag}
+              className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-mini text-accent-foreground"
+            >
+              {tag}
+            </span>
+          ))}
           {entry.symlink ? (
             <span
               role="img"
@@ -597,7 +827,7 @@ export function FileTree({
           ) : null}
         </Button>
       );
-      if (nested.length === 0) return row(false);
+      if (nested.length === 0) return hoverWrap(row(false), entry);
       return (
         <NestedFileNode
           key={entry.path}
@@ -607,7 +837,7 @@ export function FileTree({
           autoRevealPath={autoRevealPath}
           initialOpen={fileNestingExpand}
         >
-          {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
+          {(nestedOpen, toggleNested) => hoverWrap(row(nestedOpen, toggleNested), entry)}
         </NestedFileNode>
       );
     }
@@ -630,6 +860,11 @@ export function FileTree({
         dragAndDrop={treeDragAndDrop}
         expandMode={treeExpandMode}
         horizontalScrolling={listHorizontalScrolling}
+        showHidden={showHidden}
+        hoverPreview={hoverPreview}
+        inlineEditor={inlineEditor}
+        favourites={favourites}
+        fileTags={fileTags}
       />
     );
   };
@@ -709,61 +944,116 @@ export function FileTree({
     >
       {!compact ? (
         <div className="flex items-center gap-1 p-2 pb-1">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search files…"
-              className="h-8 pl-7"
-            />
-          </div>
+          {showSearchInput ? (
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search files…"
+                className="h-8 pl-7"
+              />
+            </div>
+          ) : null}
+          <Tip
+            content={t(showHidden ? 'panelStates.hideHiddenFiles' : 'panelStates.showHiddenFiles')}
+          >
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-8 shrink-0"
+              aria-pressed={showHidden}
+              aria-label={t(
+                showHidden ? 'panelStates.hideHiddenFiles' : 'panelStates.showHiddenFiles',
+              )}
+              data-show-hidden={showHidden || undefined}
+              onClick={() => updateSettingsValues({ 'explorer.showHiddenFiles': !showHidden })}
+            >
+              {showHidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+            </Button>
+          </Tip>
+          {(
+            [
+              ['tree', ListTree, 'panelStates.viewTree'],
+              ['gallery', LayoutGrid, 'panelStates.viewGallery'],
+              ['columns', Columns3, 'panelStates.viewColumns'],
+            ] as const
+          ).map(([mode, Icon, labelKey]) => (
+            <Tip key={mode} content={t(labelKey)}>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8 shrink-0"
+                aria-pressed={viewMode === mode}
+                aria-label={t(labelKey)}
+                data-highlight-active={viewMode === mode || undefined}
+                onClick={() => updateSettingsValues({ 'explorer.viewMode': mode })}
+              >
+                <Icon className="size-4" />
+              </Button>
+            </Tip>
+          ))}
         </div>
       ) : null}
 
-      <ScrollArea
-        className={cn(
-          'min-h-0 min-w-0 flex-1',
-          listHorizontalScrolling && '[&_[data-slot=scroll-area-viewport]]:overflow-x-auto',
-        )}
-      >
-        <div className={cn('p-1.5 pb-3', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
-          {searchQuery.length >= 2 ? (
-            <WorkspaceSearchResults query={searchQuery} density={density} />
-          ) : root.isPending ? (
-            <div role="status" aria-label="Loading files" className="grid gap-2 p-2">
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-4 w-3/4" />
-            </div>
-          ) : root.isError ? (
-            <PanelError
-              title="Could not list files"
-              error={root.error}
-              onRetry={() => void root.refetch()}
-            />
-          ) : visibleEntries(root.data.entries).length === 0 ? (
-            <TeachEmptyState
-              icon={<FolderPlus />}
-              title={t('panelStates.emptyProjectTitle')}
-              purpose={t('panelStates.emptyProjectPurpose')}
-              primary={{
-                label: t('panelStates.newFile'),
-                onAction: () => openDialog({ kind: 'create-file', parentPath: '' }),
-              }}
-              secondary={{
-                label: t('panelStates.newFolder'),
-                onAction: () => openDialog({ kind: 'create-folder', parentPath: '' }),
-              }}
-            />
-          ) : (
-            groupNestedEntries(
-              sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
-              nestingPatterns,
-            ).map(({ entry, nested }) => renderEntry(entry, 0, nested))
+      {viewMode !== 'tree' && !compact && searchQuery.length < 2 ? (
+        <FileTreeViews
+          mode={viewMode}
+          showHidden={showHidden}
+          favourites={favourites}
+          tags={fileTags}
+          onToggleFavourite={toggleFavourite}
+          onOpenFile={openFile}
+        />
+      ) : (
+        <ScrollArea
+          className={cn(
+            'min-h-0 min-w-0 flex-1',
+            listHorizontalScrolling && '[&_[data-slot=scroll-area-viewport]]:overflow-x-auto',
           )}
-        </div>
-      </ScrollArea>
+        >
+          <div className={cn('p-1.5 pb-3', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
+            {searchQuery.length >= 2 ? (
+              <WorkspaceSearchResults query={searchQuery} density={density} />
+            ) : root.isPending ? (
+              <div role="status" aria-label="Loading files" className="grid gap-2 p-2">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-4 w-3/4" />
+              </div>
+            ) : root.isError ? (
+              <PanelError
+                title="Could not list files"
+                error={root.error}
+                onRetry={() => void root.refetch()}
+              />
+            ) : visibleEntries(root.data.entries).length === 0 &&
+              inlineEditor?.createParentPath !== '' ? (
+              <TeachEmptyState
+                icon={<FolderPlus />}
+                title={t('panelStates.emptyProjectTitle')}
+                purpose={t('panelStates.emptyProjectPurpose')}
+                primary={{
+                  label: t('panelStates.newFile'),
+                  onAction: () => openDialog({ kind: 'create-file', parentPath: '' }),
+                }}
+                secondary={{
+                  label: t('panelStates.newFolder'),
+                  onAction: () => openDialog({ kind: 'create-folder', parentPath: '' }),
+                }}
+              />
+            ) : (
+              <>
+                {inlineEditor?.createParentPath === '' ? inlineEditor.node : null}
+                {groupNestedEntries(
+                  sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
+                  nestingPatterns,
+                ).map(({ entry, nested }) => renderEntry(entry, 0, nested))}
+              </>
+            )}
+          </div>
+        </ScrollArea>
+      )}
       <FileTreeDialog
         dialog={dialog}
         dialogValue={dialogValue}

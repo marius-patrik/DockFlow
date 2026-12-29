@@ -19,6 +19,7 @@ const ChangePasswordDialog = lazy(() =>
   import('@/components/ChangePasswordDialog').then((m) => ({ default: m.ChangePasswordDialog })),
 );
 
+import { AccountHostMenu } from '@/components/HostSwitcher';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import {
   AccountAppearanceItem,
@@ -295,6 +296,7 @@ export function AccountMenu({
           Settings/Language still honour their location settings and
           shell-element placement (render null when placed elsewhere). */}
       <DropdownMenuSeparator />
+      <AccountHostMenu />
       <AccountSettingsItem />
       <AccountAppearanceItem />
       <AccountLanguageMenu />

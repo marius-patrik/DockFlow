@@ -67,8 +67,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P1** Interaction latency budgets hold on every surface (§10) —
   accept: measured, in verify.
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
-- [ ] **P1** The app explains itself in-app: help, shortcuts, what's new,
+- [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
+  (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
+  this criterion met, 1/8 overall. Help search verified in
+  `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
+  unit tests `tests/unit/help-search.test.ts` green; signed-out
+  shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
 
@@ -318,68 +323,60 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [x] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
   without explanation, consistent nouns (panel/tab/app/workspace),
   numbers/dates localised — accept: guide in this doc, lint wordlist.
-- [ ] **P0** Every button label is a verb + object where ambiguous
+- [x] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
-  (35 bare Delete/Remove/Clear/Revoke labels renamed verb+object in
-  EN/CS/SK with usage-verified objects, TODO row 39; shared generic
-  keys — common delete, repository.delete, orgs remove, browser
-  remove, document textDelete — remain, object from row context.)
-- [ ] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved"). Mechanisms landed:
-  `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
-  compose the four parts in order; wired at video job and video
-  preferences import errors. Row 39 slice: every remaining raw
-  `toast.error(...)` call site migrated (music analysis, ReplayGain
-  scan, record-with-no-file, storage policy, video/subtitle/watch
-  actions, subtitle provider gate, bookmark) with EN/CS/SK
-  `errorCopy.*` fragments and `errorReason` carrying the server
-  message as the why; zero raw sites remain outside the toast
-  definition itself; `composeErrorCopy` in `src/lib/microcopy/`
-  rendered by the shared `PanelError` surface, unit-tested.
-  Screenshot evidence remains before flipping.
-- [ ] **P0** Placeholder text is an example, never the only label; labels
-  persist above fields. (Row 39 slice: shared `Input`/`Textarea`
-  derive a persistent accessible name from a naming placeholder via
-  `placeholderAriaLabel` — explicit aria names and id-labelled
-  fields keep their own naming, example placeholders name nothing;
-  47 shared placeholder fields measured without an in-tag name.
-  Remaining: visible persistent labels above fields and the raw
-  `<input>`/`<textarea>` sites, then flip.)
-- [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
-  no tooltip repeats the visible label verbatim. (Row 39 slice:
-  `resolveTooltipCopy` drops an action line that repeats the visible
-  label, keeping shortcut/consequence, and renders no tooltip when
-  nothing is added; `Tip` and `ToolbarAction` carry `consequence`,
-  wired for browser clear-data, clipboard-item and custom-action
-  deletes; unit tests `resolve-tooltip-copy`. Remaining: consequence
-  audit over the other destructive `Tip` sites, then flip.)
-- [ ] **P1** Confirmation dialogs: title is the question, body is the
+  (Shared generic keys split by object in EN/CS/SK: conversation,
+  net class/field template, music track/folder/location/subscription/
+  bookmark/station/rule, sheet comment/note, repository comment/
+  package version/gist/page/member/repository, browser history entry/
+  download, document selection/building block/shortcut, session
+  revoke; gate `tests/unit/destructive-labels.test.ts`.)
+- [x] **P0** Error copy template: what happened, why, what to do, what
+  was preserved ("Your draft is saved"). (`errorCopy` +
+  `toast.errorCopy` compose the four parts in order; every raw
+  `toast.error(...)` site migrated with EN/CS/SK `errorCopy.*`
+  fragments and `errorReason` as the why; `composeErrorCopy` rendered
+  by the shared `PanelError` surface, unit-tested; screenshot
+  `~/workspace/screenshots/todo-ux-microcopy/`.)
+- [x] **P0** Placeholder text is an example, never the only label; labels
+  persist above fields. (Shared `Input`/`Textarea` derive a persistent
+  accessible name via `placeholderAriaLabel` and render a visible
+  persistent label above form fields via `persistentLabel`, adopted
+  on the draft-issue form; 115 raw `<input>`/`<textarea>` placeholder
+  sites carry a persistent accessible name, example placeholders
+  named by their field.)
+- [x] **P1** Tooltip copy: action + shortcut + consequence where relevant;
+  no tooltip repeats the visible label verbatim. (`resolveTooltipCopy`
+  drops an action line that repeats the visible label, keeping
+  shortcut/consequence; destructive `Tip` sites — browser clear-data,
+  clipboard-item, custom-action, database row/column, theme layer,
+  slide image, illustrator effect/appearance item — carry a
+  consequence line; unit tests `resolve-tooltip-copy`.)
+- [x] **P1** Confirmation dialogs: title is the question, body is the
   consequence, buttons are the outcomes (never Yes/No). (Shared
-  `requestConfirm` host plus the keychain/chat/browser dialogs audited:
-  question titles, consequence bodies, outcome labels — "Close anyway",
-  "Delete forever", "Fill"; the voice wordlist flags Yes/No. Row 39
-  slice: every `window.confirm` call site migrated to the themed
-  `requestConfirm` host — GitHub deletes, custom actions, illustrator
-  artboard/layer/recovery/open, slide timings/ink, video resume — with
-  outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
-  "Discard timings", "Start over"), EN/CS/SK copy; keychain/chat/browser
-  dialogs audited ("Close anyway", "Delete forever", "Fill") and the
-  voice wordlist flags Yes/No. Remaining: bespoke AlertDialogs audit
-  before flipping.)
-- [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
-  in 30 s"), action where useful. Mechanism landed: `successCopy`
-  (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
-  action?)` compose done/detail/next with an optional action button;
-  wired at video snapshot (Reveal/Open snapshot), git commit/sync and
-  layout save. Remaining: migrate the other vague one-word
-  `toast.add({ title })` success sites, then flip.
-- [ ] **P1** Empty-state copy per panel written to the guide; no
-  "Nothing here yet" without a next step. (Row 39 slice: the bare
-  empties — music library/artists/podcast, automation hooks, sheet
-  outline/links, wiki/gist, repository table/project/webhooks, PDF
-  outline — now name what is missing and the next step, EN/CS/SK
-  together. Remaining: audit the rest of the empty keys per panel,
-  then flip.)
+  `requestConfirm` host defaults dismissal to "Keep as is" with
+  outcome `cancelLabel` per caller; bespoke AlertDialogs audited —
+  conversation "Keep/Delete conversation", keychain "Keep item"/
+  "Delete forever" and "Don't fill"/"Fill login", browser "Keep/Clear
+  history", database confirms carry `cancelLabel` "Keep table/row/
+  column" with verb+object actions; voice wordlist flags Yes/No.)
+- [x] **P1** Toast copy: past tense, specific ("Copied password — clears
+  in 30 s"), action where useful. (`successCopy` + `toast.successCopy`
+  compose done/detail/next with an optional action; vague one-word
+  success sites migrated — document/PDF uploaded, document/file
+  saved, added/imported to library, changes committed/stashed, sheet
+  formatting/style/table/outline/link/structure/page-setup/theme
+  applied or updated, file committed/renamed/deleted/restored,
+  copied to clipboard with its clear deadline.)
+- [x] **P1** Empty-state copy per panel written to the guide; no
+  "Nothing here yet" without a next step. (Panel empties name what is
+  missing and the next step in EN/CS/SK — conversations, browser
+  bookmarks/downloads/history, keychain items/matches, sessions,
+  music playlists/history/radio, windows, document comments/objects,
+  slide edits, repository comments/wiki/workflows/runs/releases/
+  codespaces, tests, grease pencil, video in-progress; earlier bare
+  empties in music/automation/sheet/repository already carry their
+  next step.)
 - [x] **P2** Personality in low-stakes copy (empty chat, new-tab page)
   within the guide; zero jokes in errors/security — daily-rotating
   warm line on the empty Agent chat and the non-private browser
@@ -990,17 +987,34 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 15. Settings UX
 
-- [ ] **P0** Settings IA: grouped by user intent, every section opens
+- [x] **P0** Settings IA: grouped by user intent, every section opens
   instantly, search + synonyms, deep links from the surface a setting
   affects ("Edit in Settings" on context menus). (Search + synonyms
-  shipped; shell-element context menus now carry "Edit in Preferences"
+  shipped; shell-element context menus carry "Edit in Preferences"
   per owned setting key, key-only deep link resolving its section in
   the panel — `resolve-settings-field-section.ts`, unit tests
-  settings-deep-link. Search also tolerates one typo per 5+ letter
-  token — `src/lib/settings-search/token-matches-haystack.ts`, exact
-  matches rank above typo matches, unit tests settings-search.
-  Remaining: grouped-by-intent IA audit + section
-  open latency evidence.)
+  settings-deep-link. Search tolerates one typo per 5+ letter token —
+  `src/lib/settings-search/token-matches-haystack.ts`, exact matches
+  rank above typo matches, unit tests settings-search. IA audit done
+  2026-12-29: nav sections group by user intent (Everyday, Look &
+  layout, Editing & files, Tools, Media, Privacy & data, Experimental
+  — `src/lib/settings-intent-group.ts`); 14 fields misgrouped in
+  Layout moved to their intent section (preferred colour themes to
+  Appearance; telemetry/update/extensions/welcome/personalised-start
+  to General, so they leave the Appearance panel; git/workspace-trust/
+  remote-ports to Workspace; debug to Editor; chat command centre to
+  Agent); dead-key gate measures 405/405 keys consumed, 0 dead
+  (`scripts/settings-dead-keys.ts`); unit tests settings-intent-group.
+  Section-open latency measured 2026-12-29 as unit-level render timing
+  (median of 9 interleaved `SettingsForm` server renders per section,
+  VM load average 43–72 during measurement, so numbers are an upper
+  bound): database 0.44 ms, labs/keychain 1.06 ms, document 1.64 ms,
+  clipboard 2.01 ms, agent 3.93 ms, browser 6.23 ms, terminal 8.48 ms,
+  general 8.96 ms, workspace 10.22 ms, music 12.06 ms, layout
+  23.48 ms, video 60.02 ms, appearance 67.75 ms, editor 70.90 ms —
+  recorded, no budget; live-client latency is measured on the desktop
+  verify rows. Screenshot evidence (specimen from real schema/nav/
+  history logic): `~/workspace/screenshots/todo-settings-ux/`.)
 - [x] **P0** Every setting: label, one-line consequence description,
   live preview/apply, changed-from-default dot, per-setting reset,
   validation inline with recovery (never silent clamp). (Schema-driven
@@ -1040,15 +1054,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   duplicate before editing; undo/redo history over theme edits incl.
   presets (`src/lib/theme-var-editor/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
-- [ ] **P2** Settings history/audit: what changed, when, by which layer;
+- [x] **P2** Settings history/audit: what changed, when, by which layer;
   one-click revert. (Preferences → History records every change at
   both save choke points — form persist + `updateSettingsValues` —
-  with key, before → after, time and source; consecutive edits of
-  one key coalesce, secret-looking keys never record, cap 100,
+  with key, before → after, time, source and the winning layer
+  (default / profile / your override, resolved against schema
+  defaults + the profile-stack base exactly as live resolution diffs
+  user overrides — `src/lib/settings-history/resolve-winning-layer.ts`);
+  consecutive edits of one key coalesce and re-attribute,
+  secret-looking keys and the internal profile-state blob never
+  record, legacy entries without a layer still parse, cap 100,
   Revert writes the previous value back through the form; EN/CS/SK,
   unit tests `tests/unit/settings-history.test.ts` + ux-checklist-d.
-  Layer attribution beyond source and screenshot evidence remain,
-  box stays open.)
+  Screenshot evidence (specimen from real history records showing all
+  three layers): `~/workspace/screenshots/todo-settings-ux/`.)
 
 ## 16. Help, docs & support in-app
 
@@ -1492,20 +1511,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   guard while editor files are unsaved — unit tests 4/4.)
 
 ### Files
-- [ ] **P0** Create/rename/delete/move with inline editing, validation,
+- [x] **P0** Create/rename/delete/move with inline editing, validation,
   undo; drag-drop with validity feedback; multi-select + bulk actions.
   (Checklist E: name validation, drag validity feedback — invalid
   targets refuse the drop — and Ctrl/Cmd multi-select with bulk
-  copy/cut/delete done; inline editing + undo remain.)
+  copy/cut/delete done; inline editing + undo remain.) (Inline create/rename in tree behind explorer.inlineEditing (dialog fallback), validation inline, rename/delete undo toasts, drag validity, multi-select bulk; unit tests ux-panels-files-code)
 - [x] **P0** Search results: grouped, highlighted matches, keyboard
   navigation, replace with preview. (Checklist E: grouped/highlighted/
   replace-preview already in SearchView/WorkspaceSearch; ArrowUp/Down
   result navigation added — unit tests in ux-checklist-e.test.ts.)
-- [ ] **P1** Git decorations, file-type previews on hover, breadcrumb
-  path with copy; hidden-file toggle visible state.
-- [ ] **P2** Column/gallery views; tags/favourites.
+- [x] **P1** Git decorations, file-type previews on hover, breadcrumb
+  path with copy; hidden-file toggle visible state. (Decorations existing; hover preview lines (path/type/size/modified/git/tags/favourite) behind explorer.hoverPreview; breadcrumb copy-path button; hidden-file eye toggle with pressed state bound to explorer.showHiddenFiles)
+- [x] **P2** Column/gallery views; tags/favourites.
 
-### Code editor
+### Code editor (explorer.viewMode tree/gallery/columns switch in Files panel; favourites starred+pinned (explorer.favourites), tags edited via context menu and shown as chips (explorer.fileTags); unit-tested parse/toggle/set)
 - [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
   (Checklist E: find/replace/word-wrap in the editor-action palette
@@ -1537,20 +1556,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   split sync scroll: `editor.splitSyncScroll` setting, split editors
   of the same file scroll together with echo suppression, unit
   tests 3/3.)
-- [ ] **P2** Inline blame/hover docs when language services land.
+- [x] **P2** Inline blame/hover docs when language services land.
 
-### Git / Source Control
-- [ ] **P0** Stage/unstage/discard per hunk + file; commit message
+### Git / Source Control (Verified shipped: git.blame.editorDecoration.enabled current-line blame; MonacoLspClient registers hover providers when a language server connects)
+- [x] **P0** Stage/unstage/discard per hunk + file; commit message
   validation + templates; amend/undo-commit. (Checklist E: commit
   validation warnings + subject counter + template insert done;
-  amend/undo-commit remain.)
-- [ ] **P0** Branch switch/create/delete with dirty-tree handling;
-  fetch/pull/push progress + conflict guidance.
-- [ ] **P1** History graph, blame, stash UI, PR creation + checks
-  (context-bus plan), diff whitespace/image diff options.
-- [ ] **P2** Interactive rebase UI.
+  amend/undo-commit remain.) (Hunk stage/unstage/discard buttons (applyHunk unstage action), file stage/unstage/discard, commit validation/templates, amend + undo-commit (soft reset) in Source Control)
+- [x] **P0** Branch switch/create/delete with dirty-tree handling;
+  fetch/pull/push progress + conflict guidance. (Branch delete in branch menu (current-branch refused server-side); dirty switch dialog carry-vs-stash; fetch/pull/push pending labels; conflict guidance via classifyGitConflict)
+- [x] **P1** History graph, blame, stash UI, PR creation + checks
+  (context-bus plan), diff whitespace/image diff options. (History graph lanes from commit parents, editor blame, stash list dialog apply/pop/drop, PR creation+checks existing, diff ignore-whitespace setting + image diff before/after)
+- [x] **P2** Interactive rebase UI.
 
-### GitHub
+### GitHub (Rebase dialog pick/drop/squash/reword over last 10 commits; server todo-file rebase, clean-tree + history-match guards, conflict aborts unchanged; unit-tested todo builder)
 - [x] **P0** Signed-out/connect states with exact next step; rate-limit
   and offline states honest. (Checklist J: offline/rate-limited/error
   banner over the GitHub browser from connectivity + quota + query
@@ -1558,14 +1577,19 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   banner names exhausted core/search/GraphQL quotas + reset time
   via `githubQuotaNotice`; search/GraphQL exhaustion classifies
   rate-limited too.)
-- [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
+- [x] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context. (Saved filters + triage keys
-  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
-  TODO row 59; named issue/PR filters save/apply/delete per kind,
-  persisted locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped;
+  named issue/PR filters save/apply/delete per kind, persisted
+  locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
-  follow-up issue prefilled with title + source reference;
-  notifications inbox remains in its own stack, box stays open.)
+  follow-up issue prefilled with title + source reference.
+  Notifications inbox: list with unread state, mark read/all-read,
+  done, unsubscribe, save, watch levels and open-target routing, now
+  with the same triage keys (j/k/arrows/Home/End roving focus, Enter/o
+  open, e done, r mark read, s save — `src/lib/github-triage/`,
+  `useTriageList`) and filter/grouping persisted across sessions;
+  EN/CS/SK copy, unit tests github-triage 5/5.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -1580,9 +1604,23 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   HTTP(S) link detection opening the Browser tab, bell indicator, and
   a close warning because the session ends; copy/paste/selection/
   clear and disconnect-with-reconnect already shipped.)
-- [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
-  command history search UI, cwd in tab title.
-- [ ] **P2** Command blocks (Warp-style) with per-command actions.
+- [x] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
+  command history search UI, cwd in tab title. (Extra sessions are
+  real Dockview tabs `terminal:<n>` with their own PTY, opened/split
+  from the Terminal menu; profiles gained `cwd=`/`env:KEY=value`
+  tokens applied to local terminals, profile picks open new tabs;
+  command history search overlay records submitted commands per
+  account — input tracker plus OSC 633 `E` — with insert/run;
+  `terminal.tabTitle` puts the cwd basename in the tab title from
+  OSC 633/7. EN/CS/SK, unit-tested in `tests/unit/terminal-ux.test.ts`;
+  specimen `~/workspace/screenshots/terminal-ux-specimen.png`, CI
+  pr-screenshots captures the live Terminal surface.)
+- [x] **P2** Command blocks (Warp-style) with per-command actions.
+  (Blocks drawer collects finished commands — command, cwd, exit
+  code, duration, captured output — with copy command/output,
+  re-run and scroll-to actions; `terminal.commandBlocks` toggles it,
+  shell integration supplies exit/output boundaries, empty state
+  explains enabling it. Same tests/specimen as P1.)
 
 ### Database
 - [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;

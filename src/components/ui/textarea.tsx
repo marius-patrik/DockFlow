@@ -1,22 +1,38 @@
 import { cn } from 'cn';
 import type * as React from 'react';
+import { useId } from 'react';
 import { placeholderAriaLabel } from '@/lib/microcopy/placeholder-aria-label';
 
 function Textarea({
   className,
   id,
   placeholder,
+  persistentLabel,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   ...props
-}: React.ComponentProps<'textarea'>) {
+}: React.ComponentProps<'textarea'> & {
+  /**
+   * Visible label that persists above the field (UX §4): form fields
+   * pass this so the placeholder stays an example, never the only
+   * label.
+   */
+  persistentLabel?: string | undefined;
+}) {
+  const generatedId = useId();
+  const fieldId = id ?? (persistentLabel ? generatedId : undefined);
   // Same placeholder rule as Input (UX §4): placeholder-only fields
   // keep a persistent accessible name; explicit/id naming wins.
-  const derivedLabel = placeholderAriaLabel({ placeholder, ariaLabel, ariaLabelledBy, id });
-  return (
+  const derivedLabel = placeholderAriaLabel({
+    placeholder,
+    ariaLabel,
+    ariaLabelledBy,
+    id: fieldId,
+  });
+  const field = (
     <textarea
       data-slot="textarea"
-      id={id}
+      id={fieldId}
       placeholder={placeholder}
       aria-label={ariaLabel ?? derivedLabel}
       aria-labelledby={ariaLabelledBy}
@@ -26,6 +42,15 @@ function Textarea({
       )}
       {...props}
     />
+  );
+  if (!persistentLabel) return field;
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={fieldId} className="text-xs font-medium text-muted-foreground">
+        {persistentLabel}
+      </label>
+      {field}
+    </span>
   );
 }
 

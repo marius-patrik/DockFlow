@@ -5,6 +5,10 @@ export interface ResolvedTerminalLaunch {
   profileName: string | null;
   shell: string;
   args: string[];
+  /** Profile working directory; empty = workspace root. */
+  cwd: string;
+  /** Profile environment additions for local terminals. */
+  env: Record<string, string>;
 }
 
 /**
@@ -24,7 +28,15 @@ export function resolveTerminalLaunch(input: {
       ? input.profiles.find((profile) => profile.name === name.trim())
       : undefined;
   const profile = byName(input.pickedProfile) ?? byName(input.defaultProfile);
-  if (profile) return { profileName: profile.name, shell: profile.path, args: profile.args };
+  if (profile) {
+    return {
+      profileName: profile.name,
+      shell: profile.path,
+      args: profile.args,
+      cwd: profile.cwd,
+      env: profile.env,
+    };
+  }
   const shell = typeof input.shellSetting === 'string' ? input.shellSetting.trim() : '';
-  return { profileName: null, shell, args: [] };
+  return { profileName: null, shell, args: [], cwd: '', env: {} };
 }

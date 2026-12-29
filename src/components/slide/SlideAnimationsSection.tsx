@@ -153,6 +153,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.animationSearch', { defaultValue: 'Search effects' })}
+          aria-label={t('slide.animationSearch', { defaultValue: 'Search effects' })}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

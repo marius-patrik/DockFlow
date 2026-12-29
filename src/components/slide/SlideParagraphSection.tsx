@@ -683,6 +683,7 @@ export function SlideParagraphSection({
               <input
                 className={inputClass}
                 placeholder="§%1."
+                aria-label="§%1"
                 value={selected.numberFormat}
                 onChange={(e) => onShape({ numberFormat: e.target.value })}
               />

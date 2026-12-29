@@ -59,6 +59,7 @@ import {
   removeShellElementInstance,
   updateShellInstance,
 } from '@/lib/shell-layout-actions';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 function PaletteItem({ elementId }: { elementId: string }) {
@@ -647,38 +648,39 @@ export function ShellEditPanel() {
   // Selecting the tab bar (clicking it, or its region-list row) opens
   // its inspector tab.
   const activeTab: EditTabId = selectedId === TAB_BAR_SELECTION_ID ? 'tab-bar' : tab;
+  // Tools live in the global toolbar (PanelToolbar fallback when it is
+  // not placed); no in-panel header row.
+  useToolbarContributions('layout', {
+    actions: [
+      {
+        id: 'layout-reset',
+        label: 'Reset layout',
+        icon: RotateCcw,
+        onSelect: () => {
+          updateSettingsValues({ 'general.shellLayout': null });
+          useAppStore.getState().setSelectedShellInstance(null);
+        },
+      },
+      {
+        id: 'layout-done',
+        label: 'Done editing layout',
+        icon: Check,
+        onSelect: () => setEditMode(false),
+      },
+      {
+        id: 'layout-exit',
+        label: 'Exit edit mode',
+        icon: X,
+        onSelect: () => setEditMode(false),
+      },
+    ],
+  });
   return (
     <section
       aria-label="Edit shell layout"
       data-shell-edit-panel=""
       className="flex h-full min-h-0 flex-col overflow-hidden bg-popover text-popover-foreground"
     >
-      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <p className="flex-1 text-sm font-semibold">Edit layout</p>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 text-xs"
-          onClick={() => {
-            updateSettingsValues({ 'general.shellLayout': null });
-            useAppStore.getState().setSelectedShellInstance(null);
-          }}
-        >
-          <RotateCcw className="size-3.5" /> Reset
-        </Button>
-        <Button size="sm" className="h-7 text-xs" onClick={() => setEditMode(false)}>
-          <Check className="size-3.5" /> Done
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-7"
-          aria-label="Exit edit mode"
-          onClick={() => setEditMode(false)}
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
       <div
         role="tablist"
         aria-label="Layout editor sections"

@@ -100,4 +100,44 @@ export const gitStagingProcedures = {
       const result = await runGit(() => git.commit(input.message));
       return { hash: result.commit, summary: input.message.split('\n')[0] ?? input.message };
     }),
+
+  /** Amend HEAD: staged changes fold in; message replaces when given. */
+  amendCommit: hostProcedure
+    .input(z.object({ message: z.string().trim().min(1).max(5000).optional() }).optional())
+    .mutation(async ({ ctx, input }) => {
+      const args = [
+        'commit',
+        '--amend',
+        ...(input?.message ? ['-m', input.message] : ['--no-edit']),
+      ];
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        await remoteGit(remote, args);
+        const hash = (await remoteGit(remote, ['rev-parse', 'HEAD'])).trim();
+        return { hash };
+      }
+      const { git } = await gitForUser(ctx.session.user.id);
+      await runGit(() => git.raw(args));
+      const hash = (await runGit(() => git.raw(['rev-parse', 'HEAD']))).trim();
+      return { hash };
+    }),
+
+  /**
+   * Undo the last commit (soft reset): its changes return to the
+   * index, nothing is lost. Refuses a root commit and a merge HEAD.
+   */
+  undoCommit: hostProcedure.mutation(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    const argv = async (args: string[]): Promise<string> => {
+      if (remote) return remoteGit(remote, args);
+      const { git } = await gitForUser(ctx.session.user.id);
+      return runGit(() => git.raw(args));
+    };
+    const parents = (await argv(['rev-list', '--parents', '-n', '1', 'HEAD'])).trim().split(' ');
+    if (parents.length < 2) throw new Error('The first commit cannot be undone this way.');
+    if (parents.length > 2) throw new Error('A merge commit cannot be undone this way.');
+    const subject = (await argv(['log', '-1', '--format=%s'])).trim();
+    await argv(['reset', '--soft', 'HEAD~1']);
+    return { subject };
+  }),
 };

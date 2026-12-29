@@ -442,7 +442,7 @@ export function DocumentShortcutsBar({
                         size="icon-sm"
                         type="button"
                         className="rounded p-1 hover:bg-muted"
-                        aria-label={`${t('document.shortcutsRemove', 'Remove')}: ${shortcutLabel(shortcut, i18n.language)}`}
+                        aria-label={`${t('document.shortcutsRemove', 'Remove shortcut')}: ${shortcutLabel(shortcut, i18n.language)}`}
                         onClick={() =>
                           persist(removeShortcutBinding(layerOverrides(), shortcut.id))
                         }

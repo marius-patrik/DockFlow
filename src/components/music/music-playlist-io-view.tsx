@@ -227,12 +227,14 @@ export function MusicPlaylistIoView() {
             value={importName}
             onChange={(event) => setImportName(event.target.value)}
             placeholder={t('music.playlistImportName')}
+            aria-label={t('music.playlistImportName')}
             className={inputClass}
           />
           <input
             value={basePath}
             onChange={(event) => setBasePath(event.target.value)}
             placeholder={t('music.playlistBasePath')}
+            aria-label={t('music.playlistBasePath')}
             className={inputClass}
           />
           <label className="flex items-center gap-1.5 text-sm">

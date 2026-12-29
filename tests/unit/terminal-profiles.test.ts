@@ -22,15 +22,15 @@ describe('terminal.profiles parsing', () => {
         'bash=/bin/bash; zsh login=/bin/zsh -l; fish=/usr/bin/fish -C "echo hi"',
       ),
     ).toEqual([
-      { name: 'bash', path: '/bin/bash', args: [] },
-      { name: 'zsh login', path: '/bin/zsh', args: ['-l'] },
-      { name: 'fish', path: '/usr/bin/fish', args: ['-C', 'echo hi'] },
+      { name: 'bash', path: '/bin/bash', args: [], cwd: '', env: {} },
+      { name: 'zsh login', path: '/bin/zsh', args: ['-l'], cwd: '', env: {} },
+      { name: 'fish', path: '/usr/bin/fish', args: ['-C', 'echo hi'], cwd: '', env: {} },
     ]);
   });
 
   test('junk entries drop, first duplicate wins, non-strings empty', () => {
     expect(parseTerminalProfiles('nope; =/bin/bash; x=; bash=/bin/bash; bash=/bin/zsh')).toEqual([
-      { name: 'bash', path: '/bin/bash', args: [] },
+      { name: 'bash', path: '/bin/bash', args: [], cwd: '', env: {} },
     ]);
     expect(parseTerminalProfiles(undefined)).toEqual([]);
     expect(parseTerminalProfiles(42)).toEqual([]);
@@ -51,26 +51,30 @@ describe('terminal launch resolution', () => {
   test('pick beats default profile beats shell setting beats server default', () => {
     expect(
       resolveTerminalLaunch({ profiles, pickedProfile: 'zsh', defaultProfile: 'bash' }),
-    ).toEqual({ profileName: 'zsh', shell: '/bin/zsh', args: ['-l'] });
+    ).toEqual({ profileName: 'zsh', shell: '/bin/zsh', args: ['-l'], cwd: '', env: {} });
     expect(
       resolveTerminalLaunch({ profiles, defaultProfile: 'bash', shellSetting: '/bin/sh' }),
-    ).toEqual({ profileName: 'bash', shell: '/bin/bash', args: [] });
+    ).toEqual({ profileName: 'bash', shell: '/bin/bash', args: [], cwd: '', env: {} });
     expect(resolveTerminalLaunch({ profiles, shellSetting: ' /bin/sh ' })).toEqual({
       profileName: null,
       shell: '/bin/sh',
       args: [],
+      cwd: '',
+      env: {},
     });
     expect(resolveTerminalLaunch({ profiles })).toEqual({
       profileName: null,
       shell: '',
       args: [],
+      cwd: '',
+      env: {},
     });
   });
 
   test('unknown names fall through instead of failing', () => {
     expect(
       resolveTerminalLaunch({ profiles, pickedProfile: 'gone', defaultProfile: 'also-gone' }),
-    ).toEqual({ profileName: null, shell: '', args: [] });
+    ).toEqual({ profileName: null, shell: '', args: [], cwd: '', env: {} });
   });
 });
 
@@ -116,6 +120,9 @@ describe('terminal settings contract', () => {
       'terminal.profiles',
       'terminal.defaultProfile',
       'terminal.shellIntegration',
+      'terminal.tabTitle',
+      'terminal.commandBlocks',
+      'terminal.commandHistory',
     ]) {
       expect(keys.has(key)).toBe(true);
       expect(THEME_MANAGED_KEYS).toContain(key);

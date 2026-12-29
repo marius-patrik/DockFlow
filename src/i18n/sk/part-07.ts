@@ -36,7 +36,7 @@ export default {
     repeat: 'Opakovať',
     undoHistory: 'História vrátenia',
     currentState: 'Aktuálny stav',
-    noHistory: 'Zatiaľ žiadne úpravy',
+    noHistory: 'Zatiaľ žiadne úpravy — urobte zmenu a objaví sa tu.',
     autoCorrect: 'Automatické opravy',
     spellcheck: 'Kontrolovať pravopis pri písaní',
     capitaliseSentences: 'Veľké písmeno na začiatku viet',

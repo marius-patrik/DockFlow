@@ -482,7 +482,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
                   className={btnCls}
                   onClick={() => void act('deleteComment', { id: comment.id })}
                 >
-                  {t('sheet.review.delete')}
+                  {t('sheet.review.deleteComment')}
                 </Button>
               </div>
             </article>
@@ -521,7 +521,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
                 className={btnCls}
                 onClick={() => void act('deleteNote', { id: note.id })}
               >
-                {t('sheet.review.delete')}
+                {t('sheet.review.deleteNote')}
               </Button>
             </div>
           </article>

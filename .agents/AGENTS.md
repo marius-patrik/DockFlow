@@ -93,7 +93,18 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   its panel is inactive, focused ids win dedupe), then the active
   panel's `actions`. Status readouts are `status` contributions.
   Sidebars/composers/find bars/pagination/canvas palettes+inspectors
-  are content and stay in-panel.
+  are content and stay in-panel. No app renders its own toolbar row:
+  tools register as contributions (Patrik 2026-12-29); the toolbar is
+  configurable (placement, labels, per-action hide/order) and
+  `general.panelToolbar` auto gives apps their own only when the
+  global toolbar is not placed/visible. App search inputs are a
+  separate preference (`general.appSearchInputs` auto|always|never,
+  `useAppSearchInputVisible`): always = omnibar and app inputs both.
+  Dockflow layout: titlebar menubar, repo selector, separator,
+  omnibar (location selector + chevron inside it,
+  `general.omnibarLocationSelector`), global toolbar, version, layout
+  controls; host selector in the account menu (sidebar bottom),
+  placeable as a shell element instead.
 - **Context menu is target-aware** (`src/lib/context-target.ts`): actions
   depend on WHAT was clicked, not just the active panel. Elements declare
   `{...ctxAttrs('file', { path, name, label })}` (`data-ctx-type` + payload);

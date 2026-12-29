@@ -288,7 +288,7 @@ export default {
     releases: {
       newRelease: 'New release',
       couldNotLoad: 'Could not load releases',
-      noReleases: 'No releases yet.',
+      noReleases: 'No releases yet — publish a release to share a version.',
       draftBadge: 'draft',
       prereleaseBadge: 'pre-release',
       published: 'published {{time}}',
@@ -349,7 +349,7 @@ export default {
       stop: 'Stop {{name}}',
       open: 'Open {{name}}',
       delete: 'Delete {{name}}',
-      none: 'No codespaces yet.',
+      none: 'No codespaces yet — create one to start coding in the cloud.',
       repoForNew: 'Repository for new codespace',
       branchPlaceholder: 'branch (default)',
       branchForNew: 'Branch for new codespace',

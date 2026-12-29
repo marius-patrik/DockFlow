@@ -55,6 +55,8 @@ export interface ConfirmState {
   title: string;
   description: string;
   actionLabel: string;
+  /** Outcome-labelled dismissal, e.g. "Keep table" (UX §4). */
+  cancelLabel: string;
   run: () => void;
 }
 

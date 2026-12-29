@@ -70,7 +70,7 @@ export default {
     discovering: 'Hľadanie testov…',
     summary: 'Nájdených testov: {{total}}, preskočených: {{skipped}}',
     truncated: '(hľadanie skrátené)',
-    empty: 'V tomto pracovnom priestore sa nenašli žiadne testy.',
+    empty: 'V tomto workspace sa nenašli testy — pridajte súbor s testom a obnovte.',
   },
   cadSurfaces: {
     title: 'Plochy',

@@ -23,7 +23,7 @@ describe('shell element context actions', () => {
     expect(target).not.toBeNull();
     const next = removeShellInstance(config, target?.instance.instanceId ?? '');
     expect(findShellElementInstance(next, 'omnibar')).toBeNull();
-    expect(findShellElementInstance(next, 'host-switcher')).not.toBeNull();
+    expect(findShellElementInstance(next, 'menubar')).not.toBeNull();
     // Original config untouched (pure).
     expect(findShellElementInstance(config, 'omnibar')).not.toBeNull();
   });
@@ -79,24 +79,26 @@ describe('customize layout', () => {
     expect(windows.hiddenRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
   });
 
-  test('default titlebar carries the window title', () => {
+  test('default titlebar carries omnibar before the global toolbar', () => {
     const config = defaultShellLayout();
-    expect(findShellElementInstance(config, 'window-title')?.region).toBe('titlebar');
+    const ids = config.regions.titlebar.map((instance) => instance.elementId);
+    expect(ids.indexOf('separator')).toBeLessThan(ids.indexOf('omnibar'));
+    expect(ids.indexOf('omnibar')).toBeLessThan(ids.indexOf('toolbar-actions'));
   });
 
   test('layout-controls is in the default layout and migrated into v7 layouts', () => {
     expect(findShellElementInstance(defaultShellLayout(), 'layout-controls')?.region).toBe(
-      'statusbar',
+      'titlebar',
     );
     const v7 = {
       version: 7,
       regions: { titlebar: [], statusbar: [], sidebar: [] },
     };
     const parsed = parseShellLayout(v7);
-    expect(parsed?.version).toBe(8);
+    expect(parsed?.version).toBe(9);
     expect(parsed && findShellElementInstance(parsed, 'layout-controls')).not.toBeNull();
-    // A v8 layout without it (user removed it) stays without it.
-    const removed = parseShellLayout({ ...v7, version: 8 });
+    // A v9 layout without it (user removed it) stays without it.
+    const removed = parseShellLayout({ ...v7, version: 9 });
     expect(removed && findShellElementInstance(removed, 'layout-controls')).toBeNull();
   });
 });

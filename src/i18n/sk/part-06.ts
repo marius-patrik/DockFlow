@@ -69,7 +69,7 @@ export default {
     },
     home: {
       title: 'Pokračovať v sledovaní',
-      empty: 'Nič rozpozerané.',
+      empty: 'Nič rozpozeraného — prehrajte video a objaví sa tu.',
       left: 'zostáva',
       nextUp: 'Ďalšia časť',
       remove: 'Odobrať z pokračovania',
