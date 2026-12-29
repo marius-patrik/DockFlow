@@ -255,6 +255,16 @@ describe('account erasure planning', () => {
     });
   });
 
+  test('personal workspace with other members refuses, never erases neighbours', () => {
+    const result = planAccountErasure({
+      ...base,
+      workspaces: [{ ...personal, memberIds: ['user-1', 'user-2'] }],
+    });
+    expect(result).toEqual({
+      refusals: [{ code: 'shared-workspace-owner', workspaceId: 'ws-personal', slug: 'personal' }],
+    });
+  });
+
   test('shared workspace transfers to an existing member', () => {
     const result = planAccountErasure({
       ...base,

@@ -102,7 +102,7 @@ export function planAccountErasure(input: {
       plan.leaveWorkspaceIds.push(workspace.id);
       continue;
     }
-    if (workspace.kind === 'personal' || others.length === 0) {
+    if (others.length === 0) {
       plan.eraseWorkspaceIds.push(workspace.id);
       continue;
     }
@@ -187,7 +187,7 @@ export async function eraseAccountData(
     verificationRows: await countRows(
       tx,
       sql`select count(*)::int as n from verification
-          where identifier in (${userId}, ${input.email}, ${input.email.toLowerCase()})`,
+          where lower(identifier) in (lower(${userId}), lower(${input.email}))`,
     ),
   };
 
@@ -230,7 +230,7 @@ export async function eraseAccountData(
   await tx.execute(sql`delete from idempotency_keys where actor_id = ${userId}`);
   await tx.execute(sql`
     delete from verification
-    where identifier in (${userId}, ${input.email}, ${input.email.toLowerCase()})
+    where lower(identifier) in (lower(${userId}), lower(${input.email}))
   `);
   // Outbox payloads are tenant data (workspace erasure deletes them
   // too); audit rows are the surviving trail and only set-null.
