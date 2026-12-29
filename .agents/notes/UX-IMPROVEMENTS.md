@@ -2036,7 +2036,8 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
   (Vertical tab bars via `appearance.tabBarPosition` left/right and panel
   picture-in-picture via the window command already live; named/coloured
-  browser tab groups remain.)
+  browser tab groups remain — no group model, persistence or UI exists on
+  dev, so that is new implementation, held in BACKLOG by the TODO freeze.)
 
 ### Keychain
 - [x] **P0** Lock/unlock states unmistakable; auto-lock countdown;
@@ -2099,8 +2100,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   document-palette.png; signed-in surfaces need the API.)
 - [ ] **P2** Collaboration presence; citation/reference manager.
   (Citation/reference manager live in the References bar — sources, styles,
-  bibliography; collaboration presence is local-only until the transport
-  lands, so the box stays open.)
+  bibliography; collaboration presence is local-only until the live
+  websocket diff transport between clients lands
+  (`COLLABORATION_STATUS.transport` in `src/lib/document/collaboration.ts`),
+  so that is new implementation, held in BACKLOG by the TODO freeze and
+  the box stays open.)
 
 ### Settings / profiles / themes
 - [x] Covered in §7/§15; **P0** profile switch is instant, reversible,
