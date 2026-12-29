@@ -24,7 +24,11 @@ import { uuidv7PrimaryKey } from './uuidv7';
  * additionally refuses rows outside the transaction-local
  * `app.user_id` setting (see `packages/server/src/workspace-rls.ts`). A
  * transaction that never sets it sees no workspace rows at all —
- * fail-closed, never a silent permissive fallback.
+ * fail-closed, never a silent permissive fallback. Membership checks
+ * inside policies go through the SECURITY DEFINER helper in
+ * `packages/server/src/db/rls-helpers.ts` (a policy subquery on
+ * `workspace_members` recurses); the cross-tenant suite is
+ * `.dev/scripts/workspace-rls-smoke.ts`.
  *
  * Roles are text + CHECK (database-design D-rules), matching the
  * stored account roles from the anyone programme.
@@ -67,10 +71,10 @@ export const workspaces = pgTable(
       as: 'permissive',
       for: 'select',
       to: 'public',
-      using: sql`exists (
-        select 1 from workspace_members m
-        where m.workspace_id = ${table.id} and m.user_id = ${rlsUserId}
-      )`,
+      // Membership is answered by the SECURITY DEFINER helper
+      // (packages/server/src/db/rls-helpers.ts): querying workspace_members
+      // from a policy recurses infinitely under a non-owner role.
+      using: sql`dockflow_private.has_workspace_role(${table.id}, ${rlsUserId}, null)`,
     }),
   ],
 ).enableRLS();
@@ -102,17 +106,28 @@ export const workspaceMembers = pgTable(
       as: 'permissive',
       for: 'all',
       to: 'public',
-      using: sql`exists (
-        select 1 from workspace_members m
-        where m.workspace_id = ${table.workspaceId}
-          and m.user_id = ${rlsUserId}
-          and m.role in ('owner', 'admin')
-      )`,
-      withCheck: sql`exists (
-        select 1 from workspace_members m
-        where m.workspace_id = ${table.workspaceId}
-          and m.user_id = ${rlsUserId}
-          and m.role in ('owner', 'admin')
+      using: sql`dockflow_private.has_workspace_role(${table.workspaceId}, ${rlsUserId}, array['owner', 'admin'])`,
+      withCheck: sql`dockflow_private.has_workspace_role(${table.workspaceId}, ${rlsUserId}, array['owner', 'admin'])`,
+    }),
+    // First membership row: the workspace owner enrols themselves at
+    // creation, and an invitee enrols themselves after claiming an
+    // invite (accepted_by = principal). Knowing a workspace UUID is
+    // never enough to join it.
+    pgPolicy('workspace_members_self_insert', {
+      as: 'permissive',
+      for: 'insert',
+      to: 'public',
+      withCheck: sql`${table.userId} = ${rlsUserId} and (
+        exists (
+          select 1 from workspaces w
+          where w.id = ${table.workspaceId} and w.owner_id = ${rlsUserId}
+        )
+        or exists (
+          select 1 from workspace_invites i
+          where i.workspace_id = ${table.workspaceId}
+            and i.accepted_by = ${rlsUserId}
+            and i.accepted_at is not null
+        )
       )`,
     }),
   ],
@@ -166,18 +181,24 @@ export const workspaceInvites = pgTable(
       as: 'permissive',
       for: 'all',
       to: 'public',
-      using: sql`exists (
-        select 1 from workspace_members m
-        where m.workspace_id = ${table.workspaceId}
-          and m.user_id = ${rlsUserId}
-          and m.role in ('owner', 'admin')
-      )`,
-      withCheck: sql`exists (
-        select 1 from workspace_members m
-        where m.workspace_id = ${table.workspaceId}
-          and m.user_id = ${rlsUserId}
-          and m.role in ('owner', 'admin')
-      )`,
+      using: sql`dockflow_private.has_workspace_role(${table.workspaceId}, ${rlsUserId}, array['owner', 'admin'])`,
+      withCheck: sql`dockflow_private.has_workspace_role(${table.workspaceId}, ${rlsUserId}, array['owner', 'admin'])`,
+    }),
+    // Invite acceptance: the invitee is not a member yet, so the only
+    // row they can see or claim is the one whose token hash they
+    // presented (set transaction-locally by the accept procedure).
+    pgPolicy('workspace_invites_token_select', {
+      as: 'permissive',
+      for: 'select',
+      to: 'public',
+      using: sql`${table.tokenHash} = nullif(current_setting('app.invite_token_hash', true), '')`,
+    }),
+    pgPolicy('workspace_invites_token_claim', {
+      as: 'permissive',
+      for: 'update',
+      to: 'public',
+      using: sql`${table.tokenHash} = nullif(current_setting('app.invite_token_hash', true), '')`,
+      withCheck: sql`${table.tokenHash} = nullif(current_setting('app.invite_token_hash', true), '')`,
     }),
   ],
 ).enableRLS();

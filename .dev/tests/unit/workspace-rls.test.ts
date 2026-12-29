@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { workspaceMembers, workspaces } from '../../../packages/client/src/db/workspace-schema';
+import {
+  workspaceInvites,
+  workspaceMembers,
+  workspaces,
+} from '../../../packages/client/src/db/workspace-schema';
 import {
   setRlsUserId,
   validateWorkspaceInput,
@@ -22,7 +26,15 @@ describe('workspace schema', () => {
     expect(members.enableRLS).toBe(true);
     expect(members.policies.map((p) => p.name).sort()).toEqual([
       'workspace_members_admin_all',
+      'workspace_members_self_insert',
       'workspace_members_self_select',
+    ]);
+    const invites = getTableConfig(workspaceInvites);
+    expect(invites.enableRLS).toBe(true);
+    expect(invites.policies.map((p) => p.name).sort()).toEqual([
+      'workspace_invites_admin_all',
+      'workspace_invites_token_claim',
+      'workspace_invites_token_select',
     ]);
   });
 

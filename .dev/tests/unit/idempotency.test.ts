@@ -5,6 +5,7 @@ import {
   decideIdempotency,
   hashIdempotentRequest,
   idempotencyExpiry,
+  sweepExpiredIdempotencyKeys,
   validateIdempotencyClaim,
 } from '../../../packages/server/src/idempotency';
 
@@ -60,6 +61,12 @@ describe('idempotency decision', () => {
     expect(() => validateIdempotencyClaim({ ...claim, requestHash: 'nope' })).toThrow();
     expect(hash).toMatch(/^[0-9a-f]{64}$/);
     expect(idempotencyExpiry(new Date(0)).getTime()).toBe(24 * 60 * 60 * 1000);
+  });
+
+  test('expiry sweep validates batching before touching the database', async () => {
+    const db = {} as never;
+    await expect(sweepExpiredIdempotencyKeys(db, { batchSize: 0 })).rejects.toThrow('batchSize');
+    await expect(sweepExpiredIdempotencyKeys(db, { maxBatches: -1 })).rejects.toThrow('maxBatches');
   });
 
   test('schema shape: composite PK, expiry index, checks', () => {

@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableColumns } from 'drizzle-orm';
 import { agentMessages, conversations } from '../../../packages/client/src/db/schema';
-import { agentPage, clampReadSeq, unreadCount } from '../../../packages/server/src/agent/agent-seq';
+import {
+  agentPage,
+  clampReadSeq,
+  legacySeqBackfillSql,
+  unreadCount,
+} from '../../../packages/server/src/agent/agent-seq';
 
 const rows = (...seqs: number[]) => seqs.map((seq) => ({ seq }));
 
@@ -10,6 +15,17 @@ describe('agent seq cursors (#297)', () => {
     expect(getTableColumns(agentMessages).seq.name).toBe('seq');
     expect(getTableColumns(conversations).lastSeq.name).toBe('last_seq');
     expect(getTableColumns(conversations).lastReadSeq.name).toBe('last_read_seq');
+  });
+
+  test('legacy backfill SQL names the real chat_messages table', () => {
+    const rendered = legacySeqBackfillSql(42).toQuery({
+      escapeName: (name: string) => `"${name}"`,
+      escapeParam: (index: number) => `$${index + 1}`,
+      escapeString: (value: string) => `'${value}'`,
+    } as never);
+    expect(rendered.sql).toContain('"chat_messages"');
+    expect(rendered.sql).toContain('row_number() over (order by id)');
+    expect(rendered.params).toEqual([42, 42]);
   });
 
   test('unreadCount never goes negative', () => {

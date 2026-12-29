@@ -10,6 +10,7 @@ import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
+import { startDbMaintenance } from './db-maintenance';
 import {
   type CollaborationSocketData,
   collaborationSocketData,
@@ -144,6 +145,9 @@ function ensureWatcher(): void {
   });
 }
 
+// Nodes backfill + blob GC + idempotency expiry sweep (idempotent,
+// bounded, env-tunable; never blocks serving).
+startDbMaintenance();
 // Cross-instance cache invalidation (database.md §17); TTL bounds
 // staleness if the listener cannot connect.
 void startCacheInvalidationListener().catch((error: unknown) => {

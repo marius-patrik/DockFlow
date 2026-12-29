@@ -8,6 +8,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { z } from 'zod';
+import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -19,7 +20,12 @@ import {
   validateWorkspaceInviteInput,
   workspaceInviteRejection,
 } from './workspace-invites';
-import { setRlsUserId, validateWorkspaceInput, workspaceRoleAtLeast } from './workspace-rls';
+import {
+  setRlsInviteTokenHash,
+  setRlsUserId,
+  validateWorkspaceInput,
+  workspaceRoleAtLeast,
+} from './workspace-rls';
 
 /**
  * Workspaces + invites (TODO row 102 anyone programme, row 118
@@ -46,7 +52,7 @@ async function membershipRole(
 }
 
 async function requireRole(
-  db: Db,
+  db: Pick<Db, 'select'>,
   workspaceId: string,
   userId: string,
   minimum: WorkspaceRole,
@@ -83,48 +89,65 @@ export const workspacesRouter = t.router({
           userId: ctx.session.user.id,
           role: 'owner',
         });
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'workspace.created',
+          entityType: 'workspace',
+          entityId: workspace.id,
+          metadata: { slug: workspace.slug },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: workspace.id, change: 'created' },
+        });
         return { ...workspace, role: 'owner' as const };
       });
     }),
 
   list: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
-    return db
-      .select({
-        id: workspaces.id,
-        ownerId: workspaces.ownerId,
-        name: workspaces.name,
-        slug: workspaces.slug,
-        role: workspaceMembers.role,
-        createdAt: workspaces.createdAt,
-      })
-      .from(workspaces)
-      .innerJoin(
-        workspaceMembers,
-        and(
-          eq(workspaceMembers.workspaceId, workspaces.id),
-          eq(workspaceMembers.userId, ctx.session.user.id),
-        ),
-      )
-      .where(isNull(workspaces.deletedAt))
-      .orderBy(asc(workspaces.createdAt), asc(workspaces.slug));
+    return db.transaction(async (tx) => {
+      await setRlsUserId(tx, ctx.session.user.id);
+      return tx
+        .select({
+          id: workspaces.id,
+          ownerId: workspaces.ownerId,
+          name: workspaces.name,
+          slug: workspaces.slug,
+          role: workspaceMembers.role,
+          createdAt: workspaces.createdAt,
+        })
+        .from(workspaces)
+        .innerJoin(
+          workspaceMembers,
+          and(
+            eq(workspaceMembers.workspaceId, workspaces.id),
+            eq(workspaceMembers.userId, ctx.session.user.id),
+          ),
+        )
+        .where(isNull(workspaces.deletedAt))
+        .orderBy(asc(workspaces.createdAt), asc(workspaces.slug));
+    });
   }),
 
   members: protectedProcedure.input(workspaceIdInput).query(async ({ ctx, input }) => {
     const db = requireDb();
-    await requireRole(db, input.workspaceId, ctx.session.user.id, 'member');
-    return db
-      .select({
-        userId: workspaceMembers.userId,
-        role: workspaceMembers.role,
-        name: user.name,
-        email: user.email,
-        joinedAt: workspaceMembers.createdAt,
-      })
-      .from(workspaceMembers)
-      .innerJoin(user, eq(user.id, workspaceMembers.userId))
-      .where(eq(workspaceMembers.workspaceId, input.workspaceId))
-      .orderBy(asc(workspaceMembers.createdAt), asc(user.email));
+    return db.transaction(async (tx) => {
+      await setRlsUserId(tx, ctx.session.user.id);
+      await requireRole(tx, input.workspaceId, ctx.session.user.id, 'member');
+      return tx
+        .select({
+          userId: workspaceMembers.userId,
+          role: workspaceMembers.role,
+          name: user.name,
+          email: user.email,
+          joinedAt: workspaceMembers.createdAt,
+        })
+        .from(workspaceMembers)
+        .innerJoin(user, eq(user.id, workspaceMembers.userId))
+        .where(eq(workspaceMembers.workspaceId, input.workspaceId))
+        .orderBy(asc(workspaceMembers.createdAt), asc(user.email));
+    });
   }),
 
   createInvite: protectedProcedure
@@ -137,102 +160,136 @@ export const workspacesRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const inviterRole = await requireRole(db, input.workspaceId, ctx.session.user.id, 'admin');
-      if (!canInviteAtRole(inviterRole, input.role)) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: 'Only the workspace owner can invite at admin role',
-        });
-      }
       const validated = validateWorkspaceInviteInput(input);
       const token = generateWorkspaceInviteToken();
-      const [invite] = await db
-        .insert(workspaceInvites)
-        .values({
-          workspaceId: input.workspaceId,
-          email: validated.email,
-          role: validated.role,
-          tokenHash: hashWorkspaceInviteToken(token),
-          createdBy: ctx.session.user.id,
-          expiresAt: validated.expiresAt,
-        })
-        .returning({
-          id: workspaceInvites.id,
-          workspaceId: workspaceInvites.workspaceId,
-          email: workspaceInvites.email,
-          role: workspaceInvites.role,
-          expiresAt: workspaceInvites.expiresAt,
-          createdAt: workspaceInvites.createdAt,
+      const invite = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        const inviterRole = await requireRole(tx, input.workspaceId, ctx.session.user.id, 'admin');
+        if (!canInviteAtRole(inviterRole, input.role)) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Only the workspace owner can invite at admin role',
+          });
+        }
+        const [row] = await tx
+          .insert(workspaceInvites)
+          .values({
+            workspaceId: input.workspaceId,
+            email: validated.email,
+            role: validated.role,
+            tokenHash: hashWorkspaceInviteToken(token),
+            createdBy: ctx.session.user.id,
+            expiresAt: validated.expiresAt,
+          })
+          .returning({
+            id: workspaceInvites.id,
+            workspaceId: workspaceInvites.workspaceId,
+            email: workspaceInvites.email,
+            role: workspaceInvites.role,
+            expiresAt: workspaceInvites.expiresAt,
+            createdAt: workspaceInvites.createdAt,
+          });
+        if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'workspace.invite.created',
+          entityType: 'workspace_invite',
+          entityId: row.id,
+          metadata: { workspaceId: input.workspaceId, role: validated.role },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'invite-created' },
         });
-      if (!invite) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        return row;
+      });
       // Plaintext token returned exactly once; only its hash is stored.
       return { ...invite, token };
     }),
 
   listInvites: protectedProcedure.input(workspaceIdInput).query(async ({ ctx, input }) => {
     const db = requireDb();
-    await requireRole(db, input.workspaceId, ctx.session.user.id, 'admin');
-    return db
-      .select({
-        id: workspaceInvites.id,
-        email: workspaceInvites.email,
-        role: workspaceInvites.role,
-        createdBy: workspaceInvites.createdBy,
-        expiresAt: workspaceInvites.expiresAt,
-        acceptedAt: workspaceInvites.acceptedAt,
-        acceptedBy: workspaceInvites.acceptedBy,
-        revokedAt: workspaceInvites.revokedAt,
-        createdAt: workspaceInvites.createdAt,
-      })
-      .from(workspaceInvites)
-      .where(eq(workspaceInvites.workspaceId, input.workspaceId))
-      .orderBy(asc(workspaceInvites.createdAt));
+    return db.transaction(async (tx) => {
+      await setRlsUserId(tx, ctx.session.user.id);
+      await requireRole(tx, input.workspaceId, ctx.session.user.id, 'admin');
+      return tx
+        .select({
+          id: workspaceInvites.id,
+          email: workspaceInvites.email,
+          role: workspaceInvites.role,
+          createdBy: workspaceInvites.createdBy,
+          expiresAt: workspaceInvites.expiresAt,
+          acceptedAt: workspaceInvites.acceptedAt,
+          acceptedBy: workspaceInvites.acceptedBy,
+          revokedAt: workspaceInvites.revokedAt,
+          createdAt: workspaceInvites.createdAt,
+        })
+        .from(workspaceInvites)
+        .where(eq(workspaceInvites.workspaceId, input.workspaceId))
+        .orderBy(asc(workspaceInvites.createdAt));
+    });
   }),
 
   revokeInvite: protectedProcedure
     .input(workspaceIdInput.extend({ inviteId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      await requireRole(db, input.workspaceId, ctx.session.user.id, 'admin');
-      const [invite] = await db
-        .update(workspaceInvites)
-        .set({ revokedAt: new Date() })
-        .where(
-          and(
-            eq(workspaceInvites.id, input.inviteId),
-            eq(workspaceInvites.workspaceId, input.workspaceId),
-            isNull(workspaceInvites.acceptedAt),
-            isNull(workspaceInvites.revokedAt),
-          ),
-        )
-        .returning({ id: workspaceInvites.id, revokedAt: workspaceInvites.revokedAt });
-      if (!invite) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Pending invite not found' });
-      }
-      return invite;
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'admin');
+        const [invite] = await tx
+          .update(workspaceInvites)
+          .set({ revokedAt: new Date() })
+          .where(
+            and(
+              eq(workspaceInvites.id, input.inviteId),
+              eq(workspaceInvites.workspaceId, input.workspaceId),
+              isNull(workspaceInvites.acceptedAt),
+              isNull(workspaceInvites.revokedAt),
+            ),
+          )
+          .returning({ id: workspaceInvites.id, revokedAt: workspaceInvites.revokedAt });
+        if (!invite) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Pending invite not found' });
+        }
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'workspace.invite.revoked',
+          entityType: 'workspace_invite',
+          entityId: invite.id,
+          metadata: { workspaceId: input.workspaceId },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'invite-revoked' },
+        });
+        return invite;
+      });
     }),
 
   acceptInvite: protectedProcedure
     .input(z.object({ token: z.string().min(20).max(200) }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const [invite] = await db
-        .select()
-        .from(workspaceInvites)
-        .where(eq(workspaceInvites.tokenHash, hashWorkspaceInviteToken(input.token)))
-        .limit(1);
-      if (!invite) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Invite not found' });
-      }
-      const rejection = workspaceInviteRejection(invite, ctx.session.user.email);
-      if (rejection) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: `Invite is ${rejection.replace('-', ' ')}`,
-        });
-      }
+      const tokenHash = hashWorkspaceInviteToken(input.token);
       return db.transaction(async (tx) => {
         await setRlsUserId(tx, ctx.session.user.id);
+        await setRlsInviteTokenHash(tx, tokenHash);
+        const [invite] = await tx
+          .select()
+          .from(workspaceInvites)
+          .where(eq(workspaceInvites.tokenHash, tokenHash))
+          .limit(1);
+        if (!invite) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Invite not found' });
+        }
+        const rejection = workspaceInviteRejection(invite, ctx.session.user.email);
+        if (rejection) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: `Invite is ${rejection.replace('-', ' ')}`,
+          });
+        }
         const [claimed] = await tx
           .update(workspaceInvites)
           .set({ acceptedAt: new Date(), acceptedBy: ctx.session.user.id })
@@ -264,6 +321,17 @@ export const workspacesRouter = t.router({
           .from(workspaces)
           .where(and(eq(workspaces.id, invite.workspaceId), isNull(workspaces.deletedAt)))
           .limit(1);
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'workspace.invite.accepted',
+          entityType: 'workspace_invite',
+          entityId: invite.id,
+          metadata: { workspaceId: invite.workspaceId, role: invite.role },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: invite.workspaceId, change: 'invite-accepted' },
+        });
         return {
           workspaceId: invite.workspaceId,
           name: workspace?.name ?? null,
