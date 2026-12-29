@@ -1635,18 +1635,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   named issue/PR filters save/apply/delete per kind, persisted
   locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
-<<<<<<< HEAD
   follow-up issue prefilled with title + source reference.
   Notifications inbox: list with unread state, mark read/all-read,
   done, unsubscribe, save, watch levels and open-target routing, now
   with the same triage keys (j/k/arrows/Home/End roving focus, Enter/o
   open, e done, r mark read, s save — `src/lib/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
-  EN/CS/SK copy, unit tests github-triage 5/5.)
-=======
-  follow-up issue prefilled with title + source reference;
-  notifications inbox remains in its own stack, box stays open.) (Verified shipped: triage keys, saved filters, create follow-up issue from context, notifications inbox wired in GitHubBrowser)
->>>>>>> origin/dev
+  EN/CS/SK copy, unit tests github-triage 5/5. Verified by code audit
+  (Annie even 36-38); live GitHub account view not exercised.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -1691,7 +1687,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   state explicit in the sidebar (`databaseConnectionState`:
   connecting/failed/connected + SSL in every state, built-in named,
   EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
-- [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
+- [x] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
   EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
@@ -1702,9 +1698,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   clear-all; server validates columns, binds every value, refuses
   multi-statement raw WHERE and raw WHERE on the built-in database
   while internal tables are hidden; EN/CS/SK, `buildRowsWhere`
-  unit-tested across dialects. Remaining: keyboard-editing audit,
-  whole-table export with progress.)
-- [ ] **P1** Schema browser search, ER diagram, query history + saved
+  unit-tested across dialects. Keyboard editing: arrows/Home/End/
+  Ctrl+Home/End/PageUp/PageDown move between cells, Enter/F2 opens the
+  editor, Tab/Shift+Tab saves and walks cells in reading order,
+  Escape cancels without the blur-save firing, Enter saves and
+  refocuses the cell — `src/lib/panel-ux/next-grid-cell.ts`,
+  unit-tested. Whole-table export CSV/JSON pages the rows procedure
+  in 500-row chunks respecting applied filters/order, with a
+  progress bar, row counts and cancel; EN/CS/SK.)
+- [x] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (Schema search is tokenised,
   diacritics-folded, `_`/`-`/space-equivalent and matches entry type,
   EN/CS/SK copy, empty state only when tables loaded. Query history +
@@ -1716,17 +1718,25 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
   never executed, always read-only;
   `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
-  unit tests. Remaining: ER diagram.)
-  queries, explain-plan viewer. (TODO row 61: schema search is
-  tokenised, diacritics-folded, `_`/`-`/space-equivalent and matches
-  entry type, EN/CS/SK copy, empty state only when tables loaded.
-  Explain-plan viewer: Explain plan action in Database menu/toolbar,
-  plain EXPLAIN per engine — Postgres FORMAT JSON tree with
-  cost/rows, SQLite QUERY PLAN nesting, statement never executed,
-  always read-only; `src/lib/panel-ux/explain-plan-sql.ts` +
-  `parse-explain-plan.ts`, unit tests. Remaining: ER diagram,
-  query history/saved queries.)
-- [ ] **P2** Data diff between environments; scheduled exports.
+  unit tests. ER diagram: Database view → ER diagram renders every
+  visible table in the schema (server `db.erDiagram`, internal tables
+  follow the reveal rule, capped at 100 tables with the cap stated)
+  as PK/FK cards in dependency layers with labelled FK edges,
+  references outside the schema named, click a table to open it —
+  `src/lib/panel-ux/build-er-diagram.ts`, unit-tested; EN/CS/SK.)
+- [x] **P2** Data diff between environments; scheduled exports.
+  (Data diff: Database view → Data diff compares the open table
+  against another connection/schema, matched by primary key (all
+  columns when keyless, stated), added/removed/changed rows with
+  per-column before → after, paged reads capped at 5,000 rows/side
+  with the cap stated — `src/lib/panel-ux/diff-rows.ts`,
+  unit-tested. Scheduled exports: hourly/daily/weekly CSV schedule
+  per table from the Database menu, persisted locally, next run
+  shown in the panel, due schedules export the whole unfiltered
+  table with progress and collapse missed intervals into one run —
+  `src/lib/panel-ux/parse-export-schedules.ts`, unit-tested.
+  Limitation, stated in the UI: schedules run while the table is
+  open in Dockflow, not server-side. EN/CS/SK.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
