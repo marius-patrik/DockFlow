@@ -1,4 +1,4 @@
-# Workflow changes are supply-chain changes: Patrik reviews them.
+# Workflow changes are supply-chain changes: the maintainer reviews them.
 # (Takes effect as a merge gate only if branch protection enables
 # required code-owner review; the file alone documents ownership.)
 /.github/workflows/ @marius-patrik

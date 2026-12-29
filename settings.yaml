@@ -42,10 +42,10 @@ sections:
         max: 120
       - key: general.timeZone
         label: Time zone
-        description: IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.
+        description: IANA time zone for dates and times (for example Europe/London). Blank uses this device's time zone.
         type: text
         default: ""
-        placeholder: Europe/Prague
+        placeholder: Europe/London
       - key: general.autosave
         label: Autosave settings
         description: Save changes automatically instead of waiting for the Save button.
@@ -2907,7 +2907,7 @@ sections:
         default: true
   - id: agent
     title: Agent
-    description: AI agent, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.
+    description: AI agent, ACP agents and the assistant. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.
     fields:
       - key: agent.defaultModel
         label: Default model
@@ -2933,7 +2933,7 @@ sections:
             value: inline
       - key: agent.sendKey
         label: Send key
-        description: Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Agent and Percy composers; the send button always sends.
+        description: Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Agent and assistant composers; the send button always sends.
         type: select
         default: enter
         options:

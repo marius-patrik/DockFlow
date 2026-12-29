@@ -52,7 +52,7 @@ running Dockflow can open it on their own devices. A hosted instance is
 future backlog direction, not a primary target. Access is gated by the
 host's login; an invite mechanism is under rethink and is not approved
 product direction, so new access paths wait for that decision (§10).
-Patrik (Hradec Králové, Europe/Prague) is the first user; locale,
+The maintainer is the first user; locale,
 region, and timezone are per-account product settings, with EN/CS/SK
 shipped today.
 
@@ -574,7 +574,7 @@ memoized; server search is debounced.
 
 Current phase: a client-working freeze until TODO reaches zero. The
 one remaining TODO is a human-run first-success check; new
-implementation waits until it clears and Patrik has tested the client
+implementation waits until it clears and the maintainer/first user has tested the client
 on judgement and input. The work list itself lives in
 `.agents/PLAN.md`; this section records the product direction that
 list implements.

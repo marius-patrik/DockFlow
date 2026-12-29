@@ -110,8 +110,8 @@ from the project `.env`; `scripts/backup.ts` still refuses to run
 without a source. Preview with `ops/ensure-stack.sh --render-only DIR`
 (includes both backup units).
 
-On a host served by the `ops/host/` scaffold (the current desktop
-deployment), schedule `bun scripts/backup.ts --out <dir>` with the
+On a host served by the `ops/host/` scaffold (the current
+serving-host deployment), schedule `bun scripts/backup.ts --out <dir>` with the
 host's own scheduler (Task Scheduler / launchd / cron) against that
 host's database — the scaffold does not run backups, and a backup
 timer on another machine only covers the database it can reach.

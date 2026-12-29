@@ -31,7 +31,7 @@
 # cancel in progress — only the newest tree needs proof.
 # No gate weakened, no check renamed.
 #
-# CI redesign (Patrik 2026-12-28, do-whatever-makes-it-better):
+# CI redesign:
 # full CI runs on dev/main push, workflow_dispatch, promotion PRs
 # to main, and batch PRs (head agent/land-* or agent/batch-*) only.
 # Per-slice PRs skip every job (skipped required checks pass):
@@ -60,14 +60,14 @@ name: CI
   workflow_dispatch:
     inputs:
       desktop_trial:
-        description: Also run the desktop-runner trial job (non-required)
+        description: Also run the self-hosted runner trial job (non-required)
         type: boolean
         default: false
 
 permissions:
   contents: read
   # Changes job probes self-hosted runner status to route
-  # Typecheck (ubuntu fallback when the desktop is offline).
+  # Typecheck (ubuntu fallback when the self-hosted runner is offline).
   actions: read
 
 env:
@@ -401,17 +401,16 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    # Desktop runner (Patrik's Windows PC, self-hosted
-    # patrik-desktop-dockflow) is opt-in via the repo variable
+    # The self-hosted runner is opt-in via the repo variable
     # DOCKFLOW_DESKTOP_RUNNER=true. Route is decided live by the
-    # Changes job (scripts/ci-changes.ts typecheckRunner): desktop
-    # only when variable true AND runner online AND head non-fork;
+    # Changes job (scripts/ci-changes.ts typecheckRunner):
+    # self-hosted only when variable true AND runner online AND head non-fork;
     # variable false, runner offline, fork, or probe failure all
     # fall back to ubuntu. (2026-12-28: runs-on pinned at run
-    # creation queued 12 Typechecks on an offline desktop for
+    # creation queued 12 Typechecks on an offline runner for
     # hours and flipping the variable did not reroute them.)
     # Named jobs (Typecheck/Lint/Format/Dead code) route to the
-    # desktop runner pool (3 instances) when online; heavy shards
+    # self-hosted runner pool when online; heavy shards
     # stay ubuntu (postgres services, linux tools). Queue measured
     # 2026-12-28 22:25: 100 runs queued / 5 in progress hosted.
     runs-on: ${{ fromJSON(needs.changes.outputs.typecheck_runner || '["ubuntu-24.04"]') }}
@@ -483,17 +482,17 @@ jobs:
       - name: Dead code
         run: bun run dead-code
 
-  # Desktop-runner trial (non-required, workflow_dispatch opt-in):
+  # Self-hosted runner trial (non-required, workflow_dispatch opt-in):
   # proves the exact Typecheck provisioning (bun-deps composite,
   # incl. its Windows caches), tsc, biome and LF line endings on
-  # Patrik's Windows runner before DOCKFLOW_DESKTOP_RUNNER routes
+  # the self-hosted Windows runner before DOCKFLOW_DESKTOP_RUNNER routes
   # Typecheck there; set that variable only after a green trial.
   # Dispatch needs write access, and the head-repo guard keeps it
   # non-fork even if the trigger ever widens: untrusted code never
-  # runs on the desktop. Not in the Verify aggregator's needs;
+  # runs on the self-hosted runner. Not in the Verify aggregator's needs;
   # never a required check.
   desktop-trial:
-    name: Desktop runner trial
+    name: Self-hosted runner trial
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.desktop_trial &&
       (github.event_name != 'pull_request' ||
@@ -508,7 +507,7 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       # PowerShell, not bash: `shell: bash` on Windows is the WSL
-      # stub (no distro on the desktop runner). Native exit codes
+      # stub (no distro on the self-hosted runner). Native exit codes
       # do not stop PowerShell 5.1, so check each one.
       - name: Validate bun, tsc, biome, line endings
         shell: powershell
@@ -526,7 +525,7 @@ jobs:
             $crlf | ForEach-Object { Write-Output $_.Line }
             exit 1
           }
-          Write-Output "desktop trial: bun + tsc + biome + LF endings OK"
+          Write-Output "self-hosted trial: bun + tsc + biome + LF endings OK"
 
   # Required status check. Green only when every shard + named job
   # succeeded — or, for docs-only changes, when the docs shard

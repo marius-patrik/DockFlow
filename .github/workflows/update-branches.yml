@@ -1,8 +1,8 @@
 # Keep PR branches rebased onto their base + formatted, bot-pushed
-# (Patrik 2026-12-28 01:40: auto-rebase dev branches if no conflicts,
-# via bot push, formatting also bot push).
+# (auto-rebase dev branches if no conflicts, via bot push;
+# formatting also bot push).
 # Contract: .agents/notes/plans/ci-up-to-date-branches.md
-# MANUAL ONLY (Patrik 2026-12-28 efficiency): push/schedule auto-rebase
+# MANUAL ONLY (efficiency): push/schedule auto-rebase
 # disabled — every dev merge rebased all open PRs, each force-push
 # re-ran full CI (median 5.7m) and parked bot runs awaiting approval,
 # invalidating the rest. Batch landing (bun run land, default batches)
