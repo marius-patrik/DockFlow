@@ -132,7 +132,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
           previewLines.push(
             t('panelUx.sqlRowCountPreview', {
               table: preview.table,
-              count: formatCount(total, i18n.language),
+              count: total,
             }),
           );
         } catch {
