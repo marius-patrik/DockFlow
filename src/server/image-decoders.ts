@@ -1,5 +1,5 @@
 /**
- * Row 56 (Patrik 2026-12-28): server-side image decoders for formats
+ * Row 56 (2026-12-28): server-side image decoders for formats
  * sharp/libvips cannot be relied on for. HEIC/HEIF via libheif
  * (heif-convert), JPEG XL + OpenEXR via ffmpeg (libjxl / exr decoder),
  * camera RAW via LibRaw (dcraw_emu) when installed. Fail-closed: a

@@ -35,7 +35,7 @@ export const user = pgTable(
       .notNull(),
   },
   // Case-insensitive email identity (DB programme §6): the plain unique
-  // constraint above is case-sensitive, so Patrik@… and patrik@…
+  // constraint above is case-sensitive, so User@… and user@…
   // could both register. This expression index makes lower(email)
   // unique; sign-in lookups by lower(email) use it too.
   (table) => [

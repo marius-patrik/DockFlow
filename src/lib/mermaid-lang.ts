@@ -107,13 +107,13 @@ export function registerMermaidLanguage(monaco: Monaco): void {
 export const DEFAULT_DIAGRAM_NAME = 'Dockflow architecture';
 
 export const DEFAULT_DIAGRAM_CODE = `flowchart LR
-    subgraph Client["Client (Mac browser)"]
+    subgraph Client["Client (browser)"]
         UI["React 19 + shadcn shell"]
         Dock["Dockview panels"]
         Monaco["Monaco editor"]
         Xterm["xterm.js terminal"]
     end
-    subgraph VM["Muse VM"]
+    subgraph Server["Server"]
         Dev["Rsbuild dev server :5173"]
         API["Bun API :3001"]
         TRPC["tRPC routers"]

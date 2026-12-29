@@ -121,16 +121,16 @@ export function parseMetadataFile(base64: string) {
 
 const FIXTURE: FileInfo = normaliseFileInfo({
   title: 'Žluťoučký & <kůň>',
-  author: 'Dockflow User',
+  author: 'Alex Example',
   description: 'Test & popis',
   headline: 'Headline',
   credit: 'Dockflow',
   keywords: ['Praha', 'praha', 'kůň'],
   copyrightStatus: 'copyrighted',
-  copyrightNotice: '© 2026 Dockflow User',
-  copyrightUrl: 'https://example.eu/rights',
-  contactEmail: 'user@example.eu',
-  contactCity: 'Bratislava',
+  copyrightNotice: '© 2026 Alex Example',
+  copyrightUrl: 'https://example.com/rights',
+  contactEmail: 'user@example.com',
+  contactCity: 'Example City',
   rating: 4,
   label: 'Select',
   createdAt: '2026-12-27T10:00:00.000Z',
@@ -167,7 +167,7 @@ export async function verifyMetadata(): Promise<{
   add(
     'xmp-basic',
     xmp.title === FIXTURE.title &&
-      xmp.author === 'Dockflow User' &&
+      xmp.author === 'Alex Example' &&
       xmp.keywords.join(',') === 'Praha,kůň' &&
       xmp.description === 'Test & popis',
     `title/author/keywords round-trip, dedupe folded (${xmp.keywords.join(', ')})`,
@@ -176,8 +176,8 @@ export async function verifyMetadata(): Promise<{
     'xmp-rights-contact',
     xmp.copyrightStatus === 'copyrighted' &&
       xmp.copyrightUrl === FIXTURE.copyrightUrl &&
-      xmp.contactEmail === 'user@example.eu' &&
-      xmp.contactCity === 'Bratislava',
+      xmp.contactEmail === 'user@example.com' &&
+      xmp.contactCity === 'Example City',
     'xmpRights marked + web statement, Iptc4xmpCore contact',
   );
   add(
@@ -213,7 +213,7 @@ export async function verifyMetadata(): Promise<{
   add(
     'iptc-iim',
     iptc.title === FIXTURE.title &&
-      iptc.author === 'Dockflow User' &&
+      iptc.author === 'Alex Example' &&
       iptc.keywords.join(',') === 'Praha,kůň' &&
       iptc.headline === 'Headline' &&
       iptc.copyrightNotice === FIXTURE.copyrightNotice,
@@ -275,21 +275,21 @@ export async function verifyMetadata(): Promise<{
       none.gpsLatitude === undefined &&
       copyright.copyrightNotice === FIXTURE.copyrightNotice &&
       copyright.contactEmail === undefined &&
-      contact.contactEmail === 'user@example.eu' &&
+      contact.contactEmail === 'user@example.com' &&
       contact.title === undefined,
     `none keeps ${policyKeptFields(FIXTURE, 'none').length} fields, copyright ${policyKeptFields(FIXTURE, 'copyright').length}, contact ${policyKeptFields(FIXTURE, 'contact').length}, all ${policyKeptFields(FIXTURE, 'all').length}`,
   );
 
   const templated = applyMetadataTemplate(FIXTURE, {
     credit: 'Agency',
-    keywords: ['Bratislava', 'praha'],
+    keywords: ['Example City', 'praha'],
   });
   const replaced = applyMetadataTemplate(FIXTURE, { keywords: ['Only'] }, 'replace');
   add(
     'metadata-template',
     templated.credit === 'Agency' &&
       templated.title === FIXTURE.title &&
-      templated.keywords.join(',') === 'Praha,kůň,Bratislava' &&
+      templated.keywords.join(',') === 'Praha,kůň,Example City' &&
       replaced.keywords.join(',') === 'Only',
     'template wins where set, keywords append deduped / replace',
   );

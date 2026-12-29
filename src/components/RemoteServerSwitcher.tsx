@@ -528,7 +528,7 @@ function ManageRemoteServers({
         </div>
       )}
       <div className="grid gap-2">
-        {field('name', t('remoteServers.name'), 'Mac')}
+        {field('name', t('remoteServers.name'), 'Server')}
         {field('origin', t('remoteServers.origin'), 'https://host.example:8443')}
         {select('authMethod', t('remoteServers.authLabel'), [
           ['ssh-key', t('remoteServers.auth.ssh-key')],

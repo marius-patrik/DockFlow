@@ -220,7 +220,7 @@ export function verifyInteractive(): { passed: number; total: number; results: P
     [
       {
         id: 'a',
-        name: 'Annie',
+        name: 'Alex',
         colour: '#f00',
         selection: { x: 0, y: 0, width: 10, height: 10 },
         lockLayerId: 'layer-1',
@@ -235,7 +235,7 @@ export function verifyInteractive(): { passed: number; total: number; results: P
   });
   add(
     'co-edit-presence',
-    presence.locks['layer-1'] === 'Annie' &&
+    presence.locks['layer-1'] === 'Alex' &&
       !presence.locks['layer-2'] &&
       presence.selections.length === 1 &&
       followed.mode === 'detached',

@@ -1,6 +1,6 @@
 /**
  * App search inputs are a preference separate from omnibar placement
- * (Patrik 2026-12-29): 'always' shows an app's own search/filter input
+ * (2026-12-29): 'always' shows an app's own search/filter input
  * even when the omnibar is placed (both at once), 'never' hides it
  * (search lives in the omnibar), 'auto' shows it only when no omnibar
  * is visible.

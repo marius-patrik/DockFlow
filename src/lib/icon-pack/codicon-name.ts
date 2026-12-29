@@ -1,5 +1,5 @@
 /**
- * Bundled Codicons UI pack (TODO row 52, Patrik approved 2026-12-28):
+ * Bundled Codicons UI pack (TODO row 52, approved 2026-12-28):
  * `@vscode/codicons` (CC-BY-4.0) font glyphs for panel/UI icons.
  * Panel icon names are lucide names; this maps each to the nearest
  * codicon glyph. Unknown names fall back to `symbol-misc`, never

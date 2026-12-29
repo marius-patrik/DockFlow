@@ -98,7 +98,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       ? `min(${themeOmnibarMin > 0 ? themeOmnibarMin : chromePlan.omnibarMinWidthPx}px, 45vw)`
       : undefined;
   // Location selector + chevron are part of the omnibar by default
-  // (Patrik 2026-12-29); general.omnibarLocationSelector hides the
+  // (2026-12-29); general.omnibarLocationSelector hides the
   // segment, and placing the location-switcher element separately
   // replaces it (no duplicates).
   const showLocationSelector = useSetting<boolean>('general.omnibarLocationSelector') !== false;

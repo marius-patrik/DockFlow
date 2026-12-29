@@ -693,7 +693,6 @@ export default {
     profileActive: 'Aktívny',
     hintSidebar: 'Vyberte panel z bočného panela, alebo hľadajte vo všetkom.',
     hintPalette: 'Hľadajte vo všetkom z palety príkazov.',
-    percyAgent: 'Assistant',
     sampleTitle: 'Vyskúšajte ukážkový pracovný priestor',
     sampleHint:
       'Vytvorí jasne označený priečinok „Sample workspace“ s ukážkovým dokumentom, diagramom a tabuľkou, ukážkový chat a skutočnú databázovú tabuľku. Keď budete hotoví, všetko zmažete jedným kliknutím.',

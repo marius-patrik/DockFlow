@@ -93,7 +93,7 @@ import { useAppStore } from '@/store/app-store';
  * - everywhere else: generic app menu.
  *
  * Clipboard options always sit at root, never in a submenu, in every
- * profile (Patrik 2026-12-28); when the target supplies its own
+ * profile (2026-12-28); when the target supplies its own
  * cut/copy/paste those replace the generic duplicates at root. The menu
  * is assembled from named sections whose order/visibility/root-vs-submenu
  * the context-menu config layer controls per scope (see

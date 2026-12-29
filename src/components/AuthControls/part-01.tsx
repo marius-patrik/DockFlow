@@ -288,7 +288,7 @@ export function AccountMenu({
           : 'Connect GitHub'}
       </DropdownMenuItem>
       {/* Settings / Language / Edit shell layout live in the account
-          submenu in every placement (Patrik 2026-12-28) — the sidebar
+          submenu in every placement (2026-12-28) — the sidebar
           footer shows the account row only, no separate rows above it.
           Settings/Language still honour their location settings and
           shell-element placement (render null when placed elsewhere). */}
@@ -420,7 +420,7 @@ export function AccountMenu({
       <SidebarMenu className="gap-0.5">
         {/* Signed in, Settings / Language / Edit shell layout are in
             the account submenu (menuContent above), not rows above the
-            account row (Patrik 2026-12-28). Signed out keeps the rows
+            account row (2026-12-28). Signed out keeps the rows
             beside Sign in — there is no account menu yet. */}
         <SidebarMenuItem>
           <DropdownMenu>

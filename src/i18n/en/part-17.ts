@@ -89,8 +89,6 @@ export default {
       'needs-auth': '{{name}}: sign-in required',
     },
   },
-  percy: 'Assistant',
-  percyUnavailable: 'Assistant is unavailable for this account.',
   vectorPrint: {
     title: 'Print & prepress',
     summary: 'Summary',
@@ -660,7 +658,7 @@ export default {
     filterApply: 'Apply filters',
     filterClearAll: 'Clear all filters',
     filterRawWhere: 'Raw WHERE',
-    filterRawWherePlaceholder: "e.g. age > 18 and city = 'Praha'",
+    filterRawWherePlaceholder: "e.g. age > 18 and city = 'Example City'",
     filterValue: 'Value',
     filterOpContains: 'contains',
     filterOpEquals: 'equals',

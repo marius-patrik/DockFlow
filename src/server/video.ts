@@ -12,7 +12,7 @@
  * subtitles (JASSUB renders ASS client-side). Every procedure is
  * auto-projected as an MCP tool (ADR-0028); file sources are host-gated.
  *
- * Engine choice (researched, Patrik approved 2026-12-27): Shaka Player
+ * Engine choice (researched, approved 2026-12-27): Shaka Player
  * over hls.js — one engine for HLS + DASH + multi-DRM + offline, where
  * hls.js is HLS-only and would force a second engine later; JASSUB
  * (libass WASM, the mpv renderer) over ass.js — main-thread ass.js
