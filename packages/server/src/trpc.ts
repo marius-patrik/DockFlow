@@ -67,8 +67,8 @@ import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } 
 import { profilesRouter } from './profiles';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
-import { searchRouter } from './search-router';
 import { resolveHealth } from './resolve-health';
+import { searchRouter } from './search-router';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';

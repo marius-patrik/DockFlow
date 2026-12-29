@@ -76,19 +76,17 @@ export const searchRouter = t.router({
       return { chunks };
     }),
 
-  remove: protectedProcedure
-    .input(z.object({ ...entityRef }))
-    .mutation(async ({ ctx, input }) => {
-      const db = requireDb();
-      await db.transaction(async (tx) =>
-        deleteSearchChunks(tx, {
-          userId: ctx.session.user.id,
-          entityType: input.entityType,
-          entityId: input.entityId,
-        }),
-      );
-      return { removed: true };
-    }),
+  remove: protectedProcedure.input(z.object({ ...entityRef })).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    await db.transaction(async (tx) =>
+      deleteSearchChunks(tx, {
+        userId: ctx.session.user.id,
+        entityType: input.entityType,
+        entityId: input.entityId,
+      }),
+    );
+    return { removed: true };
+  }),
 
   stats: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();

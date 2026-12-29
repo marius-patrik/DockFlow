@@ -6,10 +6,10 @@ import {
   index,
   integer,
   pgTable,
-  uuid,
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { nodes } from './nodes-schema';
