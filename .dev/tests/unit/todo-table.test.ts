@@ -3,12 +3,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
+  BACKLOG_LATER_MARKER,
   EDITOR_PARITY_MARKER,
   mergeTodoTables,
   NEEDS_MAINTAINER_APPROVAL_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
+  todoRowIsBacklog,
+  todoRowIsBacklogLater,
   todoRowIsEditorParity,
   todoRowNeedsMaintainerApproval,
   todoRowNumber,
@@ -139,7 +142,39 @@ describe('todo-table merge', () => {
       '',
     ].join('\n');
     expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
-      'todo-editor-parity-not-in-backlog',
+      'todo-backlog-not-in-backlog',
+    );
+    const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
+    expect(merged[0]?.section).toBe('BACKLOG');
+    expect(merged[0]?.cells[2]).toBe('no');
+    expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
+  });
+
+  test('later marker rows live in BACKLOG, inactive, whatever the priority', () => {
+    const row = ['1. Extension', 'P3', 'yes', '—', '—', `future · ${BACKLOG_LATER_MARKER}`];
+    expect(todoRowIsBacklogLater(row)).toBe(true);
+    expect(todoRowIsBacklog(row)).toBe(true);
+    expect(todoSectionForRow(row, 'TODO')).toBe('BACKLOG');
+    const plan = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      `| 1. Extension | P3 | yes | — | — | future · ${BACKLOG_LATER_MARKER} · Issue #1 |`,
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
+      'todo-backlog-not-in-backlog',
     );
     const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
     expect(merged[0]?.section).toBe('BACKLOG');
