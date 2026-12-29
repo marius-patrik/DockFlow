@@ -258,18 +258,25 @@ try {
         .catch(() => undefined);
     }
   }
-  let visibleSignIn = false;
-  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
-    if (
-      await signInButtons
-        .nth(i)
-        .isVisible()
-        .catch(() => false)
-    )
-      visibleSignIn = true;
+  // Poll for the signed-in shell: the dialog closes before the
+  // session propagates to the sidebar/account surfaces.
+  let signedIn = false;
+  let signedInBody = '';
+  for (let waited = 0; waited < 60_000 && !signedIn; waited += 1000) {
+    let visibleSignIn = false;
+    for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+      if (
+        await signInButtons
+          .nth(i)
+          .isVisible()
+          .catch(() => false)
+      )
+        visibleSignIn = true;
+    }
+    signedInBody = (await bodyText()).replace(/\s+/g, ' ');
+    signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
+    if (!signedIn) await page.waitForTimeout(1000);
   }
-  const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
-  const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
   if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);
   lap('signed-in');
   check(
