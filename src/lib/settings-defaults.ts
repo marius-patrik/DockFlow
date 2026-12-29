@@ -381,6 +381,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'debug.toolBarLocation': 'floating',
   'diagram.exportScale': '2',
   'diagram.exportBackground': 'theme',
+  'diagram.stylePreset': 'theme',
+  'diagram.showResolvedComments': true,
   'debug.openDebug': 'openOnDebugBreak',
   'security.workspace.trust.enabled': true,
   'remote.autoForwardPorts': true,

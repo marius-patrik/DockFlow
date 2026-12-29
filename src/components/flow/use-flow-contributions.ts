@@ -1,8 +1,18 @@
-import { Code2, FilePlus2, ImageDown, Minus, Shapes, Trash2 } from 'lucide-react';
+import {
+  Code2,
+  FilePlus2,
+  ImageDown,
+  LayoutTemplate,
+  MessageSquare,
+  Minus,
+  Palette,
+  Shapes,
+  Trash2,
+} from 'lucide-react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
-import { generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
+import { DIAGRAM_STYLE_PRESETS, generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
 import { MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import type { SaveState } from '@/lib/save-state/next-save-state';
@@ -10,6 +20,7 @@ import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { DiagramItem as DiagramItemType } from './diagram-item';
 import { BLANK_DIAGRAM_CODE } from './diagram-storage';
+import { presetLabelKey } from './preset-label-key';
 
 export interface FlowContributionsOptions {
   diagrams: DiagramItemType[];
@@ -32,6 +43,12 @@ export interface FlowContributionsOptions {
   copyCode: () => void;
   exportSvg: () => Promise<void>;
   exportPng: () => Promise<void>;
+  openTemplateGallery: () => void;
+  openComments: () => void;
+  commentCount: number;
+  isFlowchart: boolean;
+  defaultStylePreset: string;
+  applyStylePreset: (presetId: string) => void;
 }
 
 /** Omnibar search + global-toolbar/menus/status for the Diagram panel
@@ -59,6 +76,12 @@ export function useFlowContributions(options: FlowContributionsOptions) {
     copyCode,
     exportSvg,
     exportPng,
+    openTemplateGallery,
+    openComments,
+    commentCount,
+    isFlowchart,
+    defaultStylePreset,
+    applyStylePreset,
   } = options;
   const openDiagram = (key: string) => {
     visualFlushRef.current?.();
@@ -140,6 +163,12 @@ export function useFlowContributions(options: FlowContributionsOptions) {
             icon: FilePlus2,
             submenu: [
               {
+                id: 'diagram.template-gallery',
+                label: t('diagramPanel.templateGallery'),
+                icon: LayoutTemplate,
+                onSelect: openTemplateGallery,
+              },
+              {
                 id: 'mermaid.new.blank',
                 label: 'Blank flowchart',
                 onSelect: () => {
@@ -171,6 +200,26 @@ export function useFlowContributions(options: FlowContributionsOptions) {
             icon: Copy,
             disabled: !current,
             onSelect: () => current && createDiagram(`${current.name} copy`, current.code),
+          },
+          {
+            id: 'diagram.style-preset',
+            label: t('diagramPanel.stylePreset'),
+            icon: Palette,
+            disabled: !current || !isFlowchart,
+            submenu: DIAGRAM_STYLE_PRESETS.map((preset) => ({
+              id: `diagram.style-preset.${preset.id}`,
+              label: t(presetLabelKey(preset.id)),
+              description:
+                preset.id === defaultStylePreset ? t('diagramPanel.presetIsDefault') : undefined,
+              onSelect: () => applyStylePreset(preset.id),
+            })),
+          },
+          {
+            id: 'diagram.comments',
+            label: `${t('diagramPanel.comments')} (${commentCount})`,
+            icon: MessageSquare,
+            disabled: !current || !isFlowchart,
+            onSelect: openComments,
           },
           {
             id: 'mermaid.rename',

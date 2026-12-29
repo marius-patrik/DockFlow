@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { DiagramLoading } from '@/components/flow/DiagramLoading';
+import { DiagramCommentsDialog } from '@/components/flow/diagram-comments-dialog';
 import type { DiagramItem } from '@/components/flow/diagram-item';
 import {
   blankDiagram,
@@ -21,6 +22,7 @@ import {
   newDiagramKey,
   saveLocalDiagrams,
 } from '@/components/flow/diagram-storage';
+import { DiagramTemplateGallery } from '@/components/flow/diagram-template-gallery';
 import { loadDiagramMode } from '@/components/flow/load-diagram-mode';
 import { renderDiagramSvg } from '@/components/flow/render-diagram-svg';
 import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
@@ -41,7 +43,16 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
-import { generateMermaid, parseMermaid, type VisualModel } from '@/lib/diagram-model';
+import {
+  applyDiagramStylePreset,
+  type DiagramComment,
+  generateMermaid,
+  parseDiagramComments,
+  parseMermaid,
+  removeDiagramComment,
+  upsertDiagramComment,
+  type VisualModel,
+} from '@/lib/diagram-model';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
@@ -99,6 +110,10 @@ export function FlowPanel() {
   const seedNonce = useRef(0);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
+  const [templateGalleryOpen, setTemplateGalleryOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const defaultStylePreset = useSetting<string>('diagram.stylePreset');
+  const showResolvedComments = useSetting<boolean>('diagram.showResolvedComments');
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -382,6 +397,10 @@ export function FlowPanel() {
     if (!currentItem) return;
     const updated = { ...currentItem, ...patch, updatedAt: new Date().toISOString() };
     const next = diagramsRef.current.map((d) => (d.key === currentItem.key ? updated : d));
+    // Keep the ref current synchronously: a visual flush followed by a
+    // model mutation (style preset, comment) in the same handler must
+    // build on the flushed code, not the pre-render copy.
+    diagramsRef.current = next;
     setDiagrams(next);
     persistLocal(next, currentItem.key);
     setSaveState((state) => nextSaveState(state, 'edit'));
@@ -429,6 +448,41 @@ export function FlowPanel() {
     persistLocal(next, item.key);
     syncToServer(item);
   };
+
+  const createFromTemplate = (name: string, model: VisualModel, presetId: string) => {
+    createDiagram(name, generateMermaid(applyDiagramStylePreset(model, presetId)));
+    setMode('visual');
+  };
+
+  // Style presets and comments edit the current flowchart model and
+  // regenerate its code, so they persist and sync like any other edit.
+  const mutateCurrentModel = (mutate: (model: VisualModel) => VisualModel) => {
+    visualFlushRef.current?.();
+    const item = diagramsRef.current.find((d) => d.key === currentKeyRef.current);
+    if (!item) return;
+    const result = parseMermaid(item.code);
+    if (result.kind !== 'flowchart') return;
+    updateCurrent({ code: generateMermaid(mutate(result.model)) });
+  };
+  const applyStylePreset = (presetId: string) =>
+    mutateCurrentModel((model) => applyDiagramStylePreset(model, presetId));
+  const addComment = (text: string, nodeId: string | null) =>
+    mutateCurrentModel((model) =>
+      upsertDiagramComment(model, {
+        id: `comment-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        nodeId,
+        author: session?.user?.name ?? session?.user?.email ?? '',
+        text,
+        createdAt: new Date().toISOString(),
+        resolved: false,
+      }),
+    );
+  const toggleCommentResolved = (comment: DiagramComment) =>
+    mutateCurrentModel((model) =>
+      upsertDiagramComment(model, { ...comment, resolved: !comment.resolved }),
+    );
+  const deleteComment = (commentId: string) =>
+    mutateCurrentModel((model) => removeDiagramComment(model, commentId));
 
   const deleteDiagram = async (item: DiagramItem) => {
     // Tombstone first: pending save dropped, in-flight completion stale.
@@ -562,6 +616,15 @@ export function FlowPanel() {
     copyCode,
     exportSvg,
     exportPng,
+    openTemplateGallery: () => setTemplateGalleryOpen(true),
+    openComments: () => {
+      visualFlushRef.current?.();
+      setCommentsOpen(true);
+    },
+    commentCount: parsed.kind === 'flowchart' ? parseDiagramComments(parsed.model).length : 0,
+    isFlowchart,
+    defaultStylePreset,
+    applyStylePreset,
   });
   const submitRename = () => {
     setRenameSubmitted(true);
@@ -760,6 +823,26 @@ export function FlowPanel() {
         </>
       )}
 
+      <DiagramTemplateGallery
+        open={templateGalleryOpen}
+        onOpenChange={setTemplateGalleryOpen}
+        defaultPreset={defaultStylePreset}
+        onCreate={createFromTemplate}
+      />
+      <DiagramCommentsDialog
+        open={commentsOpen}
+        onOpenChange={setCommentsOpen}
+        comments={parsed.kind === 'flowchart' ? parseDiagramComments(parsed.model) : []}
+        nodes={
+          parsed.kind === 'flowchart'
+            ? parsed.model.nodes.map((node) => ({ id: node.id, label: node.label }))
+            : []
+        }
+        showResolvedDefault={showResolvedComments}
+        onAdd={addComment}
+        onToggleResolved={toggleCommentResolved}
+        onDelete={deleteComment}
+      />
       <VersionHistoryDialog
         open={versionHistoryOpen}
         onOpenChange={setVersionHistoryOpen}
