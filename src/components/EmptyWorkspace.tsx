@@ -11,6 +11,7 @@ import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { resolveDelightEggs } from '@/lib/delight/resolve-delight-eggs';
 import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
@@ -105,12 +106,16 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     pinnedPanels,
     validPanelIds: PANEL_IDS,
   });
-  const seasonalEgg = resolveSeasonalEgg(new Date());
+  const delightEggs = useSetting('general.delightEggs');
+  const seasonalEgg = resolveDelightEggs(delightEggs, resolveSeasonalEgg(new Date()));
   // Profile egg shares the seasonal slot; the calendar wins (UX §14).
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
   const profileEgg = seasonalEgg
     ? null
-    : resolveProfileEgg(parseProfileState(profileStateSetting).activeProfileId);
+    : resolveDelightEggs(
+        delightEggs,
+        resolveProfileEgg(parseProfileState(profileStateSetting).activeProfileId),
+      );
   const profileEggKey =
     profileEgg === 'vscode'
       ? 'launchpad.profileEggVscode'
