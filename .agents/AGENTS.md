@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 # AGENTS.md — Dockflow
 
-**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; decisions, plans and requirements each live in their own `.agents/` directory — there is no notes directory. Secrets/personal data stay out.
+**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; skills = `.agents/skills/`; agent definitions = `.agents/agents/`; decisions, plans and requirements each live in their own `.agents/` directory — there is no notes directory. Secrets/personal data stay out.
 
 ## What this is
 

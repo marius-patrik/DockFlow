@@ -11,7 +11,8 @@ Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as
 symlink), `.agents/decisions/` (decisions), `.agents/requirements/`
 (implemented panel/system requirements and feature checklists),
 `.agents/plans/` (detailed future plan per system),
-`.agents/templates/` (task brief template).
+`.agents/templates/` (task brief template), `.agents/skills/` (skills),
+`.agents/agents/` (agent definitions).
 
 ## Stack
 
