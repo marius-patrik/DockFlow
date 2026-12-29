@@ -637,7 +637,7 @@ async function daemon(dir: string): Promise<number> {
       try {
         await cycle(dir);
       } catch (error) {
-        log(`cycle error: ${error instanceof Error ? error.message : String(error)}`);
+        log(`cycle error: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
       }
       if (args.includes('--once')) return 0;
       if (scriptHash() !== startHash) {
