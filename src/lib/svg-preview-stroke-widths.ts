@@ -21,5 +21,8 @@ export const GITHUB_GEOJSON_PREVIEW_STROKE_WIDTH = 0.4;
 /** GitHub STL preview polygon edges (100x75 viewBox). */
 export const GITHUB_STL_PREVIEW_STROKE_WIDTH = 0.08;
 
+/** ER diagram foreign-key edge stroke, in diagram pixels. */
+export const ER_DIAGRAM_EDGE_STROKE_WIDTH = 1.5;
+
 /** Sheet chart line/area series stroke, in chart pixels. */
 export const SHEET_CHART_LINE_STROKE_WIDTH = 2;

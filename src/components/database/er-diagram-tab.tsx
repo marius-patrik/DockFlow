@@ -6,11 +6,9 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { buildErDiagram } from '@/lib/panel-ux/build-er-diagram';
+import { ER_DIAGRAM_EDGE_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import { useTRPC } from '@/lib/trpc';
 
-/** FK edge stroke in SVG user units (diagram geometry scale, not an
- * icon/CSS stroke token). Row height h-4.5 = ER_ROW_HEIGHT (18). */
-const EDGE_STROKE_WIDTH = 1.5;
 
 /**
  * ER diagram for the current schema (§20 Database): tables as cards in
@@ -112,7 +110,7 @@ export function ErDiagramTab({
                   d={`M ${x1} ${y1} C ${x1 - mid} ${y1}, ${x2 + mid} ${y2}, ${x2} ${y2}`}
                   fill="none"
                   stroke="var(--border)"
-                  strokeWidth={EDGE_STROKE_WIDTH}
+                  strokeWidth={ER_DIAGRAM_EDGE_STROKE_WIDTH}
                 />
               );
             })}

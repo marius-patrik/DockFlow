@@ -4,8 +4,8 @@ import { parseForeignKey } from './parse-foreign-key';
 export type { ErEdge, ErNode, ErTable } from './er-diagram-types';
 
 export const ER_NODE_WIDTH = 220;
-const ER_HEADER_HEIGHT = 28;
-const ER_ROW_HEIGHT = 18;
+export const ER_HEADER_HEIGHT = 28;
+export const ER_ROW_HEIGHT = 18;
 const ER_LAYER_GAP = 90;
 const ER_NODE_GAP = 24;
 
