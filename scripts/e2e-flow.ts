@@ -79,6 +79,20 @@ try {
     if (response.url().includes('/api/auth/'))
       authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
   });
+  // Terminal PTY output frames: the WebGL renderer keeps no DOM rows
+  // to probe, and the PTY may run on another host (desktop client),
+  // so the echo round-trip asserts on the wire output itself.
+  const terminalOutput: string[] = [];
+  page.on(
+    'websocket',
+    (socket: {
+      url: () => string;
+      on: (event: string, handler: (frame: { payload: unknown }) => void) => void;
+    }) => {
+      if (!socket.url().includes('/api/terminal')) return;
+      socket.on('framereceived', (frame) => terminalOutput.push(String(frame.payload)));
+    },
+  );
 
   const firstSuccessStart = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
@@ -88,9 +102,20 @@ try {
   // default layout collapses the sidebar that carries the real
   // account Sign in button.
   const exactSignIn = () => page.locator('button', { hasText: /^Sign in$/ });
-  await exactSignIn()
-    .first()
-    .waitFor({ state: 'attached', timeout: 90_000 })
+  // Wait for the shell, not Sign in itself: with the sidebar collapsed
+  // the account button is not mounted at all, so waiting on it burned
+  // the full 90s before the expand step below could run.
+  await page
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll('button')].some(
+          (button) =>
+            button.textContent?.trim() === 'Sign in' ||
+            ['Show sidebar', 'Hide sidebar'].includes(button.getAttribute('aria-label') ?? ''),
+        ),
+      undefined,
+      { timeout: 90_000 },
+    )
     .catch(() => undefined);
   check('shell renders', (await bodyText()).includes('Dockflow'));
   await dismissServerDialog();
@@ -501,25 +526,23 @@ try {
     .first()
     .focus()
     .catch(() => undefined);
-  await page.waitForTimeout(1500);
-  // Output-line probe, not a marker file: the PTY may run on another
-  // host (desktop client), where a local marker path never appears.
-  // The command line carries the prompt plus `echo ...`; only real
-  // PTY output is a row that is exactly the echoed text.
+  await page.waitForTimeout(3000);
+  // Wire-output probe, not a marker file or DOM rows: the PTY may run
+  // on another host (desktop client) and the WebGL renderer keeps no
+  // DOM rows. The typed command echoes back as `echo dockflow-e2e-ok`;
+  // only real PTY output is the text alone on its own line.
   await page.keyboard.type('echo dockflow-e2e-ok\n');
   let echoed = '';
-  for (let attempt = 0; attempt < 20 && !echoed; attempt++) {
+  for (let attempt = 0; attempt < 30 && !echoed; attempt++) {
     await page.waitForTimeout(500);
-    echoed = await page
-      .evaluate(() => {
-        const rows = [...document.querySelectorAll('.xterm-rows > div')].map((row) =>
-          (row.textContent ?? '').trim(),
-        );
-        return rows.includes('dockflow-e2e-ok') ? 'dockflow-e2e-ok' : '';
-      })
-      .catch(() => '');
+    if (/(^|[\r\n])dockflow-e2e-ok[\r\n]/.test(terminalOutput.join('')))
+      echoed = 'dockflow-e2e-ok';
   }
-  check('terminal echo executes in PTY', echoed === 'dockflow-e2e-ok', echoed || 'no marker file');
+  check(
+    'terminal echo executes in PTY',
+    echoed === 'dockflow-e2e-ok',
+    echoed || `no output line in ${terminalOutput.length} terminal frames`,
+  );
 
   // --- Every implemented panel renders signed in ---------------------------
   // Desktop rows 3-4: panel by panel, screenshot evidence when
