@@ -35,7 +35,7 @@ export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
     setPinned(next);
   };
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4 px-6 pt-5 pb-10">
+    <div className="box-border w-full min-w-0 max-w-4xl space-y-4 px-6 pt-5 pb-10">
       <div>
         <h3 className="text-sm font-medium">Pinned panels</h3>
         <p className="text-sm text-muted-foreground">

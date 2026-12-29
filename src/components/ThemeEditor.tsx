@@ -248,7 +248,7 @@ export function ThemeEditor() {
   }, [query]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4">
+    <div className="box-border w-full min-w-0 max-w-3xl space-y-6 p-4">
       <div className="space-y-3">
         <div>
           <h3 className="text-sm font-medium">Theme variables</h3>

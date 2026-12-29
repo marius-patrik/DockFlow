@@ -45,7 +45,7 @@ export function HostAccessAdmin() {
   }
 
   return (
-    <div className="mx-auto box-border w-full min-w-0 max-w-3xl space-y-4 px-6 pt-5 pb-10">
+    <div className="box-border w-full min-w-0 max-w-3xl space-y-4 px-6 pt-5 pb-10">
       <div>
         <h2 className="text-base font-medium">Host access</h2>
         <p className="text-sm text-muted-foreground">

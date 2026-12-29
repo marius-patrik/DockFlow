@@ -78,7 +78,7 @@ export function LanguageServersSettings() {
   const workspaceRoot = servers.data.servers[0]?.workspaceRoot;
 
   return (
-    <div className="mx-auto box-border w-full min-w-0 max-w-3xl space-y-4 px-6 pt-5 pb-10">
+    <div className="box-border w-full min-w-0 max-w-3xl space-y-4 px-6 pt-5 pb-10">
       <div>
         <h2 className="text-base font-medium">
           {t('lsp.title', { defaultValue: 'Language servers' })}

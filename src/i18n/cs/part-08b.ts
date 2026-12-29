@@ -37,6 +37,7 @@ export default {
   settingsNoProfileScope:
     'Nastavení pro vlastní stack (bez profilu) — každý profil má vlastní nastavení.',
   settingsAppVersion: 'Verze Dockflow {{version}}',
+  settingsCustomStack: 'Vlastní stack',
   data: 'Data',
   database: 'Databáze',
   agent: 'Agent',
