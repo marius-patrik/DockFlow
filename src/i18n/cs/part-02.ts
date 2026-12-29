@@ -303,7 +303,7 @@ export default {
     renameSave: 'Přejmenovat',
     moveWorkspaceLeft: 'Posunout pracovní plochu {{name}} doleva',
     moveWorkspaceRight: 'Posunout pracovní plochu {{name}} doprava',
-    noWindows: 'Žádná otevřená okna',
+    noWindows: 'Žádná otevřená okna — otevřete panel a okno se přidá.',
     tilingLayout: 'Dlaždicové: {{layout}}',
     alwaysOnTop: 'Vždy navrchu',
     sticky: 'Připnuté na všech plochách',

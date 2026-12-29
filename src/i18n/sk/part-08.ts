@@ -23,7 +23,8 @@ export default {
       reply: 'Odpovedať',
       resolve: 'Vyriešiť',
       reopen: 'Znova otvoriť',
-      delete: 'Zmazať',
+      deleteNote: 'Zmazať poznámku',
+      deleteComment: 'Zmazať komentár',
       hideNote: 'Skryť poznámku',
       showNote: 'Zobraziť poznámku',
       convertNote: 'Previesť na komentár',
@@ -214,7 +215,7 @@ export default {
       decimalsLess: 'Desatinné miesta −',
       sample: 'Ukážková hodnota',
       preview: 'Náhľad',
-      done: 'Hotovo',
+      done: 'Formátovanie použité',
       border: {
         all: 'Všetky orámovania',
         outside: 'Vonkajšie',
@@ -256,7 +257,7 @@ export default {
       bandFill: 'Výplň pruhu (#rrggbb)',
       saveTableStyle: 'Uložiť štýl tabuľky',
       deleteTableStyle: 'Zmazať štýl tabuľky',
-      done: 'Hotovo',
+      done: 'Štýl použitý',
       tableKind: {
         light: 'Svetlý',
         medium: 'Stredný',
@@ -328,7 +329,7 @@ export default {
       removeDuplicates: 'Odstrániť duplicity',
       convert: 'Previesť na oblasť',
       empty: 'Zatiaľ žiadne tabuľky — vložte jednu z oblasti.',
-      done: 'Hotovo',
+      done: 'Tabuľka aktualizovaná',
       exceptions: 'Nahradených {{count}} odlišných buniek: {{refs}}',
       duplicatesRemoved: 'Odstránených {{count}} duplicitných riadkov',
       total: {
@@ -367,7 +368,7 @@ export default {
       pageBreak: 'Zlom strany medzi skupinami',
       applySubtotals: 'Použiť medzisúčty',
       removeSubtotals: 'Odstrániť medzisúčty',
-      done: 'Hotovo',
+      done: 'Osnova aktualizovaná',
     },
     links: {
       title: 'Odkazy a symboly',
@@ -392,7 +393,7 @@ export default {
       symbols: 'Symboly a emoji',
       symbolSearch: 'Hľadať symboly (názov alebo U+00A9)',
       recent: 'Nedávne:',
-      done: 'Hotovo',
+      done: 'Odkaz aktualizovaný',
     },
     structure: {
       title: 'Bunky a hárky',
@@ -430,7 +431,7 @@ export default {
       visible: 'Viditeľný',
       hidden: 'Skrytý',
       veryHidden: 'Veľmi skrytý',
-      done: 'Hotovo',
+      done: 'Štruktúra hárka aktualizovaná',
     },
     find: {
       title: 'Nájsť a nahradiť',
@@ -538,7 +539,7 @@ export default {
       errorsDash: 'Chyby: --',
       errorsNa: 'Chyby: #N/A',
       copyToAllSheets: 'Kopírovať vzhľad na všetky hárky',
-      done: 'Hotovo',
+      done: 'Nastavenie strany uložené',
     },
     themes: {
       title: 'Motívy',
@@ -571,7 +572,7 @@ export default {
       deleteCustom: 'Zmazať motív',
       exportThmx: 'Uložiť .thmx',
       importThmx: 'Prehľadávať motívy…',
-      done: 'Hotovo',
+      done: 'Motív použitý',
     },
     audit: {
       title: 'Audit vzorcov',

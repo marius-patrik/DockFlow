@@ -145,6 +145,7 @@ export function MusicDiscoveryView({
               if (query.trim()) remember(query);
             }}
             placeholder={t('music.discoverSearchPlaceholder')}
+            aria-label={t('music.discoverSearchPlaceholder')}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
           {query && (

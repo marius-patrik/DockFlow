@@ -272,7 +272,7 @@ export function MusicPodcastView({
                   size="sm"
                   type="button"
                   className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label={t('music.remove')}
+                  aria-label={t('music.removeSubscription')}
                   onClick={() =>
                     unsubscribe.mutate(
                       { id: podcast.id },
@@ -517,6 +517,7 @@ export function MusicPodcastView({
                 value={bookmarkNote}
                 onChange={(event) => setBookmarkNote(event.target.value)}
                 placeholder={t('music.podcastBookmarkNote')}
+                aria-label={t('music.podcastBookmarkNote')}
                 className={inputClass}
               />
               <Button
@@ -571,7 +572,7 @@ export function MusicPodcastView({
                   size="sm"
                   type="button"
                   className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label={t('music.remove')}
+                  aria-label={t('music.removeBookmark')}
                   onClick={() =>
                     deleteBookmark.mutate(
                       { id: bookmark.id },
@@ -600,6 +601,7 @@ export function MusicPodcastView({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('music.podcastSearch')}
+            aria-label={t('music.podcastSearch')}
             className={inputClass}
             required
           />
@@ -698,6 +700,7 @@ export function MusicPodcastView({
             value={feedUrl}
             onChange={(event) => setFeedUrl(event.target.value)}
             placeholder={t('music.podcastFeedUrl')}
+            aria-label={t('music.podcastFeedUrl')}
             className={inputClass}
             required
           />

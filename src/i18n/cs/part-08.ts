@@ -23,7 +23,8 @@ export default {
       reply: 'Odpovědět',
       resolve: 'Vyřešit',
       reopen: 'Znovu otevřít',
-      delete: 'Smazat',
+      deleteNote: 'Smazat poznámku',
+      deleteComment: 'Smazat komentář',
       hideNote: 'Skrýt poznámku',
       showNote: 'Zobrazit poznámku',
       convertNote: 'Převést na komentář',
@@ -214,7 +215,7 @@ export default {
       decimalsLess: 'Desetinná místa −',
       sample: 'Ukázková hodnota',
       preview: 'Náhled',
-      done: 'Hotovo',
+      done: 'Formátování použito',
       border: {
         all: 'Všechna ohraničení',
         outside: 'Vnější',
@@ -256,7 +257,7 @@ export default {
       bandFill: 'Výplň pruhu (#rrggbb)',
       saveTableStyle: 'Uložit styl tabulky',
       deleteTableStyle: 'Smazat styl tabulky',
-      done: 'Hotovo',
+      done: 'Styl použit',
       tableKind: {
         light: 'Světlý',
         medium: 'Střední',
@@ -328,7 +329,7 @@ export default {
       removeDuplicates: 'Odebrat duplicity',
       convert: 'Převést na oblast',
       empty: 'Zatím žádné tabulky — vložte jednu z oblasti.',
-      done: 'Hotovo',
+      done: 'Tabulka aktualizována',
       exceptions: 'Nahrazeno {{count}} odlišných buněk: {{refs}}',
       duplicatesRemoved: 'Odebráno {{count}} duplicitních řádků',
       total: {
@@ -367,7 +368,7 @@ export default {
       pageBreak: 'Konec stránky mezi skupinami',
       applySubtotals: 'Použít mezisoučty',
       removeSubtotals: 'Odebrat mezisoučty',
-      done: 'Hotovo',
+      done: 'Osnova aktualizována',
     },
     links: {
       title: 'Odkazy a symboly',
@@ -391,7 +392,7 @@ export default {
       symbols: 'Symboly a emoji',
       symbolSearch: 'Hledat symboly (název nebo U+00A9)',
       recent: 'Nedávné:',
-      done: 'Hotovo',
+      done: 'Odkaz aktualizován',
     },
     structure: {
       title: 'Buňky a listy',
@@ -429,7 +430,7 @@ export default {
       visible: 'Viditelný',
       hidden: 'Skrytý',
       veryHidden: 'Velmi skrytý',
-      done: 'Hotovo',
+      done: 'Struktura listu aktualizována',
     },
     find: {
       title: 'Najít a nahradit',
@@ -537,7 +538,7 @@ export default {
       errorsDash: 'Chyby: --',
       errorsNa: 'Chyby: #N/A',
       copyToAllSheets: 'Kopírovat vzhled na všechny listy',
-      done: 'Hotovo',
+      done: 'Nastavení stránky uloženo',
     },
     themes: {
       title: 'Motivy',
@@ -570,7 +571,7 @@ export default {
       deleteCustom: 'Smazat motiv',
       exportThmx: 'Uložit .thmx',
       importThmx: 'Procházet motivy…',
-      done: 'Hotovo',
+      done: 'Motiv použit',
     },
     audit: {
       title: 'Audit vzorců',

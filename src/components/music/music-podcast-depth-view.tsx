@@ -67,6 +67,7 @@ export function MusicPodcastDepthSection({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t('music.podcastTranscriptSearch')}
+        aria-label={t('music.podcastTranscriptSearch')}
         className={inputClass}
       />
       <ul className="flex flex-col">

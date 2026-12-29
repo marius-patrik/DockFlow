@@ -25,7 +25,7 @@ export function ConfirmDialog({
           <AlertDialogDescription>{confirm?.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{confirm?.cancelLabel ?? 'Keep as is'}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               confirm?.run();

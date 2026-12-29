@@ -93,6 +93,7 @@ export function MusicEnrichmentView({
             value={artistInput}
             onChange={(event) => setArtistInput(event.target.value)}
             placeholder={t('music.enrichArtistPlaceholder')}
+            aria-label={t('music.enrichArtistPlaceholder')}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
         </label>

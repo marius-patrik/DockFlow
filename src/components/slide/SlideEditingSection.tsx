@@ -477,6 +477,9 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
         placeholder={t('slide.exceptions', {
           defaultValue: 'Exceptions (comma-separated, never corrected)',
         })}
+        aria-label={t('slide.exceptions', {
+          defaultValue: 'Exceptions (comma-separated, never corrected)',
+        })}
         value={prefs.exceptions.join(', ')}
         onChange={(e) =>
           setPref({

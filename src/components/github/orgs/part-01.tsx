@@ -445,7 +445,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                   removeMember.mutate({ org, teamSlug: team.slug, username: member.login })
                 }
               >
-                {t('repository.orgsPage.remove')}
+                {t('repository.orgsPage.removeMember')}
               </Button>
             </span>
           ))
@@ -558,7 +558,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                     })
                   }
                 >
-                  {t('repository.orgsPage.remove')}
+                  {t('repository.orgsPage.removeTeamRepository')}
                 </Button>
               </span>
             );

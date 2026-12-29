@@ -458,7 +458,7 @@ export default {
       roleMember: 'member',
       roleMaintainer: 'maintainer',
       roleAdmin: 'admin',
-      remove: 'Remove',
+      removeTeamRepository: 'Remove repository',
       username: 'Username',
       usernameToAdd: 'Username to add',
       newMemberRole: 'New member role',

@@ -23,7 +23,8 @@ export default {
       reply: 'Reply',
       resolve: 'Resolve',
       reopen: 'Reopen',
-      delete: 'Delete',
+      deleteNote: 'Delete note',
+      deleteComment: 'Delete comment',
       hideNote: 'Hide note',
       showNote: 'Show note',
       convertNote: 'Convert to comment',
@@ -214,7 +215,7 @@ export default {
       decimalsLess: 'Decimals −',
       sample: 'Sample value',
       preview: 'Preview',
-      done: 'Done',
+      done: 'Formatting applied',
       border: {
         all: 'All borders',
         outside: 'Outside',
@@ -256,7 +257,7 @@ export default {
       bandFill: 'Band fill (#rrggbb)',
       saveTableStyle: 'Save table style',
       deleteTableStyle: 'Delete table style',
-      done: 'Done',
+      done: 'Style applied',
       tableKind: {
         light: 'Light',
         medium: 'Medium',
@@ -328,7 +329,7 @@ export default {
       removeDuplicates: 'Remove duplicates',
       convert: 'Convert to range',
       empty: 'No tables yet — insert one from a range.',
-      done: 'Done',
+      done: 'Table updated',
       exceptions: 'Replaced {{count}} differing cells: {{refs}}',
       duplicatesRemoved: 'Removed {{count}} duplicate rows',
       total: {
@@ -367,7 +368,7 @@ export default {
       pageBreak: 'Page break between groups',
       applySubtotals: 'Apply subtotals',
       removeSubtotals: 'Remove subtotals',
-      done: 'Done',
+      done: 'Outline updated',
     },
     links: {
       title: 'Links & symbols',
@@ -391,7 +392,7 @@ export default {
       symbols: 'Symbols & emoji',
       symbolSearch: 'Search symbols (name or U+00A9)',
       recent: 'Recent:',
-      done: 'Done',
+      done: 'Link updated',
     },
     structure: {
       title: 'Cells & sheets',
@@ -429,7 +430,7 @@ export default {
       visible: 'Visible',
       hidden: 'Hidden',
       veryHidden: 'Very hidden',
-      done: 'Done',
+      done: 'Sheet structure updated',
     },
     find: {
       title: 'Find & replace',
@@ -537,7 +538,7 @@ export default {
       errorsDash: 'Errors: --',
       errorsNa: 'Errors: #N/A',
       copyToAllSheets: 'Copy page setup to all sheets',
-      done: 'Done',
+      done: 'Page setup saved',
     },
     themes: {
       title: 'Themes',
@@ -570,7 +571,7 @@ export default {
       deleteCustom: 'Delete theme',
       exportThmx: 'Save .thmx',
       importThmx: 'Browse themes…',
-      done: 'Done',
+      done: 'Theme applied',
     },
     audit: {
       title: 'Formula Auditing',

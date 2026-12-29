@@ -318,6 +318,7 @@ export function MusicPlaylistPagesView() {
               <input
                 className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
                 placeholder="Rock/Slovak"
+                aria-label="Playlist folder"
                 value={folder ?? details.folder}
                 onChange={(event) => setFolder(event.target.value)}
               />
@@ -327,6 +328,7 @@ export function MusicPlaylistPagesView() {
               <input
                 className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
                 placeholder="https://…"
+                aria-label="Cover image address"
                 value={coverUrl ?? details.coverUrl ?? ''}
                 onChange={(event) => setCoverUrl(event.target.value)}
               />
@@ -353,6 +355,7 @@ export function MusicPlaylistPagesView() {
             <input
               className="rounded-md border bg-background px-2 py-1 text-sm"
               placeholder={t('music.playlistFilter')}
+              aria-label={t('music.playlistFilter')}
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />

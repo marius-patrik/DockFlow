@@ -218,6 +218,7 @@ export function MusicStatsView(props: Props) {
               value={props.historyQuery}
               onChange={(event) => props.onHistoryQuery(event.target.value)}
               placeholder={t('music.searchHistory')}
+              aria-label={t('music.searchHistory')}
               className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
             />
             {(['csv', 'json'] as const).map((format) => (

@@ -303,7 +303,7 @@ export default {
     renameSave: 'Rename',
     moveWorkspaceLeft: 'Move workspace {{name}} left',
     moveWorkspaceRight: 'Move workspace {{name}} right',
-    noWindows: 'No windows open',
+    noWindows: 'No windows open — open a panel to add a window.',
     tilingLayout: 'Tiling: {{layout}}',
     alwaysOnTop: 'Always on top',
     sticky: 'Sticky (all workspaces)',

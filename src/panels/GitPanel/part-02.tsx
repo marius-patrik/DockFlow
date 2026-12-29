@@ -144,7 +144,7 @@ export function GitPanel() {
       onSuccess: async (data) => {
         setShowStash(false);
         setStashMessage('');
-        toast.add({ title: 'Stash', description: data.output });
+        toast.successCopy({ done: t('panelStates.changesStashed'), detail: data.output.trim() });
         await invalidateGit();
       },
       onError,

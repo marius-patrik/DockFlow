@@ -293,7 +293,7 @@ export default {
     releases: {
       newRelease: 'Nové vydanie',
       couldNotLoad: 'Nepodarilo sa načítať vydania',
-      noReleases: 'Zatiaľ žiadne vydania.',
+      noReleases: 'Zatiaľ žiadne vydania — publikujte vydanie na zdieľanie verzie.',
       draftBadge: 'koncept',
       prereleaseBadge: 'predbežné vydanie',
       published: 'publikované {{time}}',
@@ -354,7 +354,7 @@ export default {
       stop: 'Zastaviť {{name}}',
       open: 'Otvoriť {{name}}',
       delete: 'Zmazať {{name}}',
-      none: 'Zatiaľ žiadne codespaces.',
+      none: 'Zatiaľ žiadne codespaces — vytvorte jeden na kódovanie v cloude.',
       repoForNew: 'Repozitár pre nový codespace',
       branchPlaceholder: 'vetva (predvolená)',
       branchForNew: 'Vetva pre nový codespace',
