@@ -87,6 +87,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.settingsButtonLocation',
   'general.languageMenuLocation',
   'general.shellLayout',
+  // The declarative layout tree is profile structure (PLAN 27):
+  // captured/restored per profile like the v8 regions it succeeds.
+  'general.declarativeLayout',
   'general.toolbarLabels',
   'general.appVersionFormat',
   'general.panelToolbar',

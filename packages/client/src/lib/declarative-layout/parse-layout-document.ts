@@ -21,6 +21,7 @@ const NODE_KEYS = new Set([
   'style',
   'gap',
   'align',
+  'extra',
 ]);
 const MAX_DEPTH = 32;
 const MAX_NODES = 2000;
@@ -52,7 +53,12 @@ function asJson(value: unknown, path: string): JsonValue {
 }
 
 function extraOf(record: Record<string, unknown>, known: Set<string>, path: string) {
-  const extra: Record<string, JsonValue> = {};
+  // A serialised document carries its preserved unknown keys under
+  // `extra`; merging them back keeps parse/serialise idempotent
+  // instead of nesting `extra` inside itself on every round-trip.
+  const extra: Record<string, JsonValue> = {
+    ...(jsonObject(record.extra, `${path}.extra`) ?? {}),
+  };
   for (const [key, value] of Object.entries(record)) {
     if (!known.has(key)) extra[key] = asJson(value, `${path}.${key}`);
   }
@@ -188,7 +194,7 @@ export function parseLayoutDocument(value: unknown): LayoutDocument {
       : undefined,
     extra: extraOf(
       value,
-      new Set(['kind', 'version', 'label', 'root', 'settings', 'detached']),
+      new Set(['kind', 'version', 'label', 'root', 'settings', 'detached', 'extra']),
       '$',
     ),
   };
