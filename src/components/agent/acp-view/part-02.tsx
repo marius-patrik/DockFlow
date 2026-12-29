@@ -23,6 +23,7 @@ import {
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { formatCount } from '@/lib/number-format/format-count';
+import { permissionDecisionRecord } from '@/lib/panel-ux/permission-decision-record';
 import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
@@ -466,12 +467,33 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
     await startSession();
   };
 
-  const answerPermission = async (requestId: string, optionId: string | null) => {
+  const answerPermission = async (
+    requestId: string,
+    optionId: string | null,
+    request?: Record<string, unknown>,
+  ) => {
     const id = sessionIdRef.current;
     if (!id) return;
     try {
       await client.acp.permission.mutate({ sessionId: id, requestId, optionId });
       setPermissions((current) => current.filter((entry) => entry.requestId !== requestId));
+      // Audit trail (UX §20 Agent panel): the answered decision is
+      // recorded in the transcript beside the tool call and
+      // persisted with the turn, exact action/scope/time included.
+      if (request) {
+        const toolCall = asRecord(request.toolCall);
+        const options = Array.isArray(request.options) ? request.options.map(asRecord) : [];
+        const chosen = options.find((option) => String(option.optionId) === optionId);
+        const decision = permissionDecisionRecord({
+          title: toolCall.title,
+          rawInput: toolCall.rawInput,
+          optionName: chosen?.name,
+          optionKind: chosen?.kind,
+          cancelled: optionId === null,
+          decidedAt: new Date(),
+        });
+        setBlocks((current) => [...current, { kind: 'permission', decision: { ...decision } }]);
+      }
     } catch (permissionError) {
       const message =
         permissionError instanceof Error ? permissionError.message : 'Permission failed';
@@ -578,7 +600,9 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
                         key={String(option.optionId)}
                         size="sm"
                         variant={scope.scope.startsWith('reject') ? 'destructive' : 'default'}
-                        onClick={() => void answerPermission(requestId, String(option.optionId))}
+                        onClick={() =>
+                          void answerPermission(requestId, String(option.optionId), request)
+                        }
                       >
                         <span className="flex flex-col items-start leading-compact">
                           <span>
@@ -596,7 +620,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => void answerPermission(requestId, null)}
+                    onClick={() => void answerPermission(requestId, null, request)}
                   >
                     {t('panelUx.permissionCancel')}
                   </Button>

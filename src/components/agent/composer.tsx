@@ -1,10 +1,19 @@
 import type { FileUIPart } from 'ai';
 import { File as FileIcon, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import {
+  type AgentAttachment,
+  PERSISTED_ATTACHMENT_MAX_CHARS,
+} from '@/lib/agent-attachments/agent-attachment-types';
+import {
+  readPersistedAttachments,
+  writePersistedAttachments,
+} from '@/lib/agent-attachments/persisted-attachments-storage';
 import {
   captureContext,
   makeContextItem,
@@ -23,12 +32,7 @@ import { VoiceDictation } from './voice-dictation';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
-export interface Attachment {
-  name: string;
-  mediaType: string;
-  url: string;
-  size: number;
-}
+export type Attachment = AgentAttachment;
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -40,8 +44,24 @@ function readAsDataUrl(file: File): Promise<string> {
 }
 
 /** Attachment state for the composer: 10 MB cap, data-URL file parts. */
-export function useAttachments() {
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+export function useAttachments(draftId?: string) {
+  const { t } = useTranslation();
+  const [attachments, setAttachments] = useState<Attachment[]>(() =>
+    draftId ? readPersistedAttachments(draftId) : [],
+  );
+  // Persist beside the draft text so panel close / reload restores
+  // attachments too; send/clear writes the empty list through, so a
+  // sent file can never resurrect. Oversize sets parse down to the
+  // persistence cap in storage and stay session-only in memory.
+  const firstPersist = useRef(true);
+  useEffect(() => {
+    if (!draftId) return;
+    if (firstPersist.current) {
+      firstPersist.current = false;
+      return;
+    }
+    writePersistedAttachments(draftId, attachments);
+  }, [attachments, draftId]);
 
   const addFiles = async (files: File[]) => {
     for (const file of files) {
@@ -54,6 +74,12 @@ export function useAttachments() {
       }
       try {
         const url = await readAsDataUrl(file);
+        if (draftId && url.length > PERSISTED_ATTACHMENT_MAX_CHARS) {
+          toast.add({
+            title: t('panelUx.attachmentSessionOnly', { name: file.name }),
+            description: t('panelUx.attachmentSessionOnlyDescription'),
+          });
+        }
         setAttachments((current) => [
           ...current,
           {
