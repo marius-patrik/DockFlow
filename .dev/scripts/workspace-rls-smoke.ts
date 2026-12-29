@@ -428,7 +428,7 @@ try {
   );
   await pool.query(
     `insert into audit_events (workspace_id, user_id, actor_type, actor_id, action, entity_type, entity_id)
-     values ($1, $2, 'user', $2, 'workspace.erased', 'workspace', $1::text)`,
+     values ($1::uuid, $2, 'user', $2, 'workspace.erased', 'workspace', $1)`,
     [wsErase, userA],
   );
   const erased = await db.transaction((tx) => eraseWorkspaceData(tx, wsErase));
@@ -535,7 +535,7 @@ try {
   );
   await pool.query(
     `insert into audit_events (workspace_id, user_id, actor_type, actor_id, action, entity_type, entity_id)
-     values ($1, $2, 'user', $2, 'workspace.created', 'workspace', $1::text)`,
+     values ($1::uuid, $2, 'user', $2, 'workspace.created', 'workspace', $1)`,
     [wsTeam, userD],
   );
   await pool.query(
@@ -566,18 +566,21 @@ try {
     );
   }
   await pool.query(
-    `insert into file_versions (node_id, workspace_id, version_no, blob_sha, created_by) values
-       ($1, $2, 1, $3, $4),
-       ($5, $6, 1, $3, $7),
-       ($8, $2, 1, $9, $4)`,
+    `insert into file_versions (id, node_id, workspace_id, version_no, blob_sha, created_by) values
+       ($1, $2, $3, 1, $4, $5),
+       ($6, $7, $8, 1, $4, $9),
+       ($10, $11, $3, 1, $12, $5)`,
     [
+      randomUUID(),
       randomUUID(),
       wsPersonalD,
       sharedBlob.sha256,
       userD,
       randomUUID(),
+      randomUUID(),
       wsPersonalE,
       userE,
+      randomUUID(),
       randomUUID(),
       soleBlob.sha256,
     ],

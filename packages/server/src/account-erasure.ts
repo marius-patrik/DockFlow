@@ -236,6 +236,10 @@ export async function eraseAccountData(
   // too); audit rows are the surviving trail and only set-null.
   await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
   await tx.execute(sql`delete from outbox_events where user_id = ${userId}`);
+  // actor_id is plain text with no FK: null it explicitly so the
+  // surviving audit trail carries no erased-account identifier
+  // (user_id set-nulls through its FK on the delete below).
+  await tx.execute(sql`update audit_events set actor_id = null where actor_id = ${userId}`);
 
   const deleted = await tx.execute(sql`delete from "user" where id = ${userId} returning id`);
   if (deleted.rows.length !== 1) {
