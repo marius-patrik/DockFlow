@@ -5,9 +5,47 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*.ts"
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./auth": {
+      "types": "./src/auth.ts",
+      "default": "./src/auth.ts"
+    },
+    "./host-capability": {
+      "types": "./src/host-capability.ts",
+      "default": "./src/host-capability.ts"
+    },
+    "./image-ai-types": {
+      "types": "./src/image-ai-types.ts",
+      "default": "./src/image-ai-types.ts"
+    },
+    "./lsp/*": {
+      "types": "./src/lsp/*.ts",
+      "default": "./src/lsp/*.ts"
+    },
+    "./resolve-terminal-shell": {
+      "types": "./src/resolve-terminal-shell.ts",
+      "default": "./src/resolve-terminal-shell.ts"
+    },
+    "./tiptap-typst/*": {
+      "types": "./src/tiptap-typst/*.ts",
+      "default": "./src/tiptap-typst/*.ts"
+    },
+    "./trpc": {
+      "types": "./src/trpc.ts",
+      "default": "./src/trpc.ts"
+    },
+    "./user-workspace-data": {
+      "types": "./src/user-workspace-data.ts",
+      "default": "./src/user-workspace-data.ts"
+    },
+    "./package.json": "./package.json"
   },
+  "files": [
+    "src"
+  ],
   "scripts": {
     "start": "bun run src/index.ts",
     "dev": "bun --watch run src/index.ts",

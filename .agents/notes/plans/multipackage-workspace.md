@@ -157,7 +157,24 @@ references are `workspace:*`, all packages `private: true`,
 version `0.0.0`. One lockfile. Biome stays one root config
 (vendor exemptions move with the vendor code into `lib`).
 Knip gains workspace entries; its ignore list should shrink
-as deps get owners. No task runner in phase 1: `bun run
+as deps get owners.
+Isolated linker adopted 2026-12-29 (`bunfig.toml`
+`[install] linker = "isolated"`, spike-proven on Bun 1.4.4):
+clean install 1,187 packages in 4.0 s from cache,
+`node_modules` 1.9 GB in the `.bun` store (same as the
+default linker), cross-workspace phantom imports blocked
+(server cannot import client-only `zustand`/`dockview`,
+client cannot import server-only `octokit`), client
+production build green under it (49,899 kB total,
+13,848 kB gzip). Root-declared deps stay visible to every
+workspace by parent traversal, so root `devDependencies`
+are tooling plus test imports only as extraction proceeds.
+Current packages (`client`, `lib`, `server`) are private
+with publishable-clean exports: `types` + `default`
+conditions on every subpath, `./package.json` exported,
+`files` declared, no `./*` mega-wildcard (server exposes
+its used subpaths explicitly), gate-tested in
+`.dev/tests/unit/workspace-packages.test.ts`. No task runner in phase 1: `bun run
 --filter` plus existing verify/heavy-gate and the own
 batcher/integrator landing mechanism.
 Turborepo vs moon is a phase-2 spike against the real graph,
