@@ -42,8 +42,8 @@ describe('diagnostics bundle', () => {
 
   test('redacts email, tokens, secrets and home paths from free text', () => {
     const redacted = redactDiagnosticsText(
-      'mail me at patrik@example.com, Bearer abc.def-123, key sk-1234567890abcdef, ' +
-        'hash 0123456789abcdef0123456789abcdef, file /home/patrik/secret.txt and C:\\Users\\patrik\\x',
+      'mail me at user@example.com, Bearer abc.def-123, key sk-1234567890abcdef, ' +
+        'hash 0123456789abcdef0123456789abcdef, file /home/user/secret.txt and C:\\Users\\user\\x',
     );
     expect(redacted).toBe(
       'mail me at [email], Bearer [token], key [token], hash [secret], file ~/secret.txt and ~\\x',

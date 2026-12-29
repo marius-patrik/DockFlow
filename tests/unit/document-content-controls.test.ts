@@ -197,7 +197,7 @@ describe('collect and XML mapping', () => {
   const name = createContentControl('plain-text', {
     id: 'name',
     xmlMapping: '/invoice/customer/name',
-    value: 'Patrik',
+    value: 'Alex',
   });
   const agree = createContentControl('checkbox', {
     id: 'agree',
@@ -220,22 +220,22 @@ describe('collect and XML mapping', () => {
   test('xml mapping syncs both ways', () => {
     const doc = docWith(name, agree);
     expect(collectXmlMappings(doc)).toEqual({
-      '/invoice/customer/name': 'Patrik',
+      '/invoice/customer/name': 'Alex',
       '/invoice/agree': 'true',
     });
     const resolved = resolveXmlMappings(doc, {
-      '/invoice/customer/name': 'Marius',
+      '/invoice/customer/name': 'Morgan',
       '/invoice/agree': 'false',
       'bad path': 'x',
     });
     expect(resolved.applied).toEqual(['/invoice/customer/name', '/invoice/agree']);
     const after = collectContentControls(resolved.doc);
-    expect(after[0]?.control.value).toBe('Marius');
+    expect(after[0]?.control.value).toBe('Morgan');
     expect(after[1]?.control.checked).toBe(false);
     const roundTrip = applyXmlMapping(resolved.doc, {}, 'to-xml');
-    expect(roundTrip.customXml['/invoice/customer/name']).toBe('Marius');
+    expect(roundTrip.customXml['/invoice/customer/name']).toBe('Morgan');
     const back = applyXmlMapping(doc, roundTrip.customXml, 'to-controls');
-    expect(collectContentControls(back.doc)[0]?.control.value).toBe('Marius');
+    expect(collectContentControls(back.doc)[0]?.control.value).toBe('Morgan');
   });
 });
 

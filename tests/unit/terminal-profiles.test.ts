@@ -83,8 +83,8 @@ describe('shell integration OSC state', () => {
     let state = applyShellIntegrationOsc(EMPTY_SHELL_INTEGRATION_STATE, 'D;0');
     expect(state.lastExitCode).toBeNull();
     state = applyShellIntegrationOsc(state, 'A');
-    state = applyShellIntegrationOsc(state, 'P;Cwd=/home/patrik');
-    expect(state.cwd).toBe('/home/patrik');
+    state = applyShellIntegrationOsc(state, 'P;Cwd=/home/user');
+    expect(state.cwd).toBe('/home/user');
     state = applyShellIntegrationOsc(state, 'D;1');
     expect(state.lastExitCode).toBe(1);
     state = applyShellIntegrationOsc(state, 'D');

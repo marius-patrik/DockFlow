@@ -1,6 +1,6 @@
 /**
  * Import boundaries (docs/plans/autonomy.md item 4, no new dependency):
- * the client/server split Patrik mandated ("everything through the
+ * the mandated client/server split ("everything through the
  * server, client frontend only") enforced statically, so a stray
  * runtime import cannot pull server code (secrets, fs, DB) into the
  * browser bundle or client code into the API process.

@@ -84,7 +84,7 @@ describe('todo-table merge', () => {
     expect(todoSectionForRow(gated, 'BACKLOG')).toBe('DECISIONS');
     expect(todoFileForRow(gated, '.agents/TODO.md')).toBe('.agents/DECISIONS.md');
     // Approved direction with implementation remaining: no marker, stays TODO.
-    const approved = ['1. Build', 'P0', 'yes', '—', '—', 'Approved by Patrik · D1-D6 pending'];
+    const approved = ['1. Build', 'P0', 'yes', '—', '—', 'Approved by owner · D1-D6 pending'];
     expect(todoRowNeedsPatrikApproval(approved)).toBe(false);
     expect(todoSectionForRow(approved, 'TODO')).toBe('TODO');
     const plan = [

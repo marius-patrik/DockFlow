@@ -770,7 +770,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         });
       else byItem.set(key, line);
     }
-    // One row is one task (Patrik 2026-12-28 21:21 CET): the Item
+    // One row is one task (2026-12-28 21:21 CET): the Item
     // title names one deliverable, so it stays short and list-free;
     // detail lives in Status/counts. Structural gate only — whether a
     // short title still hides an umbrella is same-change judgement.
@@ -794,7 +794,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
             cells[7] ?? '',
           ]
         : cells;
-      // Active: yes needs live evidence (Patrik 2026-12-28 17:05 CET:
+      // Active: yes needs live evidence (2026-12-28 17:05 CET:
       // Remote sat Active on a deleted branch): an existing branch in
       // the Branch cell or an open PR linked in Status/counts. The
       // scan is offline, so it checks the evidence is recorded; the
@@ -815,8 +815,8 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         const homeSection = todoSectionForRow(normalized, section);
         if (homeSection !== section)
           findings.push({
-            // Approval-marker rows awaiting Patrik live in DECISIONS,
-            // never TODO/BACKLOG (Patrik 2026-12-28 16:58 CET).
+            // Approval-marker rows awaiting the owner live in DECISIONS,
+            // never TODO/BACKLOG (2026-12-28 16:58 CET).
             rule: todoRowNeedsPatrikApproval(normalized)
               ? 'todo-approval-not-in-decisions'
               : todoRowIsNewImplementation(normalized)

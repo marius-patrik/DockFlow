@@ -209,16 +209,16 @@ describe('sheet what-if (slice 20)', () => {
 
   test('flash fill extracts, concatenates, cases and reports unmatched', () => {
     const extract = flashFill({
-      examples: [{ source: 'Patrik Marius', filled: 'Marius' }],
+      examples: [{ source: 'Alex Morgan', filled: 'Morgan' }],
       sources: ['Anna Novak', 'Single'],
     });
     expect(extract.values).toEqual(['Novak', null]);
     expect(extract.unmatched).toEqual([1]);
     const email = flashFill({
-      examples: [{ source: 'patrik', filled: 'patrik@marius.eu' }],
+      examples: [{ source: 'alex', filled: 'alex@example.com' }],
       sources: ['anna'],
     });
-    expect(email.values).toEqual(['anna@marius.eu']);
+    expect(email.values).toEqual(['anna@example.com']);
     const upper = flashFill({
       examples: [{ source: 'abc', filled: 'ABC' }],
       sources: ['def'],

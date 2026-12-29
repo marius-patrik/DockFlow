@@ -2,7 +2,7 @@
  * Strict-plus TypeScript zero gate: flags beyond `strict` are either
  * adopted in tsconfig.json (normal typecheck enforces them) or their
  * error count must be zero, at which point they get adopted. No
- * baselines (Patrik 2026-12-29: drop ratchets, CI requires zero).
+ * baselines (2026-12-29: drop ratchets, CI requires zero).
  *
  * Heavy: one tsc run per unadopted flag. Run through the semaphore:
  *   bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts

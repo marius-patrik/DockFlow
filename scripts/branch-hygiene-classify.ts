@@ -141,7 +141,7 @@ export interface AutoMergePr {
   autoMergeRequest: unknown;
   mergeStateStatus?: string | undefined;
   title?: string;
-  /** Fork/outside PR: never auto-merge; Patrik approves any outside PR (2026-12-29). */
+  /** Fork/outside PR: never auto-merge; the owner approves any outside PR (2026-12-29). */
   isExternal?: boolean;
 }
 
@@ -239,7 +239,7 @@ export function selectAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFree
 }
 
 /**
- * Admission (Patrik 2026-12-28 16:57: waiting for the pile to drain
+ * Admission (2026-12-28 16:57: waiting for the pile to drain
  * does not get it done faster): production starts while batches
  * land. The pile (unlanded tips + dirty) is informational, never a
  * blocker; admission is capped only by machine load headroom and
@@ -340,7 +340,7 @@ export interface SupersededPr {
 }
 
 /**
- * Superseded-close plan (Patrik 2026-12-28: "close superseded now
+ * Superseded-close plan (2026-12-28: "close superseded now
  * no? and it should be automatic"). A constituent PR closes itself
  * once its content is in dev, proven mechanically — never by title
  * or age: its head sha is the exact sha a merged batch recorded,

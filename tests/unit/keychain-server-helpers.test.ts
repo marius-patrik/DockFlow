@@ -62,7 +62,7 @@ describe('keychain server helpers', () => {
       userId: 'u1',
       type: 'login',
       title: 'Example',
-      username: 'patrik',
+      username: 'user',
       urls: null,
       folder: '',
       tags: null,

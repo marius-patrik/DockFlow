@@ -18,14 +18,14 @@ describe('thread search query', () => {
         repo: 'demo',
         state: 'open',
         label: 'good first issue',
-        assignee: 'patrik',
+        assignee: 'username',
         author: 'mona',
         mentioned: 'hubot',
         milestone: 'v1.0',
         query: 'crash in:title',
       }),
     ).toBe(
-      'repo:octo/demo is:issue is:open label:"good first issue" assignee:patrik author:mona mentions:hubot milestone:v1.0 crash in:title',
+      'repo:octo/demo is:issue is:open label:"good first issue" assignee:username author:mona mentions:hubot milestone:v1.0 crash in:title',
     );
   });
   test('pull filters add reviewer/draft/merged; all-state omits is:', () => {

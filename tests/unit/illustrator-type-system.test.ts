@@ -147,8 +147,8 @@ describe('vector type system (slice 25)', () => {
     const redefined = redefineCharacterStyle(doc, 'cs1', 't1');
     expect(redefined.characterStyles[0]!.attrs.fontSize).toBe(30);
     expect(nextStyleChain(doc, 'p1', 3)).toEqual(['p1', 'p2']);
-    expect(bindTextVariables('Hi {{name}} {{missing}}', { name: 'Patrik' })).toEqual({
-      text: 'Hi Patrik {{missing}}',
+    expect(bindTextVariables('Hi {{name}} {{missing}}', { name: 'Alex' })).toEqual({
+      text: 'Hi Alex {{missing}}',
       missing: ['missing'],
     });
     expect(threadPorts(doc)).toEqual([

@@ -12,9 +12,9 @@ describe('silent-disabled remainder form adoption (TODO row 71)', () => {
       ['file-intake-password', 'Password', 'secret'],
       ['ip-allowlist-cidr', 'CIDR range', '192.168.1.0/24'],
       ['plan-comment', 'Comment', 'Ship it'],
-      ['signature-name', 'Type name to sign', 'Patrik'],
+      ['signature-name', 'Type name to sign', 'Alex'],
       ['ghost-complete-text', 'Message', 'Hello'],
-      ['sheet-review-author', 'Name', 'Patrik'],
+      ['sheet-review-author', 'Name', 'Alex'],
       ['sheet-review-reply', 'Reply', 'Fixed'],
     ] as const;
     for (const [fieldId, label, value] of forms) {

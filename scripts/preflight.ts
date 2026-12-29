@@ -1,5 +1,5 @@
 /**
- * Local gate before push (Patrik 2026-12-28 efficiency): catch the
+ * Local gate before push (2026-12-28 efficiency): catch the
  * failures CI would reject — format, lint, import order, conflict
  * markers, invalid JSON/YAML — on changed files only, in seconds,
  * instead of a full CI run (median 5.7m measured) plus a bot

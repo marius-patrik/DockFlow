@@ -9,7 +9,7 @@ describe('isTestAccountEmail', () => {
   });
 
   test('never matches real domains', () => {
-    expect(isTestAccountEmail('patrik@marius.eu')).toBe(false);
+    expect(isTestAccountEmail('owner@dockflow.app')).toBe(false);
     expect(isTestAccountEmail('test@gmail.com')).toBe(false);
     expect(isTestAccountEmail('e2e-test@example.com.evil.com')).toBe(false);
     expect(isTestAccountEmail('not-an-email')).toBe(false);

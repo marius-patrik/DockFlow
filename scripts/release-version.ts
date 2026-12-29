@@ -1,5 +1,5 @@
 /**
- * Release version = commit count (Patrik 2026-12-27: always adds up,
+ * Release version = commit count (2026-12-27: always adds up,
  * never resets — no semver). Tag/human form `v<count>`; bundle form
  * `0.0.<count>` for Tauri/macOS/MSI numeric-version requirements.
  * Contract: docs/plans/release-assets.md.

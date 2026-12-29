@@ -211,7 +211,7 @@ describe('branch-hygiene classify', () => {
       planAutoMerge({ prs: [pr({ number: 1, mergeStateStatus: 'CLEAN', ...armed })] }),
     ).toEqual({ arm: [], disarm: [] });
     // Outside PRs are never auto-merged and disarmed if armed:
-    // Patrik approves any outside PR (2026-12-29).
+    // The owner approves any outside PR (2026-12-29).
     expect(
       planAutoMerge({
         prs: [
@@ -281,7 +281,7 @@ test('remote deletes are lease-guarded to the classified sha', async () => {
   const { deleteRemoteArgs, draftPrAlreadyExists } = await import('../../scripts/branch-hygiene');
   expect(
     draftPrAlreadyExists(
-      'a pull request for branch "agent/x" into branch "dev" already exists:\nhttps://github.com/marius-patrik/DockFlow/pull/666',
+      'a pull request for branch "agent/x" into branch "dev" already exists:\nhttps://github.com/example-org/example-repo/pull/666',
     ),
   ).toBe(true);
   const remote = new Map([

@@ -63,7 +63,7 @@ describe('PR screenshot surface planning', () => {
 describe('PR screenshot comment', () => {
   test('renders inline images, failures, errors and the update marker', () => {
     const comment = screenshotComment({
-      repo: 'marius-patrik/DockFlow',
+      repo: 'example-org/example-repo',
       pr: 706,
       sha: 'abcdef1234567890',
       captured: [
@@ -71,11 +71,11 @@ describe('PR screenshot comment', () => {
         { id: 'music', label: 'Music', file: null, errors: ['boom'] },
       ],
       omitted: ['video'],
-      artifactUrl: 'https://github.com/marius-patrik/DockFlow/actions/runs/1',
+      artifactUrl: 'https://github.com/example-org/example-repo/actions/runs/1',
     });
     expect(comment).toContain(COMMENT_MARKER);
     expect(comment).toContain(
-      '![Shell](https://raw.githubusercontent.com/marius-patrik/DockFlow/screenshots/pr-706/shell.png?v=abcdef1234567890)',
+      '![Shell](https://raw.githubusercontent.com/example-org/example-repo/screenshots/pr-706/shell.png?v=abcdef1234567890)',
     );
     expect(comment).toContain('Capture failed for this surface');
     expect(comment).toContain('Console errors: `boom`');

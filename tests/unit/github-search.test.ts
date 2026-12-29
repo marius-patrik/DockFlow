@@ -16,7 +16,7 @@ describe('buildSearchQuery', () => {
     expect(buildSearchQuery('issues', 'bug')).toBe('bug type:issue');
     expect(buildSearchQuery('pulls', 'bug')).toBe('bug type:pr');
     expect(buildSearchQuery('orgs', 'acme')).toBe('acme type:org');
-    expect(buildSearchQuery('users', 'patrik')).toBe('patrik type:user');
+    expect(buildSearchQuery('users', 'username')).toBe('username type:user');
     expect(buildSearchQuery('code', 'useState')).toBe('useState');
   });
   test('explicit qualifier wins', () => {

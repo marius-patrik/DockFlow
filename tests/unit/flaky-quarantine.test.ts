@@ -11,7 +11,7 @@ const skips = findSkips('tests/unit/foo.test.ts', `test('ok', () => {});\n${skip
 const entry: QuarantineEntry = {
   file: 'tests/unit/foo.test.ts',
   test: 'flaky thing',
-  owner: 'percy',
+  owner: 'maintainer',
   reason: 'intermittent under parallel load, investigating',
   added: '2026-12-27',
   expires: '2027-01-10',
@@ -56,7 +56,9 @@ describe('flaky quarantine', () => {
   test('expired quarantine fails naming the owner', () => {
     const verdict = evaluateQuarantine([entry], skips, '2027-01-11');
     expect(verdict.ok).toBe(false);
-    expect(verdict.violations.some((v) => v.includes('expired') && v.includes('percy'))).toBe(true);
+    expect(verdict.violations.some((v) => v.includes('expired') && v.includes('maintainer'))).toBe(
+      true,
+    );
   });
 
   test('quarantine longer than 30 days fails', () => {

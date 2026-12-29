@@ -41,10 +41,10 @@ const manualArgs = sshArgs({
   id: 2,
   kind: 'ssh',
   hostname: 'example.com',
-  username: 'patrik',
+  username: 'user',
   port: 2222,
 });
-check('manual args', manualArgs.join(' ').includes('-p 2222 patrik@example.com'));
+check('manual args', manualArgs.join(' ').includes('-p 2222 user@example.com'));
 check('shellQuote', shellQuote("a'b") === `'a'\\''b'`);
 
 const local = await runOnHost(LOCAL_HOST, 'echo dockflow-host-ok');

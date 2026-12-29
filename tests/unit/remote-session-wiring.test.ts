@@ -27,7 +27,7 @@ import {
 const mac: RemoteServerEntry = {
   id: 'mac',
   name: 'Mac',
-  origin: 'https://mac.example.ts.net:8443',
+  origin: 'https://host.example.ts.net:8443',
   authMethod: 'ssh-key',
   transport: 'tailscale',
   ssh: null,
@@ -42,7 +42,7 @@ const sshBox: RemoteServerEntry = {
   transport: 'ssh-forward',
   ssh: {
     hostname: 'box.example',
-    username: 'patrik',
+    username: 'user',
     port: 22,
     identityFile: null,
     proxyJump: null,
@@ -56,7 +56,7 @@ const sshBox2: RemoteServerEntry = {
   name: 'Box 2',
   ssh: {
     hostname: 'box2.example',
-    username: 'patrik',
+    username: 'user',
     port: 22,
     identityFile: null,
     proxyJump: null,
@@ -72,7 +72,7 @@ function fakeRunner(
   const runner: SshRunner = {
     probe: async (plan) => {
       events.push(`probe:${plan.serverId}`);
-      return probe?.(plan) ?? { exitCode: 0, stdout: 'patrik\n', stderr: '' };
+      return probe?.(plan) ?? { exitCode: 0, stdout: 'user\n', stderr: '' };
     },
     startTunnel: async (plan) => {
       events.push(`tunnel-start:${plan.serverId}:${plan.localForwardPort}`);
@@ -92,7 +92,7 @@ const okHandshake: RemoteServerHandshake = {
   version: '1.2.3',
   error: null,
 };
-const signedIn = async () => ({ userId: 'u1', username: 'Patrik' });
+const signedIn = async () => ({ userId: 'u1', username: 'User' });
 const signedOut = async () => null;
 
 afterEach(() => resetRemoteSessionForTests());
@@ -111,7 +111,7 @@ describe('session wiring', () => {
     off();
     expect(state.status).toBe('connected');
     expect(getActiveRemoteServer()?.id).toBe('mac');
-    expect(endpointUrl('/api/trpc')).toBe('https://mac.example.ts.net:8443/api/trpc');
+    expect(endpointUrl('/api/trpc')).toBe('https://host.example.ts.net:8443/api/trpc');
     expect(currentEndpointEpoch()).toBe(epochBefore + 1);
     expect(teardowns).toBe(1);
   });
@@ -212,7 +212,7 @@ describe('ssh host shell', () => {
     const trusted: string[] = [];
     const { runner, events } = fakeRunner((plan) =>
       plan.argv.includes('StrictHostKeyChecking=accept-new')
-        ? { exitCode: 0, stdout: 'patrik\n', stderr: '' }
+        ? { exitCode: 0, stdout: 'user\n', stderr: '' }
         : {
             exitCode: 255,
             stdout: '',
@@ -231,7 +231,7 @@ describe('ssh host shell', () => {
     expect(getActiveRemoteServer()).toBeNull();
     expect(events).toEqual(['probe:box']);
     const connected = await confirmPendingHostKey();
-    expect(connected).toMatchObject({ status: 'connected', verifiedUsername: 'patrik' });
+    expect(connected).toMatchObject({ status: 'connected', verifiedUsername: 'user' });
     expect(trusted).toEqual([fingerprint]);
     expect(getActiveRemoteServer()?.origin).toBe(
       `http://127.0.0.1:${deriveLocalForwardPort('box', 15173)}`,
@@ -269,7 +269,7 @@ describe('ssh host shell', () => {
     const trusted: string[] = [];
     const { runner } = fakeRunner((plan) =>
       plan.argv.includes('StrictHostKeyChecking=accept-new')
-        ? { exitCode: 0, stdout: 'patrik\n', stderr: '' }
+        ? { exitCode: 0, stdout: 'user\n', stderr: '' }
         : {
             exitCode: 255,
             stdout: '',
@@ -365,15 +365,15 @@ describe('ssh host shell', () => {
     expect(state).toMatchObject({
       status: 'needs-auth',
       serverId: 'box',
-      verifiedUsername: 'patrik',
+      verifiedUsername: 'user',
       origin: `http://127.0.0.1:${deriveLocalForwardPort('box', 15173)}`,
     });
     expect(events).not.toContain('tunnel-stop:box');
     expect((await recheckRemoteSession()).status).toBe('needs-auth');
-    session = { userId: 'u1', username: 'Patrik' };
+    session = { userId: 'u1', username: 'User' };
     expect(await recheckRemoteSession()).toMatchObject({
       status: 'connected',
-      verifiedUsername: 'patrik',
+      verifiedUsername: 'user',
     });
     expect(events).not.toContain('tunnel-stop:box');
   });
@@ -382,7 +382,7 @@ describe('ssh host shell', () => {
     const { runner, events } = fakeRunner(() => ({
       exitCode: 255,
       stdout: '',
-      stderr: 'patrik@box.example: Permission denied (publickey).',
+      stderr: 'user@host.example: Permission denied (publickey).',
     }));
     const state = await connectRemoteServer(sshBox, {
       handshake: async () => okHandshake,

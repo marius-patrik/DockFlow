@@ -56,7 +56,7 @@ describe('route helpers', () => {
     expect(routeLabel(issue)).toBe('a/b #7');
     expect(routeLabel({ kind: 'pull', repo: 'a/b', number: 3 })).toBe('a/b PR #3');
     expect(routeLabel(repo)).toBe('a/b · issues');
-    expect(routeLabel({ kind: 'profile', login: 'patrik' })).toBe('@patrik');
+    expect(routeLabel({ kind: 'profile', login: 'username' })).toBe('@username');
   });
 });
 
@@ -113,7 +113,7 @@ describe('context rendering', () => {
       body: 'Details',
       state: 'open',
       url: 'https://github.com/a/b/pull/9',
-      author: 'patrik',
+      author: 'username',
       labels: ['bug'],
       comments: [{ author: 'reviewer', body: 'Looks good' }],
       headRef: 'fix',

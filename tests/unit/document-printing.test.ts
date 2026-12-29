@@ -140,10 +140,10 @@ describe('printWhatContent', () => {
       printWhatContent('properties', { properties: { Title: 'T', Author: '' } }).lines,
     ).toEqual(['Title: T']);
     const changes = printWhatContent('tracked-changes', {
-      revisions: [{ kind: 'insert', author: 'Patrik', createdAt: 0, text: 'hi' }],
+      revisions: [{ kind: 'insert', author: 'Alex', createdAt: 0, text: 'hi' }],
       comments: [{ author: 'A', body: 'note', quote: 'q', resolved: false }],
     });
-    expect(changes.lines[0]).toContain('insert · Patrik');
+    expect(changes.lines[0]).toContain('insert · Alex');
     expect(changes.lines[1]).toContain('comment · A · open');
     expect(
       printWhatContent('styles', { styles: [{ name: 'Normal', kind: 'paragraph' }] }).lines,

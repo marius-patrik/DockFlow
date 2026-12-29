@@ -1,5 +1,5 @@
 /**
- * Automated parallel branch/worktree cleanup (Patrik 2026-12-28:
+ * Automated parallel branch/worktree cleanup (2026-12-28:
  * "parallelize this as much as we can, you are doing it too much
  * by hand"; 280 remote branches).
  *
@@ -17,7 +17,7 @@
  *     i.e. every commit is already in dev;
  *   - it is not dev/main/the current branch;
  *   - it is not the head of an open PR (checked via gh, local or
- *     via Patrik's Mac mirror host when the VM has no gh login);
+ *     via the push-host mirror when the VM has no gh login);
  *   - locally: its worktree (if any) is clean (checked in
  *     parallel) and is not the worktree this runs from.
  * Unmerged branches/worktrees are never touched — stack tips and

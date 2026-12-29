@@ -1,6 +1,6 @@
 /**
- * Dead-code zero gate: any knip dead file/dep/export fails (Patrik
- * 2026-12-29: no ratchets/baselines, CI requires zero). Single source
+ * Dead-code zero gate: any knip dead file/dep/export fails
+ * (2026-12-29: no ratchets/baselines, CI requires zero). Single source
  * of truth — `scripts/verify.ts` and the CI "Dead code" job both run
  * this file, so local and CI results match.
  */

@@ -21,5 +21,5 @@ This file adds only test-local gotchas; keep it short.
 - Visual snapshots (`tests/visual/`) change only via
   `--update --reviewed` after inspecting the frame; blank frames
   are refused. Run on a quiet tree.
-- Test accounts only (`e2e-test@example.com`); never Patrik's
+- Test accounts only (`e2e-test@example.com`); never a real user's
   credentials, never his live data.

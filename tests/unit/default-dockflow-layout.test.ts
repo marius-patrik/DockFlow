@@ -5,7 +5,7 @@ import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 
 /**
- * Dockflow layout (Patrik 2026-12-29 00:52): titlebar menubar, repo
+ * Dockflow layout (2026-12-29 00:52): titlebar menubar, repo
  * selector, separator, omnibar (location selector + chevron inside
  * it), global toolbar, version, layout controls; host selector in
  * the account menu at the sidebar bottom; sidebar right, expanded.
