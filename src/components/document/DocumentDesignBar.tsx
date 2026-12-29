@@ -169,6 +169,7 @@ export function DocumentDesignBar({
                 design.themeId === theme.id,
                 () => apply(designFromTheme(theme, design)),
                 preview(theme.colours, theme.fonts.heading, theme.fonts.body, theme.name),
+                theme.name,
               ),
             )}
             {savedThemes.map((saved) =>
@@ -189,6 +190,7 @@ export function DocumentDesignBar({
                   saved.design.fonts.body,
                   saved.name,
                 ),
+                saved.name,
               ),
             )}
           </div>
@@ -266,6 +268,7 @@ export function DocumentDesignBar({
                   design.colours.text === set.colours.text,
                 () => apply(applyColourSet(design, set)),
                 preview(set.colours, design.fonts.heading, design.fonts.body, set.name),
+                set.name,
               ),
             )}
           </div>
@@ -311,6 +314,7 @@ export function DocumentDesignBar({
                 design.fonts.heading === pair.heading && design.fonts.body === pair.body,
                 () => apply(applyFontPair(design, pair)),
                 preview(design.colours, pair.heading, pair.body, pair.name),
+                pair.name,
               ),
             )}
           </div>
@@ -372,6 +376,7 @@ export function DocumentDesignBar({
                   {set.name}
                 </span>
               </span>,
+              set.name,
             ),
           )}
         </div>
@@ -408,6 +413,7 @@ export function DocumentDesignBar({
                   Heading and body preview
                 </span>
               </span>,
+              set.name,
             ),
           )}
         </div>
@@ -440,6 +446,7 @@ export function DocumentDesignBar({
                   Second paragraph follows.
                 </span>
               </span>,
+              set.name,
             ),
           )}
         </div>
