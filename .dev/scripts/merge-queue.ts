@@ -8,6 +8,7 @@
  *
  *   bun .dev/scripts/merge-queue.ts <branch> [--dry-run]
  *   bun .dev/scripts/merge-queue.ts <branch> --skip-gates
+ *     (gates = batch preflight + the scripts below)
  *   bun .dev/scripts/merge-queue.ts <branch> --no-cleanup
  *
  * No PR is created and no auto-merge is armed: PRs serve
@@ -26,6 +27,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import {
   acquireIntegrationLock,
+  batchPreflightGate,
+  deleteRemoteBranchIfUnchanged,
   git,
   landBranches,
   landingRemote,
@@ -95,6 +98,8 @@ async function main(): Promise<number> {
       beforePush: skipGates
         ? undefined
         : async (dir) => {
+            const preflight = await batchPreflightGate(remote)(dir);
+            if (preflight) return preflight;
             for (const gate of GATES) {
               if (!existsSync(path.join(dir, gate))) continue;
               const proc = Bun.spawn(['bun', gate], {
@@ -132,9 +137,14 @@ async function main(): Promise<number> {
         cleaned = clean && (await git(['worktree', 'remove', branchDir], root)).code === 0;
         if (!cleaned) console.log(`merge-queue: keeping dirty worktree ${branchDir} for ${branch}`);
       }
+      const sha = (await git(['rev-parse', branch], root)).out.trim();
       if (cleaned && (await git(['branch', '-d', branch], root)).code === 0) {
-        await git(['push', remote, `:refs/heads/${branch}`], root);
-        console.log(`merge-queue: cleaned merged branch ${branch} (local + remote)`);
+        const outcome = await deleteRemoteBranchIfUnchanged(root, remote, branch, sha);
+        console.log(
+          outcome === 'kept'
+            ? `merge-queue: cleaned merged branch ${branch} locally; kept remote ${branch} (remote tip moved after landing)`
+            : `merge-queue: cleaned merged branch ${branch} (local + remote)`,
+        );
       }
     }
     console.log(

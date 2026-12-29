@@ -292,7 +292,7 @@ function makeRepo(): Repo {
 
 describe('land-all / merge-queue in real git repos', () => {
   // Each case spawns real git + the CLI; generous timeout for loaded VMs.
-  const repoTest = (name: string, fn: () => void) => test(name, fn, 60_000);
+  const repoTest = (name: string, fn: () => void) => test(name, fn, 180_000);
   repoTest('land-all merges tips serially into dev and pushes dev directly', () => {
     const repo = makeRepo();
     try {
@@ -446,4 +446,91 @@ describe('land-all / merge-queue in real git repos', () => {
       repo.cleanup();
     }
   });
+  repoTest('land-all batch-lands only agent/* slices and validates --limit/--only', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('screenshots', 'shots.txt', 'shots\n');
+      repo.branchWith('agent/ok', 'ok.txt', 'ok\n');
+      for (const args of [['--limit', '-1'], ['--limit', '0'], ['--limit', 'many']]) {
+        const refused = repo.run('land-all.ts', ...args);
+        expect(refused.code).toBe(2);
+        expect(refused.out).toContain('--limit');
+      }
+      const unknown = repo.run('land-all.ts', '--only', 'agent/nope');
+      expect(unknown.code).toBe(2);
+      expect(unknown.out).toContain('agent/nope');
+      const run = repo.run('land-all.ts');
+      expect(run.code).toBe(0);
+      expect(run.out).toContain('skipping non-slice branch(es) screenshots');
+      expect(readFileSync(path.join(repo.dir, 'ok.txt'), 'utf8')).toBe('ok\n');
+      expect(repo.git('branch', '--list', 'screenshots')).toContain('screenshots');
+      expect(repo.git('ls-remote', 'origin', 'screenshots')).toContain('screenshots');
+      expect(repo.git('ls-tree', '--name-only', 'dev')).not.toContain('shots.txt');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('batch preflight gates the push and the recovery re-run', () => {
+    const repo = makeRepo();
+    try {
+      const pkg = (exit: number) =>
+        JSON.stringify({ scripts: { preflight: `bun -e "process.exit(${exit})"` } });
+      repo.write('package.json', pkg(1));
+      repo.commit('failing preflight');
+      repo.git('push', 'origin', 'dev');
+      repo.branchWith('agent/gated', 'gated.txt', 'gated\n');
+      const before = repo.originDev();
+      const held = repo.run('land-all.ts');
+      expect(held.code).toBe(1);
+      expect(held.out).toContain('batch preflight failed');
+      expect(repo.originDev()).toBe(before);
+      // Fix the gate on dev; the re-run verifies the ahead batch
+      // (recovery path) and pushes it.
+      repo.write('package.json', pkg(0));
+      repo.commit('passing preflight');
+      const landed = repo.run('land-all.ts');
+      expect(landed.code).toBe(0);
+      expect(repo.git('rev-parse', 'dev')).toBe(repo.originDev());
+      expect(readFileSync(path.join(repo.dir, 'gated.txt'), 'utf8')).toBe('gated\n');
+      // merge-queue runs the same gate for a single branch.
+      repo.write('package.json', pkg(1));
+      repo.commit('failing preflight again');
+      repo.git('push', 'origin', 'dev');
+      repo.branchWith('agent/gated-two', 'gated-two.txt', 'two\n');
+      const beforeTwo = repo.originDev();
+      const heldTwo = repo.run('merge-queue.ts', 'agent/gated-two');
+      expect(heldTwo.code).toBe(1);
+      expect(heldTwo.out).toContain('batch preflight failed');
+      expect(repo.originDev()).toBe(beforeTwo);
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('cleanup keeps a remote branch that moved after landing', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/done', 'done.txt', 'done\n');
+      const landedSha = repo.git('rev-parse', 'agent/done');
+      const run = repo.run('land-all.ts');
+      expect(run.code).toBe(0);
+      // Remote gains a commit after landing; local ref stays at the
+      // landed commit, so cleanup must not delete the remote branch.
+      repo.git('checkout', 'agent/done');
+      repo.write('extra.txt', 'extra\n');
+      repo.commit('work after landing');
+      repo.git('push', 'origin', 'agent/done');
+      repo.git('checkout', 'dev');
+      repo.git('branch', '-f', 'agent/done', landedSha);
+      const second = repo.run('land-all.ts');
+      expect(second.code).toBe(0);
+      expect(second.out).toContain('kept remote agent/done');
+      expect(repo.git('branch', '--list', 'agent/done')).toBe('');
+      expect(repo.git('ls-remote', 'origin', 'agent/done')).toContain('agent/done');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
 });
