@@ -23,6 +23,12 @@ export default {
       updateTitle: 'Update saved password?',
     },
     cancel: 'Cancel',
+    shareItem: 'Share with expiry',
+    shareCreated: 'Share link copied — expires {{expiry}}',
+    shareRevoked: 'Share link revoked',
+    sharesTitle: 'Share links',
+    shareExpires: 'Expires {{expiry}} · {{views}} views',
+    shareRevoke: 'Revoke',
     dontFill: "Don't fill",
     keepItem: 'Keep item',
     category: {

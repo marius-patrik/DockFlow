@@ -65,6 +65,9 @@ export default {
     label: 'Language',
     reportIssue: 'Report a translation issue',
     contribute: 'Contribute translations',
+    installPack: 'Install language pack…',
+    packInstalled: 'Installed {{name}} ({{language}})',
+    packFailed: 'Language pack refused: {{reason}}',
   },
   diagramPanel: {
     templateGallery: 'Template gallery',

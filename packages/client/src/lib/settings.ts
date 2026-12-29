@@ -15,6 +15,7 @@ import {
 } from '@/lib/density/resolve-surface-density';
 import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import { setIcuMissingValue } from '@/lib/language-pack/format-pack-message';
 import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
@@ -225,6 +226,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   setOsNotificationPreferences(resolveOsNotificationPreferences(merged));
   const store = useAppStore.getState();
 
+  setIcuMissingValue(merged['general.icuMissingValue']);
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
     void ensureLanguage(language);

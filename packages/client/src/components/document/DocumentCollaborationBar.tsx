@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker } from '@/components/DatePicker';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
@@ -18,6 +18,7 @@ import {
   joinPresence,
   lockKey,
   makeAuthor,
+  type PresenceSession,
   type RangeLock,
   releaseLock,
   remoteCaretFlags,
@@ -25,6 +26,12 @@ import {
   type ShareRole,
   shareLinkStatus,
 } from '@/lib/document/collaboration';
+import { diffTextOps } from '@/lib/document/collaboration-transport';
+import {
+  connectDocumentCollaboration,
+  type DocumentCollaborationConnection,
+} from '@/lib/document-collaboration-client/connect-document-collaboration';
+import { getSettingsValues } from '@/lib/settings';
 
 export const COLLABORATION_SETTINGS_KEY = 'dockflow-document-collaboration';
 
@@ -67,9 +74,11 @@ function loadState(): CollaborationState {
  */
 export function DocumentCollaborationBar({
   editor,
+  documentId = 'untitled',
   onClose,
 }: {
   editor: Editor;
+  documentId?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -79,7 +88,71 @@ export function DocumentCollaborationBar({
     () => makeAuthor(state.authorName || 'local-author', state.authorName || 'You'),
     [state.authorName],
   );
-  const sessions = useMemo(() => joinPresence([], author, Date.now()), [author]);
+  const [remotePresence, setRemotePresence] = useState<PresenceSession[]>([]);
+  const [transportStatus, setTransportStatus] = useState<'connecting' | 'live' | 'offline' | 'off'>(
+    'connecting',
+  );
+  const connectionRef = useRef<DocumentCollaborationConnection | null>(null);
+  const seqRef = useRef(0);
+  const lastTextRef = useRef('');
+
+  // Live transport (row 81): presence, locks and edit diffs over the
+  // server websocket room; local-only when the setting says off.
+  useEffect(() => {
+    const settings = getSettingsValues();
+    if (settings['document.collaborationTransport'] === 'off') {
+      setTransportStatus('off');
+      return;
+    }
+    const heartbeatSeconds =
+      typeof settings['document.collaborationHeartbeatSeconds'] === 'number'
+        ? settings['document.collaborationHeartbeatSeconds']
+        : 15;
+    lastTextRef.current = editor.getText();
+    const connection = connectDocumentCollaboration({
+      documentId,
+      heartbeatSeconds,
+      onPresence: setRemotePresence,
+      onStatus: setTransportStatus,
+      onLocks: (locks) => setState((prev) => ({ ...prev, locks })),
+      onRemoteOp: (op) => {
+        if (op.kind === 'insert') {
+          editor.commands.insertContentAt(op.pos + 1, op.text);
+        } else if (op.length > 0) {
+          editor.commands.deleteRange({ from: op.pos + 1, to: op.pos + 1 + op.length });
+        }
+        lastTextRef.current = editor.getText();
+      },
+    });
+    connectionRef.current = connection;
+    const sendPresence = () => {
+      const { from, to } = editor.state.selection;
+      connection.sendPresence(from, from, to);
+    };
+    sendPresence();
+    const onUpdate = () => {
+      const text = editor.getText();
+      const ops = diffTextOps(lastTextRef.current, text, author.id, seqRef.current);
+      seqRef.current += Math.max(1, ops.length);
+      lastTextRef.current = text;
+      for (const op of ops) connection.sendOp(op);
+      sendPresence();
+    };
+    editor.on('update', onUpdate);
+    editor.on('selectionUpdate', sendPresence);
+    return () => {
+      editor.off('update', onUpdate);
+      editor.off('selectionUpdate', sendPresence);
+      connection.close();
+      connectionRef.current = null;
+    };
+    // author.id is stable per name; reconnecting on rename is intended.
+  }, [author.id, documentId, editor]);
+
+  const sessions = useMemo(
+    () => (remotePresence.length > 0 ? remotePresence : joinPresence([], author, Date.now())),
+    [author, remotePresence],
+  );
   const flags = remoteCaretFlags(sessions, author.id, editor.state.doc.content.size);
   const now = Date.now();
   const editable = canEditDocument(state.checkout, author.id);
@@ -121,11 +194,15 @@ export function DocumentCollaborationBar({
     const key = currentBlockKey();
     const held = state.locks.some((l) => l.key === key && l.authorId === author.id);
     if (held) {
+      connectionRef.current?.unlock(key);
       log({ ...state, locks: releaseLock(state.locks, key, author.id) }, 'lock', key);
       return;
     }
     const result = acquireLock(state.locks, key, author, Date.now());
-    if (result.granted) log({ ...state, locks: result.locks }, 'lock', key);
+    if (result.granted) {
+      connectionRef.current?.lock(key);
+      log({ ...state, locks: result.locks }, 'lock', key);
+    }
   };
 
   const toggleCheckout = () => {
@@ -277,7 +354,13 @@ export function DocumentCollaborationBar({
           )}
         </span>
       </div>
-      <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.transport}</p>
+      <p className="text-xs text-muted-foreground">
+        {transportStatus === 'live'
+          ? t('document.collabLive', 'Live — presence and edits sync over the server websocket')
+          : transportStatus === 'off'
+            ? t('document.collabLocalOnly', 'Local only — live transport is off in Preferences')
+            : t('document.collabConnecting', 'Connecting to collaborators…')}
+      </p>
       <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.agentMeeting}</p>
       {state.activity.length ? (
         <ul className="flex flex-col gap-0.5">

@@ -344,7 +344,11 @@ export function WysiwygEditorBars({
         />
       ) : null}
       {extraBar === 'collaboration' && editor ? (
-        <DocumentCollaborationBar editor={editor} onClose={() => setExtraBar(null)} />
+        <DocumentCollaborationBar
+          editor={editor}
+          documentId={documentTitle ?? 'untitled'}
+          onClose={() => setExtraBar(null)}
+        />
       ) : null}
       {extraBar === 'coreEditing' && editor ? (
         <DocumentCoreEditingBar editor={editor} onClose={() => setExtraBar(null)} />

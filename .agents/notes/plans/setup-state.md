@@ -24,7 +24,7 @@ order: session present; GitHub device-flow connection row (or linked
 GitHub account); LiteLLM gateway reachable (`fetchGatewayModels`, 1.5 s
 cap) and a provider key present in server env (presence only, names
 from `.dev/ops/litellm/config.yaml`); Scramjet assets present on disk
-(`public/scramjet/sw.js` + `inject.js`); keychain vault row for the
+(`packages/client/assets/scramjet/sw.js` + `inject.js`); keychain vault row for the
 account; newest file under `data/backups/` (mtime) when present;
 social providers configured (`configuredProviders`).
 

@@ -10,6 +10,11 @@ import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
+import {
+  type CollaborationSocketData,
+  collaborationSocketData,
+  documentCollaborationHandlers,
+} from './document-collaboration/room-hub';
 import { hasHostAccess } from './host-access';
 import { ownedHostById } from './hosts/active-host';
 import { getHostCredential, materialiseCredential } from './hosts/credential-session';
@@ -69,7 +74,8 @@ type SocketData =
       proc?: ReturnType<typeof Bun.spawn> | undefined;
     }
   | BrowserSocketData
-  | LspSocketData;
+  | LspSocketData
+  | CollaborationSocketData;
 
 type Socket = Bun.ServerWebSocket<SocketData>;
 
@@ -164,6 +170,21 @@ const server = Bun.serve<SocketData>({
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
       return cors(capped instanceof Response ? capped : await getAuth().handler(capped));
+    }
+
+    if (url.pathname === '/api/document/collaboration/ws') {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      if (!session) return cors(new Response('Sign in required', { status: 401 }));
+      const documentId = url.searchParams.get('documentId')?.trim();
+      if (!documentId) return cors(new Response('documentId required', { status: 400 }));
+      const upgraded = bunServer.upgrade(request, {
+        data: collaborationSocketData(
+          documentId,
+          session.user.id,
+          session.user.name ?? session.user.email ?? 'Collaborator',
+        ),
+      });
+      return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
     }
 
     if (url.pathname === '/api/lsp/ws') {
@@ -370,6 +391,10 @@ const server = Bun.serve<SocketData>({
   },
   websocket: {
     open(ws) {
+      if (ws.data.kind === 'document-collaboration') {
+        documentCollaborationHandlers.open(ws as never);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         lspWebSocketHandlers.open(ws as never);
         return;
@@ -478,6 +503,10 @@ const server = Bun.serve<SocketData>({
       ws.data.proc = proc;
     },
     message(ws, message) {
+      if (ws.data.kind === 'document-collaboration') {
+        documentCollaborationHandlers.message(ws as never, message as string);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         void lspWebSocketHandlers.message(ws as never, message as string);
         return;
@@ -508,6 +537,10 @@ const server = Bun.serve<SocketData>({
       }
     },
     close(ws) {
+      if (ws.data.kind === 'document-collaboration') {
+        documentCollaborationHandlers.close(ws as never);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         lspWebSocketHandlers.close(ws as never);
         return;

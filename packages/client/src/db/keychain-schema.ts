@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 
 /**
@@ -61,5 +61,42 @@ export const keychainItems = pgTable(
   (table) => [
     index('keychain_items_user_idx').on(table.userId),
     index('keychain_items_vault_idx').on(table.vaultId),
+  ],
+);
+
+/**
+ * Expiring share links (PLAN row 79): the item payload re-sealed
+ * client-side under a fresh share key that only ever travels in the
+ * link fragment. The server stores ciphertext, a SHA-256 hash of the
+ * lookup token (never the token), expiry, view cap/count and revoke
+ * state — a DB leak yields neither secrets nor usable links.
+ */
+export const keychainShares = pgTable(
+  'keychain_shares',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    itemId: text('item_id')
+      .notNull()
+      .references(() => keychainItems.id, { onDelete: 'cascade' }),
+    /** SHA-256 hex of the share token. */
+    tokenHash: text('token_hash').notNull().unique(),
+    title: text('title').notNull().default(''),
+    type: text('type').notNull().default('login'),
+    /** base64(nonce || XChaCha20-Poly1305(shareKey, JSON payload)). */
+    encryptedPayload: text('encrypted_payload').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** 0 = unlimited until expiry. */
+    maxViews: integer('max_views').notNull().default(0),
+    viewCount: integer('view_count').notNull().default(0),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('keychain_shares_user_idx').on(table.userId),
+    index('keychain_shares_item_idx').on(table.itemId),
+    index('keychain_shares_expires_idx').on(table.expiresAt),
   ],
 );

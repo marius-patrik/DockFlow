@@ -1,5 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
+import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
 import { localeDirection } from '@/lib/layout-direction/resolve-layout-direction';
 
 /**
@@ -28,6 +30,17 @@ async function loadLocale(code: string): Promise<void> {
 export async function ensureLanguage(code: string): Promise<void> {
   // English is the fallback locale: always registered alongside.
   await Promise.all([loadLocale('en'), loadLocale(code)]);
+  // Installed language packs layer per key over the built-in locales
+  // (plan §4.3); ICU packs render through formatPackMessage instead.
+  for (const pack of loadLanguagePacks()) {
+    if (!pack.enabled) continue;
+    for (const languageId of Object.keys(pack.messages)) {
+      const bundle = packResourceBundle(pack, languageId);
+      if (Object.keys(bundle).length > 0) {
+        i18n.addResourceBundle(languageId, 'translation', bundle, true, true);
+      }
+    }
+  }
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
