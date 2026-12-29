@@ -56,7 +56,7 @@ function useHosts() {
   const setActive = useMutation(
     trpc.hosts.setActive.mutationOptions({
       onSuccess: (_data, variables) => {
-        invalidate();
+        void invalidate();
         // Host-bound surfaces refetch against the new host.
         void queryClient.invalidateQueries();
         const host = list.data?.hosts.find((entry) => entry.id === variables.hostId);
@@ -225,7 +225,7 @@ function ManageHostsDialog({
   const create = useMutation(
     trpc.hosts.create.mutationOptions({
       onSuccess: () => {
-        invalidate();
+        void invalidate();
         setForm({ name: '', hostname: '', username: '', port: '22', defaultPath: '' });
         setSubmitted(false);
       },
@@ -245,7 +245,7 @@ function ManageHostsDialog({
   const importConfig = useMutation(
     trpc.hosts.importSshConfig.mutationOptions({
       onSuccess: (result) => {
-        invalidate();
+        void invalidate();
         toast.add({ title: t('hosts.imported', { count: result.imported }) });
       },
       onError: (error) => toast.add({ title: error.message }),

@@ -19,7 +19,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { formatCount } from '@/lib/number-format/format-count';
+import { formatUsageLabel } from '@/lib/panel-ux/format-usage-label';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';
@@ -326,30 +326,6 @@ function ReasoningPart({ text, streaming }: { text: string; streaming?: boolean 
   );
 }
 
-function usageLabel(metadata: unknown): string | null {
-  const record = asRecord(metadata);
-  const usage = asRecord(record.usage ?? record);
-  const pick = (...keys: string[]): number | undefined => {
-    for (const key of keys) {
-      if (typeof usage[key] === 'number') return usage[key] as number;
-    }
-    return undefined;
-  };
-  const input = pick('inputTokens', 'promptTokens', 'input_tokens', 'prompt_tokens');
-  const output = pick('outputTokens', 'completionTokens', 'output_tokens', 'completion_tokens');
-  const total =
-    pick('totalTokens', 'total_tokens') ??
-    (input !== undefined && output !== undefined ? input + output : undefined);
-  if (input === undefined && output === undefined && total === undefined) return null;
-  const parts: string[] = [];
-  if (input !== undefined) parts.push(`${formatCount(input, i18n.language)} in`);
-  if (output !== undefined) parts.push(`${formatCount(output, i18n.language)} out`);
-  if (total !== undefined && (input === undefined || output === undefined)) {
-    parts.push(`${formatCount(total, i18n.language)} tokens`);
-  }
-  return parts.join(' · ');
-}
-
 export interface MessageViewProps {
   message: StoredMessage;
   authorLabel?: string | undefined;
@@ -373,7 +349,8 @@ function MessageViewInner({
   const parts = partsArray(message.parts);
   const isUser = message.role === 'user';
   const copyText = textOfParts(message.parts);
-  const usage = usageLabel(message.metadata);
+  const usagePart = parts.find((part) => part.type === 'data-usage');
+  const usage = formatUsageLabel(message.metadata ?? usagePart?.data, i18n.language);
 
   const copy = async () => {
     try {
@@ -510,6 +487,50 @@ function MessageViewInner({
             {asString(part.title) ?? url}
           </a>
         ) : null,
+      );
+    } else if (type === 'data-usage') {
+      // Model/token/cost label renders under the message, not inline.
+    } else if (type === 'acp-permission') {
+      const decision = asRecord(part.decision);
+      const decidedAt = asString(decision.decidedAt);
+      const scopeKey =
+        decision.scope === 'allow-always'
+          ? 'permissionScopeAllowAlways'
+          : decision.scope === 'reject-once'
+            ? 'permissionScopeRejectOnce'
+            : decision.scope === 'reject-always'
+              ? 'permissionScopeRejectAlways'
+              : decision.scope === 'allow-once'
+                ? 'permissionScopeAllowOnce'
+                : 'permissionScopeUnknown';
+      rendered.push(
+        <div
+          key={key}
+          data-agent-permission-audit
+          className="flex flex-col gap-0.5 rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5 text-xs"
+        >
+          <span className="font-medium">
+            {i18n.t('panelUx.permissionAuditTitle')}: {asString(decision.title) ?? ''}
+          </span>
+          <span className="text-muted-foreground">
+            {decision.cancelled === true
+              ? i18n.t('panelUx.permissionCancel')
+              : (asString(decision.choice) ?? '')}
+            {' · '}
+            {i18n.t(`panelUx.${scopeKey}`)}
+            {decidedAt
+              ? ` · ${new Intl.DateTimeFormat(i18n.language, {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }).format(new Date(decidedAt))}`
+              : ''}
+          </span>
+          {asString(decision.rawInput) ? (
+            <pre className="max-h-32 overflow-auto font-mono text-caption whitespace-pre-wrap">
+              {asString(decision.rawInput)}
+            </pre>
+          ) : null}
+        </div>,
       );
     } else if (type === 'step-start') {
       // Stream bookkeeping, nothing to show.
