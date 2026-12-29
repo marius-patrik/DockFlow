@@ -1,15 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import {
   filterSettingSections,
+  generatedFieldControlKind,
   groupThemeVariables,
   isTabSettingField,
   isTabThemeVariable,
+  resolveEditModeRegion,
   SHELL_STYLE_DESCRIPTORS,
+  tabBarPositionFromDrag,
   tabSettingFields,
 } from '@/lib/layout-edit-forms';
 import type { SettingSection } from '@/lib/settings';
+import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { parseShellLayout } from '@/lib/shell-layout';
 import type { ThemeVariable } from '@/lib/theme';
+import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const sections: SettingSection[] = [
   {
@@ -96,5 +101,58 @@ describe('layout edit generated forms', () => {
     });
     expect(parsed?.hiddenRegions).toEqual(['sidebar']);
     expect(parsed!.regions.sidebar[0]!.style).toMatchObject({ margin: 4, fontWeight: 600 });
+  });
+});
+
+describe('layout edit guarantees', () => {
+  test('sidebar stays rendered and expanded in edit mode, badge tells why', () => {
+    expect(
+      resolveEditModeRegion({ editMode: true, hidden: true, collapsed: true, zen: true }),
+    ).toEqual({ rendered: true, expanded: true, badge: 'hidden' });
+    expect(
+      resolveEditModeRegion({ editMode: true, hidden: false, collapsed: true, zen: false }),
+    ).toEqual({ rendered: true, expanded: true, badge: 'collapsed' });
+    expect(
+      resolveEditModeRegion({ editMode: true, hidden: false, collapsed: false, zen: true }),
+    ).toEqual({ rendered: true, expanded: true, badge: 'zen' });
+    // Exiting edit mode restores the exact persisted visibility.
+    expect(
+      resolveEditModeRegion({ editMode: false, hidden: true, collapsed: true, zen: false }),
+    ).toEqual({ rendered: false, expanded: false, badge: null });
+    expect(
+      resolveEditModeRegion({ editMode: false, hidden: false, collapsed: false, zen: false }),
+    ).toEqual({ rendered: true, expanded: true, badge: null });
+  });
+
+  test('tab bar drags to every edge; small drags stay a click', () => {
+    expect(tabBarPositionFromDrag(0, 80)).toBe('bottom');
+    expect(tabBarPositionFromDrag(0, -80)).toBe('top');
+    expect(tabBarPositionFromDrag(120, 10)).toBe('right');
+    expect(tabBarPositionFromDrag(-120, 10)).toBe('left');
+    expect(tabBarPositionFromDrag(20, 20)).toBeNull();
+    expect(tabBarPositionFromDrag(0, 48)).toBeNull();
+  });
+
+  test('generated forms cover every real schema field and theme variable', () => {
+    const fields = SETTINGS_SCHEMA.sections.flatMap((section) => section.fields);
+    expect(fields.length).toBeGreaterThan(300);
+    const kinds = new Set(fields.map((field) => generatedFieldControlKind(field)));
+    expect([...kinds].sort()).toEqual([
+      'boolean',
+      'color',
+      'multiselect',
+      'number',
+      'select',
+      'text',
+      'textarea',
+    ]);
+    // Every field is reachable through search by its own key.
+    for (const field of fields) {
+      const found = filterSettingSections(SETTINGS_SCHEMA.sections, field.key);
+      expect(found.some((s) => s.fields.some((f) => f.key === field.key))).toBe(true);
+    }
+    const groups = groupThemeVariables(THEME_VARIABLES, '');
+    expect(groups.reduce((sum, g) => sum + g.variables.length, 0)).toBe(THEME_VARIABLES.length);
+    expect(THEME_VARIABLES.filter(isTabThemeVariable).length).toBeGreaterThan(0);
   });
 });

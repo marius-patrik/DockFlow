@@ -109,3 +109,64 @@ export const SHELL_STYLE_DESCRIPTORS: ShellStyleDescriptor[] = [
   { key: 'opacity', label: 'Opacity', kind: 'number', min: 0.1, max: 1, step: 0.05, unsetValue: 1 },
   { key: 'marginAuto', label: 'Push to end (margin auto)', kind: 'boolean' },
 ];
+
+/** Control kind a generated settings form renders for a schema field. */
+export type GeneratedFieldControlKind =
+  'boolean' | 'select' | 'multiselect' | 'color' | 'number' | 'textarea' | 'text';
+
+export function generatedFieldControlKind(field: SettingField): GeneratedFieldControlKind {
+  if (field.type === 'boolean') return 'boolean';
+  if (field.type === 'select' && field.options) return 'select';
+  if (field.type === 'multiselect' && field.options) return 'multiselect';
+  if (field.type === 'color') return 'color';
+  if (field.type === 'number' || field.type === 'slider') return 'number';
+  if (field.type === 'textarea') return 'textarea';
+  return 'text';
+}
+
+/**
+ * Dragging the tab bar in edit mode: a decisive drag toward an edge
+ * moves it there (appearance.tabBarPosition); anything smaller is a
+ * plain click that just selects it.
+ */
+export function tabBarPositionFromDrag(
+  dx: number,
+  dy: number,
+): 'top' | 'bottom' | 'left' | 'right' | null {
+  if (Math.abs(dy) > 48 && Math.abs(dy) >= Math.abs(dx)) return dy > 0 ? 'bottom' : 'top';
+  if (Math.abs(dx) > 64) return dx > 0 ? 'right' : 'left';
+  return null;
+}
+
+export interface EditModeRegionState {
+  rendered: boolean;
+  expanded: boolean;
+  /** Why the region would normally be absent, shown as a badge. */
+  badge: 'hidden' | 'collapsed' | 'zen' | null;
+}
+
+/**
+ * Edit mode guarantee: every region renders expanded and selectable
+ * regardless of zen mode, hidden regions or collapsed state; that
+ * state is a badge, never removal. Outside edit mode the persisted
+ * visibility applies exactly, so exiting restores it untouched.
+ */
+export function resolveEditModeRegion(input: {
+  editMode: boolean;
+  hidden: boolean;
+  collapsed: boolean;
+  zen: boolean;
+}): EditModeRegionState {
+  if (!input.editMode) {
+    return {
+      rendered: !input.hidden && !input.zen,
+      expanded: !input.collapsed,
+      badge: null,
+    };
+  }
+  return {
+    rendered: true,
+    expanded: true,
+    badge: input.hidden ? 'hidden' : input.zen ? 'zen' : input.collapsed ? 'collapsed' : null,
+  };
+}

@@ -22,6 +22,7 @@ import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import {
   filterSettingSections,
+  generatedFieldControlKind,
   groupThemeVariables,
   isTabThemeVariable,
   tabSettingFields,
@@ -39,7 +40,8 @@ function settingFieldControl(
   set: (next: unknown) => void,
 ): React.ReactNode {
   let control: React.ReactNode;
-  if (field.type === 'boolean') {
+  const kind = generatedFieldControlKind(field);
+  if (kind === 'boolean') {
     control = (
       <input
         type="checkbox"
@@ -49,7 +51,7 @@ function settingFieldControl(
         aria-label={field.label}
       />
     );
-  } else if (field.type === 'select' && field.options) {
+  } else if (kind === 'select' && field.options) {
     control = (
       <Select value={String(value ?? field.default ?? '')} onValueChange={set}>
         <SelectTrigger className="h-8 w-full text-xs">
@@ -64,7 +66,7 @@ function settingFieldControl(
         </SelectContent>
       </Select>
     );
-  } else if (field.type === 'multiselect' && field.options) {
+  } else if (kind === 'multiselect' && field.options) {
     const selected = Array.isArray(value) ? (value as string[]) : [];
     control = (
       <div className="flex flex-wrap gap-1">
@@ -96,7 +98,7 @@ function settingFieldControl(
         })}
       </div>
     );
-  } else if (field.type === 'color') {
+  } else if (kind === 'color') {
     control = (
       <ColorPicker
         value={typeof value === 'string' ? value : 'transparent'}
@@ -104,7 +106,7 @@ function settingFieldControl(
         label={field.label}
       />
     );
-  } else if (field.type === 'number' || field.type === 'slider') {
+  } else if (kind === 'number') {
     const numeric = typeof value === 'number' ? value : Number(field.default ?? 0);
     control = (
       <div className="flex items-center gap-2">
@@ -131,7 +133,7 @@ function settingFieldControl(
         />
       </div>
     );
-  } else if (field.type === 'textarea') {
+  } else if (kind === 'textarea') {
     control = (
       <Textarea
         className="min-h-16 text-xs"
