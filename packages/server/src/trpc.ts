@@ -75,6 +75,7 @@ import { profilesRouter } from './profiles';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
 import { resolveHealth } from './resolve-health';
+import { searchRouter } from './search-router';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
@@ -105,6 +106,7 @@ export const appRouter = t.router({
   blobs: blobsRouter,
   db: databaseRouter,
   settings: settingsRouter,
+  search: searchRouter,
   plugins: pluginsRouter,
   wallpaper: wallpaperRouter,
   setup: setupRouter,

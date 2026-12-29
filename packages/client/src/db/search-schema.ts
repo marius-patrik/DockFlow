@@ -9,8 +9,10 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { nodes } from './nodes-schema';
 import { workspaceIdColumn, workspaceIdNotNullCheck } from './workspace-id-column';
 
 /**
@@ -19,10 +21,14 @@ import { workspaceIdColumn, workspaceIdNotNullCheck } from './workspace-id-colum
  * `search_chunks` is a rebuildable projection of chunked text, one row
  * per chunk, tenant-scoped by `user_id` until workspaces land (row 118).
  * `search_vector` is a generated tsvector (title weighted A, body B) with
- * a GIN index — writers never set it. pg_trgm fuzzy matching and pgvector
- * embeddings are later slices (extension/backend picks); the projection
- * shape does not change when they arrive. Writers/search live in
- * packages/server/src/search-projection.ts.
+ * a GIN index — writers never set it. A pg_trgm GIN index on `title`
+ * serves fuzzy filename/title search; the query fuses both rankings.
+ * `node_id` links chunks to the unified node identity when the entity
+ * has one (cascade on purge). pgvector embeddings arrive with the
+ * semantic-search pick; the projection shape does not change then.
+ * Writers/search live in packages/server/src/search-projection.ts,
+ * exposed as the `search` tRPC router (auto-MCP) and the
+ * `search.reindex`/`search.remove` outbox topics.
  */
 
 const tsvector = customType<{ data: string }>({
@@ -39,6 +45,7 @@ export const searchChunks = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     workspaceId: workspaceIdColumn(),
+    nodeId: uuid('node_id').references(() => nodes.id, { onDelete: 'cascade' }),
     entityType: text('entity_type').notNull(),
     entityId: text('entity_id').notNull(),
     chunkIndex: integer('chunk_index').notNull(),
@@ -59,6 +66,10 @@ export const searchChunks = pgTable(
       table.chunkIndex,
     ),
     index('search_chunks_vector_gin_idx').using('gin', table.searchVector),
+    // pg_trgm fuzzy filename/title search (quick-open, typo tolerance);
+    // the extension ships in the same migration as this index.
+    index('search_chunks_title_trgm_gin_idx').using('gin', table.title.op('gin_trgm_ops')),
+    index('search_chunks_node_idx').on(table.nodeId),
     index('search_chunks_user_entity_idx').on(table.userId, table.entityType),
     check('search_chunks_chunk_index_nonnegative', sql`${table.chunkIndex} >= 0`),
     check('search_chunks_body_nonempty', sql`length(${table.body}) > 0`),
