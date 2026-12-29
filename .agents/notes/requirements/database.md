@@ -278,7 +278,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Scaling ladder order adopted: indexes/queries → pooling → cache/replicas → partition → shard by workspace last
 - [x] Read replicas for search/analytics/export with read-your-writes paths pinned to primary (or LSN wait) — `getReadDb({ readYourWrites })` routes to `DATABASE_REPLICA_URL` when configured and pins read-your-writes to primary, unit-tested 2026-12-29; a replica deploys with measured read load
 - [ ] Write scaling: batched/coalesced doc-update persistence, `COPY` bulk import, unlogged staging, `FOR UPDATE SKIP LOCKED` job queue before any broker (order + mechanisms recorded in database-design.md; doc-update coalescing and COPY import land with their writers)
-- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit (invariants recorded in database-design.md; enforcement follows the workspace_id backfill)
+- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit (invariants recorded in database-design.md; enforcement ratchet landed 2026-12-29 in `.dev/scripts/db-audit.ts`: 32 workspace-scoped tables, 28 legacy without `workspace_id` in `LEGACY_NON_WORKSPACE_TABLES` only-shrinks with stale entries failing, auth/global/`workspaces` exempt, gate `db-scaling-replay.test.ts`; box flips when the ratchet empties via the workspace_id backfill and composite FKs land)
 
 ## 20. Testing
 
