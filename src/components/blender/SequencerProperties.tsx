@@ -130,7 +130,16 @@ export function SequencerProperties({ document, onOperator }: Props) {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => onOperator('splitStrip', { stripId: strip.id, frame })}
+              disabled={strip.locked}
+              onClick={() =>
+                onOperator('splitStrip', {
+                  stripId: strip.id,
+                  // Split at the scrub frame, clamped inside the strip:
+                  // the operator rejects frames outside it, and the
+                  // scrub frame routinely sits at a strip edge.
+                  frame: Math.min(Math.max(frame, strip.startFrame + 1), stripEnd(strip)),
+                })
+              }
             >
               Split
             </Button>
@@ -151,6 +160,7 @@ export function SequencerProperties({ document, onOperator }: Props) {
             <Button
               size="sm"
               variant="outline"
+              disabled={strip.locked}
               aria-label={`Remove strip ${strip.name}`}
               onClick={() => onOperator('removeStrip', { stripId: strip.id })}
             >
