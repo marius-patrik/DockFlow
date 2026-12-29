@@ -30,9 +30,7 @@ export function resolvePoolConfig(
   const slowLogRaw = Number.parseInt(env.DATABASE_SLOW_QUERY_LOG_MS ?? '', 10);
   const slowLogMs = Number.isFinite(slowLogRaw) ? slowLogRaw : 1000;
   const mode =
-    env.DATABASE_POOL_MODE?.trim() === 'pgbouncer-transaction'
-      ? 'pgbouncer-transaction'
-      : 'direct';
+    env.DATABASE_POOL_MODE?.trim() === 'pgbouncer-transaction' ? 'pgbouncer-transaction' : 'direct';
   return {
     mode,
     max,

@@ -39,11 +39,13 @@ export async function collectDbObservability(input: {
     `select coalesce(sum(blks_hit), 0) as hit, coalesce(sum(blks_read), 0) as read
        from pg_stat_database where datname = current_database()`,
   );
-  const outbox = await input.query(
-    `select extract(epoch from now() - min(created_at)) as oldest_seconds,
+  const outbox = await input
+    .query(
+      `select extract(epoch from now() - min(created_at)) as oldest_seconds,
             count(*) as pending
        from outbox_events where delivered_at is null`,
-  ).catch(() => ({ rows: [{ oldest_seconds: null, pending: 0 }] }));
+    )
+    .catch(() => ({ rows: [{ oldest_seconds: null, pending: 0 }] }));
   const statements = await input
     .query(
       `select query, calls, total_exec_time

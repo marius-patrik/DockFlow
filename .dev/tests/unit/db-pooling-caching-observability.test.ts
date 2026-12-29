@@ -85,9 +85,9 @@ describe('cache-aside (§17)', () => {
     expect(cacheKey({ tenantId: 'ws-1', namespace: 'settings', version: 1, id: 'self' })).toBe(
       'settings:v1:ws-1:self',
     );
-    expect(() => cacheKey({ tenantId: ' ', namespace: 'settings', version: 1, id: 'self' })).toThrow(
-      'cache key requires tenant',
-    );
+    expect(() =>
+      cacheKey({ tenantId: ' ', namespace: 'settings', version: 1, id: 'self' }),
+    ).toThrow('cache key requires tenant');
   });
 
   test('hit, TTL expiry, delete-on-write and stats', async () => {
@@ -137,12 +137,15 @@ describe('observability (§21)', () => {
     const query = async (text: string) => {
       if (text.includes('pg_stat_activity')) {
         return {
-          rows: [{ connections: '90', max_connections: 100, long_transactions: '1', lock_waits: '2' }],
+          rows: [
+            { connections: '90', max_connections: 100, long_transactions: '1', lock_waits: '2' },
+          ],
         };
       }
       if (text.includes('pg_stat_user_tables')) return { rows: [{ live: '80', dead: '20' }] };
       if (text.includes('pg_stat_database')) return { rows: [{ hit: '95', read: '5' }] };
-      if (text.includes('outbox_events')) return { rows: [{ oldest_seconds: '600', pending: '3' }] };
+      if (text.includes('outbox_events'))
+        return { rows: [{ oldest_seconds: '600', pending: '3' }] };
       return { rows: [{ query: 'select $1', calls: '7', total_exec_time: 12.5 }] };
     };
     const snapshot = await collectDbObservability({
@@ -154,7 +157,9 @@ describe('observability (§21)', () => {
     expect(snapshot.cacheHitRatio).toBe(0.95);
     expect(snapshot.outboxPending).toBe(3);
     expect(snapshot.pgStatStatements).toBe(true);
-    expect(snapshot.topStatements).toEqual([{ query: 'select $1', calls: 7, totalExecTimeMs: 12.5 }]);
+    expect(snapshot.topStatements).toEqual([
+      { query: 'select $1', calls: 7, totalExecTimeMs: 12.5 },
+    ]);
     expect(snapshot.alerts).toContain('connections above 80% of max_connections');
     expect(snapshot.alerts).toContain('oldest undelivered outbox event older than 5m');
   });
@@ -165,11 +170,16 @@ describe('observability (§21)', () => {
         throw new Error('relation does not exist');
       }
       if (text.includes('pg_stat_activity')) {
-        return { rows: [{ connections: 5, max_connections: 100, long_transactions: 0, lock_waits: 0 }] };
+        return {
+          rows: [{ connections: 5, max_connections: 100, long_transactions: 0, lock_waits: 0 }],
+        };
       }
       return { rows: [{ live: 10, dead: 0, hit: 10, read: 0 }] };
     };
-    const snapshot = await collectDbObservability({ query, pool: { total: 1, idle: 1, waiting: 0 } });
+    const snapshot = await collectDbObservability({
+      query,
+      pool: { total: 1, idle: 1, waiting: 0 },
+    });
     expect(snapshot.pgStatStatements).toBe(false);
     expect(snapshot.outboxOldestPendingSeconds).toBeNull();
     expect(snapshot.alerts).toEqual(['pg_stat_statements not enabled (shared_preload_libraries)']);
