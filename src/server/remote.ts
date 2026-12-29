@@ -18,6 +18,7 @@ import {
 } from '../lib/tailscale/parse-tailscale-status';
 import { parseTailscaleUpdateCheck } from '../lib/tailscale/parse-update-check';
 import { parseTaildropWaiting, parseWhois } from '../lib/tailscale/parse-whois';
+import { resolveTailscaleUpdateAction } from '../lib/tailscale/resolve-update-action';
 import { parseCidrRouteList } from '../lib/tailscale/validate-cidr-route';
 import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '../lib/tailscale-types';
 import { decryptPassword } from './db-drivers/decrypt-password';
@@ -494,15 +495,42 @@ export const remoteRouter = t.router({
     };
   }),
   tailscaleUpdateCheck: hostProcedure.mutation(async ({ ctx }) => {
-    // Dry-run only: reporting an available update must never install
-    // one behind the user's back (managed installs update via
-    // tailscaleInstall; system installs via the OS package manager).
+    // Dry-run only: reporting an available update never installs one;
+    // applying is the separate explicit tailscaleUpdateApply action.
     const result = await runTailscaleCli(ctx.session.user.id, ['update', '--dry-run'], 60_000);
     const text = `${result.stdout}\n${result.stderr}`;
     return {
       ...parseTailscaleUpdateCheck(text),
       output: text.trim().slice(0, 2000),
     };
+  }),
+  tailscaleUpdateApply: hostProcedure.mutation(async ({ ctx }) => {
+    // Explicit user action only (the check above stays dry-run):
+    // managed installs re-download the latest checksum-verified
+    // binaries, system installs run the CLI's own updater.
+    const binary = findTailscaleBinary();
+    const action = resolveTailscaleUpdateAction(binary?.mode ?? 'none');
+    if (action === 'not-installed') {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Tailscale is not installed yet. Install the managed client first.',
+      });
+    }
+    if (action === 'managed-reinstall') {
+      try {
+        const { version } = await installManagedTailscale();
+        return { action, version, status: await status(ctx.session.user.id) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Update failed',
+        });
+      }
+    }
+    const result = await runTailscaleCli(ctx.session.user.id, ['update'], 180_000);
+    if (result.exitCode !== 0) throw cliError(result);
+    const current = await status(ctx.session.user.id);
+    return { action, version: current.version, status: current };
   }),
   peerToSshHost: hostProcedure
     .input(

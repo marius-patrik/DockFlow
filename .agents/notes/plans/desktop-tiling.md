@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1-12 merged; slice 13 is PLAN BACKLOG row 28. The maintainer: "make the tiling work like
+Status: slices 1-13 merged; slice 14 (native multi-monitor) is next. The maintainer: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 

@@ -8,8 +8,8 @@ updated: 2026-12-29
 
 Status: partial (PRD §5.22). Slices 1–6 of the plan are merged —
 managed per-account Tailscale client plus SSH host management in one
-tab. Open gaps: live login verification and the update-check readout
-are PLAN backlog rows, and a host-update mechanism is under review
+tab. Open gap: live login verification is a PLAN TODO row, and a
+Dockflow host-update mechanism is under review
 (PRD §10). Userspace networking limits are stated in the panel:
 host-wide exit-node/subnet routing needs a kernel TUN daemon (system
 mode).
@@ -32,7 +32,9 @@ link and QR, and reaches their machines from the same tab.
   status, account switching, Tailnet Lock status, SSH-server toggle,
   daemon health warnings, certificate domains, key-expiry warnings,
   netcheck diagnostics, Taildrop send/receive, bug-report ID, and an
-  update check that only reports, never installs.
+  update check that only reports (dry-run), plus an explicit
+  Update-now action when one is available (managed: checksum-verified
+  reinstall of the latest binaries; system: the CLI's own updater).
 - SSH hosts section: list, active-host switch, add/edit/delete/test,
   import ssh config; a tailnet peer becomes an SSH host in one click,
   and the host switcher menu gains "Open Remote…".
@@ -52,7 +54,7 @@ link and QR, and reaches their machines from the same tab.
   `tailscaleDnsStatus`, `tailscaleServeMapping`,
   `tailscaleAccounts`, `tailscaleSwitchAccount`,
   `tailscaleLockStatus`, `tailscaleBugReport`,
-  `tailscaleUpdateCheck`, and `peerToSshHost`. SSH host management
+  `tailscaleUpdateCheck`, `tailscaleUpdateApply`, and `peerToSshHost`. SSH host management
   stays `hosts.*`, presented in the same panel.
 - The engine is upstream `tailscaled`/`tailscale`: managed download
   into `data/tailscale/bin/` on explicit user action (system install
@@ -92,9 +94,7 @@ beyond `remote.autoForwardPorts`.
 
 `.dev/scripts/remote-smoke.ts` and `.dev/scripts/hosts-smoke.ts` cover status
 parsing, procedure gating, and host management; `bun run verify`
-gates unit tests, format, and UI screenshots. Live login against a
-real tailnet and the update-check readout are the named backlog
-verification rows.
+gates unit tests, format, and UI screenshots. Live login against a real tailnet is the named TODO verification row.
 
 ## Links
 

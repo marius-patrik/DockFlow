@@ -2,8 +2,10 @@
 
 Status: done (PRD §5.23, §4). Panel id `layout`, component
 `src/panels/LayoutEditorPanel.tsx` rendering `ShellEditPanel` inside
-the shell-layout provider. Declarative `layout.json` rendering and
-remaining edit-mode depth are BACKLOG plan work.
+the shell-layout provider. The declarative whole-shell tree
+(`src/lib/declarative-layout/whole-shell-layout-document.ts`) expresses
+the full composition as data; renderer/profiles/edit-mode-on-tree are
+PLAN TODO plan work.
 
 ## Purpose
 
@@ -13,9 +15,13 @@ peers — one general layout system for every profile and user.
 
 ## Behaviour
 
-- Shell layout edit mode: 34 element types movable between
-  titlebar, statusbar and sidebar, an inspector (flex/align/style),
-  an add-element palette and reset. Reachable from the View menu,
+- Shell layout edit mode: every element type movable between
+  titlebar, statusbar and sidebar (drag everything, tab bar included;
+  chevrons placeable), an inspector (flex/align/style plus generated
+  settings forms for every schema field and theme variable), an
+  add-element palette and reset. Edit mode renders every region
+  expanded and selectable regardless of zen/hidden/collapsed state,
+  which shows as a badge; exiting restores persisted visibility. Reachable from the View menu,
   `Cmd+Shift+L`, Appearance, the account menu, right-click on
   chrome, and the command palette. Entering edit mode opens the
   Layout editor as a floating window by default; it docks, splits

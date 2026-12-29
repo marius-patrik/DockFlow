@@ -1,7 +1,7 @@
 # Remote — Tailscale client + SSH hosts, one tab
 
-Status: slices 1-5 merged; slice 6 update check and live login
-verification are PLAN BACKLOG rows 26-27. Slices 1-4 implemented (slice 4: account switching, Tailnet Lock status, subnet-route approval readout, SSH-server toggle, serve path; slice 3: subnet-route advertising with CIDR validation, exit-node advertising, DNS status, serve mapping list/add/remove, peer whois in panel; slice 2: netcheck diagnostics, whois, Taildrop send/receive, supervised managed daemon with restart backoff + per-account SOCKS5 tailnet egress, key-expiry warnings) (detection, managed install, per-account
+Status: slices 1-6 merged; live login verification is the remaining
+PLAN TODO row. Slices 1-4 implemented (slice 4: account switching, Tailnet Lock status, subnet-route approval readout, SSH-server toggle, serve path; slice 3: subnet-route advertising with CIDR validation, exit-node advertising, DNS status, serve mapping list/add/remove, peer whois in panel; slice 2: netcheck diagnostics, whois, Taildrop send/receive, supervised managed daemon with restart backoff + per-account SOCKS5 tailnet egress, key-expiry warnings) (detection, managed install, per-account
 userspace daemon, login by URL or auth key, status/peers, ping, serve
 HTTPS for Dockflow, funnel opt-in, exit node, DNS readout, logout;
 Remote panel merging Tailscale + SSH host management).
@@ -154,4 +154,7 @@ reporting an available client update never installs one. Output is
 parsed tolerantly (`parse-update-check.ts`: current/latest versions,
 updateAvailable true/false, unknown stays null rather than faking
 up-to-date). Panel diagnostics gains a Check-for-updates button with a
-plain toast result. EN/CS/SK.
+plain toast result; when an update is available an explicit
+Update-now button calls `remote.tailscaleUpdateApply` (managed:
+checksum-verified reinstall of the latest binaries; system: the CLI's
+own `tailscale update`; not installed: honest error). EN/CS/SK.

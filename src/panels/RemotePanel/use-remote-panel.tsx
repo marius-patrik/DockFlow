@@ -35,6 +35,7 @@ export function useRemotePanel() {
   const [serveTargetPort, setServeTargetPort] = useState('3000');
   const [servePath, setServePath] = useState('/');
   const [lockText, setLockText] = useState<string | null>(null);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
 
   const status = useQuery({
     ...trpc.remote.tailscaleStatus.queryOptions(),
@@ -198,7 +199,8 @@ export function useRemotePanel() {
   );
   const updateCheck = useMutation(
     trpc.remote.tailscaleUpdateCheck.mutationOptions({
-      onSuccess: (d) =>
+      onSuccess: (d) => {
+        setUpdateAvailable(d.updateAvailable === true);
         toast.add({
           title:
             d.updateAvailable === true
@@ -206,7 +208,20 @@ export function useRemotePanel() {
               : d.updateAvailable === false
                 ? `${t('remote.upToDate')}${d.latestVersion ? `: ${d.latestVersion}` : ''}`
                 : d.output || t('remote.updateUnknown'),
-        }),
+        });
+      },
+      onError,
+    }),
+  );
+  const updateApply = useMutation(
+    trpc.remote.tailscaleUpdateApply.mutationOptions({
+      onSuccess: (d) => {
+        setUpdateAvailable(false);
+        invalidate();
+        toast.add({
+          title: `${t('remote.updateApplied')}${d.version ? `: ${d.version}` : ''}`,
+        });
+      },
       onError,
     }),
   );
@@ -367,6 +382,8 @@ export function useRemotePanel() {
     lockStatus,
     bugReport,
     updateCheck,
+    updateApply,
+    updateAvailable,
     whois,
     setActive,
     createHost,
