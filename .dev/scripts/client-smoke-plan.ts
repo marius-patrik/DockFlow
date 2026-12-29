@@ -18,6 +18,30 @@ export interface SmokeControl {
   disabled?: boolean;
   visible?: boolean;
   smokeOptOut?: boolean;
+  /** Where the control lives: inside a panel, in the global toolbar
+   * (per-panel actions), or shell chrome shared by every panel. */
+  scope?: 'panel' | 'toolbar' | 'shell';
+  panelId?: string;
+}
+
+/**
+ * Dedupe key across the whole smoke run: shell chrome is clicked
+ * once, not once per panel (24 panels re-clicking the same titlebar
+ * /statusbar buttons was the smoke's growth path past its CI cap);
+ * panel controls dedupe per panel, toolbar actions per active panel
+ * because the same label is a different action there.
+ */
+export function smokeControlKey(control: SmokeControl, panelTitle: string): string {
+  if (control.scope === 'panel') return `panel:${control.panelId ?? panelTitle}:${control.label}`;
+  if (control.scope === 'toolbar') return `toolbar:${panelTitle}:${control.label}`;
+  return `shell:${control.label}`;
+}
+
+/** Panel controls first, then toolbar actions, shell last: the
+ * per-panel click cap spends on the panel under test. Stable. */
+export function orderSmokeControls<T extends SmokeControl>(controls: T[]): T[] {
+  const rank = (c: SmokeControl) => (c.scope === 'panel' ? 0 : c.scope === 'toolbar' ? 1 : 2);
+  return [...controls].sort((a, b) => rank(a) - rank(b));
 }
 
 export type SmokeDecision = { click: true } | { click: false; reason: string };

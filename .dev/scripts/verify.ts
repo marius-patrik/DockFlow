@@ -323,7 +323,7 @@ if (inSection('headless') && noHeadless) {
       'headless client smoke (menus/panels/buttons)',
       ['bun', 'run', '.dev/scripts/client-smoke.ts'],
       {
-        timeoutMs: 900_000,
+        timeoutMs: 1_200_000,
       },
     );
     // Interaction latency measurement (report only, no budget;
