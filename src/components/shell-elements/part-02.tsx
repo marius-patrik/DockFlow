@@ -354,7 +354,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'settings-button': ({ region }) => <ShellSettingsButton region={region} />,
   'language-menu': ({ region }) => <ShellLanguageMenu region={region} />,
   'account-menu': ({ region }) => (
-    <AccountMenu variant={region === 'sidebar' ? 'sidebar' : 'bar'} />
+    <AccountMenu variant={region === 'sidebar' ? 'sidebar' : 'bar'} region={region} />
   ),
   'clipboard-button': ({ region }) => <ClipboardButton compact={region !== 'sidebar'} />,
   'layout-controls': ({ region }) => <LayoutControls region={region} />,

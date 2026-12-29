@@ -45,6 +45,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { resolveAccountMenuPlacement } from '@/lib/account-menu/resolve-account-menu-placement';
 import { linkSocial, signOut, useSession } from '@/lib/auth-client';
 import { estimatePasswordStrength } from '@/lib/auth-form/estimate-password-strength';
 import { passkeySupport } from '@/lib/auth-form/passkey-support';
@@ -127,8 +128,14 @@ export function usePasskeyEnabled() {
  */
 export function AccountMenu({
   variant = 'sidebar',
+  region,
+  railSide,
 }: {
   variant?: 'sidebar' | 'bar' | 'activity' | undefined;
+  /** Shell region the element sits in (bar variant placement). */
+  region?: string | undefined;
+  /** Edge the activity rail/dock sits on (activity variant). */
+  railSide?: string | undefined;
 }) {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();
@@ -149,6 +156,7 @@ export function AccountMenu({
   useKeybindingsVersion();
   const editLayoutShortcut = bindingLabel('view.edit-shell-layout');
   const profileState = parseProfileState(useSetting<unknown>('appearance.profileState'));
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
 
   if (isPending) {
     if (variant !== 'sidebar') return <span className="px-2 text-xs text-muted-foreground">…</span>;
@@ -241,16 +249,13 @@ export function AccountMenu({
 
   const menuContent = (
     <DropdownMenuContent
-      side={
-        variant === 'activity'
-          ? 'right'
-          : variant === 'bar'
-            ? 'bottom'
-            : isMobile
-              ? 'bottom'
-              : 'right'
-      }
-      align="end"
+      {...resolveAccountMenuPlacement({
+        variant,
+        region,
+        railSide,
+        sidebarPosition,
+        isMobile,
+      })}
       sideOffset={4}
       className="w-(--account-menu-width)"
     >
