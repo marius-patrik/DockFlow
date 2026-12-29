@@ -82,7 +82,7 @@ concurrency:
   # if the newest tree is red, bisecting which merge broke it is
   # on us — the queue was costing more than that is worth.)
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:

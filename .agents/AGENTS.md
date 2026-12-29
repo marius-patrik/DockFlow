@@ -230,7 +230,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 
 ## Performance (lag/input latency first, load second)
 
-Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); budgets: § Autonomy & gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
+Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); no budgets: § Autonomy & gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
 
 - **Dragging writes DOM per frame, commits once**: every drag (windows/tabs/splitters via Dockview, rails, panel sidebars, floating omnibar, lists) goes through `packages/client/src/lib/drag/begin-pointer-drag.ts` — pointer capture, rAF-coalesced moves writing transform/CSS-var/width straight to the DOM, one settings/state/persist commit on release, `html[data-dragging]` dropping transitions/backdrop-blur/iframe hit-tests. Never `updateSettingsValues`, `setState`, or localStorage per pointermove; Dockview layout-change sync is rAF-coalesced in `layout/blob.ts`.
 - **Interaction latency beats load time.** Shell re-renders stay off the keystroke path: subscriptions are per-key/per-slice (`useSetting` snapshots the value, Zustand selectors select primitives), list rows memoized (chat messages), server search debounced, typing state local.
@@ -421,7 +421,7 @@ human only for irreversible risk.
   likewise zero). A nonzero count is a TODO item to fix, never a baseline
   to pin. Arbitrary-number gates (file-size, coverage %, bundle/latency
   budgets) do not exist — measure and report, do the best. Size/complexity
-  limits warn only; one function per file is enforced. Docs update in the
+  limits warn only; one function per file is the convention (gate is a PLAN TODO row). Docs update in the
   same change as behaviour (no docs-freshness count gate).
 - Strict-plus TS (`.dev/scripts/strict-plus.ts`): flags beyond `strict` are
   adopted in `tsconfig.json` or their error count is zero, then they get
