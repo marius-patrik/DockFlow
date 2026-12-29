@@ -25,9 +25,12 @@ import { requestLineReveal } from '@/lib/outline';
 import { useTRPC } from '@/lib/trpc';
 import {
   buildTestCommand,
+  buildTestOutputLines,
   countByStatus,
   DEFAULT_TESTING_PREFS,
   filterTestTree,
+  gutterDecoration,
+  inlineResultText,
   normalizeTestingPrefs,
   parseTestDeclarations,
   rollupStatus,
@@ -70,6 +73,7 @@ export function TestingView() {
   const [filter, setFilter] = useState('');
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [showOptions, setShowOptions] = useState(false);
+  const [lastCommand, setLastCommand] = useState('');
   const lastRunAt = useRef(0);
 
   const updatePrefs = (patch: Partial<TestingPrefs>) =>
@@ -91,33 +95,34 @@ export function TestingView() {
     enabled: Boolean(session),
   });
 
-  const tree = useMemo(
-    () =>
-      sortTestTree(
-        filterTestTree(parseTestDeclarations(discovery.data?.results ?? []), filter),
-        prefs.sortBy,
-      ),
-    [discovery.data, filter, prefs.sortBy],
-  );
-  const counts = useMemo(
-    () => countByStatus(parseTestDeclarations(discovery.data?.results ?? [])),
+  const allNodes = useMemo(
+    () => parseTestDeclarations(discovery.data?.results ?? []),
     [discovery.data],
+  );
+  const tree = useMemo(
+    () => sortTestTree(filterTestTree(allNodes, filter), prefs.sortBy),
+    [allNodes, filter, prefs.sortBy],
+  );
+  const counts = useMemo(() => countByStatus(allNodes), [allNodes]);
+  const outputLines = useMemo(
+    () => buildTestOutputLines(allNodes, lastCommand || undefined),
+    [allNodes, lastCommand],
   );
   const total = counts.passed + counts.failed + counts.skipped + counts.unknown;
 
   const runNode = (node: TestNode | null, mode: TestRunMode) => {
     lastRunAt.current = Date.now();
-    runInTerminal(
-      buildTestCommand(
-        omitUndefined({
-          runner: prefs.runner,
-          mode,
-          path: node?.path,
-          name: node && node.kind !== 'file' ? node.label : undefined,
-          extraArgs: prefs.extraArgs,
-        }),
-      ),
+    const command = buildTestCommand(
+      omitUndefined({
+        runner: prefs.runner,
+        mode,
+        path: node?.path,
+        name: node && node.kind !== 'file' ? node.label : undefined,
+        extraArgs: prefs.extraArgs,
+      }),
     );
+    setLastCommand(command);
+    runInTerminal(command);
   };
 
   // Continuous run: a test file becoming dirty re-runs it (debounced).
@@ -140,16 +145,16 @@ export function TestingView() {
         })
       ) {
         lastRunAt.current = Date.now();
-        runInTerminal(
-          buildTestCommand(
-            omitUndefined({
-              runner: prefs.runner,
-              mode: 'run' as const,
-              path: changed,
-              extraArgs: prefs.extraArgs,
-            }),
-          ),
+        const command = buildTestCommand(
+          omitUndefined({
+            runner: prefs.runner,
+            mode: 'run' as const,
+            path: changed,
+            extraArgs: prefs.extraArgs,
+          }),
         );
+        setLastCommand(command);
+        runInTerminal(command);
       }
     }, prefs.debounceMs);
     return () => clearTimeout(timer);
@@ -191,13 +196,19 @@ export function TestingView() {
           ) : (
             <span className="size-3.5 shrink-0" />
           )}
-          {status === 'skipped' ? (
-            <X className="size-3.5 shrink-0 text-muted-foreground" />
-          ) : status === 'passed' ? (
-            <Check className="size-3.5 shrink-0 text-success" />
-          ) : (
-            <Clock className="size-3.5 shrink-0 text-muted-foreground" />
-          )}
+          {(() => {
+            const gutter = gutterDecoration(status);
+            const cls = `size-3.5 shrink-0 ${gutter.className}`;
+            return gutter.icon === 'passed' ? (
+              <Check className={cls} />
+            ) : gutter.icon === 'failed' || gutter.icon === 'skipped' ? (
+              <X className={cls} />
+            ) : gutter.icon === 'running' ? (
+              <Clock className={cls} />
+            ) : (
+              <Play className={cls} />
+            );
+          })()}
           <Button
             variant="plain"
             size="none"
@@ -214,8 +225,10 @@ export function TestingView() {
           >
             {node.label}
           </Button>
-          {prefs.showDurations && node.durationMs !== undefined ? (
-            <span className="shrink-0 text-muted-foreground">{node.durationMs}ms</span>
+          {prefs.showInlineResults && inlineResultText(node, prefs.showDurations) ? (
+            <span className="max-w-40 shrink-0 truncate text-muted-foreground">
+              {inlineResultText(node, prefs.showDurations)}
+            </span>
           ) : null}
           <span className="hidden shrink-0 items-center gap-0.5 group-hover:flex">
             {(['run', 'debug', 'profile'] as TestRunMode[]).map((mode) => (
@@ -383,6 +396,24 @@ export function TestingView() {
               onChange={(event) => updatePrefs({ showDurations: event.target.checked })}
             />
           </label>
+          <label htmlFor="testing-inline" className="flex items-center justify-between gap-2">
+            {t('testingView.showInlineResults')}
+            <input
+              type="checkbox"
+              id="testing-inline"
+              checked={prefs.showInlineResults}
+              onChange={(event) => updatePrefs({ showInlineResults: event.target.checked })}
+            />
+          </label>
+          <label htmlFor="testing-output" className="flex items-center justify-between gap-2">
+            {t('testingView.showOutputPanel')}
+            <input
+              type="checkbox"
+              id="testing-output"
+              checked={prefs.showOutputPanel}
+              onChange={(event) => updatePrefs({ showOutputPanel: event.target.checked })}
+            />
+          </label>
         </div>
       ) : null}
       <p className="shrink-0 px-2 pb-1 text-caption text-muted-foreground" aria-live="polite">
@@ -398,6 +429,32 @@ export function TestingView() {
           tree.map((node) => renderNode(node, 0))
         )}
       </ScrollArea>
+      {prefs.showOutputPanel ? (
+        <section
+          aria-label={t('testingView.output')}
+          className="max-h-36 shrink-0 overflow-auto border-t border-border px-2 py-1"
+        >
+          <p className="text-caption font-medium text-muted-foreground">
+            {t('testingView.output')}
+          </p>
+          <pre className="font-mono text-caption whitespace-pre-wrap">
+            {outputLines.map((line, index) => (
+              <span
+                key={`${index}-${line.text}`}
+                className={cn(
+                  'block',
+                  line.level === 'passed' && 'text-success',
+                  line.level === 'failed' && 'text-destructive',
+                  line.level === 'skipped' && 'text-muted-foreground',
+                  line.level === 'command' && 'text-foreground',
+                )}
+              >
+                {line.text}
+              </span>
+            ))}
+          </pre>
+        </section>
+      ) : null}
     </div>
   );
 }
