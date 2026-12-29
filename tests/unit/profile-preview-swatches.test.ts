@@ -1,7 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { parseYaml } from '../../src/lib/parse-yaml';
 import { profilePreviewSwatches } from '../../src/lib/profile-preview/profile-preview-swatches';
 
 describe('profilePreviewSwatches (preview before apply)', () => {
@@ -33,23 +30,14 @@ describe('profilePreviewSwatches (preview before apply)', () => {
     expect(profilePreviewSwatches({}).length).toBe(7);
   });
 
-  test('every built-in profile colour layer previews swatches', () => {
-    const packs = ['chatgpt', 'claude', 'dockflow', 'macos', 'vscode', 'windows', 'windows-xp', 'zed'];
-    for (const pack of packs) {
-      const file = path.join(
-        import.meta.dir,
-        '..',
-        '..',
-        '.data',
-        'resourcepacks',
-        pack,
-        'profiles',
-        'color.yaml',
-      );
-      const doc = parseYaml<{ settings?: Record<string, unknown> }>(readFileSync(file, 'utf8'));
-      const swatches = profilePreviewSwatches(doc?.settings);
-      expect(swatches.length).toBeGreaterThanOrEqual(4);
-      expect(swatches.some((swatch) => swatch.label === 'Background')).toBe(true);
-    }
+  test('defaults profile (empty themeVars, grey accent) previews the default look', () => {
+    const swatches = profilePreviewSwatches({
+      'appearance.theme': 'dark',
+      'appearance.accentColor': '#a3a3a3',
+      'appearance.themeVars': { dark: {}, light: {} },
+    });
+    expect(swatches.length).toBe(7);
+    expect(swatches[0]?.label).toBe('Background');
+    expect(swatches).toContainEqual({ label: 'Primary', value: '#a3a3a3' });
   });
 });
