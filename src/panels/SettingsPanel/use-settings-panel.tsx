@@ -718,7 +718,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     setSearchOpen,
     pendingDanger,
     setPendingDanger,
-    activeProfileLabel,
     errors,
     isModified,
     applyValue,

@@ -27,7 +27,12 @@ through general mechanisms, identical for every profile and user.
   editor customises menus per target type; the JSON view edits the
   same record the form edits.
 - Tools live in the global toolbar, menus and omnibar contributions
-  (preference search included); the panel body stays content-focused.
+  (preference search included); the panel body stays content-focused,
+  with no secondary header: profile scope and app version register
+  as status-bar contributions. Nav, search and content columns are
+  left-aligned at a capped measure; scrolling is the canonical
+  native edge scrollbar (stable gutter), and editor rows wrap
+  instead of clipping horizontally.
 
 ## API / data
 
