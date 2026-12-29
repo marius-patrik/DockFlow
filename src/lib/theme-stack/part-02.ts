@@ -88,6 +88,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.toolbarLabels',
   'general.appVersionFormat',
   'general.panelToolbar',
+  'general.appSearchInputs',
+  'general.omnibarLocationSelector',
   'general.centeredLayout',
   'general.centeredLayoutWidth',
   'general.zenCenterLayout',

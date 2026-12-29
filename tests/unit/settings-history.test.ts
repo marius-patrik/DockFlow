@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { extractProfileBase } from '../../src/lib/settings-history/extract-profile-base';
 import { parseSettingsHistory } from '../../src/lib/settings-history/parse-settings-history';
 import { recordSettingsChanges } from '../../src/lib/settings-history/record-settings-changes';
+import { resolveWinningLayer } from '../../src/lib/settings-history/resolve-winning-layer';
 import {
   loadSettingsHistory,
   recordSettingsHistory,
@@ -22,6 +24,7 @@ describe('settings history', () => {
         after: false,
         at: '2026-12-28T22:30:00.000Z',
         source: 'preferences',
+        layer: 'user',
       },
     ]);
   });
@@ -54,7 +57,72 @@ describe('settings history', () => {
     };
     recordSettingsHistory({ a: 1 }, { a: 2 }, 'app', storage, 't1');
     expect(loadSettingsHistory(storage)).toEqual([
-      { key: 'a', before: 1, after: 2, at: 't1', source: 'app' },
+      { key: 'a', before: 1, after: 2, at: 't1', source: 'app', layer: 'user' },
+    ]);
+  });
+  test('layer attribution names the winning layer: default, profile, or user', () => {
+    const context = {
+      defaults: { 'appearance.density': 'comfortable', 'editor.fontSize': 13 },
+      profileBase: { 'appearance.density': 'compact' },
+    };
+    expect(resolveWinningLayer('appearance.density', 'compact', context)).toBe('profile');
+    expect(resolveWinningLayer('appearance.density', 'comfortable', context)).toBe('user');
+    expect(resolveWinningLayer('appearance.density', 'spacious', context)).toBe('user');
+    expect(resolveWinningLayer('editor.fontSize', 13, context)).toBe('default');
+    expect(resolveWinningLayer('editor.fontSize', 15, context)).toBe('user');
+  });
+
+  test('recorded entries carry the layer, coalescing re-attributes, profile state never records', () => {
+    const context = {
+      defaults: { 'appearance.density': 'comfortable' },
+      profileBase: { 'appearance.density': 'compact' },
+    };
+    let history = recordSettingsChanges(
+      [],
+      { 'appearance.density': 'compact', 'appearance.profileState': { base: {} } },
+      { 'appearance.density': 'spacious', 'appearance.profileState': { base: { x: 1 } } },
+      't1',
+      'preferences',
+      context,
+    );
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({ key: 'appearance.density', layer: 'user' });
+    history = recordSettingsChanges(
+      history,
+      { 'appearance.density': 'spacious' },
+      { 'appearance.density': 'compact' },
+      't2',
+      'preferences',
+      context,
+    );
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({ before: 'compact', after: 'compact', layer: 'profile' });
+  });
+
+  test('store attributes from the record profile base and legacy entries keep no layer', () => {
+    const data = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    };
+    const profileState = { base: { 'appearance.density': 'compact' } };
+    recordSettingsHistory(
+      { 'appearance.density': 'spacious', 'appearance.profileState': profileState },
+      { 'appearance.density': 'compact', 'appearance.profileState': profileState },
+      'app',
+      storage,
+      't1',
+    );
+    expect(loadSettingsHistory(storage)[0]).toMatchObject({ layer: 'profile' });
+    expect(extractProfileBase({ 'appearance.profileState': profileState })).toEqual({
+      'appearance.density': 'compact',
+    });
+    expect(extractProfileBase({ 'appearance.profileState': 'junk' })).toEqual({});
+    expect(parseSettingsHistory('[{"key":"a","at":"t","source":"app","layer":"bogus"}]')).toEqual([
+      { key: 'a', at: 't', source: 'app' },
+    ]);
+    expect(parseSettingsHistory('[{"key":"a","at":"t","source":"app"}]')).toEqual([
+      { key: 'a', at: 't', source: 'app' },
     ]);
   });
 });

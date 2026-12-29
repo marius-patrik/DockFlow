@@ -1,4 +1,6 @@
+import { resolveWinningLayer } from './resolve-winning-layer';
 import {
+  isInternalSettingKey,
   isSecretSettingKey,
   SETTINGS_HISTORY_CAP,
   type SettingsChange,
@@ -20,18 +22,24 @@ export function recordSettingsChanges(
   after: Record<string, unknown>,
   at: string,
   source: SettingsChange['source'],
+  context: { defaults: Record<string, unknown>; profileBase: Record<string, unknown> } = {
+    defaults: {},
+    profileBase: {},
+  },
 ): SettingsChange[] {
   const changed = Object.keys(after).filter(
-    (key) => !isSecretSettingKey(key) && !sameValue(before[key], after[key]),
+    (key) =>
+      !isSecretSettingKey(key) && !isInternalSettingKey(key) && !sameValue(before[key], after[key]),
   );
   if (changed.length === 0) return [...history];
   let next = [...history];
   for (const key of changed) {
     const head = next[0];
+    const layer = resolveWinningLayer(key, after[key], context);
     if (head && head.key === key && head.source === source && sameValue(head.after, before[key])) {
-      next = [{ ...head, after: after[key], at }, ...next.slice(1)];
+      next = [{ ...head, after: after[key], at, layer }, ...next.slice(1)];
     } else {
-      next = [{ key, before: before[key], after: after[key], at, source }, ...next];
+      next = [{ key, before: before[key], after: after[key], at, source, layer }, ...next];
     }
   }
   return next.slice(0, SETTINGS_HISTORY_CAP);
