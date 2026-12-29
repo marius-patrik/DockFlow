@@ -3,7 +3,9 @@
  * Checks every Drizzle table in packages/client/src/db/*-schema.ts + schema.ts +
  * packages/client/src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
- *  - an index whose first column covers each FK / owner column
+ *  - an index whose first column covers each FK / owner column,
+ *    including the `workspaceIdColumn()` helper FK (RLS policy
+ *    column, database.md §6: workspace_id first)
  *  - timestamptz (withTimezone) on app tables
  *  - UUIDv7 PKs on new user-visible tables (issue #305): serial-family
  *    PKs are allowed only on the legacy allowlist below — a ratchet
@@ -133,12 +135,31 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       ),
     ].map((m) => m[1]),
   );
-  if (!isAuth && !GLOBAL_TABLES.includes(table) && ownerCols.length === 0 && fkCols.length === 0) {
+  // `workspaceId: workspaceIdColumn()` is an FK to workspaces.id built
+  // by a helper, so the text/uuid('..._id') patterns above never see
+  // it. It is the RLS policy column: database.md §6 requires an index
+  // with workspace_id first on every table that carries it.
+  const workspaceCols = [...block.matchAll(/(\w+): workspaceIdColumn\(/g)].map((m) => m[1]);
+  if (
+    !isAuth &&
+    !GLOBAL_TABLES.includes(table) &&
+    ownerCols.length === 0 &&
+    fkCols.length === 0 &&
+    workspaceCols.length === 0
+  ) {
     errors.push(`${table}: no owner/FK scoping column`);
   }
   for (const col of new Set([...fkCols])) {
     if (col && !indexedFirst.has(col) && !pkCols.has(col) && !uniqueCols.has(col)) {
       errors.push(`${table}: FK column ${col} has no index starting with it`);
+    }
+  }
+  for (const col of new Set(workspaceCols)) {
+    if (col && !indexedFirst.has(col)) {
+      errors.push(
+        `${table}: workspace_id column ${col} has no index starting with it ` +
+          `(RLS policy column, database.md §6)`,
+      );
     }
   }
   if (/integer\('size_bytes'\)/.test(block)) {

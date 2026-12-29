@@ -159,7 +159,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Expression indexes: JSONB hot keys, filename `lower(name)` (`lower(email)` unique index `user_email_lower_idx` landed 2026-12-28, gate `.dev/tests/unit/db-email-lower-index.test.ts`; `nodes_live_parent_lower_name_idx` on `(owner_id, parent_id, lower(name)) WHERE deleted_at IS NULL` + JSONB GIN expression coverage in §3, migration `0015_constraints_indexes`, 2026-12-29)
 - [ ] GIN for tsvector/JSONB/arrays/`pg_trgm`; GiST for ranges/ltree; BRIN for huge append-only tables; HNSW for vectors (§8) — GIN landed for tsvector (`search_chunks`) and JSONB containment (§3); `pg_trgm`, GiST, BRIN and HNSW arrive with their measured domains (§8 search, ranges, append volume)
 - [ ] Index audit via `pg_stat_user_indexes.idx_scan` over a representative window; unused indexes dropped — `db.observability` reports unused-index count/bytes from `pg_stat_user_indexes`; the representative-window audit + drop pass on the serving host remains
-- [ ] All RLS policy columns indexed with `workspace_id` first (with §15)
+- [x] All RLS policy columns indexed with `workspace_id` first (with §15) — every table carrying `workspaceIdColumn()` (32 tables) has an index leading with `workspace_id`; `.dev/scripts/db-audit.ts` now sees the helper FK and fails any table without a workspace-first index (gate `db-uuidv7.test.ts`, 2026-12-29)
 
 ## 7. Partitioning
 
@@ -213,7 +213,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Client-generated UUIDs where ids are bound before the row exists (keychain vaults/items, AEAD AAD)
 - [ ] UUIDv7 PKs for user-visible/distributed/client-created entities (today 33 `serial` PKs exposed through the API; auth/keychain ids are text)
 - [x] `bigint GENERATED ALWAYS AS IDENTITY` for internal append-only tables (audit/outbox/doc_updates/jobs) — `audit_events`, `outbox_events` and `search_chunks` use bigint identity; `.dev/scripts/db-audit.ts` rejects any new `serial` PK outside the 33-table legacy ratchet, so `doc_updates`/`jobs` land identity-keyed under the same gate (2026-12-29)
-- [ ] Chat message UUIDv7 id + `UNIQUE(sender_id, client_id)` idempotent send, plus per-conversation `seq` — per-conversation `seq` landed (slice 4) and `chat_messages.client_id` + partial `UNIQUE(conversation_id, client_id)` landed (migration `0015_constraints_indexes`, 2026-12-29); UUIDv7 message id, `sender_id` and send-path wiring remain
+- [ ] Chat message UUIDv7 id + `UNIQUE(sender_id, client_id)` idempotent send, plus per-conversation `seq` — per-conversation `seq` landed (slice 4) and `chat_messages.client_id` + partial `UNIQUE(conversation_id, client_id)` landed (migration `0015_constraints_indexes`, 2026-12-29); expand-phase `uuid_id` landed (migration `0021_chat_messages_uuidv7_expand`, backfilled from `created_at`, new rows mint app-side, unique index); UUIDv7 PK swap (contract), `sender_id` and send-path wiring remain
 - [ ] No sequential ids in URLs/API/MCP surfaces (enumeration)
 
 ## 13. Timestamps
