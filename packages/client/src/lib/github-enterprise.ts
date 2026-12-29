@@ -97,6 +97,16 @@ export function githubDeviceUrl(hostname: string): string {
   return `${githubWebOrigin(hostname)}/login/device`;
 }
 
+/** Signed-in sessions page; GitHub exposes no user-token API for it. */
+export function githubSessionsUrl(hostname: string): string {
+  return `${githubWebOrigin(hostname)}/settings/sessions`;
+}
+
+/** Account security log page; likewise web-only, no user-token API. */
+export function githubSecurityLogUrl(hostname: string): string {
+  return `${githubWebOrigin(hostname)}/settings/security-log`;
+}
+
 /** HTTPS clone URL for owner/repo on the connected host. */
 export function githubCloneUrl(hostname: string, owner: string, repo: string): string {
   return `${githubWebOrigin(hostname)}/${owner}/${repo}.git`;

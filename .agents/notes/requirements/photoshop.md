@@ -526,7 +526,7 @@
 ## 24. Collaboration, Cloud & Sharing
 
 - [ ] Cloud documents: save/open/list, offline cache, sync state, version history (§1)
-- [ ] Invite to edit (co-editing live cursors/selections or lock-based status), invite to view/comment
+- [ ] Invite to edit (co-editing live cursors/selections or lock-based status), invite to view/comment (branch agent/annie-even-94-96 hardening: highest accepted role wins, lock TTL clamped [5s,15min], future presence heartbeats rejected; live cursor/selection transport + follow mode open)
 - [ ] Share for review: link, comment pins on canvas, resolve comments, guest commenting
 - [ ] Comments panel: add pin comment, reply, resolve, delete, @mention, comment visibility on canvas
 - [ ] Libraries sharing (§8); shared presets; team workspace status

@@ -386,7 +386,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [ ] Radar: radar, radar with markers, filled radar
 - [ ] Treemap
 - [ ] Sunburst
-- [ ] Histogram, Pareto (sorted histogram + cumulative line)
+- [ ] Histogram, Pareto (sorted histogram + cumulative line) (slice: histogram/Pareto chart types with server-side Sturges bins, bin shares, Pareto cumulative share/line; bin-width/overflow settings + xlsx round-trip open)
 - [ ] Box and Whisker
 - [ ] Waterfall
 - [ ] Funnel
@@ -564,7 +564,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Information: CELL, INFO, ISBLANK, ISERR, ISERROR, ISEVEN, ISODD, ISFORMULA, ISLOGICAL, ISNA, ISNONTEXT, ISNUMBER, ISREF, ISTEXT, TYPE, ERROR.TYPE, NA, SHEET, SHEETS
 - [ ] Database: DAVERAGE, DCOUNT, DCOUNTA, DGET, DMAX, DMIN, DPRODUCT, DSTDEV, DSTDEVP, DSUM, DVAR, DVARP
 - [ ] Web: ENCODEURL, FILTERXML, WEBSERVICE
-- [ ] Cube: CUBEKPIMEMBER, CUBEMEMBER, CUBEMEMBERPROPERTY, CUBERANKEDMEMBER, CUBESET, CUBESETCOUNT, CUBEVALUE
+- [ ] Cube: CUBEKPIMEMBER, CUBEMEMBER, CUBEMEMBERPROPERTY, CUBERANKEDMEMBER, CUBESET, CUBESETCOUNT, CUBEVALUE — partial 2026-12-29: `parseCubeCall` in `packages/client/src/lib/sheet-data-model.ts` on branch `agent/annie-even-82-86` (connection/member/caption split, argument-count and unknown-function refusal, unit-tested); execution against data model/OLAP remains
 - [ ] Compatibility functions retained (BETADIST, BINOMDIST, CHIDIST, CONFIDENCE, COVAR, CRITBINOM, EXPONDIST, FDIST, FTEST, GAMMADIST, GAMMAINV, HYPGEOMDIST, LOGINV, LOGNORMDIST, MODE, NEGBINOMDIST, NORMDIST, NORMSDIST, NORMINV, NORMSINV, PERCENTILE, PERCENTRANK, POISSON, QUARTILE, RANK, STDEV, STDEVP, TDIST, TINV, TTEST, VAR, VARP, WEIBULL, ZTEST, CHISQDIST etc.)
 - [ ] Array constants in formulas ({1,2;3,4}), implicit intersection @ operator
 - [ ] Spill range reference operator (#), spill errors
@@ -732,12 +732,12 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] What-If: Goal Seek (set cell, to value, by changing cell) (slice 20: sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated)
 - [x] What-If: Data Table (row/column input cells, one/two variable) (slice 20: sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas)
 - [x] Forecast Sheet (see Forecast) (slice 21)
-- [ ] Relationships (data model table relationships manage dialog)
-- [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar)
-- [ ] DAX measure creation/editing, check formula
-- [ ] Calculated columns in data model
-- [ ] Manage measures dialog
-- [ ] CUBE functions against data model/OLAP (see Formulas)
+- [ ] Relationships (data model table relationships manage dialog) — partial 2026-12-29: data-model engine `packages/client/src/lib/sheet-data-model.ts` (many-to-one relationships, active/inactive, cross-filter direction, one active relationship per pair, active-cycle refusal, directed filter-propagation paths, unit-tested); manage dialog remains
+- [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar) — partial 2026-12-29: model + validation engine `packages/client/src/lib/sheet-data-model.ts` (defensive normalise, named validation errors, unit-tested); Power Pivot window remains
+- [ ] DAX measure creation/editing, check formula — partial 2026-12-29: measure model with DAX reference-integrity check in `packages/client/src/lib/sheet-data-model.ts` (unknown table/column, empty/unbalanced expression, name collisions, unit-tested); editing UI remains; DAX evaluation (`evaluateDax`: aggregations, DIVIDE/IF, CALCULATE + ALL, measure refs, filter propagation, named refusals) on branch `agent/annie-even-82-86`, unit-tested
+- [ ] Calculated columns in data model — partial 2026-12-29: calculated-column model with the same DAX reference check in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; materialisation and editing UI remain
+- [ ] Manage measures dialog — partial 2026-12-29: measures registry model in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; dialog remains
+- [ ] CUBE functions against data model/OLAP (see Formulas) — call parsing landed on branch `agent/annie-even-82-86` (`parseCubeCall`); execution remains
 
 ### Forecast
 

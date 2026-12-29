@@ -279,7 +279,7 @@
 
 ## 17. Themes & icons
 
-- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`; theme catalogue + screenshot suite remain
+- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`, plus screenshot pixel-diff engine `diffScreenshots` on branch `agent/annie-even-82-86` (tolerance/threshold parameters, changed bounds, tile worst-region, mismatched/truncated frames refused by name); theme catalogue + reference-frame capture remain
 - [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values
 - [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.)
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
@@ -366,7 +366,7 @@
 
 ## 26. Exact-match visual test
 
-- [ ] Side-by-side screenshot diff vs reference VS Code at same window size, same workspace fixture, Dark Modern — headless colour half on branch `agent/annie-even-80-82` (Light Modern surface luminance/contrast/exact-hex audit over resolved vars); screenshot diff remains
+- [ ] Side-by-side screenshot diff vs reference VS Code at same window size, same workspace fixture, Dark Modern — headless colour half (Light Modern surface luminance/contrast/exact-hex audit over resolved vars) plus pixel-diff engine `diffScreenshots` on branch `agent/annie-even-82-86`; reference VS Code capture at same window size remains
 - [ ] Geometry assertions: activity bar 48px, sidebar 300px default, tab bar 35px, status bar 22px, title bar height, tree row 22px, panel header height
 - [ ] Colour sampling: activityBar/sideBar/editor/tab/panel/statusBar/titleBar backgrounds and borders equal theme hex within 0 delta
 - [ ] Typography: workbench 13px system font, editor 14px mono, sidebar title 11px uppercase letterspaced
@@ -530,9 +530,9 @@
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
 - [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3, renamed to exact key 2026-12-28 (theme-managed, stock default off); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP), age + uncommitted label EN/CS/SK
-- [ ] Setting `git.openRepositoryInParentFolders`
-- [ ] Setting `debug.toolBarLocation`
-- [ ] Setting `debug.openDebug`
+- [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
+- [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
+- [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
 - [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
 - [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (.agents/notes/plans/vscode-settings-batch5.md)
 - [x] Setting `debug.toolBarLocation` — next21 settings batch 5

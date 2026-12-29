@@ -13,6 +13,8 @@
  *
  *   bun run land:queue                 # status
  *   bun run land:queue enqueue <branch...> [--ensure]
+ *   bun run land:queue prune <branch...>  # drop held, no-remote entries
+ *                                         # an operator verified superseded
  *   bun run land:queue ensure          # start daemon if absent
  *   bun run land:queue daemon [--once] [--interval-ms 15000] [--limit 12]
  *   bun run land:queue stop
@@ -43,6 +45,20 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import {
+  claimBatch,
+  emptyState,
+  enqueueEntries,
+  type HeldVerdict,
+  isEmptyPreCreated,
+  pruneStaleHeld,
+  type QueueEntry,
+  type QueueState,
+  type QueueStatus,
+  requeueStaleClaims,
+  settleEntries,
+  sortQueue,
+} from './land-queue-state';
+import {
   acquireIntegrationLock,
   git,
   landBranches,
@@ -50,163 +66,20 @@ import {
   landingRoot,
 } from './landing-merge';
 
-export type QueueStatus = 'queued' | 'claimed' | 'held' | 'landed';
-
-export interface QueueEntry {
-  branch: string;
-  sha: string;
-  status: QueueStatus;
-  enqueuedAt: string;
-  explicit: boolean;
-  claimId?: string;
-  claimPid?: number;
-  claimedAt?: string;
-  heartbeatAt?: string;
-  reason?: string;
-  landedDevSha?: string;
-}
-
-export interface QueueState {
-  entries: QueueEntry[];
-  ciRedSha?: string;
-  lastDevSha?: string;
-  updatedAt: string;
-}
-
-const emptyState = (): QueueState => ({ entries: [], updatedAt: new Date().toISOString() });
-
-/** Fix-forward work lands first when dev is red or a fix is waiting. */
-export function queuePriority(branch: string): number {
-  return /(^|\/)(ci|fix)|ci-fix|fix-/.test(branch) ? 0 : 1;
-}
-
-export function sortQueue(entries: QueueEntry[]): QueueEntry[] {
-  return [...entries].sort(
-    (a, b) =>
-      queuePriority(a.branch) - queuePriority(b.branch) ||
-      a.enqueuedAt.localeCompare(b.enqueuedAt) ||
-      a.branch.localeCompare(b.branch),
-  );
-}
-
-/** Add/refresh entries; a held branch only requeues on a new SHA. */
-export function enqueueEntries(
-  state: QueueState,
-  incoming: { branch: string; sha: string; explicit: boolean }[],
-  now = new Date().toISOString(),
-): QueueState {
-  const entries = state.entries.map((e) => ({ ...e }));
-  for (const item of incoming) {
-    const existing = entries.find((e) => e.branch === item.branch);
-    if (!existing) {
-      entries.push({ ...item, status: 'queued', enqueuedAt: now });
-    } else if (existing.sha !== item.sha && existing.status !== 'claimed') {
-      Object.assign(existing, {
-        sha: item.sha,
-        status: 'queued' as QueueStatus,
-        enqueuedAt: now,
-        explicit: existing.explicit || item.explicit,
-        reason: undefined,
-        claimId: undefined,
-        claimPid: undefined,
-      });
-    } else if (item.explicit) {
-      existing.explicit = true;
-    }
-  }
-  return { ...state, entries, updatedAt: now };
-}
-
-/** Claim the next batch atomically (caller holds the state lock). */
-export function claimBatch(
-  state: QueueState,
-  claimId: string,
-  pid: number,
-  limit: number,
-  now = new Date().toISOString(),
-): { state: QueueState; claimed: QueueEntry[] } {
-  const queued = sortQueue(state.entries.filter((e) => e.status === 'queued'));
-  const fixOnly = Boolean(state.ciRedSha);
-  const picked = queued
-    .filter((e) => !fixOnly || queuePriority(e.branch) === 0)
-    .slice(0, Math.max(1, limit));
-  const pickedBranches = new Set(picked.map((e) => e.branch));
-  const entries = state.entries.map((e) =>
-    pickedBranches.has(e.branch)
-      ? {
-          ...e,
-          status: 'claimed' as QueueStatus,
-          claimId,
-          claimPid: pid,
-          claimedAt: now,
-          heartbeatAt: now,
-        }
-      : e,
-  );
-  return {
-    state: { ...state, entries, updatedAt: now },
-    claimed: picked.flatMap((p) => entries.filter((e) => e.branch === p.branch)),
-  };
-}
-
-/** Requeue claims whose daemon died or stopped heartbeating. */
-export function requeueStaleClaims(
-  state: QueueState,
-  isAlive: (pid: number) => boolean,
-  nowMs = Date.now(),
-  staleMs = 10 * 60_000,
-): QueueState {
-  let changed = false;
-  const entries = state.entries.map((e) => {
-    if (e.status !== 'claimed') return e;
-    const heartbeat = Date.parse(e.heartbeatAt ?? e.claimedAt ?? '');
-    const stale = !e.claimPid || !isAlive(e.claimPid) || nowMs - heartbeat > staleMs;
-    if (!stale) return e;
-    changed = true;
-    return {
-      ...e,
-      status: 'queued' as QueueStatus,
-      claimId: undefined,
-      claimPid: undefined,
-      reason: 'stale claim requeued',
-    };
-  });
-  return changed ? { ...state, entries, updatedAt: new Date(nowMs).toISOString() } : state;
-}
-
-export function settleEntries(
-  state: QueueState,
-  landed: string[],
-  held: { branch: string; reason: string }[],
-  devSha: string | undefined,
-  now = new Date().toISOString(),
-): QueueState {
-  const landedSet = new Set(landed);
-  const heldMap = new Map(held.map((h) => [h.branch, h.reason]));
-  const entries = state.entries.map((e) => {
-    if (landedSet.has(e.branch)) {
-      return {
-        ...e,
-        status: 'landed' as QueueStatus,
-        landedDevSha: devSha,
-        claimId: undefined,
-        claimPid: undefined,
-        reason: undefined,
-      };
-    }
-    if (heldMap.has(e.branch)) {
-      return {
-        ...e,
-        status: 'held' as QueueStatus,
-        reason: heldMap.get(e.branch),
-        claimId: undefined,
-        claimPid: undefined,
-      };
-    }
-    return e;
-  });
-  return { ...state, entries, lastDevSha: devSha ?? state.lastDevSha, updatedAt: now };
-}
+export {
+  claimBatch,
+  enqueueEntries,
+  type HeldVerdict,
+  isEmptyPreCreated,
+  pruneStaleHeld,
+  type QueueEntry,
+  type QueueState,
+  type QueueStatus,
+  queuePriority,
+  requeueStaleClaims,
+  settleEntries,
+  sortQueue,
+} from './land-queue-state';
 
 // ---------- IO ----------
 
@@ -422,7 +295,70 @@ async function discover(): Promise<{ branch: string; sha: string; explicit: bool
   return tips;
 }
 
-async function cleanupMerged(): Promise<void> {
+/**
+ * Verdicts for held entries whose remote branch no longer exists
+ * (caller fetched with --prune first): 'landed' when the held tip
+ * is a dev ancestor, 'superseded' when every held commit is
+ * patch-equivalent to a dev commit (`git cherry` all '-') or
+ * merging the tip into dev yields dev's exact tree. Anything else
+ * — remote branch present, unknown object, unproven commits —
+ * keeps its hold; judgement-superseded entries go through the
+ * explicit `prune` command.
+ */
+async function staleHeldVerdicts(state: QueueState): Promise<Map<string, HeldVerdict>> {
+  const verdicts = new Map<string, HeldVerdict>();
+  const devTree = (await git(['rev-parse', `${remote}/dev^{tree}`], root)).out.trim();
+  for (const entry of state.entries) {
+    if (entry.status !== 'held') continue;
+    const remoteSha = (
+      await git(
+        ['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${entry.branch}`],
+        root,
+      )
+    ).out.trim();
+    if (remoteSha) continue;
+    if ((await git(['merge-base', '--is-ancestor', entry.sha, `${remote}/dev`], root)).code === 0) {
+      verdicts.set(entry.branch, 'landed');
+      continue;
+    }
+    const cherry = await git(['cherry', `${remote}/dev`, entry.sha], root);
+    const cherryLines = lines(cherry.out);
+    if (
+      cherry.code === 0 &&
+      cherryLines.length > 0 &&
+      cherryLines.every((l) => l.startsWith('-'))
+    ) {
+      verdicts.set(entry.branch, 'superseded');
+      continue;
+    }
+    const mergeTree = await git(['merge-tree', '--write-tree', `${remote}/dev`, entry.sha], root);
+    if (mergeTree.code === 0 && mergeTree.out.trim().split('\n')[0] === devTree) {
+      verdicts.set(entry.branch, 'superseded');
+    }
+  }
+  return verdicts;
+}
+
+/** Prune provably-stale held entries; returns how many went. */
+async function pruneHeld(dir: string): Promise<number> {
+  const verdicts = await staleHeldVerdicts(readState(dir));
+  if (verdicts.size === 0) return 0;
+  const { pruned } = await withStateLock(dir, () => {
+    const result = pruneStaleHeld(readState(dir), verdicts);
+    writeState(dir, result.state);
+    return result;
+  });
+  if (pruned.length > 0) {
+    log(
+      `pruned ${pruned.length} stale held entr${pruned.length === 1 ? 'y' : 'ies'}: ${pruned
+        .map((p) => `${p.branch} (${p.verdict})`)
+        .join(', ')}`,
+    );
+  }
+  return pruned.length;
+}
+
+async function cleanupMerged(queueDir: string): Promise<void> {
   const merged = lines(
     (await git(['branch', '--merged', `${remote}/dev`, '--format=%(refname:short)'], root)).out,
   ).filter(isCandidate);
@@ -433,9 +369,36 @@ async function cleanupMerged(): Promise<void> {
     .map((b) => b.replace(new RegExp(`^${remote}/`), ''))
     .filter(isCandidate);
   const wts = await worktreeMap();
+  const devSha = (await git(['rev-parse', `${remote}/dev`], root)).out.trim();
+  const firstParentDev = new Set(
+    lines((await git(['rev-list', '--first-parent', `${remote}/dev`], root)).out),
+  );
+  const queueLanded = new Set(
+    readState(queueDir)
+      .entries.filter((e) => e.status === 'landed')
+      .map((e) => e.branch),
+  );
   const remoteDelete: string[] = [];
   for (const branch of [...new Set([...merged, ...remoteMerged])]) {
-    const dir = wts.get(branch);
+    const worktree = wts.get(branch);
+    const shas = [
+      (await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)).out.trim(),
+      (
+        await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+      ).out.trim(),
+    ].filter(Boolean);
+    if (
+      isEmptyPreCreated({
+        shas: [...new Set(shas)],
+        devSha,
+        firstParentDev,
+        hasWorktree: Boolean(worktree),
+        queueLanded: queueLanded.has(branch),
+      })
+    ) {
+      continue; // clean empty slot awaiting its agent, not merged work
+    }
+    const dir = worktree;
     if (dir) {
       if (path.resolve(dir) === path.resolve(process.cwd())) continue; // daemon's own tree
       if ((await git(['status', '--porcelain'], dir)).out.trim()) continue;
@@ -606,8 +569,9 @@ async function cycle(dir: string): Promise<void> {
         : e,
     ),
   }));
-  await cleanupMerged();
+  await cleanupMerged(dir);
   const discovered = await discover();
+  await pruneHeld(dir);
   if (discovered.length > 0) {
     await updateState(dir, (s) => enqueueEntries(s, discovered));
   }
@@ -631,7 +595,7 @@ async function cycle(dir: string): Promise<void> {
   }
   log(`claimed batch ${claimId.slice(0, 8)}: ${claimed.map((e) => e.branch).join(', ')}`);
   await landClaimed(dir, claimed);
-  await cleanupMerged();
+  await cleanupMerged(dir);
 }
 
 function scriptHash(): string {
@@ -702,6 +666,55 @@ async function ensureDaemon(dir: string): Promise<void> {
   log(`daemon spawned pid ${child.pid}, log ${path.join(dir, 'daemon.log')}`);
 }
 
+async function pruneCommand(dir: string): Promise<number> {
+  // Operator-verified superseded: judgement the daemon cannot
+  // prove from git (equivalent work landed in different form).
+  // Still guarded: only held entries whose remote branch is gone.
+  const branches = args.filter((a) => !a.startsWith('--') && a !== 'prune');
+  await git(
+    ['fetch', '--prune', remote, 'dev', '+refs/heads/agent/*:refs/remotes/origin/agent/*'],
+    root,
+  );
+  const state = readState(dir);
+  const verdicts = new Map<string, HeldVerdict>();
+  for (const branch of branches) {
+    const entry = state.entries.find((e) => e.branch === branch);
+    const remoteSha = (
+      await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+    ).out.trim();
+    if (entry?.status === 'held' && !remoteSha) verdicts.set(branch, 'superseded');
+    else
+      log(
+        `prune kept ${branch}: ${entry ? `status ${entry.status}` : 'not in queue'}${remoteSha ? ', remote branch exists' : ''}`,
+      );
+  }
+  const { pruned } = await withStateLock(dir, () => {
+    const result = pruneStaleHeld(readState(dir), verdicts);
+    writeState(dir, result.state);
+    return result;
+  });
+  log(`pruned ${pruned.map((p) => p.branch).join(', ') || 'nothing'}`);
+  return 0;
+}
+
+async function enqueueCommand(dir: string): Promise<number> {
+  const branches = args.filter((a) => !a.startsWith('--') && a !== 'enqueue');
+  const incoming: { branch: string; sha: string; explicit: boolean }[] = [];
+  for (const branch of branches) {
+    if (!isCandidate(branch)) continue;
+    const sha =
+      (await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)).out.trim() ||
+      (
+        await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+      ).out.trim();
+    if (sha) incoming.push({ branch, sha, explicit: true });
+  }
+  if (incoming.length > 0) await updateState(dir, (s) => enqueueEntries(s, incoming));
+  log(`enqueued ${incoming.map((i) => i.branch).join(', ') || 'nothing'}`);
+  if (args.includes('--ensure')) await ensureDaemon(dir);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const dir = await stateDir();
   if (command === 'daemon') return daemon(dir);
@@ -716,25 +729,8 @@ async function main(): Promise<number> {
     log(info?.alive ? `daemon pid ${info.pid} stopped` : 'daemon not running');
     return 0;
   }
-  if (command === 'enqueue') {
-    const branches = args.filter((a) => !a.startsWith('--') && a !== 'enqueue');
-    const incoming: { branch: string; sha: string; explicit: boolean }[] = [];
-    for (const branch of branches) {
-      if (!isCandidate(branch)) continue;
-      const sha =
-        (
-          await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)
-        ).out.trim() ||
-        (
-          await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
-        ).out.trim();
-      if (sha) incoming.push({ branch, sha, explicit: true });
-    }
-    if (incoming.length > 0) await updateState(dir, (s) => enqueueEntries(s, incoming));
-    log(`enqueued ${incoming.map((i) => i.branch).join(', ') || 'nothing'}`);
-    if (args.includes('--ensure')) await ensureDaemon(dir);
-    return 0;
-  }
+  if (command === 'prune') return pruneCommand(dir);
+  if (command === 'enqueue') return enqueueCommand(dir);
   const state = readState(dir);
   const info = daemonInfo(dir);
   console.log(

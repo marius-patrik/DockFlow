@@ -1,4 +1,5 @@
-import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
@@ -30,6 +31,8 @@ export const musicPlaylists = pgTable(
     index('music_playlists_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('music_playlists', table.workspaceId),
     index('music_playlists_user_updated_idx').on(table.userId, table.updatedAt),
+    index('music_playlists_user_kind_updated_idx').on(table.userId, table.kind, table.updatedAt),
+    check('music_playlists_kind', sql`${table.kind} in ('manual', 'smart')`),
     schemaVersionCheck('music_playlists', table.schemaVersion),
     jsonbSizeCheck('music_playlists', table.trackIds, 'list'),
     jsonbGinIndex('music_playlists', table.trackIds),

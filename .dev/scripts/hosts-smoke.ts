@@ -31,7 +31,13 @@ check(
     parsed[1]!.proxyJump === 'example-mac',
 );
 
-const aliasArgs = sshArgs({ ...LOCAL_HOST, id: 1, kind: 'ssh', sshAlias: 'example-mac' });
+const aliasArgs = sshArgs({
+  ...LOCAL_HOST,
+  id: 1,
+  ownerId: 'smoke-user',
+  kind: 'ssh',
+  sshAlias: 'example-mac',
+});
 check(
   'alias connects via config',
   aliasArgs.at(-1) === 'example-mac' && aliasArgs.includes('BatchMode=yes'),
@@ -39,12 +45,21 @@ check(
 const manualArgs = sshArgs({
   ...LOCAL_HOST,
   id: 2,
+  ownerId: 'smoke-user',
   kind: 'ssh',
   hostname: 'example.com',
   username: 'user',
   port: 2222,
 });
 check('manual args', manualArgs.join(' ').includes('-p 2222 user@example.com'));
+check(
+  'per-account ssh config + known_hosts',
+  aliasArgs[0] === '-F' &&
+    aliasArgs[1]?.includes('data/home/.ssh/config') &&
+    aliasArgs.some(
+      (arg) => arg.startsWith('UserKnownHostsFile=') && arg.includes('data/home/.ssh/known_hosts'),
+    ),
+);
 check('shellQuote', shellQuote("a'b") === `'a'\\''b'`);
 
 const local = await runOnHost(LOCAL_HOST, 'echo dockflow-host-ok');

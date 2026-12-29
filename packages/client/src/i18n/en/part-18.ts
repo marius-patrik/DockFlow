@@ -111,7 +111,7 @@ export default {
   hostAccessAdmin: {
     title: 'Host access',
     description:
-      'Host access lets an account touch this machine: terminal, files, git, database writes, ACP agents and destructive MCP tools. Registration is open; new accounts start as members without it. The owner assigns roles explicitly; promoting another account to Owner transfers ownership. Admins manage host access for other accounts, never their own or the owner’s.',
+      'Host access lets an account touch this machine: terminal, files, git, database writes, ACP agents and destructive MCP tools. Host login is the gate: registration follows the server sign-up mode, a workspace invite link also admits it, and new accounts start as members without host access. The owner assigns roles explicitly; promoting another account to Owner transfers ownership. Admins manage host access for other accounts, never their own or the owner’s.',
     loading: 'Loading accounts…',
     loadError: 'Could not load accounts',
     roleFor: 'Role for {{email}}',

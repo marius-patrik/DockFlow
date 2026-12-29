@@ -8,14 +8,16 @@ export function parseDiagramCursorMessage(value: unknown): DiagramCursor | null 
   const { peerId, name, documentKey, x, y, updatedAt } = record;
   if (
     typeof peerId !== 'string' ||
-    !peerId ||
+    !peerId.trim() ||
     typeof name !== 'string' ||
     typeof documentKey !== 'string' ||
+    !documentKey ||
     typeof x !== 'number' ||
     !Number.isFinite(x) ||
     typeof y !== 'number' ||
     !Number.isFinite(y) ||
-    typeof updatedAt !== 'number'
+    typeof updatedAt !== 'number' ||
+    !Number.isFinite(updatedAt)
   ) {
     return null;
   }
