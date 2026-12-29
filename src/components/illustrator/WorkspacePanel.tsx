@@ -315,6 +315,7 @@ export function WorkspacePanel({
             value={prefQuery}
             onChange={(e) => setPrefQuery(e.target.value)}
             placeholder="smart guides…"
+            aria-label="smart guides"
           />
         </label>
         <p className="text-xs text-muted-foreground">

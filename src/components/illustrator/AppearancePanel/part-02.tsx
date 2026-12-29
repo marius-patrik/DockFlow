@@ -255,7 +255,7 @@ export function AppearanceStack({
                     ⧉
                   </Button>
                 </Tip>
-                <Tip content="Delete effect">
+                <Tip content="Delete effect" consequence="The effect leaves this appearance stack.">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -349,7 +349,10 @@ export function AppearanceStack({
                     ⧉
                   </Button>
                 </Tip>
-                <Tip content="Delete">
+                <Tip
+                  content="Delete appearance item"
+                  consequence="The item leaves this appearance stack."
+                >
                   <Button
                     size="sm"
                     variant="ghost"

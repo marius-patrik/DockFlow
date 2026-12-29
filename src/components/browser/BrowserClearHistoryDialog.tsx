@@ -29,7 +29,7 @@ export function BrowserClearHistoryDialog(props: BrowserClearHistoryDialogProps)
           <AlertDialogDescription>{t('browser.clearHistoryDescription')}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t('browser.cancel')}</AlertDialogCancel>
+          <AlertDialogCancel>{t('browser.keepHistory')}</AlertDialogCancel>
           <AlertDialogAction onClick={clearHistory}>{t('browser.clearHistory')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

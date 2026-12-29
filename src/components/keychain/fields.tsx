@@ -52,7 +52,7 @@ export function CopyButton({
                 }
                 setTimeout(() => setCopied(false), 1500);
                 toast.add({
-                  title: t('keychain.copied', { defaultValue: 'Copied' }),
+                  title: t('keychain.copied', { defaultValue: 'Copied to clipboard' }),
                   description:
                     secret && clipboardClearSeconds > 0
                       ? t('keychain.clipboardClears', {

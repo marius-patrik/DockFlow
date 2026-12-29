@@ -454,7 +454,7 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
         },
       },
       'music.target.remove': {
-        label: t('music.remove'),
+        label: t('music.removeTrack'),
         icon: Trash2,
         group: t('music.title'),
         destructive: true,

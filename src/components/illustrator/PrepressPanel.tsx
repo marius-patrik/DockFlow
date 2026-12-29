@@ -561,6 +561,7 @@ export function PrepressPanel({
           value={presetName}
           onChange={(e) => setPresetName(e.target.value)}
           placeholder="Press A4"
+          aria-label="Press A4"
         />
       </label>
       <div className="flex flex-wrap gap-1">
@@ -701,6 +702,7 @@ export function PrepressPanel({
               defaultValue={attributes.hyperlink}
               key={attributes.hyperlink}
               placeholder="https://…"
+              aria-label="Hyperlink address"
               onBlur={(e) =>
                 onDoc(setAttributes(doc, attributes.nodeId, { hyperlink: e.target.value.trim() }))
               }

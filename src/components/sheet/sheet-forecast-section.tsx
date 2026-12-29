@@ -150,30 +150,35 @@ export function SheetForecastSection(props: Props) {
       <input
         className={inputCls}
         placeholder={t('sheet.forecast.timelineRange', 'Timeline range (e.g. A2:A25)')}
+        aria-label={t('sheet.forecast.timelineRange', 'Timeline range (e.g. A2:A25)')}
         value={timelineRange}
         onChange={(e) => setTimelineRange(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.forecast.valuesRange', 'Values range (e.g. B2:B25)')}
+        aria-label={t('sheet.forecast.valuesRange', 'Values range (e.g. B2:B25)')}
         value={valuesRange}
         onChange={(e) => setValuesRange(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.forecast.horizon', 'Forecast periods (blank = 25%)')}
+        aria-label={t('sheet.forecast.horizon', 'Forecast periods (blank = 25%)')}
         value={horizon}
         onChange={(e) => setHorizon(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.forecast.forecastStart', 'Forecast start (timeline value, optional)')}
+        aria-label={t('sheet.forecast.forecastStart', 'Forecast start (timeline value, optional)')}
         value={forecastStart}
         onChange={(e) => setForecastStart(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.forecast.confidence', 'Confidence interval %')}
+        aria-label={t('sheet.forecast.confidence', 'Confidence interval %')}
         value={confidence}
         onChange={(e) => setConfidence(e.target.value)}
       />

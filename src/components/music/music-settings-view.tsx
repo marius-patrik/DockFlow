@@ -386,7 +386,7 @@ export function MusicSettingsView({
               variant="plain"
               size="none"
               type="button"
-              aria-label={t('music.remove')}
+              aria-label={t('music.removeLibraryFolder')}
               onClick={() =>
                 patch({ 'music.libraryRoots': JSON.stringify(removeLibraryRoot(roots, root.path)) })
               }
@@ -415,6 +415,7 @@ export function MusicSettingsView({
             value={rootPath}
             onChange={(e) => setRootPath(e.target.value)}
             placeholder={t('music.settingsRootPath')}
+            aria-label={t('music.settingsRootPath')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <Button
@@ -530,6 +531,7 @@ export function MusicSettingsView({
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}
             placeholder={t('music.settingsPresetName')}
+            aria-label={t('music.settingsPresetName')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <Button

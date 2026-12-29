@@ -49,7 +49,7 @@ export default {
     },
     home: {
       title: 'Continue watching',
-      empty: 'Nothing in progress.',
+      empty: 'Nothing in progress — play a video and it will appear here.',
       left: 'left',
       nextUp: 'Next up',
       remove: 'Remove from continue watching',
