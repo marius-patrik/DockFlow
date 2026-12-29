@@ -12,11 +12,9 @@ import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { VerificationPanel } from '@/components/kicad/VerificationPanel';
-import { Button } from '@/components/ui/button';
-import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
-import { pcbTouchTargetMinHeightPx } from '@/lib/kicad/customisation';
 import { editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { newUuid } from '@/lib/kicad/schematic';
+import { useToolbarContributions } from '@/lib/toolbar';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 import { KicadSchematicSection } from './KicadSchematicSection';
 
@@ -44,15 +42,14 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
     updatePreferences,
     updatePcb,
   } = state;
-  return (
-    <>
-      <div
-        className="flex shrink-0 gap-1 border-b p-1"
-        role="tablist"
-        aria-label="PCB sub-editors"
-        onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
-      >
-        {(
+  // Sub-editor switcher + update live in the global toolbar
+  // (PanelToolbar fallback when not placed), not an in-panel row.
+  useToolbarContributions('kicad', {
+    actions: [
+      {
+        id: 'kicad.sub-editor',
+        label: `PCB: ${subEditorLabel(subEditor)}`,
+        submenu: (
           [
             'schematic',
             'pcb',
@@ -70,24 +67,22 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
             'project',
             'fields',
           ] as const
-        ).map((mode) => (
-          <Button
-            key={mode}
-            size="sm"
-            role="tab"
-            aria-selected={subEditor === mode}
-            tabIndex={subEditor === mode ? 0 : -1}
-            variant={subEditor === mode ? 'default' : 'ghost'}
-            style={{ minHeight: pcbTouchTargetMinHeightPx(preferences) }}
-            onClick={() => setSubEditor(mode)}
-          >
-            {subEditorLabel(mode)}
-          </Button>
-        ))}
-        <Button size="sm" variant="ghost" onClick={updatePcb}>
-          Update PCB from schematic
-        </Button>
-      </div>
+        ).map((mode) => ({
+          id: `kicad.sub-editor-${mode}`,
+          label: subEditorLabel(mode),
+          checked: subEditor === mode,
+          onSelect: () => setSubEditor(mode),
+        })),
+      },
+      {
+        id: 'kicad.update-pcb',
+        label: 'Update PCB from schematic',
+        onSelect: updatePcb,
+      },
+    ],
+  });
+  return (
+    <>
       {subEditor === 'fields' ? (
         <FieldsPanel
           schematic={schematic}

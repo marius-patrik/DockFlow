@@ -2,7 +2,7 @@ kind: layout
 label: Dockflow layout
 settings:
   appearance.sidebarPosition: right
-  appearance.sidebarCollapsed: true
+  appearance.sidebarCollapsed: false
   appearance.sidebarCollapseMode: hidden
   general.locationSwitcherIconPosition: left
   appearance.density: comfortable
@@ -18,13 +18,16 @@ settings:
   appearance.statusbarPlacement: inset
   appearance.mainCorners: rounded
   appearance.floatingCorners: rounded
-  general.omnibarLocation: statusbar
+  general.omnibarLocation: header
+  general.omnibarLocationSelector: true
+  general.appSearchInputs: auto
+  general.panelToolbar: auto
   general.pinnedPlacement: sidebar
   appearance.windowMinimizeEffect: scale
   general.pinnedDockMinimizeIntoIcon: true
   appearance.material: liquid-glass
   general.shellLayout:
-    version: 8
+    version: 9
     regions:
       titlebar:
         - instanceId: menubar@titlebar
@@ -33,15 +36,21 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: spacer@titlebar
-          elementId: spacer
-          flexGrow: 1
+        - instanceId: repo-selector@titlebar
+          elementId: repo-selector
+          flexGrow: 0
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: app-version@titlebar
-          elementId: app-version
+        - instanceId: separator@titlebar
+          elementId: separator
           flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+        - instanceId: omnibar@titlebar
+          elementId: omnibar
+          flexGrow: 1
           flexShrink: 1
           flexBasis: auto
           align: auto
@@ -51,53 +60,19 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: account-menu@titlebar
-          elementId: account-menu
+        - instanceId: app-version@titlebar
+          elementId: app-version
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+        - instanceId: layout-controls@titlebar
+          elementId: layout-controls
           flexGrow: 0
           flexShrink: 1
           flexBasis: auto
           align: auto
       statusbar:
-        - instanceId: host-switcher@statusbar
-          elementId: host-switcher
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
-        - instanceId: chevron-right@statusbar
-          elementId: chevron-right
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
-          props:
-            action: none
-        - instanceId: repo-selector@statusbar
-          elementId: repo-selector
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
-        - instanceId: chevron-right@statusbar-1
-          elementId: chevron-right
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
-          props:
-            action: none
-        - instanceId: location-switcher@statusbar
-          elementId: location-switcher
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
-        - instanceId: omnibar@statusbar
-          elementId: omnibar
-          flexGrow: 1
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: git-status@statusbar
           elementId: git-status
           flexGrow: 0
@@ -134,12 +109,6 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: layout-controls@statusbar
-          elementId: layout-controls
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: sidebar-toggle@statusbar
           elementId: sidebar-toggle
           flexGrow: 0
@@ -156,6 +125,12 @@ settings:
         - instanceId: file-tree@sidebar
           elementId: file-tree
           flexGrow: 1
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+        - instanceId: account-menu@sidebar
+          elementId: account-menu
+          flexGrow: 0
           flexShrink: 1
           flexBasis: auto
           align: auto
