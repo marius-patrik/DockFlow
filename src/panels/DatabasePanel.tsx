@@ -17,6 +17,7 @@ import { ConnectionDialog } from '@/components/database/connection-dialog';
 import { CreateTableDialog } from '@/components/database/create-table-dialog';
 import { DatabaseSidebar } from '@/components/database/database-sidebar';
 import type { ConfirmState, Engine, SavedConnection } from '@/components/database/database-types';
+import { ErDiagramTab } from '@/components/database/er-diagram-tab';
 import { mutationToast } from '@/components/database/mutation-toast';
 import { RoleHealthStrip } from '@/components/database/role-health-strip';
 import { RowsTab } from '@/components/database/rows-tab';
@@ -382,6 +383,12 @@ export function DatabasePanel() {
               onSelect: () => setTab('sql'),
             },
             {
+              id: 'db.view.er',
+              label: t('panelUx.erView'),
+              checked: tab === 'er',
+              onSelect: () => setTab('er'),
+            },
+            {
               id: 'db.view.role-health',
               label: t('databasePanel.roleHealthToggle'),
               checked: showRoleHealth,
@@ -695,6 +702,18 @@ export function DatabasePanel() {
           </TabsContent>
           <TabsContent value="sql" className="min-h-0 flex-1">
             <SqlTab connectionId={connectionId} engine={engine} />
+          </TabsContent>
+          <TabsContent value="er" className="min-h-0 flex-1">
+            <ErDiagramTab
+              connectionId={connectionId}
+              schema={schema}
+              entries={tableEntries}
+              selectedTable={table}
+              onSelectTable={(name) => {
+                setTable(name);
+                setTab('rows');
+              }}
+            />
           </TabsContent>
         </Tabs>
       </section>
