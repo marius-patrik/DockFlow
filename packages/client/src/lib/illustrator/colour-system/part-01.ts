@@ -2,6 +2,7 @@
 import { parseCssColor } from '../../color/parse-css-color';
 import { rgbaToHex } from '../../color/rgba-to-hex';
 import { omitUndefined } from '../../omit-undefined';
+import { parseAseSwatchLibrary } from '../ase-swatch-library';
 import {
   cmykToHex,
   grayscaleHex,
@@ -506,6 +507,34 @@ export function importSwatchLibrary(doc: VectorDocument, json: string): VectorDo
       ...(colorMode ? { colorMode } : {}),
       ...(values ? { values } : {}),
       ...(alternate ? { alternate } : {}),
+    });
+  }
+  return { ...doc, swatches: [...doc.swatches, ...added] };
+}
+/** Import a user-supplied .ase licensed colour book (PLAN row 30):
+ * exact spot/process definitions preserved, no licensed data bundled,
+ * deduped by name+resolved colour like the JSON library import. */
+export function importAseSwatchLibrary(
+  doc: VectorDocument,
+  bytes: Uint8Array,
+  name = 'Imported colour book',
+): VectorDocument {
+  const existing = new Set(doc.swatches.map((s) => `${s.name}|${s.color.toLowerCase()}`));
+  const added: Swatch[] = [];
+  for (const entry of parseAseSwatchLibrary(bytes)) {
+    const color = defineColor(entry.colorMode, entry.values);
+    if (existing.has(`${entry.name}|${color.toLowerCase()}`)) continue;
+    existing.add(`${entry.name}|${color.toLowerCase()}`);
+    added.push({
+      id: newId('swatch'),
+      name: entry.name,
+      color,
+      kind: entry.kind,
+      global: entry.global,
+      library: name,
+      group: entry.group ?? name,
+      colorMode: entry.colorMode,
+      values: entry.values,
     });
   }
   return { ...doc, swatches: [...doc.swatches, ...added] };

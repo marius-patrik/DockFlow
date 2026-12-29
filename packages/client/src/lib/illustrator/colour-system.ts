@@ -18,6 +18,7 @@ export {
   ensureRegistrationAndNone,
   exportSwatchLibrary,
   gamutWarning,
+  importAseSwatchLibrary,
   importSwatchLibrary,
   labInGamut,
   labToHex,
