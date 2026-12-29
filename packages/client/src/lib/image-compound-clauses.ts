@@ -36,8 +36,7 @@ function splitTopLevel(text: string, separator: string): string[] {
   return parts;
 }
 
-const cleanClause = (text: string): string =>
-  text.replace(/\s+/g, ' ').replace(/\.+$/, '').trim();
+const cleanClause = (text: string): string => text.replace(/\s+/g, ' ').replace(/\.+$/, '').trim();
 
 /**
  * Split a checklist title into clauses. A trailing " — …" scope note

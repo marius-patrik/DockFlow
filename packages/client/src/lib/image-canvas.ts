@@ -18,8 +18,8 @@ export const CANVAS_ZOOM_MAX = 128;
 /** Photoshop-style zoom stops, as scale factors (1 = 100%). */
 export const CANVAS_ZOOM_STOPS = [
   0.001, 0.002, 0.003, 0.004, 0.005, 0.00625, 0.0083, 0.01, 0.0125, 0.0167, 0.02, 0.025, 0.033,
-  0.04, 0.05, 0.0625, 0.083, 0.1, 0.125, 0.167, 0.2, 0.25, 0.333, 0.4, 0.5, 0.667, 0.75, 1, 1.5,
-  2, 3, 4, 5, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128,
+  0.04, 0.05, 0.0625, 0.083, 0.1, 0.125, 0.167, 0.2, 0.25, 0.333, 0.4, 0.5, 0.667, 0.75, 1, 1.5, 2,
+  3, 4, 5, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128,
 ] as const;
 
 const finiteOr = (value: number, fallback: number): number =>
@@ -512,8 +512,7 @@ export function canvasStatusReadout(input: {
     `${(Math.max(0, finiteOr(bytes, 0)) / 1_000_000).toFixed(1)}M`;
   return {
     dimensions:
-      `${Math.round(finiteOr(input.width, 0))} x ` +
-      `${Math.round(finiteOr(input.height, 0))} px`,
+      `${Math.round(finiteOr(input.width, 0))} x ` + `${Math.round(finiteOr(input.height, 0))} px`,
     resolution: `${Math.round(Math.max(1, finiteOr(input.resolutionPpi, 72)))} ppi`,
     zoom: formatCanvasZoom(input.zoom),
     documentSizes: `${megabytes(input.flatBytes)}/${megabytes(input.layeredBytes)}`,
