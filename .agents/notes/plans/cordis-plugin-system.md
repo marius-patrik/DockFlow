@@ -155,6 +155,150 @@ the manifest; one file per feature stays the rule).
 pilot panel/procedure + test from the same template the
 gate checks, so the easy path is the correct path.
 
+### Generated index composition (D4 implementation contract)
+
+Status 2026-12-29: **contract, not yet implemented.** The seams
+it composes already exist and this section builds on them, it
+does not replace them: the facade (`packages/lib/src/plugin/`:
+`definePlugin`, `enablePlugin`, `createPluginContext`), enable
+scope + load order (`enable-state-types.ts`,
+`parse-plugin-scope-state.ts`, `resolve-plugin-load-order.ts`,
+persisted in `plugin_scope_state`), and the availability seam
+(`packages/server/src/plugin-availability.ts`:
+`registerPluginAvailability` / `availablePluginIds`, folder
+order, deduplicated). What does not exist yet: a `plugins/`
+folder, a manifest type, a scanner, any generated index, and a
+registered availability provider — until a loader registers,
+availability resolves empty and stored enable choices stay
+intact. This section is the contract that loader is built to.
+Folder is the source of truth throughout: the index is a
+projection of folders + manifests, persisted state is only
+enable/order choices layered on top, and deleting the index
+and regenerating it loses nothing.
+
+**Inputs.** Two folder roots, one entry shape:
+
+- in-tree `plugins/<id>/manifest.ts` — scanned at build /
+  dev-start, projected into generated modules (below);
+- runtime `.data/plugins/<id>/` (D2 drop-in) — scanned at
+  server start and on folder change, projected into the same
+  entry shape in memory; never written into the build-time
+  generated files, so a user plugin cannot dirty the repo
+  tree or require a rebuild.
+
+`<id>` is the folder name and must satisfy the existing
+`PLUGIN_ID_PATTERN` (`is-plugin-id.ts`); the manifest's
+declared id must equal the folder name or the entry is a
+diagnostic, not a plugin (no silent aliasing). A manifest is
+data the scanner can read without executing plugin code:
+id, version, client entry path or explicit none, server
+entry path or explicit none, `inject` (required + optional
+services with version ranges), services provided, and the
+contribution declarations the projection section above lists.
+Reading a manifest must never run the plugin's `apply`.
+
+**Generated outputs (in-tree only).** One generator, run at
+build and dev-start, writes exactly:
+
+- `plugins.generated.client.ts` — entries with lazy client
+  import thunks (`() => import(...)`), metadata literals;
+- `plugins.generated.server.ts` — same, server thunks only;
+- `services.generated.d.ts` — declaration merging for
+  provided services, so `ctx.<service>` is typed with zero
+  per-plugin augmentation;
+- the catalogue projections named above (panels, commands,
+  MCP tools, settings fragments, i18n namespaces, theme
+  vars, custom links), each derived from the same scan.
+
+Client output contains no server entry import and server
+output no client entry import (boundary gate checks the
+generated files, not just hand-written code). Every generated
+file carries a header naming the generator and a content
+hash of its inputs; hand-editing one fails verify because
+regeneration would differ. Generation is deterministic:
+entries sorted by plugin id, stable key order in metadata
+literals, no timestamps or absolute paths in output — the
+same folders produce byte-identical files on any machine,
+so `--check` mode (regenerate in memory, diff, exit nonzero
+on drift) is the gate, and a no-change regeneration writes
+nothing (no HMR loop, no dirty tree). Writes are atomic
+(temp file + rename) so a crashed generator never leaves a
+half-written index for the loader to read.
+
+**Composition.** One pure function is the whole merge, used
+identically for the build-time index, the `.data` runtime
+scan, and tests:
+
+```text
+composePluginIndex(discovered, persistedState, scope)
+  -> { entries, diagnostics }
+```
+
+`discovered` is the scan result in folder order (in-tree
+entries first, then `.data` entries, each group sorted by
+id — that concatenation is the folder order
+`resolvePluginLoadOrder` already expects as its tiebreak).
+`persistedState` is the existing `PluginEnableState`
+(install + account scope, sparse overrides). Composition
+does not reimplement scope resolution: it hands
+`available = discovered ids` and the persisted state to
+`resolvePluginLoadOrder` and attaches each resolved
+`{enabled, enabledSource, loadIndex}` to its entry. The
+loader then registers the composed availability through
+`registerPluginAvailability` and enables entries in
+`loadIndex` order, skipping disabled ones; Cordis `inject`
+still decides readiness (a consumer whose provider is
+disabled or absent stays PENDING with the reason visible,
+load order is preference, not a dependency guarantee).
+Persisted ids whose folder is absent produce no entry and
+are left untouched in state (re-adding the folder restores
+choice + position — already the enable-state contract);
+entries nobody placed keep folder order. Zero discovered
+plugins composes to an empty index and core boots — that is
+a supported composition, not an error.
+
+**Failure is per-entry, never whole-index.** Each problem is
+a named diagnostic carrying plugin id + reason, the entry is
+excluded, every other entry composes normally, and core
+boots: invalid id / folder-manifest id mismatch, unreadable
+or schema-invalid manifest, missing declared entry file,
+duplicate id (both claimants excluded — an in-tree plugin
+and a `.data` folder with the same id never silently shadow
+each other; the diagnostic names both paths), and
+incompatible provided-service version for a required
+`inject` (consumer composed but PENDING, reason named).
+Diagnostics surface in the plugins UI and server log; a
+diagnostic is never a crash and never a silent skip.
+
+**Regeneration triggers.** Build, dev-start, and (dev only)
+a watcher on `plugins/*/manifest.ts` + entry-file
+add/remove, debounced, regenerating only when the input
+hash changes. `.data` changes re-scan and re-compose at
+runtime through the same pure function and re-register
+availability; enabling/disabling/reordering never
+regenerates anything — those are persisted-state writes
+resolved at composition time. Adding a plugin is adding a
+folder: no registry, index, or catalogue file is edited by
+hand, ever (gate below).
+
+**Gates for this slice** (each a test, not a claim):
+
+- determinism: same fixture folders → byte-identical
+  generated files; `--check` passes on a clean tree and
+  fails on a hand-edited generated file;
+- zero plugins and one-plugin fixtures compose and boot
+  core (absent-plugin smoke matrix above);
+- duplicate id, invalid manifest, id mismatch, missing
+  entry: entry excluded, diagnostic named, siblings load;
+- persisted state round-trip: disable + reorder, remove
+  folder, re-add folder → same enabled choice and load
+  position; absent-folder ids survive composition;
+- client/server separation: generated client index imports
+  no server entry and vice versa;
+- zero outside edits: adding a fixture plugin folder is
+  the only change needed for it to appear in the composed
+  index, catalogues, and `services.generated.d.ts`.
+
 ### Typed services and cooperation
 
 Plugins never import each other (boundary gate, no
