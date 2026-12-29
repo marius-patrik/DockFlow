@@ -178,7 +178,7 @@ if (import.meta.main) {
     sha: option('--sha'),
     channel: args.includes('--channel') ? option('--channel') : 'stable',
     pubDate: new Date().toISOString(),
-    repoSlug: process.env.DOCKFLOW_GITHUB_REPO,
+    ...(process.env.DOCKFLOW_GITHUB_REPO ? { repoSlug: process.env.DOCKFLOW_GITHUB_REPO } : {}),
     assets: digests,
   });
   const out = args.includes('--out')
