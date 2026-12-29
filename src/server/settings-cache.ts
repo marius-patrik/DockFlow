@@ -19,6 +19,12 @@ export const settingsCache = createCacheAside<CachedSettings>({
   maxEntries: 512,
 });
 
-export function settingsCacheKey(userId: string): string {
-  return cacheKey({ tenantId: userId, namespace: 'settings', version: 1, id: 'self' });
+export function settingsCacheKey(userId: string, workspaceId?: string): string {
+  return cacheKey({
+    tenantId: userId,
+    ...(workspaceId ? { workspaceId } : {}),
+    namespace: 'settings',
+    version: 1,
+    id: 'self',
+  });
 }

@@ -90,6 +90,32 @@ describe('cache-aside (§17)', () => {
     ).toThrow('cache key requires tenant');
   });
 
+  test('workspace segment scopes the key and prefix-invalidates per workspace', async () => {
+    const key = cacheKey({
+      tenantId: 'user-1',
+      workspaceId: 'ws-9',
+      namespace: 'settings',
+      version: 1,
+      id: 'self',
+    });
+    expect(key).toBe('settings:v1:ws:ws-9:user-1:self');
+    expect(() =>
+      cacheKey({
+        tenantId: 'user-1',
+        workspaceId: ' ',
+        namespace: 'settings',
+        version: 1,
+        id: 'x',
+      }),
+    ).toThrow('workspace segment must not be empty');
+    const cache = createCacheAside<number>({ ttlMs: 1000, maxEntries: 10 });
+    await cache.get(key, async () => 1);
+    await cache.get('settings:v1:ws:ws-9:user-2:self', async () => 2);
+    await cache.get('settings:v1:ws:ws-10:user-1:self', async () => 3);
+    expect(cache.invalidatePrefix('settings:v1:ws:ws-9:')).toBe(2);
+    expect(cache.stats().entries).toBe(1);
+  });
+
   test('hit, TTL expiry, delete-on-write and stats', async () => {
     let now = 0;
     let loads = 0;
