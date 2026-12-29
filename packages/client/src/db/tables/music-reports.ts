@@ -1,4 +1,5 @@
-import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { musicShareComments } from './music-share-comments';
 import { musicShares } from './music-shares';
@@ -22,5 +23,7 @@ export const musicReports = pgTable(
     index('music_reports_reporter_idx').on(table.reporterId),
     index('music_reports_share_idx').on(table.shareId),
     index('music_reports_comment_idx').on(table.commentId),
+    // A report targets a share, optionally narrowed to one comment.
+    check('music_reports_has_target', sql`num_nonnulls(${table.shareId}, ${table.commentId}) >= 1`),
   ],
 );

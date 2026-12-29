@@ -168,6 +168,25 @@ export const musicRadioProcedures = {
       )
       .limit(1);
     if (existing) return { ...existing, hls: isHlsStream(existing.streamUrl), existed: true };
+    // Natural key (user, source, external_id) is unique in the schema
+    // (database.md §14): a directory station whose stream URL changed
+    // resolves to the saved row instead of violating the constraint.
+    if (normalized.externalId) {
+      const [byExternalId] = await db
+        .select()
+        .from(musicStations)
+        .where(
+          and(
+            eq(musicStations.userId, ctx.session.user.id),
+            eq(musicStations.source, normalized.source ?? 'custom'),
+            eq(musicStations.externalId, normalized.externalId),
+          ),
+        )
+        .limit(1);
+      if (byExternalId) {
+        return { ...byExternalId, hls: isHlsStream(byExternalId.streamUrl), existed: true };
+      }
+    }
     const [row] = await db
       .insert(musicStations)
       .values({ ...normalized, streamUrl, userId: ctx.session.user.id })

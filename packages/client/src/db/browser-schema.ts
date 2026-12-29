@@ -10,6 +10,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
@@ -37,8 +38,11 @@ export const browserHistory = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('browser_history_user_idx').on(table.userId, table.lastVisitedAt),
-    index('browser_history_user_url_idx').on(table.userId, table.url),
+    // Trailing id makes the retention-prune select (id, last_visited_at)
+    // index-only (§6 covering).
+    index('browser_history_user_idx').on(table.userId, table.lastVisitedAt, table.id),
+    uniqueIndex('browser_history_user_url_unique').on(table.userId, table.url),
+    check('browser_history_visit_count_positive', sql`${table.visitCount} >= 1`),
   ],
 );
 
@@ -84,6 +88,14 @@ export const browserDownloads = pgTable(
     check(
       'browser_downloads_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
+    ),
+    check(
+      'browser_downloads_status',
+      sql`${table.status} in ('downloading', 'complete', 'failed')`,
+    ),
+    check(
+      'browser_downloads_completed_after_created',
+      sql`${table.completedAt} is null or ${table.completedAt} >= ${table.createdAt}`,
     ),
   ],
 );

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   check,
   index,
   pgPolicy,
@@ -51,6 +52,10 @@ export const workspaces = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     slug: text('slug').notNull(),
+    /** 'personal' (one per user) | 'shared' (database.md §23). */
+    kind: text('kind').notNull().default('shared'),
+    /** Logical bytes charged to the workspace; reconciled by job (§9/§23). */
+    storageBytes: bigint('storage_bytes', { mode: 'number' }).notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
@@ -60,6 +65,8 @@ export const workspaces = pgTable(
     index('workspaces_owner_idx').on(table.ownerId),
     check('workspaces_name_nonempty', sql`length(btrim(${table.name})) > 0`),
     check('workspaces_slug_kebab', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check('workspaces_kind', sql`${table.kind} in ('personal', 'shared')`),
+    check('workspaces_storage_bytes_nonnegative', sql`${table.storageBytes} >= 0`),
     pgPolicy('workspaces_owner_all', {
       as: 'permissive',
       for: 'all',
@@ -182,6 +189,10 @@ export const workspaceInvites = pgTable(
     index('workspace_invites_email_idx').on(table.email),
     index('workspace_invites_created_by_idx').on(table.createdBy),
     index('workspace_invites_accepted_by_idx').on(table.acceptedBy),
+    // Hot subset: invites still claimable (database.md §6 partial indexes).
+    index('workspace_invites_pending_idx')
+      .on(table.workspaceId, table.expiresAt)
+      .where(sql`${table.acceptedAt} is null and ${table.revokedAt} is null`),
     check('workspace_invites_role', sql`${table.role} in ('admin', 'member')`),
     check('workspace_invites_token_hash', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check(

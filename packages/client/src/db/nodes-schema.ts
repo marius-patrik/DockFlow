@@ -51,6 +51,15 @@ export const nodes = pgTable(
     index('nodes_parent_idx').on(table.parentId),
     index('nodes_owner_parent_idx').on(table.ownerId, table.parentId),
     index('nodes_owner_kind_idx').on(table.ownerId, table.kind),
+    // Live folder listing: equality (owner, parent) then recency sort,
+    // trashed rows excluded from the index entirely (§6 partial).
+    index('nodes_live_parent_updated_idx')
+      .on(table.ownerId, table.parentId, table.updatedAt)
+      .where(sql`${table.deletedAt} is null`),
+    // Case-insensitive sibling lookup / quick-open by name (§6 expression).
+    index('nodes_live_parent_lower_name_idx')
+      .on(table.ownerId, table.parentId, sql`lower(${table.name})`)
+      .where(sql`${table.deletedAt} is null`),
     check('nodes_kind_nonempty', sql`length(trim(${table.kind})) > 0`),
     check('nodes_version_positive', sql`${table.version} >= 1`),
     check(

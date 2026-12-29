@@ -32,6 +32,8 @@ export const agentMessages = pgTable(
       .notNull()
       .references(() => conversations.id, { onDelete: 'cascade' }),
     seq: bigint('seq', { mode: 'number' }),
+    /** Client-minted id for idempotent send (§12); null for server rows. */
+    clientId: text('client_id'),
     role: text('role').notNull(),
     parts: jsonb('parts').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -39,6 +41,9 @@ export const agentMessages = pgTable(
   },
   (table) => [
     uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
+    uniqueIndex('chat_messages_conversation_client_idx')
+      .on(table.conversationId, table.clientId)
+      .where(sql`${table.clientId} is not null`),
     check('chat_messages_seq_positive', sql`${table.seq} is null or ${table.seq} > 0`),
     schemaVersionCheck('chat_messages', table.schemaVersion),
     jsonbSizeCheck('chat_messages', table.parts, 'parts'),

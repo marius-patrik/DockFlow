@@ -39,7 +39,17 @@ export const conversations = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('conversations_user_updated_idx').on(table.userId, table.updatedAt),
+    // Sidebar list (live) and trash list are disjoint hot subsets (§6).
+    index('conversations_user_updated_idx')
+      .on(table.userId, table.updatedAt, table.id)
+      .where(sql`${table.deletedAt} is null`),
+    index('conversations_user_trash_idx')
+      .on(table.userId, table.deletedAt, table.id)
+      .where(sql`${table.deletedAt} is not null`),
+    check(
+      'conversations_kind',
+      sql`${table.kind} in ('agent', 'acp', 'assistant', 'chat', 'percy')`,
+    ),
     check(
       'conversations_seq_cursor_range',
       sql`${table.lastSeq} >= 0 and ${table.lastReadSeq} >= 0 and ${table.lastReadSeq} <= ${table.lastSeq}`,
