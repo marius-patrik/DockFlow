@@ -2,10 +2,10 @@ import { Command, PanelBottom, PanelLeft, Redo2, Save, Undo2 } from 'lucide-reac
 import { LayoutGrid, RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { bindingLabel } from '@/lib/keybindings';
 import {
   openPanel,
-  PANEL_IDS,
   panelTitle,
   resetLayout,
   saveLayout,
@@ -94,7 +94,7 @@ export function buildViewActions(toggleSidebar: () => void): ToolbarAction[] {
       id: 'view.panels',
       label: 'Panels',
       icon: LayoutGrid,
-      submenu: PANEL_IDS.map((id) => ({
+      submenu: panelCatalogueIds().map((id) => ({
         id: `view.panel.${id}`,
         label: panelTitle(id),
         onSelect: () => openPanel(id),

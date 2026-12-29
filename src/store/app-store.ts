@@ -6,6 +6,7 @@ import { pushMru } from '@/lib/mru-tabs';
 import { keepPreviewOpen } from '@/lib/preview-tabs';
 import { toggleReadonlyPath } from '@/lib/readonly-editor';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
 export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';
@@ -354,8 +355,11 @@ export const useAppStore = create<AppState>()(
       requestGithubRepo: (fullName) => set({ githubRepoRequest: { fullName, nonce: Date.now() } }),
       requestExplorerReveal: (path) => set({ explorerRevealRequest: { path, nonce: Date.now() } }),
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
-      requestDbTable: (schema, table) =>
-        set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
+      requestDbTable: (schema, table) => {
+        // One record point for the switcher's table recents (UX §2).
+        recordRecentEntity({ kind: 'table', id: `${schema}.${table}`, label: table });
+        set({ dbTableRequest: { schema, table, nonce: Date.now() } });
+      },
       setActiveDatabaseTable: (table) => set({ activeDatabaseTable: table }),
       requestConversation: (id) => set({ conversationRequest: { id, nonce: Date.now() } }),
     }),

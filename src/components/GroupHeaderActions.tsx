@@ -18,13 +18,13 @@ import {
 import { toast } from '@/components/ui/toast';
 import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import {
   closeSecondaryPanel,
   closeSecondarySidebar,
   edgeAreaOfGroup,
   floatGroup,
   openPanelInGroup,
-  PANEL_IDS,
   panelTitle,
   pathFromPanelId,
 } from '@/lib/layout';
@@ -96,7 +96,7 @@ function NewTabMenu({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>Panels</DropdownMenuLabel>
-          {PANEL_IDS.map((id) => {
+          {panelCatalogueIds().map((id) => {
             const Icon = PANEL_ICONS[id];
             return (
               <DropdownMenuItem key={id} onClick={() => openPanelInGroup(id, group)}>

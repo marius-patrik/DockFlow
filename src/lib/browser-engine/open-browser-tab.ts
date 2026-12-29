@@ -1,3 +1,4 @@
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { browserPanelId } from './browser-panel-id';
 import { dockviewApi } from './dockview-api';
 import { newBrowserTabId } from './new-browser-tab-id';
@@ -9,6 +10,11 @@ import type { OpenBrowserTabOptions } from './open-browser-tab-options';
  * (shell integration listens for it; see integration notes).
  */
 export function openBrowserTab(options: OpenBrowserTabOptions = {}): string {
+  // One record point for the switcher's site recents (UX §2); private
+  // tabs and the new-tab page never record.
+  if (!options.private && options.url && options.url !== 'about:newtab') {
+    recordRecentEntity({ kind: 'site', id: options.url, label: options.title || options.url });
+  }
   const id = options.id ?? newBrowserTabId();
   const panelId = browserPanelId(id);
   const api = dockviewApi();

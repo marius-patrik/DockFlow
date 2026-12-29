@@ -494,6 +494,14 @@ export default {
     unsaved: 'Neuložené zmeny',
     favourite: 'Pridať do obľúbených',
     unfavourite: 'Odobrať z obľúbených',
+    untitledConversation: 'Konverzácia bez názvu',
+    kind: {
+      panel: 'Panel',
+      file: 'Súbor',
+      conversation: 'Chat',
+      table: 'Tabuľka',
+      site: 'Web',
+    },
   },
   pcbCanvas: {
     title: 'Plátno',
