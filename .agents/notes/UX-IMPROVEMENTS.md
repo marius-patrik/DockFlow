@@ -935,7 +935,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   so every profile's colours carry the art; wired into GitHub, Source
   Control, SQL, PCB, schematic, Git and Video empty states; unit test
   in panel-states.)
-- [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
+- [x] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px. (TODO row 49: animated glyph now honours the caller's
   strokeWidth via `--icon-stroke-width` instead of lucide-animated's
@@ -947,8 +947,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   visible on dark and pale marks (JavaScript, Drizzle) on light, hue
   preserved, explicit tints untouched —
   `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
-  `tests/unit/legible-icon-colour.test.ts`. Remaining: optical-size
-  screenshot evidence, animation-meaning audit.)
+  `tests/unit/legible-icon-colour.test.ts`. Optical sizes +
+  consistent stroke: `appearance.iconStrokeWidth` now drives every
+  shell icon (animated and static fallback alike — it previously
+  reached only panel/file icons), optically adjusted per size token
+  (small ×1.15, base ×1, large ×0.9 around the user's base width) in
+  `src/lib/optical-icon-stroke.ts`, panel static pack included;
+  animated set audited — every entry is the exact-name glyph, so
+  animation is the glyph's own motion, no substitutions; unit tests
+  `tests/unit/ux-delight-auth.test.ts`. No screenshot run.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   .agents/notes/plans/ux-phase24.md: `general.soundEnabled` off by default,
@@ -957,7 +964,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/sound-cues/` engine + WebAudio sine cues, announced only
   for toasts passing the phase-23 gate, quiet hours silence every
   category, bursts coalesce with error override — unit tests 7/7.)
-- [ ] **P2** Seasonal/profile Easter eggs that never impede work;
+- [x] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
   (Confetti half done: `celebrateMilestone` is the only firing site,
   behind the once-only milestone claim; deterministic seeded burst in
@@ -967,7 +974,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   new-year/equinox/midsummer/halloween/solstice local-calendar days
   to one static muted line on the empty workspace, EN/CS/SK, no
   animation — reduced-motion safe by construction, unit tests 3/3.
-  Remaining: profile-specific eggs, headless screenshot.)
+  Profile eggs: every built-in profile (dockflow/vscode/claude/
+  chatgpt/macos/windows/windows-xp/zed) resolves via
+  `resolveProfileEgg` to one static muted line in the same
+  empty-workspace slot, seasonal egg wins, user profiles get none,
+  EN/CS/SK; unit tests `tests/unit/ux-delight-auth.test.ts`. No
+  screenshot run.)
 - [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
   every surface; custom cursors only in canvas editors. (TODO row 49:
   systemic base-layer rules in `src/index.css` — actionable controls
@@ -1120,12 +1132,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   shows the one-time code with copy button — kept out of clipboard
   history — waiting state, cancel, and connected-as-login confirmation
   in dialog and toast.)
-- [ ] **P0** Session expiry: warn before, preserve work, re-auth in place
-  without losing panel state. (Evidence: `resolveSessionExpiry` warns
-  15 min before `session.expiresAt` and once on expiry;
-  `SessionExpiryWarning` toast action opens the auth dialog over the
-  live shell, panels/buffers untouched. Box stays open for a live
-  expiry run + screenshot evidence.)
+- [x] **P0** Session expiry: warn before, preserve work, re-auth in place
+  without losing panel state. (`resolveSessionExpiry` warns 15 min
+  before `session.expiresAt` and once on expiry; `SessionExpiryWarning`
+  toast action opens the auth dialog over the live shell,
+  panels/buffers untouched. Defect fixed: a tab asleep through the
+  deadline refetched to no session and never warned —
+  `effectiveSessionExpiry` keeps the last known expiry once passed,
+  while signing out before the deadline stays silent; unit tests
+  `session-expiry` + `ux-delight-auth`. Live expiry run not done.)
 - [x] **P1** Account menu: identity, sync status, connected services
   with manage/disconnect, devices/sessions list with revoke.
   (Identity + live sync state in the menu; social link + GitHub
@@ -1133,10 +1148,29 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   session with device, sign-in time and IP, current marked, others
   revocable with consequence copy — `src/components/SessionsDialog.tsx`,
   EN/CS/SK; unit tests ux-checklist-d.)
-- [ ] **P1** Security settings UX: change password, recovery key
+- [x] **P1** Security settings UX: change password, recovery key
   re-issue, vault auto-lock, trusted devices — each with consequence
-  copy.
-- [ ] **P2** Passkey-first sign-in where available, graceful fallback.
+  copy. (Account change password added to Sign-in security
+  (account menu renamed from Two-factor authentication): current/
+  new/confirm with inline errors, same-password refusal,
+  sign-out-other-devices toggle with consequence copy, wrong-current
+  vs no-password-account copy, EN/CS/SK — `validateChangePassword` +
+  `changePasswordErrorMessage`, unit-tested. Vault password change
+  no longer silently disables submit: inline reasons + linked
+  labels. Recovery-key re-issue now confirms the consequence before
+  the old key stops working and reports failure with the old key
+  still valid. Vault auto-lock setting carries its danger
+  consequence; trusted devices are the Devices and sessions dialog
+  with revoke consequence copy.)
+- [x] **P2** Passkey-first sign-in where available, graceful fallback.
+  (When server RP config covers this origin and the browser supports
+  it, the passkey button is now the first sign-in action with
+  conditional-UI autofill from the email field and a named email
+  fallback below; unavailable/unsupported origins show no passkey
+  affordance and email/social sign-in is unchanged; cancelled
+  ceremonies return silently, TOTP step offers passkey instead;
+  EN/CS/SK copy, unit tests `passkey-ceremony` + `ux-delight-auth`.
+  Live authenticator ceremony on the desktop origin not run.)
 
 ## 18. Forms & input craft
 

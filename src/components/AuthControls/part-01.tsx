@@ -339,7 +339,7 @@ export function AccountMenu({
       </DropdownMenuSub>
       <DropdownMenuItem onClick={() => setTwoFactorDialogOpen(true)}>
         <LogIn />
-        Two-factor authentication
+        Sign-in security
         {(session.user as { twoFactorEnabled?: boolean }).twoFactorEnabled ? (
           <span className="ml-auto text-xs text-muted-foreground">on</span>
         ) : null}

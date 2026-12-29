@@ -270,6 +270,15 @@ export default {
       continue: 'Otvoriť trezor',
       key: 'Kľúč na obnovenie',
       rotate: 'Nový kľúč na obnovenie…',
+      rotateConfirmTitle: 'Nahradiť kľúč na obnovenie?',
+      rotateConfirmBody:
+        'Váš súčasný kľúč na obnovenie okamžite prestane fungovať. Nový kľúč sa zobrazí raz — ak si ho neuložíte, nemožno ho zobraziť znova.',
+      rotateConfirmAction: 'Nahradiť kľúč na obnovenie',
+      rotateFailed: 'Kľúč na obnovenie nebol nahradený. Váš súčasný kľúč stále funguje.',
+      passwordTooShort: 'Použite aspoň {{count}} znakov.',
+      passwordRequired: 'Zadajte nové heslo trezoru.',
+      passwordConfirmRequired: 'Zopakujte nové heslo trezoru.',
+      passwordMismatch: 'Heslá sa nezhodujú.',
       rotatedDescription:
         'Starý kľúč na obnovenie už nefunguje. Nový kľúč sa zobrazuje raz — uložte ho na bezpečné miesto offline.',
       saveDescription:

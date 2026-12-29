@@ -10,6 +10,7 @@ import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
@@ -24,6 +25,7 @@ import {
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
+import { parseProfileState } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
@@ -103,6 +105,27 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     validPanelIds: PANEL_IDS,
   });
   const seasonalEgg = resolveSeasonalEgg(new Date());
+  // Profile egg shares the seasonal slot; the calendar wins (UX §14).
+  const profileStateSetting = useSetting<unknown>('appearance.profileState');
+  const profileEgg = seasonalEgg
+    ? null
+    : resolveProfileEgg(parseProfileState(profileStateSetting).activeProfileId);
+  const profileEggKey =
+    profileEgg === 'vscode'
+      ? 'launchpad.profileEggVscode'
+      : profileEgg === 'claude'
+        ? 'launchpad.profileEggClaude'
+        : profileEgg === 'chatgpt'
+          ? 'launchpad.profileEggChatgpt'
+          : profileEgg === 'macos'
+            ? 'launchpad.profileEggMacos'
+            : profileEgg === 'windows'
+              ? 'launchpad.profileEggWindows'
+              : profileEgg === 'windows-xp'
+                ? 'launchpad.profileEggWindowsXp'
+                : profileEgg === 'zed'
+                  ? 'launchpad.profileEggZed'
+                  : 'launchpad.profileEggDockflow';
   const seasonalEggKey =
     seasonalEgg === 'new-year'
       ? 'launchpad.seasonalNewYear'
@@ -150,11 +173,15 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
-        {seasonalEgg && (
+        {seasonalEgg ? (
           <p className="text-sm text-muted-foreground" data-seasonal-egg={seasonalEgg}>
             {t(seasonalEggKey)}
           </p>
-        )}
+        ) : profileEgg ? (
+          <p className="text-sm text-muted-foreground" data-profile-egg={profileEgg}>
+            {t(profileEggKey)}
+          </p>
+        ) : null}
         {!launchpad.returning && (
           <p className="max-w-md text-sm leading-ui text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}

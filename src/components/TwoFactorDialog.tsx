@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MultiStepProgress } from '@/components/MultiStepProgress';
 import { MultiStepSummary } from '@/components/MultiStepSummary';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -14,10 +15,16 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { passkey, twoFactor, useSession } from '@/lib/auth-client';
+import { changePassword, passkey, twoFactor, useSession } from '@/lib/auth-client';
+import { changePasswordErrorMessage } from '@/lib/auth-form/change-password-error-message';
 import { passkeyCeremonyOutcome } from '@/lib/auth-form/passkey-ceremony-outcome';
 import { passkeyDeleteWarning } from '@/lib/auth-form/passkey-delete-warning';
 import { passkeyEnrolReadiness } from '@/lib/auth-form/passkey-enrol-readiness';
+import { AUTH_PASSWORD_MIN_LENGTH } from '@/lib/auth-form/validate-auth-password';
+import {
+  type ChangePasswordError,
+  validateChangePassword,
+} from '@/lib/auth-form/validate-change-password';
 import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
 import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';
@@ -67,6 +74,14 @@ export function TwoFactorDialog({
   const [passkeyName, setPasskeyName] = useState('');
   const [passkeyNotice, setPasskeyNotice] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [pwCurrent, setPwCurrent] = useState('');
+  const [pwNext, setPwNext] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
+  const [pwRevokeOthers, setPwRevokeOthers] = useState(true);
+  const [pwErrors, setPwErrors] = useState<
+    Partial<Record<'current' | 'next' | 'confirm', ChangePasswordError>>
+  >({});
+  const [pwNotice, setPwNotice] = useState<string | null>(null);
 
   const refreshPasskeys = useCallback(async () => {
     const result = await passkey.listUserPasskeys();
@@ -109,6 +124,59 @@ export function TwoFactorDialog({
     await refreshPasskeys();
   };
 
+  const submitChangePassword = async () => {
+    const errors = validateChangePassword({
+      currentPassword: pwCurrent,
+      newPassword: pwNext,
+      confirmPassword: pwConfirm,
+    });
+    setPwErrors(errors);
+    setPwNotice(null);
+    if (Object.keys(errors).length > 0) return;
+    setBusy(true);
+    setError(null);
+    const result = await changePassword({
+      currentPassword: pwCurrent,
+      newPassword: pwNext,
+      revokeOtherSessions: pwRevokeOthers,
+    });
+    setBusy(false);
+    if (result.error) {
+      const failure = changePasswordErrorMessage(result.error);
+      setError(
+        failure === 'wrong-current'
+          ? t('accountSecurity.wrongCurrent')
+          : failure === 'no-password'
+            ? t('accountSecurity.noPassword')
+            : t('accountSecurity.changeFailed'),
+      );
+      return;
+    }
+    setPwCurrent('');
+    setPwNext('');
+    setPwConfirm('');
+    setPwNotice(t('accountSecurity.passwordChanged'));
+  };
+
+  const pwErrorText = (code: ChangePasswordError | undefined): string | null => {
+    switch (code) {
+      case 'current-required':
+        return t('accountSecurity.currentRequired');
+      case 'next-required':
+        return t('accountSecurity.newRequired');
+      case 'next-too-short':
+        return t('accountSecurity.newTooShort', { count: AUTH_PASSWORD_MIN_LENGTH });
+      case 'next-same-as-current':
+        return t('accountSecurity.newSameAsCurrent');
+      case 'confirm-required':
+        return t('accountSecurity.confirmRequired');
+      case 'confirm-mismatch':
+        return t('accountSecurity.confirmMismatch');
+      default:
+        return null;
+    }
+  };
+
   const secret = (() => {
     try {
       return new URL(totpUri).searchParams.get('secret') ?? '';
@@ -128,6 +196,11 @@ export function TwoFactorDialog({
       setError(null);
       setCopied(false);
       setFlowOrigin(null);
+      setPwCurrent('');
+      setPwNext('');
+      setPwConfirm('');
+      setPwErrors({});
+      setPwNotice(null);
     }
     onOpenChange(next);
   };
@@ -352,6 +425,93 @@ export function TwoFactorDialog({
                 </div>
               </div>
             )}
+            <div className="grid gap-2 rounded-md border p-3">
+              <p className="text-sm font-medium">{t('accountSecurity.passwordTitle')}</p>
+              <p className="text-sm text-muted-foreground">
+                {t('accountSecurity.passwordDescription')}
+              </p>
+              <div className="grid gap-1.5">
+                <Label htmlFor="account-current-password">
+                  {t('accountSecurity.currentPassword')}
+                </Label>
+                <Input
+                  id="account-current-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={pwCurrent}
+                  aria-invalid={pwErrors.current ? true : undefined}
+                  aria-describedby={pwErrors.current ? 'account-current-password-error' : undefined}
+                  onChange={(event) => setPwCurrent(event.target.value)}
+                />
+                {pwErrorText(pwErrors.current) ? (
+                  <p id="account-current-password-error" className="text-xs text-destructive">
+                    {pwErrorText(pwErrors.current)}
+                  </p>
+                ) : null}
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="account-new-password">{t('accountSecurity.newPassword')}</Label>
+                <Input
+                  id="account-new-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={pwNext}
+                  aria-invalid={pwErrors.next ? true : undefined}
+                  aria-describedby={pwErrors.next ? 'account-new-password-error' : undefined}
+                  onChange={(event) => setPwNext(event.target.value)}
+                />
+                {pwErrorText(pwErrors.next) ? (
+                  <p id="account-new-password-error" className="text-xs text-destructive">
+                    {pwErrorText(pwErrors.next)}
+                  </p>
+                ) : null}
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="account-confirm-password">
+                  {t('accountSecurity.confirmPassword')}
+                </Label>
+                <Input
+                  id="account-confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={pwConfirm}
+                  aria-invalid={pwErrors.confirm ? true : undefined}
+                  aria-describedby={pwErrors.confirm ? 'account-confirm-password-error' : undefined}
+                  onChange={(event) => setPwConfirm(event.target.value)}
+                />
+                {pwErrorText(pwErrors.confirm) ? (
+                  <p id="account-confirm-password-error" className="text-xs text-destructive">
+                    {pwErrorText(pwErrors.confirm)}
+                  </p>
+                ) : null}
+              </div>
+              <label htmlFor="account-revoke-others" className="flex items-start gap-2 text-sm">
+                <Checkbox
+                  id="account-revoke-others"
+                  checked={pwRevokeOthers}
+                  onCheckedChange={(checked) => setPwRevokeOthers(checked === true)}
+                />
+                <span className="grid gap-0.5">
+                  <span>{t('accountSecurity.revokeOtherSessions')}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t('accountSecurity.revokeOtherSessionsHint')}
+                  </span>
+                </span>
+              </label>
+              {pwNotice ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {pwNotice}
+                </p>
+              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void submitChangePassword()}
+              >
+                {t('accountSecurity.changePassword')}
+              </Button>
+            </div>
             {passwordField}
             {enabled ? (
               <MultiStepSummary

@@ -1702,7 +1702,7 @@ sections:
         step: 1
       - key: appearance.iconStrokeWidth
         label: Icon stroke width
-        description: Stroke width for static lucide icons (animated icons are fixed at 2).
+        description: Base stroke width for every icon, animated and static; small and large icons adjust optically around it.
         type: slider
         default: 2
         min: 1
