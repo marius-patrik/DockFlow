@@ -136,15 +136,17 @@ try {
     }
     return false;
   };
-  if (!(await visibleExactSignIn())) {
+  // Retry the expand: the toggle click can land before the shell
+  // finishes mounting (desktop verify flake, sign-in count 0).
+  for (let attempt = 0; attempt < 6 && !(await visibleExactSignIn()); attempt++) {
     const showSidebarButton = page
       .getByRole('button', { name: 'Show sidebar', exact: true })
       .first();
     if ((await showSidebarButton.count().catch(() => 0)) > 0) {
       await domClick(showSidebarButton);
-      await page.waitForTimeout(1500);
-      sidebarWasCollapsed = await visibleExactSignIn();
+      sidebarWasCollapsed = true;
     }
+    await page.waitForTimeout(1500);
   }
 
   // --- Sign in (create the fixed test account on first run) --------------
