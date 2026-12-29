@@ -1,4 +1,4 @@
-import { mkdir, open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   captionStatus,
@@ -10,18 +10,25 @@ import {
   mergeProviderCredentials,
   normalizeLanguage,
   openSubtitlesHash,
-  type ProviderCredentials,
   type ProviderSubtitleResult,
   parseSubtitleText,
   providerConfigStatus,
   rankAutoLoadCandidates,
   rankProviderResults,
-  resolveProviderCredentials,
   SUBTITLE_CHARSETS,
   validateCues,
 } from '@dockflow/client/lib/video-subtitles';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import {
+  legacyOpenSubtitlesFile,
+  readOpenSubtitlesUserCredentials,
+} from './opensubtitles/read-opensubtitles-credentials';
+import {
+  openSubtitlesEnvCredentials,
+  resolveOpenSubtitlesCredentials,
+} from './opensubtitles/resolve-opensubtitles-credentials';
+import { storeOpenSubtitlesCredentials } from './opensubtitles/store-opensubtitles-credentials';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -31,11 +38,12 @@ import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-pa
  * override, auto-load beside the media file, embedded-track extract,
  * save-alongside (host-gated), CC/teletext/font status, and
  * OpenSubtitles-class provider search/download by movie hash.
- * Credentials are a per-account user setting (subtitleProviderSet,
- * stored server-side only, never returned); OPENSUBTITLES_API_KEY /
+ * Credentials are the account's Keychain service key
+ * (keychain.serviceKeys, also editable here via subtitleProviderSet),
+ * encrypted per user and never returned; OPENSUBTITLES_API_KEY /
  * OPENSUBTITLES_USERNAME / OPENSUBTITLES_PASSWORD in .env remain a
- * server fallback. Without either, procedures say so plainly instead
- * of faking results. No key is hardcoded. Auto-MCP via video.*.
+ * server-secret fallback. Without either, procedures say so plainly
+ * instead of faking results. No key is hardcoded. Auto-MCP via video.*.
  */
 
 const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
@@ -100,53 +108,18 @@ const cueInput = z.object({
   text: z.string().max(2000),
 });
 
-function envCredentials(): ProviderCredentials {
-  return {
-    apiKey: process.env.OPENSUBTITLES_API_KEY ?? null,
-    username: process.env.OPENSUBTITLES_USERNAME ?? null,
-    password: process.env.OPENSUBTITLES_PASSWORD ?? null,
-  };
-}
-
 /**
- * Per-account provider credentials live server-side only (same pattern
- * as the parental PIN file): data/video-subtitle-provider/<user>.json,
- * mode 0600, never returned by any procedure — status booleans only.
- * Deliberately NOT a settings.yaml key: secrets must not ride the
- * synced/plaintext settings system.
+ * Per-account provider credentials are the Keychain `opensubtitles`
+ * service key (encrypted per user, status booleans only out). The
+ * Video surface edits the same row the Keychain panel shows; a legacy
+ * plaintext file migrates into it on read and is deleted.
  */
-function providerFile(userId: string): string {
-  const safe = userId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return path.join(process.cwd(), 'data', 'video-subtitle-provider', `${safe}.json`);
-}
-
-async function readUserCredentials(userId: string): Promise<ProviderCredentials> {
-  try {
-    const parsed = JSON.parse(await readFile(providerFile(userId), 'utf8')) as Partial<
-      Record<keyof ProviderCredentials, unknown>
-    >;
-    return mergeProviderCredentials(null, {
-      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : undefined,
-      username: typeof parsed.username === 'string' ? parsed.username : undefined,
-      password: typeof parsed.password === 'string' ? parsed.password : undefined,
-    });
-  } catch {
-    return { apiKey: null, username: null, password: null };
-  }
-}
-
-async function writeUserCredentials(userId: string, credentials: ProviderCredentials) {
-  const file = providerFile(userId);
-  if (!credentials.apiKey && !credentials.username && !credentials.password) {
-    await rm(file, { force: true });
-    return;
-  }
-  await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  await writeFile(file, JSON.stringify(credentials), { encoding: 'utf8', mode: 0o600 });
-}
-
-async function resolvedCredentials(userId: string) {
-  return resolveProviderCredentials(await readUserCredentials(userId), envCredentials());
+async function writeUserCredentials(
+  userId: string,
+  credentials: Parameters<typeof storeOpenSubtitlesCredentials>[1],
+) {
+  await storeOpenSubtitlesCredentials(userId, credentials);
+  await rm(legacyOpenSubtitlesFile(userId), { force: true });
 }
 
 async function providerFetch(
@@ -154,12 +127,12 @@ async function providerFetch(
   pathname: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const { apiKey: key } = await resolvedCredentials(userId);
+  const { apiKey: key } = await resolveOpenSubtitlesCredentials(userId);
   if (!key)
     throw new TRPCError({
       code: 'PRECONDITION_FAILED',
       message:
-        'Subtitle provider is not configured: add your own OpenSubtitles API key in Video → Subtitles (free key from opensubtitles.com), or set OPENSUBTITLES_API_KEY on the server. Local/auto-load subtitles work without it.',
+        'Subtitle provider is not configured: add your own OpenSubtitles API key in Keychain → Service keys or Video → Subtitles (free key from opensubtitles.com), or set OPENSUBTITLES_API_KEY on the server. Local/auto-load subtitles work without it.',
     });
   return fetch(`https://api.opensubtitles.com/api/v1${pathname}`, {
     ...init,
@@ -461,12 +434,12 @@ export const videoSubtitleProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const { username, password } = await resolvedCredentials(ctx.session.user.id);
+      const { username, password } = await resolveOpenSubtitlesCredentials(ctx.session.user.id);
       if (!username || !password)
         throw new TRPCError({
           code: 'PRECONDITION_FAILED',
           message:
-            'Subtitle download needs your OpenSubtitles account: add username + password in Video → Subtitles (or OPENSUBTITLES_USERNAME/PASSWORD on the server).',
+            'Subtitle download needs your OpenSubtitles account: add username + password in Keychain → Service keys or Video → Subtitles (or OPENSUBTITLES_USERNAME/PASSWORD on the server).',
         });
       const login = await providerFetch(ctx.session.user.id, '/login', {
         method: 'POST',
@@ -531,13 +504,16 @@ export const videoSubtitleProcedures = {
 
   /** Provider configuration status for the caller — booleans only. */
   subtitleProviderStatus: protectedProcedure.query(async ({ ctx }) =>
-    providerConfigStatus(await readUserCredentials(ctx.session.user.id), envCredentials()),
+    providerConfigStatus(
+      await readOpenSubtitlesUserCredentials(ctx.session.user.id),
+      openSubtitlesEnvCredentials(),
+    ),
   ),
 
   /**
-   * Save the caller's own provider credentials (user setting). A field
-   * left out keeps its saved value; an empty string clears that field.
-   * Secrets are stored server-side per account and never returned.
+   * Save the caller's own provider credentials into the Keychain
+   * service key. A field left out keeps its saved value; an empty
+   * string clears that field. Secrets never return to the client.
    */
   subtitleProviderSet: protectedProcedure
     .input(
@@ -549,16 +525,20 @@ export const videoSubtitleProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       const merged = mergeProviderCredentials(
-        await readUserCredentials(ctx.session.user.id),
+        await readOpenSubtitlesUserCredentials(ctx.session.user.id),
         input,
       );
       await writeUserCredentials(ctx.session.user.id, merged);
-      return providerConfigStatus(merged, envCredentials());
+      return providerConfigStatus(merged, openSubtitlesEnvCredentials());
     }),
 
   /** Remove every saved provider credential for the caller. */
   subtitleProviderClear: protectedProcedure.mutation(async ({ ctx }) => {
-    await rm(providerFile(ctx.session.user.id), { force: true });
-    return providerConfigStatus(null, envCredentials());
+    await writeUserCredentials(ctx.session.user.id, {
+      apiKey: null,
+      username: null,
+      password: null,
+    });
+    return providerConfigStatus(null, openSubtitlesEnvCredentials());
   }),
 };

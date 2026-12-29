@@ -15,7 +15,9 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { normalizeServiceKeyValue } from '@/lib/service-keys/normalize-service-key-value';
+import { encodeOpenSubtitlesCredential } from '@/lib/service-keys/opensubtitles-credential';
 import { resolveAiProviderConfig } from '@/lib/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '@/lib/service-keys/resolve-opensubtitles-config';
 import { resolveScrobbleConfig } from '@/lib/service-keys/resolve-scrobble-config';
 import { encodeScrobbleCredential } from '@/lib/service-keys/scrobble-credential';
 import { isScrobbleService, SCROBBLE_SERVICE_INFO } from '@/lib/service-keys/scrobble-service';
@@ -34,7 +36,8 @@ interface ServiceKeyStatus {
 /**
  * Keychain → Service keys (.agents/notes/plans/service-keys.md):
  * per-account API keys the server uses on the user's behalf (AI
- * provider, AcoustID). Encrypted per account server-side, never
+ * provider, AcoustID, scrobbling, OpenSubtitles). Encrypted per
+ * account server-side, never
  * returned — the card shows status + hint, saving replaces.
  */
 export function ServiceKeysSection() {
@@ -77,8 +80,11 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
   const [scrobbleBaseUrl, setScrobbleBaseUrl] = useState('');
   const [scrobbleEnabled, setScrobbleEnabled] = useState(true);
   const [authToken, setAuthToken] = useState('');
+  const [accountPassword, setAccountPassword] = useState('');
+  const [testResult, setTestResult] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const isAi = status.service === 'ai-provider';
+  const isOpenSubtitles = status.service === 'opensubtitles';
   const scrobbleService = isScrobbleService(status.service) ? status.service : null;
   const isScrobble = scrobbleService !== null;
   const isAudioscrobbler =
@@ -93,13 +99,16 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
         setDefaultModel(status.config.defaultModel);
       }
     }
+    if (isOpenSubtitles && typeof status.config.username === 'string') {
+      setUsername(status.config.username);
+    }
     if (isScrobble) {
       if (typeof status.config.username === 'string') setUsername(status.config.username);
       if (typeof status.config.apiKey === 'string') setApiKey(status.config.apiKey);
       if (typeof status.config.baseUrl === 'string') setScrobbleBaseUrl(status.config.baseUrl);
       setScrobbleEnabled(status.config.enabled !== false);
     }
-  }, [isAi, isScrobble, status.config]);
+  }, [isAi, isOpenSubtitles, isScrobble, status.config]);
 
   const invalidate = () =>
     void queryClient.invalidateQueries(trpc.keychain.serviceKeys.pathFilter());
@@ -107,6 +116,7 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
     trpc.keychain.serviceKeys.set.mutationOptions({
       onSuccess: () => {
         setValue('');
+        setAccountPassword('');
         setError(null);
         invalidate();
         toast.add({ title: t('keychain.serviceKeys.saved') });
@@ -148,6 +158,20 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
     }),
   );
 
+  const test = useMutation(
+    trpc.keychain.serviceKeys.test.mutationOptions({
+      onSuccess: (result) => {
+        setTestResult(result.message);
+        toast.add({
+          title: result.ok
+            ? t('keychain.serviceKeys.opensubtitles.testOk')
+            : t('keychain.serviceKeys.opensubtitles.testFailed'),
+        });
+      },
+      onError: (mutationError) => setError(mutationError.message),
+    }),
+  );
+
   const submit = () => {
     let normalized: string;
     let config: Record<string, unknown> = {};
@@ -156,6 +180,16 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
         normalized = normalizeServiceKeyValue(value);
         resolveAiProviderConfig({ provider, baseUrl, defaultModel });
         config = { provider, baseUrl, defaultModel };
+      } else if (isOpenSubtitles) {
+        const resolved = resolveOpenSubtitlesConfig({ username });
+        if (accountPassword && !resolved.username) {
+          throw new Error(t('keychain.serviceKeys.opensubtitles.usernameRequired'));
+        }
+        config = { username: resolved.username };
+        normalized = encodeOpenSubtitlesCredential({
+          apiKey: normalizeServiceKeyValue(value),
+          ...(accountPassword ? { password: accountPassword } : {}),
+        });
       } else if (isScrobble) {
         const resolved = resolveScrobbleConfig(scrobbleService ?? 'listenbrainz', {
           username,
@@ -193,7 +227,7 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
           {status.configured ? (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Check className="size-3.5 text-[var(--success)]" />
-              {isScrobble && status.connected
+              {(isScrobble || isOpenSubtitles) && status.connected
                 ? `${t('keychain.serviceKeys.scrobble.connected')} · ${t('keychain.serviceKeys.configured', { hint: status.hint ?? '' })}`
                 : t('keychain.serviceKeys.configured', { hint: status.hint ?? '' })}
             </span>
@@ -311,6 +345,40 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
           </div>
         </div>
       ) : null}
+      {isOpenSubtitles ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${fieldId}-username`}>
+              {t('keychain.serviceKeys.opensubtitles.username')}
+            </Label>
+            <Input
+              id={`${fieldId}-username`}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${fieldId}-password`}>
+              {t('keychain.serviceKeys.opensubtitles.password')}
+            </Label>
+            <Input
+              id={`${fieldId}-password`}
+              type="password"
+              value={accountPassword}
+              onChange={(event) => setAccountPassword(event.target.value)}
+              placeholder={
+                status.configured
+                  ? t('keychain.serviceKeys.opensubtitles.passwordKeepPlaceholder')
+                  : undefined
+              }
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+      ) : null}
       <div className="grid gap-1.5">
         <Label htmlFor={fieldId}>
           {isAudioscrobbler
@@ -363,6 +431,16 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
             {t('keychain.serviceKeys.remove')}
           </Button>
         ) : null}
+        {isOpenSubtitles && status.configured ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={test.isPending}
+            onClick={() => test.mutate({ service: status.service })}
+          >
+            {t('keychain.serviceKeys.opensubtitles.test')}
+          </Button>
+        ) : null}
         {isAudioscrobbler && status.configured && !status.connected ? (
           <Button
             size="sm"
@@ -374,6 +452,11 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
           </Button>
         ) : null}
       </div>
+      {isOpenSubtitles && testResult ? (
+        <p className="text-xs text-muted-foreground" role="status">
+          {testResult}
+        </p>
+      ) : null}
       {isAudioscrobbler && connecting ? (
         <div className="grid gap-1.5">
           <p className="text-xs text-muted-foreground">

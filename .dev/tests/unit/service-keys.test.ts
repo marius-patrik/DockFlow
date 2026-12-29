@@ -7,9 +7,15 @@ import {
   buildListenBrainzPayload,
 } from '../../../packages/client/src/lib/service-keys/build-scrobble-payload';
 import { normalizeServiceKeyValue } from '../../../packages/client/src/lib/service-keys/normalize-service-key-value';
+import { openSubtitlesConfigRecord } from '../../../packages/client/src/lib/service-keys/opensubtitles-config-record';
+import {
+  decodeOpenSubtitlesCredential,
+  encodeOpenSubtitlesCredential,
+} from '../../../packages/client/src/lib/service-keys/opensubtitles-credential';
 import { parseAcoustIdResponse } from '../../../packages/client/src/lib/service-keys/parse-acoustid-response';
 import { parseFpcalcOutput } from '../../../packages/client/src/lib/service-keys/parse-fpcalc-output';
 import { resolveAiProviderConfig } from '../../../packages/client/src/lib/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '../../../packages/client/src/lib/service-keys/resolve-opensubtitles-config';
 import { resolveScrobbleConfig } from '../../../packages/client/src/lib/service-keys/resolve-scrobble-config';
 import { scrobbleConfigRecord } from '../../../packages/client/src/lib/service-keys/scrobble-config-record';
 import {
@@ -19,13 +25,15 @@ import {
 import { isScrobbleService } from '../../../packages/client/src/lib/service-keys/scrobble-service';
 import { serviceKeyHint } from '../../../packages/client/src/lib/service-keys/service-key-hint';
 import { isServiceKeyService } from '../../../packages/client/src/lib/service-keys/service-key-types';
+import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
 import { signAudioscrobblerParams } from '../../../packages/server/src/scrobble/sign-audioscrobbler-params';
 
 describe('service key catalogue', () => {
   test('known services resolve, unknown names are refused', () => {
     expect(isServiceKeyService('ai-provider')).toBe(true);
     expect(isServiceKeyService('acoustid')).toBe(true);
-    expect(isServiceKeyService('opensubtitles')).toBe(false);
+    expect(isServiceKeyService('opensubtitles')).toBe(true);
+    expect(isServiceKeyService('not-a-service')).toBe(false);
   });
   test('pasted keys trim and hint shows only the last four', () => {
     expect(normalizeServiceKeyValue('  sk-live-1234567890abcd\n')).toBe('sk-live-1234567890abcd');
@@ -246,5 +254,57 @@ describe('scrobble service keys (row 11)', () => {
       )
       .digest('hex');
     expect(signAudioscrobblerParams({ ...params, format: 'json' }, 'shared-secret')).toBe(expected);
+  });
+});
+
+describe('OpenSubtitles service key (row 7)', () => {
+  test('credential codec round-trips key + password and reads a bare key', () => {
+    const encoded = encodeOpenSubtitlesCredential({ apiKey: 'key-123456', password: 'pw' });
+    expect(decodeOpenSubtitlesCredential(encoded)).toEqual({
+      apiKey: 'key-123456',
+      password: 'pw',
+    });
+    expect(decodeOpenSubtitlesCredential('bare-key-123')).toEqual({ apiKey: 'bare-key-123' });
+    expect(decodeOpenSubtitlesCredential('{}')).toEqual({});
+    expect(decodeOpenSubtitlesCredential('')).toEqual({});
+  });
+  test('username config trims, rejects spaces and stores only when set', () => {
+    expect(resolveOpenSubtitlesConfig({ username: ' viewer ' })).toEqual({ username: 'viewer' });
+    expect(resolveOpenSubtitlesConfig({})).toEqual({ username: '' });
+    expect(() => resolveOpenSubtitlesConfig({ username: 'two words' })).toThrow('no spaces');
+    expect(openSubtitlesConfigRecord({ username: 'viewer' })).toEqual({ username: 'viewer' });
+    expect(openSubtitlesConfigRecord({ username: '' })).toEqual({});
+  });
+  test('connection test proves login, key-only search and unconfigured states', async () => {
+    const calls: string[] = [];
+    const okFetch = (async (url: string) => {
+      calls.push(String(url));
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    await expect(
+      testOpenSubtitlesConnection(
+        { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
+        okFetch,
+      ),
+    ).resolves.toMatchObject({ ok: true, searchReady: true, downloadReady: true });
+    expect(calls[0]).toContain('/login');
+    await expect(
+      testOpenSubtitlesConnection(
+        { apiKey: 'key-123456', username: null, password: null },
+        okFetch,
+      ),
+    ).resolves.toMatchObject({ ok: true, searchReady: true, downloadReady: false });
+    expect(calls[1]).toContain('/subtitles?');
+    await expect(
+      testOpenSubtitlesConnection({ apiKey: null, username: null, password: null }, okFetch),
+    ).resolves.toMatchObject({ ok: false, searchReady: false, downloadReady: false });
+    const rejected = (async () => new Response('{}', { status: 403 })) as typeof fetch;
+    const failed = await testOpenSubtitlesConnection(
+      { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
+      rejected,
+    );
+    expect(failed.ok).toBe(false);
+    expect(failed.message).not.toContain('key-123456');
+    expect(failed.message).not.toContain('pw');
   });
 });

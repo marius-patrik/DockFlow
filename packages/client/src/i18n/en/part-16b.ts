@@ -40,6 +40,18 @@ export default {
         description:
           'Scrobbles recorded plays to Libre.fm (or your own GNU FM instance via the base URL). Save the API key and shared secret, then connect to authorise Dockflow.',
       },
+      opensubtitles: {
+        title: 'OpenSubtitles',
+        description:
+          'Searches and downloads subtitles in Video. Free API key from opensubtitles.com; add your account username and password for downloads. Leaving the password blank keeps the saved one.',
+        username: 'Username',
+        password: 'Account password',
+        passwordKeepPlaceholder: 'Leave blank to keep the saved password',
+        usernameRequired: 'Add your OpenSubtitles username beside the password.',
+        test: 'Test connection',
+        testOk: 'OpenSubtitles connection works',
+        testFailed: 'OpenSubtitles connection failed',
+      },
       scrobble: {
         username: 'Username',
         apiKey: 'API key',

@@ -1,6 +1,6 @@
 # Per-user service keys in Keychain — contract
 
-Status: implemented (AI provider, AcoustID, Last.fm/ListenBrainz/Libre.fm scrobbling); the catalogue is the
+Status: implemented (AI provider, AcoustID, Last.fm/ListenBrainz/Libre.fm scrobbling, OpenSubtitles); the catalogue is the
 general mechanism other services join by adding one entry.
 
 ## Mechanism
@@ -60,6 +60,17 @@ general mechanism other services join by adding one entry.
   `music.scrobble` is off; per-service submitted/skipped/failed
   results ride the response, private listening never scrobbles, and
   `.env` holds no scrobble keys.
+
+- OpenSubtitles (`opensubtitles`): config carries the account
+  username; the encrypted value carries the API key plus the account
+  password (search needs the key, download logs in with username +
+  password). Replacing the key keeps the saved password unless a new
+  one is saved. `video.subtitleSearch|subtitleDownload` resolve the
+  account key first with the `OPENSUBTITLES_*` env fallback, the
+  Video → Subtitles fields edit the same Keychain row, and a legacy
+  plaintext provider file migrates into the encrypted row on first
+  read and is deleted. `keychain.serviceKeys.test` live-checks the
+  saved key/account and reports status only.
 
 ## GitHub PAT sign-in
 
