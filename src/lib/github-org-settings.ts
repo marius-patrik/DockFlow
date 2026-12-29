@@ -1,6 +1,6 @@
 /**
  * Pure organisation-settings logic (Repository parity slice 21,
- * docs/parity/github.md §12): the member-privilege catalogue GitHub
+ * .agents/requirements/github.md §12): the member-privilege catalogue GitHub
  * exposes on PATCH /orgs/{org}, Actions-permissions normalisation,
  * secret/variable name + visibility rules, audit-log phrase building
  * and SAML/SSO state summarising. No I/O — the server procedures in

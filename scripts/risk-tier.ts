@@ -55,8 +55,8 @@ export function classifyRisk(files: string[]): RiskVerdict {
     files.every(
       (f) =>
         f.endsWith('.md') &&
-        !f.startsWith('.agents/notes/adr/') &&
-        !f.startsWith('.agents/notes/adr/'),
+        !f.startsWith('.agents/decisions/') &&
+        !f.startsWith('.agents/decisions/'),
     )
   ) {
     // Docs-only is tier 0 unless a tier-3 rule already fired (AGENTS/ADR).

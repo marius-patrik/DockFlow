@@ -1,6 +1,6 @@
 /**
  * Copper zones, keepouts and copper graphics (slice 24,
- * docs/parity/kicad.md §5): zone settings normalisation, zone manager
+ * .agents/requirements/kicad.md §5): zone settings normalisation, zone manager
  * ordering, corner smoothing, hatched fill lines, thermal-relief spokes,
  * Clipper2-backed zone fill (clearance cutouts around foreign copper,
  * thermal/solid/none pad connection, higher-priority and keepout

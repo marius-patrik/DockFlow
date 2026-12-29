@@ -1,7 +1,7 @@
 # Sheet slice 10 — Cells structural operations
 
 Status: built (2026-12-27), merge-pending. Parity: Home → Cells section of
-`.agents/notes/parity/sheet.md` (insert/delete cells, rows, columns, sheets;
+`.agents/requirements/sheet.md` (insert/delete cells, rows, columns, sheets;
 clear; row height / column width + AutoFit; hide/unhide; rename,
 move/copy sheet; tab colour; reference updating).
 

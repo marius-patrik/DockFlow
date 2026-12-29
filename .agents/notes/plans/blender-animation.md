@@ -1,6 +1,6 @@
 # Blender Animation — slice 31 (§13 core)
 
-Contract for parity §13 (.agents/notes/parity/blender.md). Stacked on slice 30
+Contract for parity §13 (.agents/requirements/blender.md). Stacked on slice 30
 (armature, §12). No new dependencies, no profile special cases.
 Compound parity boxes stay unchecked with slice annotations.
 

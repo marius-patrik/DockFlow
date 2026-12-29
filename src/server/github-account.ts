@@ -4,7 +4,7 @@ import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
- * GitHub account settings (parity slice 10, docs/parity/github.md §1;
+ * GitHub account settings (parity slice 10, .agents/requirements/github.md §1;
  * contract docs/plans/github-client.md): SSH authentication + signing
  * keys, GPG keys, email addresses (+ primary-email privacy), blocked
  * users, social accounts, and Sponsors state. Personal access tokens

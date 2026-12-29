@@ -1,7 +1,7 @@
 # Music metadata & artwork depth (slice 29)
 
 Contract for the Metadata & artwork parity section
-(`.agents/notes/parity/music.md`). Slice 6 delivered the core fields, facets and
+(`.agents/requirements/music.md`). Slice 6 delivered the core fields, facets and
 single/batch editor; this slice completes the depth around them without
 new dependencies: ffprobe/ffmpeg and sharp are already in the stack,
 MusicBrainz and Cover Art Archive are free and keyless.

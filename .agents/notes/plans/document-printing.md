@@ -1,7 +1,7 @@
 # Document — Printing (§18)
 
 Contract for the §18 Printing slice of
-`.agents/notes/parity/document.md`. Stacked on
+`.agents/requirements/document.md`. Stacked on
 `agent/document-parity-slice17` (§17, 327 checked / 462 open on
 branch). Disjoint from the merge-pending §5 Design, §7 References,
 §8 Mailings, §12 Sections, §13 Style Sets, §14 Tables, §15 Lists

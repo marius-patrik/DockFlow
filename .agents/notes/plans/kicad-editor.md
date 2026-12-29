@@ -216,7 +216,7 @@ history; `src/lib/kicad/schematic-editor.ts`,
 edit sidebar section; contract `.agents/notes/plans/kicad-schematic-editor.md`)
 implemented
 2026-12-27; tracked in
-`.agents/notes/parity/kicad.md`. Positive statements only;
+`.agents/requirements/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.
 

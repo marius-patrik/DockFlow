@@ -1,6 +1,6 @@
 # Video slice 21 — Extensions, Scripting & Control Interfaces (§25)
 
-Contract, built against `.agents/notes/parity/video.md` §25 (8 boxes). No new
+Contract, built against `.agents/requirements/video.md` §25 (8 boxes). No new
 dependencies; no profile special cases. All procedures auto-project as
 MCP tools. Extensions are **declarative data, never arbitrary code**:
 the Lua-extension equivalent is a sandboxed manifest (URL matchers,

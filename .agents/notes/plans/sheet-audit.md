@@ -2,7 +2,7 @@
 
 Status: implemented 2026-12-28. Parity 171 → 180 checked / 681 open
 (9 boxes). Base: `origin/dev` (slice 17 Themes landed). Parity:
-`.agents/notes/parity/sheet.md` Formulas > Formula Auditing. No new
+`.agents/requirements/sheet.md` Formulas > Formula Auditing. No new
 dependencies, no profile special cases, all processing server-side,
 no secondary panel header (sidebar section like slices 11–17).
 Form follows function.

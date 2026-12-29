@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub security surfaces (parity slice 12,
- * docs/parity/github.md §15): SPDX SBOM parsing for the dependency
+ * .agents/requirements/github.md §15): SPDX SBOM parsing for the dependency
  * graph, dependency-review change summaries, Dependabot config
  * validation, advisory input parsing, and push-protection bypass
  * request normalisation (that endpoint family has no Octokit method

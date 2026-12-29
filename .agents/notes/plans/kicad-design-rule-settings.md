@@ -1,6 +1,6 @@
 # KiCad design-rule settings depth — slice 36 contract
 
-Status: built (2026-12-27), parity 400/131. Parity: `.agents/notes/parity/kicad.md` §5
+Status: built (2026-12-27), parity 400/131. Parity: `.agents/requirements/kicad.md` §5
 "Design rules and constraints" remainder — global constraints
 (clearance/track/via and hole-to-hole/copper-to-edge/silk), net class
 colours and visibility, teardrop settings (global, per net class, per

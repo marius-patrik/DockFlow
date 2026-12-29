@@ -3,7 +3,7 @@
 Status: built 2026-12-27. Remaining CAD import work is PLAN
 BACKLOG rows 64-66 (dwg2dxf provisioning/verification, proprietary
 format status notes); current parity counts live in
-`.agents/notes/parity/fusion360.md`.
+`.agents/requirements/fusion360.md`.
 
 ## Scope
 

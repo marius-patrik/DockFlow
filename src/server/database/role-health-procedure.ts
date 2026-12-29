@@ -44,7 +44,7 @@ function attrsOf(name: string, row: RoleRow | undefined): RoleAttrs {
 
 /**
  * Migrator/app/panel role-separation health for the built-in Postgres
- * (docs/parity/database.md §5). Host-access only: role attributes are
+ * (.agents/requirements/database.md §5). Host-access only: role attributes are
  * infrastructure detail. Saved connections return `applicable: false` —
  * their role model belongs to that server, not Dockflow's deployment.
  * Read-only catalog queries; passwords/URLs never leave the server.

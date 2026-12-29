@@ -7,7 +7,7 @@ export default defineConfig({
   dbCredentials: {
     // Migrations run as the migrator role (table owner) when configured;
     // the app pool keeps using DATABASE_URL as the non-owner app role
-    // (docs/parity/database.md §5). Falls back to DATABASE_URL for
+    // (.agents/requirements/database.md §5). Falls back to DATABASE_URL for
     // single-role local dev.
     url:
       process.env.MIGRATION_DATABASE_URL ??

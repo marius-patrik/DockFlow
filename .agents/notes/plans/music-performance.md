@@ -1,6 +1,6 @@
 # Plan + contract: Music performance & scale (slice 25)
 
-Status: implemented 2026-12-27 (see `.agents/notes/parity/music.md`
+Status: implemented 2026-12-27 (see `.agents/requirements/music.md`
 Performance & scale).
 
 ## Goal

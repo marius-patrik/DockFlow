@@ -1,6 +1,6 @@
 # Document Layout tab (§6) — plan & contract
 
-Status: landed slice (2026-12-27) — §6 Page Setup/Columns/Breaks/Line Numbers/Hyphenation/Paragraph numeric; Arrange is next. Parity: `.agents/notes/parity/document.md` §6.
+Status: landed slice (2026-12-27) — §6 Page Setup/Columns/Breaks/Line Numbers/Hyphenation/Paragraph numeric; Arrange is next. Parity: `.agents/requirements/document.md` §6.
 
 ## Scope of this slice
 

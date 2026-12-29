@@ -37,7 +37,7 @@ budgets/baselines/ratchets — measure and report real numbers.
 5. **God-file splits** per `.agents/notes/CODE-QUALITY.md`, one
    panel/domain per change when next touched.
 6. **Single-source docs.** Rules in `.agents/AGENTS.md`, requirements
-   in `.agents/PRD.md`, decisions in `.agents/notes/adr/`, queue in
+   in `.agents/PRD.md`, decisions in `.agents/decisions/`, queue in
    `.agents/PLAN.md`; other notes state current facts/next actions
    and link instead of restating. Audited by reading, not string
    gates.

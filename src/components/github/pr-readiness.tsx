@@ -24,7 +24,7 @@ import { relativeTime, selectClassName, useInvalidateGitHub } from './shared';
 
 /**
  * Pull-request merge readiness card + expandable check rows (parity
- * slice 15, docs/parity/github.md §6): mergeability guidance, update
+ * slice 15, .agents/requirements/github.md §6): mergeability guidance, update
  * branch, auto-merge, merge queue, CODEOWNERS + required-review state,
  * linked closing issues, and check output/annotations with re-run.
  * All data and actions go through integrations.github* procedures.

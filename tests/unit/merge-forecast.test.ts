@@ -12,7 +12,7 @@ describe('merge forecast', () => {
     expect(isHotFile('src/lib/help/whats-new.ts')).toBe(true);
     expect(isHotFile('.agents/PLAN.md')).toBe(true);
     expect(isHotFile('src/i18n/cs.ts')).toBe(true);
-    expect(isHotFile('docs/parity/github.md')).toBe(true);
+    expect(isHotFile('.agents/requirements/github.md')).toBe(true);
     expect(isHotFile('src/panels/MusicPanel.tsx')).toBe(false);
     expect(isHotFile('src/lib/help/other.ts')).toBe(false);
   });

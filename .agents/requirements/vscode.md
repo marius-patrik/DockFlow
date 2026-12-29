@@ -429,8 +429,8 @@
 - [x] Setting `workbench.preferredLightColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
 - [x] Setting `workbench.preferredDarkColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredDarkColorTheme` (profile id, account-level outside profile buckets); Theme System + OS dark activates that profile
 - [x] Setting `workbench.preferredLightColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredLightColorTheme` (profile id, account-level outside profile buckets); Theme System + OS light activates that profile
-- [x] Setting `workbench.preferredDarkColorTheme` (settings batch 3, docs/plans/vscode-settings-batch3.md)
-- [x] Setting `workbench.preferredLightColorTheme` (settings batch 3, docs/plans/vscode-settings-batch3.md)
+- [x] Setting `workbench.preferredDarkColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
+- [x] Setting `workbench.preferredLightColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
 - [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver

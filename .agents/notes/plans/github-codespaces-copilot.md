@@ -1,6 +1,6 @@
 # GitHub Codespaces + Copilot settings (Repository slice 26)
 
-Contract for `.agents/notes/parity/github.md` §16 "Codespaces settings, Copilot settings".
+Contract for `.agents/requirements/github.md` §16 "Codespaces settings, Copilot settings".
 
 ## Surface
 

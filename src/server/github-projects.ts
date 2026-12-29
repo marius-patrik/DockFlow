@@ -19,7 +19,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub Projects (ProjectV2) procedures (parity slice 11,
- * docs/parity/github.md §13; contract docs/plans/github-client.md).
+ * .agents/requirements/github.md §13; contract docs/plans/github-client.md).
  * GraphQL server-side with the signed-in user's token; auto-MCP via the
  * integrations router spread in src/server/trpc.ts. Views and workflows
  * are read-only in GitHub's GraphQL API (workflow delete excepted);

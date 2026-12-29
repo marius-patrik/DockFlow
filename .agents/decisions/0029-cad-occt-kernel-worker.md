@@ -26,4 +26,4 @@ as an MCP tool (ADR-0028), so agents model with exactly human control.
   API process and document stay intact. Worker restarts lazily.
 - Sketch constraint solving (planegcs), fillets/booleans beyond
   join/cut, assemblies, FEA (CalculiX) and CAM land in later slices
-  against `.agents/notes/parity/fusion360.md`.
+  against `.agents/requirements/fusion360.md`.

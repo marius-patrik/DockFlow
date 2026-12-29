@@ -1,7 +1,7 @@
 # Plan + contract: Slide app (PowerPoint parity)
 
 Patrik chose custom Slide editor + PptxGenJS export + pptx parser import
-(2026-12-27). Checklist: `.agents/notes/parity/slide.md` (596 items).
+(2026-12-27). Checklist: `.agents/requirements/slide.md` (596 items).
 
 ## Contract
 

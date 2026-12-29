@@ -1,6 +1,6 @@
 # Sheet slice 13 — Insert > Tables (bound Table objects)
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/parity/sheet.md` Insert >
+Status: implemented 2026-12-27. Parity: `.agents/requirements/sheet.md` Insert >
 Tables. No new dependencies, no profile special cases. Stacks on
 slice 12 (Styles): the table-style gallery/options engine there now
 binds to a real Table object.

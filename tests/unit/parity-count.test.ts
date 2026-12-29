@@ -30,16 +30,16 @@ describe('countCheckboxes', () => {
 describe('collectParityCounts', () => {
   test('discovers every parity file plus styling/UX checklists', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'parity-count-'));
-    mkdirSync(path.join(root, '.agents/notes/parity'), { recursive: true });
-    writeFileSync(path.join(root, '.agents/notes/parity/alpha.md'), '- [x] a\n- [ ] b\n');
-    writeFileSync(path.join(root, '.agents/notes/parity/beta.md'), '- [ ] c\n');
-    writeFileSync(path.join(root, '.agents/notes/parity/notes.txt'), '- [x] ignored\n');
+    mkdirSync(path.join(root, '.agents/requirements'), { recursive: true });
+    writeFileSync(path.join(root, '.agents/requirements/alpha.md'), '- [x] a\n- [ ] b\n');
+    writeFileSync(path.join(root, '.agents/requirements/beta.md'), '- [ ] c\n');
+    writeFileSync(path.join(root, '.agents/requirements/notes.txt'), '- [x] ignored\n');
     writeFileSync(path.join(root, '.agents/notes/STYLING-ENGINE.md'), '- [x] s\n- [x] t\n');
     // UX-IMPROVEMENTS.md absent: skipped, not an error.
     const counts = collectParityCounts(root);
     expect(counts.map((c) => c.file)).toEqual([
-      '.agents/notes/parity/alpha.md',
-      '.agents/notes/parity/beta.md',
+      '.agents/requirements/alpha.md',
+      '.agents/requirements/beta.md',
       '.agents/notes/STYLING-ENGINE.md',
     ]);
     expect(totalParityCounts(counts)).toEqual({ file: 'total', done: 3, open: 2, total: 5 });
@@ -48,7 +48,7 @@ describe('collectParityCounts', () => {
   test('real repo: all fifteen parity files + styling + UX counted', () => {
     const root = path.resolve(import.meta.dir, '../..');
     const counts = collectParityCounts(root);
-    expect(counts.filter((c) => c.file.startsWith('.agents/notes/parity/'))).toHaveLength(15);
+    expect(counts.filter((c) => c.file.startsWith('.agents/requirements/'))).toHaveLength(15);
     expect(counts.some((c) => c.file === '.agents/notes/STYLING-ENGINE.md')).toBe(true);
     expect(counts.some((c) => c.file === '.agents/notes/UX-IMPROVEMENTS.md')).toBe(true);
     for (const c of counts) expect(c.total).toBe(c.done + c.open);

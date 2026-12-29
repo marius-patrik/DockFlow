@@ -1,6 +1,6 @@
 /**
  * Pure pull-request merge-readiness logic (parity slice 15,
- * docs/parity/github.md §6): CODEOWNERS parsing/matching, merge-state
+ * .agents/requirements/github.md §6): CODEOWNERS parsing/matching, merge-state
  * guidance, required-review state, closing-keyword references and
  * check-run helpers. No I/O — the server feeds it Octokit/GraphQL data
  * and the client renders the result.

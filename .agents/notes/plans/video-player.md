@@ -255,7 +255,7 @@ pending). Slice 5 implemented (network breadth: HLS/DASH/progressive
 direct, RTSP/RTMP/SRT/RTP/FTP/WebDAV/radio relay to HLS, podcast +
 Icecast). Slice 4 implemented (convert profiles incl. custom API profiles, batch queue of 2 encoder slots with progress/log-tail/cancel, trim/split-by-chapters/merge-with-re-encode-fallback/extract audio-subs-frames, text-subtitle burn-in + watermark, loudnorm + two-pass; realtime record copy/transcode with split + scheduled recording daily/weekly; stream-out tokenised HLS with tee-to-file and RTMP/SRT/UDP/RTP push; sidebar Convert·Record·Stream section + job list. Jobs/schedules are in-memory server state: survive panel close, not API restart — persistence pending. Bitmap-subtitle burn-in on convert, progressive-HTTP sout, custom-profile editor UI pending). Slice 3 implemented (library scan + filename parse, playlists manual/smart/M3U, watch state/continue watching, bookmarks, stats; unit tests video-library). Slice 2 implemented (ABR ladder 1080–240 + master playlist + quality menu, burn-in bitmap/text subtitles, deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server filter chain, audio-track switching, snapshot, storyboard seek preview, chapter markers/menu; smoke covers ladder/burn/ABR/snapshot/storyboard). Slice 1 (2026-12-27, Patrik approved the
 researched picks + explicitly approved proceeding past the install
-execution-risk flag). Parity target: `.agents/notes/parity/video.md` (474 items).
+execution-risk flag). Parity target: `.agents/requirements/video.md` (474 items).
 Server-processing rule (ADR-0017): the server probes, remuxes,
 transcodes, converts subtitles; the client is a playback surface +
 input — **the server decides and prepares every byte the client
@@ -656,7 +656,7 @@ the shared AI sourcing decision (Image D4), not separately.
    D4); spike direct/remux/transcode start + seek latency, x264
    realtime factor at 720p/1080p on this VM, MKV→fMP4 remux seek
    accuracy, JASSUB render check; extend `scripts/verify.ts` parity
-   counter to all `.agents/notes/parity/*.md` (today only sheet/slide/document
+   counter to all `.agents/requirements/*.md` (today only sheet/slide/document
    — shared slice-0 debt). Exit: measured numbers recorded in §5.4.
 1. **Player core**: panel + routing, open file/URL, probe, direct +
    remux pipeline, transport/seek/rate/volume, audio/subtitle track

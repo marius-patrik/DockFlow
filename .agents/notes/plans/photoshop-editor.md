@@ -5,7 +5,7 @@ sharp + custom brush. Panel `image`, WebGPU 256px tile renderer, layers
 (add/delete/reorder/visibility/blend/opacity), brush/eraser server engine,
 PSD open/save (ag-psd), sharp import/composite/PNG export, MCP tools via
 `image.*` tRPC auto-exposure. Slice-1 backing store is full-canvas layer
-PNGs behind the document contract; content-addressed tile store is next. Parity target: `.agents/notes/parity/photoshop.md` (602 items, 0 checked).
+PNGs behind the document contract; content-addressed tile store is next. Parity target: `.agents/requirements/photoshop.md` (602 items, 0 checked).
 Dependency choices below are **options for Patrik's decision** (binding rule:
 discuss dependencies first); recommendations are marked, nothing is chosen
 until Patrik picks. Server-processing rule (ADR-0017) applies throughout;

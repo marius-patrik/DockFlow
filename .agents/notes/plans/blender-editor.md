@@ -366,7 +366,7 @@ edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
 proportional/mirror compose in modal tools, bevel profile/taper
-objects, curve pen/draw tools, multi-object editing. Parity checklist: `.agents/notes/parity/blender.md` (715 boxes,
+objects, curve pen/draw tools, multi-object editing. Parity checklist: `.agents/requirements/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 
@@ -570,7 +570,7 @@ Principled parameters for glTF/FBX/USD preview surface).
 ## 6. Sequencing (viewport + modelling first)
 
 Each slice flips its parity boxes only with verification (§8). Slices
-land top-down through `.agents/notes/parity/blender.md` sections.
+land top-down through `.agents/requirements/blender.md` sections.
 
 0. **Decisions + spikes.** Patrik picks D1–D7 (§7). Spikes: viewport
    orbit/select/transform on a 1M-tri glTF; sculpt stroke T1 prediction

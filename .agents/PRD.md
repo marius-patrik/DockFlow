@@ -15,8 +15,9 @@ server-side processing. This file states what the product is, what it
 does now, and its intended direction. Rules and conventions live in
 `.agents/AGENTS.md`; the work list and orchestration live in
 `.agents/PLAN.md` (root `PLAN.md` symlink); architecture decisions live
-in `.agents/notes/adr/`; feature-by-feature parity detail lives in
-`.agents/notes/parity/`; design contracts live in
+in `.agents/decisions/`; feature-by-feature parity detail lives in
+`.agents/requirements/`; implemented-surface contracts live in
+`.agents/contracts/`, with detailed slice contracts in
 `.agents/notes/plans/`. Every change that adds or removes a panel or
 feature, or changes a requirement or product status, updates this file
 in the same change. Statuses are honest: `done` = implemented and
@@ -38,7 +39,7 @@ Tauri native shell (`apps/native/`). Each app aims at parity with the
 best dedicated tool for its job (VS Code, TablePlus, 1Password,
 Word/Excel/PowerPoint, Photoshop, Illustrator, KiCad, Fusion 360,
 Blender, Spotify/Apple Music, VLC), tracked feature-by-feature in
-`.agents/notes/parity/`. Parity work is currently deferred behind the
+`.agents/requirements/`. Parity work is currently deferred behind the
 client-working freeze (§10); the checklists remain the parity record.
 
 ## 2. Users and access
@@ -157,7 +158,7 @@ Problems, Remote, 3D Model, PCB, CAD, Music, Video, Preferences,
 Appearance, and Layout editor. Dynamic tabs add per-file editor tabs
 (`editor:<path>`), per-page browser tabs, search editors, extra
 terminal sessions, and per-file document tabs. Parity counts below are
-the checklist state in `.agents/notes/parity/` at this revision;
+the checklist state in `.agents/requirements/` at this revision;
 compound boxes flip only when every clause verifies.
 
 ### 5.1 Explorer — done
@@ -204,7 +205,7 @@ Explore discovery, revert/cherry-pick, GitHub Enterprise hostname
 support, Codespaces and Copilot settings, and EN/CS/SK throughout.
 Links open in-app; "Open in browser tab" is an explicit context action
 targeting Dockflow's Browser tab. Parity 171/176
-(`.agents/notes/parity/github.md`); contract
+(`.agents/requirements/github.md`); contract
 `.agents/notes/plans/github-client.md`. Connection options are in §7.
 
 ### 5.5 Terminal — done
@@ -225,7 +226,7 @@ AES-256-GCM-encrypted passwords; the built-in Dockflow Postgres is the
 default connection. App-internal tables stay hidden and unreachable —
 raw SQL runs under a restricted role — until the machine-owner account
 reveals them in Preferences. Parity 33/191
-(`.agents/notes/parity/database.md`); the database-foundations wiring
+(`.agents/requirements/database.md`); the database-foundations wiring
 programme runs after TODO zero (§10).
 
 ### 5.7 Diagram — partial
@@ -313,7 +314,7 @@ pandoc; PDF export goes through Typst. PDF mode renders and annotates
 with pdf.js and runs form fill, merge, split, reorder, and redaction
 on the server. Templates, page setup with header/footer, and autosave
 to workspace and account. Word parity 560/800
-(`.agents/notes/parity/document.md`). ADR-0016.
+(`.agents/requirements/document.md`). ADR-0016.
 
 ### 5.12 Sheet — partial
 
@@ -326,7 +327,7 @@ cell operations with reference rewriting, Home formatting and styles,
 bound tables with structured references, outline groups and subtotals,
 hyperlinks and symbols), xlsx/CSV/TSV round-trip, templates, and
 Postgres persistence. Excel parity 240/865
-(`.agents/notes/parity/sheet.md`); contract
+(`.agents/requirements/sheet.md`); contract
 `.agents/notes/plans/sheet-app.md`.
 
 ### 5.13 Slide — partial
@@ -339,7 +340,7 @@ with click-stepped animations and auto-advance. The server exports
 PPTX (including transition/animation XML) and imports PresentationML
 (tables, charts, notes, transitions, animations); persistence is
 Postgres plus localStorage. PowerPoint parity 267/596
-(`.agents/notes/parity/slide.md`); contract
+(`.agents/requirements/slide.md`); contract
 `.agents/notes/plans/slide-app.md`.
 
 ### 5.14 Image — partial
@@ -354,7 +355,7 @@ scripting, workspaces and a panel catalogue, collaboration with
 role-enforced shared editing and share-for-review links, print and
 prepress, metadata and ICC colour management, and broad format
 support including PSD. Photoshop parity checklist
-`.agents/notes/parity/photoshop.md` (748 compound boxes, flipping as
+`.agents/requirements/photoshop.md` (748 compound boxes, flipping as
 each clause verifies); plan and contract
 `.agents/notes/plans/photoshop-editor.md`.
 
@@ -370,7 +371,7 @@ Shaper), path operations, colour and gradient depth, align depth,
 trace/perspective/data/automation, 3D and web export, formats and
 print/prepress depth, a view system (rulers/grid/guides/zoom/
 navigator), and a full preferences catalogue. Illustrator parity
-491/718 (`.agents/notes/parity/illustrator.md`); contract
+491/718 (`.agents/requirements/illustrator.md`); contract
 `.agents/notes/plans/illustrator-editor.md`.
 
 ### 5.16 PCB — partial
@@ -386,7 +387,7 @@ and fabrication drawings, job sets), import/export for other EDA
 formats, Python scripting and a headless CLI, project lifecycle with
 autosave/backups/recovery, and file-format round-trip fidelity for
 `.kicad_sch`/`.kicad_pcb`/`.kicad_pro`/`.kicad_sym`/`.kicad_mod`.
-KiCad parity 456/531 (`.agents/notes/parity/kicad.md`); contract
+KiCad parity 456/531 (`.agents/requirements/kicad.md`); contract
 `.agents/notes/plans/kicad-editor.md`.
 
 ### 5.17 CAD — partial
@@ -404,7 +405,7 @@ documents/projects with versioning and branching, collaboration with
 share links and presence, and broad import/export (STEP, IGES, STL,
 3MF, OBJ, glTF, DXF, and more) through a server-side OpenCascade
 kernel. Fusion 360 parity 627/749
-(`.agents/notes/parity/fusion360.md`); contract
+(`.agents/requirements/fusion360.md`); contract
 `.agents/notes/plans/fusion360-editor.md`, ADR-0029.
 
 ### 5.18 3D Model — partial
@@ -420,7 +421,7 @@ NLA, drivers, shape keys), grease pencil, rendering and compositor
 settings with pass catalogues, motion tracking and masking, a video
 sequencer, and scripting/add-ons with a sandboxed Python-subset
 interpreter. Blender parity checklist
-`.agents/notes/parity/blender.md` (731 compound boxes, flipping as
+`.agents/requirements/blender.md` (731 compound boxes, flipping as
 each clause verifies); contract `.agents/notes/plans/blender-editor.md`.
 
 ### 5.19 Music — partial
@@ -437,7 +438,7 @@ import/export, discovery and enrichment, social sharing with privacy
 controls, multi-device remote control, offline downloads with quality
 tiers, free and legal remote sources with licence badges, library
 health tools, and accessibility including voice commands and podcast
-transcripts. Parity 364/492 (`.agents/notes/parity/music.md`);
+transcripts. Parity 364/492 (`.agents/requirements/music.md`);
 contract `.agents/notes/plans/music-app.md`. Full MIDI parity is later
 direction (§10).
 
@@ -454,7 +455,7 @@ capture, UPnP/DLNA cast and media server, interface customisation,
 VLC hotkeys, privacy and safety controls, effects and filters, an
 encoding matrix, and stated hard limits (DRM/EME, proprietary audio
 formats, disc protection) with live client probe verdicts and
-workarounds. Parity 382/474 (`.agents/notes/parity/video.md`);
+workarounds. Parity 382/474 (`.agents/requirements/video.md`);
 contract `.agents/notes/plans/video-player.md`.
 
 ### 5.21 Problems — done
@@ -582,7 +583,7 @@ list implements.
   tenancy, identity, search projection, and the contracts in
   `.agents/notes/plans/database-contracts.md`), then backlog
   programmes one at a time. Parity programmes are deferred until then;
-  the checklists in `.agents/notes/parity/` remain the record.
+  the checklists in `.agents/requirements/` remain the record.
 - **Under review, approval deferred:** the Cordis plugin system (each
   plugin package removable, disableable, and addable at runtime, one
   manifest projecting its surfaces, typed services and events, core

@@ -1,6 +1,6 @@
 # Sheet slice 11 — Home Font, Alignment, Number formatting
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/parity/sheet.md` Home >
+Status: implemented 2026-12-27. Parity: `.agents/requirements/sheet.md` Home >
 Font + Alignment + Number. Stacked on slice 10
 (`agent/sheet-parity-slice10`). No new dependencies, no profile special
 cases.

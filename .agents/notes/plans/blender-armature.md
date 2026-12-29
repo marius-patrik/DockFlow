@@ -1,6 +1,6 @@
 # Blender Armature & Rigging — slice 30 (§12 core)
 
-Contract for parity §12 (.agents/notes/parity/blender.md). Stacked on slice 29
+Contract for parity §12 (.agents/requirements/blender.md). Stacked on slice 29
 (physics, §11). No new dependencies, no profile special cases.
 Compound parity boxes stay unchecked with slice annotations.
 

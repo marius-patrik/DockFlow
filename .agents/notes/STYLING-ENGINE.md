@@ -166,7 +166,7 @@ motion/transparency).
   `workbench.statusBar.visible`, layout controls, Customize Layout
   menu, profiles (settings/keybindings/snippets/extensions per
   profile), `window.zoomLevel`, density via font sizes, custom CSS
-  only via extensions. Full inventory: `.agents/notes/parity/vscode.md`.
+  only via extensions. Full inventory: `.agents/requirements/vscode.md`.
 
 ## 1.5 Claude (claude.ai / desktop)
 
@@ -784,7 +784,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Editor palette incl. syntax (22 vars), Monaco theme derived
   from vars, profiles re-theme live
 - [x] Terminal palette (20 vars), cursor style/blink settings
-- [x] Full VS Code token-colour key coverage (see parity/vscode
+- [x] Full VS Code token-colour key coverage (see requirements/vscode
   §29) mapped onto editor vars (22 new `--editor-*` syntax vars —
   constant/property/parameter/namespace/enum/member/type-parameter/
   builtin/decorator/macro/event/readonly/regexp/escape/unit/invalid/
@@ -914,7 +914,7 @@ parameter values. Every row must be a Dockflow parameter:
   knip, unit + e2e; CI green is the gate, sizes/latency measured and
   reported with no budget/baseline gate
 - [x] Frozen acceptance tests + zero-defect gates
-- [x] Parity counter covers every `.agents/notes/parity/*.md` + this file
+- [x] Parity counter covers every `.agents/requirements/*.md` + this file
   (`scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
 - [x] Headless screenshot diff per profile vs reference set

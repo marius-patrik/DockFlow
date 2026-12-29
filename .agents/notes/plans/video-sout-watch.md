@@ -1,6 +1,6 @@
 # Video slice 19 — Stream output completion + watch together (§21, §20 HW status)
 
-Contract for parity `.agents/notes/parity/video.md` §21 (all boxes), the §20
+Contract for parity `.agents/requirements/video.md` §21 (all boxes), the §20
 hardware-encoder status box, and the §32 watch-together box. No new
 dependencies; no profile special cases; every procedure auto-projects
 as an MCP tool.

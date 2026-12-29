@@ -1,6 +1,6 @@
 # KiCad custom design rules (`.kicad_dru`) — slice 35 contract
 
-Status: built (2026-12-27), parity 394/137. Parity: `.agents/notes/parity/kicad.md` §5
+Status: built (2026-12-27), parity 394/137. Parity: `.agents/requirements/kicad.md` §5
 "Design rules and constraints" (custom rules, rule constraints ×3,
 rule editor, rule tester).
 

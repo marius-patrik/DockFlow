@@ -12,7 +12,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub Codespaces + Copilot settings (Repository slice 26,
- * docs/parity/github.md §16; contract
+ * .agents/requirements/github.md §16; contract
  * docs/plans/github-codespaces-copilot.md). Codespaces list/create/
  * start/stop/delete/update, machine types, user development-environment
  * secrets (sealed-box encrypted server-side), and organisation Copilot

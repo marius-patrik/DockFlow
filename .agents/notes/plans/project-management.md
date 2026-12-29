@@ -1,7 +1,7 @@
 # Project Management app — plan + contracts
 
 Status: plan only, deferred (PLAN DECISIONS row 143; do not implement until approved). Parity checklist:
-`.agents/notes/parity/project-management.md` (175 items, 0 checked).
+`.agents/requirements/project-management.md` (175 items, 0 checked).
 Reference union Jira/Linear/Asana/ClickUp/MS Project/Monday/Notion.
 Dependency choices to discuss with Patrik before adding any (standing rule);
 default plan adds **zero new deps** — verified in `package.json`

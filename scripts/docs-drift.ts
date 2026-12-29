@@ -14,10 +14,10 @@ const root = path.resolve(import.meta.dir, '..');
 const problems: string[] = [];
 
 // ADR index completeness + status on every index line.
-const adrFiles = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).map((f) =>
+const adrFiles = globSync('.agents/decisions/[0-9]*.md', { cwd: root }).map((f) =>
   path.basename(f),
 );
-const index = readFileSync(path.join(root, '.agents/notes/adr/README.md'), 'utf8');
+const index = readFileSync(path.join(root, '.agents/decisions/README.md'), 'utf8');
 for (const f of adrFiles) {
   if (!index.includes(`(${f})`)) problems.push(`ADR not indexed: ${f}`);
 }
@@ -26,7 +26,7 @@ for (const line of index.split('\n')) {
   if (line.startsWith('- [ADR-')) {
     if (!m) problems.push(`ADR index line malformed: ${line.slice(0, 80)}`);
     else {
-      if (!existsSync(path.join(root, '.agents/notes/adr', m[1]!)))
+      if (!existsSync(path.join(root, '.agents/decisions', m[1]!)))
         problems.push(`ADR index points at missing file: ${m[1]}`);
       if (!/accepted|superseded|deprecated|proposed/i.test(m[2]!))
         problems.push(`ADR index line lacks status: ${line.slice(0, 80)}`);
@@ -37,7 +37,7 @@ for (const line of index.split('\n')) {
 // Broken relative links in the docs agents actually load.
 const linkSources = [
   '.agents/AGENTS.md',
-  '.agents/notes/adr/README.md',
+  '.agents/decisions/README.md',
   ...globSync('.agents/notes/plans/*.md', { cwd: root }),
 ];
 let linksChecked = 0;

@@ -13,7 +13,7 @@ import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
- * GitHub insights + packages (parity slice 13, docs/parity/github.md
+ * GitHub insights + packages (parity slice 13, .agents/requirements/github.md
  * §3 Insights / §8 Packages; contract docs/plans/github-client.md).
  * Insights aggregates the statistics + traffic endpoints (pulse,
  * contributors, commit activity, code frequency, participation,

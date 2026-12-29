@@ -102,16 +102,16 @@ const docFiles = [
   '.agents/PRD.md',
   '.agents/PLAN.md',
   'PLAN.md',
-  '.agents/notes/adr/README.md',
+  '.agents/decisions/README.md',
 ];
 for (const f of inSection('docs') ? docFiles : []) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }
-const adrCount = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).length;
+const adrCount = globSync('.agents/decisions/[0-9]*.md', { cwd: root }).length;
 if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 
 // --- Parity counts (informational; parity itself is not a gate yet) -----
-// Every .agents/notes/parity/*.md discovered by listing, plus the styling/UX
+// Every .agents/requirements/*.md discovered by listing, plus the styling/UX
 // checklists (scripts/parity-count.ts, §Y).
 if (inSection('docs')) {
   const counts = collectParityCounts(root);

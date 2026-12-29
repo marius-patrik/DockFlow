@@ -394,7 +394,7 @@ patterns, colour management/soft proof.
 Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
-`.agents/notes/parity/illustrator.md` (714 boxes, 28 sections); parity means every
+`.agents/requirements/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**
 follow the standing rule: options with trade-offs first, install after
 Patrik picks. This plan installs nothing and implements nothing.

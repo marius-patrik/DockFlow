@@ -1,6 +1,6 @@
 # Sheet slice 18 — Insert > Charts core
 
-Status: implemented 2026-12-28. Parity: `.agents/notes/parity/sheet.md` Insert >
+Status: implemented 2026-12-28. Parity: `.agents/requirements/sheet.md` Insert >
 Charts (largest remaining Insert backlog). No new dependencies.
 
 Note: origin/dev carried union-merge artefacts from the cell-styles

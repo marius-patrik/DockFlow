@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub code browsing (parity slice 8,
- * docs/parity/github.md §3): Monaco language detection, CSV/TSV and
+ * .agents/requirements/github.md §3): Monaco language detection, CSV/TSV and
  * notebook previews, language-share maths, permalinks and clone
  * commands. No I/O — unit-tested in tests/unit/github-code.test.ts.
  * URLs follow the connected host (github.com or GHES, slice 41).

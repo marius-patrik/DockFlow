@@ -1,6 +1,6 @@
 # Music browsing depth (slice 36)
 
-Contract for closing Library browsing boxes in `.agents/notes/parity/music.md`.
+Contract for closing Library browsing boxes in `.agents/requirements/music.md`.
 No new dependencies, no profile special cases.
 
 ## Engine (`src/lib/music-browsing-depth.ts`, pure)

@@ -1,7 +1,7 @@
 # Document Insert > Links (Word parity §3)
 
 Status: implemented 2026-12-27. Contract for the Links section of
-`.agents/notes/parity/document.md` §3 (hyperlink, bookmark, cross-reference).
+`.agents/requirements/document.md` §3 (hyperlink, bookmark, cross-reference).
 No new dependencies: the link mark is `@tiptap/extension-link`
 (already a direct dependency, previously reached through StarterKit).
 

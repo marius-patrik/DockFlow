@@ -1,6 +1,6 @@
 # Music privacy, safety & legal (slice 26)
 
-Contract for `.agents/notes/parity/music.md` § Privacy, safety & legal.
+Contract for `.agents/requirements/music.md` § Privacy, safety & legal.
 No new dependencies. Everything below is general mechanism, no
 profile special cases; every new procedure auto-projects as MCP.
 

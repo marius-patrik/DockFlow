@@ -1,7 +1,7 @@
 # Document Insert > Illustrations > Pictures (Word parity §3)
 
 Status: implemented 2026-12-27. Contract for the Pictures core of
-`.agents/notes/parity/document.md` §3 Illustrations (stock/online pictures,
+`.agents/requirements/document.md` §3 Illustrations (stock/online pictures,
 shapes, icons, SmartArt, charts, screenshot and 3D models stay open;
 EMF/WMF have no decoder on the VM and are refused with a plain error).
 

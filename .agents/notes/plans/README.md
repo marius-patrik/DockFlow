@@ -5,7 +5,9 @@ DECISIONS). This directory holds the detailed plan or contract
 behind a PLAN row, a governing system contract, or a module
 contract that code or notes link to. Product requirements live in
 `.agents/PRD.md`; rules live in `.agents/AGENTS.md`; remaining
-parity work lives in `.agents/notes/parity/`.
+parity work lives in `.agents/requirements/`; every implemented panel
+and system has its current contract in `.agents/contracts/`, which
+links the detailed plans here.
 
 ## Retention rule
 

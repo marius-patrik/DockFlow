@@ -1,6 +1,6 @@
 # Vector slice 21 — Colour system depth (§8)
 
-Status: built 2026-12-27 (parity 347 → 361/714, 14 boxes flipped). Parity: `.agents/notes/parity/illustrator.md` §8
+Status: built 2026-12-27 (parity 347 → 361/714, 14 boxes flipped). Parity: `.agents/requirements/illustrator.md` §8
 (swatches/colour definition, Colour Guide, Recolor/Edit Colours).
 Gradient stops/annotator/freeform/mesh, patterns, eyedropper tool,
 colour management/soft proof and licensed Pantone books stay annotated

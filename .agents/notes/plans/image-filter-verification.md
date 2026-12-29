@@ -1,6 +1,6 @@
 # Image slice 20 — filter-by-filter verification (§35)
 
-Contract for Photoshop parity §35 (`.agents/notes/parity/photoshop.md`): every named
+Contract for Photoshop parity §35 (`.agents/requirements/photoshop.md`): every named
 filter exists as a real server pixel engine, runs destructively and as a
 smart filter, and is verified against a deterministic reference image.
 

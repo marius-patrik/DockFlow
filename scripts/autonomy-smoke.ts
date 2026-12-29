@@ -29,7 +29,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 // Risk tiers
-check('docs-only is tier 0', classifyRisk(['.agents/notes/plans/x.md']).tier === 0);
+check('docs-only is tier 0', classifyRisk(['docs/plans/x.md']).tier === 0);
 check('ordinary code is tier 1', classifyRisk(['src/panels/FilesPanel.tsx']).tier === 1);
 check('schema is tier 2', classifyRisk(['src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);

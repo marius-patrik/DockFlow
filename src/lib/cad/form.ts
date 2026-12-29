@@ -1,6 +1,6 @@
 /**
  * Form / T-spline sculpting engine (Fusion parity §6, slice 33;
- * contracts .agents/notes/plans/cad-form-sculpting.md and
+ * contracts docs/plans/cad-form-sculpting.md and
  * docs/plans/cad-form.md). Two pure quad control-net models share
  * this module: the primitive-net model (formPrimitiveNet +
  * operation replay + analysis) and the editable-body model

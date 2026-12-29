@@ -19,7 +19,7 @@ import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
- * GitHub security surfaces (parity slice 12, docs/parity/github.md §15;
+ * GitHub security surfaces (parity slice 12, .agents/requirements/github.md §15;
  * contract docs/plans/github-client.md): security policy file +
  * private vulnerability reporting, repository advisories
  * (create/edit/publish/close, CVE request), dependency graph (SBOM

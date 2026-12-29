@@ -3,7 +3,7 @@
 Status: implemented 2026-12-27 (see `.agents/notes/plans/music-app.md`).
 
 Contract for the Library — sources & ingestion remainder in
-`.agents/notes/parity/music.md`: duplicate detection with a keep-best flow,
+`.agents/requirements/music.md`: duplicate detection with a keep-best flow,
 missing-file detection with relink suggestions, a corrupt/unreadable
 quarantine list, per-source storage quota/usage, and backup/restore
 of the library database + playlists. No new dependencies; ffprobe and

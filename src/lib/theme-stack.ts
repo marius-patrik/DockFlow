@@ -54,7 +54,7 @@
  * profile state carries a settings snapshot per profile bucket, a
  * switch captures the outgoing profile's live values and restores the
  * incoming profile's, and tweaks never leak across profiles.
- * See docs/adr/0024-stacking-themes-profiles.md.
+ * See .agents/decisions/0024-stacking-themes-profiles.md.
  */
 
 export type {

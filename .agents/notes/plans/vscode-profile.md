@@ -1,6 +1,6 @@
 # VS Code profile — exact-match plan + contract
 
-> Parity checklist: `.agents/notes/parity/vscode.md` (652 boxes at creation,
+> Parity checklist: `.agents/requirements/vscode.md` (652 boxes at creation,
 > 2026-12-27). This plan is the contract for making the VS Code profile
 > look and behave **exactly** like VS Code. Patrik, 2026-12-27: "vs code
 > mode should look exactly like vscode thats the test case for the
@@ -107,7 +107,7 @@ The acceptance test is comparative, not impressionistic:
    git changes, problems), fixed window size (1600×1000), Dark Modern,
    default VS Code layout. Reference screenshots from real VS Code
    (Patrik's 2026-12-27 set covers activity-bar variants; capture the
-   fixture set once, store under `.agents/notes/parity/vscode-reference/`).
+   fixture set once, store under `.agents/requirements/vscode-reference/`).
 2. **Geometry assertions** (headless, measured DOM): activity bar 48px,
    sidebar 300px, tab bar 35px, status bar 22px, tree rows 22px,
    title bar height, panel header height, icon sizes 24px activity /
@@ -132,7 +132,7 @@ The acceptance test is comparative, not impressionistic:
    reproduces exact match; switching away/back restores layout; user
    tweaks on top survive.
 
-Boxes in `.agents/notes/parity/vscode.md` flip only when their item passes the
+Boxes in `.agents/requirements/vscode.md` flip only when their item passes the
 relevant part of this test in the live client, with method/date noted.
 
 ## Slices

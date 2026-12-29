@@ -1,6 +1,6 @@
 # Sheet slice 14 — Data > Outline & Subtotal
 
-Status: implemented 2026-12-27. Parity 126 → 134 checked / 720 open (8 boxes incl. SUBTOTAL filtered-rows). Parity: `.agents/notes/parity/sheet.md` Data >
+Status: implemented 2026-12-27. Parity 126 → 134 checked / 720 open (8 boxes incl. SUBTOTAL filtered-rows). Parity: `.agents/requirements/sheet.md` Data >
 Outline (7 open boxes). No new dependencies, no profile special
 cases. Stacks on slice 13 (Tables).
 

@@ -24,7 +24,7 @@ import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
  * GitHub revert / cherry-pick procedures (Repository parity
- * slice 24, docs/parity/github.md §4). GitHub's API has no revert
+ * slice 24, .agents/requirements/github.md §4). GitHub's API has no revert
  * or cherry-pick operation, so the server does what github.com's
  * Revert button does, with real git: partial-clone the repository
  * into a throwaway directory under data/, check out the target

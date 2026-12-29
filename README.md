@@ -8,7 +8,7 @@ function, and everything is configurable through general mechanisms.
 Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as
 `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS work list; root `PLAN.md`
-symlink), `.agents/notes/adr/` (decisions), `.agents/notes/plans/`
+symlink), `.agents/decisions/` (decisions), `.agents/notes/plans/`
 (plan + contract per system), `.agents/notes/IMPROVEMENTS.md`
 (prioritised improvement proposals).
 

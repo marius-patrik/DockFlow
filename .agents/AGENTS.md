@@ -38,9 +38,15 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   VS Code exact match, `.agents/notes/plans/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts**: before building a
-  feature/system, write the plan + contracts (types, APIs, JSON schemas,
-  hook interfaces, persistence, migration) in `.agents/notes/plans/` or ADR; build
-  against the contract; update contract when reality changes.
+  feature/system, write the plan + contract (types, APIs, JSON schemas,
+  hook interfaces, persistence, migration); build against the contract;
+  update the contract when reality changes. Every implemented panel and
+  system has a current contract in `.agents/contracts/` (index
+  `.agents/contracts/README.md`, coverage gate-tested against the panel
+  registry); detailed slice contracts stay in `.agents/notes/plans/` and
+  are linked from the owning contract. Architecture decisions live in
+  `.agents/decisions/`; feature requirements checklists live in
+  `.agents/requirements/`.
 - **Docs positive-only and always current**: PLAN, PRD,
   AGENTS, README, notes and plans state what the system is and does, with
   current facts and next actions. Past info that is useless now is removed,
@@ -205,8 +211,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB,
-  Blender 3D, Fusion 360 CAD — checklists in `.agents/notes/parity/`, contracts in
-  `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
+  Blender 3D, Fusion 360 CAD — checklists in `.agents/requirements/`, contracts in
+  `.agents/contracts/` with detailed slice contracts in `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
   inventories in `.agents/notes/agents/parity-status.md` (deferred under the
   freeze, PLAN BACKLOG). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
@@ -341,7 +347,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   signing secrets exist (empty signing env must be unset, or Tauri
   codesigns with identity ""); macOS arm64 client cross-compiles on the
   Intel runner.
-- Decisions: `.agents/notes/adr/` (new numbered ADR per decision, supersede
+- Decisions: `.agents/decisions/` (new numbered ADR per decision, supersede
   don't rewrite). Verify health locally and on the serving host before
   reporting recovery: `curl -s http://127.0.0.1:5173/api/health`.
 

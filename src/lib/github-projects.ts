@@ -1,6 +1,6 @@
 /**
  * GitHub Projects (ProjectV2) pure logic (parity slice 11,
- * docs/parity/github.md §13; contract docs/plans/github-client.md).
+ * .agents/requirements/github.md §13; contract docs/plans/github-client.md).
  * The server normalises GraphQL field/item unions into these shapes;
  * board columns, roadmap buckets, filtering and progress are computed
  * here so they are unit-tested without credentials.

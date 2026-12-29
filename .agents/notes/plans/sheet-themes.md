@@ -3,7 +3,7 @@
 Status: implemented 2026-12-28. Parity 161 → 167 checked / 687 open
 (6 boxes). Base: slice 16 tip
 (`agent/sheet-parity-slice16`, Page Setup & Scale to Fit, unmerged —
-this slice stacks on it). Parity: `.agents/notes/parity/sheet.md` Page Layout >
+this slice stacks on it). Parity: `.agents/requirements/sheet.md` Page Layout >
 Themes (6 open boxes), the first untouched Page Layout group; slice 16
 deferred it because it needs the workbook theme model this slice adds.
 No new dependencies, no profile special cases, all processing

@@ -401,7 +401,7 @@ music_playlists/music_acquisitions (db:push applied), server objects in
 data/music/objects + range stream /api/music/stream/:id, client-device
 registration + local playback, catalogue search/lyrics/YouTube match,
 acquisition magnet/YouTube/HTTP with rights attestation. Verified
-scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `.agents/notes/parity/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
+scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `.agents/requirements/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
 slice 1 (standing rule: discuss dependencies before adding features).
 Patrik decisions recorded 2026-12-27: the library lives **either on the
 client device or in the server DB/storage, both first-class** (§2.1);
@@ -968,7 +968,7 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
   Provider responses fixture-cached in smoke so CI stays offline;
   live check run manually per slice.
 - Parity boxes flip only after end-to-end verification; verify counts
-  `.agents/notes/parity/music.md` once added to its parity list (slice 1).
+  `.agents/requirements/music.md` once added to its parity list (slice 1).
 - Bundle budget: panel + visualizers lazy; shell initial JS unchanged.
 
 ## 10. Risks / open questions for Patrik

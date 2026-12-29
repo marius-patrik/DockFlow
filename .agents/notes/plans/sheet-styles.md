@@ -1,6 +1,6 @@
 # Sheet slice 12 — Home Styles (cell styles + table styles)
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/parity/sheet.md` Home >
+Status: implemented 2026-12-27. Parity: `.agents/requirements/sheet.md` Home >
 Styles. No new dependencies, no profile special cases.
 
 ## Scope

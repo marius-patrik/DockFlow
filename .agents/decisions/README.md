@@ -1,4 +1,4 @@
-# Architecture Decision Records
+# Decisions
 
 > Self-maintaining: add a new numbered ADR in the same change as any
 > architecture decision; supersede (don't rewrite) old ones by marking

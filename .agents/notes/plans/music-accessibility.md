@@ -2,7 +2,7 @@
 
 Status: implemented 2026-12-27 (see `.agents/notes/plans/music-app.md`).
 
-Scope: the Accessibility & input section of `.agents/notes/parity/music.md`
+Scope: the Accessibility & input section of `.agents/requirements/music.md`
 (9 boxes). No new dependencies; no profile special cases — every
 surface below is general customisation/data usable by all profiles.
 

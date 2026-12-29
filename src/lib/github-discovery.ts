@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub discovery (Repository parity slice 23,
- * docs/parity/github.md §2): Explore/trending/topics/marketplace
+ * .agents/requirements/github.md §2): Explore/trending/topics/marketplace
  * queries, repository-import source validation, social-preview URL,
  * and pinned-item selection rules. Server + client share these;
  * unit-tested in tests/unit/github-discovery.test.ts.

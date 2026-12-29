@@ -1,6 +1,6 @@
 /**
  * Pure GitHub insights + packages logic (parity slice 13,
- * docs/parity/github.md §3 Insights / §8 Packages; contract
+ * .agents/requirements/github.md §3 Insights / §8 Packages; contract
  * docs/plans/github-client.md). Statistics endpoints return weekly
  * series; these helpers summarise them for the panel and are
  * unit-tested without credentials. Server fetching lives in

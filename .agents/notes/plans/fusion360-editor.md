@@ -215,7 +215,7 @@ true HDRI image-based lighting, gallery share links, per-instance
 mesh attribution for component-level animation rendering; CAM B-rep
 face/profile picking, body-mesh additive slicing.
 Implementation tracked in
-`.agents/notes/parity/fusion360.md` (720 items). Positive statements only;
+`.agents/requirements/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and
 land only after his decision (repo rule: discuss dependencies first).
@@ -226,7 +226,7 @@ Dockflow contains a complete parametric CAD editor: sketch → solid/surface/
 form/sheet-metal modelling → assemblies with joints → simulation,
 generative design, CAM, drawings, render, animation — one design document,
 workspaces as panel modes, full Fusion 360 feature parity measured by
-`.agents/notes/parity/fusion360.md`. The design document, its history, and every
+`.agents/requirements/fusion360.md`. The design document, its history, and every
 computation live on the server; the client renders a tessellated viewport
 and captures input (ADR-0017 server-processing rule).
 
@@ -607,7 +607,7 @@ trade-offs stated; Patrik picks, then an ADR records the decision.
 
 ## Sequencing slices
 
-Implementation works through `.agents/notes/parity/fusion360.md` top-down; slices
+Implementation works through `.agents/requirements/fusion360.md` top-down; slices
 below order the dependency-heavy foundations so each slice ships a usable
 editor. Sketch + extrude first, per plan.
 

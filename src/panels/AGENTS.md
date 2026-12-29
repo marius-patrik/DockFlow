@@ -18,7 +18,7 @@ Form follows function.
   conversion, search, rendering pipelines) runs server-side behind
   tRPC; the panel renders and holds UI state. New procedures
   auto-project as MCP tools with the same gates.
-- Parity boxes in `.agents/notes/parity/` flip only after
+- Parity boxes in `.agents/requirements/` flip only after
   verification; compound boxes stay unchecked by convention where
   noted. Docs, PRD and what's-new (`src/lib/help/whats-new/`)
   update in the same change.

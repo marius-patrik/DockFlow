@@ -1,5 +1,5 @@
 /**
- * Pure PR diff engine (Repository parity slice 20, docs/parity/github.md
+ * Pure PR diff engine (Repository parity slice 20, .agents/requirements/github.md
  * §5/§6): unified-patch parsing, split-row pairing, whitespace-only
  * change detection, file-tree building, and viewed-progress maths.
  * No DOM, no network — the panel renders what this returns and the

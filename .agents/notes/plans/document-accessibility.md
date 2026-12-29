@@ -1,7 +1,7 @@
 # Document — Accessibility (§17)
 
 Contract for the §17 Accessibility slice of
-`.agents/notes/parity/document.md`. Stacked on
+`.agents/requirements/document.md`. Stacked on
 `agent/document-equations` (§16, 318 checked / 471 open on branch).
 Disjoint from the merge-pending §5 Design, §7 References, §8 Mailings,
 §12 Sections, §13 Style Sets, §14 Tables and §15 Lists stacks: this

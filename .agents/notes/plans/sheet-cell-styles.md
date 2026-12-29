@@ -1,7 +1,7 @@
 # Sheet — Home Styles: cell styles core
 
 Status: implemented 2026-12-28 (branch `agent/annie-sheet-cell-styles`,
-off `dev` 1e8bb59c). Parity: `.agents/notes/parity/sheet.md` Home > Styles,
+off `dev` 1e8bb59c). Parity: `.agents/requirements/sheet.md` Home > Styles,
 4 boxes. Builds on slice 11 (`.agents/notes/plans/sheet-format.md`). No new
 dependencies (ExcelJS + JSZip already present), no profile special
 cases.
@@ -108,7 +108,7 @@ incl. xlsx definition + assignment round-trip. i18n parity EN/CS/SK.
 Live-view check by Patrik still required before calling the gallery
 accepted.
 # Sheet slice 15 — Home Styles: cell styles core
-Status: implemented 2026-12-28. Parity: `.agents/notes/parity/sheet.md` Home >
+Status: implemented 2026-12-28. Parity: `.agents/requirements/sheet.md` Home >
 Styles (cell styles gallery, apply/modify/duplicate/delete, new style
 from selection, merge styles from another workbook). Builds on slice
 11 (`.agents/notes/plans/sheet-format.md`). No new dependencies, no profile
