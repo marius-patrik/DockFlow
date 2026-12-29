@@ -158,7 +158,7 @@ export const PdfPage = memo(function PdfPage({
       data-pdf-page={pageNumber}
       role="document"
       aria-label={t('a11y.pdfPage', { page: pageNumber })}
-      className={`dockflow-pdf-page relative shrink-0 bg-white shadow-md ring-1 ring-black/10 ${
+      className={`dockflow-pdf-page relative shrink-0 bg-white shadow-md ring-(length:--border-width) ring-black/10 ${
         invert ? 'dockflow-pdf-invert' : ''
       } ${notePlacement ? 'cursor-crosshair' : ''}`}
       style={
@@ -200,7 +200,9 @@ export const PdfPage = memo(function PdfPage({
           <div
             key={`search-${highlight.rect.x}-${highlight.rect.y}-${highlight.active}`}
             className={`absolute rounded-xs ${
-              highlight.active ? 'bg-warning/60 outline outline-1 outline-warning' : 'bg-warning/50'
+              highlight.active
+                ? 'bg-warning/60 outline outline-(length:--border-width) outline-warning'
+                : 'bg-warning/50'
             }`}
             style={rectStyle(rotateRect(highlight.rect, highlight.rotation, rotation))}
           />
@@ -243,7 +245,7 @@ export const PdfPage = memo(function PdfPage({
                 key={annotation.id}
                 type="button"
                 aria-label={annotation.text || 'Note'}
-                className="pointer-events-auto absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow ring-1 ring-black/20"
+                className="pointer-events-auto absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow ring-(length:--border-width) ring-black/20"
                 style={{
                   left: `${point.x * 100}%`,
                   top: `${point.y * 100}%`,

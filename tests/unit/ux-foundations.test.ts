@@ -236,4 +236,46 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
       'data-[selected=true]:bg-(--highlight-fill)',
     );
   });
+
+  test('§6 hairline token owns ring/outline widths and hardcoded 1px CSS', () => {
+    // Pill tabs, tab strip, sidebar header, Monaco, tooltip kbd.
+    for (const selector of [
+      '[data-keyboard-nav-match]',
+      'html[data-tab-style="pill"] .dv-tab',
+      '.dv-tabs-and-actions-container',
+      '[data-sidebar="group-label"]',
+      '.monaco-editor .minimap',
+      '[data-slot="tooltip-kbd"]',
+    ])
+      expect(css).toContain(selector);
+    expect(css).toContain('border-bottom-width: var(--border-width)');
+    expect(css).toContain('outline-width: var(--border-width)');
+    // Selection/page hairlines in components consume the token too.
+    expect(read('src/components/FileTree.tsx')).toContain('outline-(length:--border-width)');
+    expect(read('src/components/pdf/PdfPage.tsx')).toContain('ring-(length:--border-width)');
+    expect(read('src/components/DatePicker.tsx')).toContain('ring-(length:--border-width)');
+  });
+
+  test('§6 floating overlays and ui radii resolve semantic tokens', () => {
+    for (const file of [
+      'src/panels/TerminalPanel.tsx',
+      'src/panels/terminal-panel/CommandHistoryOverlay.tsx',
+      'src/panels/DiagramVisualEditor.tsx',
+    ]) {
+      expect(read(file)).toContain('rounded-(--popover-radius)');
+      expect(read(file)).toContain('shadow-(--popover-shadow)');
+    }
+    expect(read('src/panels/terminal-panel/CommandBlocksDrawer.tsx')).toContain(
+      'shadow-(--sheet-shadow)',
+    );
+    expect(read('src/components/ui/tooltip.tsx')).toContain('rounded-(--tooltip-radius)');
+    expect(read('src/components/ui/dialog.tsx')).toContain('rounded-b-(--dialog-radius)');
+    expect(read('src/components/ui/alert-dialog.tsx')).toContain('rounded-b-(--dialog-radius)');
+    expect(read('src/components/ui/sidebar.tsx')).toContain('rounded-(--panel-menu-row-radius)');
+    // Density: terminal search fields are the shared Input (h-7 maps
+    // onto the density scale); the slide insert label rides the token.
+    expect(read('src/panels/TerminalPanel.tsx')).toContain('<Input');
+    expect(read('src/panels/terminal-panel/CommandHistoryOverlay.tsx')).toContain('<Input');
+    expect(read('src/panels/SlidePanel.tsx')).toContain('h-(--density-control-height-sm)');
+  });
 });

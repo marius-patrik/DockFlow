@@ -149,7 +149,7 @@ export function AppSidebar() {
       data-shell-region-chrome="sidebar"
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize ${
         shellEditMode
-          ? 'min-w-56 outline-1 outline-dashed outline-primary/60 -outline-offset-1'
+          ? 'min-w-56 outline-(length:--border-width) outline-dashed outline-primary/60 -outline-offset-1'
           : ''
       }`}
     >

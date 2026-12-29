@@ -604,5 +604,7 @@ export function RailOverflowMenu({
 
 export function useEditOutline() {
   const editMode = useAppStore((state) => state.shellEditMode);
-  return editMode ? 'outline-1 outline-dashed outline-offset-1 outline-muted-foreground/40' : '';
+  return editMode
+    ? 'outline-(length:--border-width) outline-dashed outline-offset-1 outline-muted-foreground/40'
+    : '';
 }

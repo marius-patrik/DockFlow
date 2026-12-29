@@ -432,3 +432,35 @@ select[class~="h-10"] {
   max-width: var(--launchpad-max-width, 42rem);
   margin-inline: auto;
 }
+
+/* §6 pixel-snapping completion: the remaining hardcoded 1px borders
+   and outlines in index.css (pill tabs, tab strip, sidebar section
+   header, Monaco minimap/search match, keyboard-nav mark, tooltip
+   kbd) consume the same --border-width hairline token as the border
+   utilities above, so at 125%/150% scaling they render one device
+   pixel instead of 1.25/1.5, and a profile restyles every hairline
+   from the one token. Same selectors, later file wins. */
+[data-keyboard-nav-match] {
+  outline-width: var(--border-width);
+  outline-offset: calc(-1 * var(--border-width));
+}
+html[data-tab-style="pill"] .dv-tab,
+html[data-tab-style="pill"] .dv-tabs-and-actions-container [data-group-id] button,
+html[data-tab-style] .dv-tabs-overflow-dropdown-default,
+[data-slot="tooltip-kbd"] {
+  border-width: var(--border-width);
+}
+html[data-tab-style] .dv-tabs-overflow-dropdown-default {
+  padding-inline: calc(var(--tab-spacing) - var(--border-width));
+}
+.monaco-editor .dockflow-search-match {
+  outline-width: var(--border-width);
+}
+.monaco-editor .minimap {
+  border-left-width: var(--border-width);
+}
+.dv-tabs-and-actions-container,
+.dv-edge-group .dv-tab.dv-active-tab,
+[data-sidebar="group-label"] {
+  border-bottom-width: var(--border-width);
+}

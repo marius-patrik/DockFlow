@@ -168,7 +168,7 @@ function SortableElement({
         region === 'sidebar' ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
         editMode
-          ? `cursor-grab rounded-md outline-1 outline-dashed outline-offset-1 active:cursor-grabbing ${
+          ? `cursor-grab rounded-md outline-(length:--border-width) outline-dashed outline-offset-1 active:cursor-grabbing ${
               selected ? 'outline-primary' : 'outline-muted-foreground/40'
             }`
           : ''

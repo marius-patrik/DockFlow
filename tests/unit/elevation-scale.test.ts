@@ -59,12 +59,12 @@ describe('elevation scale (TODO row 41)', () => {
       ['src/components/CoachMarks.tsx', 'shadow-(--popover-shadow)'],
       ['src/components/ConnectionBanner.tsx', 'shadow-(--dialog-shadow)'],
       ['src/components/Omnibar.tsx', 'shadow-(--popover-shadow)'],
-      ['src/components/ShellLayout.tsx', 'shadow-(--menu-shadow)'],
+      ['src/components/ShellLayout.tsx', 'data-drag-ghost'], // shadow via [data-drag-ghost] --drag-lift-shadow in ux-foundations.css
       ['src/components/WindowModeIndicator.tsx', 'shadow-(--toast-shadow)'],
       ['src/components/WindowOverview.tsx', 'shadow-(--dialog-shadow)'],
       ['src/components/document/DocumentShapesBar.tsx', 'shadow-(--popover-shadow)'],
       ['src/panels/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
-      ['src/panels/TerminalPanel.tsx', 'shadow-(--shadow-sm)'],
+      ['src/panels/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
     ];
     for (const [file, token] of surfaces) {
       expect(read(file)).toContain(token);

@@ -149,7 +149,7 @@ export function SwatchesPanel({
               onDoubleClick={() => setEditingId(editingId === swatch.id ? null : swatch.id)}
             >
               {swatch.global && (
-                <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-1 ring-black/40" />
+                <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-(length:--border-width) ring-black/40" />
               )}
             </Button>
           </Tip>

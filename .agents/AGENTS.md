@@ -194,7 +194,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
-  instant. UX foundations (`src/ux-foundations.css`, TODO 41/42): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `scripts/density-audit.ts`), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `tests/unit/ux-foundations.test.ts`.
+  instant. UX foundations (`src/ux-foundations.css`, TODO 41/42): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `tests/unit/ux-foundations.test.ts`.
 - react-colorful picker everywhere colours are edited (the one colour input). Files/Source Control tab and sidebar views share unified components.
 - Secrets live in `.env` and stay out of chat; `.env` files are 403 via file APIs (except `.env.example`).
 - **Everything through the server, client frontend only** (Patrik

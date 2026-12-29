@@ -867,7 +867,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
         </Button>
       ) : null}
       {findOpen ? (
-        <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/95 px-2 py-1.5 shadow-sm backdrop-blur">
+        <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-(--popover-radius) border bg-background/95 px-2 py-1.5 shadow-(--popover-shadow) backdrop-blur">
           <Input
             ref={(element) => element?.focus()}
             value={findQuery}

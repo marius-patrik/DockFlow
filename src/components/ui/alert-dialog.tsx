@@ -71,7 +71,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        '-mx-(--dialog-padding) -mb-(--dialog-padding) flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-xl border-t bg-muted/50 p-(--dialog-padding) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
+        '-mx-(--dialog-padding) -mb-(--dialog-padding) flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-(--dialog-radius) border-t bg-muted/50 p-(--dialog-padding) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
         className,
       )}
       {...props}

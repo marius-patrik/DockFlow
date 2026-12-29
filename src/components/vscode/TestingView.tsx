@@ -278,7 +278,7 @@ export function TestingView() {
             className={cn(
               'rounded px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent',
               prefs.continuousRun &&
-                'bg-accent text-accent-foreground outline outline-1 outline-ring',
+                'bg-accent text-accent-foreground outline outline-(length:--border-width) outline-ring',
             )}
           >
             {t('testingView.continuousShort')}

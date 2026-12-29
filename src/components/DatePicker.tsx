@@ -203,7 +203,7 @@ export function DatePicker({
                 className={cn(
                   'flex h-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50',
                   !day.inMonth && 'text-muted-foreground/50',
-                  isToday && !isSelected && 'ring-1 ring-border',
+                  isToday && !isSelected && 'ring-(length:--border-width) ring-border',
                   isSelected &&
                     'bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground',
                 )}
