@@ -221,6 +221,7 @@ export function TypeShapeSection({
           <input
             className={inputCls}
             placeholder="Glyph search (char or hex)…"
+            aria-label="Glyph search (char or hex)"
             value={glyphQuery}
             onChange={(e) => setGlyphQuery(e.target.value)}
           />

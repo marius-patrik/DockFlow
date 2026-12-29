@@ -14,10 +14,13 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
+import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
 import { useContextBus } from '@/lib/context-bus';
+import { openPanel } from '@/lib/layout/panels';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import { type Conversation, useConversationHistory } from './api';
 import { AgentComposer, ContextDestinationPicker, MessageScroll } from './composer';
 import { DraftRestoredNotice } from './draft-restored-notice';
@@ -112,6 +115,31 @@ export function AssistantView({
         if (result.status === 'done') {
           setPoll({ kind: 'idle' });
           await finishWithText(result.text ?? '');
+          // A bridge reply can land minutes later (UX §13): notify
+          // with a deep link when the user has moved on; watching
+          // the panel is its own notification, and the toast
+          // manager's notification preferences gate it.
+          const decision = resolveAgentNotification({
+            kind: 'complete',
+            documentHidden: typeof document !== 'undefined' && document.hidden,
+            panelActive: useAppStore.getState().activePanelId === 'agent',
+          });
+          if (decision) {
+            toast.add({
+              type: decision.type,
+              ...(decision.timeoutMs !== undefined ? { timeout: decision.timeoutMs } : {}),
+              title: t('panelUx.agentTurnComplete', { agent: name }),
+              description: conversation.title,
+              data: { panelId: 'agent' },
+              actionProps: {
+                children: t('panelUx.agentNotificationOpen'),
+                onClick: () => {
+                  useAppStore.getState().requestConversation(conversation.id);
+                  openPanel('agent');
+                },
+              },
+            });
+          }
         } else if (result.status === 'error') {
           const message = result.text ?? 'Assistant bridge error';
           setPoll({ kind: 'error', message });
@@ -139,7 +167,7 @@ export function AssistantView({
       cancelled = true;
       clearInterval(timer);
     };
-  }, [pollId, pollDeadline, client, finishWithText]);
+  }, [pollId, pollDeadline, client, finishWithText, t, name, conversation.id, conversation.title]);
 
   const sendToAssistant = async (text: string): Promise<boolean> => {
     try {

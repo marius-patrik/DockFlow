@@ -223,7 +223,7 @@ export function CommentTools({
             disabled={remove.isPending}
             onClick={() => remove.mutate({ owner, repo, commentId })}
           >
-            <Trash2 className="size-3.5" /> {t('repository.delete')}
+            <Trash2 className="size-3.5" /> {t('repository.deleteComment')}
           </Button>
         </>
       ) : null}

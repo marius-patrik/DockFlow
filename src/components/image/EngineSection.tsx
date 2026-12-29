@@ -179,6 +179,7 @@ export function EngineSection({ doc }: { doc: Doc }) {
           <input
             className={inputCls}
             placeholder="Search commands…"
+            aria-label="Search commands"
             value={menuQuery}
             onChange={(e) => setMenuQuery(e.target.value)}
           />
@@ -207,6 +208,7 @@ export function EngineSection({ doc }: { doc: Doc }) {
           <input
             className={inputCls}
             placeholder="Search shortcuts…"
+            aria-label="Search shortcuts"
             value={shortcutQuery}
             onChange={(e) => setShortcutQuery(e.target.value)}
           />

@@ -25,10 +25,13 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
 import { useContextBus } from '@/lib/context-bus';
+import { openPanel } from '@/lib/layout/panels';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import {
   type Conversation,
   mirroredMessages,
@@ -295,6 +298,30 @@ function AgentConversation({
       editSnapshotRef.current = null;
       editDraftRef.current = null;
       void persist(message, messages, isAbort);
+      // Completion away from the panel notifies with a deep link
+      // back to this conversation (UX §13), like ACP turns; the
+      // toast manager's notification preferences gate it.
+      if (isAbort) return;
+      const decision = resolveAgentNotification({
+        kind: 'complete',
+        documentHidden: typeof document !== 'undefined' && document.hidden,
+        panelActive: useAppStore.getState().activePanelId === 'agent',
+      });
+      if (!decision) return;
+      toast.add({
+        type: decision.type,
+        ...(decision.timeoutMs !== undefined ? { timeout: decision.timeoutMs } : {}),
+        title: t('panelUx.agentTurnComplete', { agent: model || 'Agent' }),
+        description: conversation.title,
+        data: { panelId: 'agent' },
+        actionProps: {
+          children: t('panelUx.agentNotificationOpen'),
+          onClick: () => {
+            useAppStore.getState().requestConversation(conversation.id);
+            openPanel('agent');
+          },
+        },
+      });
     },
     onError: (agentError) => {
       const parsed = parseAgentError(agentError);

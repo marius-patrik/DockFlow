@@ -331,6 +331,7 @@ export function WorkspacesProperties({ document, onOperator }: Props) {
           className={inputClass}
           value={query}
           placeholder={t('blenderWorkspaces.searchPlaceholder')}
+          aria-label={t('blenderWorkspaces.searchPlaceholder')}
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>

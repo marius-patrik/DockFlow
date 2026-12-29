@@ -125,20 +125,21 @@ export function ConversationDialogs(props: ConversationDialogsProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+            <AlertDialogTitle>{t('panelUx.deleteConversationTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              “{deleteTarget ? conversationTitle(deleteTarget, t('newAgent')) : ''}” and its
-              messages will be permanently deleted.
+              {t('panelUx.deleteConversationBody', {
+                title: deleteTarget ? conversationTitle(deleteTarget, t('newAgent')) : '',
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('panelUx.keepConversation')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleteTarget) props.onDeleteConfirm(deleteTarget);
               }}
             >
-              {t('delete')}
+              {t('panelUx.deleteConversation')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

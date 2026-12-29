@@ -54,16 +54,25 @@ export async function remoteGitStatus(host: HostInfo) {
 }
 
 export async function remoteGitLog(host: HostInfo, args: string[]) {
-  const out = await remoteGit(host, ['log', ...args, '--format=%H%x00%an%x00%aI%x00%s%x1e']).catch(
-    () => '',
-  );
+  const out = await remoteGit(host, [
+    'log',
+    ...args,
+    '--format=%H%x00%P%x00%an%x00%aI%x00%s%x1e',
+  ]).catch(() => '');
   return out
     .split('\x1e')
     .map((r) => r.trim())
     .filter(Boolean)
     .map((r) => {
-      const [hash, author, date, ...msg] = r.split('\0');
-      return { hash, shortHash: hash!.slice(0, 7), author, date, message: msg.join('\0') };
+      const [hash, parents, author, date, ...msg] = r.split('\0');
+      return {
+        hash: hash!,
+        shortHash: hash!.slice(0, 7),
+        parents: parents ? parents.split(' ').filter(Boolean) : [],
+        author: author!,
+        date: date!,
+        message: msg.join('\0'),
+      };
     });
 }
 

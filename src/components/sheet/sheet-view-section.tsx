@@ -361,6 +361,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           value={viewName}
           onChange={(e) => setViewName(e.target.value)}
           placeholder={t('sheet.view.viewName')}
+          aria-label={t('sheet.view.viewName')}
         />
       </div>
       <div className="flex flex-wrap gap-1 px-1 pt-1">
