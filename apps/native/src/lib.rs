@@ -1,5 +1,41 @@
 mod ssh_runner;
 
+use std::sync::Mutex;
+use tauri::{Emitter, Manager};
+use tauri_plugin_deep_link::DeepLinkExt;
+
+/// Deep links (`dockflow://action/…`, PLAN row 50) that arrived before
+/// the frontend executor mounted. The webview drains this queue once
+/// on mount (`take_pending_deep_links`); links arriving afterwards are
+/// also emitted as `dockflow:deep-link` events. Links carry no host:
+/// they resolve against whichever host the client is connected to.
+#[derive(Default)]
+struct PendingDeepLinks(Mutex<Vec<String>>);
+
+#[tauri::command]
+fn take_pending_deep_links(state: tauri::State<'_, PendingDeepLinks>) -> Vec<String> {
+    let mut pending = state.0.lock().unwrap_or_else(|err| err.into_inner());
+    std::mem::take(&mut *pending)
+}
+
+fn queue_deep_links<T: ToString>(app: &tauri::AppHandle, urls: Vec<T>) {
+    if urls.is_empty() {
+        return;
+    }
+    let links: Vec<String> = urls.iter().map(ToString::to_string).collect();
+    if let Some(state) = app.try_state::<PendingDeepLinks>() {
+        let mut pending = state.0.lock().unwrap_or_else(|err| err.into_inner());
+        pending.extend(links.iter().cloned());
+    }
+    for link in &links {
+        let _ = app.emit("dockflow:deep-link", link);
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
 /// Restart after an updater install (the frontend owns the prompt;
 /// this is the native half of that one action).
 #[tauri::command]
@@ -11,18 +47,42 @@ fn restart_app(app: tauri::AppHandle) {
 pub fn run() {
     let builder = tauri::Builder::default()
         .manage(ssh_runner::SshTunnels::default())
+        .manage(PendingDeepLinks::default())
         .invoke_handler(tauri::generate_handler![
             ssh_runner::ssh_probe,
             ssh_runner::ssh_tunnel_start,
             ssh_runner::ssh_tunnel_stop,
-            restart_app
+            restart_app,
+            take_pending_deep_links
         ]);
+    // Single instance first (desktop): a `dockflow://` open on
+    // Windows/Linux launches a second process, and this routes it —
+    // deep-link event included — to the running window instead.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+    }));
+    let builder = builder.plugin(tauri_plugin_deep_link::init());
     // Signed auto-update (TODO 111): endpoint + pubkey live in
     // tauri.conf.json `plugins.updater`; the frontend checks on
     // launch and offers the install, signatures verify natively.
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
+        .setup(|app| {
+            // Cold start: the link that launched the app.
+            if let Ok(Some(urls)) = app.deep_link().get_current() {
+                queue_deep_links(app.handle(), urls);
+            }
+            let handle = app.handle().clone();
+            app.deep_link().on_open_url(move |event| {
+                queue_deep_links(&handle, event.urls());
+            });
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running Dockflow");
 }

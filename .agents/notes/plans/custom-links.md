@@ -18,8 +18,11 @@ secret prefixes unlinkable — and the web-client protocol handler:
 `DeepLinkHost` registers `web+dockflow:` against the current origin
 where the browser allows it, landing as `?deepLink=…` through the same
 executor; unsupported/refused registration leaves the HTTPS spelling
-as fallback. Native scheme registration and copy-link affordances
-remain their slices.
+as fallback. Native scheme registration (`tauri-plugin-deep-link` +
+single-instance focus/queue in `apps/native`, `dockflow` scheme in
+`tauri.conf.json`, pending-link drain into `DeepLinkHost`) is in;
+installed-app and live-browser verification remain. Copy-link
+affordances remain their slice.
 
 The setup step "Pick a profile and theme" already deep-links
 in-app to Appearance → Profiles & themes via
