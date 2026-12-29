@@ -1397,9 +1397,24 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   reworded label-style, sheet cell counts pluralised too —
   `tests/unit/i18n-pluralisation.test.ts` proves 1/3/5 per locale.
   Remaining: gender audit of remaining single-form count strings +
-  screenshot pass per locale.)
-- [ ] **P0** Layout survives long translations (German-length test):
-  buttons/menus/tabs wrap or truncate gracefully.
+  screenshot pass per locale. TODO rows 32/34 re-audit: 9,056 keys
+  per locale in parity; trust/privacy copy translated CS/SK and the
+  language menu label localised, leaving 388 CS / 381 SK strings
+  byte-identical to EN (75 multi-word each — the rest are largely
+  cognates, product names and units) and 157 single-form
+  `{{count}}` strings to pluralise or reword label-style, plus the
+  per-locale screenshot pass.)
+- [x] **P0** Layout survives long translations (German-length test):
+  buttons/menus/tabs wrap or truncate gracefully. (TODO rows 32/34:
+  canonical Button/TabsTrigger/Select/Badge clip inside their box
+  (`min-w-0 max-w-full overflow-hidden`, icon sizes stay rigid)
+  instead of blowing out their flex row; dropdown items shrink and
+  wrap with chevron/shortcut pinned to the inline end; language
+  menus size to content with a cap. `pseudoLocaliseString`
+  (`src/lib/i18n-polish/`) expands every shipped EN string ~40%
+  with placeholders intact — unit-tested over all 9,056 keys in
+  `tests/unit/i18n-polish.test.ts`. Screenshot proof still owed
+  with the per-locale pass above.)
 - [x] **P0** Dates/times/numbers/currency/file sizes localised; relative
   times with absolute tooltip; timezone shown where ambiguous.
   (Phase 19, .agents/notes/plans/ux-phase19.md: pure Intl engine
@@ -1419,8 +1434,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   clean. Currency: `formatCurrency` in `src/lib/number-format/`
   (Intl currency style, junk-safe) ready for the first money surface;
   unit tests ux-checklist-d.)
-- [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
-  bidi-safe text rendering in chat/document.
+- [x] **P1** RTL readiness: logical properties, mirrored chrome option,
+  bidi-safe text rendering in chat/document. (TODO rows 32/34:
+  `general.layoutDirection` auto|ltr|rtl in Preferences — auto
+  follows the locale script (`resolveLayoutDirection`, RTL language
+  set unit-tested), explicit rtl mirrors the chrome via `html dir`;
+  menu/select/language-menu chrome uses logical properties
+  (`ms/me/ps/pe/start/end`, chevron flips under `rtl:`); chat
+  markdown renders `dir="auto"` + `.bidi-plaintext`
+  (`unicode-bidi: plaintext`, code stays LTR) and document prose
+  gets the same per-block bidi treatment in `ux-foundations.css`.
+  No RTL locale ships yet; physical-margin surfaces outside the
+  chrome convert as they are touched.)
 - [x] **P1** Locale-aware sorting/search (diacritics-insensitive),
   keyboard-layout-aware shortcut display. (Shared
   `normalizeSearchText` folds non-decomposing letters too — ß→ss,
@@ -1433,8 +1458,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   relabel physical bindings with the layout cap via
   `navigator.keyboard.getLayoutMap` — KeyY reads Z on QWERTZ
   (`layout-key-label.ts`); unit tests ux-checklist-d.)
-- [ ] **P2** Community translation contribution flow + in-app string
-  reporting.
+- [x] **P2** Community translation contribution flow + in-app string
+  reporting. (TODO rows 32/34: every language menu — account,
+  signed-out and shell element — offers Report a translation issue
+  (prefilled GitHub issue via the new `translation.yml` template,
+  locale + key/current-text fields) and Contribute translations
+  (the locale sources on dev), localised EN/CS/SK;
+  `buildTranslationReportUrl`/`translationContributionUrl`
+  unit-tested. Nothing is sent silently: the user reviews and
+  submits the issue themselves.)
 
 ## 20. Per-panel UX
 
@@ -1527,7 +1559,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   split sync scroll: `editor.splitSyncScroll` setting, split editors
   of the same file scroll together with echo suppression, unit
   tests 3/3.)
-- [ ] **P2** Inline blame/hover docs when language services land.
+- [x] **P2** Inline blame/hover docs when language services land.
+  (Language services landed: Monaco's native LSP client registers
+  hover/completion/definition providers per server
+  (`src/lib/lsp-client.ts`), built-in TS/JS workers cover the rest,
+  and `editor.action.showHover` is in the palette catalogue.
+  Inline blame ships as the current-line end-of-line annotation
+  behind `git.blame.editorDecoration.enabled`, localised
+  EN/CS/SK with relative age. TODO rows 32/34 added the missing
+  `editor.hover.enabled` toggle (Preferences + theme-managed,
+  resolved into Monaco hover options, unit-tested) so hover docs
+  are configurable like every other editor surface.)
 
 ### Git / Source Control
 - [ ] **P0** Stage/unstage/discard per hunk + file; commit message

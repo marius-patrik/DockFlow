@@ -8,6 +8,7 @@
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.language': 'en',
+  'general.layoutDirection': 'auto',
   'general.timeZone': '',
   'general.autosave': true,
   'general.startPanel': 'none',
@@ -253,6 +254,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'editor.stickyScroll': true,
   'editor.inlayHints': 'on',
   'editor.codeLens': true,
+  'editor.hover.enabled': true,
   'editor.hoverDelay': 300,
   'editor.parameterHints': true,
   'editor.quickSuggestions': true,

@@ -161,6 +161,23 @@ blockquote {
   overflow-wrap: break-word;
 }
 
+/* §19: bidi-safe user text (chat markdown, document prose). Each
+   block takes its direction from its own first strong character, so
+   an Arabic/Hebrew paragraph inside an LTR chrome (or the reverse)
+   renders in its own order without dragging punctuation/numbers
+   across the boundary. Code stays LTR. */
+.bidi-plaintext,
+.bidi-plaintext :is(p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6),
+.dockflow-doc-editor .tiptap :is(p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.bidi-plaintext :is(code, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
 /* §9: pressed feedback on every control kind, not just <button>.
    --pressed-scale defaulted to 1 (no feedback at all); 0.97 is the
    stock value now, profiles may still restyle or disable it inline. */
