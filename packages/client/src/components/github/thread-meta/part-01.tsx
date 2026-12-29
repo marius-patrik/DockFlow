@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -36,7 +37,6 @@ export interface ThreadMetaProps {
   repo: string;
   number: number;
   kind: 'issue' | 'pull';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
   labels: Array<{ name: string; color: string }>;
   assignees: Array<GitHubUserRef | null>;
   milestoneTitle: string | null;
@@ -487,7 +487,10 @@ export function ThreadMeta(props: ThreadMetaProps) {
               })}
               {currentMilestone.dueOn
                 ? t('repository.thread.due', {
-                    date: new Date(currentMilestone.dueOn).toLocaleDateString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone }),
+                    date: new Date(currentMilestone.dueOn).toLocaleDateString(
+                      getAccountLocale().locale,
+                      { timeZone: getAccountLocale().timeZone },
+                    ),
                   })
                 : ''}
             </span>

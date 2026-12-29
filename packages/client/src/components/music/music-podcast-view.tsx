@@ -16,6 +16,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
@@ -33,7 +34,6 @@ export interface PlayableEpisode {
 
 function formatClock(totalSec: number | null | undefined): string {
   if (!totalSec) return '';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
   const sec = Math.round(totalSec);
   const hours = Math.floor(sec / 3600);
   const minutes = Math.floor((sec % 3600) / 60);
@@ -362,7 +362,10 @@ export function MusicPodcastView({
                     <span className="block text-xs text-muted-foreground">
                       {[
                         episode.publishedAt
-                          ? new Date(episode.publishedAt).toLocaleDateString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone })
+                          ? new Date(episode.publishedAt).toLocaleDateString(
+                              getAccountLocale().locale,
+                              { timeZone: getAccountLocale().timeZone },
+                            )
                           : '',
                         formatClock(episode.durationSec),
                         episode.state === 'in-progress'

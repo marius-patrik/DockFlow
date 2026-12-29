@@ -299,14 +299,16 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
               spellCheck={false}
             />
           </div>
-          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <div className="flex items-center gap-2 text-sm sm:col-span-2">
             <Switch
-              aria-label={t('keychain.serviceKeys.scrobble.enabled')}
+              id={`${fieldId}-enabled`}
               checked={scrobbleEnabled}
               onCheckedChange={setScrobbleEnabled}
             />
-            {t('keychain.serviceKeys.scrobble.enabled')}
-          </label>
+            <Label htmlFor={`${fieldId}-enabled`}>
+              {t('keychain.serviceKeys.scrobble.enabled')}
+            </Label>
+          </div>
         </div>
       ) : null}
       <div className="grid gap-1.5">

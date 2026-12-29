@@ -2,7 +2,6 @@ import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';

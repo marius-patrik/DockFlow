@@ -1,7 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import i18n from '@/i18n';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import type { MusicListeningStats, MusicRankedName, MusicStatsPeriod } from '@/lib/music-stats';

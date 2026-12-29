@@ -2,6 +2,7 @@ import { CloudOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { staleDataInfo } from '@/lib/panel-states/stale-data-info';
 
 /**
@@ -33,9 +34,10 @@ export function StaleDataBadge(props: { updatedAt: number | null | undefined }) 
     info.labelKind === 'offlineSince'
       ? t('panelStates.staleOffline', {
           defaultValue: 'Offline — showing data from {{time}}',
-import { getAccountLocale } from '@/lib/date-time/account-locale';
           time: props.updatedAt
-            ? new Date(props.updatedAt).toLocaleTimeString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone })
+            ? new Date(props.updatedAt).toLocaleTimeString(getAccountLocale().locale, {
+                timeZone: getAccountLocale().timeZone,
+              })
             : t('panelStates.staleUnknownTime', { defaultValue: 'earlier' }),
         })
       : info.labelKind === 'hoursAgo'

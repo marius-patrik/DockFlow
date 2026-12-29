@@ -118,7 +118,7 @@ export function ProjectPanel({
         KICAD9_3DMODEL_DIR: '/usr/share/kicad/3dmodels',
         KICAD9_SYMBOL_DIR: '/usr/share/kicad/symbols',
       },
-      project: { KICAD9_3DMODEL_DIR: '${KIPRJMOD}/models' },
+      project: { KICAD9_3DMODEL_DIR: '$' + '{KIPRJMOD}/models' },
     });
     setReport(
       merged.variables
