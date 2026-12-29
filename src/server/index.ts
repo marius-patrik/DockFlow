@@ -26,6 +26,7 @@ import { handlePdfRequest } from './pdf';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
+import { startCacheInvalidationListener } from './start-cache-invalidation-listener';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
@@ -135,6 +136,12 @@ function ensureWatcher(): void {
     watcherPromise = undefined;
   });
 }
+
+// Cross-instance cache invalidation (database.md §17); TTL bounds
+// staleness if the listener cannot connect.
+void startCacheInvalidationListener().catch((error: unknown) => {
+  console.error('[cache] invalidation listener failed to start:', error);
+});
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server

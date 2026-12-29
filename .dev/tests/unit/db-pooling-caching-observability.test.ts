@@ -1,0 +1,193 @@
+import { describe, expect, test } from 'bun:test';
+import { poolBudget } from '../../../src/db/pool-budget';
+import { resolveDirectClientConfig } from '../../../src/db/resolve-direct-client-config';
+import { resolvePoolConfig } from '../../../src/db/resolve-pool-config';
+import { resolveReadTarget } from '../../../src/db/resolve-read-target';
+import { cacheKey } from '../../../src/server/cache-key';
+import { createCacheAside } from '../../../src/server/create-cache-aside';
+import { collectDbObservability } from '../../../src/server/database/collect-db-observability';
+import { evaluateDbAlerts } from '../../../src/server/database/evaluate-db-alerts';
+
+/**
+ * DB checklist rows 15/17/19/21/23 (database.md §13/§16/§17/§19/§21):
+ * pool config + budget, direct connections, replica routing,
+ * tenant-scoped cache-aside, observability snapshot + alerts.
+ */
+
+describe('pool config (§16/§13/§21)', () => {
+  test('defaults: bounded pool, timeouts, UTC session, slow-query log', () => {
+    const resolved = resolvePoolConfig({}, 'postgres://db/app');
+    expect(resolved.mode).toBe('direct');
+    expect(resolved.max).toBe(10);
+    expect(resolved.pool.connectionTimeoutMillis).toBe(5_000);
+    expect(resolved.pool.statement_timeout).toBe(30_000);
+    expect(resolved.pool.idle_in_transaction_session_timeout).toBe(60_000);
+    expect(resolved.pool.application_name).toBe('dockflow-app');
+    expect(resolved.pool.options).toBe('-c TimeZone=UTC -c log_min_duration_statement=1000');
+  });
+
+  test('env overrides and PgBouncer mode are honoured', () => {
+    const resolved = resolvePoolConfig(
+      {
+        DATABASE_POOL_MAX: '4',
+        DATABASE_POOL_MODE: 'pgbouncer-transaction',
+        DATABASE_SLOW_QUERY_LOG_MS: '-1',
+        DATABASE_APPLICATION_NAME: 'dockflow-app-2',
+      },
+      'postgres://pooler/app',
+    );
+    expect(resolved.mode).toBe('pgbouncer-transaction');
+    expect(resolved.max).toBe(4);
+    expect(resolved.pool.application_name).toBe('dockflow-app-2');
+    expect(resolved.pool.options).toContain('log_min_duration_statement=-1');
+  });
+
+  test('budget counts pool + listener per instance plus reserves', () => {
+    const budget = poolBudget({ instances: 2, poolMax: 10, maxConnections: 100 });
+    expect(budget.perInstance).toBe(11);
+    expect(budget.total).toBe(27);
+    expect(budget.headroom).toBe(73);
+    expect(budget.withinBudget).toBe(true);
+    expect(budget.needsPooler).toBe(false);
+    const over = poolBudget({ instances: 20, poolMax: 10, maxConnections: 100 });
+    expect(over.withinBudget).toBe(false);
+    expect(over.needsPooler).toBe(true);
+  });
+
+  test('direct clients bypass the pooler and name their purpose', () => {
+    const config = resolveDirectClientConfig(
+      { DATABASE_URL: 'postgres://pooler/app', DATABASE_DIRECT_URL: 'postgres://db/app' },
+      'listener',
+    );
+    expect(config?.connectionString).toBe('postgres://db/app');
+    expect(config?.application_name).toBe('dockflow-listener');
+    expect(resolveDirectClientConfig({}, 'migrator')).toBeNull();
+    expect(
+      resolveDirectClientConfig({ DATABASE_URL: 'postgres://db/app' }, 'long-job')
+        ?.application_name,
+    ).toBe('dockflow-long-job');
+  });
+
+  test('replica routing pins read-your-writes to primary', () => {
+    expect(resolveReadTarget({})).toBe('primary');
+    expect(resolveReadTarget({ DATABASE_REPLICA_URL: 'postgres://replica/app' })).toBe('replica');
+    expect(
+      resolveReadTarget(
+        { DATABASE_REPLICA_URL: 'postgres://replica/app' },
+        { readYourWrites: true },
+      ),
+    ).toBe('primary');
+  });
+});
+
+describe('cache-aside (§17)', () => {
+  test('keys carry tenant and version; empty tenant is refused', () => {
+    expect(cacheKey({ tenantId: 'ws-1', namespace: 'settings', version: 1, id: 'self' })).toBe(
+      'settings:v1:ws-1:self',
+    );
+    expect(() => cacheKey({ tenantId: ' ', namespace: 'settings', version: 1, id: 'self' })).toThrow(
+      'cache key requires tenant',
+    );
+  });
+
+  test('hit, TTL expiry, delete-on-write and stats', async () => {
+    let now = 0;
+    let loads = 0;
+    const cache = createCacheAside<number>({ ttlMs: 100, maxEntries: 10, now: () => now });
+    const loader = async () => ++loads;
+    expect(await cache.get('k', loader)).toBe(1);
+    expect(await cache.get('k', loader)).toBe(1);
+    now = 101;
+    expect(await cache.get('k', loader)).toBe(2);
+    cache.invalidate('k');
+    expect(await cache.get('k', loader)).toBe(3);
+    expect(cache.stats()).toEqual({ hits: 1, misses: 3, entries: 1, hitRatio: 0.25 });
+  });
+
+  test('single-flight: concurrent misses run one loader', async () => {
+    let loads = 0;
+    const cache = createCacheAside<number>({ ttlMs: 1000, maxEntries: 10 });
+    const loader = async () => {
+      loads += 1;
+      await Bun.sleep(10);
+      return loads;
+    };
+    const results = await Promise.all([
+      cache.get('hot', loader),
+      cache.get('hot', loader),
+      cache.get('hot', loader),
+    ]);
+    expect(results).toEqual([1, 1, 1]);
+    expect(loads).toBe(1);
+  });
+
+  test('prefix invalidation and LRU bound', async () => {
+    const cache = createCacheAside<number>({ ttlMs: 1000, maxEntries: 2 });
+    await cache.get('settings:v1:a:self', async () => 1);
+    await cache.get('settings:v1:b:self', async () => 2);
+    await cache.get('layouts:v1:a:self', async () => 3);
+    expect(cache.stats().entries).toBe(2);
+    expect(cache.invalidatePrefix('settings:v1:b')).toBe(1);
+    expect(cache.stats().entries).toBe(1);
+  });
+});
+
+describe('observability (§21)', () => {
+  test('snapshot maps catalog rows and derives ratios + alerts', async () => {
+    const query = async (text: string) => {
+      if (text.includes('pg_stat_activity')) {
+        return {
+          rows: [{ connections: '90', max_connections: 100, long_transactions: '1', lock_waits: '2' }],
+        };
+      }
+      if (text.includes('pg_stat_user_tables')) return { rows: [{ live: '80', dead: '20' }] };
+      if (text.includes('pg_stat_database')) return { rows: [{ hit: '95', read: '5' }] };
+      if (text.includes('outbox_events')) return { rows: [{ oldest_seconds: '600', pending: '3' }] };
+      return { rows: [{ query: 'select $1', calls: '7', total_exec_time: 12.5 }] };
+    };
+    const snapshot = await collectDbObservability({
+      query,
+      pool: { total: 10, idle: 2, waiting: 1 },
+    });
+    expect(snapshot.connections).toBe(90);
+    expect(snapshot.deadTupleRatio).toBe(0.2);
+    expect(snapshot.cacheHitRatio).toBe(0.95);
+    expect(snapshot.outboxPending).toBe(3);
+    expect(snapshot.pgStatStatements).toBe(true);
+    expect(snapshot.topStatements).toEqual([{ query: 'select $1', calls: 7, totalExecTimeMs: 12.5 }]);
+    expect(snapshot.alerts).toContain('connections above 80% of max_connections');
+    expect(snapshot.alerts).toContain('oldest undelivered outbox event older than 5m');
+  });
+
+  test('missing pg_stat_statements and outbox degrade to facts, not failure', async () => {
+    const query = async (text: string) => {
+      if (text.includes('pg_stat_statements') || text.includes('outbox_events')) {
+        throw new Error('relation does not exist');
+      }
+      if (text.includes('pg_stat_activity')) {
+        return { rows: [{ connections: 5, max_connections: 100, long_transactions: 0, lock_waits: 0 }] };
+      }
+      return { rows: [{ live: 10, dead: 0, hit: 10, read: 0 }] };
+    };
+    const snapshot = await collectDbObservability({ query, pool: { total: 1, idle: 1, waiting: 0 } });
+    expect(snapshot.pgStatStatements).toBe(false);
+    expect(snapshot.outboxOldestPendingSeconds).toBeNull();
+    expect(snapshot.alerts).toEqual(['pg_stat_statements not enabled (shared_preload_libraries)']);
+  });
+
+  test('healthy input raises no alerts', () => {
+    expect(
+      evaluateDbAlerts({
+        connections: 10,
+        maxConnections: 100,
+        poolWaiting: 0,
+        longTransactions: 0,
+        lockWaits: 0,
+        outboxOldestPendingSeconds: 5,
+        deadTupleRatio: 0.01,
+        cacheHitRatio: 0.99,
+        pgStatStatements: true,
+      }),
+    ).toEqual([]);
+  });
+});

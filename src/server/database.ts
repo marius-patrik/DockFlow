@@ -1,5 +1,6 @@
 import { databaseConnectionProcedures } from './database/connection-procedures';
 import { databaseInspectionProcedures } from './database/inspection-procedures';
+import { databaseObservabilityProcedure } from './database/observability-procedure';
 import { databaseQueryProcedure } from './database/query-procedure';
 import { databaseRoleHealthProcedure } from './database/role-health-procedure';
 import { databaseRowProcedures } from './database/row-procedures';
@@ -23,4 +24,5 @@ export const databaseRouter = t.router({
   ...databaseSchemaProcedures,
   ...databaseQueryProcedure,
   ...databaseRoleHealthProcedure,
+  ...databaseObservabilityProcedure,
 });
