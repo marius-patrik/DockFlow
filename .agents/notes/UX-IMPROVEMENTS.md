@@ -1591,7 +1591,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   named issue/PR filters save/apply/delete per kind, persisted
   locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
-<<<<<<< HEAD
   follow-up issue prefilled with title + source reference.
   Notifications inbox: list with unread state, mark read/all-read,
   done, unsubscribe, save, watch levels and open-target routing, now
@@ -1599,10 +1598,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   open, e done, r mark read, s save — `src/lib/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
   EN/CS/SK copy, unit tests github-triage 5/5.)
-=======
-  follow-up issue prefilled with title + source reference;
-  notifications inbox remains in its own stack, box stays open.) (Verified shipped: triage keys, saved filters, create follow-up issue from context, notifications inbox wired in GitHubBrowser)
->>>>>>> origin/dev
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
