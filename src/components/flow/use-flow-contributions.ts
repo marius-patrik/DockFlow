@@ -15,6 +15,7 @@ export interface FlowContributionsOptions {
   diagrams: DiagramItemType[];
   current: DiagramItemType | null;
   saveState: SaveState;
+  setVersionHistoryOpen: Dispatch<SetStateAction<boolean>>;
   effectiveMode: 'visual' | 'code';
   session: unknown;
   visualFlushRef: RefObject<(() => void) | null>;
@@ -41,6 +42,7 @@ export function useFlowContributions(options: FlowContributionsOptions) {
     diagrams,
     current,
     saveState,
+    setVersionHistoryOpen,
     effectiveMode,
     session,
     visualFlushRef,
@@ -179,6 +181,13 @@ export function useFlowContributions(options: FlowContributionsOptions) {
               setRenameTarget(current);
               setRenameValue(current.name);
             },
+          },
+          {
+            id: 'mermaid.version-history',
+            label: t('dataLoss.versionHistory'),
+            disabled: !current,
+            separatorBefore: true,
+            onSelect: () => setVersionHistoryOpen(true),
           },
           {
             id: 'mermaid.delete',

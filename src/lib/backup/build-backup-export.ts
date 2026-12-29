@@ -10,17 +10,22 @@ export interface BackupExport {
   entries: Record<string, unknown>;
   /** Secret-looking Dockflow keys left out, counted so the gap is visible. */
   excludedSecretKeys: number;
+  /** Server workspace data (§12), when the signed-in export ran. */
+  server?: unknown;
 }
 
 /**
- * One-click local backup (§12): every Dockflow local entry — settings,
- * layout, profiles, panel state — in one JSON file the user owns.
+ * One-click backup (§12): every Dockflow local entry — settings,
+ * layout, profiles, panel state — plus the account's server
+ * workspace section when signed in, in one JSON file the user owns.
  * Secret-looking keys never enter the export; they are counted in the
- * manifest so the omission is explicit, not silent.
+ * manifest so the omission is explicit, not silent. The keychain
+ * travels only as encrypted envelopes inside the server section.
  */
 export function buildBackupExport(
   storage: Iterable<readonly [string, string]>,
   now: Date = new Date(),
+  server?: unknown,
 ): BackupExport {
   const entries: Record<string, unknown> = {};
   let excludedSecretKeys = 0;
@@ -43,5 +48,6 @@ export function buildBackupExport(
     exportedAt: now.toISOString(),
     entries,
     excludedSecretKeys,
+    ...(server !== undefined ? { server } : {}),
   };
 }

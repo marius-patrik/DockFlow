@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Download, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-
 import {
   BlenderViewport,
   displayMesh,
@@ -10,12 +9,11 @@ import {
   type EditSelectMode,
   type GizmoMode,
 } from '@/components/blender/BlenderViewport';
-
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
-
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 import { useSession } from '@/lib/auth-client';
 import {
@@ -128,7 +126,7 @@ export function BlenderPanel() {
         setDocument(scene.document);
         baseUpdatedAt.current = scene.updatedAt;
         setSelectedId(scene.document.objects[0]?.id ?? null);
-        localStorage.setItem('dockflow:blender:scene', JSON.stringify(scene));
+        writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Could not open scene');
       }
@@ -146,7 +144,7 @@ export function BlenderPanel() {
   const applyScene = (scene: { document: BlenderSceneDocument; updatedAt: string }) => {
     setDocument(scene.document);
     baseUpdatedAt.current = scene.updatedAt;
-    localStorage.setItem('dockflow:blender:scene', JSON.stringify(scene));
+    writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
   };
 
   const scheduleSave = (next: BlenderSceneDocument) => {

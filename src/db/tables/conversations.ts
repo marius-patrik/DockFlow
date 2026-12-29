@@ -32,6 +32,9 @@ export const conversations = pgTable(
     // Archived conversations leave the active sidebar groups and collect
     // under Archived; null = active. The pinned Assistant never archives.
     archivedAt: timestamp('archived_at', { withTimezone: true }),
+    // Chat trash (§12): deleted conversations soft-delete here and
+    // stay restorable until the trash retention purge; null = live.
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

@@ -9,6 +9,7 @@ import { agentRouter } from './agent';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assistantRouter } from './assistant';
 import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
+import { backupRouter } from './backup';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -86,6 +87,7 @@ export const appRouter = t.router({
     };
   }),
   admin: adminRouter,
+  backup: backupRouter,
   workspaces: workspacesRouter,
   db: databaseRouter,
   settings: settingsRouter,

@@ -22,6 +22,7 @@ import { nodePlainText } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { bytesToBase64 } from '@/lib/pdf';
 import type { useTRPCClient } from '@/lib/trpc';
+import { recordVersion } from '@/lib/version-history/version-history-store';
 import type { SaveStatus, SourceMode } from './DocumentPanel';
 
 interface UseDocumentSaveOptions {
@@ -173,6 +174,7 @@ export function useDocumentSave({
       try {
         const state = buildState();
         saveDocumentMirror(fileKey, state);
+        recordVersion('document', fileKey, title, state);
         const results = await Promise.allSettled([
           client.document.state.save.mutate({
             fileKey,

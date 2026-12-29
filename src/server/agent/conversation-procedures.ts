@@ -1,8 +1,9 @@
 import { TRPCError } from '@trpc/server';
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { agentMessages, conversations } from '../../db/schema';
 import { branchTitle } from '../../lib/panel-ux/branch-title';
+import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { ownedConversation } from './owned-conversation';
 import { serializeConversation } from './serialize-conversation';
@@ -13,7 +14,7 @@ export const conversationsRouter = t.router({
     const rows = await db
       .select()
       .from(conversations)
-      .where(eq(conversations.userId, ctx.session.user.id))
+      .where(and(eq(conversations.userId, ctx.session.user.id), isNull(conversations.deletedAt)))
       .orderBy(desc(conversations.updatedAt), desc(conversations.id));
     return rows.map(serializeConversation);
   }),
@@ -142,10 +143,74 @@ export const conversationsRouter = t.router({
       return serializeConversation(row);
     }),
 
+  /**
+   * Chat trash (§12): delete soft-deletes into the trash, restorable
+   * until the retention purge. The pinned Assistant never trashes.
+   */
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (owned.kind === 'assistant' || owned.kind === 'percy') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'The pinned Assistant conversation cannot be deleted',
+        });
+      }
+      const db = requireDb();
+      await db
+        .update(conversations)
+        .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .where(eq(conversations.id, input.id));
+      return { id: input.id };
+    }),
+
+  /** Trashed conversations, purging any past the retention setting. */
+  trash: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const retentionDays = await trashRetentionDaysForUser(ctx.session.user.id);
+    const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+    await db
+      .delete(conversations)
+      .where(
+        and(
+          eq(conversations.userId, ctx.session.user.id),
+          isNotNull(conversations.deletedAt),
+          lt(conversations.deletedAt, cutoff),
+        ),
+      );
+    const rows = await db
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.userId, ctx.session.user.id), isNotNull(conversations.deletedAt)))
+      .orderBy(desc(conversations.deletedAt), desc(conversations.id));
+    return rows.map(serializeConversation);
+  }),
+
+  restore: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
       await ownedConversation(ctx.session.user.id, input.id);
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ deletedAt: null, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
+  deleteForever: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (!owned.deletedAt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Only trashed conversations can be deleted forever',
+        });
+      }
       const db = requireDb();
       await db.delete(conversations).where(eq(conversations.id, input.id));
       return { id: input.id };

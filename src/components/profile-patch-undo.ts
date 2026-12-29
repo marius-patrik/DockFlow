@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
 import { updateSettingsValues } from '@/lib/settings';
 import { restorePatch } from '@/lib/undo/restore-patch';
+import { recordVersion } from '@/lib/version-history/version-history-store';
 import { showUndoToast } from './undo-toast';
 
 /**
@@ -15,6 +16,7 @@ export function applyProfilePatchWithUndo(
   profileLabel: string,
   alreadyApplied = false,
 ): void {
+  recordVersion('profile', 'active', profileLabel, previous);
   const restore = restorePatch(previous, patch);
   if (!alreadyApplied) updateSettingsValues(patch);
   showUndoToast(

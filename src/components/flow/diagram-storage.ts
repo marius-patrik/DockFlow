@@ -1,3 +1,5 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { DEFAULT_DIAGRAM_CODE, DEFAULT_DIAGRAM_NAME } from '@/lib/mermaid-lang';
 import type { DiagramItem } from './diagram-item';
 
@@ -31,7 +33,7 @@ export function isUntouchedBlank(item: DiagramItem): boolean {
 
 export function loadLocalDiagrams(): { diagrams: DiagramItem[]; currentKey: string | null } {
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const raw = readScopedMirror(LOCAL_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as {
         diagrams?: DiagramItem[];
@@ -62,7 +64,7 @@ export function loadLocalDiagrams(): { diagrams: DiagramItem[]; currentKey: stri
 
 export function saveLocalDiagrams(diagrams: DiagramItem[], currentKey: string | null): void {
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ diagrams, currentKey }));
+    writeScopedMirror(LOCAL_KEY, JSON.stringify({ diagrams, currentKey }));
   } catch {
     // storage blocked: server copy still persists when signed in
   }

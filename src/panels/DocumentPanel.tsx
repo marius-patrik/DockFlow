@@ -9,6 +9,7 @@ import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelSt
 import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
+import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
@@ -154,6 +155,7 @@ function DocumentWorkspace({
   const [findSignal, setFindSignal] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [converting, setConverting] = useState(false);
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsPath, setSaveAsPath] = useState('');
   const [tools, setTools] = useState<{ pandoc: string | null; typst: string | null } | null>(null);
@@ -454,6 +456,7 @@ function DocumentWorkspace({
     handleCommand,
     statistics,
     applyPageSetup,
+    setVersionHistoryOpen,
   });
   // ---- render ---------------------------------------------------------------
   if (!session) return <SignInRequired />;
@@ -571,6 +574,30 @@ function DocumentWorkspace({
         }}
       />
 
+      <VersionHistoryDialog
+        open={versionHistoryOpen}
+        onOpenChange={setVersionHistoryOpen}
+        surface="document"
+        id={fileKey ?? ''}
+        onRestore={(entry) => {
+          const state = entry.payload as {
+            doc?: unknown;
+            source?: string | null;
+            mode?: string;
+            comments?: DocumentComment[];
+            styles?: DocumentStyle[];
+          };
+          if (state.doc !== undefined) setDocJson(state.doc);
+          if (typeof state.source === 'string' && state.mode && state.mode !== 'wysiwyg') {
+            const sourceMode = state.mode as SourceMode;
+            setSources((previous) => ({ ...previous, [sourceMode]: state.source as string }));
+          }
+          if (Array.isArray(state.comments)) setComments(state.comments);
+          if (Array.isArray(state.styles)) setCustomStyles(state.styles);
+          setEditorKey((key) => key + 1);
+          markDirty();
+        }}
+      />
       <DocumentWorkspaceDialogs
         {...{
           onOpenSource,

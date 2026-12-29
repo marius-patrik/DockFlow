@@ -32,6 +32,8 @@ export interface Conversation {
   unreadCount: number;
   /** Archive timestamp; null = active. Mirror rows predating it normalise to null on load. */
   archivedAt: string | null;
+  /** Trash timestamp; null = live. Trashed rows come from the trash query only. */
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

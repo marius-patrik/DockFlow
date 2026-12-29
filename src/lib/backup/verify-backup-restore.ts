@@ -11,6 +11,8 @@ export type BackupRestoreVerification =
       skippedSecretKeys: number;
       /** Non-Dockflow keys in the file, refused and counted. */
       skippedForeignKeys: number;
+      /** Server workspace section, when the backup carries one. */
+      server: Record<string, unknown> | null;
     }
   | { ok: false; reason: 'not-json' | 'not-dockflow-backup' | 'no-entries' };
 
@@ -54,7 +56,13 @@ export function verifyBackupRestore(text: string): BackupRestoreVerification {
     }
     entries.push([key, typeof value === 'string' ? value : JSON.stringify(value)]);
   }
-  if (entries.length === 0) return { ok: false, reason: 'no-entries' };
+  const server =
+    typeof manifest.server === 'object' &&
+    manifest.server !== null &&
+    !Array.isArray(manifest.server)
+      ? (manifest.server as Record<string, unknown>)
+      : null;
+  if (entries.length === 0 && !server) return { ok: false, reason: 'no-entries' };
   return {
     ok: true,
     exportedAt: typeof manifest.exportedAt === 'string' ? manifest.exportedAt : '',
@@ -62,5 +70,6 @@ export function verifyBackupRestore(text: string): BackupRestoreVerification {
     entries,
     skippedSecretKeys,
     skippedForeignKeys,
+    server,
   };
 }

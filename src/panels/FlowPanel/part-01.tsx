@@ -39,6 +39,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { toast } from '@/components/ui/toast';
+import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
 import { generateMermaid, parseMermaid, type VisualModel } from '@/lib/diagram-model';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
@@ -49,6 +50,7 @@ import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry
 import { nextSaveState, type SaveState } from '@/lib/save-state/next-save-state';
 import { useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { recordVersion } from '@/lib/version-history/version-history-store';
 import { useAppStore } from '@/store/app-store';
 
 export function FlowPanel() {
@@ -96,6 +98,7 @@ export function FlowPanel() {
   } | null>(null);
   const seedNonce = useRef(0);
   const [saveState, setSaveState] = useState<SaveState>('saved');
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -285,6 +288,7 @@ export function FlowPanel() {
         return;
       }
       setSaveState((state) => nextSaveState(state, 'save-start'));
+      recordVersion('diagram', item.key, item.name, { name: item.name, code: item.code });
       const queue = queueFor(item.key);
       queue.enqueue(async (revision) => {
         // Read the freshest copy at run time: edits queued behind an
@@ -541,6 +545,7 @@ export function FlowPanel() {
     diagrams,
     current,
     saveState,
+    setVersionHistoryOpen,
     effectiveMode,
     session,
     visualFlushRef,
@@ -755,6 +760,18 @@ export function FlowPanel() {
         </>
       )}
 
+      <VersionHistoryDialog
+        open={versionHistoryOpen}
+        onOpenChange={setVersionHistoryOpen}
+        surface="diagram"
+        id={current?.key ?? ''}
+        onRestore={(entry) => {
+          const payload = entry.payload as { name?: string; code?: string };
+          if (typeof payload.code === 'string') {
+            updateCurrent({ code: payload.code, ...(payload.name ? { name: payload.name } : {}) });
+          }
+        }}
+      />
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>

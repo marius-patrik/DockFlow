@@ -34,6 +34,7 @@ import { WHATS_NEW, type WhatsNewTarget } from '@/lib/help/whats-new';
 import { PRD_HELP_CORPUS } from '@/lib/help-search/prd-help-corpus';
 import { openPanel, type PanelId } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
+import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 export type HelpSection = 'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report';
@@ -68,6 +69,7 @@ export function HelpCenterDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const client = useTRPCClient();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const openPanelCount = useAppStore((state) => state.panelIds.length);
   const [note, setNote] = useState('');
@@ -476,13 +478,28 @@ export function HelpCenterDialog({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    const count = downloadBackupExport();
-                    toast.add({
-                      title: t('help.backupExported', {
-                        defaultValue: 'Backup exported — {{count}} local entries, secrets excluded',
-                        count,
-                      }),
-                    });
+                    void (async () => {
+                      let server: unknown;
+                      let serverCount = 0;
+                      try {
+                        const exported = await client.backup.exportWorkspace.query();
+                        server = exported.server;
+                        serverCount = exported.count;
+                      } catch {
+                        server = undefined;
+                      }
+                      const count = downloadBackupExport(server);
+                      toast.add({
+                        title:
+                          serverCount > 0
+                            ? t('dataLoss.backupServerIncluded', { count: serverCount })
+                            : t('help.backupExported', {
+                                defaultValue:
+                                  'Backup exported — {{count}} local entries, secrets excluded',
+                                count,
+                              }),
+                      });
+                    })();
                   }}
                 >
                   {t('help.exportBackup', { defaultValue: 'Export backup' })}
@@ -524,6 +541,13 @@ export function HelpCenterDialog({
                         }),
                       });
                       if (!confirmed) return;
+                      if (verified.server) {
+                        await client.backup.importWorkspace.mutate(
+                          verified.server as Parameters<
+                            typeof client.backup.importWorkspace.mutate
+                          >[0],
+                        );
+                      }
                       const count = restoreBackupEntries(localStorage, verified.entries);
                       toast.add({
                         title: t('help.backupRestored', {

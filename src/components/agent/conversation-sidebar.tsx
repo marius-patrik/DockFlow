@@ -40,6 +40,9 @@ export interface ConversationSidebarProps {
   gatewayConversations: Conversation[];
   agentConversations: Conversation[];
   archivedConversations: Conversation[];
+  trashedConversations: Conversation[];
+  onRestoreTrashed: (conversation: Conversation) => void;
+  onDeleteForever: (conversation: Conversation) => void;
   selectedId: number | null;
   search: string;
   onSearchChange: (search: string) => void;
@@ -68,6 +71,9 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
     gatewayConversations,
     agentConversations,
     archivedConversations,
+    trashedConversations,
+    onRestoreTrashed,
+    onDeleteForever,
     selectedId,
     search,
     hasQuery,
@@ -247,6 +253,45 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
               {group(t('agent'), gatewayConversations)}
               {group(t('agents'), agentConversations)}
               {group(t('panelUx.archivedConversations'), archivedConversations)}
+              {trashedConversations.length > 0 ? (
+                <div className="flex flex-col gap-0.5">
+                  <p className="px-2.5 pt-2 pb-0.5 text-xs font-medium text-(--shell-foreground)/70">
+                    {t('dataLoss.trashedConversations')}
+                  </p>
+                  <div className="px-1">
+                    {trashedConversations.map((conversation) => {
+                      const title = conversationTitle(conversation, t('newAgent'));
+                      return (
+                        <div
+                          key={conversation.id}
+                          className="flex w-full items-center gap-1 px-2 text-(--shell-foreground)/70"
+                        >
+                          {kindIcon(conversation.kind)}
+                          <span className="min-w-0 flex-1 truncate line-through">{title}</span>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 shrink-0 px-1 text-xs"
+                            aria-label={`${t('dataLoss.restoreConversation')} ${title}`}
+                            onClick={() => onRestoreTrashed(conversation)}
+                          >
+                            {t('dataLoss.restoreConversation')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 shrink-0 px-1 text-xs text-destructive"
+                            aria-label={`${t('dataLoss.deleteForever')} ${title}`}
+                            onClick={() => onDeleteForever(conversation)}
+                          >
+                            {t('dataLoss.deleteForever')}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
               {gatewayConversations.length === 0 &&
               agentConversations.length === 0 &&
               archivedConversations.length === 0 ? (

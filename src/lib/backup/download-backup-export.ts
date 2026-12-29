@@ -1,13 +1,16 @@
 import { buildBackupExport } from './build-backup-export';
 
-/** Download the local backup export as one dated JSON file. */
-export function downloadBackupExport(): number {
+/**
+ * Download the backup export as one dated JSON file: local entries
+ * plus, when signed in, the server workspace section (§12).
+ */
+export function downloadBackupExport(server?: unknown): number {
   const pairs: [string, string][] = [];
   for (let index = 0; index < localStorage.length; index += 1) {
     const key = localStorage.key(index);
     if (key) pairs.push([key, localStorage.getItem(key) ?? '']);
   }
-  const backup = buildBackupExport(pairs);
+  const backup = buildBackupExport(pairs, new Date(), server);
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }),
   );

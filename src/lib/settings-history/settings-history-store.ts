@@ -1,3 +1,5 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { parseSettingsHistory } from './parse-settings-history';
 import { recordSettingsChanges } from './record-settings-changes';
 import type { SettingsChange } from './settings-history-types';
@@ -17,7 +19,7 @@ function defaultStorage(): StorageLike | null {
 export function loadSettingsHistory(
   storage: StorageLike | null = defaultStorage(),
 ): SettingsChange[] {
-  return parseSettingsHistory(storage?.getItem(STORAGE_KEY) ?? null);
+  return parseSettingsHistory(readScopedMirror(STORAGE_KEY));
 }
 
 /** Record a snapshot diff; returns the stored history (newest first). */
@@ -30,7 +32,7 @@ export function recordSettingsHistory(
 ): SettingsChange[] {
   const next = recordSettingsChanges(loadSettingsHistory(storage), before, after, at, source);
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(next));
+    writeScopedMirror(STORAGE_KEY, JSON.stringify(next));
   } catch {
     // History is best-effort; a full/blocked store never blocks saving.
   }

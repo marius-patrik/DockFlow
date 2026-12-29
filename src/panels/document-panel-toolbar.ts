@@ -71,6 +71,7 @@ interface UseDocumentPanelToolbarOptions {
   handleCommand: (action: string) => void;
   statistics: ReturnType<typeof tiptapStatistics>;
   applyPageSetup: (setup: DocumentPageSetup) => void;
+  setVersionHistoryOpen: import('react').Dispatch<import('react').SetStateAction<boolean>>;
 }
 
 export function useDocumentPanelToolbar({
@@ -102,6 +103,7 @@ export function useDocumentPanelToolbar({
   handleCommand,
   statistics,
   applyPageSetup,
+  setVersionHistoryOpen,
 }: UseDocumentPanelToolbarOptions) {
   const exportItems = (
     [
@@ -166,6 +168,11 @@ export function useDocumentPanelToolbar({
             setSaveAsPath(sourcePath ?? `documents/${title.replace(/\.[^.]+$/, '')}.md`);
             setSaveAsOpen(true);
           },
+        },
+        {
+          id: 'document.version-history',
+          label: t('dataLoss.versionHistory'),
+          onSelect: () => setVersionHistoryOpen(true),
         },
         {
           id: 'document.export',

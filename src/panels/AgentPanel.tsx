@@ -17,6 +17,7 @@ import { ConversationSidebar } from '@/components/agent/conversation-sidebar';
 import { useAgentContributions } from '@/components/agent/use-agent-contributions';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
+import { showUndoToast } from '@/components/undo-toast';
 import { useSession } from '@/lib/auth-client';
 import { downloadText } from '@/lib/document';
 import {
@@ -86,6 +87,7 @@ export function AgentPanel() {
   const modelsQuery = useQuery({ ...trpc.agent.models.queryOptions(), enabled });
   const agentsQuery = useQuery({ ...trpc.acp.agents.queryOptions(), enabled });
   const assistantQuery = useQuery({ ...trpc.assistant.status.queryOptions(), enabled });
+  const trashQuery = useQuery({ ...trpc.agent.conversations.trash.queryOptions(), enabled });
 
   const conversations = useMemo(
     () => (conversationsQuery.data ?? mirror.conversations) as Conversation[],
@@ -102,10 +104,10 @@ export function AgentPanel() {
     }
   }, [conversationsQuery.data]);
 
-  const invalidateConversations = useCallback(
-    () => void queryClient.invalidateQueries(trpc.agent.conversations.list.queryFilter()),
-    [queryClient, trpc],
-  );
+  const invalidateConversations = useCallback(() => {
+    void queryClient.invalidateQueries(trpc.agent.conversations.list.queryFilter());
+    void queryClient.invalidateQueries(trpc.agent.conversations.trash.queryFilter());
+  }, [queryClient, trpc]);
 
   const select = useCallback((conversation: Conversation | null) => {
     setSelectedId(conversation?.id ?? null);
@@ -245,11 +247,38 @@ export function AgentPanel() {
         select(next);
       }
       invalidateConversations();
-      toast.add({ title: 'Conversation deleted' });
+      showUndoToast(t('dataLoss.conversationTrashed'), () => {
+        void client.agent.conversations.restore
+          .mutate({ id: conversation.id })
+          .then(() => invalidateConversations());
+      });
     } catch (error) {
       toast.add({
         title: 'Delete failed',
         description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
+
+  const restoreTrashed = async (conversation: Conversation) => {
+    try {
+      await client.agent.conversations.restore.mutate({ id: conversation.id });
+      invalidateConversations();
+      toast.add({ title: t('dataLoss.conversationRestored') });
+    } catch (error) {
+      toast.add({
+        title: error instanceof Error ? error.message : t('dataLoss.restoreConversation'),
+      });
+    }
+  };
+
+  const deleteForever = async (conversation: Conversation) => {
+    try {
+      await client.agent.conversations.deleteForever.mutate({ id: conversation.id });
+      invalidateConversations();
+    } catch (error) {
+      toast.add({
+        title: error instanceof Error ? error.message : t('dataLoss.deleteForever'),
       });
     }
   };
@@ -361,6 +390,9 @@ export function AgentPanel() {
           gatewayConversations={grouped.chats}
           agentConversations={grouped.agents}
           archivedConversations={grouped.archived}
+          trashedConversations={(trashQuery.data ?? []) as Conversation[]}
+          onRestoreTrashed={(conversation) => void restoreTrashed(conversation)}
+          onDeleteForever={(conversation) => void deleteForever(conversation)}
           selectedId={selectedId}
           search={search}
           onSearchChange={setSearch}

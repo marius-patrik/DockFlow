@@ -17,6 +17,7 @@ export function serializeConversation(row: Conversation) {
     lastReadSeq: row.lastReadSeq,
     unreadCount: Math.max(0, row.lastSeq - row.lastReadSeq),
     archivedAt: row.archivedAt?.toISOString() ?? null,
+    deletedAt: row.deletedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

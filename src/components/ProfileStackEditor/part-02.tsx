@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
 import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
 import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
@@ -74,6 +75,7 @@ export function ProfileStackEditor() {
   const state = useMemo(() => parseProfileState(rawState), [rawState]);
   const profiles = allProfiles(state);
   const [newName, setNewName] = useState('');
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
   const [iconQuery, setIconQuery] = useState('');
   const [mapTarget, setMapTarget] = useState('');
   const [mapIcon, setMapIcon] = useState('');
@@ -433,6 +435,22 @@ export function ProfileStackEditor() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-6 pt-5 pb-10">
       <SurfaceIntro id="theme-stack" />
+      <div className="flex justify-end">
+        <Button size="sm" variant="outline" onClick={() => setVersionHistoryOpen(true)}>
+          {t('dataLoss.versionHistory')}
+        </Button>
+      </div>
+      <VersionHistoryDialog
+        open={versionHistoryOpen}
+        onOpenChange={setVersionHistoryOpen}
+        surface="profile"
+        id="active"
+        onRestore={(entry) => {
+          if (entry.payload && typeof entry.payload === 'object') {
+            updateSettingsValues(entry.payload as Record<string, unknown>);
+          }
+        }}
+      />
       <section className="space-y-3">
         <div>
           <h3 className="text-sm font-medium">Profiles</h3>

@@ -1,7 +1,8 @@
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { SlideDeck } from '@/lib/slide-model';
 import { SLIDE_LOCAL_KEY } from './load-local-slide-deck';
 
 /** Mirror the deck to localStorage (Postgres save is explicit via File menu). */
 export function persistSlideDeck(deck: SlideDeck): void {
-  localStorage.setItem(SLIDE_LOCAL_KEY, JSON.stringify(deck));
+  writeScopedMirror(SLIDE_LOCAL_KEY, JSON.stringify(deck));
 }

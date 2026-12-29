@@ -128,7 +128,8 @@ export function ConversationDialogs(props: ConversationDialogsProps) {
             <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
             <AlertDialogDescription>
               “{deleteTarget ? conversationTitle(deleteTarget, t('newAgent')) : ''}” and its
-              messages will be permanently deleted.
+              messages will move to the trash, where they can be restored until the trash retention
+              period ends.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -1,4 +1,5 @@
 /** Extracted from ../SheetPanel.tsx (ratchet split): sheet workbook state, Univer mount and file actions hook. Behavior preserved verbatim. */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
 import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
@@ -10,6 +11,8 @@ import type { ReviewAction } from '@/components/sheet/sheet-review-section';
 import type { SheetStructureOp } from '@/components/sheet/sheet-structure-section';
 import type { ViewAction } from '@/components/sheet/sheet-view-section';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -324,7 +327,7 @@ export function useSheetPanel() {
     if (!containerRef.current || univerRef.current) return;
     let initial = blankWorkbook();
     try {
-      const local = localStorage.getItem(LOCAL_KEY);
+      const local = readScopedMirror(LOCAL_KEY);
       if (local) initial = sheetWorkbookSchema.parse(JSON.parse(local));
     } catch {
       // Corrupt local mirror: start blank, server copy is authoritative.
@@ -335,7 +338,7 @@ export function useSheetPanel() {
     univerRef.current = handle;
     const timer = window.setInterval(() => {
       try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...handle.save(), ...extrasRef.current }));
+        writeScopedMirror(LOCAL_KEY, JSON.stringify({ ...handle.save(), ...extrasRef.current }));
       } catch {
         // Snapshot mid-edit can be transiently invalid; next tick retries.
       }
@@ -390,7 +393,7 @@ export function useSheetPanel() {
       setWorkbookId(id);
       setName(workbook.name);
       setDirty(false);
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+      writeScopedMirror(LOCAL_KEY, JSON.stringify(workbook));
     },
     [rememberExtras],
   );

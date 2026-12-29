@@ -5,6 +5,8 @@ import { defaultPaintOptions, type PaintOptions } from '@/components/illustrator
 import type { IsolationState } from '@/components/illustrator/use-vector-slice5';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { selectionBoundsOf } from '@/lib/illustrator/direct-selection';
 import {
@@ -149,7 +151,7 @@ const STORAGE_KEY = 'dockflow:illustrator:document';
 
 function loadLocal(): VectorDocument {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedMirror(STORAGE_KEY);
     if (raw) return normalizeDocument(JSON.parse(raw));
   } catch {
     /* fresh document */
@@ -351,7 +353,7 @@ export function useIllustratorState() {
     });
   }, []);
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
+    writeScopedMirror(STORAGE_KEY, JSON.stringify(doc));
   }, [doc]);
   useEffect(() => {
     localStorage.setItem('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));
@@ -360,7 +362,7 @@ export function useIllustratorState() {
   // Recovery: offer a snapshot newer than the last explicit save (§1).
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('dockflow:illustrator:recovery');
+      const raw = readScopedMirror('dockflow:illustrator:recovery');
       const offer = recoveryOffer(
         normalizeRecovery(raw ? JSON.parse(raw) : null),
         Number(localStorage.getItem('dockflow:illustrator:last-saved') ?? 0),
@@ -385,7 +387,7 @@ export function useIllustratorState() {
   useEffect(() => {
     if (!sessionFlags.dirty || sessionFlags.readOnly) return;
     const timer = window.setInterval(() => {
-      localStorage.setItem(
+      writeScopedMirror(
         'dockflow:illustrator:recovery',
         JSON.stringify(makeRecoverySnapshot(docRef.current)),
       );
