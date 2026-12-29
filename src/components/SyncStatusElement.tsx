@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { loadLayout } from '@/lib/layout';
 import { applySettings, saveLocalSettings } from '@/lib/settings';
 import { noteSettingsServerUpdatedAt } from '@/lib/settings-save-queue';
 import {
@@ -28,6 +29,7 @@ import {
 import { summariseSettingValue } from '@/lib/sync-conflict/summarise-setting-value';
 import { reportSyncSuccess, type SyncState, useSyncState } from '@/lib/sync-status';
 import { useTRPCClient } from '@/lib/trpc';
+import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
 const PRESENTATION: Record<SyncState, { labelKey: string; icon: typeof Cloud }> = {
   saved: { labelKey: 'dataLoss.syncSaved', icon: Cloud },
@@ -50,11 +52,18 @@ export function SyncStatusElement() {
     if (!conflict || busy) return;
     setBusy(true);
     try {
-      const result = await client.settings.save.mutate({
-        data: conflict.local,
-        baseUpdatedAt: conflict.serverUpdatedAt,
-      });
-      noteSettingsServerUpdatedAt(result.updatedAt);
+      if (conflict.kind === 'layout') {
+        await client.layouts.save.mutate({
+          data: conflict.local,
+          baseUpdatedAt: conflict.serverUpdatedAt,
+        });
+      } else {
+        const result = await client.settings.save.mutate({
+          data: conflict.local,
+          baseUpdatedAt: conflict.serverUpdatedAt,
+        });
+        noteSettingsServerUpdatedAt(result.updatedAt);
+      }
       clearPendingSyncConflict();
       reportSyncSuccess();
     } catch {
@@ -68,9 +77,17 @@ export function SyncStatusElement() {
 
   const chooseServer = () => {
     if (!conflict || busy) return;
-    applySettings(conflict.server);
-    saveLocalSettings(conflict.server, conflict.serverUpdatedAt);
-    noteSettingsServerUpdatedAt(conflict.serverUpdatedAt);
+    if (conflict.kind === 'layout') {
+      if (loadLayout(conflict.server)) {
+        useAppStore
+          .getState()
+          .setLayoutBlob(conflict.server as LayoutBlob, conflict.serverUpdatedAt);
+      }
+    } else {
+      applySettings(conflict.server);
+      saveLocalSettings(conflict.server, conflict.serverUpdatedAt);
+      noteSettingsServerUpdatedAt(conflict.serverUpdatedAt);
+    }
     clearPendingSyncConflict();
     reportSyncSuccess();
     setOpen(false);
@@ -107,8 +124,20 @@ export function SyncStatusElement() {
       <Dialog open={open && conflict !== null} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('dataLoss.syncConflictTitle')}</DialogTitle>
-            <DialogDescription>{t('dataLoss.syncConflictBody')}</DialogDescription>
+            <DialogTitle>
+              {t(
+                conflict?.kind === 'layout'
+                  ? 'dataLoss.layoutConflictTitle'
+                  : 'dataLoss.syncConflictTitle',
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              {t(
+                conflict?.kind === 'layout'
+                  ? 'dataLoss.layoutConflictBody'
+                  : 'dataLoss.syncConflictBody',
+              )}
+            </DialogDescription>
           </DialogHeader>
           <div className="max-h-64 overflow-y-auto">
             <table className="w-full text-sm">

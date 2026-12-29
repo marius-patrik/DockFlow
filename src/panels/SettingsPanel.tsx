@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronUp, Search, X } from '@/components/AnimatedIcon';
 import { PanelLoading } from '@/components/PanelStates';
 import { KeybindingsEditor } from '@/components/settings/KeybindingsEditor';
@@ -12,9 +12,13 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { toast } from '@/components/ui/toast';
 import { APP_VERSION } from '@/lib/help/app-version';
 import type { SettingsValues } from '@/lib/settings';
+import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
 import type { SettingsSurface } from '@/lib/settings-surface';
+import { isEditableTarget } from '@/lib/undo/is-editable-target';
+import { isUndoShortcut } from '@/lib/undo/is-undo-shortcut';
 import { useAppStore } from '@/store/app-store';
 import {
   ContextMenuEditor,
@@ -97,8 +101,25 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
     activeResultKey,
     moveSearchResult,
   } = core;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // mod+z scope is the focused surface (§12): in Preferences/
+    // Appearance it reverts the last recorded settings change;
+    // editable targets keep their native text undo.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!panelRef.current?.contains(event.target as Node)) return;
+      if (!isUndoShortcut(event, isEditableTarget(event.target))) return;
+      const latest = loadSettingsHistory()[0];
+      if (!latest) return;
+      event.preventDefault();
+      updateValue(latest.key, latest.before);
+      toast.add({ type: 'success', title: t('dataLoss.settingReverted') });
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [t, updateValue]);
   return (
-    <div className="flex h-full min-h-0">
+    <div ref={panelRef} className="flex h-full min-h-0">
       <SettingsNav items={navItems} />
       {/* min-h-0: without it this column's min-content height can exceed
           the panel, pushing the ScrollArea viewport past the bottom

@@ -5,6 +5,7 @@ import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/component
 import { generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
 import { MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import type { SaveState } from '@/lib/save-state/next-save-state';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { DiagramItem as DiagramItemType } from './diagram-item';
@@ -13,6 +14,7 @@ import { BLANK_DIAGRAM_CODE } from './diagram-storage';
 export interface FlowContributionsOptions {
   diagrams: DiagramItemType[];
   current: DiagramItemType | null;
+  saveState: SaveState;
   effectiveMode: 'visual' | 'code';
   session: unknown;
   visualFlushRef: RefObject<(() => void) | null>;
@@ -38,6 +40,7 @@ export function useFlowContributions(options: FlowContributionsOptions) {
   const {
     diagrams,
     current,
+    saveState,
     effectiveMode,
     session,
     visualFlushRef,
@@ -287,7 +290,15 @@ export function useFlowContributions(options: FlowContributionsOptions) {
       {
         id: 'mermaid.current',
         label: current
-          ? `${current.name} · ${effectiveMode} · ${session ? 'synced' : 'browser only'}`
+          ? `${current.name} · ${effectiveMode} · ${t(
+              saveState === 'saved'
+                ? 'dataLoss.saveStateSaved'
+                : saveState === 'saving'
+                  ? 'dataLoss.saveStateSaving'
+                  : saveState === 'error'
+                    ? 'dataLoss.saveStateError'
+                    : 'dataLoss.saveStateUnsaved',
+            )}${session ? '' : ' · browser only'}`
           : 'No diagram',
       },
     ],

@@ -46,6 +46,7 @@ import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
+import { nextSaveState, type SaveState } from '@/lib/save-state/next-save-state';
 import { useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -94,6 +95,7 @@ export function FlowPanel() {
     warnings: string[];
   } | null>(null);
   const seedNonce = useRef(0);
+  const [saveState, setSaveState] = useState<SaveState>('saved');
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -277,7 +279,12 @@ export function FlowPanel() {
 
   const syncToServer = useCallback(
     (item: DiagramItem) => {
-      if (!session) return;
+      if (!session) {
+        // Local-only is still a saved state the surface names.
+        setSaveState((state) => nextSaveState(state, 'save-success'));
+        return;
+      }
+      setSaveState((state) => nextSaveState(state, 'save-start'));
       const queue = queueFor(item.key);
       queue.enqueue(async (revision) => {
         // Read the freshest copy at run time: edits queued behind an
@@ -344,7 +351,9 @@ export function FlowPanel() {
             setDiagrams(next);
             persistLocal(next, currentKeyRef.current);
           }
+          setSaveState((state) => nextSaveState(state, 'save-success'));
         } catch (error) {
+          setSaveState((state) => nextSaveState(state, 'save-failure'));
           toast.add({
             title: 'Diagram saved locally only',
             description: error instanceof Error ? error.message : 'Server save failed',
@@ -371,6 +380,7 @@ export function FlowPanel() {
     const next = diagramsRef.current.map((d) => (d.key === currentItem.key ? updated : d));
     setDiagrams(next);
     persistLocal(next, currentItem.key);
+    setSaveState((state) => nextSaveState(state, 'edit'));
     const timers = saveTimersRef.current;
     const existing = timers.get(currentItem.key);
     if (existing) clearTimeout(existing);
@@ -530,6 +540,7 @@ export function FlowPanel() {
   useFlowContributions({
     diagrams,
     current,
+    saveState,
     effectiveMode,
     session,
     visualFlushRef,

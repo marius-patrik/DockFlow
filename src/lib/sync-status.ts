@@ -45,6 +45,10 @@ if (typeof window !== 'undefined') {
   window.addEventListener('online', () => emit(inFlight > 0 ? 'syncing' : 'saved'));
 }
 
+export function currentSyncState(): SyncState {
+  return state;
+}
+
 export function useSyncState(): SyncState {
   return useSyncExternalStore(
     (listener) => {

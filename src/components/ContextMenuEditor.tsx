@@ -22,6 +22,8 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { showUndoToast } from '@/components/undo-toast';
+import i18n from '@/i18n';
 import {
   CONTEXT_MENU_CATALOG,
   CONTEXT_MENU_SCOPES,
@@ -61,7 +63,15 @@ export function ContextMenuEditor() {
     confirm: false,
   });
 
-  const save = (next: ContextMenuConfig) => updateSettingsValues({ 'general.contextMenu': next });
+  const save = (next: ContextMenuConfig) => {
+    const previous = config;
+    updateSettingsValues({ 'general.contextMenu': next });
+    showUndoToast(
+      i18n.t('dataLoss.contextMenuEdited'),
+      () => updateSettingsValues({ 'general.contextMenu': previous }),
+      'context-menu-edit-undo',
+    );
+  };
 
   const target = config.targets[scope] ?? {};
   const setTarget = (patch: Partial<typeof target>) => {

@@ -13,6 +13,7 @@ import {
 import { saveMirror } from '@/components/agent/api';
 import { paletteLayoutActions } from '@/components/command-palette/layout-actions';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import {
   Command,
@@ -53,7 +54,7 @@ import { rankPaletteItems } from '@/lib/palette/rank-palette-items';
 import { scopeShowsGroup } from '@/lib/palette/scope-shows-group';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { requestSignOut } from '@/lib/session/request-sign-out';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { settingSearchHaystack } from '@/lib/settings-search/setting-search-haystack';
 import {
@@ -542,13 +543,15 @@ export function CommandPalette({
                             ensureBuiltinProfile(entry.manifest.id),
                           ),
                         );
+                        const previous = getSettingsValues();
                         const patch = profileActivationPatch(
-                          getSettingsValues(),
+                          previous,
                           profileState,
                           profile.manifest.id,
                         );
-                        if (patch) updateSettingsValues(patch);
-                        toast.add({ title: `Profile: ${profile.manifest.label}` });
+                        if (patch) {
+                          applyProfilePatchWithUndo(previous, patch, profile.manifest.label);
+                        }
                       })
                     }
                   >

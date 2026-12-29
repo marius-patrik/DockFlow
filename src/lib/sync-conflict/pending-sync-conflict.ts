@@ -2,12 +2,13 @@ import { useSyncExternalStore } from 'react';
 import type { SettingsConflictEntry } from './diff-settings-records';
 
 /**
- * A settings sync conflict waiting for the user's choice. The local
+ * A settings/layout sync conflict waiting for the user's choice. The local
  * copy stays in effect and on disk until they choose; nothing is
  * overwritten on either side while this is pending. The sync-status
  * element renders the choice dialog from this record.
  */
 export interface PendingSyncConflict {
+  kind: 'settings' | 'layout';
   local: Record<string, unknown>;
   server: Record<string, unknown>;
   serverUpdatedAt: string;

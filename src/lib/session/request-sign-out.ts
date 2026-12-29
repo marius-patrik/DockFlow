@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { pendingSyncConflict } from '@/lib/sync-conflict/pending-sync-conflict';
+import { currentSyncState } from '@/lib/sync-status';
 import { useAppStore } from '@/store/app-store';
 import { signOutGuard } from './sign-out-guard';
 
@@ -14,14 +16,24 @@ export async function requestSignOut(
   t: Translate,
   doSignOut: () => Promise<void>,
 ): Promise<boolean> {
-  const guard = signOutGuard(useAppStore.getState().dirtyFiles);
+  const syncState = currentSyncState();
+  const guard = signOutGuard(
+    useAppStore.getState().dirtyFiles,
+    syncState,
+    pendingSyncConflict() !== null,
+  );
   if (
     guard.needsConfirm &&
     !(await requestConfirm({
       title: t('confirmDialog.signOutDirtyTitle', { count: guard.unsavedPaths.length }),
-      description: t('confirmDialog.signOutDirtyBody', {
-        files: guard.unsavedPaths.join(', '),
-      }),
+      description: [
+        guard.unsavedPaths.length > 0
+          ? t('confirmDialog.signOutDirtyBody', { files: guard.unsavedPaths.join(', ') })
+          : '',
+        guard.unsynced ? t('dataLoss.signOutUnsyncedBody', { state: syncState }) : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
       actionLabel: t('confirmDialog.signOutAnyway'),
       destructive: true,
     }))

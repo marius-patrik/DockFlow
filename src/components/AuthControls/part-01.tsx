@@ -17,6 +17,7 @@ const SessionsDialog = lazy(() =>
 );
 
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
+import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
 import {
   AccountAppearanceItem,
   AccountSettingsItem,
@@ -52,7 +53,7 @@ import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { requestSignOut } from '@/lib/session/request-sign-out';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useSyncState } from '@/lib/sync-status';
 import {
   allProfiles,
@@ -321,12 +322,9 @@ export function AccountMenu({
                     ensureBuiltinProfile(entry.manifest.id),
                   ),
                 );
-                const patch = profileActivationPatch(
-                  getSettingsValues(),
-                  profileState,
-                  profile.manifest.id,
-                );
-                if (patch) updateSettingsValues(patch);
+                const previous = getSettingsValues();
+                const patch = profileActivationPatch(previous, profileState, profile.manifest.id);
+                if (patch) applyProfilePatchWithUndo(previous, patch, profile.manifest.label);
               }}
             >
               {profile.manifest.label}

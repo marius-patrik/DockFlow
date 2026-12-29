@@ -41,6 +41,7 @@ export async function saveSettingsWithConflictChoice(
       return { updatedAt: server.updatedAt, outcome: 'already-synced' };
     }
     recordPendingSyncConflict({
+      kind: 'settings',
       local,
       server: server.data,
       serverUpdatedAt: server.updatedAt,

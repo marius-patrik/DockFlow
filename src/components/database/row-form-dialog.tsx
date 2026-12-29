@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
 import { useState } from 'react';
+import { FormRecoveredNotice } from '@/components/form-recovered-notice';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { useFormRecovery } from '@/components/use-form-recovery';
 import i18n from '@/i18n';
 import { inverseRowValues } from '@/lib/database/row-undo';
 import { useTRPC } from '@/lib/trpc';
@@ -60,10 +62,20 @@ export function RowFormDialog({
     Object.fromEntries(columns.map((column) => [column.name, !initial && column.default !== null])),
   );
 
+  // Row-form recovery (§12): typed cell values survive reload/crash
+  // with a notice; secret-named columns never persist (store drops
+  // them); a successful save clears the recovery copy.
+  const recovery = useFormRecovery(
+    `db-row:${connectionId ?? 'local'}:${schema}.${table}:${initial ? 'edit' : 'insert'}`,
+    drafts,
+    (recovered) => setDrafts((current) => ({ ...current, ...recovered })),
+  );
+
   const insertRow = useMutation(
     trpc.db.insertRow.mutationOptions({
       ...mutationToast('Row inserted', invalidate),
       onSuccess: async () => {
+        recovery.clear();
         onClose();
         toast.add({ title: 'Row inserted' });
         await invalidate();
@@ -98,6 +110,7 @@ export function RowFormDialog({
         { connectionId, schema, table, pk, values },
         {
           onSuccess: async () => {
+            recovery.clear();
             onClose();
             toast.add({
               type: 'success',
@@ -132,6 +145,17 @@ export function RowFormDialog({
             {schema}.{table}
           </DialogDescription>
         </DialogHeader>
+        <FormRecoveredNotice
+          restored={recovery.restored}
+          onDiscard={() => {
+            recovery.clear();
+            setDrafts(
+              Object.fromEntries(
+                columns.map((column) => [column.name, draftOf(initial?.[column.name])]),
+              ),
+            );
+          }}
+        />
         <div className="grid gap-3">
           {columns.map((column) => (
             <div key={column.name} className="grid gap-1">

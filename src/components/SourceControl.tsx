@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from '@/components/AnimatedIcon';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { FormRecoveredNotice } from '@/components/form-recovered-notice';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { GitHubSection } from '@/components/source-control/GitHubSection';
 import { Tip } from '@/components/Tip';
@@ -32,6 +33,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { useFormRecovery } from '@/components/use-form-recovery';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
@@ -102,6 +104,11 @@ export function SourceControl({
   const [commitSubmitted, setCommitSubmitted] = useState(false);
   const message = commitMessage ?? internalMessage;
   const setMessage = onCommitMessageChange ?? setInternalMessage;
+  // Commit-message recovery (§12): a typed message survives reload/
+  // crash with a notice; a successful commit clears it for good.
+  const commitRecovery = useFormRecovery('commit-message', { message }, (recovered) => {
+    if (recovered.message) setMessage(recovered.message);
+  });
   const [discardTarget, setDiscardTarget] = useState<{
     path: string;
     kind: ChangeKind;
@@ -190,6 +197,7 @@ export function SourceControl({
   const commit = useMutation(
     trpc.git.commit.mutationOptions({
       onSuccess: async () => {
+        commitRecovery.clear();
         setMessage('');
         setCommitSubmitted(false);
         onCommitted?.();
@@ -565,6 +573,13 @@ export function SourceControl({
           <Separator className="my-2" />
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 px-1 pb-1">
             <FormErrorSummary errors={commitErrors} />
+            <FormRecoveredNotice
+              restored={commitRecovery.restored}
+              onDiscard={() => {
+                commitRecovery.clear();
+                setMessage('');
+              }}
+            />
             <div className="grid gap-1">
               <Label htmlFor={commitMessageId} className="text-xs">
                 Commit message

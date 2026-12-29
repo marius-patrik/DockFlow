@@ -61,10 +61,15 @@ describe('UX §12 typed confirmation and sign-out guard', () => {
   });
 
   test('clean session signs out without a prompt; dirty files are named', () => {
-    expect(signOutGuard({ 'a.ts': false })).toEqual({ needsConfirm: false, unsavedPaths: [] });
+    expect(signOutGuard({ 'a.ts': false })).toEqual({
+      needsConfirm: false,
+      unsavedPaths: [],
+      unsynced: false,
+    });
     expect(signOutGuard({ 'b.ts': true, 'a.ts': true })).toEqual({
       needsConfirm: true,
       unsavedPaths: ['a.ts', 'b.ts'],
+      unsynced: false,
     });
   });
 });

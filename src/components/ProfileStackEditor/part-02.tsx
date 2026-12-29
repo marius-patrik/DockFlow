@@ -16,6 +16,7 @@ import {
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { ProfileDiffView } from '@/components/ProfileDiffView';
 import { PANEL_ICON_NAMES, PANEL_ICONS } from '@/components/panel-icons';
+import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
 import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -114,11 +115,19 @@ export function ProfileStackEditor() {
     await Promise.all(
       profileChain(state, profileId).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
     );
-    const patch = profileActivationPatch(values(), state, profileId);
+    const previous = values();
+    const patch = profileActivationPatch(previous, state, profileId);
     if (!patch) return;
     const nextState = patch['appearance.profileState'] as ProfileState;
+    // persistState also syncs profile folders; the undo toast then
+    // restores the exact previous settings values.
     persistState(nextState, patch);
-    toast.add({ title: `Profile: ${findProfile(state, profileId)?.manifest.label}` });
+    applyProfilePatchWithUndo(
+      previous,
+      patch,
+      findProfile(state, profileId)?.manifest.label ?? profileId,
+      true,
+    );
   };
 
   // Stack edits are edits within the active profile (its settings bucket

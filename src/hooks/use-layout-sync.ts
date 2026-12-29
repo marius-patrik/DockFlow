@@ -7,7 +7,7 @@ import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { canonicalJson } from '@/lib/save-queue/canonical-json';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { isStrictlyNewerTimestamp } from '@/lib/save-queue/is-strictly-newer-timestamp';
-import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
+import { saveLayoutWithConflictChoice } from '@/lib/sync-conflict/save-layout-with-conflict-choice';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -44,28 +44,21 @@ export function useLayoutSync() {
         if (blobJson === lastSavedLayoutJsonRef.current) return;
         reportSyncStart();
         // A 409 means the stored layout moved past our base (another
-        // tab/device, or our own earlier save): re-read the current
-        // base and retry this blob against it silently instead of
-        // surfacing a conflict for a layout the user is looking at.
-        let result: { updatedAt: string };
-        try {
-          result = await saveWithConflictRetry(
-            (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
-            async () => (await client.layouts.get.query()).updatedAt ?? undefined,
-            layoutBaseRef.current,
-          );
-        } catch (error) {
-          // Retries exhausted (or offline): adopt the server's current
-          // base so the next save does not 409 again on the same stale
-          // base, and if the server already holds this exact blob
-          // (another tab saved it), that is success, not a conflict.
-          const current = await client.layouts.get.query().catch(() => null);
-          if (current?.updatedAt) {
-            layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, current.updatedAt);
-          }
-          if (!current?.data || canonicalJson(current.data) !== blobJson) throw error;
-          result = { updatedAt: current.updatedAt ?? new Date().toISOString() };
-        }
+        // tab/device): surface a diff/choice instead of silently
+        // overwriting the server copy (§12). The local layout stays
+        // in effect until the user chooses in the sync-status dialog.
+        const result = await saveLayoutWithConflictChoice(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => {
+            const current = await client.layouts.get.query();
+            return {
+              data: (current.data as Record<string, unknown> | null) ?? null,
+              updatedAt: current.updatedAt ?? null,
+            };
+          },
+          { ...blob } as Record<string, unknown>,
+          layoutBaseRef.current,
+        );
         reportSyncSuccess();
         layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, result.updatedAt);
         if (isCurrentAccount(epoch)) {

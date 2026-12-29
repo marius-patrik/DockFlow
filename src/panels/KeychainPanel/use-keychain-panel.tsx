@@ -6,6 +6,7 @@ import { useKeychainContributions } from '@/components/keychain/use-keychain-con
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { clearClipboardHistory } from '@/lib/clipboard';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import {
   createVault,
   decryptItemPayload,
@@ -451,6 +452,34 @@ export function useKeychainPanel() {
     [client],
   );
 
+  // Irreversible vault deletion (§12): typed confirmation naming the
+  // consequence; the server procedure existed with no UI caller, so
+  // the only way to delete a vault was outside the app.
+  const deleteVault = useCallback(async () => {
+    const confirmed = await requestConfirm({
+      title: t('dataLoss.deleteVaultTitle'),
+      description: t('dataLoss.deleteVaultBody'),
+      actionLabel: t('dataLoss.deleteVaultAction'),
+      destructive: true,
+      requireTypedText: t('dataLoss.deleteVaultAction'),
+    });
+    if (!confirmed) return;
+    try {
+      await client.keychain.vault.delete.mutate();
+      lock();
+      store.setVault(null);
+      store.setRecords([]);
+      setSelectedId(null);
+      setDraft(null);
+      toast.add({ type: 'success', title: t('dataLoss.vaultDeleted') });
+    } catch (error) {
+      toast.add({
+        type: 'error',
+        title: error instanceof Error ? error.message : t('dataLoss.deleteVaultTitle'),
+      });
+    }
+  }, [client, lock, store, t]);
+
   useKeychainContributions({
     unlocked,
     records,
@@ -471,6 +500,7 @@ export function useKeychainPanel() {
     setGeneratorOpen,
     setImportExportOpen,
     setChangePasswordOpen,
+    deleteVault,
   });
 
   // --- render ----------------------------------------------------------------------

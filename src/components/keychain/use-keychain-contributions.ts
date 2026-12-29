@@ -50,6 +50,7 @@ export interface KeychainContributionsProps {
   setGeneratorOpen: (open: boolean) => void;
   setImportExportOpen: (open: boolean) => void;
   setChangePasswordOpen: (open: boolean) => void;
+  deleteVault: () => Promise<void>;
 }
 
 /** Toolbar, context-menu, keybinding and omnibar contributions for the
@@ -76,6 +77,7 @@ export function useKeychainContributions(props: KeychainContributionsProps) {
     setGeneratorOpen,
     setImportExportOpen,
     setChangePasswordOpen,
+    deleteVault,
   } = props;
 
   const newItemSubmenu = KEYCHAIN_ITEM_TYPES.map((type) => ({
@@ -208,6 +210,15 @@ export function useKeychainContributions(props: KeychainContributionsProps) {
             disabled: !unlocked,
             separatorBefore: true,
             onSelect: lock,
+          },
+          {
+            id: 'keychain.delete-vault',
+            label: t('dataLoss.deleteVaultAction'),
+            icon: Trash2,
+            destructive: true,
+            disabled: !unlocked,
+            separatorBefore: true,
+            onSelect: () => void deleteVault(),
           },
         ],
       },
