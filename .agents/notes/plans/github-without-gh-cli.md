@@ -1,13 +1,22 @@
 # GitHub without the gh CLI — plan
 
 Status: plan; decided 2026-12-28 that GitHub sign-in supports all
-options (own OAuth public client_id, PAT, gh device flow). The
-`gh` device flow is a kept, supported option — host-configurable
+options (own OAuth public client_id, PAT, gh device flow), and all
+three are live. The own OAuth app option runs the device flow over
+plain HTTPS with only the install's public client_id
+(`DOCKFLOW_GITHUB_OAUTH_CLIENT_ID`, falling back to
+`GITHUB_CLIENT_ID`; `DOCKFLOW_GITHUB_OAUTH=off` disables it,
+`DOCKFLOW_GITHUB_OAUTH_HOSTNAME` binds it to its registered host,
+`DOCKFLOW_GITHUB_OAUTH_SCOPES` replaces the scopes; status reports
+`oauthConfigured`/`oauthEnabled`/`oauthHostname`, and the connect
+dialog shows registration guidance until a client_id is configured
+on the host — registering the app and setting that variable is the
+host operator's step, no secret involved). The `gh` device flow is
+a kept, supported option — host-configurable
 (`DOCKFLOW_GITHUB_DEVICE_FLOW`, `GH_BIN`, `GITHUB_DEVICE_SCOPES`,
 `GITHUB_DEFAULT_HOSTNAME`) with status reporting
-`deviceFlowEnabled` — alongside the live PAT option; the own
-OAuth app option is its own PLAN TODO row. Removing `gh` from
-repo tooling/CI remains the rest of this plan.
+`deviceFlowEnabled` — alongside the live PAT option. Removing `gh`
+from repo tooling/CI remains the rest of this plan.
 
 ## Goal
 

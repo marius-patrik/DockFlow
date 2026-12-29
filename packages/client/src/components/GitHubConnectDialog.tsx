@@ -38,6 +38,16 @@ import { useTRPC } from '@/lib/trpc';
  * When no OAuth app is configured on the host, the OAuth option
  * shows honest setup guidance instead of a dead button.
  */
+/** True when the entered host is not the OAuth app's registered host. */
+function oauthHostMismatch(hostname: string, oauthHostname: string | null): boolean {
+  if (!oauthHostname) return false;
+  try {
+    return normalizeGithubHostname(hostname) !== oauthHostname;
+  } catch {
+    return true;
+  }
+}
+
 export function GitHubConnectDialog({
   open,
   onOpenChange,
@@ -330,6 +340,8 @@ export function GitHubConnectDialog({
               method={method}
               onMethodChange={setMethod}
               oauthConfigured={data?.oauthConfigured ?? false}
+              oauthEnabled={data?.oauthEnabled ?? true}
+              oauthHostname={data?.oauthHostname ?? null}
               pat={pat}
               patError={patError}
               onPatChange={(next) => {
@@ -355,6 +367,8 @@ export function GitHubConnectDialog({
               method={method}
               onMethodChange={setMethod}
               oauthConfigured={data?.oauthConfigured ?? false}
+              oauthEnabled={data?.oauthEnabled ?? true}
+              oauthHostname={data?.oauthHostname ?? null}
               pat={pat}
               patError={patError}
               onPatChange={(next) => {
@@ -400,7 +414,9 @@ export function GitHubConnectDialog({
                   start.isPending ||
                   startOauth.isPending ||
                   connectPat.isPending ||
-                  (method === 'oauth' && !(data?.oauthConfigured ?? false))
+                  (method === 'oauth' &&
+                    (!(data?.oauthConfigured ?? false) ||
+                      oauthHostMismatch(hostname, data?.oauthHostname ?? null)))
                 }
                 onClick={() => {
                   let normalized: string;
@@ -468,6 +484,8 @@ function HostnameField({
   method,
   onMethodChange,
   oauthConfigured,
+  oauthEnabled,
+  oauthHostname,
   pat,
   patError,
   onPatChange,
@@ -478,6 +496,8 @@ function HostnameField({
   method: 'device' | 'pat' | 'oauth';
   onMethodChange: (method: 'device' | 'pat' | 'oauth') => void;
   oauthConfigured: boolean;
+  oauthEnabled: boolean;
+  oauthHostname: string | null;
   pat: string;
   patError: string | null;
   onPatChange: (pat: string) => void;
@@ -542,8 +562,21 @@ function HostnameField({
         </div>
       </fieldset>
       {method === 'oauth' ? (
-        oauthConfigured ? (
-          <p className="text-xs text-muted-foreground">{t('repository.connectDialog.oauthHint')}</p>
+        !oauthEnabled ? (
+          <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
+            <p className="text-sm font-medium">
+              {t('repository.connectDialog.oauthDisabledTitle')}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t('repository.connectDialog.oauthDisabled')}
+            </p>
+          </div>
+        ) : oauthConfigured ? (
+          <p className="text-xs text-muted-foreground">
+            {oauthHostname && oauthHostMismatch(hostname, oauthHostname)
+              ? t('repository.connectDialog.oauthHostMismatch', { oauthHostname })
+              : t('repository.connectDialog.oauthHint')}
+          </p>
         ) : (
           <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
             <p className="text-sm font-medium">

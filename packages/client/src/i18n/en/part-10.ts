@@ -511,6 +511,11 @@ export default {
       oauthNotConfigured:
         'Register an OAuth app on {{hostname}}, enable device flow on it, set its public client ID in the server environment below and restart Dockflow. No client secret is needed. Until then, use the device code or a personal access token.',
       oauthRegisterApp: 'Register an OAuth app',
+      oauthDisabledTitle: 'OAuth app disabled on this install',
+      oauthDisabled:
+        'The host turned the OAuth app option off (DOCKFLOW_GITHUB_OAUTH=off). Use the device code or a personal access token instead.',
+      oauthHostMismatch:
+        'This install’s OAuth app is registered on {{oauthHostname}}; connect to that host with the OAuth app, or use another method for this host.',
     },
     relations: {
       subIssueAdded: 'Sub-issue added',

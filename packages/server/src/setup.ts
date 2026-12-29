@@ -62,9 +62,9 @@ function githubItem(facts: SetupFacts): SetupItem {
     label: 'GitHub',
     state,
     detail: !facts.signedIn
-      ? 'Connect after signing in (device flow, no OAuth app).'
+      ? 'Connect after signing in (own OAuth app, device code, or personal access token).'
       : facts.githubConnected
-        ? 'Connected via device flow.'
+        ? 'Connected.'
         : 'Connect GitHub to browse repos, issues and pull requests in-app.',
     action: facts.githubConnected ? null : { kind: 'panel', panel: 'github' },
   };

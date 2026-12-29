@@ -3,8 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.4), parity 171/176 in the requirements
-checklist; the remaining boxes and the personal-access-token
-connection option are the open gaps. Panel id `github` in the
+checklist; the remaining boxes are the open gaps. Panel id `github` in the
 `PANEL_IDS` registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ### Purpose and scope
@@ -33,18 +32,20 @@ and written inside the tab. Local git work belongs to Source Control.
 - Server procedures: the `integrations` tRPC namespace (GitHub
   procedure groups) plus `githubAuth` and `repos`; Octokit runs
   server-side. Every procedure projects as an MCP tool.
-- Connection state persists per account in `github_connections`;
-  tokens are AES-256-GCM encrypted at rest with per-user `gh`
-  configuration. Last route and panel state persist per account in
+- Connection state persists per account in `github_connections`
+  (including which option obtained the token); tokens are
+  AES-256-GCM encrypted at rest, with per-user `gh` configuration
+  for the device-flow option. Last route and panel state persist per account in
   localStorage and Postgres.
 
 ### Configuration
 
-Connection options: the `gh` CLI device flow (live, including GitHub
-Enterprise hostname; host-configurable enable/disable, binary, extra
-scopes and default hostname — see auth.md), a personal access token
-(live), and an own OAuth app enabled by host configuration (separate
-TODO) (PRD §7). Interface language follows `general.language`.
+Connection options, all live: the install's own OAuth app (public
+client_id device flow over HTTPS, no secret; host-configurable
+client_id, enable/disable, registered-host binding and scopes), the
+`gh` CLI device flow (including GitHub Enterprise hostname;
+host-configurable enable/disable, binary, extra scopes and default
+hostname — see auth.md), and a personal access token (PRD §7). Interface language follows `general.language`.
 
 ### Invariants and security
 
