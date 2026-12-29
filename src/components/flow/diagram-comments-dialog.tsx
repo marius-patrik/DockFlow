@@ -117,7 +117,7 @@ export function DiagramCommentsDialog({
         )}
         <div className="grid gap-1.5">
           <Label htmlFor="diagram-comment-node">{t('diagramPanel.commentOn')}</Label>
-          <Select value={nodeId} onValueChange={setNodeId}>
+          <Select value={nodeId} onValueChange={(value) => value && setNodeId(value)}>
             <SelectTrigger id="diagram-comment-node" aria-label={t('diagramPanel.commentOn')}>
               <SelectValue />
             </SelectTrigger>

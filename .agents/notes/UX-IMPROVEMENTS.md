@@ -1951,13 +1951,21 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   Tab+Enter connects, Enter/F2 labels, alignment snap guides while
   dragging, align/distribute status feedback; zoom/fit controls
   already shipped.)
-- [ ] **P1** Template gallery with previews, style presets, export
-  options (scale/background), comments. (Export options shipped:
+- [x] **P1** Template gallery with previews, style presets, export
+  options (scale/background), comments. (Export options:
   `diagram.exportScale` 1–4× PNG and `diagram.exportBackground`
-  theme/transparent/white/black for SVG+PNG in Preferences → Diagram;
-  template menu entries describe node/edge counts and direction.
-  Remaining: gallery previews, style presets, comments.)
-- [ ] **P2** Real-time cursors when collaboration lands.
+  theme/transparent/white/black for SVG+PNG in Preferences → Diagram.
+  Template gallery dialog previews each template's real layout with
+  search, six style presets (theme/ocean/forest/sunset/mono/blueprint,
+  `diagram.stylePreset` default for new diagrams, apply-to-current in
+  the Diagram menu) and comments anchored to the whole diagram or one
+  node with resolve/reopen/delete, persisted inside the diagram code
+  so they sync with it (`diagram.showResolvedComments`); EN/CS/SK;
+  unit tests `tests/unit/diagram-gallery-comments.test.ts`; specimen
+  screenshot `~/workspace/screenshots/todo-batch3-diagram-keychain/diagram-gallery-comments.png`.)
+- [ ] **P2** Real-time cursors when collaboration lands. (New
+  implementation held by the TODO freeze: no collaboration transport
+  exists for diagrams yet, so this is a BACKLOG row in PLAN, not TODO.)
 
 ### Chat / agents
 - [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token
@@ -2069,14 +2077,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   blocks approval — `src/components/keychain/passkey-confirm.tsx`;
   specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
-- [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
-  (TODO row 65: health strip above the vault list — local score from
-  weak/reused/without-TOTP counts plus opt-in breach results, exact
-  counts beside the score, EN/CS/SK; `vaultHealth` unit-tested.
-  Sharing with expiry remains open: no server-mediated revocable
+- [x] **P2** Watchtower-style health dashboard. (Health strip above
+  the vault list — local score from weak/reused/without-TOTP counts
+  plus opt-in breach results, exact counts beside the score, EN/CS/SK;
+  `vaultHealth` unit-tested.)
+- [ ] **P2** Sharing with expiry. (No server-mediated revocable
   share or recipient-key infrastructure exists in the zero-knowledge
   vault, and an encrypted file export cannot enforce expiry or
-  revocation — that is new implementation, held by the TODO freeze.)
+  revocation — new implementation held by the TODO freeze, tracked as
+  the Keychain sharing BACKLOG row in PLAN.)
 
 ### Document (+ Sheet/Slide when built)
 - [x] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
