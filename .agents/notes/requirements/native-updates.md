@@ -1,16 +1,17 @@
 ---
 title: Native shell and updates requirements
-status: implemented for the Tauri shell and releases; in-app host update under review
+status: implemented for the Tauri shell, releases and signed host update manifests; in-app host update apply planned
 updated: 2026-12-29
 ---
 
 # Native shell and updates
 
-Status: implemented for the Tauri native shell and the release
-pipeline (PRD §1, §6, §10). An in-app host-update and
-version-switching mechanism is planned and under review, approval
-deferred; the serving host auto-updates to `dev` through its interim
-supervisor scaffold meanwhile.
+Status: implemented for the Tauri native shell, the release
+pipeline and signed host update manifests (PRD §1, §6, §10). The
+in-app host-update apply/version-switching mechanism is planned
+(auto-update defaults pending decision); the serving host
+auto-updates to `dev` through its interim supervisor scaffold
+meanwhile.
 
 ## Purpose
 
@@ -39,14 +40,25 @@ Releases are reproducible, checksummed, and honest about signing.
   notes, and provenance. Ordinary pushes and pull requests never
   release. Unsigned releases are the current route; signing is an
   optional later step once signing secrets exist.
+- Host update manifests are signed with the same minisign key as
+  the client updater bundles (one CI-secret custody): each release
+  publishes `host-manifest.json` (server + web assets, SHA-256 and
+  size per asset, channel/version/tag/SHA) plus its `.sig`, mirrored
+  to the rolling `updater` release, and the release workflow
+  verifies the signature against the shipped pubkey before
+  publishing. Hosts verify with
+  `.dev/scripts/verify-host-update-manifest.ts` before trusting any
+  URL or checksum; with no signing secret no host manifest is
+  published. Self-hosters with their own key override the pubkey
+  (`--pubkey`/`DOCKFLOW_UPDATE_PUBKEY`).
 - The planned update feature gives any install (Tauri client,
   self-hosted server, dev checkout) in-app update and version
   switching across stable, dev, pinned, and specific-commit channels
   with rollback: a signed manifest per channel, signature verified
   before download, checksums before apply, atomic swap beside the
   current version, `/api/health` check, and auto-rollback on failure.
-  The same operations project to tRPC and MCP. This waits for
-  approval of the plan's decisions; the interim `.dev/ops/host/` scaffold
+  The same operations project to tRPC and MCP. Auto-update defaults wait for
+  the plan's D2 decision; the interim `.dev/ops/host/` scaffold
   (supervisor plus 5-minute fast-forward-only `dev` update) serves
   the live host until then and is deleted when the feature lands.
 

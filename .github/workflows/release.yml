@@ -307,6 +307,36 @@ jobs:
         run: |
           bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
             --version "${{ needs.version.outputs.version }}" --tag "$TAG"
+      # Host update manifest, signed with the same updater key as the
+      # client bundles (one signing custody; plan
+      # update-and-version-switching D1). No secret = no host
+      # manifest at all, never an unsigned one. The signature is
+      # verified against the shipped pubkey before publishing, so a
+      # rotated/mismatched secret fails the release instead of
+      # shipping a manifest no host can trust.
+      - name: Host update manifest (signed, when the updater key exists)
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            echo "No TAURI_SIGNING_PRIVATE_KEY secret: host update manifest skipped."
+            exit 0
+          fi
+          if [ -z "${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:-}" ]; then
+            unset TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+          fi
+          bun install --frozen-lockfile
+          bun .dev/scripts/host-update-manifest.ts --assets-dir release-assets \
+            --version "${{ needs.version.outputs.version }}" --tag "$TAG" \
+            --sha "${{ needs.version.outputs.sha }}" --channel stable
+          ./node_modules/.bin/tauri signer sign release-assets/host-manifest.json
+          bun .dev/scripts/verify-host-update-manifest.ts \
+            --manifest release-assets/host-manifest.json \
+            --signature release-assets/host-manifest.json.sig \
+            --channel stable --version "${{ needs.version.outputs.version }}"
       - name: Checksums
         run: bun .dev/scripts/release-checksums.ts release-assets
       - name: Release notes
@@ -336,19 +366,24 @@ jobs:
               "${flags[@]}"
           fi
           gh release view "$TAG" --json url --jq .url
-      - name: Mirror latest.json to the rolling updater release
+      - name: Mirror update manifests to the rolling updater release
         shell: bash
         run: |
           # The app endpoint reads releases/download/updater/latest.json
-          # so prereleases still reach installed clients; asset URLs
-          # inside the manifest point at this versioned release.
-          if [ ! -f release-assets/latest.json ]; then
-            echo "No signed updater manifest in this release; endpoint unchanged."
+          # and hosts read .../updater/host-manifest.json (+ .sig), so
+          # prereleases still reach installed clients/hosts; asset URLs
+          # inside the manifests point at this versioned release.
+          manifests=()
+          for f in latest.json host-manifest.json host-manifest.json.sig; do
+            if [ -f "release-assets/$f" ]; then manifests+=("release-assets/$f"); fi
+          done
+          if [ "${#manifests[@]}" -eq 0 ]; then
+            echo "No signed update manifests in this release; endpoint unchanged."
             exit 0
           fi
           if ! gh release view updater >/dev/null 2>&1; then
             gh release create updater --prerelease \
               --title "Dockflow updater manifest" \
-              --notes "Rolling Tauri updater manifest (latest.json), mirrored by the release workflow. Install a versioned release instead."
+              --notes "Rolling update manifests (latest.json, host-manifest.json), mirrored by the release workflow. Install a versioned release instead."
           fi
-          gh release upload updater release-assets/latest.json --clobber
+          gh release upload updater "${manifests[@]}" --clobber

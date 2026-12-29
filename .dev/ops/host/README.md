@@ -42,3 +42,16 @@ RLS enforcement on a host checkout: `bun run db:roles -- --apply
 § RLS enforcement); the update loop's schema push then runs as the
 migrator via `MIGRATION_DATABASE_URL`. Until then the default `warn`
 mode logs why workspace RLS is bypassable and serves as before.
+
+Signed host update manifests: each release publishes
+`host-manifest.json` + `host-manifest.json.sig` (server + web
+assets with SHA-256/size), signed with the same key as the client
+updater bundles and mirrored to the rolling `updater` release.
+Verify before trusting one, from a checkout:
+
+`bun .dev/scripts/verify-host-update-manifest.ts --manifest host-manifest.json --signature host-manifest.json.sig --channel stable`
+
+The public key defaults to the shipped updater pubkey in
+`apps/native/tauri.conf.json`; `--pubkey` /
+`DOCKFLOW_UPDATE_PUBKEY` override it for self-hosters with their
+own signing key. Plan: `.agents/notes/plans/update-and-version-switching.md`.
