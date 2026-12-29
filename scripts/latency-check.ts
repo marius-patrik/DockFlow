@@ -97,6 +97,17 @@ try {
   );
   report('shell load', [load.domContentLoadedMs]);
 
+  // Default layout collapses the sidebar completely, so the pinned
+  // panel buttons the measurements click do not exist until it is
+  // expanded, as a user would (desktop verify 2026-12-29).
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll('button')].find(
+      (candidate) => candidate.getAttribute('aria-label') === 'Show sidebar',
+    );
+    button?.click();
+  });
+  await page.waitForTimeout(1500);
+
   // Frame-gap recorder for the whole interaction sequence below:
   // load under normal use is the gaps between paints while panels
   // open, tabs switch and the palette filters, not shell timing.
@@ -182,7 +193,7 @@ try {
     await page.keyboard.press('Control+k');
     await page.waitForTimeout(1200);
     await page.evaluate(() =>
-      document.querySelector<HTMLInputElement>('input[placeholder^="Search files"]')?.focus(),
+      document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus(),
     );
     await page.keyboard.type('Open Appearance', { delay: 60 });
     await page.waitForTimeout(1200);
@@ -201,12 +212,14 @@ try {
           if (!target) return Number.NaN;
           const start = performance.now();
           target.click();
-          await new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          );
-          return target.getAttribute('aria-current') === 'true'
-            ? performance.now() - start
-            : Number.NaN;
+          // Poll for the section to actually become current (first
+          // switch lazy-compiles on a dev server); the sample is the
+          // real click-to-current time, NaN only if it never lands.
+          for (let waited = 0; waited < 5000; waited += 50) {
+            if (target.getAttribute('aria-current') === 'true') return performance.now() - start;
+            await new Promise((resolve) => setTimeout(resolve, 50));
+          }
+          return Number.NaN;
         }, label)
         .catch(() => Number.NaN),
     );
@@ -228,14 +241,20 @@ try {
   // overhead stays out of the number.
   await page.mouse.click(800, 500);
   await page.keyboard.press('Control+k');
-  await page.waitForTimeout(1500);
+  // First palette open lazy-compiles its chunk on a dev server.
+  await page
+    .locator('[data-slot="command-input"]')
+    .first()
+    .waitFor({ state: 'visible', timeout: 30_000 })
+    .catch(() => undefined);
+  await page.waitForTimeout(500);
   const keySamples: number[] = [];
   for (const value of ['f', 'fi', 'fil', 'file', 'files']) {
     keySamples.push(
       await page
         .evaluate(async (next: string) => {
           const input = document.querySelector<HTMLInputElement>(
-            'input[placeholder^="Search files"], [cmdk-input]',
+            '[data-slot="command-input"], [cmdk-input]',
           );
           if (!input) return Number.NaN;
           const start = performance.now();

@@ -535,7 +535,15 @@ try {
   let echoed = '';
   for (let attempt = 0; attempt < 30 && !echoed; attempt++) {
     await page.waitForTimeout(500);
-    if (/(^|[\r\n])dockflow-e2e-ok[\r\n]/.test(terminalOutput.join(''))) echoed = 'dockflow-e2e-ok';
+    // Strip ANSI/OSC sequences (PowerShell colours its prompt and
+    // resets attributes before the output line).
+    const plainOutput = terminalOutput
+      .join('')
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping terminal escapes
+      .replace(/\u001b\][^\u0007]*\u0007/g, '')
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping terminal escapes
+      .replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '');
+    if (/(^|[\r\n])dockflow-e2e-ok[\r\n]/.test(plainOutput)) echoed = 'dockflow-e2e-ok';
   }
   check(
     'terminal echo executes in PTY',
