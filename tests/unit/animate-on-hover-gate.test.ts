@@ -43,6 +43,8 @@ describe('animateOnHover gate', () => {
   test('panel-icons strips animateOnHover for the static pack', () => {
     const text = readFileSync(path.join(root, 'src/components/panel-icons.tsx'), 'utf8');
     expect(text).toContain('const { animateOnHover, ...iconProps } = props;');
-    expect(text).toContain('...(isStatic ? {} : { animateOnHover })');
+    expect(text).toContain(
+      '...(!isStatic && animateOnHover !== undefined ? { animateOnHover } : {})',
+    );
   });
 });

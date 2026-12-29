@@ -262,6 +262,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'index.css',
       count: 6,
     },
+    {
+      area: 'ux-foundations.css',
+      count: 1,
+    },
   ],
   '--tabbar-height': [
     {
@@ -482,12 +486,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--tooltip-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--tooltip-shadow': [
     {
       area: 'index.css',
       count: 1,

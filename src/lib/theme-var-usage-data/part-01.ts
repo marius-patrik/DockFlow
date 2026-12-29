@@ -391,12 +391,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--border-width': [
     {
-      area: 'index.css',
-      count: 16,
+      area: 'ux-foundations.css',
+      count: 18,
     },
     {
-      area: 'ux-foundations.css',
-      count: 11,
+      area: 'index.css',
+      count: 16,
     },
     {
       area: 'components',
