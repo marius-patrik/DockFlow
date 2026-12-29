@@ -304,7 +304,8 @@ export default {
     permissionRememberNote:
       'Zapamatované volby platí pro další požadavky tohoto agenta, dokud je v agentovi nezměníte.',
     archiveConversation: 'Archivovat konverzaci',
-    deleteConversationBody: '„{{title}}“ a její zprávy se přesunou do koše, odkud je lze obnovit do konce doby uchování koše.',
+    deleteConversationBody:
+      '„{{title}}“ a její zprávy se přesunou do koše, odkud je lze obnovit do konce doby uchování koše.',
     deleteConversationTitle: 'Smazat konverzaci?',
     keepConversation: 'Ponechat konverzaci',
     deleteConversation: 'Smazat konverzaci',

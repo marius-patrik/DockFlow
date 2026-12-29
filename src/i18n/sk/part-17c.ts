@@ -163,7 +163,8 @@ export default {
     permissionRememberNote:
       'Zapamätané voľby platia pre ďalšie požiadavky tohto agenta, kým ich v agentovi nezmeníte.',
     archiveConversation: 'Archivovať konverzáciu',
-    deleteConversationBody: '„{{title}}“ a jej správy sa presunú do koša, odkiaľ ich možno obnoviť do konca doby uchovávania koša.',
+    deleteConversationBody:
+      '„{{title}}“ a jej správy sa presunú do koša, odkiaľ ich možno obnoviť do konca doby uchovávania koša.',
     deleteConversationTitle: 'Zmazať konverzáciu?',
     keepConversation: 'Ponechať konverzáciu',
     deleteConversation: 'Zmazať konverzáciu',

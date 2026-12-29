@@ -48,7 +48,8 @@ export default {
     },
     decryptFailures: '{{count}} items could not be decrypted',
     deleteForever: 'Delete forever',
-    deleteForeverDescription: '“{{title}}” will move to the trash, where they can be restored until the trash retention period ends. This cannot be undone.',
+    deleteForeverDescription:
+      '“{{title}}” will move to the trash, where they can be restored until the trash retention period ends. This cannot be undone.',
     deleteForeverTitle: 'Delete forever?',
     deny: 'Deny',
     edit: 'Edit',

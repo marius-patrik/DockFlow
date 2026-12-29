@@ -580,7 +580,8 @@ export default {
     permissionRememberNote:
       'Choices marked remembered apply to later requests from this agent until you change them in the agent.',
     archiveConversation: 'Archive conversation',
-    deleteConversationBody: '“{{title}}” and its messages will move to the trash, where they can be restored until the trash retention period ends.',
+    deleteConversationBody:
+      '“{{title}}” and its messages will move to the trash, where they can be restored until the trash retention period ends.',
     deleteConversationTitle: 'Delete conversation?',
     keepConversation: 'Keep conversation',
     deleteConversation: 'Delete conversation',
