@@ -35,40 +35,70 @@ export interface DbRolesArgs {
 }
 
 export function parseDbRolesArgs(argv: string[]): DbRolesArgs {
-  let mode: DbRolesArgs['mode'] = 'check';
+  let mode: DbRolesArgs['mode'] | null = null;
   let writeEnv = false;
   let envFile = '.env';
+  let envFileSeen = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === '--check') mode = 'check';
-    else if (arg === '--apply') mode = 'apply';
-    else if (arg === '--rollback') mode = 'rollback';
-    else if (arg === '--write-env') writeEnv = true;
+    if (arg === '--check' || arg === '--apply' || arg === '--rollback') {
+      // Fail closed: a second mode flag must never silently win over
+      // the first on a host-provisioning command.
+      if (mode !== null) throw new Error('choose exactly one of --check, --apply, --rollback');
+      mode = arg.slice(2) as DbRolesArgs['mode'];
+    } else if (arg === '--write-env') writeEnv = true;
     else if (arg === '--env-file') {
       const value = argv[i + 1];
-      if (!value) throw new Error('--env-file needs a path');
+      if (!value || value.startsWith('--')) throw new Error('--env-file needs a path');
+      if (envFileSeen) throw new Error('--env-file given more than once');
+      envFileSeen = true;
       envFile = value;
       i += 1;
     } else if (arg === '--') continue;
     else throw new Error(`unknown argument: ${arg}`);
   }
-  return { mode, writeEnv, envFile };
+  const resolvedMode = mode ?? 'check';
+  if (writeEnv && resolvedMode === 'check') {
+    throw new Error('--write-env only applies to --apply and --rollback');
+  }
+  return { mode: resolvedMode, writeEnv, envFile };
 }
 
-/** Set KEY=value lines in env-file text, preserving everything else. */
+/**
+ * Set KEY=value lines in env-file text, preserving everything else.
+ * Duplicate KEY lines collapse to the first position: a stale second
+ * DATABASE_URL/DATABASE_RLS_ENFORCEMENT line must not override the
+ * enforcement flip depending on the loader's duplicate handling.
+ */
 export function updateEnvText(text: string, updates: Record<string, string>): string {
   let out = text;
   for (const [key, value] of Object.entries(updates)) {
+    if (!/^[A-Z_][A-Z0-9_]*$/.test(key)) throw new Error(`invalid env key: ${key}`);
+    if (/[\r\n]/.test(value)) throw new Error(`env value for ${key} must be a single line`);
     const line = `${key}=${/[\s#"]/.test(value) ? JSON.stringify(value) : value}`;
-    const pattern = new RegExp(`^${key}=.*$`, 'm');
-    out = pattern.test(out) ? out.replace(pattern, line) : `${out.replace(/\n?$/, '\n')}${line}\n`;
+    let replaced = false;
+    const lines = out.split('\n').filter((existing) => {
+      if (!existing.startsWith(`${key}=`)) return true;
+      if (replaced) return false;
+      replaced = true;
+      return true;
+    });
+    out = replaced
+      ? lines.map((existing) => (existing.startsWith(`${key}=`) ? line : existing)).join('\n')
+      : `${out.replace(/\n?$/, '\n')}${line}\n`;
   }
   return out;
 }
 
-/** Read one KEY=value from env-file text (quotes stripped), or null. */
+/**
+ * Read one KEY=value from env-file text (quotes stripped), or null.
+ * The last occurrence wins, matching env loaders, so rollback reads
+ * the DATABASE_URL that was actually in effect from a backup that
+ * carries duplicate lines.
+ */
 export function readEnvValue(text: string, key: string): string | null {
-  const match = text.match(new RegExp(`^${key}=(.*)$`, 'm'));
+  const matches = [...text.matchAll(new RegExp(`^${key}=(.*)$`, 'gm'))];
+  const match = matches[matches.length - 1];
   if (!match) return null;
   const raw = (match[1] ?? '').trim();
   if (raw.startsWith('"') && raw.endsWith('"')) {
@@ -127,6 +157,9 @@ async function check(env: Record<string, string | undefined>): Promise<number> {
   const { resolveRlsEnforcement } = await import(
     '../../packages/server/src/database/resolve-rls-enforcement'
   );
+  const { sideDatabaseUrlBlockers } = await import(
+    '../../packages/server/src/database/side-database-url-blockers'
+  );
   const pool = new Pool({ connectionString: databaseUrl });
   try {
     const facts = await collectRlsEnforcementFacts(pool, env);
@@ -137,12 +170,19 @@ async function check(env: Record<string, string | undefined>): Promise<number> {
         `owned=${facts.ownedTables}/${facts.totalTables}`,
     );
     for (const detail of result.details) console.log(`  blocker: ${detail}`);
+    // The startup gate proves the primary pool only; a direct/replica
+    // side connection as migrator/panel bypasses it (ops README).
+    const sideBlockers = sideDatabaseUrlBlockers(env, {
+      migrator: facts.migrator.name,
+      panel: facts.panel.name,
+    });
+    for (const detail of sideBlockers) console.log(`  blocker: ${detail}`);
     if (!result.enforced) {
       console.log(
         '  provision: bun run db:roles -- --apply --write-env (host action, .dev/ops/README.md § RLS enforcement)',
       );
     }
-    return result.enforced ? 0 : 1;
+    return result.enforced && sideBlockers.length === 0 ? 0 : 1;
   } finally {
     await pool.end();
   }
@@ -183,6 +223,17 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
   const names = configuredRoleNames(env);
   if (names.app === names.migrator || names.app === names.panel || names.migrator === names.panel) {
     console.error('db:roles --apply: migrator/app/panel role names must be distinct');
+    return 2;
+  }
+  // Preflight before any database change: flipping the primary pool
+  // while a direct/replica side URL still connects as the migrator
+  // or panel role would leave workspace RLS bypassable.
+  const { sideDatabaseUrlBlockers } = await import(
+    '../../packages/server/src/database/side-database-url-blockers'
+  );
+  const sideBlockers = sideDatabaseUrlBlockers(env, names);
+  if (sideBlockers.length > 0) {
+    for (const detail of sideBlockers) console.error(`db:roles --apply: ${detail}`);
     return 2;
   }
 

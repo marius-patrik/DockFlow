@@ -6,6 +6,7 @@ import { INTERNAL_TABLES } from '../../../packages/server/src/database/internal-
 import { resolveRlsEnforcement } from '../../../packages/server/src/database/resolve-rls-enforcement';
 import type { RlsEnforcementFacts } from '../../../packages/server/src/database/rls-enforcement-types';
 import type { RoleAttrs } from '../../../packages/server/src/database/role-health-types';
+import { sideDatabaseUrlBlockers } from '../../../packages/server/src/database/side-database-url-blockers';
 import {
   DEFAULT_RLS_ROLE_NAMES,
   rlsEnforcementSql,
@@ -179,6 +180,33 @@ describe('db:roles helpers', () => {
     expect(() => parseDbRolesArgs(['--nope'])).toThrow('unknown argument');
   });
 
+  test('conflicting modes and a dead --write-env fail closed', () => {
+    expect(() => parseDbRolesArgs(['--apply', '--rollback'])).toThrow('exactly one');
+    expect(() => parseDbRolesArgs(['--check', '--write-env'])).toThrow('--write-env only applies');
+    expect(() => parseDbRolesArgs(['--write-env'])).toThrow('--write-env only applies');
+    expect(() => parseDbRolesArgs(['--env-file', '--apply'])).toThrow('--env-file needs a path');
+    expect(() => parseDbRolesArgs(['--env-file', 'a.env', '--env-file', 'b.env'])).toThrow(
+      'more than once',
+    );
+  });
+
+  test('duplicate env keys collapse so a stale line cannot override the flip', () => {
+    const text = [
+      'DATABASE_RLS_ENFORCEMENT=warn',
+      'OTHER=kept',
+      'DATABASE_RLS_ENFORCEMENT=off',
+      '',
+    ].join('\n');
+    const updated = updateEnvText(text, { DATABASE_RLS_ENFORCEMENT: 'enforce' });
+    expect(updated).toBe('DATABASE_RLS_ENFORCEMENT=enforce\nOTHER=kept\n');
+    expect(readEnvValue(updated, 'DATABASE_RLS_ENFORCEMENT')).toBe('enforce');
+    // Reads see the effective (last) value from a duplicate-carrying backup.
+    expect(readEnvValue(text, 'DATABASE_RLS_ENFORCEMENT')).toBe('off');
+    expect(() => updateEnvText(text, { DATABASE_RLS_ENFORCEMENT: 'enforce\nEVIL=1' })).toThrow(
+      'single line',
+    );
+  });
+
   test('env text updates preserve other lines and round-trip values', () => {
     const text = 'DATABASE_URL=postgres://old\nBETTER_AUTH_SECRET=keep-me\n';
     const updated = updateEnvText(text, {
@@ -203,5 +231,36 @@ describe('db:roles helpers', () => {
     expect(url).toContain('127.0.0.1:55432');
     expect(redactUrl(url)).toBe('postgres://dockflow_app:***@127.0.0.1:55432/dockflow');
     expect(redactUrl(url)).toContain('***');
+  });
+});
+
+describe('sideDatabaseUrlBlockers', () => {
+  const names = { migrator: 'dockflow_migrator', panel: 'dockflow_panel' };
+
+  test('direct/replica URLs as migrator or panel are named blockers', () => {
+    const blockers = sideDatabaseUrlBlockers(
+      {
+        DATABASE_DIRECT_URL: 'postgres://dockflow_migrator:secret@127.0.0.1:5432/dockflow',
+        DATABASE_REPLICA_URL: 'postgres://dockflow_panel:secret@127.0.0.1:5432/dockflow',
+      },
+      names,
+    );
+    expect(blockers).toHaveLength(2);
+    expect(blockers[0]).toContain('DATABASE_DIRECT_URL connects as dockflow_migrator');
+    expect(blockers[1]).toContain('DATABASE_REPLICA_URL connects as dockflow_panel');
+    expect(blockers.join(' ')).not.toContain('secret');
+  });
+
+  test('app role, contained read role and unset side URLs pass', () => {
+    expect(
+      sideDatabaseUrlBlockers(
+        {
+          DATABASE_DIRECT_URL: 'postgres://dockflow_app:secret@127.0.0.1:5432/dockflow',
+          DATABASE_REPLICA_URL: 'postgres://dockflow_reader:secret@127.0.0.1:5432/dockflow',
+        },
+        names,
+      ),
+    ).toEqual([]);
+    expect(sideDatabaseUrlBlockers({}, names)).toEqual([]);
   });
 });

@@ -84,6 +84,17 @@ render_unit() {
 }
 
 
+# Fail closed on an unrendered @VAR@ placeholder: a template variable
+# render_unit does not substitute (or a value that itself contains a
+# placeholder) must never reach systemd as a literal.
+assert_rendered() {
+  placeholder=$(grep -Eo '@[A-Z][A-Z0-9_]*@' "$1" | head -n 1 || true)
+  if [ -n "$placeholder" ]; then
+    echo "invalid: unrendered placeholder $placeholder in $1" >&2
+    return 1
+  fi
+}
+
 # Install/refresh + enable the branch sync (5 min), capacity watchdog
 # (5 min) and branch hygiene (30 min) timers. Independent of the serving stack: merged-branch
 # cleanup and local=remote enforcement must run on any checkout host,
@@ -92,6 +103,7 @@ install_branch_timers() {
   for unit in dockflow-branch-sync.service dockflow-branch-sync.timer; do
     tmp=$(mktemp)
     render_unit "$OPS_DIR/systemd/$unit" > "$tmp"
+    assert_rendered "$tmp"
     if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
       cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
       "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload
@@ -105,6 +117,7 @@ install_branch_timers() {
   for unit in dockflow-capacity.service dockflow-capacity.timer; do
     tmp=$(mktemp)
     render_unit "$OPS_DIR/systemd/$unit" > "$tmp"
+    assert_rendered "$tmp"
     if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
       cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
       "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload
@@ -125,6 +138,7 @@ install_branch_timers() {
     if [ -f "$RUNNER/.dev/ops/systemd/$unit" ]; then
       tmp=$(mktemp)
       render_unit "$RUNNER/.dev/ops/systemd/$unit" > "$tmp"
+      assert_rendered "$tmp"
       if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
         cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
         hygiene_changed=1
@@ -157,12 +171,27 @@ setup_check() {
     echo "missing: env file $DOCKFLOW_ENV_FILE (copy .env.example and fill it in)"
     missing=1
   fi
+  # Origin only: scheme + host[:port], optional single trailing slash.
+  # A path/query/fragment/credential here breaks OAuth callbacks and
+  # cookie origin derivation downstream, so name it at setup time.
+  public_url_rest=${DOCKFLOW_PUBLIC_URL#http://}
+  public_url_rest=${public_url_rest#https://}
+  public_url_rest=${public_url_rest%/}
   case "$DOCKFLOW_PUBLIC_URL" in
-    ""|http://*|https://*) ;;
+    "") ;;
+    http://*|https://*)
+      case "$public_url_rest" in
+        ""|*/*|*\?*|*\#*|*@*|*" "*)
+          echo "invalid: DOCKFLOW_PUBLIC_URL must be an http(s) origin (no path, query, fragment or credentials), got $DOCKFLOW_PUBLIC_URL"
+          missing=1 ;;
+      esac ;;
     *) echo "invalid: DOCKFLOW_PUBLIC_URL must be an http(s) origin, got $DOCKFLOW_PUBLIC_URL"; missing=1 ;;
   esac
   case "$DOCKFLOW_PITR_RETENTION_DAYS" in
-    ''|*[!0-9]*) echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
+    ''|*[!0-9]*)
+      echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
+    *[!0]*) ;;
+    *) echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
   esac
   case "$DOCKFLOW_SERVING_MODE" in
     dev) ;;
@@ -208,14 +237,17 @@ if [ "${1:-}" = "--render-only" ]; then
   mkdir -p "$out"
   for unit in $UNITS; do
     render_unit "$OPS_DIR/systemd/$unit.service" > "$out/$unit.service"
+    assert_rendered "$out/$unit.service"
   done
   for unit in dockflow-branch-sync.service dockflow-branch-sync.timer \
     dockflow-branch-hygiene.service dockflow-branch-hygiene.timer \
     dockflow-capacity.service dockflow-capacity.timer; do
     render_unit "$OPS_DIR/systemd/$unit" > "$out/$unit"
+    assert_rendered "$out/$unit"
   done
   for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
     render_unit "$OPS_DIR/backup/$unit" > "$out/$unit"
+    assert_rendered "$out/$unit"
   done
   echo "rendered units to $out (project=$PROJECT home=$DOCKFLOW_HOME mode=$DOCKFLOW_SERVING_MODE tunnel=$DOCKFLOW_TUNNEL_HOST)"
   exit 0
@@ -256,6 +288,7 @@ changed=0
 for unit in $UNITS; do
   tmp=$(mktemp)
   render_unit "$OPS_DIR/systemd/$unit.service" > "$tmp"
+  assert_rendered "$tmp"
   if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit.service"; then
     cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit.service"
     changed=1
@@ -295,6 +328,7 @@ backup_changed=0
 for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
   tmp=$(mktemp)
   render_unit "$OPS_DIR/backup/$unit" > "$tmp"
+  assert_rendered "$tmp"
   if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
     cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
     backup_changed=1
@@ -302,7 +336,16 @@ for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service 
   rm -f "$tmp"
 done
 if [ "$backup_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
-"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer dockflow-pitr.timer >/dev/null 2>&1 || true
+# Production data safety: a backup/PITR timer that failed to enable
+# must fail this script loudly, never report a healthy stack with
+# backups silently off.
+"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer dockflow-pitr.timer
+for timer in dockflow-backup.timer dockflow-pitr.timer; do
+  if ! "$DOCKFLOW_SYSTEMCTL_BIN" is-enabled "$timer" >/dev/null 2>&1; then
+    echo "invalid: $timer is not enabled; backups would not run" >&2
+    exit 1
+  fi
+done
 
 # Document panel binaries: typst + pandoc (versions/arch in defaults.sh).
 TOOLS=$DOCKFLOW_TOOLS_DIR
