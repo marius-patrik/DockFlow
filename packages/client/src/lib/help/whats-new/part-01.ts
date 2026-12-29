@@ -5,6 +5,12 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-29',
     title:
+      'Trash bin for file-like items: restore with name-conflict errors, delete forever, empty trash, automatic purge after the retention period',
+    surface: 'Files → Trash',
+  },
+  {
+    date: '2026-12-29',
+    title:
       'OpenSubtitles joins Keychain service keys: save your API key with your account username and password in Keychain → Service keys (encrypted for your account, never shown again), test the connection there, and Video subtitle search and download use it — the Video → Subtitles fields edit the same saved key',
     surface: 'Keychain, Video',
     target: { kind: 'panel', panelId: 'keychain' },

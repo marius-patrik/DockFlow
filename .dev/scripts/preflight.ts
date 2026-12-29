@@ -27,7 +27,7 @@ import { findTestWeakening } from './ci-classify';
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);
 const baseIdx = argv.indexOf('--base');
-const base = baseIdx >= 0 && argv[baseIdx + 1] ? argv[baseIdx + 1] : 'origin/dev';
+const base: string = (baseIdx >= 0 ? argv[baseIdx + 1] : undefined) ?? 'origin/dev';
 const fix = argv.includes('--fix');
 const stagedOnly = argv.includes('--staged');
 const pushGate = argv.includes('--push');
