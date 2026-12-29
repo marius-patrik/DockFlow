@@ -58,3 +58,14 @@ export async function setRlsUserId(tx: TxExecutor, userId: string): Promise<void
   if (!principal) throw new Error('RLS user id must not be empty');
   await tx.execute(sql`select set_config(${APP_USER_ID_GUC}, ${principal}, true)`);
 }
+
+/**
+ * Set the transaction-local invite-token hash for invite acceptance:
+ * the `workspace_invites_token_*` policies expose exactly the invite
+ * whose hash the caller presented, nothing else.
+ */
+export async function setRlsInviteTokenHash(tx: TxExecutor, tokenHash: string): Promise<void> {
+  const hash = tokenHash.trim();
+  if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('RLS invite token hash must be sha256 hex');
+  await tx.execute(sql`select set_config('app.invite_token_hash', ${hash}, true)`);
+}
