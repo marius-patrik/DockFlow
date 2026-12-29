@@ -487,7 +487,7 @@ export function GistDetail({
             className="h-7 px-1.5 text-destructive"
             onClick={() => setDeleteOpen(true)}
           >
-            <Trash2 className="size-3.5" /> {t('repository.delete')}
+            <Trash2 className="size-3.5" /> {t('repository.gist.deleteGist')}
           </Button>
         </span>
       </div>

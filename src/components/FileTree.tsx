@@ -17,7 +17,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
-import { ChunkedEntryList } from '@/components/chunked-list/chunked-entry-list';
 import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
@@ -54,6 +53,7 @@ import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
@@ -68,6 +68,7 @@ import {
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { ChunkedRows } from './ChunkedRows';
 import { FileTreeDialog } from './FileTreeDialog';
 import { useFileTreeMutations } from './FileTreeMutations';
 import { DirectoryNode, NestedFileNode } from './FileTreeNodes';
@@ -126,6 +127,7 @@ export function FileTree({
   const [dialogValue, setDialogValue] = useState('');
   const dialogToken = useRef(0);
   const [searchInput, setSearchInput] = useState('');
+  const showSearchInput = useAppSearchInputVisible() || searchInput.length > 0;
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
   const [selectedPaths, setSelectedPaths] = useState<ReadonlySet<string>>(new Set());
@@ -474,7 +476,8 @@ export function FileTree({
                 void requestConfirm({
                   title: `Delete ${paths.length} items?`,
                   description: paths.join(', '),
-                  actionLabel: 'Delete',
+                  actionLabel: 'Delete items',
+                  cancelLabel: 'Keep items',
                   destructive: true,
                 }).then((confirmed) => {
                   if (!confirmed) return;
@@ -817,7 +820,7 @@ export function FileTree({
           ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span
-              className="ml-auto shrink-0 font-mono text-mini"
+              className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
               style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
             >
               {decorationFor(entry.path)}
@@ -942,15 +945,17 @@ export function FileTree({
     >
       {!compact ? (
         <div className="flex items-center gap-1 p-2 pb-1">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search files…"
-              className="h-8 pl-7"
-            />
-          </div>
+          {showSearchInput ? (
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search files…"
+                className="h-8 pl-7"
+              />
+            </div>
+          ) : null}
           <Tip
             content={t(showHidden ? 'panelStates.hideHiddenFiles' : 'panelStates.showHiddenFiles')}
           >
@@ -1041,17 +1046,15 @@ export function FileTree({
             ) : (
               <>
                 {inlineEditor?.createParentPath === '' ? inlineEditor.node : null}
-                <ChunkedEntryList
-                  items={groupNestedEntries(
+                <ChunkedRows
+                  rows={groupNestedEntries(
                     sortExplorerEntries(
                       visibleEntries(root.data.entries),
                       sortOrder,
                       i18n.language,
                     ),
                     nestingPatterns,
-                  )}
-                  resetKey="explorer-root"
-                  renderItem={({ entry, nested }) => renderEntry(entry, 0, nested)}
+                  ).map(({ entry, nested }) => renderEntry(entry, 0, nested))}
                 />
               </>
             )}

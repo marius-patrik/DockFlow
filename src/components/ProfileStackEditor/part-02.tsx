@@ -41,6 +41,7 @@ import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { buildProfileImportReport } from '@/lib/profile-import/build-profile-import-report';
+import { profilePreviewSwatches } from '@/lib/profile-preview/profile-preview-swatches';
 import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -490,6 +491,27 @@ export function ProfileStackEditor() {
                     ? ` Extends ${findProfile(state, profile.manifest.extends)?.manifest.label ?? profile.manifest.extends}.`
                     : ''}
                 </p>
+                {(() => {
+                  const swatches = profilePreviewSwatches(profile.layers.color?.settings);
+                  return swatches.length > 0 ? (
+                    <div
+                      className="flex overflow-hidden rounded-md border border-border"
+                      role="img"
+                      aria-label={`${profile.manifest.label} colour preview: ${swatches
+                        .map((swatch) => `${swatch.label} ${swatch.value}`)
+                        .join(', ')}`}
+                    >
+                      {swatches.map((swatch) => (
+                        <span
+                          key={swatch.label}
+                          title={`${swatch.label}: ${swatch.value}`}
+                          className="h-5 flex-1"
+                          style={{ background: swatch.value }}
+                        />
+                      ))}
+                    </div>
+                  ) : null;
+                })()}
                 {!profile.builtin ? (
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">Extends</span>

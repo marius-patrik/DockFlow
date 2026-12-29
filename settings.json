@@ -1012,7 +1012,7 @@
           "label": "Omnibar location",
           "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
           "type": "select",
-          "default": "statusbar",
+          "default": "header",
           "options": [
             {
               "label": "Titlebar",
@@ -1033,6 +1033,34 @@
             {
               "label": "Hidden",
               "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.omnibarLocationSelector",
+          "label": "Location selector in omnibar",
+          "description": "Show the location selector and its chevron as the leading segment of the omnibar. Off hides it; placing the location-switcher shell element separately also replaces the embedded one. Applies immediately.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.appSearchInputs",
+          "label": "App search inputs",
+          "description": "Separate from omnibar placement: Auto shows each app's own search/filter input only when the omnibar is not placed; Always shows app inputs even with the omnibar placed (both at once); Never hides app inputs and search lives in the omnibar. Applies immediately.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "label": "Auto (omnibar replaces)",
+              "value": "auto"
+            },
+            {
+              "label": "Always (both)",
+              "value": "always"
+            },
+            {
+              "label": "Never (omnibar only)",
+              "value": "never"
             }
           ]
         },
@@ -2581,9 +2609,18 @@
           "type": "select",
           "default": "off",
           "options": [
-            { "label": "Off", "value": "off" },
-            { "label": "Red-green (deuteranopia / protanopia)", "value": "red-green" },
-            { "label": "Blue-yellow (tritanopia)", "value": "blue-yellow" }
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Red-green (deuteranopia / protanopia)",
+              "value": "red-green"
+            },
+            {
+              "label": "Blue-yellow (tritanopia)",
+              "value": "blue-yellow"
+            }
           ]
         },
         {

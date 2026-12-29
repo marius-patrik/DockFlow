@@ -19,6 +19,7 @@ export const EDITOR_SETTING_KEYS: readonly string[] = [
   'editor.stickyScroll',
   'editor.inlayHints',
   'editor.codeLens',
+  'editor.hover.enabled',
   'editor.hoverDelay',
   'editor.parameterHints',
   'editor.quickSuggestions',

@@ -660,7 +660,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
 
   const navItems = settingsNavItems({
     surface,
-    title,
     tab,
     query,
     activeSectionId: activeSection?.id,

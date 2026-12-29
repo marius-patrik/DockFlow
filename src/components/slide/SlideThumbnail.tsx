@@ -35,7 +35,8 @@ export function SlideThumbnail(props: SlideThumbnailProps) {
   return (
     <Button
       variant="secondary"
-      size="icon-sm"
+      size="none"
+      aria-label={`Slide ${i + 1}`}
       key={s.id}
       type="button"
       draggable

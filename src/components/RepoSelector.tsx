@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderGit2, Star } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronsUpDown, Clock, Download, Github, Lock } from '@/components/AnimatedIcon';
+import { LongWorkStatus } from '@/components/panel-states/LongWorkStatus';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,6 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
@@ -258,7 +258,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
               </Button>
             </div>
             {clone.isPending ? (
-              <HonestProgress stage={`Cloning ${pendingGithub.fullName}…`} />
+              <LongWorkStatus stage={`Cloning ${pendingGithub.fullName}…`} />
             ) : null}
           </div>
         ) : (

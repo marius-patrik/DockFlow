@@ -17,6 +17,7 @@ import { ctxAttrs } from '@/lib/context-target';
 import { formatCount } from '@/lib/number-format/format-count';
 import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';
 import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({
@@ -73,6 +74,7 @@ export function DatabaseSidebar({
   onCancelPrefetchTable: (table: string) => void;
   hiddenInternal: number;
 }) {
+  const showSearchInput = useAppSearchInputVisible() || tableSearch.length > 0;
   const visibleEntries = filterSchemaEntries(entries, tableSearch);
   return (
     <>
@@ -172,15 +174,17 @@ export function DatabaseSidebar({
               ))}
             </SelectContent>
           </Select>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={tableSearch}
-              onChange={(event) => onTableSearchChange(event.target.value)}
-              placeholder={i18n.t('panelUx.searchTables')}
-              className="h-7 pl-7 text-xs"
-            />
-          </div>
+          {showSearchInput ? (
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={tableSearch}
+                onChange={(event) => onTableSearchChange(event.target.value)}
+                placeholder={i18n.t('panelUx.searchTables')}
+                className="h-7 pl-7 text-xs"
+              />
+            </div>
+          ) : null}
         </div>
         <div className="flex shrink-0 items-center justify-between px-2.5 pt-1 pb-0.5">
           <span className="text-xs font-medium text-(--shell-foreground)/70">Tables</span>

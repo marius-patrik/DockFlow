@@ -104,18 +104,21 @@ export function SheetWhatIfSection(props: Props) {
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.setCell', 'Set cell (e.g. B1)')}
+        aria-label={t('sheet.whatIf.setCell', 'Set cell (e.g. B1)')}
         value={setCell}
         onChange={(e) => setSetCell(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.toValue', 'To value')}
+        aria-label={t('sheet.whatIf.toValue', 'To value')}
         value={toValue}
         onChange={(e) => setToValue(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.byChangingCell', 'By changing cell (e.g. A1)')}
+        aria-label={t('sheet.whatIf.byChangingCell', 'By changing cell (e.g. A1)')}
         value={changingCell}
         onChange={(e) => setChangingCell(e.target.value)}
       />
@@ -150,36 +153,42 @@ export function SheetWhatIfSection(props: Props) {
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.resultCell', 'Result cell (e.g. B1)')}
+        aria-label={t('sheet.whatIf.resultCell', 'Result cell (e.g. B1)')}
         value={tableResult}
         onChange={(e) => setTableResult(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
+        aria-label={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
         value={tableDest}
         onChange={(e) => setTableDest(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.rowInput', 'Row input cell + values (A2: 10, 20)')}
+        aria-label={t('sheet.whatIf.rowInput', 'Row input cell + values (A2: 10, 20)')}
         value={rowInput}
         onChange={(e) => setRowInput(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.columnInput', 'Column input cell (e.g. A1)')}
+        aria-label={t('sheet.whatIf.columnInput', 'Column input cell (e.g. A1)')}
         value={colInput}
         onChange={(e) => setColInput(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.columnValues', 'Column values (1, 2, 3)')}
+        aria-label={t('sheet.whatIf.columnValues', 'Column values (1, 2, 3)')}
         value={colValues}
         onChange={(e) => setColValues(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.rowValues', 'Row values (10, 20)')}
+        aria-label={t('sheet.whatIf.rowValues', 'Row values (10, 20)')}
         value={rowValues}
         onChange={(e) => setRowValues(e.target.value)}
       />
@@ -214,12 +223,14 @@ export function SheetWhatIfSection(props: Props) {
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.scenarioName', 'Scenario name')}
+        aria-label={t('sheet.whatIf.scenarioName', 'Scenario name')}
         value={scenarioName}
         onChange={(e) => setScenarioName(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.scenarioCells', 'Changing cells (A1=10, B1=5)')}
+        aria-label={t('sheet.whatIf.scenarioCells', 'Changing cells (A1=10, B1=5)')}
         value={scenarioCells}
         onChange={(e) => setScenarioCells(e.target.value)}
       />
@@ -302,12 +313,14 @@ export function SheetWhatIfSection(props: Props) {
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.references', 'References (A1:C3, A5:C6)')}
+        aria-label={t('sheet.whatIf.references', 'References (A1:C3, A5:C6)')}
         value={consolidateRefs}
         onChange={(e) => setConsolidateRefs(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
+        aria-label={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
         value={consolidateDest}
         onChange={(e) => setConsolidateDest(e.target.value)}
       />
@@ -341,12 +354,14 @@ export function SheetWhatIfSection(props: Props) {
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.flashExample', 'Example (Ada Lovelace → Lovelace)')}
+        aria-label={t('sheet.whatIf.flashExample', 'Example (Ada Lovelace → Lovelace)')}
         value={flashExample}
         onChange={(e) => setFlashExample(e.target.value)}
       />
       <input
         className={inputCls}
         placeholder={t('sheet.whatIf.flashSources', 'Sources, comma separated')}
+        aria-label={t('sheet.whatIf.flashSources', 'Sources, comma separated')}
         value={flashSources}
         onChange={(e) => setFlashSources(e.target.value)}
       />

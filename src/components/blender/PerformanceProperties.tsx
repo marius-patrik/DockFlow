@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { HonestProgress } from '@/components/ui/progress';
 import { normalizePerformance, performanceReadout } from '@/lib/blender/performance';
 import type { PerformanceOperatorInput } from '@/lib/blender/performance-operators';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
@@ -207,8 +208,12 @@ export function PerformanceProperties({ document, onOperator }: Props) {
         </div>
         {readout.jobs.ordered.slice(0, 8).map((job) => (
           <div key={job.id} className="flex flex-wrap items-center gap-1 text-xs">
-            <span className="min-w-0 flex-1 truncate">
-              {job.label} · {job.kind} · {job.status} · {Math.round(job.progress * 100)}%
+            <span className="min-w-40 flex-1">
+              <HonestProgress
+                fraction={job.progress}
+                status={job.status}
+                stage={`${job.label} · ${job.kind} · ${job.status}`}
+              />
             </span>
             <Button
               size="sm"

@@ -253,6 +253,27 @@ export function AuthDialog() {
                   : 'Sign in to your Dockflow account.'}
           </DialogDescription>
         </DialogHeader>
+        {!twoFactorStep && mode === 'sign-in' && passkeyUi.enabled ? (
+          <div className="grid gap-2">
+            <Button type="button" disabled={busy} onClick={() => void signInWithPasskey()}>
+              {t('accountSecurity.passkeyFirst')}
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              {t('accountSecurity.passkeyFallback')}
+            </p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span
+                className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
+              {t('accountSecurity.orWithEmail')}
+              <span
+                className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
+            </div>
+          </div>
+        ) : null}
         {!twoFactorStep && availableProviders.length > 0 ? (
           <div className="grid gap-2">
             {availableProviders.map((provider) => (
@@ -478,14 +499,14 @@ export function AuthDialog() {
                     ? 'Create account'
                     : 'Sign in'}
             </Button>
-            {passkeyUi.enabled && mode === 'sign-in' ? (
+            {passkeyUi.enabled && mode === 'sign-in' && twoFactorStep ? (
               <Button
                 type="button"
                 variant="outline"
                 disabled={busy}
                 onClick={() => void signInWithPasskey()}
               >
-                {twoFactorStep ? 'Use a passkey instead' : 'Sign in with a passkey'}
+                Use a passkey instead
               </Button>
             ) : null}
             {twoFactorStep ? (

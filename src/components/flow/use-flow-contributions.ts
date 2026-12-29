@@ -151,6 +151,7 @@ export function useFlowContributions(options: FlowContributionsOptions) {
                 (template) => ({
                   id: `diagram.template.${template.name}`,
                   label: `${template.name} (visual)`,
+                  description: `${template.model.nodes.length} nodes · ${template.model.edges.length} edges · ${template.model.direction}`,
                   onSelect: () => {
                     createDiagram(template.name, generateMermaid(template.model));
                     setMode('visual');

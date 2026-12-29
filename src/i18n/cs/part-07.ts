@@ -36,7 +36,7 @@ export default {
     repeat: 'Opakovat',
     undoHistory: 'Historie vrácení',
     currentState: 'Aktuální stav',
-    noHistory: 'Zatím žádné úpravy',
+    noHistory: 'Zatím žádné úpravy — proveďte změnu a objeví se zde.',
     autoCorrect: 'Automatické opravy',
     spellcheck: 'Kontrolovat pravopis při psaní',
     capitaliseSentences: 'Velké písmeno na začátku vět',

@@ -61,4 +61,9 @@ export default {
       syncPaused: 'Sync paused',
     },
   },
+  languageMenu: {
+    label: 'Language',
+    reportIssue: 'Report a translation issue',
+    contribute: 'Contribute translations',
+  },
 };

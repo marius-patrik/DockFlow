@@ -366,6 +366,7 @@ export function DocumentArrangeBar({
             className="h-7 w-44 rounded-md border bg-background px-1 text-xs text-foreground"
             value={wrapPointText}
             placeholder={arrange.wrapPoints.map((p) => `${p.x},${p.y}`).join(';')}
+            aria-label="Wrap points"
             onChange={(event) => setWrapPointText(event.target.value)}
           />
         </label>

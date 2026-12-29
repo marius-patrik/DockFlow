@@ -32,4 +32,5 @@ export const {
   passkey,
   listSessions,
   revokeSession,
+  changePassword,
 } = authClient;

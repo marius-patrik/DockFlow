@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Conversation, loadMirror, saveMirror } from '@/components/agent/api';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
+import { ImportMigrateCard } from '@/components/ImportMigrateCard';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SampleWorkspaceCard } from '@/components/SampleWorkspaceCard';
@@ -10,6 +11,7 @@ import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
@@ -24,6 +26,7 @@ import {
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
+import { parseProfileState } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
@@ -59,7 +62,7 @@ function fileFolder(path: string): string {
 }
 
 const cardClass =
-  'pointer-events-auto flex min-w-0 flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-left text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring';
+  'pointer-events-auto flex min-w-0 flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-left text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-(length:--ring-width) focus-visible:outline-ring';
 
 function SectionHeading({ children }: { children: string }) {
   return (
@@ -103,6 +106,27 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     validPanelIds: PANEL_IDS,
   });
   const seasonalEgg = resolveSeasonalEgg(new Date());
+  // Profile egg shares the seasonal slot; the calendar wins (UX §14).
+  const profileStateSetting = useSetting<unknown>('appearance.profileState');
+  const profileEgg = seasonalEgg
+    ? null
+    : resolveProfileEgg(parseProfileState(profileStateSetting).activeProfileId);
+  const profileEggKey =
+    profileEgg === 'vscode'
+      ? 'launchpad.profileEggVscode'
+      : profileEgg === 'claude'
+        ? 'launchpad.profileEggClaude'
+        : profileEgg === 'chatgpt'
+          ? 'launchpad.profileEggChatgpt'
+          : profileEgg === 'macos'
+            ? 'launchpad.profileEggMacos'
+            : profileEgg === 'windows'
+              ? 'launchpad.profileEggWindows'
+              : profileEgg === 'windows-xp'
+                ? 'launchpad.profileEggWindowsXp'
+                : profileEgg === 'zed'
+                  ? 'launchpad.profileEggZed'
+                  : 'launchpad.profileEggDockflow';
   const seasonalEggKey =
     seasonalEgg === 'new-year'
       ? 'launchpad.seasonalNewYear'
@@ -150,11 +174,15 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
-        {seasonalEgg && (
+        {seasonalEgg ? (
           <p className="text-sm text-muted-foreground" data-seasonal-egg={seasonalEgg}>
             {t(seasonalEggKey)}
           </p>
-        )}
+        ) : profileEgg ? (
+          <p className="text-sm text-muted-foreground" data-profile-egg={profileEgg}>
+            {t(profileEggKey)}
+          </p>
+        ) : null}
         {!launchpad.returning && (
           <p className="max-w-md text-sm leading-ui text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}
@@ -249,7 +277,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                           size="default"
                           key={id}
                           type="button"
-                          className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
                           onClick={() => openPanel(id as PanelId)}
                         >
                           {Icon ? <Icon className="size-4" animateOnHover /> : null}
@@ -266,6 +294,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
           <>
             <OnboardingProfilePicker />
             <SampleWorkspaceCard />
+            <ImportMigrateCard />
             <SetupChecklist />
           </>
         ) : null}

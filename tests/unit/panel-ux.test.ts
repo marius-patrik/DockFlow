@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { nextDiagramSelection } from '../../src/lib/diagram/next-diagram-selection';
 import { appendDictation } from '../../src/lib/panel-ux/append-dictation';
 import { branchTitle } from '../../src/lib/panel-ux/branch-title';
+import { buildErDiagram } from '../../src/lib/panel-ux/build-er-diagram';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
 import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import {
@@ -11,14 +12,23 @@ import {
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
+import { diffRows } from '../../src/lib/panel-ux/diff-rows';
+import { erEdges } from '../../src/lib/panel-ux/er-edges';
+import { exportProgress } from '../../src/lib/panel-ux/export-progress';
+import { exportScheduleDue } from '../../src/lib/panel-ux/export-schedule-due';
+import { exportScheduleNextRun } from '../../src/lib/panel-ux/export-schedule-next-run';
 import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
 import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
 import { githubQuotaNotice } from '../../src/lib/panel-ux/github-quota-notice';
+import { gridCellTarget } from '../../src/lib/panel-ux/grid-cell-target';
 import { groupConversations } from '../../src/lib/panel-ux/group-conversations';
+import { nextGridCell } from '../../src/lib/panel-ux/next-grid-cell';
 import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
+import { parseExportSchedules } from '../../src/lib/panel-ux/parse-export-schedules';
+import { parseForeignKey } from '../../src/lib/panel-ux/parse-foreign-key';
 import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
 import {
   parseSavedThreadFilters,
@@ -30,6 +40,7 @@ import {
   saveQueryHistoryStore,
 } from '../../src/lib/panel-ux/query-history-storage';
 import { recordQueryRun } from '../../src/lib/panel-ux/record-query-run';
+import { removeExportSchedule } from '../../src/lib/panel-ux/remove-export-schedule';
 import { removeSavedQuery } from '../../src/lib/panel-ux/remove-saved-query';
 import { removeSavedThreadFilter } from '../../src/lib/panel-ux/remove-saved-thread-filter';
 import { rowsExportFileName } from '../../src/lib/panel-ux/rows-export-file-name';
@@ -39,8 +50,10 @@ import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
+import { upsertExportSchedule } from '../../src/lib/panel-ux/upsert-export-schedule';
 import { upsertSavedQuery } from '../../src/lib/panel-ux/upsert-saved-query';
 import { upsertSavedThreadFilter } from '../../src/lib/panel-ux/upsert-saved-thread-filter';
+import { wholeTableExportFileName } from '../../src/lib/panel-ux/whole-table-export-file-name';
 
 describe('panel UX helpers (§20)', () => {
   test('triage keys move, clamp at ends, jump Home/End', () => {
@@ -343,6 +356,62 @@ describe('panel UX helpers (§20)', () => {
     expect(rowsExportFileName('my table/x', 0, 'csv')).toBe('my-table-x-page-1.csv');
     expect(rowsExportFileName('users', 2, 'json')).toBe('users-page-3.json');
   });
+
+  test('grid keys move one cell, clamp at edges, jump Home/End and pages', () => {
+    expect(gridCellTarget({ row: 1, column: 1 }, 5, 4, 'ArrowDown')).toEqual({
+      row: 2,
+      column: 1,
+    });
+    expect(gridCellTarget({ row: 4, column: 3 }, 5, 4, 'ArrowRight')).toEqual({
+      row: 4,
+      column: 3,
+    });
+    expect(gridCellTarget({ row: 2, column: 2 }, 5, 4, 'Home')).toEqual({ row: 2, column: 0 });
+    expect(gridCellTarget({ row: 2, column: 2 }, 5, 4, 'End', { ctrlKey: true })).toEqual({
+      row: 4,
+      column: 3,
+    });
+    expect(gridCellTarget({ row: 0, column: 1 }, 50, 4, 'PageDown')).toEqual({
+      row: 10,
+      column: 1,
+    });
+    expect(gridCellTarget({ row: 3, column: 1 }, 50, 4, 'PageUp')).toEqual({
+      row: 0,
+      column: 1,
+    });
+  });
+
+  test('whole-table export progress is determinate and completes at the total', () => {
+    expect(exportProgress(0, 1200)).toEqual({ percent: 0, nextOffset: 0 });
+    expect(exportProgress(500, 1200)).toEqual({ percent: 41, nextOffset: 500 });
+    expect(exportProgress(1200, 1200)).toEqual({ percent: 100, nextOffset: null });
+    expect(exportProgress(0, 0)).toEqual({ percent: 100, nextOffset: null });
+  });
+
+  test('ER edges come from foreign-key labels, external targets kept', () => {
+    expect(parseForeignKey('users(id)')).toEqual({ schema: null, table: 'users', column: 'id' });
+    expect(parseForeignKey('public.users(id)')).toEqual({
+      schema: 'public',
+      table: 'users',
+      column: 'id',
+    });
+    expect(
+      erEdges([
+        {
+          name: 'posts',
+          columns: [
+            { name: 'id', foreignKey: null },
+            { name: 'author_id', foreignKey: 'users(id)' },
+            { name: 'org_id', foreignKey: 'orgs(id)' },
+          ],
+        },
+        { name: 'users', columns: [{ name: 'id', foreignKey: null }] },
+      ]),
+    ).toEqual([
+      { fromTable: 'posts', fromColumn: 'author_id', toTable: 'users', toColumn: 'id' },
+      { fromTable: 'posts', fromColumn: 'org_id', toTable: 'orgs', toColumn: 'id' },
+    ]);
+  });
   test('suggested prompts match attached context kinds', () => {
     expect(suggestedPrompts(['diff'])).toEqual(['reviewDiff', 'summariseDiff', 'findBugs']);
     expect(suggestedPrompts(['terminal'])).toEqual(['explainError', 'fixCommand']);
@@ -501,5 +570,106 @@ describe('branchTitle (TODO row 63 message branch)', () => {
     const restored = groupConversations([{ id: 7, kind: 'chat', archivedAt: null }]);
     expect(restored.chats.map((entry) => entry.id)).toEqual([7]);
     expect(restored.archived).toEqual([]);
+  });
+});
+
+describe('database grid / ER / diff / scheduled export (TODO rows 36+38)', () => {
+  test('grid keys move, clamp, page, and Tab walks reading order', () => {
+    expect(nextGridCell({ row: 0, column: 0 }, 'ArrowDown', 3, 2)).toEqual({ row: 1, column: 0 });
+    expect(nextGridCell({ row: 0, column: 0 }, 'ArrowUp', 3, 2)).toEqual({ row: 0, column: 0 });
+    expect(nextGridCell({ row: 1, column: 1 }, 'Tab', 3, 2)).toEqual({ row: 2, column: 0 });
+    expect(nextGridCell({ row: 2, column: 1 }, 'Tab', 3, 2)).toBeNull();
+    expect(nextGridCell({ row: 0, column: 0 }, 'Tab', 3, 2, { shift: true })).toBeNull();
+    expect(nextGridCell({ row: 0, column: 1 }, 'End', 30, 2, { ctrlOrMeta: true })).toEqual({
+      row: 29,
+      column: 1,
+    });
+    expect(nextGridCell({ row: 0, column: 0 }, 'PageDown', 30, 2)).toEqual({ row: 10, column: 0 });
+    expect(nextGridCell({ row: 0, column: 0 }, 'x', 3, 2)).toBeNull();
+    expect(nextGridCell({ row: 0, column: 0 }, 'ArrowDown', 0, 2)).toBeNull();
+  });
+
+  test('foreign keys parse schema-qualified and bare, junk refused', () => {
+    expect(parseForeignKey('public.users(id)')).toEqual({
+      schema: 'public',
+      table: 'users',
+      column: 'id',
+    });
+    expect(parseForeignKey('users(id)')).toEqual({ schema: null, table: 'users', column: 'id' });
+    expect(parseForeignKey('users')).toBeNull();
+    expect(parseForeignKey(null)).toBeNull();
+  });
+
+  test('ER diagram layers referenced tables left, external refs separated', () => {
+    const diagram = buildErDiagram([
+      {
+        name: 'orders',
+        columns: [
+          { name: 'id', type: 'int', primaryKey: true, foreignKey: null },
+          { name: 'user_id', type: 'int', primaryKey: false, foreignKey: 'public.users(id)' },
+          { name: 'coupon_id', type: 'int', primaryKey: false, foreignKey: 'coupons(id)' },
+        ],
+      },
+      {
+        name: 'users',
+        columns: [{ name: 'id', type: 'int', primaryKey: true, foreignKey: null }],
+      },
+    ]);
+    const users = diagram.nodes.find((node) => node.name === 'users');
+    const orders = diagram.nodes.find((node) => node.name === 'orders');
+    expect(users && orders && users.x < orders.x).toBe(true);
+    expect(diagram.edges).toEqual([
+      { fromTable: 'orders', fromColumn: 'user_id', toTable: 'users', toColumn: 'id' },
+    ]);
+    expect(diagram.externalReferences).toHaveLength(1);
+    expect(diagram.width).toBeGreaterThan(220);
+  });
+
+  test('row diff matches by key and names changed columns only', () => {
+    const diff = diffRows(
+      [
+        { id: 1, name: 'a', meta: { x: 1, y: 2 } },
+        { id: 2, name: 'gone', meta: null },
+        { id: 3, name: 'same', meta: null },
+      ],
+      [
+        { id: 1, name: 'b', meta: { y: 2, x: 1 } },
+        { id: 3, name: 'same', meta: null },
+        { id: 4, name: 'new', meta: null },
+      ],
+      ['id'],
+      ['id', 'name', 'meta'],
+    );
+    expect(diff.added.map((row) => row.id)).toEqual([4]);
+    expect(diff.removed.map((row) => row.id)).toEqual([2]);
+    expect(diff.unchangedCount).toBe(1);
+    expect(diff.changed).toEqual([
+      { key: { id: 1 }, changes: [{ column: 'name', before: 'a', after: 'b' }] },
+    ]);
+    // 1 and "1" are different values, not a phantom match.
+    expect(diffRows([{ id: 1 }], [{ id: '1' }], ['id'], ['id']).unchangedCount).toBe(0);
+  });
+
+  test('export schedules parse defensively, upsert, remove, and come due', () => {
+    const base = {
+      connectionId: null,
+      schema: 'public',
+      table: 'users',
+      format: 'csv' as const,
+      intervalHours: 24,
+      createdAt: 1_000,
+      lastRunAt: null,
+    };
+    expect(parseExportSchedules(JSON.stringify([base, { junk: true }, base]))).toEqual([base]);
+    expect(parseExportSchedules('not json')).toEqual([]);
+    expect(parseExportSchedules(JSON.stringify([{ ...base, intervalHours: 3 }]))).toEqual([]);
+    const updated = upsertExportSchedule([base], { ...base, intervalHours: 1 });
+    expect(updated).toHaveLength(1);
+    expect(updated[0]?.intervalHours).toBe(1);
+    expect(removeExportSchedule(updated, base)).toEqual([]);
+    expect(exportScheduleNextRun(base)).toBe(1_000 + 24 * 3_600_000);
+    expect(exportScheduleDue(base, 1_000 + 24 * 3_600_000)).toBe(true);
+    expect(exportScheduleDue({ ...base, lastRunAt: 5_000 }, 1_000 + 24 * 3_600_000)).toBe(false);
+    expect(wholeTableExportFileName('my table!', 'json')).toBe('my-table-all.json');
   });
 });

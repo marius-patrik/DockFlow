@@ -17,6 +17,8 @@ export default {
       updateTitle: 'Update saved password?',
     },
     cancel: 'Cancel',
+    dontFill: "Don't fill",
+    keepItem: 'Keep item',
     category: {
       all: 'All items',
       favourites: 'Favourites',
@@ -32,7 +34,7 @@ export default {
     changePasswordSubmit: 'Change password',
     clipboardClears: 'Clipboard clears in {{seconds}}s',
     close: 'Close',
-    copied: 'Copied',
+    copied: 'Copied to clipboard',
     copy: 'Copy',
     copyFailed: 'Copy failed',
     create: {
@@ -46,7 +48,7 @@ export default {
     },
     decryptFailures: '{{count}} items could not be decrypted',
     deleteForever: 'Delete forever',
-    deleteForeverDescription: '“{{title}}” will be permanently deleted. This cannot be undone.',
+    deleteForeverDescription: '“{{title}}” will move to the trash, where they can be restored until the trash retention period ends. This cannot be undone.',
     deleteForeverTitle: 'Delete forever?',
     deny: 'Deny',
     edit: 'Edit',
@@ -210,8 +212,8 @@ export default {
     newItem: 'New item',
     newLogin: 'New login',
     newPassword: 'New vault password',
-    noItems: 'No items yet',
-    noMatches: 'No matches',
+    noItems: 'No items yet — add a login, card, or secure note to start your vault.',
+    noMatches: 'No matches — try a different search.',
     open: 'Open',
     otp: {
       algorithm: 'Algorithm',
@@ -268,6 +270,15 @@ export default {
       continue: 'Open vault',
       key: 'Recovery key',
       rotate: 'New recovery key…',
+      rotateConfirmTitle: 'Replace your recovery key?',
+      rotateConfirmBody:
+        'Your current recovery key stops working immediately. The new key is shown once — if you do not save it, it cannot be shown again.',
+      rotateConfirmAction: 'Replace recovery key',
+      rotateFailed: 'The recovery key was not replaced. Your current key still works.',
+      passwordTooShort: 'Use at least {{count}} characters.',
+      passwordRequired: 'Enter a new vault password.',
+      passwordConfirmRequired: 'Repeat the new vault password.',
+      passwordMismatch: 'Passwords do not match.',
       rotatedDescription:
         'Your old recovery key no longer works. This new key is shown once — store it somewhere safe, offline.',
       saveDescription:
@@ -354,7 +365,7 @@ export default {
     add_blank: 'Add blank',
     add_stroke: 'Add stroke',
     add_monkey: 'Add monkey',
-    empty: 'No grease pencil object yet.',
+    empty: 'No grease pencil object yet — add one to start drawing.',
     canvas: 'Grease pencil drawing canvas',
     brush: 'Brush',
     frame: 'Frame',
@@ -433,7 +444,7 @@ export default {
     movedToTrash: 'Moved to trash',
     trashKept: '{{path}} is kept in the trash for 30 days.',
     undo: 'Undo',
-    restored: 'Restored',
+    restored: 'File restored',
     renamed: 'Renamed',
     discardSnapshot: 'Changes discarded — snapshot kept in the trash for 30 days.',
     discardUntrackedBody:

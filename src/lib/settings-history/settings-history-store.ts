@@ -1,5 +1,7 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { extractProfileBase } from './extract-profile-base';
 import { parseSettingsHistory } from './parse-settings-history';
 import { recordSettingsChanges } from './record-settings-changes';
 import type { SettingsChange } from './settings-history-types';
@@ -30,7 +32,15 @@ export function recordSettingsHistory(
   storage: StorageLike | null = defaultStorage(),
   at: string = new Date().toISOString(),
 ): SettingsChange[] {
-  const next = recordSettingsChanges(loadSettingsHistory(storage), before, after, at, source);
+  // Layer attribution reads the stack base the change lands on: the
+  // after-record's base (a profile switch carries its new base), with
+  // the before-record as fallback for patches that omit profile state.
+  const profileBase =
+    'appearance.profileState' in after ? extractProfileBase(after) : extractProfileBase(before);
+  const next = recordSettingsChanges(loadSettingsHistory(storage), before, after, at, source, {
+    defaults: SETTING_DEFAULTS,
+    profileBase,
+  });
   try {
     writeScopedMirror(STORAGE_KEY, JSON.stringify(next));
   } catch {

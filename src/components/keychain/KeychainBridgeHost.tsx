@@ -537,7 +537,7 @@ export function KeychainBridgeHost() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>
-              {t('keychain.cancel', { defaultValue: 'Cancel' })}
+              {t('keychain.dontFill', { defaultValue: "Don't fill" })}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {

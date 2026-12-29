@@ -19,6 +19,7 @@ import { loadSettingsHistory } from '@/lib/settings-history/settings-history-sto
 import type { SettingsSurface } from '@/lib/settings-surface';
 import { isEditableTarget } from '@/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@/lib/undo/is-undo-shortcut';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { useAppStore } from '@/store/app-store';
 import {
   ContextMenuEditor,
@@ -72,6 +73,7 @@ function ViewFallback({ label }: { label: string }) {
  * On sign-in the newer copy (by updatedAt) wins.
  */
 export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
+  const showSearchInput = useAppSearchInputVisible();
   const core = useSettingsPanel(surface);
   const {
     t,
@@ -162,7 +164,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
           </span>
         </p>
 
-        {tab === 'form' ? (
+        {tab === 'form' && (showSearchInput || search) ? (
           <div className="flex items-center gap-2 border-b border-border px-6 py-2">
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />

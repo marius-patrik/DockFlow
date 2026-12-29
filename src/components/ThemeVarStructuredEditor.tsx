@@ -211,7 +211,7 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
             inputClassName="w-44"
             onChange={(color) => patch(index, { color })}
           />
-          <Tip content="Remove layer">
+          <Tip content="Remove layer" consequence="The shadow layer leaves this theme value.">
             <Button
               variant="ghost"
               size="icon"

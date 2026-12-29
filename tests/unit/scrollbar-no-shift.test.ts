@@ -28,4 +28,11 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
       entry.indexOf("import './index.css'"),
     );
   });
+  test('native overflow containers carry scroll-timeline edge shadows', () => {
+    const css = read('src/scrollbars.css');
+    expect(css).toContain('@supports (animation-timeline: scroll())');
+    expect(css).toContain('animation-timeline: scroll(self y)');
+    expect(css).toContain('animation-timeline: scroll(self x)');
+    expect(css).toContain('var(--scroll-shadow-color)');
+  });
 });

@@ -445,6 +445,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.searchStock', { defaultValue: 'Search stock…' })}
+          aria-label={t('slide.searchStock', { defaultValue: 'Search stock…' })}
           value={stockQuery}
           onChange={(e) => setStockQuery(e.target.value)}
         />
@@ -474,7 +475,11 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                 )
               }
             >
-              <img src={img.dataUrl} alt={img.title} className="w-full rounded border" />
+              <img
+                src={img.dataUrl}
+                alt={img.title}
+                className="aspect-[8/5] w-full rounded border object-cover"
+              />
             </Button>
           </Tip>
         ))}
@@ -487,6 +492,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         <input
           className={inputClass}
           placeholder="Creative Commons search…"
+          aria-label="Creative Commons search"
           value={onlineQuery}
           onChange={(e) => setOnlineQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -528,7 +534,17 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                 )
               }
             >
-              <img src={result.thumbnail} alt={result.title} className="w-full rounded border" />
+              <img
+                src={result.thumbnail}
+                alt={result.title}
+                className="w-full rounded border object-cover"
+                style={{
+                  aspectRatio:
+                    result.width > 0 && result.height > 0
+                      ? `${result.width} / ${result.height}`
+                      : '8 / 5',
+                }}
+              />
             </Button>
           </Tip>
         ))}
@@ -640,12 +656,12 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                     ⟳
                   </Button>
                 </Tip>
-                <Tip content="Remove">
+                <Tip content="Remove image" consequence="The image leaves the album selection.">
                   <Button
                     variant="ghost"
                     size="default"
                     type="button"
-                    aria-label="Remove"
+                    aria-label="Remove image"
                     onClick={() => setAlbumImages((all) => all.filter((_, j) => j !== i))}
                   >
                     ✕

@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from '@/components/AnimatedIcon';
 import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
+import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
@@ -42,7 +43,11 @@ import {
   useOmnibarMode,
 } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
-import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
+import {
+  isShellElementPlaced,
+  isShellElementVisible,
+  type ShellRegionId,
+} from '@/lib/shell-layout';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
@@ -79,6 +84,24 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
 
 function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
+  // Location selector + chevron are part of the omnibar by default
+  // (Patrik 2026-12-29); general.omnibarLocationSelector hides the
+  // segment, and placing the location-switcher element separately
+  // replaces it (no duplicates).
+  const showLocationSelector = useSetting<boolean>('general.omnibarLocationSelector') !== false;
+  const locationPlacedSeparately = useAppStore((state) =>
+    isShellElementVisible(state.shellLayout, 'location-switcher'),
+  );
+  const locationSegment =
+    showLocationSelector && !locationPlacedSeparately && variant !== 'activity-bar' ? (
+      <>
+        <LocationSwitcher embedded />
+        <ChevronRight
+          aria-hidden="true"
+          className="pointer-events-none size-3.5 shrink-0 text-muted-foreground"
+        />
+      </>
+    ) : null;
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const active = useActiveOmnibarContribution();
@@ -275,7 +298,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
   );
   const barClass = cn(
-    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] hover:bg-(--omnibar-hover-background) text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] hover:bg-(--omnibar-hover-background) text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-(length:--ring-width) focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets
     // the shell element's flex settings (wrapper + inner flex-1 in
     // ShellLayout) actually stretch or compress the bar in any region.
@@ -300,6 +323,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     const canReturn = Boolean(active);
     return (
       <div className={barClass}>
+        {locationSegment}
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <Button
           variant="plain"
@@ -372,6 +396,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
+      {locationSegment}
       <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
       {multiline ? (
         <label htmlFor={inputId} className="sr-only">
@@ -411,7 +436,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             size="none"
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
-            className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
+            className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 disabled:opacity-40"
             disabled={contribution.disabled}
             onMouseDown={(event) => event.preventDefault()}
             onClick={submit}

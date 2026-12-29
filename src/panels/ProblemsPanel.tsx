@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { requestLineReveal } from '@/lib/outline';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 
 /**
  * Problems panel (docs/plans/lsp.md slice 2): every diagnostic from the
@@ -33,12 +35,19 @@ export function ProblemsPanel() {
   const { data: session } = useSession();
   const [filter, setFilter] = useState<SeverityFilter>('all');
   const [search, setSearch] = useState('');
+  const showSearchInput = useAppSearchInputVisible() || search.length > 0;
   const diagnostics = useQuery({
     ...trpc.lsp.diagnostics.queryOptions({ severity: 'all' }),
     enabled: Boolean(session),
     refetchInterval: 5000,
   });
 
+  useOmnibarContribution('problems', {
+    placeholder: t('problems.search'),
+    modeLabel: t('problems.title'),
+    value: search,
+    onChange: setSearch,
+  });
   useToolbarContributions('problems', {
     actions: [
       {
@@ -100,14 +109,16 @@ export function ProblemsPanel() {
   const total = files.reduce((sum, file) => sum + file.diagnostics.length, 0);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="p-2">
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('problems.search')}
-          aria-label={t('problems.search')}
-        />
-      </div>
+      {showSearchInput ? (
+        <div className="p-2">
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('problems.search')}
+            aria-label={t('problems.search')}
+          />
+        </div>
+      ) : null}
       {total === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
           <CircleCheck className="size-5" />

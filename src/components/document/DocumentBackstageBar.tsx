@@ -623,9 +623,10 @@ export function DocumentBackstageBar({
               return (
                 <Button
                   variant="outline"
-                  size="icon-sm"
+                  size="none"
                   key={item.id}
                   type="button"
+                  aria-label={`${item.title} · ${item.category}`}
                   disabled={starter === null}
                   onClick={() => createFromTemplate(item)}
                   className="flex cursor-pointer flex-col items-center gap-0.5 rounded border border-border p-1 text-xs hover:bg-accent disabled:cursor-default disabled:opacity-60"

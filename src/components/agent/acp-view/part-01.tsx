@@ -2,6 +2,7 @@ import type { AcpAgent, Conversation } from '../api';
 
 export type Block =
   | { kind: 'text' | 'thought'; text: string }
+  | { kind: 'permission'; decision: Record<string, unknown> }
   | { kind: 'tool'; tool: Record<string, unknown> }
   | { kind: 'plan'; entries: unknown[] }
   | { kind: 'file'; part: Record<string, unknown> }
@@ -147,6 +148,8 @@ export function blocksToParts(blocks: Block[]): unknown[] {
         return [{ type: 'acp-plan', entries: block.entries }];
       case 'file':
         return [block.part];
+      case 'permission':
+        return [{ type: 'acp-permission', decision: block.decision }];
       case 'unknown':
         return [{ type: 'acp-unknown', label: block.label, raw: block.raw }];
       default:

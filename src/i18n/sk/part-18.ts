@@ -2,56 +2,56 @@ export default {
   trust: {
     permission: {
       clipboard: {
-        why: 'Paste and copy between Dockflow and other apps.',
-        scope: 'Only when you copy or paste.',
-        revoke: 'Revoke in your browser site settings.',
+        why: 'Vkladanie a kopírovanie medzi Dockflow a ostatnými aplikáciami.',
+        scope: 'Iba keď kopírujete alebo vkladáte.',
+        revoke: 'Odvoláte v nastaveniach webu v prehliadači.',
       },
       notifications: {
-        why: 'Tell you when a task finishes.',
-        scope: 'Only notifications you enable.',
-        revoke: 'Turn off in Preferences or browser site settings.',
+        why: 'Upozornenie, keď úloha skončí.',
+        scope: 'Iba oznámenia, ktoré povolíte.',
+        revoke: 'Vypnete v Predvoľbách alebo v nastaveniach webu v prehliadači.',
       },
       camera: {
-        why: 'Show your camera in this tab.',
-        scope: 'Only this tab, while it is open.',
-        revoke: 'Stop sharing or revoke in browser site settings.',
+        why: 'Zobrazenie kamery v tejto karte.',
+        scope: 'Iba táto karta, kým je otvorená.',
+        revoke: 'Ukončite zdieľanie alebo odvolajte v nastaveniach webu v prehliadači.',
       },
       microphone: {
-        why: 'Hear you for voice input in this tab.',
-        scope: 'Only this tab, while recording.',
-        revoke: 'Stop recording or revoke in browser site settings.',
+        why: 'Počúvanie pre hlasové zadávanie v tejto karte.',
+        scope: 'Iba táto karta, počas nahrávania.',
+        revoke: 'Zastavte nahrávanie alebo odvolajte v nastaveniach webu v prehliadači.',
       },
       'agent-files': {
-        why: 'Let the agent read and edit files you choose.',
-        scope: 'Only the folders you grant.',
-        revoke: 'Revoke the grant in Agent settings.',
+        why: 'Agent môže čítať a upravovať súbory, ktoré vyberiete.',
+        scope: 'Iba priečinky, ku ktorým udelíte prístup.',
+        revoke: 'Prístup odvoláte v nastaveniach agenta.',
       },
       'agent-terminal': {
-        why: 'Let the agent run commands you approve.',
-        scope: 'Only approved commands in your workspace.',
-        revoke: 'Revoke the grant in Agent settings.',
+        why: 'Agent môže spúšťať príkazy, ktoré schválite.',
+        scope: 'Iba schválené príkazy vo vašom pracovnom priestore.',
+        revoke: 'Prístup odvoláte v nastaveniach agenta.',
       },
     },
     data: {
       account: {
-        label: 'Account data',
-        scope: 'Your account, settings and workspace data on this server.',
+        label: 'Data účtu',
+        scope: 'Váš účet, nastavenia a data pracovného priestoru na tomto serveri.',
       },
       history: {
-        label: 'History',
-        scope: 'Recent files, searches and panel history on this device.',
+        label: 'História',
+        scope: 'Nedávne súbory, hľadania a história panelov v tomto zariadení.',
       },
       clipboard: {
-        label: 'Clipboard',
-        scope: 'Clipboard entries Dockflow stored on this device.',
+        label: 'Schránka',
+        scope: 'Položky schránky, ktoré Dockflow uložil v tomto zariadení.',
       },
       cache: {
-        label: 'Cache',
-        scope: 'Cached panel data and previews on this device.',
+        label: 'Medzipamäť',
+        scope: 'Data panelov a náhľady v medzipamäti v tomto zariadení.',
       },
       settings: {
-        label: 'Settings',
-        scope: 'Preferences, profiles and keybindings for your account.',
+        label: 'Nastavenia',
+        scope: 'Predvoľby, profily a klávesové skratky vášho účtu.',
       },
     },
     indicator: {
@@ -60,5 +60,10 @@ export default {
       agentRunning: 'Agent beží',
       syncPaused: 'Synchronizácia pozastavená',
     },
+  },
+  languageMenu: {
+    label: 'Jazyk',
+    reportIssue: 'Nahlásiť chybu v preklade',
+    contribute: 'Prispieť k prekladom',
   },
 };

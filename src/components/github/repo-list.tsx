@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { ImportRepoButton } from './explore';
 import { selectClassName } from './shared';
 import { CreateRepoButton, StarToggle } from './social';
@@ -34,6 +35,8 @@ export function RepoList({
   const { t } = useTranslation();
   const trpc = useTRPC();
   const [query, setQuery] = useState('');
+  const appSearchVisible = useAppSearchInputVisible();
+  const showSearchInput = compact || appSearchVisible || query.length > 0;
   const [sort, setSort] = useState<SortKey>('pushed');
   const [visibility, setVisibility] = useState<VisibilityFilter>('all');
   const [ownerFilter, setOwnerFilter] = useState('all');
@@ -79,15 +82,17 @@ export function RepoList({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className={cn('grid gap-1.5', compact ? 'px-2 pt-2' : 'px-3 pt-3')}>
         <div className="flex items-center gap-1.5">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('repository.searchRepositories')}
-              className="h-7 pl-7 text-xs"
-            />
-          </div>
+          {showSearchInput ? (
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('repository.searchRepositories')}
+                className="h-7 pl-7 text-xs"
+              />
+            </div>
+          ) : null}
           <CreateRepoButton navigate={navigate} />
           {!compact ? <ImportRepoButton navigate={navigate} /> : null}
         </div>

@@ -1,6 +1,9 @@
 import type { RefObject } from 'react';
 import { toast } from '@/components/ui/toast';
 import { writeClipboardText } from '@/lib/clipboard';
+import { diagramExportBackground } from '@/lib/diagram/diagram-export-background';
+import { svgWithBackground } from '@/lib/diagram/svg-with-background';
+import { useSetting } from '@/lib/settings';
 import { themeColorHex } from '@/lib/theme';
 import type { DiagramItem } from './diagram-item';
 
@@ -15,6 +18,10 @@ export function useDiagramExport(options: {
   renderMermaidSvg: (source: string, idSuffix: string) => Promise<string>;
 }) {
   const { current, svg, visualFlushRef, latestCodeRef, renderMermaidSvg } = options;
+  const exportScale = Number(useSetting<string>('diagram.exportScale')) || 2;
+  const exportBackground = useSetting<string>('diagram.exportBackground');
+  const backgroundColour = () =>
+    diagramExportBackground(exportBackground, themeColorHex('--background', '#111113'));
 
   const download = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
@@ -40,7 +47,8 @@ export function useDiagramExport(options: {
     if (!current) return;
     const fresh = await freshSvg();
     if (!fresh) return;
-    download(new Blob([fresh], { type: 'image/svg+xml' }), `${current.name}.svg`);
+    const painted = svgWithBackground(fresh, backgroundColour());
+    download(new Blob([painted], { type: 'image/svg+xml' }), `${current.name}.svg`);
   };
 
   const exportPng = async () => {
@@ -51,12 +59,15 @@ export function useDiagramExport(options: {
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth * 2;
-      canvas.height = image.naturalHeight * 2;
+      canvas.width = image.naturalWidth * exportScale;
+      canvas.height = image.naturalHeight * exportScale;
       const context = canvas.getContext('2d');
       if (!context) return;
-      context.fillStyle = themeColorHex('--background', '#111113');
-      context.fillRect(0, 0, canvas.width, canvas.height);
+      const colour = backgroundColour();
+      if (colour) {
+        context.fillStyle = colour;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       canvas.toBlob((blob) => {

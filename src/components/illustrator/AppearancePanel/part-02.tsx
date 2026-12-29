@@ -176,7 +176,7 @@ export function AppearanceStack({
                 role="option"
                 aria-selected={false}
                 aria-label={`${row.label}. Arrow keys move between rows.`}
-                className="rounded border p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded border p-1 outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring"
                 onKeyDown={(event) => rowKeyDown(event, row.id, row.type)}
               >
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -213,7 +213,7 @@ export function AppearanceStack({
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => dropOnRow(event, index)}
                 onKeyDown={(event) => rowKeyDown(event, row.id, row.type)}
-                className="flex items-center gap-1 rounded border p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-1 rounded border p-1 outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring"
               >
                 <Button
                   variant="plain"
@@ -255,7 +255,7 @@ export function AppearanceStack({
                     ⧉
                   </Button>
                 </Tip>
-                <Tip content="Delete effect">
+                <Tip content="Delete effect" consequence="The effect leaves this appearance stack.">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -284,7 +284,7 @@ export function AppearanceStack({
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => dropOnRow(event, index)}
               onKeyDown={(event) => rowKeyDown(event, item.id, 'item')}
-              className="rounded border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded border outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring"
             >
               <div className="flex items-center gap-1 p-1">
                 <Button
@@ -349,7 +349,10 @@ export function AppearanceStack({
                     ⧉
                   </Button>
                 </Tip>
-                <Tip content="Delete">
+                <Tip
+                  content="Delete appearance item"
+                  consequence="The item leaves this appearance stack."
+                >
                   <Button
                     size="sm"
                     variant="ghost"

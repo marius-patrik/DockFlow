@@ -1,5 +1,5 @@
 /**
- * Production-grade bar report (TODO row 35): measures every bar
+ * Production-grade bar report: measures every bar
  * criterion in .agents/notes/UX-IMPROVEMENTS.md from the checklist
  * sections it accepts on. Report mode (default, wired into verify
  * static) prints measured checked/open per criterion and exits 0;

@@ -131,7 +131,7 @@ export function DatePicker({
             aria-describedby={ariaDescribedBy}
             aria-invalid={ariaInvalid || undefined}
             className={cn(
-              'flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs outline-hidden transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+              'flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs outline-hidden transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
               !selected && 'text-muted-foreground',
               className,
             )}
@@ -201,7 +201,7 @@ export function DatePicker({
                 )}
                 onClick={() => pick(day.iso)}
                 className={cn(
-                  'flex h-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50',
+                  'flex h-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50',
                   !day.inMonth && 'text-muted-foreground/50',
                   isToday && !isSelected && 'ring-1 ring-border',
                   isSelected &&

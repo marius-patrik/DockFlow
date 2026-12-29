@@ -72,7 +72,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                     width={overlay.bounds.width * view.scale}
                     height={overlay.bounds.height * view.scale}
                     fill="none"
-                    stroke="#4f8ff7"
+                    stroke="var(--ring)"
                     strokeDasharray={doc.viewPrefs.usePreviewBounds ? '5 3' : undefined}
                   />
                   {!singleShape &&
@@ -85,8 +85,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           y={c.y - 4}
                           width={8}
                           height={8}
-                          fill="white"
-                          stroke="#4f8ff7"
+                          fill="var(--background)"
+                          stroke="var(--ring)"
                         />
                       );
                     })}
@@ -106,7 +106,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           y1={a.y}
                           x2={b.x}
                           y2={b.y}
-                          stroke="#4f8ff7"
+                          stroke="var(--ring)"
                           strokeWidth={
                             segment.bothEnds
                               ? ILLUSTRATOR_SEGMENT_BOTH_ENDS_STROKE_WIDTH
@@ -122,8 +122,14 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                       <g
                         key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
                       >
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#4f8ff7" />
-                        <circle cx={b.x} cy={b.y} r={3.5} fill="white" stroke="#4f8ff7" />
+                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--ring)" />
+                        <circle
+                          cx={b.x}
+                          cy={b.y}
+                          r={3.5}
+                          fill="var(--background)"
+                          stroke="var(--ring)"
+                        />
                       </g>
                     );
                   })}
@@ -136,8 +142,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                         y={c.y - 3.5}
                         width={7}
                         height={7}
-                        fill={anchor.selected ? '#4f8ff7' : 'white'}
-                        stroke="#4f8ff7"
+                        fill={anchor.selected ? 'var(--ring)' : 'var(--background)'}
+                        stroke="var(--ring)"
                       />
                     );
                   })}
@@ -151,7 +157,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           width={11}
                           height={11}
                           fill="none"
-                          stroke="#e8590c"
+                          stroke="var(--warning)"
                           strokeWidth={ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH}
                         />
                       );
@@ -181,7 +187,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               });
             };
             return (
-              <g pointerEvents="none" stroke="#4f8ff7" fill="none">
+              <g pointerEvents="none" stroke="var(--ring)" fill="none">
                 {Array.from({ length: mesh.rows + 1 }, (_, row) => (
                   <polyline
                     key={`mesh-row-${Array.from({ length: mesh.cols + 1 }, (_, c) => pt(row, c).x).join('-')}`}
@@ -212,7 +218,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                       cy={c.y}
                       r={5}
                       fill={mp.color}
-                      stroke="white"
+                      stroke="var(--background)"
                       strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                     />
                   );
@@ -230,11 +236,11 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke="#4f8ff7"
+                stroke="var(--ring)"
                 strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
               />
-              <circle cx={a.x} cy={a.y} r={4} fill="white" stroke="#4f8ff7" />
-              <circle cx={b.x} cy={b.y} r={4} fill="white" stroke="#4f8ff7" />
+              <circle cx={a.x} cy={a.y} r={4} fill="var(--background)" stroke="var(--ring)" />
+              <circle cx={b.x} cy={b.y} r={4} fill="var(--background)" stroke="var(--ring)" />
               {annotator.stops.map((s) => {
                 const c = px(s.point);
                 return (
@@ -244,7 +250,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                     cy={c.y}
                     r={6}
                     fill={s.color}
-                    stroke="white"
+                    stroke="var(--background)"
                     strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                   />
                 );
@@ -259,15 +265,23 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                     width={8}
                     height={8}
                     transform={`rotate(45 ${c.x} ${c.y})`}
-                    fill="white"
-                    stroke="#4f8ff7"
+                    fill="var(--background)"
+                    stroke="var(--ring)"
                   />
                 );
               })}
               {annotator.focal &&
                 (() => {
                   const c = px(annotator.focal);
-                  return <circle cx={c.x} cy={c.y} r={3} fill="#e8590c" stroke="white" />;
+                  return (
+                    <circle
+                      cx={c.x}
+                      cy={c.y}
+                      r={3}
+                      fill="var(--warning)"
+                      stroke="var(--background)"
+                    />
+                  );
                 })()}
             </g>
           );
@@ -281,13 +295,13 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             width={Math.abs(hoverPoint.x - dragRef.current.start.x) * view.scale}
             height={Math.abs(hoverPoint.y - dragRef.current.start.y) * view.scale}
             fill="rgba(79,143,247,0.12)"
-            stroke="#4f8ff7"
+            stroke="var(--ring)"
             strokeDasharray="4 3"
             pointerEvents="none"
           />
         )}
       {penSession && penSession.anchors.length > 0 && (
-        <g stroke="#4f8ff7" fill="none">
+        <g stroke="var(--ring)" fill="none">
           <polyline
             points={penSession.anchors
               .map(
@@ -328,14 +342,14 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                 y={a.point.y * view.scale + view.offsetY - 3}
                 width={6}
                 height={6}
-                fill={i === 0 ? '#4f8ff7' : 'white'}
+                fill={i === 0 ? 'var(--ring)' : 'var(--background)'}
               />
             </g>
           ))}
         </g>
       )}
       {curvatureSession && curvatureSession.points.length > 0 && (
-        <g stroke="#4f8ff7" fill="none">
+        <g stroke="var(--ring)" fill="none">
           <polyline
             points={[...curvatureSession.points, ...(hoverPoint ? [hoverPoint] : [])]
               .map(
@@ -350,7 +364,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               cx={pt.x * view.scale + view.offsetX}
               cy={pt.y * view.scale + view.offsetY}
               r={curvatureSession.corners.includes(i) ? 4 : 3}
-              fill={curvatureSession.corners.includes(i) ? '#e8590c' : 'white'}
+              fill={curvatureSession.corners.includes(i) ? 'var(--warning)' : 'var(--background)'}
             />
           ))}
         </g>
@@ -373,7 +387,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   points={ring.map(toScreen).join(' ')}
                   fill={paintOptions.fillColor}
                   fillOpacity={0.35}
-                  stroke="#e8590c"
+                  stroke="var(--warning)"
                   strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                 />
               ))}
@@ -381,7 +395,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                 <polyline
                   points={edge.points.map(toScreen).join(' ')}
                   fill="none"
-                  stroke="#e8590c"
+                  stroke="var(--warning)"
                   strokeWidth={Math.max(
                     ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
                     edge.weight * view.scale,
@@ -398,7 +412,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             .map((pt) => `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`)
             .join(' ')}
           fill="none"
-          stroke="#e8590c"
+          stroke="var(--warning)"
           strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
           strokeDasharray="5 4"
           pointerEvents="none"

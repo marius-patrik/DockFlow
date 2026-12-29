@@ -16,6 +16,7 @@ const SessionsDialog = lazy(() =>
   import('@/components/SessionsDialog').then((m) => ({ default: m.SessionsDialog })),
 );
 
+import { AccountHostMenu } from '@/components/HostSwitcher';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
 import {
@@ -292,6 +293,7 @@ export function AccountMenu({
           Settings/Language still honour their location settings and
           shell-element placement (render null when placed elsewhere). */}
       <DropdownMenuSeparator />
+      <AccountHostMenu />
       <AccountSettingsItem />
       <AccountAppearanceItem />
       <AccountLanguageMenu />
@@ -337,7 +339,7 @@ export function AccountMenu({
       </DropdownMenuSub>
       <DropdownMenuItem onClick={() => setTwoFactorDialogOpen(true)}>
         <LogIn />
-        Two-factor authentication
+        Sign-in security
         {(session.user as { twoFactorEnabled?: boolean }).twoFactorEnabled ? (
           <span className="ml-auto text-xs text-muted-foreground">on</span>
         ) : null}

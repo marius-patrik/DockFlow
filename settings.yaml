@@ -15,6 +15,18 @@ sections:
             value: cs
           - label: Slovenčina
             value: sk
+      - key: general.layoutDirection
+        label: Layout direction
+        description: Mirrored (right-to-left) chrome. Auto follows the interface language; force RTL to proof layouts for right-to-left locales.
+        type: select
+        default: auto
+        options:
+          - label: Auto (follow language)
+            value: auto
+          - label: Left to right
+            value: ltr
+          - label: Right to left (mirrored)
+            value: rtl
       - key: general.timeZone
         label: Time zone
         description: IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.
@@ -206,6 +218,59 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+      - key: workbench.welcomePage.walkthroughs.openOnInstall
+        label: Welcome walkthroughs on install
+        description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
+        type: boolean
+        default: true
+      - key: workbench.personalisedStart.enabled
+        label: Personalised start
+        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
+        type: boolean
+        default: true
+      - key: telemetry.telemetryLevel
+        label: Telemetry level
+        description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
+        type: select
+        default: off
+        options:
+          - value: off
+            label: Off
+          - value: error
+            label: Error
+          - value: crash
+            label: Crash
+          - value: all
+            label: All
+      - key: update.channel
+        label: Update channel
+        description: "Release channel for app updates: none, stable, or insider."
+        type: select
+        default: stable
+        options:
+          - value: none
+            label: None
+          - value: stable
+            label: Stable
+          - value: insider
+            label: Insider
+      - key: extensions.autoUpdate
+        label: Extensions auto update
+        description: "Automatically update extensions: all, only enabled extensions, or never."
+        type: select
+        default: "true"
+        options:
+          - value: "true"
+            label: All extensions
+          - value: onlyEnabledExtensions
+            label: Only enabled extensions
+          - value: "false"
+            label: Never
+      - key: extensions.ignoreRecommendations
+        label: Ignore extension recommendations
+        description: Do not show recommended-extension notifications.
+        type: boolean
+        default: false
   - id: labs
     title: Labs
     description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.
@@ -690,7 +755,7 @@ sections:
         label: Omnibar location
         description: Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.
         type: select
-        default: statusbar
+        default: header
         options:
           - label: Titlebar
             value: header
@@ -702,6 +767,23 @@ sections:
             value: floating
           - label: Hidden
             value: hidden
+      - key: general.omnibarLocationSelector
+        label: Location selector in omnibar
+        description: "Show the location selector and its chevron as the leading segment of the omnibar. Off hides it; placing the location-switcher shell element separately also replaces the embedded one. Applies immediately."
+        type: boolean
+        default: true
+      - key: general.appSearchInputs
+        label: App search inputs
+        description: "Separate from omnibar placement: Auto shows each app's own search/filter input only when the omnibar is not placed; Always shows app inputs even with the omnibar placed (both at once); Never hides app inputs and search lives in the omnibar. Applies immediately."
+        type: select
+        default: auto
+        options:
+          - label: Auto (omnibar replaces)
+            value: auto
+          - label: Always (both)
+            value: always
+          - label: Never (omnibar only)
+            value: never
       - key: general.locationSwitcherIconPosition
         label: Location selector icon position
         description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately."
@@ -931,21 +1013,6 @@ sections:
         description: Keep hover-revealed view actions (close, row actions) visible at all times.
         type: boolean
         default: false
-      - key: chat.commandCenterEnabled
-        label: Agent in command centre
-        description: Show the agent button beside the command centre search box.
-        type: boolean
-        default: true
-      - key: workbench.preferredDarkColorTheme
-        label: Preferred dark colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.
-        type: text
-        default: ""
-      - key: workbench.preferredLightColorTheme
-        label: Preferred light colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile.
-        type: text
-        default: ""
       - key: window.customTitleBarVisibility
         label: Custom title bar visibility
         description: Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.
@@ -1026,109 +1093,6 @@ sections:
             label: Title bar
           - value: hidden
             label: Hidden
-      - key: workbench.welcomePage.walkthroughs.openOnInstall
-        label: Welcome walkthroughs on install
-        description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
-        type: boolean
-        default: true
-      - key: workbench.personalisedStart.enabled
-        label: Personalised start
-        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
-        type: boolean
-        default: true
-      - key: telemetry.telemetryLevel
-        label: Telemetry level
-        description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
-        type: select
-        default: off
-        options:
-          - value: off
-            label: Off
-          - value: error
-            label: Error
-          - value: crash
-            label: Crash
-          - value: all
-            label: All
-      - key: update.channel
-        label: Update channel
-        description: "Release channel for app updates: none, stable, or insider."
-        type: select
-        default: stable
-        options:
-          - value: none
-            label: None
-          - value: stable
-            label: Stable
-          - value: insider
-            label: Insider
-      - key: extensions.autoUpdate
-        label: Extensions auto update
-        description: "Automatically update extensions: all, only enabled extensions, or never."
-        type: select
-        default: "true"
-        options:
-          - value: "true"
-            label: All extensions
-          - value: onlyEnabledExtensions
-            label: Only enabled extensions
-          - value: "false"
-            label: Never
-      - key: extensions.ignoreRecommendations
-        label: Ignore extension recommendations
-        description: Do not show recommended-extension notifications.
-        type: boolean
-        default: false
-      - key: git.openRepositoryInParentFolders
-        label: Open repository in parent folders
-        description: "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt."
-        type: select
-        default: never
-        options:
-          - value: never
-            label: Never
-          - value: always
-            label: Always
-          - value: prompt
-            label: Prompt
-      - key: debug.toolBarLocation
-        label: Debug toolbar location
-        description: "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden."
-        type: select
-        default: floating
-        options:
-          - value: floating
-            label: Floating
-          - value: docked
-            label: Docked
-          - value: commandCenter
-            label: Command center
-          - value: hidden
-            label: Hidden
-      - key: debug.openDebug
-        label: Open debug view
-        description: "When the debug view opens automatically: never, on debug break, on first session start, or on every session start."
-        type: select
-        default: openOnDebugBreak
-        options:
-          - value: never
-            label: Never
-          - value: openOnDebugBreak
-            label: On debug break
-          - value: openOnFirstSessionStart
-            label: On first session start
-          - value: openOnSessionStart
-            label: On session start
-      - key: security.workspace.trust.enabled
-        label: Workspace trust
-        description: Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
-      - key: remote.autoForwardPorts
-        label: Auto forward ports
-        description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
   - id: appearance
     title: Appearance
     description: Theme, density, tabs, icons and motion of the shell.
@@ -1702,7 +1666,7 @@ sections:
         step: 1
       - key: appearance.iconStrokeWidth
         label: Icon stroke width
-        description: Stroke width for static lucide icons (animated icons are fixed at 2).
+        description: Base stroke width for every icon, animated and static; small and large icons adjust optically around it.
         type: slider
         default: 2
         min: 1
@@ -1722,6 +1686,16 @@ sections:
             value: left
           - label: Right
             value: right
+      - key: workbench.preferredDarkColorTheme
+        label: Preferred dark colour theme
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.
+        type: text
+        default: ""
+      - key: workbench.preferredLightColorTheme
+        label: Preferred light colour theme
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile.
+        type: text
+        default: ""
   - id: editor
     title: Editor
     description: Code editor preferences.
@@ -1969,6 +1943,11 @@ sections:
       - key: editor.codeLens
         label: Code lens
         description: Show reference counts and other code-lens annotations above symbols.
+        type: boolean
+        default: true
+      - key: editor.hover.enabled
+        label: Hover documentation
+        description: Show documentation and type information when hovering a symbol in the editor.
         type: boolean
         default: true
       - key: editor.hoverDelay
@@ -2296,6 +2275,34 @@ sections:
         description: Drag selected text within the editor to move it.
         type: boolean
         default: true
+      - key: debug.toolBarLocation
+        label: Debug toolbar location
+        description: "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden."
+        type: select
+        default: floating
+        options:
+          - value: floating
+            label: Floating
+          - value: docked
+            label: Docked
+          - value: commandCenter
+            label: Command center
+          - value: hidden
+            label: Hidden
+      - key: debug.openDebug
+        label: Open debug view
+        description: "When the debug view opens automatically: never, on debug break, on first session start, or on every session start."
+        type: select
+        default: openOnDebugBreak
+        options:
+          - value: never
+            label: Never
+          - value: openOnDebugBreak
+            label: On debug break
+          - value: openOnFirstSessionStart
+            label: On first session start
+          - value: openOnSessionStart
+            label: On session start
   - id: workspace
     title: Workspace
     description: Files, Explorer, search and git behaviour.
@@ -2545,9 +2552,41 @@ sections:
         description: Show author, age and commit summary for the current line at the end of the line in the editor.
         type: boolean
         default: false
+      - key: git.commitTemplate
+        label: Git commit template
+        description: Text inserted by Insert template in Source Control. Use \n for line breaks.
+        type: text
+        default: "type(scope): subject\n\nWhat changed and why.\n\nRefs: "
+      - key: git.historyGraph.enabled
+        label: Git history graph
+        description: Show branch/merge lanes beside recent commits in Source Control.
+        type: boolean
+        default: true
       - key: explorer.fileNesting.expand
         label: Explorer file nesting expanded
         description: Nested files start expanded under their parent file.
+        type: boolean
+        default: true
+      - key: git.openRepositoryInParentFolders
+        label: Open repository in parent folders
+        description: "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt."
+        type: select
+        default: never
+        options:
+          - value: never
+            label: Never
+          - value: always
+            label: Always
+          - value: prompt
+            label: Prompt
+      - key: security.workspace.trust.enabled
+        label: Workspace trust
+        description: Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: true
+      - key: remote.autoForwardPorts
+        label: Auto forward ports
+        description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
         type: boolean
         default: true
       - key: explorer.inlineEditing
@@ -2830,6 +2869,11 @@ sections:
         min: 0
         max: 2
         step: 0.1
+      - key: chat.commandCenterEnabled
+        label: Agent in command centre
+        description: Show the agent button beside the command centre search box.
+        type: boolean
+        default: true
   - id: document
     title: Document
     description: Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).
@@ -2873,6 +2917,38 @@ sections:
         description: Invert PDF page colours while the shell is in dark mode.
         type: boolean
         default: false
+  - id: diagram
+    title: Diagram
+    description: Diagram editor and export preferences.
+    fields:
+      - key: diagram.exportScale
+        label: PNG export scale
+        description: Resolution multiplier for exported PNG diagrams.
+        type: select
+        default: "2"
+        options:
+          - label: 1×
+            value: "1"
+          - label: 2×
+            value: "2"
+          - label: 3×
+            value: "3"
+          - label: 4×
+            value: "4"
+      - key: diagram.exportBackground
+        label: Export background
+        description: Background painted behind exported SVG and PNG diagrams.
+        type: select
+        default: theme
+        options:
+          - label: Theme background
+            value: theme
+          - label: Transparent
+            value: transparent
+          - label: White
+            value: white
+          - label: Black
+            value: black
   - id: database
     title: Database
     description: Database client preferences.

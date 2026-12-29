@@ -1,3 +1,4 @@
+import { ChunkedRows } from '@/components/ChunkedRows';
 import { Button } from '@/components/ui/button';
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
@@ -9,7 +10,6 @@ import { Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
-import { ChunkedEntryList } from '@/components/chunked-list/chunked-entry-list';
 import { Tip } from '@/components/Tip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -245,7 +245,7 @@ export function DirectoryNode({
         ) : null}
         {decoration ? (
           <span
-            className="ml-auto shrink-0 font-mono text-mini"
+            className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
             style={{ color: GIT_DECORATION_COLORS[decoration] }}
           >
             {decoration}
@@ -295,13 +295,11 @@ export function DirectoryNode({
   ) : (
     <>
       {createNode}
-      <ChunkedEntryList
-        items={groupNestedEntries(
+      <ChunkedRows
+        rows={groupNestedEntries(
           sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
           nestingPatterns,
-        )}
-        resetKey={entry.path}
-        renderItem={({ entry: child, nested }) => renderEntry(child, depth + 1, nested)}
+        ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))}
       />
     </>
   );
@@ -355,7 +353,9 @@ export function NestedFileNode({
   return (
     <div className="min-w-0">
       {children(open, () => setOpen((value) => !value))}
-      {open ? nested.map((node) => renderEntry(node.entry, depth + 1, node.nested)) : null}
+      {open ? (
+        <ChunkedRows rows={nested.map((node) => renderEntry(node.entry, depth + 1, node.nested))} />
+      ) : null}
     </div>
   );
 }

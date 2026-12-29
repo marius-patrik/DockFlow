@@ -442,7 +442,7 @@ export function RealFileEditor({ path }: { path: string }) {
     trpc.files.write.mutationOptions({
       onSuccess: async () => {
         window.localStorage.removeItem(hotExitStorageKey(path));
-        toast.add({ title: 'Saved', description: path });
+        toast.successCopy({ done: t('panelStates.fileSaved'), detail: path });
         setSaveEncoding(null);
         await queryClient.invalidateQueries(trpc.files.read.queryFilter({ path }));
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
@@ -700,7 +700,16 @@ export function RealFileEditor({ path }: { path: string }) {
 
   if (isSessionPending) return <PanelLoading label={`Loading ${path}…`} />;
   if (!session || isUnauthorized(file.error)) return <SignInRequired />;
-  if (file.isPending) return <PanelLoading label={`Loading ${path}…`} />;
+  if (file.isPending)
+    return (
+      <PanelLoading
+        label={`Loading ${path}…`}
+        stage={`Reading ${path} from the workspace…`}
+        onCancel={() =>
+          void queryClient.cancelQueries({ queryKey: trpc.files.read.queryKey({ path }) })
+        }
+      />
+    );
   if (file.isError) {
     return (
       <PanelError

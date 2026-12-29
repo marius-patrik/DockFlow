@@ -19,7 +19,7 @@
 ):focus-visible:not([class*="focus-visible:ring"]):not(.dv-tab *):not(.monaco-editor *):not(
   .xterm *
 ):not(.tiptap):not(.tiptap *) {
-  outline: 2px solid var(--ring);
+  outline: var(--ring-width) solid var(--ring);
   outline-offset: 1px;
 }
 
@@ -44,7 +44,7 @@
 ):focus-visible:not([class*="focus-visible:ring"]):not(.dv-tab *):not(.monaco-editor *):not(
   .xterm *
 ):not(.tiptap):not(.tiptap *) {
-  outline: 2px solid var(--ring);
+  outline: var(--ring-width) solid var(--ring);
   outline-offset: 1px;
 }
 
@@ -53,4 +53,15 @@
    ring width plus breathing room, in both axes. */
 :is(button, a, summary, input, select, textarea, [tabindex], [contenteditable]) {
   scroll-margin: 8px;
+}
+
+/* Shell controls (buttons/links/tabs/[tabindex]) get the same
+   configurable width: index.css hardcodes 2px there while fields and
+   ring utilities read --ring-width, so the Focus ring width setting
+   changed only some surfaces. Same selector, later file wins. */
+:is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible:not(
+  [class*="focus-visible:ring"]
+):not(.dv-tab *):not(.monaco-editor *):not(.xterm *) {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: 1px;
 }

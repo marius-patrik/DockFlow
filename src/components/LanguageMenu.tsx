@@ -19,6 +19,10 @@ import {
 } from '@/components/ui/select';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { ensureLanguage } from '@/i18n';
+import {
+  buildTranslationReportUrl,
+  translationContributionUrl,
+} from '@/lib/i18n-polish/build-translation-report-url';
 import { retitlePanels } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
@@ -51,7 +55,7 @@ function useChangeLanguage() {
 }
 
 function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
   return (
     <span className="flex items-center gap-1.5">
@@ -60,7 +64,7 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
         <SelectTrigger
           size="sm"
           className="h-6 border-none bg-transparent px-1 text-xs shadow-none"
-          aria-label="Language"
+          aria-label={t('languageMenu.label')}
         >
           <SelectValue />
         </SelectTrigger>
@@ -76,6 +80,22 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
   );
 }
 
+/** Community translation flow (UX §19): report a string or contribute. */
+function TranslationFlowItems() {
+  const { t, i18n } = useTranslation();
+  const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
+  return (
+    <>
+      <DropdownMenuItem onClick={() => open(buildTranslationReportUrl({ locale: i18n.language }))}>
+        {t('languageMenu.reportIssue')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => open(translationContributionUrl(i18n.language))}>
+        {t('languageMenu.contribute')}
+      </DropdownMenuItem>
+    </>
+  );
+}
+
 /** Language submenu inside the account dropdown (= account, signed in). */
 function useLanguageElementPlaced(): boolean {
   return useAppStore(
@@ -87,23 +107,24 @@ function useLanguageElementPlaced(): boolean {
 export function AccountLanguageMenu() {
   const location = useLanguageMenuLocation();
   const placed = useLanguageElementPlaced();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
   if (placed || location !== 'account') return null;
   const current = LANGUAGES.find((language) => language.code === i18n.language);
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <Earth className="size-4 text-muted-foreground" /> Language
-        <span className="ml-auto text-xs text-muted-foreground">{current?.label}</span>
+        <Earth className="size-4 text-muted-foreground" /> {t('languageMenu.label')}
+        <span className="ms-auto text-xs text-muted-foreground">{current?.label}</span>
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-44">
+      <DropdownMenuSubContent className="w-max min-w-44 max-w-72">
         {LANGUAGES.map((language) => (
           <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
             {language.label}
-            {i18n.language === language.code ? <Check className="ml-auto" /> : null}
+            {i18n.language === language.code ? <Check className="ms-auto" /> : null}
           </DropdownMenuItem>
         ))}
+        <TranslationFlowItems />
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
@@ -113,7 +134,7 @@ export function AccountLanguageMenu() {
 export function SignedOutLanguageMenu() {
   const location = useLanguageMenuLocation();
   const placed = useLanguageElementPlaced();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
   if (placed || location !== 'account') return null;
   const current = LANGUAGES.find((language) => language.code === i18n.language);
@@ -121,23 +142,29 @@ export function SignedOutLanguageMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <SidebarMenuButton size="sm" tooltip="Language">
+          <SidebarMenuButton size="sm" tooltip={t('languageMenu.label')}>
             <Earth className="size-4 text-muted-foreground" />
-            <span>Language</span>
-            <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+            <span>{t('languageMenu.label')}</span>
+            <span className="ms-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
               {current?.label}
             </span>
-            <ChevronDown className="size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>
         }
       />
-      <DropdownMenuContent side="right" align="end" sideOffset={4} className="w-44">
+      <DropdownMenuContent
+        side="right"
+        align="end"
+        sideOffset={4}
+        className="w-max min-w-44 max-w-72"
+      >
         {LANGUAGES.map((language) => (
           <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
             {language.label}
-            {i18n.language === language.code ? <Check className="ml-auto" /> : null}
+            {i18n.language === language.code ? <Check className="ms-auto" /> : null}
           </DropdownMenuItem>
         ))}
+        <TranslationFlowItems />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -145,7 +172,7 @@ export function SignedOutLanguageMenu() {
 
 /** Language menu as a shell-layout element for any region. */
 export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
   if (region === 'sidebar') {
     const current = LANGUAGES.find((language) => language.code === i18n.language);
@@ -153,29 +180,35 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <SidebarMenuButton size="sm" tooltip="Language">
+            <SidebarMenuButton size="sm" tooltip={t('languageMenu.label')}>
               <Earth className="size-4 text-muted-foreground" />
-              <span>Language</span>
-              <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              <span>{t('languageMenu.label')}</span>
+              <span className="ms-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {current?.label}
               </span>
-              <ChevronDown className="size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+              <ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           }
         />
-        <DropdownMenuContent side="right" align="end" sideOffset={4} className="w-44">
+        <DropdownMenuContent
+          side="right"
+          align="end"
+          sideOffset={4}
+          className="w-max min-w-44 max-w-72"
+        >
           {LANGUAGES.map((language) => (
             <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
               {language.label}
-              {i18n.language === language.code ? <Check className="ml-auto" /> : null}
+              {i18n.language === language.code ? <Check className="ms-auto" /> : null}
             </DropdownMenuItem>
           ))}
+          <TranslationFlowItems />
         </DropdownMenuContent>
       </DropdownMenu>
     );
   }
   return (
-    <Tip content="Language">
+    <Tip content={t('languageMenu.label')}>
       <span>
         <LanguageSelect side={region === 'statusbar' ? 'top' : 'bottom'} />
       </span>

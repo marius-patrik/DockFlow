@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { localeDirection } from '@/lib/layout-direction/resolve-layout-direction';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:
@@ -47,9 +48,14 @@ void i18n.use(initReactI18next).init({
 /** Resolves once the detected locale + English fallback are registered. */
 export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');
 
-// html lang always follows the active locale (UX P0 §8).
+// html lang always follows the active locale (UX P0 §8); dir follows
+// the locale script until settings apply the user's override (§19).
 const syncHtmlLang = (language: string) => {
-  if (typeof document !== 'undefined') document.documentElement.lang = language;
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = language;
+  if (!document.documentElement.dataset.layoutDirectionOverride) {
+    document.documentElement.dir = localeDirection(language);
+  }
 };
 syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);

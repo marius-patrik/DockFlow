@@ -94,6 +94,7 @@ export function MusicCatalogueView() {
           value={artistInput}
           onChange={(event) => setArtistInput(event.target.value)}
           placeholder={t('music.catalogueArtistPlaceholder')}
+          aria-label={t('music.catalogueArtistPlaceholder')}
           className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
         <Button

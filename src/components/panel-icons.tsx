@@ -31,6 +31,7 @@ import { codiconName, loadCodiconsCss } from '@/lib/icon-pack/codicon-name';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
+import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
 
 /**
  * Panel icons honour the icon theme (ui-icons.json layer): pack
@@ -188,7 +189,17 @@ function PanelIconWithTheme({ panelId, ...props }: IconProps & { panelId: PanelI
       {...(isStatic ? {} : { animateOnHover })}
       size={size}
       className={cn(!sizedByClass && iconSizeTokenClass(size), props.className)}
-      strokeWidth={props.strokeWidth ?? theme.strokeWidth}
+      strokeWidth={
+        // Animated pack optical-adjusts inside AnimatedIcon; the static
+        // glyph gets the same factor here so packs match (UX §14).
+        isStatic
+          ? opticalIconStrokeWidth({
+              strokeWidth: props.strokeWidth ?? theme.strokeWidth,
+              size,
+              className: props.className,
+            })
+          : (props.strokeWidth ?? theme.strokeWidth)
+      }
       style={{ ...colorStyle, ...props.style }}
     />
   );

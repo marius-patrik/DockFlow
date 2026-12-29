@@ -15,8 +15,10 @@ import {
 import { ConfirmDialog } from '@/components/database/confirm-dialog';
 import { ConnectionDialog } from '@/components/database/connection-dialog';
 import { CreateTableDialog } from '@/components/database/create-table-dialog';
+import { DataDiffTab } from '@/components/database/data-diff-tab';
 import { DatabaseSidebar } from '@/components/database/database-sidebar';
 import type { ConfirmState, Engine, SavedConnection } from '@/components/database/database-types';
+import { ErDiagramTab } from '@/components/database/er-diagram-tab';
 import { mutationToast } from '@/components/database/mutation-toast';
 import { RoleHealthStrip } from '@/components/database/role-health-strip';
 import { RowsTab } from '@/components/database/rows-tab';
@@ -334,7 +336,8 @@ export function DatabasePanel() {
           setConfirm({
             title: `Truncate ${name}?`,
             description: 'All rows will be deleted. This cannot be undone.',
-            actionLabel: 'Truncate',
+            actionLabel: 'Truncate table',
+            cancelLabel: 'Keep rows',
             run: () => truncateTable.mutate({ connectionId, schema, table: name }),
           }),
       },
@@ -350,6 +353,7 @@ export function DatabasePanel() {
             description:
               'The table and all its data will be permanently deleted. This cannot be undone.',
             actionLabel: 'Drop table',
+            cancelLabel: 'Keep table',
             run: () => dropTable.mutate({ connectionId, schema, table: name }),
           }),
       },
@@ -380,6 +384,20 @@ export function DatabasePanel() {
               label: 'SQL',
               checked: tab === 'sql',
               onSelect: () => setTab('sql'),
+            },
+            {
+              id: 'db.view.er',
+              label: i18n.t('panelUx.erDiagram'),
+              checked: tab === 'er',
+              onSelect: () => setTab('er'),
+            },
+            {
+              id: 'db.view.diff',
+              label: i18n.t('panelUx.dataDiff'),
+              checked: tab === 'diff',
+              disabled: !table,
+              disabledReason: 'Select a table first',
+              onSelect: () => setTab('diff'),
             },
             {
               id: 'db.view.role-health',
@@ -482,7 +500,8 @@ export function DatabasePanel() {
                           setConfirm({
                             title: `Truncate ${entry.name}?`,
                             description: 'All rows will be deleted. This cannot be undone.',
-                            actionLabel: 'Truncate',
+                            actionLabel: 'Truncate table',
+                            cancelLabel: 'Keep rows',
                             run: () =>
                               truncateTable.mutate({ connectionId, schema, table: entry.name }),
                           }),
@@ -498,6 +517,7 @@ export function DatabasePanel() {
                             description:
                               'The table and all its data will be permanently deleted. This cannot be undone.',
                             actionLabel: 'Drop table',
+                            cancelLabel: 'Keep table',
                             run: () =>
                               dropTable.mutate({ connectionId, schema, table: entry.name }),
                           }),
@@ -695,6 +715,28 @@ export function DatabasePanel() {
           </TabsContent>
           <TabsContent value="sql" className="min-h-0 flex-1">
             <SqlTab connectionId={connectionId} engine={engine} />
+          </TabsContent>
+          <TabsContent value="er" className="min-h-0 flex-1">
+            <ErDiagramTab
+              key={`${connectionId}.${schema}`}
+              connectionId={connectionId}
+              schema={schema}
+              onSelectTable={(name) => {
+                setTable(name);
+                setTab('rows');
+              }}
+            />
+          </TabsContent>
+          <TabsContent value="diff" className="min-h-0 flex-1">
+            {table ? (
+              <DataDiffTab
+                key={`${connectionId}.${schema}.${table}`}
+                connectionId={connectionId}
+                schema={schema}
+                table={table}
+                savedConnections={savedConnections}
+              />
+            ) : null}
           </TabsContent>
         </Tabs>
       </section>

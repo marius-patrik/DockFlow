@@ -354,10 +354,9 @@ export function PanelToolbar({ panelId }: { panelId: string }) {
   const globalVisible = useAppStore((state) =>
     isShellElementVisible(state.shellLayout, 'toolbar-actions'),
   );
-  const editMode = useAppStore((state) => state.shellEditMode);
   const contributions = useToolbarContributionsFor(panelId);
   if (mode === 'never' || actionsLocation !== 'default') return null;
-  if (mode !== 'always' && (globalVisible || editMode)) return null;
+  if (mode !== 'always' && globalVisible) return null;
   const menus: ToolbarAction[] = (
     [
       ['File', contributions.menus.file],
