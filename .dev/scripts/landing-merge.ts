@@ -434,6 +434,11 @@ export interface LandOptions {
   branches: string[];
   skipVerify: boolean;
   log: (message: string) => void;
+  /** Local integration branch checked out in root (default dev). The
+   * land-queue daemon uses integrator/dev in its own worktree so a
+   * dirty main dev checkout never blocks landing; it still pushes
+   * that branch to remote dev, never to a branch of its own name. */
+  targetBranch?: string;
   /** Extra gates on the merged tree, before the push; return a failure or null. */
   beforePush?: ((dir: string) => Promise<string | null>) | undefined;
 }
@@ -449,16 +454,17 @@ export interface LandOptions {
  */
 export async function landBranches(opts: LandOptions): Promise<LandResult> {
   const { root, remote, log } = opts;
+  const target = opts.targetBranch ?? 'dev';
   const result: LandResult = { landed: [], held: [], pushed: false, error: null };
   const fail = (error: string): LandResult => ({ ...result, error });
 
   const current = (await git(['branch', '--show-current'], root)).out.trim();
-  if (current !== 'dev') {
-    return fail(`run from the dev checkout (currently on ${current || 'detached HEAD'})`);
+  if (current !== target) {
+    return fail(`run from the ${target} checkout (currently on ${current || 'detached HEAD'})`);
   }
   const dirty = (await git(['status', '--porcelain'], root)).out.trim();
   if (dirty) {
-    return fail(`dev checkout is dirty; slices land atomically from a clean tree:\n${dirty}`);
+    return fail(`${target} checkout is dirty; slices land atomically from a clean tree:\n${dirty}`);
   }
   const hasRemote = (await git(['remote', 'get-url', remote], root)).code === 0;
   const remoteDev = `${remote}/dev`;
@@ -468,7 +474,7 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
   }
   const hasRemoteDev =
     hasRemote && (await git(['rev-parse', '--verify', '--quiet', remoteDev], root)).code === 0;
-  const batchBase = hasRemoteDev ? remoteDev : (await git(['rev-parse', 'dev'], root)).out.trim();
+  const batchBase = hasRemoteDev ? remoteDev : (await git(['rev-parse', target], root)).out.trim();
 
   const pushDev = async (): Promise<string | null> => {
     if (!hasRemote) {
@@ -476,7 +482,7 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
       return null;
     }
     for (let attempt = 1; attempt <= 3; attempt++) {
-      const push = await git(['push', remote, 'dev'], root);
+      const push = await git(['push', remote, `${target}:dev`], root);
       if (push.code === 0) {
         result.pushed = true;
         return null;
@@ -498,27 +504,28 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
 
   if (hasRemoteDev) {
     const localIsAncestor =
-      (await git(['merge-base', '--is-ancestor', 'dev', remoteDev], root)).code === 0;
+      (await git(['merge-base', '--is-ancestor', target, remoteDev], root)).code === 0;
     const remoteIsAncestor =
-      (await git(['merge-base', '--is-ancestor', remoteDev, 'dev'], root)).code === 0;
+      (await git(['merge-base', '--is-ancestor', remoteDev, target], root)).code === 0;
     if (localIsAncestor && !remoteIsAncestor) {
       const ff = await git(['merge', '--ff-only', remoteDev], root);
       if (ff.code !== 0)
         return fail(`fast-forward dev to ${remoteDev} failed: ${ff.out.slice(-300)}`);
-      log(`dev fast-forwarded to ${remoteDev}`);
+      log(`${target} fast-forwarded to ${remoteDev}`);
     } else if (!localIsAncestor && !remoteIsAncestor) {
       const merged = await mergeRef(root, remoteDev);
       if (!merged.ok) {
         return fail(
-          `local dev diverged from ${remoteDev} and conflicts in ${merged.conflictFiles.join(', ')}; integrator resolves in dev, then re-runs`,
+          `local ${target} diverged from ${remoteDev} and conflicts in ${merged.conflictFiles.join(', ')}; integrator resolves in ${target}, then re-runs`,
         );
       }
-      log(`local dev merged ${remoteDev} 3-way (diverged integrator batch)`);
+      log(`local ${target} merged ${remoteDev} 3-way (diverged integrator batch)`);
     } else if (remoteIsAncestor && !localIsAncestor) {
-      log('local dev is ahead of the remote (earlier batch); verifying and pushing it first');
+      log(`local ${target} is ahead of the remote (earlier batch); verifying and pushing it first`);
       if (!opts.skipVerify) {
         const problem = await verifyTree(root, remoteDev);
-        if (problem) return fail(`verify of ahead dev: ${problem}; fix in dev, then re-run`);
+        if (problem)
+          return fail(`verify of ahead ${target}: ${problem}; fix in ${target}, then re-run`);
       }
       const pushError = await pushDev();
       if (pushError) return fail(pushError);
@@ -526,16 +533,16 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
   }
 
   for (const branch of opts.branches) {
-    const ahead = (await git(['rev-list', '--count', `dev..${branch}`], root)).out.trim();
+    const ahead = (await git(['rev-list', '--count', `${target}..${branch}`], root)).out.trim();
     if (ahead === '0') {
-      log(`${branch}: already integrated into dev`);
+      log(`${branch}: already integrated into ${target}`);
       result.landed.push(branch);
       continue;
     }
     const merged = await mergeRef(root, branch);
     if (merged.ok) {
       log(
-        `${branch}: merged into dev serially 3-way` +
+        `${branch}: merged into ${target} serially 3-way` +
           (merged.resolvedFiles.length
             ? ` (rule-resolved: ${merged.resolvedFiles.join(', ')})`
             : ''),
@@ -544,7 +551,7 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
     } else {
       log(
         `${branch}: HELD, conflicts in ${merged.conflictFiles.join(', ')} — merge aborted, ` +
-          'dev untouched; integrator resolves once in the batch',
+          `${target} untouched; integrator resolves once in the batch`,
       );
       result.held.push({ branch, conflictFiles: merged.conflictFiles });
     }
@@ -555,7 +562,7 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
       const problem = await verifyTree(root, batchBase);
       if (problem) {
         return fail(
-          `batch verify failed: ${problem}; merged batch stays local and unpushed, fix in dev and re-run`,
+          `batch verify failed: ${problem}; merged batch stays local and unpushed, fix in ${target} and re-run`,
         );
       }
     }

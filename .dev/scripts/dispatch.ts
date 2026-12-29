@@ -269,7 +269,7 @@ console.log(
   '  brief:    .agents/templates/task-brief.md (owned/forbidden globs, done-command, risk tier)',
 );
 console.log(
-  `  integrate: auto-assigned ${admission.batch} (bun run land picks up the tip); merge-queue: bun .dev/scripts/merge-queue.ts ${slot.branch}`,
+  `  integrate: automated land-queue daemon claims the pushed tip (bun run land:queue status); manual equivalent: bun run land`,
 );
 console.log(
   `  pr base:  ${prBase}${stackOn ? ' (stacked: lands after its parent, retargeted to dev on parent merge)' : ''}`,
