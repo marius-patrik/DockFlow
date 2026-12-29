@@ -40,6 +40,22 @@ describe('production bar', () => {
     });
   });
 
+  test('a fully checked performance section meets the latency criterion', () => {
+    const markdown = COMPLETE.replace(
+      '## 3. States\n- [x] a',
+      '## 3. States\n- [x] a\n- [ ] b',
+    );
+    const latency = productionBarVerdict(parseChecklistSections(markdown)).find((result) =>
+      result.name.includes('latency'),
+    );
+    expect(latency).toEqual({
+      name: 'Interaction latency measured and reported',
+      met: true,
+      open: 0,
+      checked: 1,
+    });
+  });
+
   test('section parser counts checked and open boxes per heading', () => {
     expect(parseChecklistSections('## A\n- [x] 1\n- [ ] 2\n## B\n- [x] 3\n')).toEqual([
       { title: 'A', checked: 1, open: 1 },
