@@ -12,6 +12,7 @@ import { omitUndefined } from '../../lib/omit-undefined';
 import { DOCKFLOW_AGENT_SYSTEM_NOTE, dockflowAgentTools } from '../mcp/agent-tools';
 import { type Context, requireDb } from '../procedure';
 import { readBodyWithCap } from '../read-body-with-cap';
+import { agentMessageMetadata } from './agent-message-metadata';
 import type { AgentRequestBody } from './agent-request-body';
 import { fetchGatewayModels } from './fetch-gateway-models';
 import { litellmBaseUrl } from './litellm-base-url';
@@ -109,9 +110,24 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
     }),
   );
 
+  // Cost, when the gateway reports one, rides provider metadata on
+  // finish-step parts; total usage lands on the finish part.
+  let providerMetadata: unknown;
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
+      messageMetadata: ({ part }) => {
+        if (part.type === 'finish-step') {
+          providerMetadata = part.providerMetadata ?? providerMetadata;
+          return undefined;
+        }
+        if (part.type !== 'finish') return undefined;
+        return agentMessageMetadata({
+          model,
+          totalUsage: part.totalUsage,
+          providerMetadata,
+        });
+      },
       // Surface the real gateway/provider error (missing key, unknown
       // model, ...) instead of the SDK's masked "An error occurred.".
       onError: (error) => (error instanceof Error ? error.message : String(error)).slice(0, 500),

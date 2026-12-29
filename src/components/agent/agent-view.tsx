@@ -238,11 +238,21 @@ function AgentConversation({
   const persist = async (finished: UIMessage, all: UIMessage[], isAbort: boolean) => {
     const pending = pendingRef.current;
     pendingRef.current = null;
+    // Persist model/token/cost metadata as a data-usage part: the
+    // messages table has no metadata column, and the part keeps the
+    // label visible after reload (UX §20 Agent panel).
+    const withUsage = (message: UIMessage): unknown[] => {
+      const parts = partsArray(message.parts);
+      if (!message.metadata || parts.some((part) => part.type === 'data-usage')) {
+        return message.parts;
+      }
+      return [...parts, { type: 'data-usage', data: message.metadata }];
+    };
     const stored = all.map(
       (message): StoredMessage => ({
         id: message.id,
         role: message.role,
-        parts: message.parts,
+        parts: withUsage(message),
         metadata: message.metadata,
       }),
     );
@@ -259,18 +269,18 @@ function AgentConversation({
           role: 'user',
           parts: pending.userParts,
         });
-        const assistantParts = partsArray(finished.parts);
+        const assistantParts = withUsage(finished);
         if (assistantParts.length > 0 && (textOfParts(finished.parts) || !isAbort)) {
           await client.agent.messages.append.mutate({
             conversationId: conversation.id,
             role: 'assistant',
-            parts: finished.parts,
+            parts: assistantParts,
           });
         }
       } else {
         await client.agent.messages.replace.mutate({
           conversationId: conversation.id,
-          messages: all.map((message) => ({ role: message.role, parts: message.parts })),
+          messages: all.map((message) => ({ role: message.role, parts: withUsage(message) })),
         });
       }
       onPersistedRef.current();
@@ -556,7 +566,7 @@ export function AgentView(props: AgentViewProps) {
   const { draft, setDraft, appendDraft, restored } = useAgentDraft(
     `agent:${props.conversation.id}`,
   );
-  const attachments = useAttachments();
+  const attachments = useAttachments(`agent:${props.conversation.id}`);
   const history = useQuery(
     trpc.agent.messages.list.queryOptions({ conversationId: props.conversation.id }),
   );

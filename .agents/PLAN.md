@@ -4,7 +4,7 @@ canonical: .agents/PLAN.md
 symlink: PLAN.md
 sections: [TODO, BACKLOG, DECISIONS]
 self-maintaining: true
-rows: 201
+rows: 200
 updated: 2026-12-29
 ---
 
@@ -28,7 +28,7 @@ updated: 2026-12-29
 
 **Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item and renumbers 1..N, and the merge-artefacts gate enforces section placement and sequential numbers.
 
-**Counts (2026-12-29):** 201 open rows = 43 TODO + 125 BACKLOG + 33 DECISIONS. One row is one task (Patrik 2026-12-28 21:21 CET): no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
+**Counts (2026-12-29):** 200 open rows = 42 TODO + 125 BACKLOG + 33 DECISIONS. One row is one task (Patrik 2026-12-28 21:21 CET): no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
 
 ## TODO
 
@@ -72,177 +72,176 @@ updated: 2026-12-29
 | 36. Close UX checklist section: Terminal panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 37. Close UX checklist section: Database panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 3 open boxes, screenshot evidence per flip · Issue #206 |
 | 38. Close UX checklist section: Diagram panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
-| 39. Close UX checklist section: Agent panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
-| 40. Close UX checklist section: Browser panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
-| 41. Close UX checklist section: Keychain panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
-| 42. Close UX checklist section: Document panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
-| 43. Run full verify on quiet tree | P0 | no | — | `scripts/verify.ts` | Verify/Typecheck/Lint/Format/Dead code green on dev · Issue #310 |
+| 39. Close UX checklist section: Browser panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
+| 40. Close UX checklist section: Keychain panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
+| 41. Close UX checklist section: Document panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
+| 42. Run full verify on quiet tree | P0 | no | — | `scripts/verify.ts` | Verify/Typecheck/Lint/Format/Dead code green on dev · Issue #310 |
 
 ## BACKLOG
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 44. DB checklist: schema design principles | P1 | no | — | `.agents/notes/parity/database.md` | 25 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 45. DB checklist: multi-tenancy isolation | P1 | no | — | `.agents/notes/parity/database.md` | 7 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 46. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/parity/database.md` | 6 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 47. DB checklist: event sourcing versus CRUD | P1 | no | — | `.agents/notes/parity/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 48. DB checklist: indexing | P1 | no | — | `.agents/notes/parity/database.md` | 7 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 49. DB checklist: partitioning | P1 | no | — | `.agents/notes/parity/database.md` | 2 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 50. DB checklist: soft delete | P1 | no | — | `.agents/notes/parity/database.md` | 5 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 51. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/parity/database.md` | 4 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 52. DB checklist: timestamps | P1 | no | — | `.agents/notes/parity/database.md` | 5 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 53. DB checklist: constraints | P1 | no | — | `.agents/notes/parity/database.md` | 8 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 54. DB checklist: connection pooling | P1 | no | — | `.agents/notes/parity/database.md` | 4 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 55. DB checklist: caching | P1 | no | — | `.agents/notes/parity/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 56. DB checklist: scaling | P1 | no | — | `.agents/notes/parity/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 57. DB checklist: DB testing | P1 | no | — | `.agents/notes/parity/database.md` | 7 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 58. DB checklist: observability | P1 | no | — | `.agents/notes/parity/database.md` | 4 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 59. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/parity/database.md` | 9 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 60. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/notes/parity/database.md` | 12 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
-| 61. DB production migrations generate migrate | P1 | no | — | `.agents/notes/plans/database-design.md` | Expand-contract · Issue #337 · New implementation — BACKLOG until TODO fixes clear |
-| 62. DB WAL PITR backup restore | P1 | no | — | `.agents/notes/plans/database-design.md` | Issue #337 · New implementation — BACKLOG until TODO fixes clear |
-| 63. Production serving setup | P1 | no | — | `ops/ensure-stack.sh` | Backup/restore merged PR #446 · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
-| 64. Layout edit: sidebar always editable | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
-| 65. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
-| 66. Layout edit: generated settings forms | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Shell edit mode on dev · Issue #225 · New implementation — BACKLOG until TODO fixes clear |
-| 67. Layout edit: drag everything | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Chevrons placeable · Issue #225 · New implementation — BACKLOG until TODO fixes clear |
-| 68. Remote slice 6 update check | P1 | no | — | `.agents/notes/plans/remote-tailscale.md`, `src/panels/RemotePanel.tsx` | Slices 1-5 merged; dry-run only · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
-| 69. Remote live login serve verification | P1 | no | — | `src/panels/RemotePanel.tsx` | Needs Patrik auth · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
-| 70. Desktop tiling slice 13 | P1 | no | — | `.agents/notes/plans/desktop-tiling.md` | Slices 1-12 merged · Issue #213 · New implementation — BACKLOG until TODO fixes clear |
-| 71. Anyone per-user workspace data | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Audit done · Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 72. Anyone per-user SSH access | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 73. Anyone admin roles | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Not first-user-owner · Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 74. Anyone invite flow | P3 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear · Not approved 2026-12-29 00:04 CET: rethink mechanism, host login is the gate, invite links may work as well |
-| 75. Anyone ownership transfer | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 76. Anyone parameterised ops origin | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 77. Anyone locale region timezone | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
-| 78. Declarative layout renderer | P1 | no | — | `.agents/notes/plans/declarative-layout.md`, `src/lib/declarative-layout/` | Schema slice 1 done · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 79. Declarative layout whole-shell tree | P1 | no | — | `src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 80. Declarative layout profiles as trees | P1 | no | — | `src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 81. Declarative layout edit mode | P1 | no | — | `src/lib/declarative-layout/` | Panels as elements · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
-| 82. DB slice 2 schema_version jsonb | P1 | no | — | `.agents/notes/plans/database-design.md` | Not on dev, audited 2026-12-28 · Issue #295 · New implementation — BACKLOG until TODO fixes clear |
-| 83. DB slice 3 outbox relay loop | P1 | no | — | `src/db/audit-schema.ts`, `src/server/audit-outbox.ts` | Foundation merged PR #589 · Issue #296 · New implementation — BACKLOG until TODO fixes clear |
-| 84. DB slice 3 wire security writes | P1 | no | — | `src/server/audit-outbox.ts` | Issue #296 · New implementation — BACKLOG until TODO fixes clear |
-| 85. DB slice 4 chat conversation seq | P1 | no | — | `.agents/notes/plans/database-design.md` | Read cursors, keyset pagination · Issue #297 · New implementation — BACKLOG until TODO fixes clear |
-| 86. DB slice 6 nodes writer switch-over | P1 | no | — | `src/db/nodes-schema.ts` | Foundation merged PR #504 · Issue #298 · New implementation — BACKLOG until TODO fixes clear |
-| 87. DB slice 6 backfill existing doc types | P1 | no | — | `src/db/nodes-schema.ts` | Issue #298 · New implementation — BACKLOG until TODO fixes clear |
-| 88. DB slice 7 search projection | P1 | no | — | `.agents/notes/plans/database-design.md` | search_chunks tsvector GIN pg_trgm · Issue #299 · New implementation — BACKLOG until TODO fixes clear |
-| 89. DB slice 5 workspace_id backfill | P1 | no | — | `src/db/workspace-schema.ts`, `src/server/workspace-rls.ts` | Foundation merged PR #589 · Issue #322 · New implementation — BACKLOG until TODO fixes clear |
-| 90. DB slice 5 cross-tenant tests | P1 | no | — | `src/server/workspace-rls.ts` | Issue #322 · New implementation — BACKLOG until TODO fixes clear |
-| 91. DB blobs upload wiring | P1 | no | — | `src/db/blob-schema.ts`, `src/server/blob-store.ts` | Foundation merged PR #589 · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 92. DB blobs register media bytes | P1 | no | — | `src/server/blob-store.ts` | Music video bytes · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 93. DB blobs GC job | P1 | no | — | `src/server/blob-store.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 94. DB idempotency MCP API wiring | P1 | no | — | `src/db/idempotency-schema.ts`, `src/server/idempotency.ts` | Foundation merged PR #589 · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 95. DB idempotency expiry sweep | P1 | no | — | `src/server/idempotency.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
-| 96. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved 2026-12-28 · Issue #324 · New implementation — BACKLOG until TODO fixes clear |
-| 97. VS Code format settings import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Issue #324 · New implementation — BACKLOG until TODO fixes clear |
-| 98. VS Code format keybindings import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Issue #324 · New implementation — BACKLOG until TODO fixes clear |
-| 99. VS Code format profiles import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | .code-profile lossless · Issue #324 · New implementation — BACKLOG until TODO fixes clear |
-| 100. Bundle Codicons dependency | P1 | no | — | `.agents/notes/parity/vscode.md` | Approved 2026-12-28 · Issue #325 · New implementation — BACKLOG until TODO fixes clear |
-| 101. Bundle Seti file icons dependency | P1 | no | — | `.agents/notes/parity/vscode.md` | Approved 2026-12-28 · Issue #325 · New implementation — BACKLOG until TODO fixes clear |
-| 102. Adopt planegcs CAD solver | P1 | no | — | `.agents/notes/parity/fusion360.md` | Replace custom LM · Issue #326 · New implementation — BACKLOG until TODO fixes clear |
-| 103. Install fast-check | P1 | no | — | `.agents/notes/plans/autonomy.md` | Approved 2026-12-28 · Issue #327 · New implementation — BACKLOG until TODO fixes clear |
-| 104. Install Stryker mutation testing | P1 | no | — | `.agents/notes/plans/autonomy.md` | Later per Patrik · Issue #327 · New implementation — BACKLOG until TODO fixes clear |
-| 105. Image PSB decoder | P1 | no | — | `src/server/image-decoders.ts` | HEIC JXL EXR RAW slices exist · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 106. Image HDR fidelity | P1 | no | — | `src/server/image-decoders.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 107. Image AI provider wiring | P1 | no | — | `src/server/image-import.ts` | BYO key plus local · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 108. Provision image decoder tools on desktop | P1 | no | — | `src/server/image-formats.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
-| 109. Provision dwg2dxf binary | P1 | no | — | `src/server/dwg-convert.ts` | Import wired, fail-closed missing binary · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
-| 110. Verify DWG import with real file | P1 | no | — | `src/server/dwg-convert.ts` | Issue #330 · New implementation — BACKLOG until TODO fixes clear |
-| 111. CAD proprietary format status notes | P1 | no | — | `.agents/notes/parity/fusion360.md`, `.agents/notes/plans/cad-import.md` | Open formats real decoders on dev · Issue #331 · New implementation — BACKLOG until TODO fixes clear |
-| 112. Licensed colour books import only | P1 | no | — | `.agents/notes/parity/illustrator.md` | Pantone never bundled · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
-| 113. Repository PATs parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 114. Repository sessions parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 115. Repository pin unpin parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 116. Repository social preview upload parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 117. Repository convert to discussion parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 118. Sheet Sort Filter parity | P2 | no | — | `.agents/notes/parity/sheet.md` | 240 checked 625 open · Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 119. Sheet Data Tools parity | P2 | no | — | `.agents/notes/parity/sheet.md` | Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 120. Sheet Charts parity | P2 | no | — | `.agents/notes/parity/sheet.md` | Largest backlog · Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 121. Sheet remaining checklist sections | P2 | no | — | `.agents/notes/parity/sheet.md` | Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 122. Slide Paragraph parity | P2 | no | — | `.agents/notes/parity/slide.md` | 268 checked 329 open · Issue #281 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 123. Slide remaining checklist sections | P2 | no | — | `.agents/notes/parity/slide.md` | Issue #281 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 124. Document Mailings parity | P2 | no | — | `.agents/notes/parity/document.md` | 561 checked 241 open · Issue #284 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 125. Document Review parity | P2 | no | — | `.agents/notes/parity/document.md` | Issue #284 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 126. Document remaining checklist sections | P2 | no | — | `.agents/notes/parity/document.md` | Issue #284 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 127. VS Code long-tail keys parity | P2 | no | — | `.agents/notes/parity/vscode.md` | 433 checked 255 open · Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 128. VS Code debug parity | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 129. VS Code testing parity | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 130. VS Code extensions parity | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 131. VS Code Light Modern visual suite | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 132. Vector transforms envelopes parity | P2 | no | — | `.agents/notes/parity/illustrator.md` | 492 checked 228 open · Issue #286 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 133. Vector file formats parity | P2 | no | — | `.agents/notes/parity/illustrator.md` | Issue #286 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 134. Vector customisation parity | P2 | no | — | `.agents/notes/parity/illustrator.md` | Issue #286 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 135. CAD sketch remainder parity | P2 | no | — | `.agents/notes/parity/fusion360.md` | 628 checked 123 open · Issue #287 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 136. CAD solid modelling parity | P2 | no | — | `.agents/notes/parity/fusion360.md` | Issue #287 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 137. Music library residency parity | P2 | no | — | `.agents/notes/parity/music.md` | 364 checked 128 open · Issue #288 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 138. Music catalogue acquisition parity | P2 | no | — | `.agents/notes/parity/music.md` | Issue #288 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 139. Music shell playback persistence | P2 | no | — | `.agents/notes/parity/music.md` | Survives panel close · Issue #288 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 140. PCB custom design rules parity | P2 | no | — | `.agents/notes/parity/kicad.md` | 457 checked 76 open · Issue #290 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 141. PCB placement routing parity | P2 | no | — | `.agents/notes/parity/kicad.md` | Issue #290 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 142. Image canvas surfaces parity | P3 | no | — | `.agents/notes/parity/photoshop.md` | 1 checked 749 open compound · Issue #282 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 143. Image co-edit parity | P3 | no | — | `.agents/notes/parity/photoshop.md` | Issue #282 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 144. Image compound clauses flip | P3 | no | — | `.agents/notes/parity/photoshop.md` | Issue #282 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 145. 3D curve volume nodes parity | P3 | no | — | `.agents/notes/parity/blender.md` | 1 checked 732 open compound · Issue #283 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 146. 3D simulation repeat zones parity | P3 | no | — | `.agents/notes/parity/blender.md` | Issue #283 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 147. 3D image scopes parity | P3 | no | — | `.agents/notes/parity/blender.md` | Issue #283 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 148. Video privacy safety parity | P3 | no | — | `.agents/notes/parity/video.md` | 383 checked 93 open · Issue #289 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 149. Video OpenSubtitles key wiring | P3 | no | — | `.agents/notes/parity/video.md` | Key is DECISIONS · Issue #289 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 150. Verify museic background lock swipe | P2 | no | — | `~/workspace/projects/museic` | Installed v0.1.0 · Issue #253 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 151. Renew museic free-team signing | P2 | no | — | `~/workspace/projects/museic` | Signing expiry renewal · Issue #253 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
-| 152. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
-| 153. GitHub sign-in PAT option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
-| 154. GitHub sign-in gh device flow option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options, current flow kept · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
-| 155. Hosted Dockflow instance | P3 | no | — | `ops/host/`, `ops/ensure-stack.sh` | Future only, not primary target (Patrik 2026-12-28 23:58 CET): self-hosting is primary, server runs anywhere · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
-| 156. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Ceremony on desktop origin outstanding · Issue #255 · Optional, not TODO (Patrik 2026-12-29 00:06 CET) · New implementation — BACKLOG until TODO fixes clear |
-| 157. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Verify ceremony after enrolment · Issue #255 · Optional, not TODO (Patrik 2026-12-29 00:06 CET) · New implementation — BACKLOG until TODO fixes clear |
-| 158. Language pack canonical payload | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
-| 159. Language pack distribution | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
-| 160. Language pack RTL approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
-| 161. Language pack ICU approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
+| 43. DB checklist: schema design principles | P1 | no | — | `.agents/notes/parity/database.md` | 25 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 44. DB checklist: multi-tenancy isolation | P1 | no | — | `.agents/notes/parity/database.md` | 7 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 45. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/parity/database.md` | 6 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 46. DB checklist: event sourcing versus CRUD | P1 | no | — | `.agents/notes/parity/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 47. DB checklist: indexing | P1 | no | — | `.agents/notes/parity/database.md` | 7 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 48. DB checklist: partitioning | P1 | no | — | `.agents/notes/parity/database.md` | 2 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 49. DB checklist: soft delete | P1 | no | — | `.agents/notes/parity/database.md` | 5 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 50. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/parity/database.md` | 4 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 51. DB checklist: timestamps | P1 | no | — | `.agents/notes/parity/database.md` | 5 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 52. DB checklist: constraints | P1 | no | — | `.agents/notes/parity/database.md` | 8 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 53. DB checklist: connection pooling | P1 | no | — | `.agents/notes/parity/database.md` | 4 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 54. DB checklist: caching | P1 | no | — | `.agents/notes/parity/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 55. DB checklist: scaling | P1 | no | — | `.agents/notes/parity/database.md` | 3 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 56. DB checklist: DB testing | P1 | no | — | `.agents/notes/parity/database.md` | 7 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 57. DB checklist: observability | P1 | no | — | `.agents/notes/parity/database.md` | 4 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 58. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/parity/database.md` | 9 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 59. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/notes/parity/database.md` | 12 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
+| 60. DB production migrations generate migrate | P1 | no | — | `.agents/notes/plans/database-design.md` | Expand-contract · Issue #337 · New implementation — BACKLOG until TODO fixes clear |
+| 61. DB WAL PITR backup restore | P1 | no | — | `.agents/notes/plans/database-design.md` | Issue #337 · New implementation — BACKLOG until TODO fixes clear |
+| 62. Production serving setup | P1 | no | — | `ops/ensure-stack.sh` | Backup/restore merged PR #446 · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
+| 63. Layout edit: sidebar always editable | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
+| 64. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
+| 65. Layout edit: generated settings forms | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Shell edit mode on dev · Issue #225 · New implementation — BACKLOG until TODO fixes clear |
+| 66. Layout edit: drag everything | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Chevrons placeable · Issue #225 · New implementation — BACKLOG until TODO fixes clear |
+| 67. Remote slice 6 update check | P1 | no | — | `.agents/notes/plans/remote-tailscale.md`, `src/panels/RemotePanel.tsx` | Slices 1-5 merged; dry-run only · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
+| 68. Remote live login serve verification | P1 | no | — | `src/panels/RemotePanel.tsx` | Needs Patrik auth · Issue #212 · New implementation — BACKLOG until TODO fixes clear |
+| 69. Desktop tiling slice 13 | P1 | no | — | `.agents/notes/plans/desktop-tiling.md` | Slices 1-12 merged · Issue #213 · New implementation — BACKLOG until TODO fixes clear |
+| 70. Anyone per-user workspace data | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Audit done · Issue #275 · New implementation — BACKLOG until TODO fixes clear |
+| 71. Anyone per-user SSH access | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
+| 72. Anyone admin roles | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Not first-user-owner · Issue #275 · New implementation — BACKLOG until TODO fixes clear |
+| 73. Anyone invite flow | P3 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear · Not approved 2026-12-29 00:04 CET: rethink mechanism, host login is the gate, invite links may work as well |
+| 74. Anyone ownership transfer | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
+| 75. Anyone parameterised ops origin | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
+| 76. Anyone locale region timezone | P1 | no | — | `.agents/notes/ANYONE-AUDIT.md` | Issue #275 · New implementation — BACKLOG until TODO fixes clear |
+| 77. Declarative layout renderer | P1 | no | — | `.agents/notes/plans/declarative-layout.md`, `src/lib/declarative-layout/` | Schema slice 1 done · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 78. Declarative layout whole-shell tree | P1 | no | — | `src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 79. Declarative layout profiles as trees | P1 | no | — | `src/lib/declarative-layout/` | Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 80. Declarative layout edit mode | P1 | no | — | `src/lib/declarative-layout/` | Panels as elements · Issue #277 · New implementation — BACKLOG until TODO fixes clear |
+| 81. DB slice 2 schema_version jsonb | P1 | no | — | `.agents/notes/plans/database-design.md` | Not on dev, audited 2026-12-28 · Issue #295 · New implementation — BACKLOG until TODO fixes clear |
+| 82. DB slice 3 outbox relay loop | P1 | no | — | `src/db/audit-schema.ts`, `src/server/audit-outbox.ts` | Foundation merged PR #589 · Issue #296 · New implementation — BACKLOG until TODO fixes clear |
+| 83. DB slice 3 wire security writes | P1 | no | — | `src/server/audit-outbox.ts` | Issue #296 · New implementation — BACKLOG until TODO fixes clear |
+| 84. DB slice 4 chat conversation seq | P1 | no | — | `.agents/notes/plans/database-design.md` | Read cursors, keyset pagination · Issue #297 · New implementation — BACKLOG until TODO fixes clear |
+| 85. DB slice 6 nodes writer switch-over | P1 | no | — | `src/db/nodes-schema.ts` | Foundation merged PR #504 · Issue #298 · New implementation — BACKLOG until TODO fixes clear |
+| 86. DB slice 6 backfill existing doc types | P1 | no | — | `src/db/nodes-schema.ts` | Issue #298 · New implementation — BACKLOG until TODO fixes clear |
+| 87. DB slice 7 search projection | P1 | no | — | `.agents/notes/plans/database-design.md` | search_chunks tsvector GIN pg_trgm · Issue #299 · New implementation — BACKLOG until TODO fixes clear |
+| 88. DB slice 5 workspace_id backfill | P1 | no | — | `src/db/workspace-schema.ts`, `src/server/workspace-rls.ts` | Foundation merged PR #589 · Issue #322 · New implementation — BACKLOG until TODO fixes clear |
+| 89. DB slice 5 cross-tenant tests | P1 | no | — | `src/server/workspace-rls.ts` | Issue #322 · New implementation — BACKLOG until TODO fixes clear |
+| 90. DB blobs upload wiring | P1 | no | — | `src/db/blob-schema.ts`, `src/server/blob-store.ts` | Foundation merged PR #589 · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 91. DB blobs register media bytes | P1 | no | — | `src/server/blob-store.ts` | Music video bytes · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 92. DB blobs GC job | P1 | no | — | `src/server/blob-store.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 93. DB idempotency MCP API wiring | P1 | no | — | `src/db/idempotency-schema.ts`, `src/server/idempotency.ts` | Foundation merged PR #589 · Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 94. DB idempotency expiry sweep | P1 | no | — | `src/server/idempotency.ts` | Issue #323 · New implementation — BACKLOG until TODO fixes clear |
+| 95. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved 2026-12-28 · Issue #324 · New implementation — BACKLOG until TODO fixes clear |
+| 96. VS Code format settings import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Issue #324 · New implementation — BACKLOG until TODO fixes clear |
+| 97. VS Code format keybindings import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Issue #324 · New implementation — BACKLOG until TODO fixes clear |
+| 98. VS Code format profiles import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | .code-profile lossless · Issue #324 · New implementation — BACKLOG until TODO fixes clear |
+| 99. Bundle Codicons dependency | P1 | no | — | `.agents/notes/parity/vscode.md` | Approved 2026-12-28 · Issue #325 · New implementation — BACKLOG until TODO fixes clear |
+| 100. Bundle Seti file icons dependency | P1 | no | — | `.agents/notes/parity/vscode.md` | Approved 2026-12-28 · Issue #325 · New implementation — BACKLOG until TODO fixes clear |
+| 101. Adopt planegcs CAD solver | P1 | no | — | `.agents/notes/parity/fusion360.md` | Replace custom LM · Issue #326 · New implementation — BACKLOG until TODO fixes clear |
+| 102. Install fast-check | P1 | no | — | `.agents/notes/plans/autonomy.md` | Approved 2026-12-28 · Issue #327 · New implementation — BACKLOG until TODO fixes clear |
+| 103. Install Stryker mutation testing | P1 | no | — | `.agents/notes/plans/autonomy.md` | Later per Patrik · Issue #327 · New implementation — BACKLOG until TODO fixes clear |
+| 104. Image PSB decoder | P1 | no | — | `src/server/image-decoders.ts` | HEIC JXL EXR RAW slices exist · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 105. Image HDR fidelity | P1 | no | — | `src/server/image-decoders.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 106. Image AI provider wiring | P1 | no | — | `src/server/image-import.ts` | BYO key plus local · Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 107. Provision image decoder tools on desktop | P1 | no | — | `src/server/image-formats.ts` | Issue #329 · New implementation — BACKLOG until TODO fixes clear |
+| 108. Provision dwg2dxf binary | P1 | no | — | `src/server/dwg-convert.ts` | Import wired, fail-closed missing binary · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
+| 109. Verify DWG import with real file | P1 | no | — | `src/server/dwg-convert.ts` | Issue #330 · New implementation — BACKLOG until TODO fixes clear |
+| 110. CAD proprietary format status notes | P1 | no | — | `.agents/notes/parity/fusion360.md`, `.agents/notes/plans/cad-import.md` | Open formats real decoders on dev · Issue #331 · New implementation — BACKLOG until TODO fixes clear |
+| 111. Licensed colour books import only | P1 | no | — | `.agents/notes/parity/illustrator.md` | Pantone never bundled · Issue #330 · New implementation — BACKLOG until TODO fixes clear |
+| 112. Repository PATs parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 113. Repository sessions parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 114. Repository pin unpin parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 115. Repository social preview upload parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 116. Repository convert to discussion parity | P3 | no | — | `.agents/notes/parity/github.md` | No GitHub API · Issue #304 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 117. Sheet Sort Filter parity | P2 | no | — | `.agents/notes/parity/sheet.md` | 240 checked 625 open · Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 118. Sheet Data Tools parity | P2 | no | — | `.agents/notes/parity/sheet.md` | Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 119. Sheet Charts parity | P2 | no | — | `.agents/notes/parity/sheet.md` | Largest backlog · Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 120. Sheet remaining checklist sections | P2 | no | — | `.agents/notes/parity/sheet.md` | Issue #280 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 121. Slide Paragraph parity | P2 | no | — | `.agents/notes/parity/slide.md` | 268 checked 329 open · Issue #281 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 122. Slide remaining checklist sections | P2 | no | — | `.agents/notes/parity/slide.md` | Issue #281 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 123. Document Mailings parity | P2 | no | — | `.agents/notes/parity/document.md` | 561 checked 241 open · Issue #284 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 124. Document Review parity | P2 | no | — | `.agents/notes/parity/document.md` | Issue #284 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 125. Document remaining checklist sections | P2 | no | — | `.agents/notes/parity/document.md` | Issue #284 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 126. VS Code long-tail keys parity | P2 | no | — | `.agents/notes/parity/vscode.md` | 433 checked 255 open · Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 127. VS Code debug parity | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 128. VS Code testing parity | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 129. VS Code extensions parity | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 130. VS Code Light Modern visual suite | P2 | no | — | `.agents/notes/parity/vscode.md` | Issue #285 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 131. Vector transforms envelopes parity | P2 | no | — | `.agents/notes/parity/illustrator.md` | 492 checked 228 open · Issue #286 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 132. Vector file formats parity | P2 | no | — | `.agents/notes/parity/illustrator.md` | Issue #286 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 133. Vector customisation parity | P2 | no | — | `.agents/notes/parity/illustrator.md` | Issue #286 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 134. CAD sketch remainder parity | P2 | no | — | `.agents/notes/parity/fusion360.md` | 628 checked 123 open · Issue #287 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 135. CAD solid modelling parity | P2 | no | — | `.agents/notes/parity/fusion360.md` | Issue #287 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 136. Music library residency parity | P2 | no | — | `.agents/notes/parity/music.md` | 364 checked 128 open · Issue #288 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 137. Music catalogue acquisition parity | P2 | no | — | `.agents/notes/parity/music.md` | Issue #288 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 138. Music shell playback persistence | P2 | no | — | `.agents/notes/parity/music.md` | Survives panel close · Issue #288 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 139. PCB custom design rules parity | P2 | no | — | `.agents/notes/parity/kicad.md` | 457 checked 76 open · Issue #290 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 140. PCB placement routing parity | P2 | no | — | `.agents/notes/parity/kicad.md` | Issue #290 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 141. Image canvas surfaces parity | P3 | no | — | `.agents/notes/parity/photoshop.md` | 1 checked 749 open compound · Issue #282 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 142. Image co-edit parity | P3 | no | — | `.agents/notes/parity/photoshop.md` | Issue #282 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 143. Image compound clauses flip | P3 | no | — | `.agents/notes/parity/photoshop.md` | Issue #282 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 144. 3D curve volume nodes parity | P3 | no | — | `.agents/notes/parity/blender.md` | 1 checked 732 open compound · Issue #283 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 145. 3D simulation repeat zones parity | P3 | no | — | `.agents/notes/parity/blender.md` | Issue #283 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 146. 3D image scopes parity | P3 | no | — | `.agents/notes/parity/blender.md` | Issue #283 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 147. Video privacy safety parity | P3 | no | — | `.agents/notes/parity/video.md` | 383 checked 93 open · Issue #289 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 148. Video OpenSubtitles key wiring | P3 | no | — | `.agents/notes/parity/video.md` | Key is DECISIONS · Issue #289 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 149. Verify museic background lock swipe | P2 | no | — | `~/workspace/projects/museic` | Installed v0.1.0 · Issue #253 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 150. Renew museic free-team signing | P2 | no | — | `~/workspace/projects/museic` | Signing expiry renewal · Issue #253 · Completely unrelated to Dockflow (Patrik 2026-12-29), separate track |
+| 151. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
+| 152. GitHub sign-in PAT option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
+| 153. GitHub sign-in gh device flow option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options, current flow kept · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
+| 154. Hosted Dockflow instance | P3 | no | — | `ops/host/`, `ops/ensure-stack.sh` | Future only, not primary target (Patrik 2026-12-28 23:58 CET): self-hosting is primary, server runs anywhere · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
+| 155. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Ceremony on desktop origin outstanding · Issue #255 · Optional, not TODO (Patrik 2026-12-29 00:06 CET) · New implementation — BACKLOG until TODO fixes clear |
+| 156. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Verify ceremony after enrolment · Issue #255 · Optional, not TODO (Patrik 2026-12-29 00:06 CET) · New implementation — BACKLOG until TODO fixes clear |
+| 157. Language pack canonical payload | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
+| 158. Language pack distribution | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
+| 159. Language pack RTL approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
+| 160. Language pack ICU approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved 2026-12-29 00:00 CET: runtime-editable locale files, no compile step, do not implement yet · New implementation — BACKLOG until TODO fixes clear |
 
-| 162. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual later (Patrik 2026-12-29 00:15 CET) · New implementation — BACKLOG until TODO fixes clear |
-| 163. MIDI full parity | P3 | no | — | `.agents/notes/parity/music.md` | Decided 2026-12-29 00:22 CET: full parity, later · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
-| 164. Companion browser extension | P3 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Decided 2026-12-29 00:22 CET: later · Issue #333 · New implementation — BACKLOG until TODO fixes clear |
-| 165. AI provider key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Decided 2026-12-29 00:24 CET: per-user key in Keychain encrypted per user, `.env` server secrets only, keys never in chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
-| 166. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Decided 2026-12-29 00:24 CET: per-user key in Keychain, `.env` server secrets only, keys never in chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
-| 167. Chromaprint AcoustID key via Keychain | P1 | no | — | `.agents/notes/parity/music.md`, Keychain panel | Decided 2026-12-29 00:24 CET: per-user key in Keychain, `.env` server secrets only, keys never in chat · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
-| 168. Scrobble service keys via Keychain | P1 | no | — | `.agents/notes/parity/music.md`, Keychain panel | Decided 2026-12-29 00:24 CET: per-user keys in Keychain, `.env` server secrets only, keys never in chat · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
+| 161. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual later (Patrik 2026-12-29 00:15 CET) · New implementation — BACKLOG until TODO fixes clear |
+| 162. MIDI full parity | P3 | no | — | `.agents/notes/parity/music.md` | Decided 2026-12-29 00:22 CET: full parity, later · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
+| 163. Companion browser extension | P3 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Decided 2026-12-29 00:22 CET: later · Issue #333 · New implementation — BACKLOG until TODO fixes clear |
+| 164. AI provider key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Decided 2026-12-29 00:24 CET: per-user key in Keychain encrypted per user, `.env` server secrets only, keys never in chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
+| 165. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `src/server/` | Decided 2026-12-29 00:24 CET: per-user key in Keychain, `.env` server secrets only, keys never in chat · Issue #315 · New implementation — BACKLOG until TODO fixes clear |
+| 166. Chromaprint AcoustID key via Keychain | P1 | no | — | `.agents/notes/parity/music.md`, Keychain panel | Decided 2026-12-29 00:24 CET: per-user key in Keychain, `.env` server secrets only, keys never in chat · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
+| 167. Scrobble service keys via Keychain | P1 | no | — | `.agents/notes/parity/music.md`, Keychain panel | Decided 2026-12-29 00:24 CET: per-user keys in Keychain, `.env` server secrets only, keys never in chat · Issue #332 · New implementation — BACKLOG until TODO fixes clear |
 
 ## DECISIONS
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 169. Provide Google OAuth client in .env | P3 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-29 00:01 CET |
-| 170. Provide DOCKFLOW_MCP_TOKEN in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 171. Approve Apple sign-in developer account | P3 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-29 00:01 CET |
-| 172. Approve verified HTTPS domain for Apple | P3 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-29 00:01 CET |
-| 173. Decide Annie merge publish delete gates | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 174. Decide frozen private-agents access | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 175. Approve multipackage D1 linker | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 176. Approve multipackage D2 cadence | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 177. Approve multipackage D3 publishing | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 178. Approve multipackage D4 third-party plugins | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 179. Approve multipackage workspace plan | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 180. Approve host update D1 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review 2026-12-29 00:22 CET · Needs Patrik approval — do not implement until approved |
-| 181. Approve host update D2 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review 2026-12-29 00:22 CET · Needs Patrik approval — do not implement until approved |
-| 182. Approve host update D3 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review 2026-12-29 00:22 CET · Needs Patrik approval — do not implement until approved |
-| 183. Approve Project Management app plan | P3 | no | — | `.agents/notes/parity/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Issue #300 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 184. Approve game-dev D1 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 185. Approve game-dev D2 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 186. Approve game-dev D3 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 187. Approve game-dev D4 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 188. Approve game-dev D5 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 189. Approve game-dev D6 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 190. Approve game-dev D7 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 191. Approve game-dev D8 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
-| 192. Approve Cordis D1 dependency spike | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 193. Approve Cordis D2 third-party plugins | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 194. Approve Cordis D3 enable scope | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 195. Approve Cordis D4 composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 196. Approve Cordis D5 cadence | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 197. Provide Apple signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved · Unsigned releases fine (Patrik 2026-12-29 00:02 CET), deferred |
-| 198. Provide Windows signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved · Unsigned releases fine (Patrik 2026-12-29 00:02 CET), deferred |
-| 199. Decide dev branch protection future | P1 | no | — | `scripts/branch-protection.ts` | Deferred 2026-12-28 23:55 CET; direct-push dev meanwhile, revisit later · Issue #279 · Needs Patrik approval — do not implement until approved |
-| 200. Decide WIP cap number | P1 | no | — | `scripts/dispatch.ts` | Deferred 2026-12-28 23:56 CET; production capped by landing rate meanwhile · Issue #307 · Needs Patrik approval — do not implement until approved |
-| 201. Approve deep links plan | P2 | no | — | `.agents/notes/plans/custom-links.md` | Plan under review 2026-12-29 00:01 CET · Issue #508 · Needs Patrik approval — do not implement until approved |
+| 168. Provide Google OAuth client in .env | P3 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-29 00:01 CET |
+| 169. Provide DOCKFLOW_MCP_TOKEN in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 170. Approve Apple sign-in developer account | P3 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-29 00:01 CET |
+| 171. Approve verified HTTPS domain for Apple | P3 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-29 00:01 CET |
+| 172. Decide Annie merge publish delete gates | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 173. Decide frozen private-agents access | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 174. Approve multipackage D1 linker | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 175. Approve multipackage D2 cadence | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 176. Approve multipackage D3 publishing | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 177. Approve multipackage D4 third-party plugins | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 178. Approve multipackage workspace plan | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 179. Approve host update D1 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review 2026-12-29 00:22 CET · Needs Patrik approval — do not implement until approved |
+| 180. Approve host update D2 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review 2026-12-29 00:22 CET · Needs Patrik approval — do not implement until approved |
+| 181. Approve host update D3 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review 2026-12-29 00:22 CET · Needs Patrik approval — do not implement until approved |
+| 182. Approve Project Management app plan | P3 | no | — | `.agents/notes/parity/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Issue #300 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 183. Approve game-dev D1 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 184. Approve game-dev D2 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 185. Approve game-dev D3 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 186. Approve game-dev D4 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 187. Approve game-dev D5 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 188. Approve game-dev D6 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 189. Approve game-dev D7 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 190. Approve game-dev D8 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred 2026-12-28 23:59 CET |
+| 191. Approve Cordis D1 dependency spike | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 192. Approve Cordis D2 third-party plugins | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 193. Approve Cordis D3 enable scope | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 194. Approve Cordis D4 composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 195. Approve Cordis D5 cadence | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 196. Provide Apple signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved · Unsigned releases fine (Patrik 2026-12-29 00:02 CET), deferred |
+| 197. Provide Windows signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved · Unsigned releases fine (Patrik 2026-12-29 00:02 CET), deferred |
+| 198. Decide dev branch protection future | P1 | no | — | `scripts/branch-protection.ts` | Deferred 2026-12-28 23:55 CET; direct-push dev meanwhile, revisit later · Issue #279 · Needs Patrik approval — do not implement until approved |
+| 199. Decide WIP cap number | P1 | no | — | `scripts/dispatch.ts` | Deferred 2026-12-28 23:56 CET; production capped by landing rate meanwhile · Issue #307 · Needs Patrik approval — do not implement until approved |
+| 200. Approve deep links plan | P2 | no | — | `.agents/notes/plans/custom-links.md` | Plan under review 2026-12-29 00:01 CET · Issue #508 · Needs Patrik approval — do not implement until approved |

@@ -520,6 +520,13 @@ export default {
       label: 'Sample code rendered with the current editor settings',
     },
     openCodeInEditor: 'Open in editor',
+    runCode: 'Run in terminal',
+    runCodeConfirm: 'Run',
+    runCodeFailed: 'Could not run code',
+    permissionAuditTitle: 'Permission decision',
+    attachmentSessionOnly: '{{name}} stays for this session only',
+    attachmentSessionOnlyDescription:
+      'It is too large to restore after a reload; smaller attachments are kept with your draft.',
     openCodeFailed: 'Could not open code in editor',
     exportConversation: 'Export conversation as Markdown',
     exportedConversation: 'Exported “{{title}}” as Markdown',

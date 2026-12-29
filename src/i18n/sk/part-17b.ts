@@ -270,6 +270,13 @@ export default {
       label: 'Ukážkový kód vykreslený s aktuálnym nastavením editora',
     },
     openCodeInEditor: 'Otvoriť v editore',
+    runCode: 'Spustiť v termináli',
+    runCodeConfirm: 'Spustiť',
+    runCodeFailed: 'Kód sa nepodarilo spustiť',
+    permissionAuditTitle: 'Rozhodnutie o povolení',
+    attachmentSessionOnly: '{{name}} zostane len pre túto reláciu',
+    attachmentSessionOnlyDescription:
+      'Je príliš veľká na obnovenie po načítaní; menšie prílohy sa ukladajú s konceptom.',
     openCodeFailed: 'Kód sa nepodarilo otvoriť v editore',
     exportConversation: 'Exportovať konverzáciu ako Markdown',
     exportedConversation: 'Konverzácia „{{title}}“ exportovaná ako Markdown',
