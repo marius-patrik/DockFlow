@@ -54,6 +54,7 @@ export const NEEDS_MAINTAINER_APPROVAL_MARKER =
   'Needs maintainer approval — do not implement until approved';
 
 export const EDITOR_PARITY_MARKER = 'Editor parity checklist — BACKLOG';
+export const BACKLOG_LATER_MARKER = 'Later — BACKLOG';
 
 /** Pre-2026-12-29 marker, recognised so old branches merge into BACKLOG. */
 const LEGACY_BACKLOG_MARKER = 'New implementation — BACKLOG until TODO fixes clear';
@@ -61,6 +62,14 @@ const LEGACY_BACKLOG_MARKER = 'New implementation — BACKLOG until TODO fixes c
 export function todoRowIsEditorParity(cells: string[]): boolean {
   const status = cells[5] ?? '';
   return status.includes(EDITOR_PARITY_MARKER) || status.includes(LEGACY_BACKLOG_MARKER);
+}
+
+export function todoRowIsBacklogLater(cells: string[]): boolean {
+  return (cells[5] ?? '').includes(BACKLOG_LATER_MARKER);
+}
+
+export function todoRowIsBacklog(cells: string[]): boolean {
+  return todoRowIsEditorParity(cells) || todoRowIsBacklogLater(cells);
 }
 
 export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
@@ -73,8 +82,9 @@ export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
 
 /**
  * Section rule (2026-12-29): TODO holds everything that is not editor
- * parity checklist work and not approval-gated, whatever its priority.
- * BACKLOG holds editor parity checklist rows only (marker rows).
+ * parity checklist work, explicitly later work, or approval-gated,
+ * whatever its priority. BACKLOG holds editor parity checklist rows
+ * and explicitly later rows (marker rows).
  * DECISIONS holds decisions awaiting the owner (every approval-marker
  * row, whatever its priority). Numbers are sequential position 1..N in
  * file order across all sections (2026-12-28): every
@@ -83,7 +93,7 @@ export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
  */
 export function todoSectionForRow(cells: string[], _current: PlanSection = 'TODO'): PlanSection {
   if (todoRowNeedsMaintainerApproval(cells)) return 'DECISIONS';
-  if (todoRowIsEditorParity(cells)) return 'BACKLOG';
+  if (todoRowIsBacklog(cells)) return 'BACKLOG';
   return 'TODO';
 }
 
@@ -185,8 +195,8 @@ export function mergeTodoRowsWithSections(
       unionValues(cs.map((c) => c[4] ?? '')),
       status,
     ];
-    // Approval/editor-parity marker rows are never active work.
-    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsEditorParity(cells)) cells[2] = 'no';
+    // Approval/backlog marker rows are never active work.
+    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
     return {
       first,
       section: todoSectionForRow(cells, rows[0]!.section),

@@ -571,8 +571,7 @@ memoized; server search is debounced.
 
 ## 10. Direction and scope boundaries
 
-TODO holds everything except editor parity checklist work, which
-lives in BACKLOG; approval-gated rows live in DECISIONS. The work
+TODO holds everything except editor parity checklist work and explicitly later work (companion browser extension, hosted instance, dual licence), which live in BACKLOG; approval-gated rows live in DECISIONS. The work
 list itself lives in `.agents/PLAN.md`; this section records the
 product direction that list implements.
 
