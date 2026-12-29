@@ -206,6 +206,59 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+      - key: workbench.welcomePage.walkthroughs.openOnInstall
+        label: Welcome walkthroughs on install
+        description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
+        type: boolean
+        default: true
+      - key: workbench.personalisedStart.enabled
+        label: Personalised start
+        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
+        type: boolean
+        default: true
+      - key: telemetry.telemetryLevel
+        label: Telemetry level
+        description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
+        type: select
+        default: off
+        options:
+          - value: off
+            label: Off
+          - value: error
+            label: Error
+          - value: crash
+            label: Crash
+          - value: all
+            label: All
+      - key: update.channel
+        label: Update channel
+        description: "Release channel for app updates: none, stable, or insider."
+        type: select
+        default: stable
+        options:
+          - value: none
+            label: None
+          - value: stable
+            label: Stable
+          - value: insider
+            label: Insider
+      - key: extensions.autoUpdate
+        label: Extensions auto update
+        description: "Automatically update extensions: all, only enabled extensions, or never."
+        type: select
+        default: "true"
+        options:
+          - value: "true"
+            label: All extensions
+          - value: onlyEnabledExtensions
+            label: Only enabled extensions
+          - value: "false"
+            label: Never
+      - key: extensions.ignoreRecommendations
+        label: Ignore extension recommendations
+        description: Do not show recommended-extension notifications.
+        type: boolean
+        default: false
   - id: labs
     title: Labs
     description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.
@@ -931,21 +984,6 @@ sections:
         description: Keep hover-revealed view actions (close, row actions) visible at all times.
         type: boolean
         default: false
-      - key: chat.commandCenterEnabled
-        label: Agent in command centre
-        description: Show the agent button beside the command centre search box.
-        type: boolean
-        default: true
-      - key: workbench.preferredDarkColorTheme
-        label: Preferred dark colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.
-        type: text
-        default: ""
-      - key: workbench.preferredLightColorTheme
-        label: Preferred light colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile.
-        type: text
-        default: ""
       - key: window.customTitleBarVisibility
         label: Custom title bar visibility
         description: Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.
@@ -1026,109 +1064,6 @@ sections:
             label: Title bar
           - value: hidden
             label: Hidden
-      - key: workbench.welcomePage.walkthroughs.openOnInstall
-        label: Welcome walkthroughs on install
-        description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
-        type: boolean
-        default: true
-      - key: workbench.personalisedStart.enabled
-        label: Personalised start
-        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
-        type: boolean
-        default: true
-      - key: telemetry.telemetryLevel
-        label: Telemetry level
-        description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
-        type: select
-        default: off
-        options:
-          - value: off
-            label: Off
-          - value: error
-            label: Error
-          - value: crash
-            label: Crash
-          - value: all
-            label: All
-      - key: update.channel
-        label: Update channel
-        description: "Release channel for app updates: none, stable, or insider."
-        type: select
-        default: stable
-        options:
-          - value: none
-            label: None
-          - value: stable
-            label: Stable
-          - value: insider
-            label: Insider
-      - key: extensions.autoUpdate
-        label: Extensions auto update
-        description: "Automatically update extensions: all, only enabled extensions, or never."
-        type: select
-        default: "true"
-        options:
-          - value: "true"
-            label: All extensions
-          - value: onlyEnabledExtensions
-            label: Only enabled extensions
-          - value: "false"
-            label: Never
-      - key: extensions.ignoreRecommendations
-        label: Ignore extension recommendations
-        description: Do not show recommended-extension notifications.
-        type: boolean
-        default: false
-      - key: git.openRepositoryInParentFolders
-        label: Open repository in parent folders
-        description: "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt."
-        type: select
-        default: never
-        options:
-          - value: never
-            label: Never
-          - value: always
-            label: Always
-          - value: prompt
-            label: Prompt
-      - key: debug.toolBarLocation
-        label: Debug toolbar location
-        description: "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden."
-        type: select
-        default: floating
-        options:
-          - value: floating
-            label: Floating
-          - value: docked
-            label: Docked
-          - value: commandCenter
-            label: Command center
-          - value: hidden
-            label: Hidden
-      - key: debug.openDebug
-        label: Open debug view
-        description: "When the debug view opens automatically: never, on debug break, on first session start, or on every session start."
-        type: select
-        default: openOnDebugBreak
-        options:
-          - value: never
-            label: Never
-          - value: openOnDebugBreak
-            label: On debug break
-          - value: openOnFirstSessionStart
-            label: On first session start
-          - value: openOnSessionStart
-            label: On session start
-      - key: security.workspace.trust.enabled
-        label: Workspace trust
-        description: Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
-      - key: remote.autoForwardPorts
-        label: Auto forward ports
-        description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
   - id: appearance
     title: Appearance
     description: Theme, density, tabs, icons and motion of the shell.
@@ -1722,6 +1657,16 @@ sections:
             value: left
           - label: Right
             value: right
+      - key: workbench.preferredDarkColorTheme
+        label: Preferred dark colour theme
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.
+        type: text
+        default: ""
+      - key: workbench.preferredLightColorTheme
+        label: Preferred light colour theme
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile.
+        type: text
+        default: ""
   - id: editor
     title: Editor
     description: Code editor preferences.
@@ -2296,6 +2241,34 @@ sections:
         description: Drag selected text within the editor to move it.
         type: boolean
         default: true
+      - key: debug.toolBarLocation
+        label: Debug toolbar location
+        description: "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden."
+        type: select
+        default: floating
+        options:
+          - value: floating
+            label: Floating
+          - value: docked
+            label: Docked
+          - value: commandCenter
+            label: Command center
+          - value: hidden
+            label: Hidden
+      - key: debug.openDebug
+        label: Open debug view
+        description: "When the debug view opens automatically: never, on debug break, on first session start, or on every session start."
+        type: select
+        default: openOnDebugBreak
+        options:
+          - value: never
+            label: Never
+          - value: openOnDebugBreak
+            label: On debug break
+          - value: openOnFirstSessionStart
+            label: On first session start
+          - value: openOnSessionStart
+            label: On session start
   - id: workspace
     title: Workspace
     description: Files, Explorer, search and git behaviour.
@@ -2550,6 +2523,28 @@ sections:
         description: Nested files start expanded under their parent file.
         type: boolean
         default: true
+      - key: git.openRepositoryInParentFolders
+        label: Open repository in parent folders
+        description: "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt."
+        type: select
+        default: never
+        options:
+          - value: never
+            label: Never
+          - value: always
+            label: Always
+          - value: prompt
+            label: Prompt
+      - key: security.workspace.trust.enabled
+        label: Workspace trust
+        description: Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: true
+      - key: remote.autoForwardPorts
+        label: Auto forward ports
+        description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: true
   - id: terminal
     title: Terminal
     description: Terminal preferences.
@@ -2766,6 +2761,11 @@ sections:
         min: 0
         max: 2
         step: 0.1
+      - key: chat.commandCenterEnabled
+        label: Agent in command centre
+        description: Show the agent button beside the command centre search box.
+        type: boolean
+        default: true
   - id: document
     title: Document
     description: Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).
