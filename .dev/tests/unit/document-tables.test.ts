@@ -48,7 +48,17 @@ describe('document tables properties + styles', () => {
     expect(resolved[0]![0]!.bold).toBe(true);
     expect(resolved[3]![1]!.shading).toBe('#b4c6e7');
     expect(resolved[2]![0]!.bold).toBe(true);
-    expect(TABLE_STYLES.length).toBeGreaterThanOrEqual(7);
+    const tableStylesIds = TABLE_STYLES.map((entry) => entry.id);
+    expect(new Set(tableStylesIds).size).toBe(tableStylesIds.length);
+    expect([...tableStylesIds].sort()).toEqual([
+      'dark-list',
+      'grid',
+      'light-grid-accent',
+      'light-shading',
+      'medium-grid',
+      'medium-shading',
+      'plain',
+    ]);
   });
 });
 

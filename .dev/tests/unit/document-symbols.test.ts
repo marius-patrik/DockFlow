@@ -60,7 +60,17 @@ describe('special characters and emoji', () => {
   });
 
   test('emoji categories search by name', () => {
-    expect(EMOJI_CATEGORIES.length).toBeGreaterThanOrEqual(7);
+    const emojiCategoriesIds = EMOJI_CATEGORIES.map((entry) => entry.id);
+    expect(new Set(emojiCategoriesIds).size).toBe(emojiCategoriesIds.length);
+    expect([...emojiCategoriesIds].sort()).toEqual([
+      'animals',
+      'food',
+      'objects',
+      'people',
+      'smileys',
+      'symbols',
+      'travel',
+    ]);
     expect(searchEmoji('rocket').map((entry) => entry.char)).toContain('🚀');
     expect(searchEmoji('heart').length).toBeGreaterThan(5);
     expect(searchEmoji('').length).toBeGreaterThan(150);
@@ -88,7 +98,22 @@ describe('recent symbols and AutoCorrect assignment', () => {
 
 describe('equations', () => {
   test('gallery presets preview and convert', () => {
-    expect(EQUATION_GALLERY.length).toBeGreaterThanOrEqual(10);
+    const equationGalleryIds = EQUATION_GALLERY.map((entry) => entry.id);
+    expect(new Set(equationGalleryIds).size).toBe(equationGalleryIds.length);
+    expect([...equationGalleryIds].sort()).toEqual([
+      'area-circle',
+      'binomial',
+      'derivative',
+      'euler',
+      'fraction',
+      'integral',
+      'limit',
+      'product',
+      'pythagoras',
+      'quadratic',
+      'sqrt',
+      'sum',
+    ]);
     for (const preset of EQUATION_GALLERY) {
       expect(equationPreview(preset.source).length).toBeGreaterThan(0);
       expect(equationTypst(preset.source).match(/\\/g) ?? []).toEqual([]);

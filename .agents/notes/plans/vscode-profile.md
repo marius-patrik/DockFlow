@@ -433,8 +433,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Remaining slice 9: long-tail settings keys. Remaining slices:
   3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 9 continued (settings long tail, contract
-  `.agents/notes/plans/vscode-settings-longtail.md`) — 7 more general
+- 2026-12-27: slice 9 continued (settings long tail) — 7 more general
   theme-managed keys with real consumers: `editor.cursorStyle` /
   `editor.cursorBlinking` (Monaco, reduced motion solid),
   `breadcrumbs.enabled` (Code panel path bar), `files.exclude`
@@ -473,8 +472,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `window.customTitleBarVisibility` auto/never/windowed; all general
   theme-managed settings, stock defaults reproduce Dockflow.
   Parity 164 -> 170 checked / 481 open.
-- 2026-12-27: slice 9 continued (settings long tail 2, contract
-  `.agents/notes/plans/vscode-settings-longtail-2.md`) — 5 more general
+- 2026-12-27: slice 9 continued (settings long tail 2) — 5 more general
   theme-managed keys with real consumers: `files.associations`
   (pattern=language editor language resolution),
   `explorer.fileNesting.enabled`/`patterns` (Explorer nested file
@@ -486,8 +484,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   terminal profiles/shell integration, git blame, debug/extensions/
   telemetry/update/trust/remote/chat keys). Remaining slices: 3
   (Codicon/Seti dependency pick), 10 remainder
-- 2026-12-27: slice 9 continued (settings long tail 3, contract
-  `.agents/notes/plans/vscode-settings-longtail-3.md`) — `files.encoding`,
+- 2026-12-27: slice 9 continued (settings long tail 3) — `files.encoding`,
   `files.hotExit` (VS Code profile ships onExit), `files.watcherExclude`
   (VS Code .git/node_modules defaults as data) and
   `git.blameEditorDecorationEnabled` (new host-gated `git.blame`,

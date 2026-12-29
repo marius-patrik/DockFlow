@@ -61,7 +61,22 @@ describe('slide insert pictures', () => {
   });
 
   test('stock catalogue searches by keyword and category', () => {
-    expect(STOCK_IMAGES.length).toBeGreaterThanOrEqual(12);
+    const stockImagesIds = STOCK_IMAGES.map((entry) => entry.id);
+    expect(new Set(stockImagesIds).size).toBe(stockImagesIds.length);
+    expect([...stockImagesIds].sort()).toEqual([
+      'abstract-orbit',
+      'abstract-waves',
+      'circuit-grid',
+      'city-bars',
+      'forest-leaf',
+      'growth-chart',
+      'leaf-light',
+      'mountain-dawn',
+      'ocean-waves',
+      'orbit-tech',
+      'sunset-hills',
+      'team-grid',
+    ]);
     expect(searchStockImages('mountain')[0]?.id).toBe('mountain-dawn');
     expect(searchStockImages('', 'Nature').every((i) => i.category === 'Nature')).toBe(true);
     expect(searchStockImages('zzzz')).toHaveLength(0);

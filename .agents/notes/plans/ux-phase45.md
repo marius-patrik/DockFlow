@@ -4,8 +4,7 @@ Contract for the §18 Forms P0 remainder in `.agents/notes/requirements/ux.md`
 ("Remaining: the long tail of smaller forms"), after phase 30 built
 the shared `FormErrorSummary`/`RequiredMark` + `packages/client/src/lib/form-errors/`
 engine (auth dialog) and phase 31 adopted it in the database
-connection, create-table and SSH-host forms. Phases 37/40/41/43/44
-(numeric-input waves, merge-pending) touch none of these files.
+connection, create-table and SSH-host forms. The numeric-input waves (phases 37/40/41/43/44) cover other surfaces.
 
 ## Problem
 

@@ -26,12 +26,58 @@ import {
 
 describe('document design catalogues', () => {
   test('themes, colour sets, font pairs, effects, style and spacing sets', () => {
-    expect(DOCUMENT_THEMES.length).toBeGreaterThanOrEqual(8);
+    const documentThemesIds = DOCUMENT_THEMES.map((entry) => entry.id);
+    expect(new Set(documentThemesIds).size).toBe(documentThemesIds.length);
+    expect([...documentThemesIds].sort()).toEqual([
+      'facet',
+      'integral',
+      'ion',
+      'office',
+      'organic',
+      'retrospect',
+      'slice',
+      'vapor-trail',
+    ]);
     expect(new Set(DOCUMENT_THEMES.map((theme) => theme.id)).size).toBe(DOCUMENT_THEMES.length);
-    expect(COLOUR_SETS.length).toBeGreaterThanOrEqual(10);
-    expect(FONT_PAIRS.length).toBeGreaterThanOrEqual(6);
+    const colourSetsIds = COLOUR_SETS.map((entry) => entry.id);
+    expect(new Set(colourSetsIds).size).toBe(colourSetsIds.length);
+    expect([...colourSetsIds].sort()).toEqual([
+      'blue-warm',
+      'facet',
+      'greyscale',
+      'integral',
+      'ion',
+      'office',
+      'organic',
+      'retrospect',
+      'slice',
+      'vapor-trail',
+    ]);
+    const fontPairsIds = FONT_PAIRS.map((entry) => entry.id);
+    expect(new Set(fontPairsIds).size).toBe(fontPairsIds.length);
+    expect([...fontPairsIds].sort()).toEqual([
+      'editorial',
+      'mono',
+      'office',
+      'sans',
+      'serif',
+      'technical',
+    ]);
     expect(EFFECTS_SETS.map((set) => set.id)).toEqual(['none', 'subtle', 'moderate', 'intense']);
-    expect(STYLE_SETS.length).toBeGreaterThanOrEqual(10);
+    const styleSetsIds = STYLE_SETS.map((entry) => entry.id);
+    expect(new Set(styleSetsIds).size).toBe(styleSetsIds.length);
+    expect([...styleSetsIds].sort()).toEqual([
+      'default',
+      'distinctive',
+      'elegant',
+      'fancy',
+      'manuscript',
+      'newsprint',
+      'simple',
+      'word-2003',
+      'word-2010',
+      'word-2013',
+    ]);
     expect(SPACING_SETS.map((set) => set.id)).toContain('compact');
     expect(SPACING_SETS.map((set) => set.id)).toContain('relaxed');
     expect(WATERMARK_GALLERY.map((entry) => entry.text)).toContain('CONFIDENTIAL');

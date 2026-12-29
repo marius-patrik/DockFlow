@@ -97,7 +97,41 @@ describe('document shapes engine', () => {
   });
 
   test('icons search with diacritics folding and recolour', () => {
-    expect(ICON_CATALOGUE.length).toBeGreaterThanOrEqual(28);
+    const iconCatalogueIds = ICON_CATALOGUE.map((entry) => entry.id);
+    expect(new Set(iconCatalogueIds).size).toBe(iconCatalogueIds.length);
+    expect([...iconCatalogueIds].sort()).toEqual([
+      'bell',
+      'book',
+      'briefcase',
+      'calendar',
+      'camera',
+      'check',
+      'clock',
+      'download',
+      'file',
+      'folder',
+      'globe',
+      'heart',
+      'home',
+      'info',
+      'lock',
+      'mail',
+      'map-pin',
+      'message',
+      'music',
+      'phone',
+      'search',
+      'settings',
+      'shield',
+      'star',
+      'thumbs-up',
+      'upload',
+      'user',
+      'users',
+      'video',
+      'warning',
+      'zap',
+    ]);
     expect(searchIcons('hviezda').map((entry) => entry.id)).toContain('star');
     expect(searchIcons('HĽADAŤ').map((entry) => entry.id)).toContain('search');
     expect(searchIcons('').length).toBe(ICON_CATALOGUE.length);

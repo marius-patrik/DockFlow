@@ -4,8 +4,7 @@ Contract for the §18 Forms P1 remainder in `.agents/notes/requirements/ux.md`:
 phases 32–42 covered Settings, smart defaults, port/table fields,
 Document bars, Keychain OTP, Slide/Vector inspectors, CAD sections,
 the optional variant, Document Picture/Chart and CAD optional/panel
-fields (3D sidebar phase 37 and Music/Video/PCB/Image phases 40/41
-are merge-pending, so their files stay untouched).
+fields.
 
 ## Problem
 

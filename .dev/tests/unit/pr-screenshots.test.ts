@@ -117,7 +117,14 @@ describe('PR screenshot tour handling', () => {
     expect(coachMarkSeedEntries()).toEqual([
       [COACH_MARK_STORAGE_KEY, JSON.stringify(COACH_MARK_IDS)],
     ]);
-    expect(COACH_MARK_IDS.length).toBeGreaterThan(0);
+    const coachMarkIdsIds = [...COACH_MARK_IDS];
+    expect(new Set(coachMarkIdsIds).size).toBe(coachMarkIdsIds.length);
+    expect([...coachMarkIdsIds].sort()).toEqual([
+      'context-menus',
+      'global-toolbar',
+      'omnibar',
+      'pinned-placement',
+    ]);
   });
 });
 

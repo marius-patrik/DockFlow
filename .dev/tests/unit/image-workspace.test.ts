@@ -35,7 +35,50 @@ describe('image workspace (§22)', () => {
     ]);
     const ids = new Set(IMAGE_PANELS.map((p) => p.id));
     for (const w of BUILTIN_WORKSPACES) for (const p of w.panels) expect(ids.has(p)).toBe(true);
-    expect(IMAGE_PANELS.length).toBeGreaterThanOrEqual(33);
+    const imagePanelsIds = IMAGE_PANELS.map((entry) => entry.id);
+    expect(new Set(imagePanelsIds).size).toBe(imagePanelsIds.length);
+    expect([...imagePanelsIds].sort()).toEqual([
+      '3d',
+      'actions',
+      'adjustments',
+      'ai',
+      'analysis',
+      'automation',
+      'brush-settings',
+      'brushes',
+      'camera-raw',
+      'channels',
+      'character',
+      'character-styles',
+      'clone-source',
+      'colour',
+      'comments',
+      'discover',
+      'extensions',
+      'glyphs',
+      'gradients',
+      'histogram',
+      'history',
+      'info',
+      'layer-comps',
+      'layers',
+      'learn',
+      'libraries',
+      'measurement-log',
+      'navigator',
+      'notes',
+      'paragraph',
+      'paragraph-styles',
+      'paths',
+      'patterns',
+      'properties',
+      'swatches',
+      'timeline',
+      'timeline-variables',
+      'tool-presets',
+      'type-shapes',
+      'workspace',
+    ]);
   });
 
   test('custom save/delete/reset and built-in override toggle', () => {

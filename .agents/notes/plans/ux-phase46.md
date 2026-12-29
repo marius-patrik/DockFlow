@@ -3,11 +3,8 @@
 Contract for the §18 Forms P0 remainder in `.agents/notes/requirements/ux.md`
 ("Remaining: the long tail of smaller forms"), after phase 30 built
 the shared `FormErrorSummary`/`RequiredMark` + `packages/client/src/lib/form-errors/`
-engine, phase 31 adopted it in database/SSH forms, and phase 45
-(merge-pending, `agent/ux-phase45`) adopted it in rename-conversation,
-branch-from-issue and create-PR. This wave touches none of phase 45's
-files and reuses `collectFormErrors` directly (phase 45's
-`validateRequiredText` helper lands with that branch).
+engine, phase 31 adopted it in database/SSH forms, and phase 45 adopted it in rename-conversation,
+branch-from-issue and create-PR. This wave reuses `collectFormErrors` directly.
 
 ## Problem
 

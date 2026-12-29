@@ -1,8 +1,7 @@
 # Document — Insert > Symbols
 
 Contract for the §3 Symbols slice of `.agents/notes/requirements/document.md` (Word
-parity). No new dependencies, no profile special cases. The §3 Text
-slice (`agent/document-text`, merge-pending) is untouched.
+parity). No new dependencies, no profile special cases.
 
 ## Engine — `packages/client/src/lib/document/symbols.ts` (pure)
 

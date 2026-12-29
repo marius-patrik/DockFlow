@@ -1,7 +1,6 @@
 # CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24)
 
-Status: built 2026-12-27, merge-pending stacked on slice 23
-(export). Parity 420 → 455/718 (35 boxes flipped).
+Status: implemented. Module contract for the CAD viewport; parity state lives in `.agents/notes/requirements/fusion360.md`.
 
 ## Scope
 

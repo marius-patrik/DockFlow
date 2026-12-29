@@ -28,7 +28,16 @@ describe('camera raw panel catalogue (§36)', () => {
       expect(panel.controls.length).toBeGreaterThan(3);
       expect(RAW_PANEL_PROBES[panel.id]).toBeDefined();
     }
-    expect(LENS_PROFILES.length).toBeGreaterThanOrEqual(6);
+    const lensProfilesIds = LENS_PROFILES.map((entry) => entry.id);
+    expect(new Set(lensProfilesIds).size).toBe(lensProfilesIds.length);
+    expect([...lensProfilesIds].sort()).toEqual([
+      'generic-135mm',
+      'generic-24mm',
+      'generic-35mm',
+      'generic-50mm',
+      'generic-85mm',
+      'generic-fisheye',
+    ]);
     expect(CROP_ASPECTS.some((a) => a.id === '16x9')).toBe(true);
   });
 

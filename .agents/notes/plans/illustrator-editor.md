@@ -333,8 +333,7 @@ consumers: `nodeBounds`/`boundsOf` accept a bounds mode
 (preview pads by half the widest visible stroke), selection
 bounds + free-transform handles honour it. Server
 `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP.
-Slice 18 (§5 Selection canvas completion, parity 323/714,
-contract `.agents/notes/plans/vector-selection-canvas.md`): engine
+Slice 18 (§5 Selection canvas completion): engine
 `packages/client/src/lib/illustrator/direct-selection.ts` — anchor/handle/segment
 hit testing (anchors win over segments, curved segments hit where
 drawn), hover anchor per preference, Shift anchor toggling,
@@ -350,8 +349,7 @@ corner rotate with Shift 15°); object/anchor drags smart-snap;
 named undo/redo steps for commits and drag transactions. Server
 `illustrator.directSelection/directEdit` auto-MCP. §5 remainder:
 Edit Colors/Edit Original entry points, history as document
-versions (§1). Slice 19 (§6 Path Operations, parity 334/714,
-contract `.agents/notes/plans/vector-path-operations.md`): engine
+versions (§1). Slice 19 (§6 Path Operations): engine
 `packages/client/src/lib/illustrator/path-operations.ts` — Pathfinder options
 (precision snap, redundant-point removal, divide/outline unpainted
 removal) applied in the server `pathfinder` procedure, ring

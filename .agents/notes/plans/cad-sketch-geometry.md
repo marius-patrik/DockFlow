@@ -1,7 +1,6 @@
 # CAD sketch geometry — contract (Fusion parity §3, slice 25)
 
-Status: built 2026-12-27, merge-pending stacked on slice 24
-(viewport). Parity 455 → 481/718 (26 boxes flipped).
+Status: implemented. Module contract for sketch geometry; parity state lives in `.agents/notes/requirements/fusion360.md`.
 
 ## Scope
 

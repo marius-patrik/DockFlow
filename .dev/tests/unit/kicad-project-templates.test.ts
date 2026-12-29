@@ -25,7 +25,18 @@ describe('kicad project templates', () => {
     expect(categories).toContain('Raspberry Pi HATs');
     expect(categories).toContain('Eurocard');
     expect(categories).toContain('Fab presets');
-    expect(BUILTIN_TEMPLATES.length).toBeGreaterThanOrEqual(8);
+    const builtinTemplatesIds = BUILTIN_TEMPLATES.map((entry) => entry.id);
+    expect(new Set(builtinTemplatesIds).size).toBe(builtinTemplatesIds.length);
+    expect([...builtinTemplatesIds].sort()).toEqual([
+      'arduino-uno-shield',
+      'blank',
+      'eurocard-100x160',
+      'eurocard-100x80',
+      'fab-2layer-08',
+      'fab-2layer-16',
+      'fab-4layer-16',
+      'raspberry-pi-hat',
+    ]);
   });
 
   test('template board carries outline, thickness and rules', () => {
