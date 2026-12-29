@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { requestLineReveal } from '@/lib/outline';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -41,6 +42,12 @@ export function ProblemsPanel() {
     refetchInterval: 5000,
   });
 
+  useOmnibarContribution('problems', {
+    placeholder: t('problems.search'),
+    modeLabel: t('problems.title'),
+    value: search,
+    onChange: setSearch,
+  });
   useToolbarContributions('problems', {
     actions: [
       {

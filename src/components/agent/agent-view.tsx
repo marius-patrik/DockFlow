@@ -206,6 +206,11 @@ function AgentConversation({
   const [editingId, setEditingId] = useState<string | null>(null);
   const pendingRef = useRef<PendingPersist>(null);
   const lastPendingRef = useRef<PendingPersist>(null);
+  // Pre-edit transcript snapshot: editing truncates optimistically,
+  // a failed send rolls back to exactly this (§10).
+  const editSnapshotRef = useRef<UIMessage[] | null>(null);
+  const editDraftRef = useRef<string | null>(null);
+  const setMessagesRef = useRef<((messages: UIMessage[]) => void) | null>(null);
 
   // Latest request settings, read by the transport at send time.
   const requestRef = useRef({ model, system, temperature, conversationId: conversation.id });
@@ -238,11 +243,21 @@ function AgentConversation({
   const persist = async (finished: UIMessage, all: UIMessage[], isAbort: boolean) => {
     const pending = pendingRef.current;
     pendingRef.current = null;
+    // Persist model/token/cost metadata as a data-usage part: the
+    // messages table has no metadata column, and the part keeps the
+    // label visible after reload (UX §20 Agent panel).
+    const withUsage = (message: UIMessage): unknown[] => {
+      const parts = partsArray(message.parts);
+      if (!message.metadata || parts.some((part) => part.type === 'data-usage')) {
+        return message.parts;
+      }
+      return [...parts, { type: 'data-usage', data: message.metadata }];
+    };
     const stored = all.map(
       (message): StoredMessage => ({
         id: message.id,
         role: message.role,
-        parts: message.parts,
+        parts: withUsage(message),
         metadata: message.metadata,
       }),
     );
@@ -259,18 +274,18 @@ function AgentConversation({
           role: 'user',
           parts: pending.userParts,
         });
-        const assistantParts = partsArray(finished.parts);
+        const assistantParts = withUsage(finished);
         if (assistantParts.length > 0 && (textOfParts(finished.parts) || !isAbort)) {
           await client.agent.messages.append.mutate({
             conversationId: conversation.id,
             role: 'assistant',
-            parts: finished.parts,
+            parts: assistantParts,
           });
         }
       } else {
         await client.agent.messages.replace.mutate({
           conversationId: conversation.id,
-          messages: all.map((message) => ({ role: message.role, parts: message.parts })),
+          messages: all.map((message) => ({ role: message.role, parts: withUsage(message) })),
         });
       }
       onPersistedRef.current();
@@ -290,6 +305,8 @@ function AgentConversation({
     transport,
     onFinish: ({ message, messages, isAbort, isError }) => {
       if (isError) return; // onError reports; nothing persisted for a failed turn
+      editSnapshotRef.current = null;
+      editDraftRef.current = null;
       void persist(message, messages, isAbort);
       // Completion away from the panel notifies with a deep link
       // back to this conversation (UX §13), like ACP turns; the
@@ -320,6 +337,12 @@ function AgentConversation({
       const parsed = parseAgentError(agentError);
       lastPendingRef.current = pendingRef.current;
       pendingRef.current = null;
+      if (editSnapshotRef.current) {
+        setMessagesRef.current?.(editSnapshotRef.current);
+        editSnapshotRef.current = null;
+        if (editDraftRef.current !== null) setDraft(editDraftRef.current);
+        editDraftRef.current = null;
+      }
       setError(parsed);
       toast.add({
         title:
@@ -333,6 +356,7 @@ function AgentConversation({
     },
   });
 
+  setMessagesRef.current = agent.setMessages;
   const busy = agent.status === 'submitted' || agent.status === 'streaming';
   const wasBusyRef = useRef(false);
   const [completionAnnouncement, setCompletionAnnouncement] = useState('');
@@ -373,6 +397,8 @@ function AgentConversation({
     const fileParts = attachments.fileParts;
     if (editingId) {
       const editIndex = agent.messages.findIndex((message) => message.id === editingId);
+      editSnapshotRef.current = agent.messages;
+      editDraftRef.current = text;
       if (editIndex >= 0) agent.setMessages(agent.messages.slice(0, editIndex));
       pendingRef.current = { kind: 'replace' };
       setEditingId(null);
@@ -556,7 +582,7 @@ export function AgentView(props: AgentViewProps) {
   const { draft, setDraft, appendDraft, restored } = useAgentDraft(
     `agent:${props.conversation.id}`,
   );
-  const attachments = useAttachments();
+  const attachments = useAttachments(`agent:${props.conversation.id}`);
   const history = useQuery(
     trpc.agent.messages.list.queryOptions({ conversationId: props.conversation.id }),
   );

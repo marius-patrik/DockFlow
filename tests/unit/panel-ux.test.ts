@@ -13,6 +13,8 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
 import { diffRows } from '../../src/lib/panel-ux/diff-rows';
+import { erEdges } from '../../src/lib/panel-ux/er-edges';
+import { exportProgress } from '../../src/lib/panel-ux/export-progress';
 import { exportScheduleDue } from '../../src/lib/panel-ux/export-schedule-due';
 import { exportScheduleNextRun } from '../../src/lib/panel-ux/export-schedule-next-run';
 import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
@@ -21,6 +23,7 @@ import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-r
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
 import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
 import { githubQuotaNotice } from '../../src/lib/panel-ux/github-quota-notice';
+import { gridCellTarget } from '../../src/lib/panel-ux/grid-cell-target';
 import { groupConversations } from '../../src/lib/panel-ux/group-conversations';
 import { nextGridCell } from '../../src/lib/panel-ux/next-grid-cell';
 import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
@@ -352,6 +355,58 @@ describe('panel UX helpers (§20)', () => {
     expect(parsed).toEqual([{ id: 1, name: 'a' }]);
     expect(rowsExportFileName('my table/x', 0, 'csv')).toBe('my-table-x-page-1.csv');
     expect(rowsExportFileName('users', 2, 'json')).toBe('users-page-3.json');
+  });
+
+  test('grid keys move one cell, clamp at edges, jump Home/End and pages', () => {
+    expect(gridCellTarget({ row: 1, column: 1 }, 5, 4, 'ArrowDown')).toEqual({
+      row: 2,
+      column: 1,
+    });
+    expect(gridCellTarget({ row: 4, column: 3 }, 5, 4, 'ArrowRight')).toEqual({
+      row: 4,
+      column: 3,
+    });
+    expect(gridCellTarget({ row: 2, column: 2 }, 5, 4, 'Home')).toEqual({ row: 2, column: 0 });
+    expect(gridCellTarget({ row: 2, column: 2 }, 5, 4, 'End', { ctrlKey: true })).toEqual({
+      row: 4,
+      column: 3,
+    });
+    expect(gridCellTarget({ row: 0, column: 1 }, 50, 4, 'PageDown')).toEqual({
+      row: 10,
+      column: 1,
+    });
+    expect(gridCellTarget({ row: 3, column: 1 }, 50, 4, 'PageUp')).toEqual({
+      row: 0,
+      column: 1,
+    });
+  });
+
+  test('whole-table export progress is determinate and completes at the total', () => {
+    expect(exportProgress(0, 1200)).toEqual({ percent: 0, nextOffset: 0 });
+    expect(exportProgress(500, 1200)).toEqual({ percent: 41, nextOffset: 500 });
+    expect(exportProgress(1200, 1200)).toEqual({ percent: 100, nextOffset: null });
+    expect(exportProgress(0, 0)).toEqual({ percent: 100, nextOffset: null });
+  });
+
+  test('ER edges come from foreign-key labels, external targets kept', () => {
+    expect(parseForeignKey('users(id)')).toEqual({ table: 'users', column: 'id' });
+    expect(parseForeignKey('public.users(id)')).toEqual({ table: 'users', column: 'id' });
+    expect(
+      erEdges([
+        {
+          name: 'posts',
+          columns: [
+            { name: 'id', foreignKey: null },
+            { name: 'author_id', foreignKey: 'users(id)' },
+            { name: 'org_id', foreignKey: 'orgs(id)' },
+          ],
+        },
+        { name: 'users', columns: [{ name: 'id', foreignKey: null }] },
+      ]),
+    ).toEqual([
+      { fromTable: 'posts', fromColumn: 'author_id', toTable: 'users', toColumn: 'id' },
+      { fromTable: 'posts', fromColumn: 'org_id', toTable: 'orgs', toColumn: 'id' },
+    ]);
   });
   test('suggested prompts match attached context kinds', () => {
     expect(suggestedPrompts(['diff'])).toEqual(['reviewDiff', 'summariseDiff', 'findBugs']);

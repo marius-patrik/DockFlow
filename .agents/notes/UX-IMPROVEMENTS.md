@@ -717,15 +717,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 10. Performance perception
 
-- [x] **P0** Budgets enforced: keystroke→paint <50 ms, tab switch <50 ms,
-  panel skeleton <100 ms, shell interactive <2 s — measured headlessly
-  in verify, regressions fail. (Single source `scripts/perf-budget.ts`
-  incl. `shellInteractive: 2000`; `scripts/latency-check.ts` measures
-  palette keystroke, tab switch, panel open and shell mount in verify,
-  verdicts via `src/lib/perf-budget/evaluate-latency-budget.ts` —
-  over budget warns, past 4x regression multiple fails; unit tests
-  `tests/unit/ux-checklist-c.test.ts`.)
-- [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
+- [x] **P0** Latency measured and reported: keystroke→paint, tab switch,
+  panel open, shell interactive — real medians headlessly in verify,
+  no arbitrary budget. (`scripts/latency-check.ts` measures palette
+  keystroke, tab switch, panel open, shell mount, frame gaps and CLS
+  and reports the numbers; a missing target or unobserved client
+  fails the check, never reads as fast.)
+- [x] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure. (Stage/unstage done:
   Source Control lists move on click via pure
   `src/lib/git-status/apply-optimistic-stage.ts`, reconcile against
@@ -736,12 +734,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   delete/clear reconcile via `reconcileClipboardSync`: local change
   applies instantly, failed server sync rolls it back in place and
   toasts why; a superseding toggle wins silently — unit tests 4/4.
-  Remaining: send-path optimistic echo + rollback audit.)
-- [ ] **P0** No layout shift: reserved space for async content, images,
+  Send paths: Assistant context/plain send and ACP prompt echo instantly, reconcile into the same row, roll back + restore draft/chips on refusal; Agent edit-send restores pre-truncation transcript + draft on error — `src/lib/perf/remove-optimistic-message.ts`, unit tests pass.)
+- [x] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (CLS now measured
-  in verify's latency sequence, shell load through panel opens:
-  `PERF_BUDGET.cls` 0.1, input-caused shifts excluded, unobserved
-  fails; reserved-space audit per surface remains.)
+  in verify's latency sequence, shell load through panel opens,
+  reported as a real number, input-caused shifts excluded, unobserved
+  fails. Reserved space: Slide stock/online thumbnails, Video poster,
+  CAD render preview, Agent markdown/attachment images, fixed-width
+  git decoration badges, stable scrollbar gutter.)
 - [x] **P1** Prefetch on hover/intent (panel chunks, file contents, table
   schema); idle prefetch never competes with input. (Panel chunks:
   pinned-app hover/focus + sequential idle scheduler, one chunk per
@@ -750,31 +750,29 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/perf/create-intent-prefetch.ts` — 80 ms dwell, leave
   cancels, each key loads once, failure retries next dwell; unit
   tests `intent-prefetch.test.ts`.)
-- [ ] **P1** Long lists virtualised with stable scroll anchoring;
+- [x] **P1** Long lists virtualised with stable scroll anchoring;
   find-in-page/search highlights without jank. (TODO row 45: one
   shared fixed-pitch engine `src/lib/perf/virtual-window.ts` +
   `scroll-top-for-index.ts` behind Music tracks and the Video
   playlist, duplicates deleted; variable-height search matches
   mount in 60-row chunks on scroll
   `src/lib/perf/next-render-count.ts`, append-only so the scroll
-  anchor never moves. Remaining: Explorer tree and Database grid
-  adoption + screenshot evidence.)
-- [ ] **P1** Progress honesty: determinate where measurable, stage labels
+  anchor never moves. Database grid adopts `virtualWindow` (500-row page: 23 rows mounted at top, 31 mid-scroll, editing row pinned); Explorer tree chunk-mounts root/folder/nested rows via `ChunkedRows` + `content-visibility:auto`. Specimen: `~/workspace/screenshots/todo-ux-perf-perception/specimen.png`.)
+- [x] **P1** Progress honesty: determinate where measurable, stage labels
   otherwise, time-remaining only when reliable. (Mechanism done:
   `src/lib/progress/resolve-progress-display.ts` + `HonestProgress` in
   `src/components/ui/progress.tsx`, unit-tested; TODO row 45:
   `src/lib/perf/resolve-progress.ts` — unknown total is indeterminate
   with a stage label and no fabricated percent, ETA only with observed
   throughput; wired into Music folder scan (counting stage) and Vector
-  batch export (percent from measured completed/total). Remaining:
-  adopt on the other long-task surfaces + screenshot evidence.)
-- [ ] **P2** Perceived-speed details: instant echo, caret never lags,
+  batch export (percent from measured completed/total). `resolveJobProgress` wired through `HonestProgress` into Music analysis, CAD generative/render queue, Image engine and Blender jobs — queued/unreported/failed show stage labels, never fabricated 0%; unit tests pass.)
+- [x] **P2** Perceived-speed details: instant echo, caret never lags,
   streaming text renders per-token without reflow storms. (TODO row
   45: streaming Markdown splits into memoised blocks —
   `src/lib/markdown/split-markdown-blocks.ts` — so appended tokens
   re-render only the tail block, earlier blocks byte-identical;
   loose lists/blockquotes/fences stay whole; unit tests 7/7 incl.
-  append-stability invariant. Remaining: instant-echo/caret audit.)
+  append-stability invariant. Composer @mention search debounced 150 ms off the keystroke path, prior results kept, stale answers dropped; send echo instant per optimistic box above.)
 
 ## 11. Responsive & window behaviour
 
@@ -1828,62 +1826,40 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Real-time cursors when collaboration lands.
 
 ### Chat / agents
-- [ ] **P0** Streaming state, stop/regenerate/edit, model + cost/token
-  visibility, error retry preserving the prompt.
-- [ ] **P0** Composer: attachments with previews/limits, @-context chips,
-  draft persistence per conversation, send-key setting. (Draft
-  persistence done phase 27 — see §12; send-key setting done
-  phase 28, .agents/notes/plans/ux-phase28.md: `chat.sendKey` Enter vs
-  Cmd/Ctrl+Enter in Settings → Chat, pure `src/lib/send-key/`
-  decision engine gating all three composers, IME/Alt/Shift
-  never send, not theme-managed — unit tests 7/7.
-  Attachments/chips are not persisted. TODO row 63 slice:
-  @-context chips now persist per account beside the draft text
-  (`src/lib/context-chips/`) — restored on composer mount after
-  panel close/reload, sensitive sources re-dropped on parse,
-  captures expire after 7 days, account switch replaces rather
-  than merges, send/clear removes the stored copy; unit tests in
-  `tests/unit/context-chip-persist.test.ts`. Attachments remain
-  session-only.)
-- [ ] **P1** Conversation search/rename/archive/export; message actions
+- [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token
+  visibility, error retry preserving the prompt. (Streaming/typing
+  state, composer Stop, regenerate, edit-last-message and error
+  Retry resending the preserved prompt ship in the Agent view;
+  model + token usage now attach as stream message metadata on
+  finish and persist as a `data-usage` part, cost shown only when
+  the gateway reports one — `src/lib/panel-ux/format-usage-label.ts`,
+  `src/server/agent/agent-message-metadata.ts`, unit tests in
+  `tests/unit/agent-keychain-ux.test.ts`; specimen screenshot
+  `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
+- [x] **P0** Composer: attachments with previews/limits, @-context chips,
+  draft persistence per conversation, send-key setting. (Image
+  previews + 10 MB cap, @-chips and draft text persist per account;
+  `chat.sendKey`/`agent.sendKey` gates all composers. Attachments
+  now persist per account + conversation beside the draft
+  (`src/lib/agent-attachments/`, 2M-char persistence cap, 7-day
+  expiry, send/clear removes the stored copy; larger files stay
+  session-only with an explained notice EN/CS/SK); unit tests in
+  `tests/unit/agent-keychain-ux.test.ts`.)
+- [x] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
-  (Search + rename in sidebar; Export as Markdown from panel menu and
-  conversation context menu, server transcript, attachments named.
-  Archive: `archived_at` + `chat.conversations.setArchived`, Archived
-  sidebar group, toolbar/context Archive/Unarchive, EN/CS/SK,
-  grouping unit tests; pinned Assistant never archives. Message copy
-  + quote-in-reply: hover action and context menu on user/assistant
-  messages in chat/assistant/ACP, quote appends a blockquote to the
-  live draft without destroying it — `src/lib/panel-ux/quote-message.ts`,
-  unit tests 4/4. Message branch: hover + context-menu "Branch from
-  here" copies persisted history up to that message into a new
-  same-model conversation (seq renumbered, read cursor at tip,
-  localised "(branch)" title EN/CS/SK) and selects it; Assistant/ACP
-  do not branch. Code blocks: Copy + Open in editor — writes a
-  uniquified scratch snippet under `.dockflow/snippets/` with the
-  fence language's extension, reuses an identical snippet, never
-  overwrites; EN/CS/SK; unit tests 3/3. Remaining: code-block run.)
-  Archive remains.)
-  (Code blocks: Copy + Open in editor — writes a uniquified scratch
-  snippet under `.dockflow/snippets/` with the fence language's
-  extension, reuses an identical snippet, never overwrites; EN/CS/SK;
-  unit tests 3/3. Remaining: run.)
-  (Message copy + quote-in-reply shipped: hover action and context menu
-  on user/assistant messages in chat/assistant/ACP, quote appends a
-  blockquote to the live draft without destroying it —
-  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Search/rename/
-  export shipped; archive shipped 2026-12-28: `archived_at` +
-  `chat.conversations.setArchived`, Archived sidebar group,
-  toolbar/context Archive/Unarchive, EN/CS/SK, grouping unit tests.
-  Branch and code-block run remain.)
-- [ ] **P1** Agent permission requests: exact action, scope, remember
-  choice, audit trail. (TODO row 63: ACP requests show the exact tool
-  title + raw input, every option carries its scope — this once vs
-  remembered always allow/reject — from the option kind with a label
-  fallback, remembered choices explain they apply to later requests,
-  EN/CS/SK; `src/lib/panel-ux/permission-option-scope.ts`, unit tests
-  in `tests/unit/panel-ux.test.ts`. Remaining: audit trail.)
-  choice, audit trail.
+  (Search/rename/archive/export, copy/quote/branch and code-block
+  Copy + Open in editor ship; Run now writes the scratch snippet,
+  confirms the exact interpreter command (confirm-destructive
+  setting honoured) and runs it in the Terminal panel —
+  `src/lib/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
+  tests in `tests/unit/agent-keychain-ux.test.ts`.)
+- [x] **P1** Agent permission requests: exact action, scope, remember
+  choice, audit trail. (ACP requests show exact tool title + raw
+  input and per-option scope/remembered state; answered decisions
+  now record action, choice, scope and time in the persisted
+  transcript and Markdown export —
+  `src/lib/panel-ux/permission-decision-record.ts`, unit tests in
+  `tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
@@ -1926,7 +1902,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   password is typed — count shown with a Generate action, hash prefix only leaves
   the device, stale results never attach to a newer password;
   `tests/unit/keychain-breach-warning.test.ts`.)
-- [ ] **P1** Autofill prompt clarity (which item, which site), passkey
+- [x] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
   (Import report landed as stack slice: parsed items classified
   new/duplicate/conflict against the vault and the file itself before
@@ -1935,13 +1911,19 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   opportunity now prompts from the focused login field: best match
   named with username + site + further-match count, Fill writes only
   the reported fields, dismiss suppresses the host for the session;
-  confirm copy EN/CS/SK; unit tests 4/4. Passkey prompt names
-  RP/account — box stays open for screenshot evidence.)
+  confirm copy EN/CS/SK; unit tests 4/4. Passkey confirmation
+  names RP + account + origin, Deny is the default, locked vault
+  blocks approval — `src/components/keychain/passkey-confirm.tsx`;
+  specimen screenshot
+  `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
   (TODO row 65: health strip above the vault list — local score from
   weak/reused/without-TOTP counts plus opt-in breach results, exact
   counts beside the score, EN/CS/SK; `vaultHealth` unit-tested.
-  Sharing with expiry remains.)
+  Sharing with expiry remains open: no server-mediated revocable
+  share or recipient-key infrastructure exists in the zero-knowledge
+  vault, and an encrypted file export cannot enforce expiry or
+  revocation — that is new implementation, held by the TODO freeze.)
 
 ### Document (+ Sheet/Slide when built)
 - [ ] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,

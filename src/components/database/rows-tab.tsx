@@ -20,6 +20,7 @@ import { PanelError, PanelLoading } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -42,6 +43,7 @@ import { useContextActions } from '@/lib/context-target';
 import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
 import { rowsToCsv } from '@/lib/database/rows-to-csv';
 import { formatCount } from '@/lib/number-format/format-count';
+import { exportProgress as exportProgressCalc } from '@/lib/panel-ux/export-progress';
 import { exportScheduleNextRun } from '@/lib/panel-ux/export-schedule-next-run';
 import type { ExportSchedule } from '@/lib/panel-ux/export-schedule-types';
 import {
@@ -50,13 +52,14 @@ import {
   type RowCopyFormat,
 } from '@/lib/panel-ux/format-row-copy';
 import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
-import { nextGridCell } from '@/lib/panel-ux/next-grid-cell';
+import { type GridCellPosition, gridCellTarget } from '@/lib/panel-ux/grid-cell-target';
 import { parseExportSchedules } from '@/lib/panel-ux/parse-export-schedules';
 import { removeExportSchedule } from '@/lib/panel-ux/remove-export-schedule';
 import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
 import { upsertExportSchedule } from '@/lib/panel-ux/upsert-export-schedule';
 import { wholeTableExportFileName } from '@/lib/panel-ux/whole-table-export-file-name';
+import { virtualWindow } from '@/lib/perf/virtual-window';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -98,7 +101,8 @@ function copyRowActions(row: Row, columns: readonly string[], table: string) {
   }));
 }
 
-// Download the visible page as CSV/JSON (grid export, §20 Database).
+// Download rows as CSV/JSON (grid export, §20 Database); page -1 is
+// the whole filtered table.
 function exportPage(
   format: RowsExportFormat,
   columns: readonly string[],
@@ -150,7 +154,21 @@ export function RowsTab({
   const [appliedConditions, setAppliedConditions] = useState<RowFilterCondition[]>([]);
   const [rawWhere, setRawWhere] = useState('');
   const [appliedRawWhere, setAppliedRawWhere] = useState('');
-  const [editing, setEditing] = useState<{ row: Row; column: string; draft: string } | null>(null);
+  const [editing, setEditing] = useState<{
+    row: Row;
+    column: string;
+    draft: string;
+    position: GridCellPosition;
+  } | null>(null);
+  const editCancelled = useRef(false);
+  const [activeCell, setActiveCell] = useState<GridCellPosition>({ row: 0, column: 0 });
+  const [exporting, setExporting] = useState<{
+    format: RowsExportFormat;
+    fetched: number;
+    total: number;
+  } | null>(null);
+  const exportCancelled = useRef(false);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [focusedCell, setFocusedCell] = useState<{ row: Row; column: string } | null>(null);
   const [rowForm, setRowForm] = useState<{ mode: 'insert' } | { mode: 'edit'; row: Row } | null>(
     null,
@@ -160,7 +178,6 @@ export function RowsTab({
     null,
   );
   const exportCancelRef = useRef(false);
-  const editCancelRef = useRef(false);
   const [schedules, setSchedules] = useState<ExportSchedule[]>(() =>
     parseExportSchedules(localStorage.getItem('dockflow-db-export-schedules')),
   );
@@ -264,57 +281,86 @@ export function RowsTab({
     setPage(0);
   };
 
-  const saveCell = useCallback(() => {
-    if (!editing) return;
-    const column = columnsMeta.find((entry) => entry.name === editing.column);
-    if (!column) return;
-    const before = editing.row;
-    const values = { [editing.column]: parseValue(column, editing.draft, false) };
-    updateRowMutate(
-      { connectionId, schema, table, pk: pkOf(before), values },
-      {
-        onSuccess: async () => {
-          toast.add({
-            type: 'success',
-            title: 'Row updated',
-            actionProps: {
-              children: i18n.t('dataLoss.undo'),
-              onClick: () =>
-                revertRowMutate({
-                  connectionId,
-                  schema,
-                  table,
-                  pk: pkOf(before),
-                  values: inverseRowValues(before, values),
-                }),
-            },
-          });
-          await invalidate();
-        },
-      },
-    );
-    setEditing(null);
-  }, [
-    editing,
-    columnsMeta,
-    connectionId,
-    schema,
-    table,
-    pkOf,
-    updateRowMutate,
-    revertRowMutate,
-    invalidate,
-  ]);
-
-  const focusGridCell = useCallback((rowIndex: number, columnName: string) => {
+  const focusCell = useCallback((position: GridCellPosition) => {
+    setActiveCell(position);
     requestAnimationFrame(() => {
       gridRef.current
         ?.querySelector<HTMLElement>(
-          `[data-db-cell-row="${rowIndex}"][data-db-cell-column="${CSS.escape(columnName)}"]`,
+          `[data-db-cell-row="${position.row}"][data-db-cell-column-index="${position.column}"]`,
         )
         ?.focus();
     });
   }, []);
+
+  const saveCell = useCallback(
+    (next?: GridCellPosition) => {
+      if (!editing || editCancelled.current) return;
+      // Settled: the blur after Enter/Tab/Escape must not save again.
+      editCancelled.current = true;
+      const column = columnsMeta.find((entry) => entry.name === editing.column);
+      if (!column) {
+        setEditing(null);
+        return;
+      }
+      const before = editing.row;
+      const values = { [editing.column]: parseValue(column, editing.draft, false) };
+      updateRowMutate(
+        { connectionId, schema, table, pk: pkOf(before), values },
+        {
+          onSuccess: async () => {
+            toast.add({
+              type: 'success',
+              title: 'Row updated',
+              actionProps: {
+                children: i18n.t('dataLoss.undo'),
+                onClick: () =>
+                  revertRowMutate({
+                    connectionId,
+                    schema,
+                    table,
+                    pk: pkOf(before),
+                    values: inverseRowValues(before, values),
+                  }),
+              },
+            });
+            await invalidate();
+          },
+        },
+      );
+      const position = editing.position;
+      setEditing(null);
+      if (next) focusCell(next);
+      else if (position) focusCell(position);
+    },
+    [
+      editing,
+      columnsMeta,
+      connectionId,
+      schema,
+      table,
+      pkOf,
+      updateRowMutate,
+      revertRowMutate,
+      invalidate,
+      focusCell,
+    ],
+  );
+
+  const startEdit = useCallback(
+    (row: Row, column: string, position: GridCellPosition, draft?: string) => {
+      editCancelled.current = false;
+      setActiveCell(position);
+      setEditing({ row, column, draft: draft ?? draftOf(row[column]), position });
+    },
+    [],
+  );
+
+  const cancelEdit = useCallback(() => {
+    editCancelled.current = true;
+    const position = editing?.position;
+    setEditing(null);
+    if (position) focusCell(position);
+  }, [editing, focusCell]);
 
   // Whole-table export (§20 Database): page through the rows procedure
   // in 500-row chunks with visible progress and cancel, respecting the
@@ -479,49 +525,37 @@ export function RowsTab({
           ),
           cell: ({ row }) => {
             const value = row.original[column.name];
+            const position = { row: row.index, column: columnIndex };
             const isEditing =
               editing !== null &&
-              editing.column === column.name &&
-              pkColumns.every((name) => editing.row[name] === row.original[name]);
+              editing.position.row === row.index &&
+              editing.position.column === columnIndex;
             if (isEditing) {
               return (
                 <Input
                   autoFocus
+                  aria-label={`${table}.${column.name}`}
                   value={editing.draft}
                   onChange={(event) => setEditing({ ...editing, draft: event.target.value })}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') {
                       event.preventDefault();
                       saveCell();
-                      focusGridCell(row.index, column.name);
                     } else if (event.key === 'Escape') {
-                      // Cancel must not fall through to the blur-save.
-                      editCancelRef.current = true;
-                      setEditing(null);
-                      focusGridCell(row.index, column.name);
+                      event.preventDefault();
+                      cancelEdit();
                     } else if (event.key === 'Tab') {
-                      const next = nextGridCell(
-                        { row: row.index, column: columnIndex },
-                        'Tab',
+                      event.preventDefault();
+                      const target = gridCellTarget(
+                        position,
                         rows.length,
                         columnsMeta.length,
-                        { shift: event.shiftKey },
+                        event.shiftKey ? 'ArrowLeft' : 'ArrowRight',
                       );
-                      if (next) {
-                        event.preventDefault();
-                        saveCell();
-                        const target = columnsMeta[next.column];
-                        if (target) focusGridCell(next.row, target.name);
-                      }
+                      saveCell(target ?? position);
                     }
                   }}
-                  onBlur={() => {
-                    if (editCancelRef.current) {
-                      editCancelRef.current = false;
-                      return;
-                    }
-                    saveCell();
-                  }}
+                  onBlur={() => saveCell()}
                   className="h-7 min-w-32 font-mono text-xs"
                 />
               );
@@ -532,36 +566,42 @@ export function RowsTab({
                   variant="plain"
                   size="none"
                   type="button"
+                  tabIndex={
+                    activeCell.row === row.index && activeCell.column === columnIndex ? 0 : -1
+                  }
+                  aria-label={`${column.name}: ${formatValue(value)}`}
                   data-db-cell-value={value === null ? '' : formatValue(value)}
                   data-db-cell-column={column.name}
+                  data-db-cell-column-index={columnIndex}
                   data-db-cell-row={row.index}
                   className={`block max-w-72 truncate text-left font-mono text-xs ${
                     value === null ? 'text-muted-foreground italic' : ''
                   }`}
+                  onFocus={() => {
+                    setActiveCell(position);
+                    setFocusedCell({ row: row.original, column: column.name });
+                  }}
                   onClick={() => setFocusedCell({ row: row.original, column: column.name })}
-                  onFocus={() => setFocusedCell({ row: row.original, column: column.name })}
+                  onDoubleClick={() => {
+                    if (hasPk) startEdit(row.original, column.name, position);
+                  }}
                   onKeyDown={(event) => {
-                    if ((event.key === 'Enter' || event.key === 'F2') && hasPk) {
-                      event.preventDefault();
-                      setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
-                      return;
-                    }
-                    const next = nextGridCell(
-                      { row: row.index, column: columnIndex },
-                      event.key,
+                    const target = gridCellTarget(
+                      position,
                       rows.length,
                       columnsMeta.length,
-                      { shift: event.shiftKey, ctrlOrMeta: event.ctrlKey || event.metaKey },
+                      event.key,
+                      {
+                        ctrlKey: event.ctrlKey,
+                        metaKey: event.metaKey,
+                      },
                     );
-                    if (next) {
+                    if (target) {
                       event.preventDefault();
-                      const target = columnsMeta[next.column];
-                      if (target) focusGridCell(next.row, target.name);
-                    }
-                  }}
-                  onDoubleClick={() => {
-                    if (hasPk) {
-                      setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
+                      focusCell(target);
+                    } else if ((event.key === 'Enter' || event.key === 'F2') && hasPk) {
+                      event.preventDefault();
+                      startEdit(row.original, column.name, position);
                     }
                   }}
                 >
@@ -626,20 +666,62 @@ export function RowsTab({
       pkColumns,
       hasPk,
       saveCell,
+      cancelEdit,
+      focusCell,
+      startEdit,
+      activeCell,
+      rows.length,
+      table,
       deleteWithUndo,
       setConfirm,
-      rows.length,
-      focusGridCell,
     ],
   );
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
 
+  // Long-list virtualisation (UX §10): a 500-row page mounts only the
+  // viewport window plus overscan through the shared engine; spacer
+  // rows keep the scrollbar and scroll anchor exact. Row pitch is
+  // measured from the first mounted row, so density/theme sizing
+  // stays in charge. The row being edited always stays mounted.
+  const [gridScroll, setGridScroll] = useState({ top: 0, height: 0 });
+  const [rowPitch, setRowPitch] = useState(45);
+  const scrollFrameRef = useRef(0);
+  const virtualised = rows.length > 80;
+  const editingIndex = editing
+    ? rows.findIndex((row) => pkColumns.every((name) => editing.row[name] === row[name]))
+    : -1;
+  const win = virtualised
+    ? virtualWindow({
+        scrollTop: Math.max(0, gridScroll.top - 41),
+        viewportHeight: gridScroll.height || 600,
+        rowHeight: rowPitch,
+        count: rows.length,
+        overscan: 8,
+      })
+    : { start: 0, end: rows.length, offsetTop: 0, totalHeight: rows.length * rowPitch };
+  const windowStart = editingIndex >= 0 ? Math.min(win.start, editingIndex) : win.start;
+  const windowEnd = editingIndex >= 0 ? Math.max(win.end, editingIndex + 1) : win.end;
+  const gridRows = grid.getRowModel().rows;
+  const mountedRows = gridRows.slice(windowStart, windowEnd);
+
   const columnNames = useMemo(() => columnsMeta.map((column) => column.name), [columnsMeta]);
 
   // Clipboard context for grid cells: copy cell value, paste into cell
   // (opens inline edit with the pasted draft), copy row in any format.
-  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Trigger only: a new page/table starts at the top of its window.
+    void [page, pageSize, table, schema, connectionId];
+    const element = gridRef.current;
+    if (!element) return;
+    element.scrollTop = 0;
+    setGridScroll({ top: 0, height: element.clientHeight });
+    const observer = new ResizeObserver(() =>
+      setGridScroll((current) => ({ ...current, height: element.clientHeight })),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [page, pageSize, table, schema, connectionId]);
   useEffect(() => {
     const element = gridRef.current;
     if (!element) return;
@@ -665,7 +747,15 @@ export function RowsTab({
         if (text === null) return;
         const row = rows[Number(cell.dataset.dbCellRow ?? -1)];
         if (row) {
-          setEditing({ row, column: cell.dataset.dbCellColumn ?? '', draft: text });
+          startEdit(
+            row,
+            cell.dataset.dbCellColumn ?? '',
+            {
+              row: Number(cell.dataset.dbCellRow ?? 0),
+              column: Number(cell.dataset.dbCellColumnIndex ?? 0),
+            },
+            text,
+          );
         }
       },
       extraItems: ROW_COPY_FORMATS.map((format) => ({
@@ -679,7 +769,7 @@ export function RowsTab({
         },
       })),
     });
-  }, [rows, columnNames, hasPk, table]);
+  }, [rows, columnNames, hasPk, table, startEdit]);
 
   useContextActions(['db-cell', 'db-row'], (target) => {
     const row = rows[Number(target.payload.row ?? -1)];
@@ -701,7 +791,11 @@ export function RowsTab({
               id: 'db.cell.edit',
               label: 'Edit cell',
               separatorBefore: true,
-              onSelect: () => setEditing({ row, column, draft: draftOf(row[column]) }),
+              onSelect: () =>
+                startEdit(row, column, {
+                  row: Number(target.payload.row ?? 0),
+                  column: Math.max(columnNames.indexOf(column), 0),
+                }),
             },
           ]
         : []),
@@ -734,12 +828,7 @@ export function RowsTab({
                     id: 'db.cell.edit',
                     label: 'Edit cell',
                     separatorBefore: true,
-                    onSelect: () =>
-                      setEditing({
-                        row: focusedCell.row,
-                        column: focusedCell.column,
-                        draft: draftOf(focusedCell.row[focusedCell.column]),
-                      }),
+                    onSelect: () => startEdit(focusedCell.row, focusedCell.column, activeCell),
                   },
                   {
                     id: 'db.row.edit',
@@ -768,17 +857,54 @@ export function RowsTab({
       : null,
   );
 
-  const downloadPage = (format: 'csv' | 'json') => {
-    const columns = columnsMeta.map((column) => column.name);
-    const body = format === 'csv' ? rowsToCsv(columns, rows) : JSON.stringify(rows, null, 2);
-    const url = URL.createObjectURL(
-      new Blob([body], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
-    );
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `${table}-page-${page + 1}.${format}`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+  // Whole filtered table export: page through the rows query in
+  // chunks with determinate progress and a cancel, honouring the
+  // active filter/sort exactly as the grid shows them.
+  const exportAll = async (format: RowsExportFormat) => {
+    if (exporting) return;
+    exportCancelled.current = false;
+    const chunkSize = 500;
+    const collected: Row[] = [];
+    let knownTotal = total;
+    setExporting({ format, fetched: 0, total: knownTotal });
+    try {
+      let offset: number | null = 0;
+      while (offset !== null && !exportCancelled.current) {
+        const chunk = await queryClient.fetchQuery(
+          trpc.db.rows.queryOptions({
+            connectionId,
+            schema,
+            table,
+            limit: chunkSize,
+            offset,
+            orderBy,
+            orderDir,
+            filter: appliedFilter || undefined,
+            conditions: appliedConditions.length > 0 ? appliedConditions : undefined,
+            rawWhere: appliedRawWhere || undefined,
+          }),
+        );
+        knownTotal = chunk.total;
+        collected.push(...(chunk.rows as Row[]));
+        setExporting({ format, fetched: collected.length, total: knownTotal });
+        offset =
+          chunk.rows.length === 0
+            ? null
+            : exportProgressCalc(collected.length, knownTotal).nextOffset;
+      }
+      if (exportCancelled.current) {
+        toast.add({ title: i18n.t('panelUx.exportAllCancelled') });
+        return;
+      }
+      exportPage(format, columnNames, collected, table, -1);
+    } catch (error) {
+      toast.add({
+        title: i18n.t('panelUx.exportAllFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setExporting(null);
+    }
   };
 
   useToolbarContributions('data', {
@@ -787,20 +913,8 @@ export function RowsTab({
         label: 'Database',
         items: [
           {
-            id: 'db.export-csv',
-            label: `Export page as CSV (${rows.length} rows)`,
-            separatorBefore: true,
-            disabled: rows.length === 0,
-            onSelect: () => downloadPage('csv'),
-          },
-          {
-            id: 'db.export-json',
-            label: `Export page as JSON (${rows.length} rows)`,
-            disabled: rows.length === 0,
-            onSelect: () => downloadPage('json'),
-          },
-          {
             id: 'db.copy-csv',
+            separatorBefore: true,
             label: 'Copy page as CSV',
             disabled: rows.length === 0,
             onSelect: () =>
@@ -900,6 +1014,20 @@ export function RowsTab({
                 table,
                 page,
               ),
+          },
+          {
+            id: 'db.export-all-csv',
+            label: i18n.t('panelUx.exportAllCsv', { count: total }),
+            icon: Download,
+            disabled: total === 0 || exporting !== null,
+            onSelect: () => void exportAll('csv'),
+          },
+          {
+            id: 'db.export-all-json',
+            label: i18n.t('panelUx.exportAllJson', { count: total }),
+            icon: Download,
+            disabled: total === 0 || exporting !== null,
+            onSelect: () => void exportAll('json'),
           },
         ],
       },
@@ -1017,7 +1145,20 @@ export function RowsTab({
         />
       ) : null}
 
-      <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
+      <div
+        ref={gridRef}
+        className="min-h-0 flex-1 overflow-auto"
+        data-db-virtualised={virtualised || undefined}
+        data-db-mounted-rows={mountedRows.length}
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          if (scrollFrameRef.current) return;
+          scrollFrameRef.current = requestAnimationFrame(() => {
+            scrollFrameRef.current = 0;
+            setGridScroll({ top: element.scrollTop, height: element.clientHeight });
+          });
+        }}
+      >
         {meta.isPending || rowsQuery.isPending ? (
           <PanelLoading label="Loading rows…" />
         ) : (
@@ -1036,8 +1177,29 @@ export function RowsTab({
               ))}
             </TableHeader>
             <TableBody>
-              {grid.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+              {virtualised && windowStart > 0 ? (
+                <TableRow aria-hidden className="border-0 hover:bg-transparent">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="p-0"
+                    style={{ height: windowStart * rowPitch }}
+                  />
+                </TableRow>
+              ) : null}
+              {mountedRows.map((row, index) => (
+                <TableRow
+                  key={row.id}
+                  ref={
+                    index === 0
+                      ? (element: HTMLTableRowElement | null) => {
+                          const height = element?.getBoundingClientRect().height ?? 0;
+                          if (height > 0 && Math.abs(height - rowPitch) > 0.5) {
+                            setRowPitch(height);
+                          }
+                        }
+                      : undefined
+                  }
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -1045,6 +1207,15 @@ export function RowsTab({
                   ))}
                 </TableRow>
               ))}
+              {virtualised && windowEnd < rows.length ? (
+                <TableRow aria-hidden className="border-0 hover:bg-transparent">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="p-0"
+                    style={{ height: (rows.length - windowEnd) * rowPitch }}
+                  />
+                </TableRow>
+              ) : null}
               {rows.length === 0 ? (
                 <TableRow>
                   <TableCell
@@ -1096,6 +1267,34 @@ export function RowsTab({
         <span className="text-xs text-muted-foreground">
           Page {page + 1} of {pageCount}
         </span>
+        {exporting ? (
+          <span className="flex items-center gap-2" role="status">
+            <Progress
+              value={exportProgressCalc(exporting.fetched, exporting.total).percent}
+              aria-label={i18n.t('panelUx.exportAllProgress', {
+                fetched: exporting.fetched,
+                total: exporting.total,
+              })}
+              className="w-32"
+            />
+            <span className="text-xs text-muted-foreground">
+              {i18n.t('panelUx.exportAllProgress', {
+                fetched: exporting.fetched,
+                total: exporting.total,
+              })}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-xs"
+              onClick={() => {
+                exportCancelled.current = true;
+              }}
+            >
+              {i18n.t('panelUx.exportCancel')}
+            </Button>
+          </span>
+        ) : null}
         <span className="ml-auto flex gap-1">
           <Button
             size="icon"
