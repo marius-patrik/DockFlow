@@ -33,7 +33,12 @@ describe('groupShortcuts', () => {
   test('omits unbound commands and sorts categories', () => {
     const groups = groupShortcuts(entries);
     expect(groups.map((g) => g.category)).toEqual(['File', 'General', 'Help', 'View']);
-    expect(groups.flatMap((g) => g.entries.map((e) => e.id))).not.toContain('panel.open.files');
+    expect(groups.flatMap((g) => g.entries.map((e) => e.id)).sort()).toEqual(
+      entries
+        .filter((e) => e.binding)
+        .map((e) => e.id)
+        .sort(),
+    );
   });
 
   test('keeps override marking', () => {

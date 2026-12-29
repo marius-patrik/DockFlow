@@ -1,0 +1,135 @@
+import { useReactFlow, ViewportPortal } from '@xyflow/react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  DIAGRAM_CURSOR_CHANNEL,
+  type DiagramCursor,
+  diagramCursorColor,
+  diagramCursorInitials,
+} from '@/lib/diagram-cursors/diagram-cursor';
+import { parseDiagramCursorMessage } from '@/lib/diagram-cursors/parse-diagram-cursor-message';
+import {
+  pruneDiagramCursors,
+  upsertDiagramCursor,
+} from '@/lib/diagram-cursors/upsert-diagram-cursor';
+import { useSetting } from '@/lib/settings';
+
+interface DiagramCursorLayerProps {
+  documentKey: string;
+  peerName: string;
+}
+
+/**
+ * Real-time cursors (PLAN row 79): broadcasts this window's flow-space
+ * pointer over BroadcastChannel and renders peers editing the same
+ * diagram as coloured pointer + name chips in the viewport, so they
+ * track pan/zoom. Settings: `diagram.realtimeCursors` (show),
+ * `diagram.shareCursor` (send), `diagram.cursorLabel`,
+ * `diagram.cursorStaleSeconds`.
+ */
+export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayerProps) {
+  const reactFlow = useReactFlow();
+  const show = useSetting<boolean>('diagram.realtimeCursors') !== false;
+  const share = useSetting<boolean>('diagram.shareCursor') !== false;
+  const labelMode = useSetting<string>('diagram.cursorLabel') ?? 'name';
+  const staleSeconds = useSetting<number>('diagram.cursorStaleSeconds');
+  const staleMs = (typeof staleSeconds === 'number' && staleSeconds > 0 ? staleSeconds : 5) * 1000;
+  const [cursors, setCursors] = useState<DiagramCursor[]>([]);
+  const peerIdRef = useRef(`peer-${Math.random().toString(36).slice(2, 10)}`);
+  const channelRef = useRef<BroadcastChannel | null>(null);
+  const frameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!show || typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel(DIAGRAM_CURSOR_CHANNEL);
+    channelRef.current = channel;
+    channel.onmessage = (event: MessageEvent) => {
+      const cursor = parseDiagramCursorMessage(event.data);
+      if (!cursor) return;
+      const kind = (event.data as { kind?: string }).kind;
+      setCursors((previous) =>
+        kind === 'leave'
+          ? previous.filter((entry) => entry.peerId !== cursor.peerId)
+          : upsertDiagramCursor(previous, cursor, {
+              selfPeerId: peerIdRef.current,
+              documentKey,
+              now: Date.now(),
+              staleMs,
+            }),
+      );
+    };
+    const prune = window.setInterval(
+      () => setCursors((previous) => pruneDiagramCursors(previous, Date.now(), staleMs)),
+      1000,
+    );
+    return () => {
+      window.clearInterval(prune);
+      channel.postMessage({
+        kind: 'leave',
+        peerId: peerIdRef.current,
+        name: peerName,
+        documentKey,
+        x: 0,
+        y: 0,
+        updatedAt: Date.now(),
+      });
+      channel.close();
+      channelRef.current = null;
+    };
+  }, [documentKey, peerName, show, staleMs]);
+
+  useEffect(() => {
+    if (!show || !share) return;
+    const onPointerMove = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.closest?.('[data-diagram-cursor-root]')) return;
+      if (frameRef.current !== null) return;
+      frameRef.current = requestAnimationFrame(() => {
+        frameRef.current = null;
+        const point = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+        channelRef.current?.postMessage({
+          kind: 'cursor',
+          peerId: peerIdRef.current,
+          name: peerName,
+          documentKey,
+          x: point.x,
+          y: point.y,
+          updatedAt: Date.now(),
+        });
+      });
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, [documentKey, peerName, reactFlow, share, show]);
+
+  if (!show || cursors.length === 0) return null;
+  return (
+    <ViewportPortal>
+      {cursors.map((cursor) => {
+        const color = diagramCursorColor(cursor.peerId);
+        return (
+          <div
+            key={cursor.peerId}
+            aria-hidden="true"
+            data-testid="diagram-peer-cursor"
+            className="pointer-events-none absolute z-10"
+            style={{ left: cursor.x, top: cursor.y }}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M2 1 L16 9 L9 10.5 L6 17 Z" fill={color} stroke="white" strokeWidth="1.2" />
+            </svg>
+            {labelMode !== 'hidden' ? (
+              <span
+                className="absolute top-4 left-3 rounded-full px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-white"
+                style={{ backgroundColor: color }}
+              >
+                {labelMode === 'initials'
+                  ? diagramCursorInitials(cursor.name)
+                  : cursor.name || 'Editor'}
+              </span>
+            ) : null}
+          </div>
+        );
+      })}
+    </ViewportPortal>
+  );
+}

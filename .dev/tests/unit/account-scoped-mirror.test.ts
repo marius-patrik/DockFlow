@@ -1,0 +1,103 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
+
+/**
+ * PLAN row 63: localStorage mirrors are scoped per account. A value
+ * written under one account reads back under that account, is
+ * invisible to another account and to anonymous, and removal only
+ * clears the current account's copy. Pre-scoping legacy copies are
+ * adopted by the first signed-in account, never by anonymous.
+ */
+describe('account-scoped mirror (row 63)', () => {
+  const store = new Map<string, string>();
+  const globalRef = globalThis as Record<string, unknown>;
+  let previous: unknown;
+
+  beforeEach(() => {
+    store.clear();
+    previous = globalRef.localStorage;
+    globalRef.localStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
+    };
+    setCurrentAccount(null);
+  });
+
+  afterEach(() => {
+    globalRef.localStorage = previous;
+    setCurrentAccount(null);
+  });
+
+  test('each account reads back exactly its own value', () => {
+    setCurrentAccount('alice');
+    writeScopedMirror('dockflow-diagram-mode', 'code');
+    setCurrentAccount('bob');
+    expect(readScopedMirror('dockflow-diagram-mode')).toBeNull();
+    writeScopedMirror('dockflow-diagram-mode', 'visual');
+    setCurrentAccount('alice');
+    expect(readScopedMirror('dockflow-diagram-mode')).toBe('code');
+    setCurrentAccount(null);
+    expect(readScopedMirror('dockflow-diagram-mode')).toBeNull();
+    expect([...store.keys()].sort()).toEqual([
+      'dockflow-diagram-mode:alice',
+      'dockflow-diagram-mode:bob',
+    ]);
+  });
+
+  test('legacy copy is adopted by the first signed-in account, not anonymous', () => {
+    store.set('dockflow-panel-tutorials-v1', '{"seen":true}');
+    expect(readScopedMirror('dockflow-panel-tutorials-v1')).toBeNull();
+    expect(store.get('dockflow-panel-tutorials-v1')).toBe('{"seen":true}');
+    setCurrentAccount('alice');
+    expect(readScopedMirror('dockflow-panel-tutorials-v1')).toBe('{"seen":true}');
+    expect(store.has('dockflow-panel-tutorials-v1')).toBe(false);
+    expect(store.get('dockflow-panel-tutorials-v1:alice')).toBe('{"seen":true}');
+    setCurrentAccount('bob');
+    expect(readScopedMirror('dockflow-panel-tutorials-v1')).toBeNull();
+  });
+
+  test('remove clears only the current account copy', () => {
+    setCurrentAccount('alice');
+    writeScopedMirror('dockflow-zen', '1');
+    setCurrentAccount('bob');
+    writeScopedMirror('dockflow-zen', '0');
+    removeScopedMirror('dockflow-zen');
+    expect(readScopedMirror('dockflow-zen')).toBeNull();
+    setCurrentAccount('alice');
+    expect(readScopedMirror('dockflow-zen')).toBe('1');
+  });
+
+  test('storage failure reports and falls back instead of throwing', () => {
+    const warnings: unknown[][] = [];
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args);
+    globalRef.localStorage = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+      setItem: () => {
+        throw new Error('quota');
+      },
+      removeItem: () => {
+        throw new Error('denied');
+      },
+    };
+    try {
+      setCurrentAccount('alice');
+      expect(readScopedMirror('dockflow-zen')).toBeNull();
+      writeScopedMirror('dockflow-zen', '1');
+      removeScopedMirror('dockflow-zen');
+    } finally {
+      console.warn = originalWarn;
+    }
+    expect(warnings.map((w) => String(w[0]))).toEqual([
+      '[dockflow] read scoped mirror dockflow-zen',
+      '[dockflow] write scoped mirror dockflow-zen',
+      '[dockflow] remove scoped mirror dockflow-zen',
+    ]);
+  });
+});

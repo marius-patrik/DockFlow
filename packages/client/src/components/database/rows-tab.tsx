@@ -38,6 +38,8 @@ import {
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
@@ -179,11 +181,11 @@ export function RowsTab({
   );
   const exportCancelRef = useRef(false);
   const [schedules, setSchedules] = useState<ExportSchedule[]>(() =>
-    parseExportSchedules(localStorage.getItem('dockflow-db-export-schedules')),
+    parseExportSchedules(readScopedMirror('dockflow-db-export-schedules')),
   );
   const persistSchedules = useCallback((next: ExportSchedule[]) => {
     setSchedules(next);
-    localStorage.setItem('dockflow-db-export-schedules', JSON.stringify(next));
+    writeScopedMirror('dockflow-db-export-schedules', JSON.stringify(next));
   }, []);
   const setConfirm = useCallback((next: ConfirmState | null) => {
     if (next && !confirmDestructiveEnabled()) next.run();

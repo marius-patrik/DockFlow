@@ -249,7 +249,8 @@ describe('blender input', () => {
     expect(readout.resolved?.operator).toBe('transform.translate');
     expect(readout.resolvedUnfocused).toBeNull();
     expect(readout.numeric).toMatchObject({ unit: 'cm' });
+    const paletteBefore = normalizeInput(document).palette.filter((c) => c !== '#123456');
     applyInputOperator(document, { operator: 'removePaletteColor', color: '#123456' });
-    expect(normalizeInput(document).palette).not.toContain('#123456');
+    expect(normalizeInput(document).palette).toEqual(paletteBefore);
   });
 });

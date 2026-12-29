@@ -12,6 +12,7 @@ import { BrowserFindBar } from '@/components/browser/BrowserFindBar';
 import { BrowserFrameContent } from '@/components/browser/BrowserFrameContent';
 import { BrowserSidebar, type BrowserSidebarTab } from '@/components/browser/BrowserSidebar';
 import { BrowserSitePermissionsDialog } from '@/components/browser/BrowserSitePermissionsDialog';
+import { BrowserTabGroupsBar } from '@/components/browser/BrowserTabGroupsBar';
 import type { BrowserPanelProps } from '@/components/browser/browser-panel-props';
 import { buildBrowserToolbarContributions } from '@/components/browser/build-browser-toolbar-contributions';
 import { BrowserIcons } from '@/components/browser/icons';
@@ -56,6 +57,15 @@ import { addReadingListEntry } from '@/lib/browser-reading-list/add-reading-list
 import { parseReadingList } from '@/lib/browser-reading-list/parse-reading-list';
 import type { ReadingListEntry } from '@/lib/browser-reading-list/reading-list-entry';
 import { updateReadingListEntry } from '@/lib/browser-reading-list/update-reading-list-entry';
+import { assignBrowserTabGroup } from '@/lib/browser-tab-groups/assign-browser-tab-group';
+import type {
+  BrowserTabGroup,
+  BrowserTabGroupsState,
+} from '@/lib/browser-tab-groups/browser-tab-group';
+import { groupBrowserTabs } from '@/lib/browser-tab-groups/group-browser-tabs';
+import { parseBrowserTabGroups } from '@/lib/browser-tab-groups/parse-browser-tab-groups';
+import { removeBrowserTabGroup } from '@/lib/browser-tab-groups/remove-browser-tab-group';
+import { upsertBrowserTabGroup } from '@/lib/browser-tab-groups/upsert-browser-tab-group';
 import {
   displayUrl,
   faviconUrlFor,
@@ -109,6 +119,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const showDownloadShelf = settingBool(useSetting('browser.downloadShelf'), true);
   const showPrivateBanner = settingBool(useSetting('browser.privateBanner'), true);
   const showLoadProgress = settingBool(useSetting('browser.loadProgress'), true);
+  const showTabGroups = settingBool(useSetting('browser.tabGroups'), true);
+  const tabGroupDefaultColor = settingString(useSetting('browser.tabGroupDefaultColor'), 'blue');
   const defaultZoom = useSetting('browser.defaultZoom');
   const zoomDefault = typeof defaultZoom === 'number' && defaultZoom > 0 ? defaultZoom : 1;
 
@@ -159,6 +171,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const [readingList, setReadingList] = useState<ReadingListEntry[]>(() =>
     parseReadingList(localStorage.getItem(readingListKey)),
   );
+  const tabGroupsKey = `dockflow-browser-tab-groups:${session?.user?.id ?? 'local'}`;
+  const [tabGroups, setTabGroups] = useState<BrowserTabGroupsState>(() =>
+    parseBrowserTabGroups(localStorage.getItem(tabGroupsKey)),
+  );
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const urlRef = useRef(url);
   urlRef.current = url;
@@ -208,6 +224,58 @@ export function BrowserPanel(props: BrowserPanelProps) {
   useEffect(() => {
     setReadingList(parseReadingList(localStorage.getItem(readingListKey)));
   }, [readingListKey]);
+  useEffect(() => {
+    setTabGroups(parseBrowserTabGroups(localStorage.getItem(tabGroupsKey)));
+  }, [tabGroupsKey]);
+  const persistTabGroups = useCallback(
+    (next: BrowserTabGroupsState) => {
+      setTabGroups(next);
+      if (!isPrivate) localStorage.setItem(tabGroupsKey, JSON.stringify(next));
+    },
+    [isPrivate, tabGroupsKey],
+  );
+  const addCurrentTabToGroup = useCallback(async () => {
+    if (isPrivate) {
+      toast.add({ title: t('browser.tabGroupPrivate') });
+      return;
+    }
+    const currentGroup = tabGroups.groups.find(
+      (group) => group.id === tabGroups.assignments[tabId],
+    );
+    const name = await promptText({
+      title: t('browser.tabGroupNamePrompt'),
+      initialValue: currentGroup?.name ?? '',
+      confirmLabel: t('browser.tabGroupAdd'),
+    });
+    if (name === null || !name.trim()) return;
+    try {
+      const next = upsertBrowserTabGroup(tabGroups, {
+        name,
+        tabId,
+        color: tabGroupDefaultColor,
+      });
+      persistTabGroups(next);
+      toast.add({ title: t('browser.tabGroupJoined', { name: name.trim() }) });
+    } catch (error) {
+      toast.add({
+        title: t('browser.tabGroupAdd'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  }, [isPrivate, persistTabGroups, t, tabGroupDefaultColor, tabGroups, tabId]);
+  const openTabGroup = useCallback(
+    (group: BrowserTabGroup) => {
+      const { grouped } = groupBrowserTabs(tabGroups, [
+        { id: tabId, url, title },
+        ...loadLocalBrowserSession(),
+      ]);
+      const entry = grouped.find((item) => item.group.id === group.id);
+      for (const tab of entry?.tabs ?? []) {
+        if (tab.id !== tabId) openBrowserTab({ id: tab.id, url: tab.url, title: tab.title });
+      }
+    },
+    [tabGroups, tabId, title, url],
+  );
   const persistReadingList = useCallback(
     (next: ReadingListEntry[]) => {
       setReadingList(next);
@@ -730,6 +798,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
       toggleBookmark,
       bookmarkToFolder,
       addToReadingList,
+      addCurrentTabToGroup,
+      showTabGroups,
       setPermissionsOpen,
       toggleEruda,
       toggleSidebar,
@@ -798,6 +868,24 @@ export function BrowserPanel(props: BrowserPanelProps) {
             <span className="font-medium">{t('browser.privateTab')}</span>
             <span className="min-w-0 truncate opacity-80">{t('browser.privateDescription')}</span>
           </div>
+        ) : null}
+        {showTabGroups && !isPrivate ? (
+          <BrowserTabGroupsBar
+            groups={tabGroups.groups}
+            counts={Object.fromEntries(
+              tabGroups.groups.map((group) => [
+                group.id,
+                Object.values(tabGroups.assignments).filter((id) => id === group.id).length,
+              ]),
+            )}
+            currentGroupId={tabGroups.assignments[tabId] ?? null}
+            onOpenGroup={openTabGroup}
+            onAddCurrentTab={() => void addCurrentTabToGroup()}
+            onRemoveCurrentTab={() =>
+              persistTabGroups(assignBrowserTabGroup(tabGroups, tabId, null))
+            }
+            onDeleteGroup={(group) => persistTabGroups(removeBrowserTabGroup(tabGroups, group.id))}
+          />
         ) : null}
         {showBookmarksBar && !isPrivate ? (
           <BrowserBookmarksBar

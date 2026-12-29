@@ -13,6 +13,7 @@ import {
   type SymbolismTool,
   symbolInstanceCount,
 } from '@/lib/illustrator/symbols';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 /** Symbols panel (parity §12). */
@@ -50,9 +51,9 @@ export function SymbolsPanel({
   const symbols = doc.symbols.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()));
   const current = doc.symbols.find((s) => s.id === currentId) ?? null;
   const selectedInstances = selection.filter((n) => n.kind === 'symbol');
-  const newSymbol = (kind: 'static' | 'dynamic') => {
+  const newSymbol = async (kind: 'static' | 'dynamic') => {
     if (selection.length === 0) return;
-    const name = window.prompt('Symbol name', 'New symbol');
+    const name = await promptText({ title: 'Symbol name', initialValue: 'New symbol' });
     if (!name) return;
     const result = createSymbolFromSelection(
       doc,
@@ -197,7 +198,7 @@ export function SymbolsPanel({
             size="sm"
             variant="outline"
             disabled={selection.length === 0}
-            onClick={() => newSymbol('dynamic')}
+            onClick={() => void newSymbol('dynamic')}
           >
             Dynamic
           </Button>
@@ -205,7 +206,7 @@ export function SymbolsPanel({
             size="sm"
             variant="outline"
             disabled={selection.length === 0}
-            onClick={() => newSymbol('static')}
+            onClick={() => void newSymbol('static')}
           >
             Static
           </Button>

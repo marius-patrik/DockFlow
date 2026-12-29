@@ -71,7 +71,7 @@ describe('PITR base backup + restore planning', () => {
     expect(plan.targetDir).toBe('/var/backups/dockflow-pitr/base-20261229T120000Z');
     expect(plan.argv).toContain('pg_basebackup');
     expect(plan.argv.join(' ')).toContain('-X none');
-    expect(plan.argv.join(' ')).not.toContain('secret');
+    expect(plan.argv.filter((a) => a.includes('secret'))).toEqual([]);
   });
 
   test('backup_label parsing finds the start WAL segment', () => {

@@ -103,7 +103,7 @@ describe('track columns', () => {
       () => '0:01',
     );
     expect(line.startsWith('rock · 0:01')).toBe(true);
-    expect(line).not.toContain('A ·');
+    expect(line.split(' · ')[0]).toBe('rock');
     const moved = moveTrackColumn(columns, 'genre', 1);
     expect(moved[1]!.id).toBe('genre');
     expect(toggleTrackColumn(columns, 'genre')[0]!.visible).toBe(false);

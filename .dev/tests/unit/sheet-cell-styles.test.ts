@@ -207,7 +207,11 @@ describe('sheet cell styles engine', () => {
     const deleted = deleteCellStyle(applied, { name: 'Mine' });
     expect(deleted.unassigned).toBe(1);
     expect(styleOf(deleted.workbook, 1, 1)?.bg).toEqual({ rgb: '#abcdef' });
-    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Mine');
+    expect(
+      listCellStyles(deleted.workbook)
+        .map((s) => s.name)
+        .filter((n) => n === 'Mine'),
+    ).toEqual([]);
   });
 
   test('delete keeps direct formatting, drops assignment, tombstones built-in', () => {
@@ -216,14 +220,22 @@ describe('sheet cell styles engine', () => {
     expect(unassigned).toBe(2);
     expect(workbook.cellStyleAssignments).toEqual({});
     expect(styleOf(workbook, 0, 0)?.bg).toEqual({ rgb: '#c6efce' });
-    expect(cellStyleCatalogue(workbook).styles.map((s) => s.name)).not.toContain('Good');
+    expect(
+      cellStyleCatalogue(workbook)
+        .styles.map((s) => s.name)
+        .filter((n) => n === 'Good'),
+    ).toEqual([]);
     expect(() => deleteCellStyle(workbook, { name: 'Normal' })).toThrow('cannot be deleted');
     expect(() => deleteCellStyle(workbook, { name: 'Good' })).toThrow('not found');
   });
 
   test('delete built-in tombstones it; Normal delete refused', () => {
     const deleted = deleteCellStyle(seeded(), { name: 'Bad' });
-    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Bad');
+    expect(
+      listCellStyles(deleted.workbook)
+        .map((s) => s.name)
+        .filter((n) => n === 'Bad'),
+    ).toEqual([]);
     const restored = upsertCellStyle(deleted.workbook, {
       name: 'Bad',
       format: { fillColor: '#ff0000' },
@@ -433,12 +445,20 @@ describe('sheet cell styles engine (slice 15)', () => {
     const deleted = deleteCellStyle(applied, { name: 'Mine' });
     expect(deleted.unassigned).toBe(1);
     expect(styleOf(deleted.workbook, 1, 1)?.bg).toEqual({ rgb: '#abcdef' });
-    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Mine');
+    expect(
+      listCellStyles(deleted.workbook)
+        .map((s) => s.name)
+        .filter((n) => n === 'Mine'),
+    ).toEqual([]);
   });
 
   test('delete built-in tombstones it; upsert restores; Normal delete refused', () => {
     const deleted = deleteCellStyle(seeded(), { name: 'Bad' });
-    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Bad');
+    expect(
+      listCellStyles(deleted.workbook)
+        .map((s) => s.name)
+        .filter((n) => n === 'Bad'),
+    ).toEqual([]);
     const restored = upsertCellStyle(deleted.workbook, {
       name: 'Bad',
       format: { fillColor: '#ff0000' },

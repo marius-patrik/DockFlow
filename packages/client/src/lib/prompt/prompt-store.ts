@@ -6,11 +6,24 @@
  * cancel/Escape/backdrop resolve `null`, only the confirm action
  * resolves a string (possibly empty, matching native prompt semantics).
  */
-export interface PromptRequest {
-  id: number;
+export interface PromptOptions {
   title: string;
+  initialValue?: string | undefined;
+  confirmLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  placeholder?: string | undefined;
+  description?: string | undefined;
+  inputMode?: 'text' | 'decimal' | 'numeric' | 'search' | undefined;
+}
+
+export interface PromptRequest extends Required<Pick<PromptOptions, 'title'>> {
+  id: number;
   initialValue: string;
   confirmLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  placeholder?: string | undefined;
+  description?: string | undefined;
+  inputMode?: PromptOptions['inputMode'];
   resolve: (value: string | null) => void;
 }
 
@@ -33,13 +46,12 @@ export function currentPrompt(): PromptRequest | null {
   return queue[0] ?? null;
 }
 
-export function enqueuePrompt(
-  title: string,
-  initialValue: string,
-  confirmLabel?: string,
-): Promise<string | null> {
+export function enqueuePrompt(options: PromptOptions): Promise<string | null> {
   return new Promise((resolve) => {
-    queue = [...queue, { id: nextId++, title, initialValue, confirmLabel, resolve }];
+    queue = [
+      ...queue,
+      { ...options, id: nextId++, initialValue: options.initialValue ?? '', resolve },
+    ];
     emit();
   });
 }

@@ -59,15 +59,21 @@ and `SHA256SUMS` covering every asset. Names:
 ### Server archive contents
 
 `.dev/scripts/package-server.ts` stages: the platform Bun binary
-(`bun`/`bun.exe`), the bundled `server.js`, a `dockflow-server`
-launcher (`.cmd` on Windows) that runs it from the archive
-directory, `dist/`
-(web client — the server serves it same-origin, see below), the
-runtime files the server spawns (`cad/kernel.py`,
-`acp/mock-agent.ts` — `RUNTIME_FILES` in
-`.dev/scripts/package-server.ts`, sources under `packages/server/src/`),
-`settings.json`, `.env.example`, `README.md`, this plan
-as `RELEASE.md`, and the native/binary sidecars Bun cannot embed in
+(`bun`/`bun.exe`), the bundled `server.js`, `dockflow-server` and
+`dockflow-migrate` launchers (`.cmd` on Windows) that run from the
+archive directory, `dist/` (web client — the server serves it
+same-origin, see below), the runtime files the server spawns
+(`cad/kernel.py`, `acp/mock-agent.ts` — `RUNTIME_FILES` in
+`.dev/scripts/package-server.ts`, sources under
+`packages/server/src/`), the checked-in DB migrations
+(`db/migrations/`) with the packaged migrator (`db/migrate.ts`,
+source `packages/server/src/db/migrate.ts`: advisory-locked,
+per-migration transactions, drizzle-compatible hash bookkeeping,
+`pg` shipped as a sidecar), `LICENSE`, `settings.yaml` (the
+canonical settings schema), `.data/resourcepacks/` (built-in
+profile/theme data; `.data/user-profiles/` is runtime state and
+never ships), `.env.example`, `README.md`, this plan as
+`RELEASE.md`, and the native/binary sidecars Bun cannot embed in
 a compiled executable, copied from the platform's installed
 `node_modules`: `@parcel/watcher` (+ platform package), `sharp`
 (+ `@img/*`), `dugite` (bundled git), `@vscode/ripgrep` (rg),
@@ -79,12 +85,17 @@ evidence: `bun build --compile` cannot resolve `--external`
 packages at runtime (`Cannot find package 'sharp' from
 '/$bunfs/root/...'`, verified 2026-12-27), and the native packages
 cannot be embedded. Those packages are `--external` at bundle time
-and resolve from `node_modules/` beside `server.js`. Missing
-required sidecars are reported by the packaging script, never
-silently dropped. `embedded-postgres` ships no Windows-arm64
-binaries, so that archive needs an external Postgres. External tools the
-server shells out to (pandoc, typst, ffmpeg, yt-dlp, ngspice, gh)
-are not bundled; features using them degrade until installed.
+and resolve from `node_modules/` beside `server.js`. Packaging is
+fail-closed: a missing manifest file, required sidecar or staged
+path (`REQUIRED_ARCHIVE_PATHS`) aborts before any archive is
+written, naming every missing piece. `embedded-postgres` ships no
+Windows-arm64 binaries, so that archive needs an external
+Postgres. External tools the server shells out to (pandoc, typst,
+ffmpeg, yt-dlp, ngspice, gh) are not bundled; features using them
+degrade until installed. Provisioning a packaged host: set
+`DATABASE_URL` (and `MIGRATION_DATABASE_URL` when migrations run
+as a separate role), run `./dockflow-migrate`, then
+`./dockflow-server`.
 
 ### Same-origin web serving
 

@@ -120,7 +120,7 @@ describe('document smartart', () => {
       content: [{ type: 'documentSmartArt', attrs: { smartart: graphic } }],
     };
     const { source: typst, unsupported } = tiptapToTypst(doc as never);
-    expect(unsupported).not.toContain('documentSmartArt');
+    expect(unsupported).toEqual([]);
     expect(typst).toContain('// dockflow-smartart:');
     const back = typstToTiptap(typst);
     const node = (back.doc.content ?? []).find((entry) => entry.type === 'documentSmartArt');

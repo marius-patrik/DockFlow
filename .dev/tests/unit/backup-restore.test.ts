@@ -68,7 +68,6 @@ describe('parseDbUrl', () => {
   test('password never appears in descriptions or fingerprints', () => {
     expect(describeTarget(SOURCE)).toBe('dockflow@db.internal:5433/dockflow');
     expect(targetFingerprint(SOURCE)).toBe('db.internal:5433/dockflow');
-    expect(describeTarget(SOURCE)).not.toContain('s3cret');
   });
 });
 
@@ -128,37 +127,41 @@ describe('manifest validation', () => {
 
 describe('arg builders', () => {
   test('pg_dump args carry no password and use custom format', () => {
-    const args = buildPgDumpArgs(SOURCE, '/backups/x.dump');
-    expect(args).toContain('--format=custom');
-    expect(args.join(' ')).not.toContain('s3cret');
-    expect(args).toEqual(
-      expect.arrayContaining([
-        '-h',
-        'db.internal',
-        '-p',
-        '5433',
-        '-U',
-        'dockflow',
-        '-d',
-        'dockflow',
-      ]),
-    );
+    expect(buildPgDumpArgs(SOURCE, '/backups/x.dump')).toEqual([
+      '--format=custom',
+      '--no-owner',
+      '--no-acl',
+      '--file',
+      '/backups/x.dump',
+      '-h',
+      'db.internal',
+      '-p',
+      '5433',
+      '-U',
+      'dockflow',
+      '-d',
+      'dockflow',
+    ]);
   });
 
   test('pg_restore args are clean, single-transaction, exit-on-error, no password', () => {
-    const args = buildPgRestoreArgs(SOURCE, '/backups/x.dump');
-    for (const flag of [
+    expect(buildPgRestoreArgs(SOURCE, '/backups/x.dump')).toEqual([
       '--clean',
       '--if-exists',
       '--no-owner',
       '--no-acl',
       '--exit-on-error',
       '--single-transaction',
-    ]) {
-      expect(args).toContain(flag);
-    }
-    expect(args.join(' ')).not.toContain('s3cret');
-    expect(args[args.length - 1]).toBe('/backups/x.dump');
+      '-h',
+      'db.internal',
+      '-p',
+      '5433',
+      '-U',
+      'dockflow',
+      '-d',
+      'dockflow',
+      '/backups/x.dump',
+    ]);
   });
 });
 

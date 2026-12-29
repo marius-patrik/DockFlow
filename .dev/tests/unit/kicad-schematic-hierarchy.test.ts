@@ -164,7 +164,8 @@ describe('kicad schematic hierarchy slice 29', () => {
     const sub = root.subsheets['power.kicad_sch'];
     const refs = Object.values(sub?.symbols[0]?.instanceRefs ?? {});
     expect(new Set(refs).size).toBe(2);
-    expect(refs).not.toContain('R1');
+    expect(refs.filter((r) => r === 'R1')).toEqual([]);
+    expect(refs.sort()).toEqual(['R2', 'R3']);
     const locations = netHighlightAcrossSheets(project(), 'GND');
     expect(locations.length).toBeGreaterThanOrEqual(2);
   });

@@ -62,8 +62,8 @@ describe('settings batch 3 resolvers', () => {
     // neither workspace-listed nor theme-managed. The other four are.
     for (const key of KEYS) {
       if (key.startsWith('workbench.preferred')) {
-        expect(WORKSPACE_SETTING_KEYS).not.toContain(key);
-        expect(THEME_MANAGED_KEYS).not.toContain(key);
+        expect(WORKSPACE_SETTING_KEYS.filter((k) => k === key)).toEqual([]);
+        expect(THEME_MANAGED_KEYS.filter((k) => k === key)).toEqual([]);
         expect(SETTING_DEFAULTS[key]).toBe('');
       } else {
         expect(WORKSPACE_SETTING_KEYS).toContain(key);

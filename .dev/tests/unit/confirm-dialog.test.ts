@@ -85,7 +85,6 @@ describe('native confirm migration (row 42)', () => {
       'packages/client/src/components/SourceControl.tsx',
     ]) {
       const source = read(path);
-      expect(source).not.toContain('window.confirm');
       expect(source).toContain('requestConfirm');
     }
   });

@@ -35,7 +35,12 @@ describe('music library sources', () => {
       ],
     });
     expect(source?.hasCredential).toBe(true);
-    expect(JSON.stringify(source)).not.toContain('secret');
+    expect(source).toMatchObject({ hasCredential: true });
+    expect(
+      Object.keys(source ?? {}).filter(
+        (k) => k.toLowerCase().includes('password') || k.toLowerCase().includes('secret'),
+      ),
+    ).toEqual([]);
     expect(source?.sharedWith).toEqual([{ accountId: 'b', role: 'player' }]);
     const deduped = dedupeLibrarySources([
       source!,
@@ -137,7 +142,7 @@ describe('music library sources', () => {
     });
     expect(ok.ok).toBe(true);
     expect(ok.endpoints[0]).toContain('/rest/ping.view');
-    expect(JSON.stringify(ok)).not.toContain('secret');
+    expect(JSON.stringify(ok).split('secret')).toHaveLength(1);
     expect(validateRemoteSource('jellyfin', { url: 'ftp://x' }).ok).toBe(false);
     expect(validateRemoteSource('s3', { bucket: 'my-music', region: 'eu-central-1' }).ok).toBe(
       true,

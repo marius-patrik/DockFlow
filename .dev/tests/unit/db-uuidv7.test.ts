@@ -2,12 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pgTable, text } from 'drizzle-orm/pg-core';
+import { videoBookmarks } from '../../../packages/client/src/db/tables/video-bookmarks';
 import {
   isUuidv7,
   uuidv7,
+  uuidv7ExpandColumn,
   uuidv7PrimaryKey,
   uuidv7TimestampMs,
 } from '../../../packages/client/src/db/uuidv7';
+import { uuidv7ExpandSql } from '../../../packages/client/src/db/uuidv7-expand-sql';
 import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
 
 /**
@@ -169,5 +172,65 @@ export const grants = pgTable(
     expect(result.errors).toEqual([]);
     expect(result.serialCount).toBe(33);
     expect(result.tableCount).toBeGreaterThan(33);
+  });
+});
+
+describe('serial -> UUIDv7 expand phase (row 67)', () => {
+  test('expand SQL adds, backfills and indexes uuid_id, keeping the serial PK', () => {
+    const sql = uuidv7ExpandSql('video_bookmarks');
+    expect(sql).toContain('ALTER TABLE "video_bookmarks" ADD COLUMN IF NOT EXISTS "uuid_id" uuid;');
+    expect(sql).toContain('WHERE "uuid_id" IS NULL');
+    expect(sql).toContain(
+      'CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx" ON "video_bookmarks" ("uuid_id");',
+    );
+    // Expand only: the contract phase owns every destructive step.
+    for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
+      expect(sql).not.toContain(destructive);
+    }
+  });
+
+  test('backfill hex assembly yields a v7 id timestamped from created_at', () => {
+    // Mirror the SQL substr assembly in JS: 12 hex ms + version 7 +
+    // random hex + variant + random hex.
+    const createdMs = 1_700_000_000_123;
+    const hex = createdMs.toString(16).padStart(12, '0') + '0123456789abcdef0123'.slice(0, 20);
+    const assembled =
+      `${hex.slice(0, 8)}-${hex.slice(8, 12)}-7${hex.slice(13, 16)}` +
+      `-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+    expect(isUuidv7(assembled)).toBe(true);
+    expect(uuidv7TimestampMs(assembled)).toBe(createdMs);
+  });
+
+  test('expand SQL rejects non-identifier table/column names', () => {
+    expect(() => uuidv7ExpandSql('video_bookmarks; DROP TABLE user')).toThrow(RangeError);
+    expect(() => uuidv7ExpandSql('video_bookmarks', 'created_at"')).toThrow(RangeError);
+  });
+
+  test('uuidv7ExpandColumn mints a fresh v7 and stays nullable', () => {
+    const widgets = pgTable('widgets', {
+      id: uuidv7PrimaryKey(),
+      uuidId: uuidv7ExpandColumn(),
+      userId: text('user_id').notNull(),
+    });
+    expect(widgets.uuidId.columnType).toBe('PgUUID');
+    expect(widgets.uuidId.name).toBe('uuid_id');
+    expect(widgets.uuidId.notNull).toBe(false);
+    expect(isUuidv7(String(widgets.uuidId.defaultFn?.()))).toBe(true);
+  });
+
+  test('video_bookmarks carries the expand column beside its serial PK', () => {
+    expect(videoBookmarks.id.columnType).toBe('PgSerial');
+    expect(videoBookmarks.id.primary).toBe(true);
+    expect(videoBookmarks.uuidId.columnType).toBe('PgUUID');
+    expect(isUuidv7(String(videoBookmarks.uuidId.defaultFn?.()))).toBe(true);
+    const migration = readFileSync(
+      path.resolve(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0014_video_bookmarks_uuidv7_expand.sql',
+      ),
+      'utf8',
+    );
+    expect(migration).toContain(uuidv7ExpandSql('video_bookmarks').split('\n')[0]);
+    expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx"');
   });
 });

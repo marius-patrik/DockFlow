@@ -34,7 +34,7 @@ describe('settings nav grouping setting (UX §15, everything configurable)', () 
     const groups = labels.map((label) => label.split('/')[0]);
     expect(new Set(groups).size).toBe(groups.filter((g, i) => g !== groups[i - 1]).length);
     expect(groups).toContain('Privacy & data');
-    expect(groups).not.toContain('More');
+    expect(groups.filter((g) => g === 'More')).toEqual([]);
   });
 
   test('flat grouping keeps schema order under the surface heading', () => {

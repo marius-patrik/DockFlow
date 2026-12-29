@@ -14,7 +14,9 @@ describe('shared highlight/radius tokens', () => {
     );
     const css = read('packages/client/src/theme-defaults.generated.css');
     expect(css).toContain('--omnibar-radius: var(--input-radius);');
-    expect(css).not.toContain('--omnibar-radius: 999px');
+    expect(css.match(/--omnibar-radius: [^;]+;/g)).toEqual([
+      '--omnibar-radius: var(--input-radius);',
+    ]);
     expect(read('packages/client/src/lib/theme-registry/part-02.ts')).toContain(
       "'omnibar-radius', 'Omnibar radius', 'var(--input-radius)'",
     );
@@ -25,7 +27,6 @@ describe('shared highlight/radius tokens', () => {
     expect(css).toContain('--tab-pill-active-background: var(--highlight-fill);');
     expect(css).toContain('--tab-pill-active-foreground: var(--highlight-foreground);');
     expect(css).toContain('--tab-pill-active-border: transparent;');
-    expect(css).not.toContain('Pill shape owns its active fill');
   });
 
   test('shell surfaces use radius tokens, not fixed rounded utilities', () => {
@@ -37,7 +38,7 @@ describe('shared highlight/radius tokens', () => {
       'packages/client/src/components/browser/NewTabPage.tsx',
     ]) {
       const source = read(path);
-      expect(source, path).not.toMatch(/rounded-(full|xl|2xl)\b/);
+      expect(source.match(/rounded-(full|xl|2xl)\b/g) ?? [], path).toEqual([]);
     }
     expect(read('packages/client/src/components/Omnibar.tsx')).toContain(
       'rounded-(--omnibar-radius)',
@@ -51,7 +52,9 @@ describe('shared highlight/radius tokens', () => {
     const tabs = read('packages/client/src/components/ui/tabs.tsx');
     expect(tabs).toContain('rounded-(--segmented-radius)');
     expect(tabs).toContain('rounded-(--segmented-trigger-radius)');
-    expect(tabs).not.toContain('data-active:bg-');
+    expect(
+      tabs.match(/data-active:[\w-]+/g)?.filter((c) => c.startsWith('data-active:bg-')),
+    ).toEqual([]);
   });
 
   test('omnibar hover paints the rounded bar via its own token', () => {

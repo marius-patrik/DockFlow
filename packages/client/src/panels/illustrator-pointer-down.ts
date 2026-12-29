@@ -40,6 +40,7 @@ import {
 import { hitShapeWidget, type ShapeWidget } from '@/lib/illustrator/shape-widgets';
 import { duplicateArtboard } from '@/lib/illustrator/structure';
 import { applySymbolismTool } from '@/lib/illustrator/symbols';
+import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorFinish } from './illustrator-finish';
 import { hitNode } from './illustrator-state';
 
@@ -671,12 +672,16 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
       dragRef.current = { start: snapped, creating: 'pen-anchor' };
     } else if (tool === 'type-path') {
       const hit = hitNode(doc, point);
-      const text = hit ? window.prompt('Type on path text') : null;
-      if (hit && text) void addTextOnPath(text, hit);
-      else if (!hit) setStatus('Type on a Path: click a path or shape');
+      if (hit) {
+        void promptText({ title: 'Type on path text' }).then((text) => {
+          if (text) void addTextOnPath(text, hit);
+        });
+      } else setStatus('Type on a Path: click a path or shape');
     } else if (tool === 'type-vertical') {
-      const text = window.prompt('Vertical type text');
-      if (text) void addText(text, snappedPoint(point), { mode: 'vertical' });
+      const at = snappedPoint(point);
+      void promptText({ title: 'Vertical type text' }).then((text) => {
+        if (text) void addText(text, at, { mode: 'vertical' });
+      });
     } else if (tool === 'text') {
       dragRef.current = { start: snappedPoint(point), creating: 'text-area' };
     } else {

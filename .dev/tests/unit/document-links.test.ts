@@ -218,7 +218,7 @@ describe('typst round-trip', () => {
       '../../../packages/server/src/tiptap-typst'
     );
     const { source, unsupported } = tiptapToTypst(doc);
-    expect(unsupported).not.toContain('bookmark');
+    expect(unsupported).toEqual([]);
     expect(source).toContain('= Úvod do témy <uvod-do-temy>');
     expect(source).toContain('#metadata(none) <intro>');
     expect(source).toContain('#link("https://example.com")[/* link-title: Example */the site]');

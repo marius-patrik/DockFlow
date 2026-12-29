@@ -8,6 +8,7 @@ import {
 } from '@/lib/illustrator/model';
 import { breakThread, convertTextMode, createOutlines, linkThread } from '@/lib/illustrator/text';
 import { redefineCharacterStyle, redefineParagraphStyle } from '@/lib/illustrator/type-system';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Check, FEATURES, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
 
 /** Type object, Character, Paragraph, OpenType and Styles sections.
@@ -392,8 +393,8 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              const name = window.prompt('Character style name');
+            onClick={async () => {
+              const name = await promptText({ title: 'Character style name' });
               if (!name) return;
               const id = newId('charstyle');
               onDoc({
@@ -410,8 +411,8 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              const name = window.prompt('Paragraph style name');
+            onClick={async () => {
+              const name = await promptText({ title: 'Paragraph style name' });
               if (!name) return;
               const id = newId('parastyle');
               onDoc({

@@ -103,8 +103,7 @@ describe('workspace backup (§12)', () => {
     const server = read('packages/server/src/backup.ts');
     expect(server).toContain('exportWorkspace: protectedProcedure');
     expect(server).toContain('importWorkspace: protectedProcedure');
-    expect(server).not.toContain('dbConnections');
-    expect(server).not.toContain('sshHosts');
+    expect(server.match(/dbConnections|sshHosts/g) ?? []).toEqual([]);
     expect(read('packages/client/src/components/HelpCenterDialog.tsx')).toContain(
       'backup.exportWorkspace',
     );

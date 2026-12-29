@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import { useTRPCClient } from '@/lib/trpc';
 
@@ -46,15 +49,25 @@ export function useExportPanel(props: ExportPanelProps) {
   // Colour-table editing (slice 36): edits + locks persist per account.
   const [colourEdits, setColourEdits] = useState<Record<string, string>>(() => {
     try {
-      return JSON.parse(localStorage.getItem('dockflow:illustrator:colour-table-edits') ?? '{}');
-    } catch {
+      return JSON.parse(readScopedMirror('dockflow:illustrator:colour-table-edits') ?? '{}');
+    } catch (error) {
+      ignoreCaughtError(
+        'illustrator colour edits',
+        error,
+        'corrupt persisted edits fall back to empty',
+      );
       return {};
     }
   });
   const [lockedColours, setLockedColours] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('dockflow:illustrator:colour-table-locks') ?? '[]');
-    } catch {
+      return JSON.parse(readScopedMirror('dockflow:illustrator:colour-table-locks') ?? '[]');
+    } catch (error) {
+      ignoreCaughtError(
+        'illustrator colour locks',
+        error,
+        'corrupt persisted locks fall back to empty',
+      );
       return [];
     }
   });
@@ -62,7 +75,7 @@ export function useExportPanel(props: ExportPanelProps) {
     { colour: string; editedTo: string | null; locked: boolean; sources: number }[]
   >([]);
   const [showBatchFile, setShowBatchFile] = useState(
-    () => localStorage.getItem('dockflow:illustrator:batch-show-file') !== '0',
+    () => readScopedMirror('dockflow:illustrator:batch-show-file') !== '0',
   );
   const [batch, setBatch] = useState<{
     jobId: string;
@@ -81,11 +94,11 @@ export function useExportPanel(props: ExportPanelProps) {
   );
   const persistEdits = (next: Record<string, string>) => {
     setColourEdits(next);
-    localStorage.setItem('dockflow:illustrator:colour-table-edits', JSON.stringify(next));
+    writeScopedMirror('dockflow:illustrator:colour-table-edits', JSON.stringify(next));
   };
   const persistLocks = (next: string[]) => {
     setLockedColours(next);
-    localStorage.setItem('dockflow:illustrator:colour-table-locks', JSON.stringify(next));
+    writeScopedMirror('dockflow:illustrator:colour-table-locks', JSON.stringify(next));
   };
   const selected = selection[0];
 

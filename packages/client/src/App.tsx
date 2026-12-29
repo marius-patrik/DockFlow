@@ -9,6 +9,7 @@ import { CoachMarks } from '@/components/CoachMarks';
 import { ConfirmDialogHost } from '@/components/ConfirmDialogHost';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
+import { DeepLinkHost } from '@/components/DeepLinkHost';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
@@ -34,7 +35,10 @@ import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { useLayoutSync } from '@/hooks/use-layout-sync';
 import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
@@ -353,9 +357,13 @@ function DockflowShell() {
   // apply that account's own local settings before any sync write, so
   // values only ever belong to the current account.
   const shellUserId = session?.user.id ?? null;
+  // Identity is set synchronously during render (idempotent; epoch
+  // bumps only on change) so children rendering after this point —
+  // panel initialisers reading account-scoped mirrors — already see
+  // this account, not the previous render's (PLAN row 63).
+  setCurrentAccount(shellUserId);
   const shellAccountRef = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    setCurrentAccount(shellUserId);
     if (shellAccountRef.current === shellUserId) return;
     const first = shellAccountRef.current === undefined;
     shellAccountRef.current = shellUserId;
@@ -419,15 +427,21 @@ function DockflowShell() {
     applyZenModeAreas(next);
     const values = loadLocalSettings().values;
     if (values['general.zenRestore'] === true) {
-      try {
-        localStorage.setItem('dockflow-zen', next ? '1' : '0');
-      } catch {
-        // storage unavailable: zen simply does not restore
-      }
+      writeScopedMirror('dockflow-zen', next ? '1' : '0');
     }
     if (values['general.zenFullScreen'] === true) {
-      if (next) void document.documentElement.requestFullscreen().catch(() => undefined);
-      else if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+      const fullscreen = next
+        ? document.documentElement.requestFullscreen()
+        : document.fullscreenElement
+          ? document.exitFullscreen()
+          : null;
+      void fullscreen?.catch((error: unknown) => {
+        ignoreCaughtError(
+          'zen fullscreen',
+          error,
+          'browser may deny fullscreen; zen still applies',
+        );
+      });
     }
   }, []);
   const toggleZenRef = useRef(toggleZen);
@@ -435,16 +449,13 @@ function DockflowShell() {
   // Placement to restore when the activity bar is toggled back on.
   const lastPinnedPlacement = useRef('activity-bar');
   useEffect(() => {
+    if (!shellUserId) return;
     if (loadLocalSettings().values['general.zenRestore'] !== true) return;
-    try {
-      if (localStorage.getItem('dockflow-zen') === '1' && !useAppStore.getState().zenMode) {
-        toggleZenRef.current();
-      }
-    } catch {
-      // ignore
+    if (readScopedMirror('dockflow-zen') === '1' && !useAppStore.getState().zenMode) {
+      toggleZenRef.current();
     }
-    // once on launch
-  }, []);
+    // once per account: the scoped key only exists after sign-in
+  }, [shellUserId]);
   useEffect(() => {
     if (!zenMode) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -693,6 +704,7 @@ function DockflowShell() {
       ) : null}
       <NativeUpdateCheck />
       <ConfirmDialogHost />
+      <DeepLinkHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />

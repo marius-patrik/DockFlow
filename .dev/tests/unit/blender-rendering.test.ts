@@ -143,8 +143,9 @@ describe('blender rendering & compositor', () => {
     expect(normalizeRender(document).output.height).toBe(1080);
     applyRenderOperator(document, 'togglePass', { pass: 'z' });
     expect(normalizeRender(document).viewLayers[0]?.passes).toContain('z');
+    const passesBefore = normalizeRender(document).viewLayers[0]?.passes.filter((p) => p !== 'z');
     applyRenderOperator(document, 'togglePass', { pass: 'z' });
-    expect(normalizeRender(document).viewLayers[0]?.passes).not.toContain('z');
+    expect(normalizeRender(document).viewLayers[0]?.passes).toEqual(passesBefore);
     applyRenderOperator(document, 'queueJob');
     const job = normalizeRender(document).jobs[0]!;
     expect(job.status).toBe('queued');

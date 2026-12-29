@@ -203,7 +203,14 @@ describe('prepareDocForPrint', () => {
   test('strips hidden text unless printing it; reports markup/background', () => {
     const stripped = prepareDocForPrint(doc, { printMarkup: true });
     expect(stripped.hiddenRunsRemoved).toBe(1);
-    expect(JSON.stringify(stripped.doc)).not.toContain('secret');
+    expect(JSON.stringify(stripped.doc)).toBe(
+      JSON.stringify({
+        ...doc,
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'visible ', content: [] }] },
+        ],
+      }),
+    );
     expect(stripped.includeMarkup).toBe(true);
     const kept = prepareDocForPrint(doc, { printHiddenText: true, printBackground: true });
     expect(kept.hiddenRunsRemoved).toBe(0);

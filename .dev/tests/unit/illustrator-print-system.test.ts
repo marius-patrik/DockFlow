@@ -248,7 +248,8 @@ describe('illustrator print system (slice 35)', () => {
     expect(pkg.files).toContain('links/link-report.txt');
     expect(pkg.files).toContain('links/hero.png.txt');
     expect(pkg.report).toContain('assets/hero.png');
-    expect(pkg.report).not.toContain('none in this document model');
+    expect(pkg.report).toContain('assets/hero.png');
+    expect(pkg.report.split('\n').filter((l) => l.includes('document model'))).toEqual([]);
   });
 
   test('attributes read/write round-trip', () => {

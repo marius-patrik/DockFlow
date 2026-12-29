@@ -1,13 +1,15 @@
 /**
- * PR screenshots (2026-12-28: "setup something so prs can get
- * screenshots"): CI captures the client surfaces a PR actually
- * changed and posts them inline on the PR, so visual review never
- * depends on an agent remembering to attach evidence — and the owner
- * reviews judgement calls, not click-through error hunting.
+ * UI screenshots (2026-12-28: "setup something so prs can get
+ * screenshots"): CI captures the client surfaces a change actually
+ * touched — on a PR and on every direct `dev` landing push, since
+ * slices land by direct push and never open a PR — so visual review
+ * never depends on an agent remembering to attach evidence, and the
+ * owner reviews judgement calls, not click-through error hunting.
  *
  * Mechanism (.github/workflows/pr-screenshots.yml, non-required so
  * it never blocks landing):
- *   1. --plan maps the PR's changed files to client surfaces
+ *   1. --plan maps the changed files (PR base...head, or the landing
+ *      push's before...after) to client surfaces
  *      (pure, unit-tested below). No UI surface => job skips the
  *      expensive client setup entirely. Behind-base heads skip too:
  *      screenshots of a stale tree would mislead.
@@ -16,12 +18,15 @@
  *      user would, screenshots it, and records per-surface console
  *      errors into manifest.json.
  *   3. PNGs upload as a workflow artifact always; same-repo PRs
- *      also get an upserted PR comment with inline images. GitHub
- *      has no image-attachment API, so inline images live on the
- *      dedicated `screenshots` branch at pr-<n>/<surface>.png
- *      (overwritten per run, cache-busted by head SHA in the
- *      comment) and render via raw.githubusercontent.com. Fork PRs
- *      get the artifact only — their token cannot write here.
+ *      also get an upserted PR comment with inline images, and a
+ *      `dev` landing push uploads to the screenshots branch under
+ *      dev-<short-sha>/ with the inline images in the run's step
+ *      summary, so each landed batch keeps its visual evidence past
+ *      artifact expiry. GitHub has no image-attachment API, so
+ *      inline images live on the dedicated `screenshots` branch
+ *      (cache-busted by head SHA) and render via
+ *      raw.githubusercontent.com. Fork PRs get the artifact only —
+ *      their token cannot write here.
  *
  * Local: bun .dev/scripts/pr-screenshots.ts --base origin/dev --head HEAD
  *        bun .dev/scripts/pr-screenshots.ts --plan --files changed.txt
@@ -236,6 +241,56 @@ export function screenshotComment(input: {
     );
   if (input.artifactUrl) lines.push(`[Workflow artifact](${input.artifactUrl})`, '');
   lines.push('_Updated automatically on every push by the PR screenshots workflow._');
+  return lines.join('\n');
+}
+
+/** Screenshots-branch prefix a `dev` landing batch uploads under. */
+export function devScreenshotPrefix(sha: string): string {
+  return `dev-${sha.slice(0, 9)}`;
+}
+
+/**
+ * Diff base for a capture run. A landing push reports the previous
+ * `dev` tip as its base; a first push (or a missing base) reports
+ * the all-zero SHA, which names no commit — diff the head commit
+ * itself instead of failing the capture.
+ */
+export function resolveDiffBase(base: string | undefined, head: string): string {
+  if (!base || /^0+$/.test(base)) return `${head}^`;
+  return base;
+}
+
+/** Step-summary markdown for a `dev` landing capture. */
+export function screenshotSummary(input: {
+  repo: string;
+  sha: string;
+  captured: CapturedSurface[];
+  omitted: string[];
+}): string {
+  const prefix = devScreenshotPrefix(input.sha);
+  const lines = [
+    '## Dev landing screenshots',
+    '',
+    `Client surfaces changed by this landing batch, captured in CI at \`${input.sha.slice(0, 9)}\` (signed in as the e2e test account).`,
+    '',
+  ];
+  for (const shot of input.captured) {
+    lines.push(`### ${shot.label}`);
+    if (shot.file) {
+      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/${prefix}/${shot.file}?v=${input.sha}`;
+      lines.push(`![${shot.label}](${url})`);
+    } else {
+      lines.push('_Capture failed for this surface — see the workflow artifact/logs._');
+    }
+    if (shot.errors.length > 0)
+      lines.push(`Console errors: ${shot.errors.map((e) => `\`${e.slice(0, 160)}\``).join(', ')}`);
+    lines.push('');
+  }
+  if (input.omitted.length > 0)
+    lines.push(
+      `Capped at ${MAX_SURFACES} surfaces; also changed: ${input.omitted.join(', ')}.`,
+      '',
+    );
   return lines.join('\n');
 }
 
@@ -468,15 +523,16 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
   return captured;
 }
 
-// --- Post to PR --------------------------------------------------------------
+// --- Publish captures --------------------------------------------------------
 
-async function postToPr(input: {
+/** Upload captures to the dedicated screenshots branch under a prefix. */
+async function uploadCaptures(input: {
   repo: string;
-  pr: number;
+  prefix: string;
+  label: string;
   sha: string;
   outDir: string;
   captured: CapturedSurface[];
-  omitted: string[];
 }): Promise<void> {
   // Ensure the dedicated screenshots branch exists (orphan content
   // only ever written by this script; based on dev tip once).
@@ -493,7 +549,7 @@ async function postToPr(input: {
   for (const shot of input.captured) {
     if (!shot.file) continue;
     const content = readFileSync(path.join(input.outDir, shot.file)).toString('base64');
-    const filePath = `pr-${input.pr}/${shot.file}`;
+    const filePath = `${input.prefix}/${shot.file}`;
     const existing = await gh([
       'api',
       `repos/${input.repo}/contents/${filePath}?ref=screenshots`,
@@ -501,7 +557,7 @@ async function postToPr(input: {
       '.sha',
     ]);
     const body: Record<string, string> = {
-      message: `screenshots: PR #${input.pr} ${shot.id} at ${input.sha.slice(0, 9)}`,
+      message: `screenshots: ${input.label} ${shot.id} at ${input.sha.slice(0, 9)}`,
       content,
       branch: 'screenshots',
     };
@@ -513,6 +569,17 @@ async function postToPr(input: {
     if (put.code !== 0) throw new Error(`upload ${filePath} failed`);
     console.log(`pr-screenshots: uploaded ${filePath}`);
   }
+}
+
+async function postToPr(input: {
+  repo: string;
+  pr: number;
+  sha: string;
+  outDir: string;
+  captured: CapturedSurface[];
+  omitted: string[];
+}): Promise<void> {
+  await uploadCaptures({ ...input, prefix: `pr-${input.pr}`, label: `PR #${input.pr}` });
   const runUrl =
     process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
       ? `${process.env.GITHUB_SERVER_URL}/${input.repo}/actions/runs/${process.env.GITHUB_RUN_ID}`
@@ -548,14 +615,36 @@ async function postToPr(input: {
   }
 }
 
+/** Publish a `dev` landing batch: branch upload + run step summary. */
+async function postToDevLanding(input: {
+  repo: string;
+  sha: string;
+  outDir: string;
+  captured: CapturedSurface[];
+  omitted: string[];
+}): Promise<void> {
+  await uploadCaptures({
+    ...input,
+    prefix: devScreenshotPrefix(input.sha),
+    label: `dev landing ${input.sha.slice(0, 9)}`,
+  });
+  const summary = screenshotSummary(input);
+  writeFileSync(path.join(input.outDir, 'summary.md'), summary);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const { appendFileSync } = await import('node:fs');
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
+  }
+  console.log(`pr-screenshots: published dev landing ${input.sha.slice(0, 9)} summary`);
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const arg = (name: string) => {
     const index = args.indexOf(name);
     return index >= 0 ? args[index + 1] : undefined;
   };
-  const base = arg('--base') ?? process.env.PR_BASE_SHA ?? 'origin/dev';
   const head = arg('--head') ?? process.env.PR_HEAD_SHA ?? 'HEAD';
+  const base = resolveDiffBase(arg('--base') ?? process.env.PR_BASE_SHA ?? 'origin/dev', head);
   const filesArg = arg('--files');
   const files = filesArg
     ? readFileSync(filesArg, 'utf8')
@@ -585,7 +674,7 @@ if (import.meta.main) {
   writeFileSync(
     path.join(outDir, 'manifest.json'),
     JSON.stringify(
-      { sha, surfaces: captured, omitted: plan.omitted, uiFiles: plan.uiFiles },
+      { sha, base, surfaces: captured, omitted: plan.omitted, uiFiles: plan.uiFiles },
       null,
       2,
     ),
@@ -597,6 +686,11 @@ if (import.meta.main) {
     const pr = Number(process.env.PR_NUMBER);
     if (!repo || !pr) throw new Error('--post needs GITHUB_REPOSITORY and PR_NUMBER');
     await postToPr({ repo, pr, sha, outDir, captured, omitted: plan.omitted });
+  }
+  if (args.includes('--post-dev')) {
+    const repo = process.env.GITHUB_REPOSITORY;
+    if (!repo) throw new Error('--post-dev needs GITHUB_REPOSITORY');
+    await postToDevLanding({ repo, sha, outDir, captured, omitted: plan.omitted });
   }
   process.exit(ok > 0 ? 0 : 1);
 }

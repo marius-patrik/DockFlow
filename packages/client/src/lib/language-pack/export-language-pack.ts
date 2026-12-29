@@ -10,10 +10,20 @@
  */
 
 import { zipFiles } from '../profile-zip';
+import { buildCanonicalPayload, canonicalNamespaces } from './build-canonical-payload';
 import type { LanguagePack } from './language-pack-types';
 
+export interface ExportLanguagePackOptions {
+  /** `canonical` (default, row 75): contents modules by namespace.
+   * `flat`: one `dockflow/shell` module. From `general.languagePackPayload`. */
+  payload?: 'canonical' | 'flat';
+}
+
 /** Serialise a pack to `.vsix` bytes (a zip Blob). */
-export function exportLanguagePack(pack: LanguagePack): Blob {
+export function exportLanguagePack(
+  pack: LanguagePack,
+  options: ExportLanguagePackOptions = {},
+): Blob {
   const files: Record<string, string> = {};
   const manifest = structuredClone(pack.manifest);
   const localizations = manifest.contributes.localizations.map((localization) => {
@@ -37,13 +47,26 @@ export function exportLanguagePack(pack: LanguagePack): Blob {
     }
     const path = `translations/${localization.languageId}.i18n.json`;
     files[`extension/${path}`] = JSON.stringify(
-      {
-        '': ['Dockflow language pack. Edit freely; reinstall to apply.'],
-        contents: { 'dockflow/shell': messages },
-      },
+      options.payload === 'flat'
+        ? {
+            '': ['Dockflow language pack. Edit freely; reinstall to apply.'],
+            contents: { 'dockflow/shell': messages },
+          }
+        : buildCanonicalPayload(messages),
       null,
       2,
     );
+    if (options.payload !== 'flat') {
+      manifest.dockflow = {
+        ...manifest.dockflow,
+        localization: {
+          ...manifest.dockflow?.localization,
+          formatVersion: 1,
+          messageFormat: pack.messageFormat,
+          namespaces: canonicalNamespaces(messages),
+        },
+      };
+    }
     return { ...localization, translations: [{ id: 'dockflow.dockflow', path: `./${path}` }] };
   });
   manifest.contributes = { ...manifest.contributes, localizations };

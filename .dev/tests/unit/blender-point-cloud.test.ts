@@ -107,8 +107,9 @@ describe('point cloud objects', () => {
       newName: 'selected',
     });
     expect(cloud.attributes.map((attribute) => attribute.name)).toContain('selected');
+    const keptNames = cloud.attributes.map((a) => a.name).filter((n) => n !== 'selected');
     cloud = applyPointCloudOperator(cloud, { type: 'deleteAttribute', name: 'selected' });
-    expect(cloud.attributes.map((attribute) => attribute.name)).not.toContain('selected');
+    expect(cloud.attributes.map((attribute) => attribute.name)).toEqual(keptNames);
   });
 
   test('normalize pads attributes and repairs values', () => {

@@ -98,6 +98,8 @@ export function FlowPanel() {
     onModelChange: (model: VisualModel) => void;
     registerFlush: (flush: (() => void) | null) => void;
     onOpenCode: () => void;
+    documentKey?: string;
+    peerName?: string;
   }> | null>(null);
   const visualFlushRef = useRef<(() => void) | null>(null);
   const latestCodeRef = useRef('');
@@ -703,6 +705,8 @@ export function FlowPanel() {
               visualFlushRef.current = flush;
             }}
             onOpenCode={() => switchMode('code')}
+            documentKey={current.key}
+            peerName={session?.user?.name ?? session?.user?.email ?? 'Editor'}
           />
         ) : (
           <div className="flex h-full items-center justify-center">

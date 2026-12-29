@@ -60,8 +60,7 @@ describe('video access modules (§36)', () => {
   test('credentials are stripped from display', () => {
     const result = classifyAccess('https://user:secret@x.test/v.mp4');
     expect(result.hasCredentials).toBe(true);
-    expect(result.displayUrl).not.toContain('secret');
-    expect(result.displayUrl).not.toContain('user');
+    expect(result.displayUrl).toBe('https://x.test/v.mp4');
   });
 
   test('errors map to human messages with actions', () => {

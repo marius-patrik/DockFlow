@@ -116,10 +116,7 @@ describe('erasers, lasso, format, ruler, replay', () => {
   test('segment eraser removes crossing segments', () => {
     const result = eraseInk(drawing([line]), 'segment', { x: 15, y: 10 }, 2);
     const xs = result.strokes.flatMap((s) => s.points.map((p) => p.x));
-    expect(xs).not.toContain(10);
-    expect(xs).not.toContain(20);
-    expect(xs).toContain(0);
-    expect(xs).toContain(40);
+    expect(xs).toEqual([0, 30, 40]);
   });
 
   test('lasso selects strokes inside the polygon', () => {

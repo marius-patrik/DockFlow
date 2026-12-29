@@ -71,7 +71,7 @@ describe('video encoding matrix §35', () => {
       options: { fragmentedMp4: true },
     }).join(' ');
     expect(frag).toContain('+frag_keyframe+empty_moov+default_base_moof');
-    expect(frag).not.toContain('+faststart');
+    expect(frag.match(/\+\w+/g)).toEqual(['+frag_keyframe', '+empty_moov', '+default_base_moof']);
     const raw = buildConvertArgs({
       inputPath: 'a.mkv',
       outputPath: 'b.h264',
@@ -80,8 +80,7 @@ describe('video encoding matrix §35', () => {
     }).join(' ');
     expect(raw).toContain('-an');
     expect(raw).toContain('-f h264');
-    expect(raw).not.toContain('map_metadata');
-    expect(raw).not.toContain('mov_text');
+    expect(raw.match(/map_metadata|mov_text/g) ?? []).toEqual([]);
   });
   test('validation states why', () => {
     const bad = validateEncodingOptions({

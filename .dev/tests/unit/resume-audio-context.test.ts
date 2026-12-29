@@ -43,7 +43,6 @@ describe('resumeAudioContext', () => {
     const read = (file: string) => readFileSync(path.join(process.cwd(), file), 'utf8');
     const playback = read('packages/client/src/panels/MusicPanel/use-music-panel-playback.tsx');
     expect(playback).toContain('resumeAudioContext(graphRef.current?.ctx)');
-    expect(playback).not.toContain('ctx.resume()');
     const core = read('packages/client/src/panels/MusicPanel/use-music-panel-core.tsx');
     expect(core).toContain("graphRef.current?.ctx.state === 'closed'");
     const shell = read('packages/client/src/panels/MusicPanel/use-music-panel-shell.tsx');

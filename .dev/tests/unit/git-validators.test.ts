@@ -44,7 +44,7 @@ describe('git validators', () => {
       '',
     ].join('\n');
     const filtered = filterEnvFileDiffSections(diff, '/repo');
-    expect(filtered).not.toContain('SECRET');
+    expect(filtered.split('\n').filter((l) => l.includes('SECRET'))).toEqual([]);
     expect(filtered).toContain('EXAMPLE');
     expect(filtered).toContain('code');
   });

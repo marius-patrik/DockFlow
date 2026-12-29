@@ -208,7 +208,7 @@ describe('apply + serialize round-trip', () => {
       { ...base, effectiveWhenClauses: { 'palette.open': '' } },
       false,
     );
-    expect(clearedText).not.toContain('"when"');
+    expect(JSON.parse(clearedText)).toEqual([{ key: 'ctrl+shift+p', command: 'palette.open' }]);
     const clearedApplied = applyKeybindingsEntries(
       parseKeybindingsJson(clearedText, known).entries,
       base,

@@ -18,8 +18,8 @@ describe('duplicate settings removed (2026-12-28)', () => {
     const fields = SETTINGS_SCHEMA.sections.flatMap((section) => section.fields);
     const keys = fields.map((field) => field.key);
     expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.filter((key) => (REMOVED as readonly string[]).includes(key))).toEqual([]);
     for (const key of REMOVED) {
-      expect(keys).not.toContain(key);
       expect(SETTING_DEFAULTS).not.toHaveProperty(key);
     }
     const scoped = SETTINGS_SCHEMA.sections

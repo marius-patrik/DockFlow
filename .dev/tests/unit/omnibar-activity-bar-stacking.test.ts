@@ -26,9 +26,11 @@ describe('activity-bar omnibar stacking', () => {
     );
     expect(rule?.[1]).toContain('overflow: visible');
     // No clipping rule may target the horizontal bar itself.
-    expect(css).not.toContain(
-      '[data-pinned-surface="activity-bar-horizontal"][data-rail-overflow="scroll"]',
-    );
+    expect(
+      css.match(
+        /\[data-pinned-surface="activity-bar-horizontal"\]\[data-rail-overflow="scroll"\]/g,
+      ) ?? [],
+    ).toEqual([]);
   });
 
   test('rail overflow scrolls/clips on the inner rail, not the bar', () => {

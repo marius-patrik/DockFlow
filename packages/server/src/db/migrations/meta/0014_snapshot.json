@@ -1,5 +1,5 @@
 {
-  "id": "7f345f8a-96a7-49e3-b938-eb325105b009",
+  "id": "d1c0e3bb-3459-4b84-9e32-7c7701fe45a3",
   "prevId": "f583b525-2efe-4ca4-84a5-eb40758d9445",
   "version": "7",
   "dialect": "postgresql",
@@ -5465,12 +5465,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "blob_sha": {
-          "name": "blob_sha",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "format": {
           "name": "format",
           "type": "text",
@@ -5697,21 +5691,6 @@
           "method": "btree",
           "with": {}
         },
-        "music_tracks_blob_idx": {
-          "name": "music_tracks_blob_idx",
-          "columns": [
-            {
-              "expression": "blob_sha",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_tracks_extended_metadata_gin_idx": {
           "name": "music_tracks_extended_metadata_gin_idx",
           "columns": [
@@ -5737,15 +5716,6 @@
           "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "music_tracks_blob_sha_blobs_sha256_fk": {
-          "name": "music_tracks_blob_sha_blobs_sha256_fk",
-          "tableFrom": "music_tracks",
-          "tableTo": "blobs",
-          "columnsFrom": ["blob_sha"],
-          "columnsTo": ["sha256"],
-          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -6369,6 +6339,12 @@
           "primaryKey": true,
           "notNull": true
         },
+        "uuid_id": {
+          "name": "uuid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -6423,6 +6399,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "video_bookmarks_uuid_id_idx": {
+          "name": "video_bookmarks_uuid_id_idx",
+          "columns": [
+            {
+              "expression": "uuid_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6463,12 +6454,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "blob_sha": {
-          "name": "blob_sha",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "title": {
           "name": "title",
@@ -6636,21 +6621,6 @@
           "method": "btree",
           "with": {}
         },
-        "video_library_items_blob_idx": {
-          "name": "video_library_items_blob_idx",
-          "columns": [
-            {
-              "expression": "blob_sha",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "video_library_items_tags_gin_idx": {
           "name": "video_library_items_tags_gin_idx",
           "columns": [
@@ -6676,15 +6646,6 @@
           "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "video_library_items_blob_sha_blobs_sha256_fk": {
-          "name": "video_library_items_blob_sha_blobs_sha256_fk",
-          "tableFrom": "video_library_items",
-          "tableTo": "blobs",
-          "columnsFrom": ["blob_sha"],
-          "columnsTo": ["sha256"],
-          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },

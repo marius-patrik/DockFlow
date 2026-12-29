@@ -77,7 +77,9 @@ describe('builtin profiles', () => {
       | { hiddenRegions?: string[]; regions?: Record<string, { elementId: string }[]> }
       | undefined;
     expect(macShell?.hiddenRegions).toContain('statusbar');
-    expect(macShell?.hiddenRegions).not.toContain('titlebar');
+    expect(macShell?.hiddenRegions?.filter((r) => r === 'titlebar' || r === 'statusbar')).toEqual([
+      'statusbar',
+    ]);
     expect(macShell?.regions?.titlebar?.length).toBeGreaterThan(0);
     // Account control survives the sidebar removal (titlebar on macOS).
     expect(macShell?.regions?.titlebar?.some((e) => e.elementId === 'account-menu')).toBe(true);

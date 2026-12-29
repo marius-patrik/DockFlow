@@ -15,7 +15,6 @@ import {
   readableFormats,
   scanDocumentFeatures,
   sniffFormat,
-  writableFormats,
 } from '../../../packages/client/src/lib/document/file-formats';
 
 const zipWith = (marker: string) =>
@@ -57,7 +56,7 @@ describe('format registry (§22)', () => {
       expect(format?.note.length).toBeGreaterThan(10);
     }
     expect(readableFormats().map((f) => f.id)).toContain('docx');
-    expect(writableFormats().map((f) => f.id)).not.toContain('docm');
+    expect(DOCUMENT_FORMATS.find((f) => f.id === 'docm')?.write).toBe('none');
   });
 
   test('extension lookup is case-insensitive and alias-aware', () => {

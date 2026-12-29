@@ -31,7 +31,9 @@ describe('ssh login settings', () => {
   test('defaults are TOFU-ask, no agent forwarding, no secret fields', () => {
     expect(DEFAULT_SSH_LOGIN_SETTINGS.strictHostKeyChecking).toBe('ask');
     expect(DEFAULT_SSH_LOGIN_SETTINGS.forwardAgent).toBe(false);
-    expect(Object.keys(DEFAULT_SSH_LOGIN_SETTINGS).join()).not.toMatch(/pass|secret/i);
+    expect(Object.keys(DEFAULT_SSH_LOGIN_SETTINGS).filter((k) => /pass|secret/i.test(k))).toEqual(
+      [],
+    );
   });
 
   test('normalisation clamps junk and rejects secret-bearing keys', () => {
@@ -50,7 +52,7 @@ describe('ssh login settings', () => {
     expect(settings.strictHostKeyChecking).toBe('ask');
     expect(settings.forwardAgent).toBe(false);
     expect(rejectedSecretKeys.sort()).toEqual(['passphrase', 'password']);
-    expect(JSON.stringify(settings)).not.toContain('hunter2');
+    expect(settings).toEqual({ ...DEFAULT_SSH_LOGIN_SETTINGS, localForwardPort: 16000 });
     expect(normalizeSshLoginSettings('junk').settings).toEqual(DEFAULT_SSH_LOGIN_SETTINGS);
   });
 });
@@ -72,8 +74,10 @@ describe('ssh bootstrap plan', () => {
   test('system-login: no BatchMode, OpenSSH owns the password prompt', () => {
     const result = buildSshBootstrapPlan(entry({ authMethod: 'system-login' }), 'tunnel');
     if (!result.ok) throw new Error(result.errors.join());
-    expect(result.plan.argv).not.toContain('BatchMode=yes');
-    expect(result.plan.argv.join(' ')).not.toMatch(/password=/i);
+    expect(result.plan.argv.filter((a) => a.startsWith('BatchMode'))).toEqual([]);
+    expect(result.plan.argv).toContain(
+      'PreferredAuthentications=keyboard-interactive,password,publickey',
+    );
     expect(result.plan.interactive).toBe(true);
     expect(result.plan.argv).toContain('-N');
     expect(result.plan.argv).toContain('15173:127.0.0.1:8443');

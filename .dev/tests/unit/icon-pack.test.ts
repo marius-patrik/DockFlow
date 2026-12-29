@@ -50,7 +50,7 @@ describe('icon pack (STYLING-ENGINE §F)', () => {
         }),
       },
     ]);
-    expect(pack?.icons[0]?.svg).not.toContain('<script');
+    expect(pack?.icons[0]?.svg.match(/<\w+/g)).toEqual(['<svg', '<path']);
     expect(pack?.icons[0]?.svg).toContain('<path');
   });
 

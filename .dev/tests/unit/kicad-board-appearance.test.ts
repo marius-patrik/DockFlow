@@ -71,10 +71,10 @@ describe('kicad board appearance (slice 33)', () => {
     const copper = builtinLayerPresets(setup).find((preset) => preset.name === 'Copper only');
     const hidden = applyLayerPreset(setup, copper as never);
     expect(hidden).toContain('F.SilkS');
-    expect(hidden).not.toContain('F.Cu');
+    expect(hidden.filter((l) => l === 'F.Cu')).toEqual([]);
     const saved = saveLayerPreset(setup, 'Mine', ['B.Cu']);
     expect(saved.layerPresets?.[0]?.visible).toContain('F.Cu');
-    expect(saved.layerPresets?.[0]?.visible).not.toContain('B.Cu');
+    expect(saved.layerPresets?.[0]?.visible.filter((l) => l === 'B.Cu')).toEqual([]);
   });
 
   test('magnetic snap priority + grid fallback + toggles', () => {

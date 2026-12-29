@@ -1,8 +1,5 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 /** Persisted diagram editor mode; visual is the default. */
 export function loadDiagramMode(): 'visual' | 'code' {
-  try {
-    return localStorage.getItem('dockflow-diagram-mode') === 'code' ? 'code' : 'visual';
-  } catch {
-    return 'visual';
-  }
+  return readScopedMirror('dockflow-diagram-mode') === 'code' ? 'code' : 'visual';
 }

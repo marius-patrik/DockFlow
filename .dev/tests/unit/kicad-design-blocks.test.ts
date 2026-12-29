@@ -81,7 +81,7 @@ describe('design blocks', () => {
     expect(Math.min(...block.symbols.map((s) => s.x))).toBe(0);
     expect(block.instanceFields.R1).toContain('Tolerance');
     expect(block.previewSvg).toContain('R1');
-    expect(block.previewSvg).not.toContain('<filter>');
+    expect(block.previewSvg.match(/<filter>/g) ?? []).toEqual([]);
     expect(block.embeddedSymbols.length).toBeGreaterThan(0);
   });
 

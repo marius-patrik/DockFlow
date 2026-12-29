@@ -176,7 +176,7 @@ describe('cad cam engine', () => {
     expect(fanuc.gcode).toContain('M6');
     expect(fanuc.gcode).toContain('M30');
     const grbl = postProcessCam({ setup: current, result, options: { postId: 'grbl' } });
-    expect(grbl.gcode).not.toContain('G83');
+    expect(grbl.gcode.match(/G8\d/g)).toEqual(['G80']);
     expect(grbl.gcode).toContain('M2');
     const sheet = camSetupSheet({ design, setup: current, result });
     expect(sheet).toContain('Setup sheet: Setup 1');

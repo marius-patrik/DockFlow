@@ -161,8 +161,7 @@ describe('cad viewport interaction slice 35', () => {
     const suppressed = applyBrowserOp(design(), { op: 'suppress', id: 'c1', suppressed: true });
     expect(suppressed.design.components?.[0]?.suppressed).toBe(true);
     const isolated = applyBrowserOp(design(), { op: 'isolate', id: 'c1' });
-    expect(isolated.hiddenIds).not.toContain('c1');
-    expect(isolated.hiddenIds).toContain('ex1');
+    expect(isolated.hiddenIds.filter((id) => id === 'c1' || id === 'ex1')).toEqual(['ex1']);
   });
 
   test('marking menu, shortcut bar and command search use the catalogue', () => {

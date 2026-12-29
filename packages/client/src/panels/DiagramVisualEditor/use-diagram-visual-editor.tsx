@@ -27,6 +27,7 @@ import { toRfEdges } from '@/components/diagram/to-rf-edges';
 import { toRfNodes } from '@/components/diagram/to-rf-nodes';
 import { useDiagramContributions } from '@/components/diagram/use-diagram-contributions';
 import { toast } from '@/components/ui/toast';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
 import { nextDiagramSelection } from '@/lib/diagram/next-diagram-selection';
 import {
@@ -50,6 +51,9 @@ export interface DiagramVisualEditorProps {
   /** FlowPanel registers a flush so export/mode-switch never use stale code. */
   registerFlush: (flush: (() => void) | null) => void;
   onOpenCode: () => void;
+  /** Real-time cursor room (row 79): same diagram = same key. */
+  documentKey?: string;
+  peerName?: string;
 }
 
 export function useDiagramVisualEditor({
@@ -144,7 +148,7 @@ export function useDiagramVisualEditor({
 
   useEffect(() => {
     try {
-      localStorage.setItem('dockflow-diagram-visual-prefs', JSON.stringify(prefs));
+      writeScopedMirror('dockflow-diagram-visual-prefs', JSON.stringify(prefs));
     } catch {
       // prefs are best-effort
     }

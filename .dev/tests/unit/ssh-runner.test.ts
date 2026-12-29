@@ -73,7 +73,8 @@ describe('TOFU known-host-key persistence', () => {
       { serverId: 'a', fingerprint: FP, target: null, trustedAt: 1 },
     ]);
     trustKnownHostKey({ serverId: 'b', fingerprint: FP2 }, storage);
-    expect(storage.dump()).not.toContain('hunter2');
+    expect(JSON.parse(storage.dump())).toEqual(expect.anything());
+    expect(storage.dump().split('hunter2')).toHaveLength(1);
     storage.seed('dockflow.known-host-keys.v1', '{not json');
     expect(loadKnownHostKeys(storage)).toEqual([]);
   });

@@ -239,9 +239,11 @@ describe('shipped profile context menus', () => {
         const ids = resolveContextMenuSections(scope, config, CONTEXT_MENU_SECTIONS).map(
           (section) => section.id,
         );
-        for (const shell of ['window', 'layout', 'view', 'app', 'panel', 'contributions']) {
-          expect(ids).not.toContain(shell);
-        }
+        expect(
+          ids.filter((id) =>
+            ['window', 'layout', 'view', 'app', 'panel', 'contributions'].includes(id),
+          ),
+        ).toEqual([]);
         expect(ids).toContain('clipboard');
       }
     }

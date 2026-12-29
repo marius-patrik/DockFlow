@@ -232,7 +232,7 @@ describe('illustrator web export (slice 9)', () => {
       fontMode: 'system',
       embedImages: true,
     });
-    expect(optimized).not.toContain('\n');
+    expect(optimized.split('\n')).toHaveLength(1);
     expect(optimized).toContain('<style>');
     expect(animatedSvgMarkup(svg, 'pulse')).toContain('@keyframes dockflow-anim');
   });

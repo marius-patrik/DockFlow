@@ -36,7 +36,7 @@ export interface VectorMenuContext {
   pathfinderOp: (op: PathfinderOp) => Promise<void>;
   offsetSelection: () => Promise<void>;
   outlineStrokeSelection: () => Promise<void>;
-  promptNumber: (label: string, fallback: number) => number | null;
+  promptNumber: (label: string, fallback: number) => Promise<number | null>;
   applyToSelection: (
     label: string,
     fn: (nodes: VectorNode[]) => VectorNode[],
@@ -149,8 +149,8 @@ export function buildVectorMenuItems(ctx: VectorMenuContext): ToolbarAction[] {
         {
           id: 'illustrator.simplify',
           label: 'Simplify…',
-          onSelect: () => {
-            const precision = promptNumber('Simplify precision % (0-100)', 80);
+          onSelect: async () => {
+            const precision = await promptNumber('Simplify precision % (0-100)', 80);
             if (precision !== null)
               applyToSelection('Simplify', (nodes) =>
                 nodes.map((n) =>
@@ -245,8 +245,8 @@ export function buildVectorMenuItems(ctx: VectorMenuContext): ToolbarAction[] {
         {
           id: 'illustrator.rotate',
           label: 'Rotate…',
-          onSelect: () => {
-            const angle = promptNumber('Rotate angle (degrees)', 45);
+          onSelect: async () => {
+            const angle = await promptNumber('Rotate angle (degrees)', 45);
             if (angle !== null)
               transformSelection(`Rotate ${angle}°`, (nodes) =>
                 rotateMatrix(angle, selectionCentre(nodes)),
@@ -256,8 +256,8 @@ export function buildVectorMenuItems(ctx: VectorMenuContext): ToolbarAction[] {
         {
           id: 'illustrator.scale',
           label: 'Scale…',
-          onSelect: () => {
-            const percent = promptNumber('Scale %', 150);
+          onSelect: async () => {
+            const percent = await promptNumber('Scale %', 150);
             if (percent !== null)
               transformSelection(`Scale ${percent}%`, (nodes) =>
                 scaleMatrix(percent / 100, percent / 100, selectionCentre(nodes)),
@@ -267,8 +267,8 @@ export function buildVectorMenuItems(ctx: VectorMenuContext): ToolbarAction[] {
         {
           id: 'illustrator.shear',
           label: 'Shear…',
-          onSelect: () => {
-            const angle = promptNumber('Shear angle (degrees)', 15);
+          onSelect: async () => {
+            const angle = await promptNumber('Shear angle (degrees)', 15);
             if (angle !== null)
               transformSelection(`Shear ${angle}°`, (nodes) =>
                 shearMatrix(angle, 'horizontal', selectionCentre(nodes)),
@@ -294,10 +294,10 @@ export function buildVectorMenuItems(ctx: VectorMenuContext): ToolbarAction[] {
         {
           id: 'illustrator.transform-each',
           label: 'Transform Each…',
-          onSelect: () => {
-            const rotate = promptNumber('Transform each: rotate degrees', 15);
+          onSelect: async () => {
+            const rotate = await promptNumber('Transform each: rotate degrees', 15);
             if (rotate === null) return;
-            const scale = promptNumber('Transform each: scale %', 110);
+            const scale = await promptNumber('Transform each: scale %', 110);
             if (scale === null) return;
             applyToSelection('Transform each', (nodes) =>
               transformEach(nodes, { rotate, scaleX: scale, scaleY: scale }),

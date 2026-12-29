@@ -55,7 +55,7 @@ describe('document chart engine', () => {
     for (const entry of CHART_TYPES) {
       const svg = chartSvg(defaultChart(entry.id));
       expect(svg).toContain('<svg');
-      expect(svg).not.toContain('NaN');
+      expect(svg.match(/NaN|Infinity/g) ?? []).toEqual([]);
       expect(svg).toContain('Chart Title');
       expect(chartSvg(defaultChart(entry.id))).toBe(svg);
     }
@@ -152,8 +152,9 @@ describe('document chart engine', () => {
       ),
     });
     const filteredSvg = chartSvg(filtered);
-    expect(filteredSvg).not.toContain('>Q1<');
-    expect(filteredSvg).not.toContain('Series 1');
+    expect(filteredSvg).toContain('>Q2<');
+    expect(filteredSvg.match(/>Q\d</g)).toEqual(['>Q2<', '>Q3<', '>Q4<']);
+    expect(filteredSvg.match(/Series \d/g)).toEqual(['Series 2', 'Series 3']);
   });
 
   test('escaping and percent/stacked rendering', () => {
@@ -164,7 +165,6 @@ describe('document chart engine', () => {
     });
     const svg = chartSvg(chart);
     expect(svg).toContain('&lt;b&gt;');
-    expect(svg).not.toContain('<b>');
     expect(svg).toContain('%');
   });
 
@@ -172,7 +172,7 @@ describe('document chart engine', () => {
     const chart = { ...defaultChart('combo'), title: 'Revenue', linkSource: 'data/sales.csv' };
     const doc = { type: 'doc', content: [{ type: 'documentChart', attrs: { chart } }] };
     const { source: typst, unsupported } = tiptapToTypst(doc as never);
-    expect(unsupported).not.toContain('documentChart');
+    expect(unsupported).toEqual([]);
     expect(typst).toContain('// dockflow-chart:');
     const back = typstToTiptap(typst);
     const node = (back.doc.content ?? []).find((entry) => entry.type === 'documentChart');

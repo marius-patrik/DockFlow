@@ -12,6 +12,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { downloadBackupExport } from '@/lib/backup/download-backup-export';
 import { restoreBackupEntries } from '@/lib/backup/restore-backup-entries';
 import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';
@@ -76,11 +78,11 @@ export function HelpCenterDialog({
   const restoreInputRef = useRef<HTMLInputElement>(null);
   const [listQuery, setListQuery] = useState('');
   const [tutorials, setTutorials] = useState<TutorialProgress>(() =>
-    parseTutorialProgress(localStorage.getItem('dockflow-panel-tutorials-v1')),
+    parseTutorialProgress(readScopedMirror('dockflow-panel-tutorials-v1')),
   );
   const persistTutorials = (next: TutorialProgress) => {
     setTutorials(next);
-    localStorage.setItem('dockflow-panel-tutorials-v1', JSON.stringify(next));
+    writeScopedMirror('dockflow-panel-tutorials-v1', JSON.stringify(next));
   };
   const bundle = useMemo(
     () =>

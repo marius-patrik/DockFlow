@@ -148,7 +148,7 @@ describe('kicad project home (slice 41)', () => {
 
     // Default board stays paper-only (no empty title_block node).
     expect(serializeBoard(emptyBoard())).toContain('(paper "A4")');
-    expect(serializeBoard(emptyBoard())).not.toContain('title_block');
+    expect(serializeBoard(emptyBoard()).match(/\(title_block/g) ?? []).toEqual([]);
 
     expect(titleBlockDiff(emptySchematic().pageSetup, schematic.pageSetup).sort()).toEqual([
       'comments',

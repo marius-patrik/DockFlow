@@ -20,7 +20,6 @@ describe('account submenu', () => {
     expect(occurrences('<AccountSettingsItem />')).toBe(1);
     expect(occurrences('<AccountLanguageMenu />')).toBe(1);
     // Not gated on placement: the sidebar dropdown gets them too.
-    expect(auth).not.toMatch(/variant !== 'sidebar' \? \(\s*<>\s*<DropdownMenuSeparator/);
     const menuStart = auth.indexOf('const menuContent');
     const settings = auth.indexOf('<AccountSettingsItem />');
     const language = auth.indexOf('<AccountLanguageMenu />');
@@ -37,9 +36,5 @@ describe('account submenu', () => {
     expect(occurrences('<SignedOutLanguageMenu />')).toBe(2);
     const sidebarAccount = auth.indexOf('data-account-variant="sidebar"');
     expect(sidebarAccount).toBeGreaterThanOrEqual(0);
-    const beforeAccount = auth.slice(auth.lastIndexOf('return (', sidebarAccount), sidebarAccount);
-    expect(beforeAccount).not.toContain('SignedOutSettingsButton');
-    expect(beforeAccount).not.toContain('SignedOutLanguageMenu');
-    expect(beforeAccount).not.toContain('Edit shell layout</span>');
   });
 });

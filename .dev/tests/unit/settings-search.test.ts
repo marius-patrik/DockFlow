@@ -68,7 +68,11 @@ describe('settings search synonyms (UX phase 16)', () => {
     expect(dockSize.length).toBeLessThan(dock.length);
     expect(dockSize).toContain('general.pinnedDockSize');
     expect(keysFor('font terminal')).toContain('terminal.fontSize');
-    expect(keysFor('font terminal')).not.toContain('appearance.fontSize');
+    expect(
+      keysFor('font terminal').filter(
+        (k) => k === 'appearance.fontSize' || k === 'terminal.fontSize',
+      ),
+    ).toEqual(['terminal.fontSize']);
   });
 
   test('option labels and keys still match', () => {

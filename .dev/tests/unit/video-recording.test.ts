@@ -160,6 +160,6 @@ describe('logo + bitmap burn-in overlays', () => {
     expect(args).toContain('-filter_complex');
     expect(args).toContain('[vout]');
     expect(args.join(' ')).toContain('[0:2]overlay');
-    expect(args).not.toContain('-vf');
+    expect(args.filter((a) => a === '-vf' || a === '-filter_complex')).toEqual(['-filter_complex']);
   });
 });

@@ -563,7 +563,7 @@ digest-verified, audited in the upload transaction) and the GC job
 (hourly maintenance in `packages/server/src/db-maintenance.ts`, advisory-locked
 against concurrent uploads) are wired and integration-tested
 (`.dev/scripts/db-wiring-smoke.ts`). Music/video registration is wired
-(migration `0014_blobs_register_media` adds nullable `blob_sha` FKs;
+(migration `0015_blobs_register_media` adds nullable `blob_sha` FKs;
 `packages/server/src/blob-register-media.ts` registers existing bytes
 by hardlink into the store from maintenance before GC, GC counts
 music/video references, and the music import writer catalogues its

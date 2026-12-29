@@ -167,7 +167,7 @@ describe('remote server registry ops + session', () => {
     expect(keyPlan?.sshArgv?.at(-1)).toBe('user@host.example.ts.net');
     expect(keyPlan?.interactive).toBe(false);
     const systemPlan = planRemoteServerLogin({ ...forwarded, authMethod: 'system-login' });
-    expect(systemPlan?.sshArgv).not.toContain('BatchMode=yes');
+    expect(systemPlan?.sshArgv?.filter((a) => a.startsWith('BatchMode'))).toEqual([]);
     expect(systemPlan?.interactive).toBe(true);
     expect(planRemoteServerLogin({ ...forwarded, ssh: null })).toBeNull();
     expect(planRemoteServerLogin(forwarded, { localForwardPort: 70000 })).toBeNull();
@@ -204,7 +204,20 @@ describe('remote server registry ops + session', () => {
       activeServerId: 'mac',
     } as never;
     expect(saveRemoteServerRegistry(poisoned, storage)).toBe(true);
-    expect([...backing.values()][0]).not.toContain('hunter2');
+    const stored = JSON.parse([...backing.values()][0] ?? '{}');
+    expect(stored.activeServerId).toBe('mac');
+    expect(stored.servers).toHaveLength(1);
+    expect(Object.keys(stored.servers[0]).sort()).toEqual([
+      'authMethod',
+      'color',
+      'icon',
+      'id',
+      'name',
+      'origin',
+      'ssh',
+      'transport',
+    ]);
+    expect(stored.servers[0].origin).toBe('https://host.example.ts.net:8443');
   });
 
   test('health probe reports reachability honestly', async () => {

@@ -33,7 +33,7 @@ describe('repo community files', () => {
     } else {
       // No licence file: README must not imply reuse rights by
       // naming a licence that does not exist.
-      expect(readme).not.toMatch(/AGPL|GPL|MIT|Apache/);
+      expect(readme.match(/AGPL|GPL|MIT|Apache/g) ?? []).toEqual([]);
     }
   });
 

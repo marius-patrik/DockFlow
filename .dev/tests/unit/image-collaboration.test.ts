@@ -92,7 +92,10 @@ describe('image collaboration roles + invites (§24)', () => {
       links: state.links.map((l) => ({ ...l, revokedAt: now.toISOString() })),
     };
     expect(redeemableLink(revoked, hash, now)).toBeNull();
-    expect(JSON.stringify(state)).not.toContain('token-plaintext');
+    expect(state.links.map((l) => Object.keys(l).sort())).toEqual([
+      expect.arrayContaining(['tokenHash']),
+    ]);
+    expect(JSON.stringify(state).split('token-plaintext')).toHaveLength(1);
   });
 });
 
