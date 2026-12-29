@@ -327,7 +327,7 @@ export function useSlidePanelCore() {
         setSlideIndex(visibleIndexes[0] ?? slideIndex);
         setPresentStep(0);
       } else if (direction === 1) {
-        endShow();
+        void endShow();
       }
     },
     [

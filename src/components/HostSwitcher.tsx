@@ -50,12 +50,15 @@ function useHosts() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
-  const invalidate = () => queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  const invalidate = () => {
+    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  };
   const setActive = useMutation(
     trpc.hosts.setActive.mutationOptions({
       onSuccess: (_data, variables) => {
         invalidate();
-        queryClient.invalidateQueries();
+        // Host-bound surfaces refetch against the new host.
+        void queryClient.invalidateQueries();
         const host = list.data?.hosts.find((entry) => entry.id === variables.hostId);
         toast.add({ title: t('hosts.switched', { name: host?.name ?? 'Local' }) });
       },
@@ -207,7 +210,9 @@ function ManageHostsDialog({
     port: '22',
     defaultPath: '',
   });
-  const invalidate = () => queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  const invalidate = () => {
+    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  };
   const [submitted, setSubmitted] = useState(false);
   const validationMessages = {
     required: t('formFieldRequired'),
