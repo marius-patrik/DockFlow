@@ -10,7 +10,7 @@ import {
   resetPictureFormat,
   resizePicture,
   validatePictureInsert,
-} from '../../../src/lib/document/picture-format';
+} from '../../../packages/client/src/lib/document/picture-format';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 

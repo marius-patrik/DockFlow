@@ -27,7 +27,7 @@ import {
   symmetryPoints,
   TOOL_OPTIONS_CATALOGUE,
   zoomScale,
-} from '../../../src/lib/image-options';
+} from '../../../packages/client/src/lib/image-options';
 
 describe('image options catalogue (§30)', () => {
   test('covers every §30 tool group with unique tools and valid defaults', () => {

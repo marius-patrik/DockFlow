@@ -4,7 +4,7 @@ Status: implemented 2026-12-27. Parity §3 SmartArt boxes.
 
 ## Contract
 
-- Pure engine `src/lib/document/smartart.ts`, shared by the editor bar,
+- Pure engine `packages/client/src/lib/document/smartart.ts`, shared by the editor bar,
   the node view and server `document.insert.smartArt*` (auto-MCP, so
   agents build/edit graphics through the identical model).
 - Layout catalogue as data: 8 Word categories (list, process, cycle,

@@ -13,8 +13,8 @@ directions are the load-bearing part). Plain PostgreSQL stays
 
 - Stack: embedded PostgreSQL (`.postgres-data/`), `drizzle-orm`
   0.45.4 + `drizzle-kit` 0.31.11, `pg` Pool via
-  `drizzle-orm/node-postgres` (`src/db/index.ts`), Better Auth 1.7.
-- ~35 tables in `src/db/{schema,auth-schema,browser-schema,
+  `drizzle-orm/node-postgres` (`packages/client/src/db/index.ts`), Better Auth 1.7.
+- ~35 tables in `packages/client/src/db/{schema,auth-schema,browser-schema,
   clipboard-schema,document-schema,github-auth-schema,
   keychain-schema,pdf-schema}.ts`. Every app table is scoped by
   `user_id text` FK → `user.id` (Better Auth text ids) `ON DELETE
@@ -26,7 +26,7 @@ directions are the load-bearing part). Plain PostgreSQL stays
   one-row-per-user jsonb; music/video are partially normalized with
   jsonb extension columns; bytes live on disk (`data/music/objects`,
   video paths) with path strings in rows.
-- Schema changes ship via `db:push`; no `src/server/db/migrations/` migrations
+- Schema changes ship via `db:push`; no `packages/server/src/db/migrations/` migrations
   directory exists yet. Indexes are sparse (music tracks,
   document_states, auth). Save conflicts use the `baseUpdatedAt`
   precondition (async-ownership contract). Timestamps are
@@ -84,8 +84,8 @@ realtime/indexing/jobs; generated, reviewed migrations only.
 - **Naming.** `snake_case`, plural tables, `_id` FKs, `_at`
   timestamptz, `is_/has_` booleans, `text` over `varchar(n)`, money
   as integer minor units. Schema files split per domain under
-  `src/db/schema/{identity,workspace,nodes,docs,chat,media,git,
-  system}.ts` re-exported from `src/db/schema.ts` as tables move;
+  `packages/client/src/db/schema/{identity,workspace,nodes,docs,chat,media,git,
+  system}.ts` re-exported from `packages/client/src/db/schema.ts` as tables move;
   one public Postgres schema (`public`) until a privilege boundary
   needs `app`/`system` split.
 - **Soft delete is a trash feature, scoped to `nodes`** (§3).
@@ -265,7 +265,7 @@ CREATE POLICY tenant_isolation ON nodes
   fail closed. Context values come from the verified session only,
   never from client headers/body.
 - Request path: every procedure touching tenant data runs inside
-  `withWorkspace(db, { userId, workspaceId }, fn)` (`src/db/
+  `withWorkspace(db, { userId, workspaceId }, fn)` (`packages/client/src/db/
   with-workspace.ts`), which opens a transaction and runs
   `SELECT set_config('app.workspace_id', $1, true),
           set_config('app.user_id', $2, true)` first. `SET LOCAL`
@@ -298,8 +298,8 @@ CREATE POLICY tenant_isolation ON nodes
   `.dev/scripts/workspace-rls-smoke.ts` (verify build shard, real
   Postgres, fresh non-owner NOBYPASSRLS role): membership inside
   policies is answered by the SECURITY DEFINER helper
-  `dockflow_private.has_workspace_role` (`src/server/db/rls-helpers.ts`,
-  migration `0006_workspace_rls_helpers`), because a policy subquery
+  `dockflow_private.has_workspace_role` (`packages/server/src/db/rls-helpers.ts`,
+  migration `0008_workspace_rls_helpers`), because a policy subquery
   on `workspace_members` recurses infinitely; invite acceptance
   exposes exactly the presented token hash via the
   `app.invite_token_hash` GUC. Composite-FK cases arrive with
@@ -516,15 +516,15 @@ search_chunks(id bigint identity PK, workspace_id uuid NOT NULL,
 ## 10. Blobs: bytes outside Postgres, content-addressed
 
 Foundation landed 2026-12-28 (DB-8 slice 1): catalogue tables in
-`src/db/blob-schema.ts` (`blobs` global by content, db-audit
+`packages/client/src/db/blob-schema.ts` (`blobs` global by content, db-audit
 `GLOBAL_TABLES`; `file_versions`/`media_derivatives` workspace-scoped,
 node/workspace FKs follow DB-4/DB-2) and the local `BlobStore` in
-`src/server/blob-store.ts` (sha256 dedup, atomic put, digest-verified
+`packages/server/src/blob-store.ts` (sha256 dedup, atomic put, digest-verified
 get, quota gate, derived-refcount GC selection with 7-day grace).
 Upload-flow wiring (`blobs.upload`/`versions`/`download` procedures +
-`src/server/blob-upload.ts`, membership-gated, quota-checked,
+`packages/server/src/blob-upload.ts`, membership-gated, quota-checked,
 digest-verified, audited in the upload transaction) and the GC job
-(hourly maintenance in `src/server/db-maintenance.ts`, advisory-locked
+(hourly maintenance in `packages/server/src/db-maintenance.ts`, advisory-locked
 against concurrent uploads) are wired and integration-tested
 (`.dev/scripts/db-wiring-smoke.ts`). Music/video registration and the
 S3 implementation are the remaining DB-8 steps.
@@ -657,7 +657,7 @@ every step).
 
 | Slice | Scope | Acceptance |
 |---|---|---|
-| DB-1 Migrations baseline | `src/server/db/migrations/` baseline from current schema; advisory-lock migrator; `ensure-stack` runs migrate; `pg_stat_statements`; auth timestamps → timestamptz; `updated_at` trigger; roles created (app still connects as today until DB-3) | Fresh cluster + live cluster converge; schema-only dump diff empty; CI migrate-from-empty |
+| DB-1 Migrations baseline | `packages/server/src/db/migrations/` baseline from current schema; advisory-lock migrator; `ensure-stack` runs migrate; `pg_stat_statements`; auth timestamps → timestamptz; `updated_at` trigger; roles created (app still connects as today until DB-3) | Fresh cluster + live cluster converge; schema-only dump diff empty; CI migrate-from-empty |
 | DB-2 Workspaces | `workspaces`/`workspace_members`; personal workspace per user (hook + backfill); `workspace_id` added nullable → backfilled → `NOT NULL` on workspace-owned tables (§2.1); composite-FK uniques where parents exist | Every existing row owned by its user's personal workspace; counts reconcile; export/erasure job skeleton tested |
 | DB-3 RLS | `withWorkspace` helper; app connects as `dockflow_app`; policies on all tenant + user tables; auth-path definer function; CI isolation suite | Cross-workspace attempts fail in CI; unset context returns zero rows; live client unaffected |
 | DB-4 Nodes core | `nodes` + root folders; node registry (kinds/extractors); Explorer/desktop read nodes; trash/restore/purge; `node_versions` | Folder tree CRUD + trash lifecycle end-to-end; sibling-name + cycle guards tested |

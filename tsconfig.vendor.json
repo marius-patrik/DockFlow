@@ -3,6 +3,9 @@
     "noUncheckedIndexedAccess": false
   },
   "extends": "./tsconfig.json",
-  "include": ["src/components/hairline", "src/components/react-bits"],
+  "include": [
+    "packages/client/src/components/hairline",
+    "packages/client/src/components/react-bits"
+  ],
   "exclude": []
 }

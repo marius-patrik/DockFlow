@@ -18,7 +18,7 @@ import {
   spectrumBars,
   storeAudioPrefs,
   vuLevel,
-} from '../../../src/lib/video-audio';
+} from '../../../packages/client/src/lib/video-audio';
 
 describe('video audio effects state', () => {
   test('defaults are a no-op chain', () => {

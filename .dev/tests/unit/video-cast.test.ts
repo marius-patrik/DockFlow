@@ -20,12 +20,12 @@ import {
   parseTransportInfo,
   rendererProfileById,
   rendererSoapCall,
-} from '../../../src/lib/video-cast';
+} from '../../../packages/client/src/lib/video-cast';
 import {
   parseDidlLite,
   parseSsdpResponse,
   parseUpnpDeviceDescription,
-} from '../../../src/lib/video-streaming';
+} from '../../../packages/client/src/lib/video-streaming';
 
 describe('SSDP discovery engine', () => {
   test('M-SEARCH datagram carries host, man, mx and target', () => {

@@ -11,7 +11,7 @@ import {
   parseTimeSpec,
   previousQueueIndex,
   searchRecentMedia,
-} from '../../../src/lib/video-open';
+} from '../../../packages/client/src/lib/video-open';
 
 describe('video open helpers', () => {
   test('classifies pasted sources incl. magnet status', () => {

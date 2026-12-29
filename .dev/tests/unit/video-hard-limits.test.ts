@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { assessHardLimits, VIDEO_HARD_LIMITS } from '../../../src/lib/video-hard-limits';
+import {
+  assessHardLimits,
+  VIDEO_HARD_LIMITS,
+} from '../../../packages/client/src/lib/video-hard-limits';
 
 describe('video hard limits (§30)', () => {
   test('catalogue covers all 8 §30 boxes with statements + web/tauri', () => {

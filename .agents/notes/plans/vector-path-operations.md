@@ -6,7 +6,7 @@ operation runs server-side over the shared pure engine and auto-projects
 as an MCP tool (`dockflow_illustrator_*`), so agents get exactly the
 panel's operations.
 
-## Engine (`src/lib/illustrator/path-operations.ts`)
+## Engine (`packages/client/src/lib/illustrator/path-operations.ts`)
 
 - **Pathfinder options**: `{ precision, removeRedundantPoints,
   divideRemoveUnpainted, outlineRemoveUnpainted }`, junk-tolerant
@@ -56,7 +56,7 @@ panel's operations.
   to concentric rings. Pattern/brush/symbol/live-effect expansion
   already exists via Expand Appearance and friends.
 
-## Server (`src/server/illustrator-path-operations.ts`)
+## Server (`packages/server/src/illustrator-path-operations.ts`)
 
 `pathfinderOptions` (normalise + apply to supplied pieces),
 `compoundShape` (create/change-op/expand/release over a document),

@@ -10,7 +10,7 @@ read files, run processes, or reach a non-HTTP(S) URL; every fetch goes
 through the existing stream SSRF guard, and filter presets refuse
 file-access filters (`movie=`, `subtitles=`, …) and shell metacharacters.
 
-## Pure engine — `src/lib/video-extensions.ts`
+## Pure engine — `packages/client/src/lib/video-extensions.ts`
 
 - Manifest model: `{ id, name, version, kind, description, enabled,
   match: { hosts?, pathSuffixes?, urlIncludes? }, playlist?: { format:
@@ -54,7 +54,7 @@ file-access filters (`movie=`, `subtitles=`, …) and shell metacharacters.
   (junk → null, values clamped), pairing-code shape
   (`isRemoteCode`, 8 chars unambiguous alphabet).
 
-## Server — `src/server/video-extensions.ts`
+## Server — `packages/server/src/video-extensions.ts`
 
 Per-account extension state persists in Postgres-free form beside the
 other video account state: a JSON file under the account's video data

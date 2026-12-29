@@ -10,7 +10,7 @@ import {
   parseMusicBrainzRelease,
   parseWishlist,
   wishlistStatus,
-} from '../../../src/lib/music-catalogue-depth';
+} from '../../../packages/client/src/lib/music-catalogue-depth';
 
 describe('catalogue providers', () => {
   test('discogs needs token, others ready', () => {

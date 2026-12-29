@@ -36,7 +36,7 @@ refused plainly (never faked):
   interchange path), 3D PDF (PRC/U3D writer decision; drawing PDF
   and model glTF/USD today).
 
-## Engine (`src/lib/cad/export.ts`, pure)
+## Engine (`packages/client/src/lib/cad/export.ts`, pure)
 
 - `CAD_EXPORT_FORMATS` catalogue: id, label, extension, kind
   (solid/mesh/sketch/data/report/status), writer, status note,
@@ -57,7 +57,7 @@ refused plainly (never faked):
   (body appearance, per-component material's synced appearance);
   names from component instances / root body.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 - `exportStep` gains `schema` (AP203/AP214/AP242), `name`, and
   XCAF writing: each body becomes a labelled, coloured XCAF shape
@@ -70,7 +70,7 @@ refused plainly (never faked):
   writers, BOM mass and batch export share one kernel call.
   Tessellation parameters thread through `tessellate`.
 
-## Server (`src/server/cad-export.ts`, auto-MCP)
+## Server (`packages/server/src/cad-export.ts`, auto-MCP)
 
 `cad.export.*`: `catalogue`, `model` (document + format + options →
 file: filename, mime, base64, report), `sketchDxf`, `flatPattern`,

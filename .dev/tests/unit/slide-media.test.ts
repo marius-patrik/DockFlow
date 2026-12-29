@@ -10,8 +10,8 @@ import {
   searchStockVideos,
   svgToShapes,
   validateTrim,
-} from '../../../src/lib/slide-media';
-import { blankDeck, slideDeckSchema } from '../../../src/lib/slide-model';
+} from '../../../packages/client/src/lib/slide-media';
+import { blankDeck, slideDeckSchema } from '../../../packages/client/src/lib/slide-model';
 
 describe('slide media', () => {
   test('classifies youtube/vimeo/direct and refuses unsafe', () => {

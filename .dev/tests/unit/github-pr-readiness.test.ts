@@ -9,7 +9,7 @@ import {
   parseCodeowners,
   reviewState,
   summariseAnnotations,
-} from '../../../src/lib/github-pr-readiness';
+} from '../../../packages/client/src/lib/github-pr-readiness';
 
 describe('parseCodeowners', () => {
   test('drops comments and blanks, keeps users teams and emails', () => {
@@ -42,17 +42,28 @@ describe('codeownersPatternMatches', () => {
 
   test('directory patterns match everything underneath', () => {
     expect(codeownersPatternMatches('docs/', 'docs/guide.md')).toBe(true);
-    expect(codeownersPatternMatches('docs/', 'src/docs/guide.md')).toBe(true);
-    expect(codeownersPatternMatches('/docs/', 'src/docs/guide.md')).toBe(false);
+    expect(codeownersPatternMatches('docs/', 'packages/client/src/docs/guide.md')).toBe(true);
+    expect(codeownersPatternMatches('/docs/', 'packages/client/src/docs/guide.md')).toBe(false);
     expect(codeownersPatternMatches('/docs/', 'docs/guide.md')).toBe(true);
     expect(codeownersPatternMatches('docs/', 'docs')).toBe(false);
   });
 
   test('anchored and ** patterns respect segments', () => {
-    expect(codeownersPatternMatches('/src/*.ts', 'src/index.ts')).toBe(true);
-    expect(codeownersPatternMatches('/src/*.ts', 'src/lib/index.ts')).toBe(false);
-    expect(codeownersPatternMatches('src/**/*.ts', 'src/lib/deep/index.ts')).toBe(true);
-    expect(codeownersPatternMatches('src/**/*.ts', 'src/index.ts')).toBe(true);
+    expect(
+      codeownersPatternMatches('/packages/client/src/*.ts', 'packages/client/src/index.ts'),
+    ).toBe(true);
+    expect(
+      codeownersPatternMatches('/packages/client/src/*.ts', 'packages/client/src/lib/index.ts'),
+    ).toBe(false);
+    expect(
+      codeownersPatternMatches(
+        'packages/client/src/**/*.ts',
+        'packages/client/src/lib/deep/index.ts',
+      ),
+    ).toBe(true);
+    expect(
+      codeownersPatternMatches('packages/client/src/**/*.ts', 'packages/client/src/index.ts'),
+    ).toBe(true);
     expect(codeownersPatternMatches('apps/*/src', 'apps/web/src')).toBe(true);
     expect(codeownersPatternMatches('apps/*/src', 'apps/web/lib/src')).toBe(false);
   });
@@ -61,7 +72,11 @@ describe('codeownersPatternMatches', () => {
 describe('ownersForFiles', () => {
   test('last matching rule wins and distinct owners keep order', () => {
     const rules = parseCodeowners('* @everyone\ndocs/ @docs\n*.md @writers @docs');
-    const files = ownersForFiles(rules, ['src/index.ts', 'docs/guide.md', 'README.md']);
+    const files = ownersForFiles(rules, [
+      'packages/client/src/index.ts',
+      'docs/guide.md',
+      'README.md',
+    ]);
     expect(files[0]?.owners).toEqual(['@everyone']);
     expect(files[1]?.owners).toEqual(['@writers', '@docs']);
     expect(files[1]?.pattern).toBe('*.md');

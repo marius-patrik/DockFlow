@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { exportGltf } from '../../../src/lib/blender/export-gltf';
+import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -16,13 +16,13 @@ import {
   normalizeMaterials,
   selectFacesBySlot,
   uniqueMaterialName,
-} from '../../../src/lib/blender/materials';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
+} from '../../../packages/client/src/lib/blender/materials';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import {
   type BlenderObject,
   defaultSceneDocument,
   identityTransform,
-} from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/scene-types';
 
 function cubeObject(): BlenderObject {
   return {

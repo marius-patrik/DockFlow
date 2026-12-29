@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_VERSION } from '../../../src/lib/help/app-version';
+import { APP_VERSION } from '../../../packages/client/src/lib/help/app-version';
 import {
   buildDiagnosticsBundle,
   redactDiagnosticsText,
-} from '../../../src/lib/help/diagnostics-bundle';
-import { WHATS_NEW } from '../../../src/lib/help/whats-new';
+} from '../../../packages/client/src/lib/help/diagnostics-bundle';
+import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
 
 describe('diagnostics bundle', () => {
   test('carries environment and surface state only', () => {

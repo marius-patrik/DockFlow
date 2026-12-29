@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { collectFormErrors } from '../../../src/lib/form-errors/collect-form-errors';
-import { firstFormErrorFieldId } from '../../../src/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
+import { collectFormErrors } from '../../../packages/client/src/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '../../../packages/client/src/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
 
 const required = 'Enter a value.';
 

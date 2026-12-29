@@ -126,13 +126,13 @@ export function collectHotspots(days: number, limit: number): Hotspot[] {
       '--numstat',
       '--pretty=format:commit',
       '--',
-      'src',
+      'packages',
       '.dev/scripts',
     ]),
   );
-  const tracked = git(['ls-files', 'src', '.dev/scripts']).split('\n').filter(Boolean);
+  const tracked = git(['ls-files', 'packages', '.dev/scripts']).split('\n').filter(Boolean);
   // One pass over unit tests: collect every imported module basename
-  // (plus full src/.dev/scripts-relative refs) into a lookup set.
+  // (plus full packages/client/src/.dev/scripts-relative refs) into a lookup set.
   const testRefs = new Set<string>();
   for (const file of git(['ls-files', '.dev/tests/unit']).split('\n')) {
     if (!file.endsWith('.ts')) continue;
@@ -143,7 +143,7 @@ export function collectHotspots(days: number, limit: number): Hotspot[] {
       continue;
     }
     for (const match of text.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-      const ref = match[1]!.replace(/^(?:\.\.\/)+/, '').replace(/^@\//, 'src/');
+      const ref = match[1]!.replace(/^(?:\.\.\/)+/, '').replace(/^@\//, 'packages/client/src/');
       testRefs.add(ref);
       testRefs.add(path.posix.basename(ref));
     }

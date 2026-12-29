@@ -10,7 +10,7 @@ import {
   blenderStudioLightIntensity,
   blenderToneExposure,
   blenderZoomToMouse,
-} from '../../../src/lib/blender/workspaces';
+} from '../../../packages/client/src/lib/blender/workspaces';
 import {
   cadNewDesignDefaults,
   cadPixelRatio,
@@ -19,7 +19,7 @@ import {
   cadViewportEdgeColour,
   DEFAULT_CAD_PREFERENCES,
   formatCadLength,
-} from '../../../src/lib/cad/customisation';
+} from '../../../packages/client/src/lib/cad/customisation';
 import {
   vectorBrightnessFilter,
   vectorConstrainAngle,
@@ -30,8 +30,8 @@ import {
   vectorGuideDash,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
-} from '../../../src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../src/lib/illustrator/workspace';
+} from '../../../packages/client/src/lib/illustrator/preferences';
+import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 import {
   imageCanvasCursor,
   imageChecker,
@@ -39,8 +39,11 @@ import {
   imageShowTooltips,
   imageUiFontScale,
   imageZoomFactor,
-} from '../../../src/lib/image-workspace';
-import { DEFAULT_PCB_PREFERENCES, pcbGridPositions } from '../../../src/lib/kicad/customisation';
+} from '../../../packages/client/src/lib/image-workspace';
+import {
+  DEFAULT_PCB_PREFERENCES,
+  pcbGridPositions,
+} from '../../../packages/client/src/lib/kicad/customisation';
 
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {

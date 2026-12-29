@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { meshStatistics } from '../../../src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
-import type { BlenderMesh, Vec3 } from '../../../src/lib/blender/scene-types';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   applySculptMaskOperator,
   applySculptStroke,
   defaultSculptBrush,
-} from '../../../src/lib/blender/sculpt';
+} from '../../../packages/client/src/lib/blender/sculpt';
 import {
   applySculptMultiresOperator,
   multiresOf,
   multiresStatistics,
   subdivideLevel,
-} from '../../../src/lib/blender/sculpt-multires';
+} from '../../../packages/client/src/lib/blender/sculpt-multires';
 
 const topY = (mesh: BlenderMesh) => Math.max(...mesh.vertices.map((v) => v[1]));
 

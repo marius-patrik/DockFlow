@@ -12,7 +12,7 @@ effects, drop cap, signature line, date & time, object insert
 (create new / from file, display as icon, link to file), embedded
 object edit/convert/packager, horizontal line + quick inserts.
 
-## Model — `src/lib/document/insert-text.ts` (pure engine)
+## Model — `packages/client/src/lib/document/insert-text.ts` (pure engine)
 
 One atom block node `documentTextBox` carries a normalised
 `DocumentTextObject`; `kind` selects the Word surface:

@@ -7,7 +7,7 @@ import {
   DwgConvertError,
   dwg2dxfBin,
   isDwgBytes,
-} from '../../../src/server/dwg-convert';
+} from '../../../packages/server/src/dwg-convert';
 
 const DWG = Buffer.from('AC1032 fake dwg payload');
 

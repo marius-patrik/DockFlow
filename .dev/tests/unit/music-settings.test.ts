@@ -20,7 +20,7 @@ import {
   storageWithinLimit,
   toggleSection,
   visualizerModeForDefault,
-} from '../../../src/lib/music-settings';
+} from '../../../packages/client/src/lib/music-settings';
 
 describe('resolveMusicSettings', () => {
   test('defaults reproduce stock behaviour', () => {

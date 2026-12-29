@@ -9,10 +9,13 @@ import {
   paintStatistics,
   samplePaint,
   weightToColor,
-} from '../../../src/lib/blender/paint';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
-import type { BlenderMesh, Vec3 } from '../../../src/lib/blender/scene-types';
-import { applySculptStroke, defaultSculptBrush } from '../../../src/lib/blender/sculpt';
+} from '../../../packages/client/src/lib/blender/paint';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+import {
+  applySculptStroke,
+  defaultSculptBrush,
+} from '../../../packages/client/src/lib/blender/sculpt';
 
 const colorAt = (mesh: BlenderMesh, index: number): Vec3 => mesh.sculpt?.colors[index] ?? [1, 1, 1];
 

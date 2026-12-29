@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../src/lib/blender/materials';
-import { evaluateShaderTree, shaderPreviewSvg } from '../../../src/lib/blender/shader-evaluate';
+import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
+import {
+  evaluateShaderTree,
+  shaderPreviewSvg,
+} from '../../../packages/client/src/lib/blender/shader-evaluate';
 import {
   applyShaderNodeOperator,
   createShaderNode,
@@ -9,7 +12,7 @@ import {
   SHADER_NODE_CATALOGUE,
   searchShaderNodes,
   validateShaderLink,
-} from '../../../src/lib/blender/shader-nodes';
+} from '../../../packages/client/src/lib/blender/shader-nodes';
 
 function materialWithTree() {
   const material = defaultMaterial('m', 'M');

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { setupChecklistRemaining } from '../../../src/lib/setup-checklist-remaining';
+import { setupChecklistRemaining } from '../../../packages/client/src/lib/setup-checklist-remaining';
 
 const ok = (id: string) => ({ id, state: 'ok' });
 const attention = (id: string) => ({ id, state: 'attention' });

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { githubWikiProcedures } from '../../../src/server/github-wiki';
-import { wikiCloneDir } from '../../../src/server/github-wiki/wiki-clone-dir';
-import { pagePathInput } from '../../../src/server/github-wiki/wiki-inputs';
-import { withWikiLock } from '../../../src/server/github-wiki/with-wiki-lock';
+import { githubWikiProcedures } from '../../../packages/server/src/github-wiki';
+import { wikiCloneDir } from '../../../packages/server/src/github-wiki/wiki-clone-dir';
+import { pagePathInput } from '../../../packages/server/src/github-wiki/wiki-inputs';
+import { withWikiLock } from '../../../packages/server/src/github-wiki/with-wiki-lock';
 
 describe('github wiki server helpers', () => {
   test('procedure names and order unchanged', () => {

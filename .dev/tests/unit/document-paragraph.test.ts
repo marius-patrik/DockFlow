@@ -4,8 +4,8 @@ import {
   normalizeParagraphFormat,
   paragraphFormatStyle,
   typstLeading,
-} from '../../../src/lib/document/paragraph-format';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+} from '../../../packages/client/src/lib/document/paragraph-format';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('paragraph format', () => {
   test('normalizes and clamps attrs', () => {

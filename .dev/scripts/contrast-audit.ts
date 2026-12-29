@@ -1,7 +1,7 @@
 /**
  * WCAG 2.2 AA contrast audit over theme variables (UX §7/§23,
  * STYLING-ENGINE §A/§K). Checks every built-in profile, light + dark,
- * over the declared contrast pairs in src/lib/contrast/ — the same
+ * over the declared contrast pairs in packages/client/src/lib/contrast/ — the same
  * engine behind the theme-editor warnings. Zero failures required
  * in CI (2026-12-29: drop ratchets, CI requires zero) — no
  * pinned baseline; every failure is a TODO item to fix.
@@ -9,7 +9,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../../src/lib/parse-yaml';
+import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 
 const root = path.join(import.meta.dir, '../..');
 type Rgba = [number, number, number, number];
@@ -87,7 +87,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
     const first = parseColor(mix[1] ?? '', vars, depth + 1);
     const second = parseColor(mix[3] ?? '', vars, depth + 1);
     if (!first || !second) return null;
-    // Premultiplied sRGB blend, mirroring src/lib/contrast/resolve-var-color
+    // Premultiplied sRGB blend, mirroring packages/client/src/lib/contrast/resolve-var-color
     // (approximation of the oklch mix, close enough for the audit).
     const firstPct = Number.parseFloat(mix[2] ?? '');
     const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;
@@ -128,8 +128,8 @@ function ratio(fg: Rgba, bg: Rgba): number {
 /** Base CSS vars: generated theme defaults + index.css blocks. */
 function baseVars(mode: 'dark' | 'light'): Map<string, string> {
   const css =
-    readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8') +
-    readFileSync(path.join(root, 'src/index.css'), 'utf8');
+    readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8') +
+    readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8');
   const vars = new Map<string, string>();
   for (const selector of [':root', mode === 'dark' ? '.dark' : '.light']) {
     const re = new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'g');

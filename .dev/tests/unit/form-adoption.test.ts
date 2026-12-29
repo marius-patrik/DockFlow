@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { validateConnectionDraft } from '../../../src/components/database/validate-connection-draft';
-import { validateCreateTableDraft } from '../../../src/components/database/validate-create-table-draft';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
-import { validateHostDraft } from '../../../src/lib/validate-host-draft';
+import { validateConnectionDraft } from '../../../packages/client/src/components/database/validate-connection-draft';
+import { validateCreateTableDraft } from '../../../packages/client/src/components/database/validate-create-table-draft';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
+import { validateHostDraft } from '../../../packages/client/src/lib/validate-host-draft';
 
 const messages = {
   required: 'required-msg',

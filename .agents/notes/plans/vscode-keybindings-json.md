@@ -33,7 +33,7 @@ entries:
 
 ## Schema + validation
 
-`src/lib/keybindings-json/` (one function per file) owns:
+`packages/client/src/lib/keybindings-json/` (one function per file) owns:
 
 - `keybindingsJsonSchema` — the JSON Schema (draft 2020-12) for the
   document, shown/copyable in the editor for external tooling.

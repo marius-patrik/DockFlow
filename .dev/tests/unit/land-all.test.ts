@@ -72,12 +72,12 @@ describe('land-all union resolvers', () => {
   test('graphColourBatches: overlapping tips split, shared files ignored, cap held', () => {
     const tip = (branch: string, files: string[], size = 1) => ({ branch, files, size });
     const groups = graphColourBatches([
-      tip('a', ['src/x.ts', '.agents/TODO.md']),
-      tip('b', ['src/x.ts', '.agents/TODO.md']),
-      tip('c', ['src/y.ts']),
-      tip('d', ['src/z.ts', 'bun.lock']),
+      tip('a', ['packages/client/src/x.ts', '.agents/TODO.md']),
+      tip('b', ['packages/client/src/x.ts', '.agents/TODO.md']),
+      tip('c', ['packages/client/src/y.ts']),
+      tip('d', ['packages/client/src/z.ts', 'bun.lock']),
     ]);
-    // a/b share src/x.ts: different batches; no intra-batch code overlap.
+    // a/b share packages/client/src/x.ts: different batches; no intra-batch code overlap.
     const batchOf = (name: string) => groups.findIndex((g) => g.some((t) => t.branch === name));
     expect(batchOf('a')).not.toBe(batchOf('b'));
     for (const g of groups) {
@@ -90,14 +90,14 @@ describe('land-all union resolvers', () => {
     }
     expect(groups.flat()).toHaveLength(4);
     const capped = graphColourBatches(
-      Array.from({ length: 40 }, (_, i) => tip(`t${i}`, [`src/f${i}.ts`])),
+      Array.from({ length: 40 }, (_, i) => tip(`t${i}`, [`packages/client/src/f${i}.ts`])),
       16,
       6,
     );
     expect(Math.max(...capped.map((g) => g.length))).toBeLessThanOrEqual(16);
     expect(capped.flat()).toHaveLength(40);
     expect(isSharedLandingFile('.agents/PLAN.md')).toBe(true);
-    expect(isSharedLandingFile('src/x.ts')).toBe(false);
+    expect(isSharedLandingFile('packages/client/src/x.ts')).toBe(false);
   });
 
   test('splitTips halves a failed batch for bisect', () => {

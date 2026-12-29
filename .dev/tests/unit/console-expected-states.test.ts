@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { isBinaryFileName } from '../../../src/lib/is-binary-file-name';
-import { pendingSyncConflict } from '../../../src/lib/sync-conflict/pending-sync-conflict';
-import { saveLayoutWithConflictChoice } from '../../../src/lib/sync-conflict/save-layout-with-conflict-choice';
-import { isEnvFile } from '../../../src/server/workspace-path';
+import { isBinaryFileName } from '../../../packages/client/src/lib/is-binary-file-name';
+import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
+import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
+import { isEnvFile } from '../../../packages/server/src/workspace-path';
 
 describe('secret files are hidden/refused like env files', () => {
   test('runner credential and key files count as secret', () => {
@@ -12,7 +12,7 @@ describe('secret files are hidden/refused like env files', () => {
     expect(isEnvFile('id_ed25519')).toBe(true);
     expect(isEnvFile('cert.pem')).toBe(true);
     expect(isEnvFile('.env.example')).toBe(false);
-    expect(isEnvFile('src/index.ts')).toBe(false);
+    expect(isEnvFile('packages/client/src/index.ts')).toBe(false);
     expect(isEnvFile('id_ed25519.pub')).toBe(false);
   });
 });

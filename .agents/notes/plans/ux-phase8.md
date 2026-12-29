@@ -8,7 +8,7 @@ workspace and dirty-file state every other surface reads.
 
 ## Window title
 
-- Pure logic in `src/lib/window-title/` (one function per file):
+- Pure logic in `packages/client/src/lib/window-title/` (one function per file):
   `buildWindowTitle`, `countDirtyFiles`, `buildFaviconSvg`.
 - Format: `[● ]<active panel> — <workspace> — Dockflow`. The dirty dot
   appears only while at least one editor file has unsaved changes, so a

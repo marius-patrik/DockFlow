@@ -22,7 +22,7 @@ slice 25). No new dependencies; no profile special cases.
   input values live in `node.inputs` like any node; unlinked inputs
   use the interface default (clamped to min/max for floats).
 - Evaluation flattens instances recursively
-  (`expandShaderTree` in `src/lib/blender/node-groups.ts`) before the
+  (`expandShaderTree` in `packages/client/src/lib/blender/node-groups.ts`) before the
   slice-22 evaluator runs, so viewport, preview, glTF and baking see
   group results with no evaluator changes. Nesting is allowed; a
   group that (transitively) contains itself, a missing group, or

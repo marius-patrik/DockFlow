@@ -35,13 +35,13 @@ export type ForecastRisk = 'clean' | 'low' | 'medium' | 'high';
 
 /** Files every slice touches; conflicts there are union-resolvable. */
 const HOT_PATTERNS: RegExp[] = [
-  /^src\/lib\/help\/whats-new\.ts$/,
+  /^packages\/client\/src\/lib\/help\/whats-new\.ts$/,
   /^(\.agents\/PLAN\.md|PLAN\.md)$/,
-  /^src\/i18n\//,
+  /^packages\/client\/src\/i18n\//,
   /^\.agents\/PRD\.md$/,
-  /^\.agents\/requirements\//,
+  /^\.agents\/notes\/requirements\//,
   /^\.agents\/AGENTS\.md$/,
-  /^\.agents\/plans\/autonomy\.md$/,
+  /^\.agents\/notes\/plans\/autonomy\.md$/,
 ];
 
 export function isHotFile(path: string): boolean {

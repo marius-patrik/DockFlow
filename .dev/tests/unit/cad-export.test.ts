@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateAssembly } from '../../../src/lib/cad/assembly';
+import { evaluateAssembly } from '../../../packages/client/src/lib/cad/assembly';
 import {
   arcCentre,
   bodiesTo3mfModel,
@@ -22,9 +22,14 @@ import {
   safeExportFilename,
   sketchesToDxf,
   subdivideMeshToMaxEdge,
-} from '../../../src/lib/cad/export';
-import { analyseMesh, healMesh, parseObj, parseStl } from '../../../src/lib/cad/import';
-import { type CadDesign, defaultCadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/export';
+import {
+  analyseMesh,
+  healMesh,
+  parseObj,
+  parseStl,
+} from '../../../packages/client/src/lib/cad/import';
+import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
 
 /** Unit cube 10 mm, outward winding, 12 triangles. */
 function cubeBody(overrides: Partial<CadExportBody> = {}): CadExportBody {

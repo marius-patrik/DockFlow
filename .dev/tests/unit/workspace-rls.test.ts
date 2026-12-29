@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { workspaceInvites, workspaceMembers, workspaces } from '../../../src/db/workspace-schema';
+import {
+  workspaceInvites,
+  workspaceMembers,
+  workspaces,
+} from '../../../packages/client/src/db/workspace-schema';
 import {
   setRlsUserId,
   validateWorkspaceInput,
   validateWorkspaceRole,
   workspaceRoleAtLeast,
-} from '../../../src/server/workspace-rls';
+} from '../../../packages/server/src/workspace-rls';
 
 /** TODO row 118 / issue #322: workspaces + membership + RLS foundation. */
 describe('workspace schema', () => {

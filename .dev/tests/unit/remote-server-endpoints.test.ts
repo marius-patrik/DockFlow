@@ -12,10 +12,10 @@ import {
   serverMirrorKey,
   setActiveRemoteServer,
   subscribeActiveRemoteServer,
-} from '../../../src/lib/remote-servers/active-endpoint';
-import { handshakeRemoteServer } from '../../../src/lib/remote-servers/handshake-remote-server';
-import type { RemoteServerEntry } from '../../../src/lib/remote-servers/remote-server-types';
-import { resolveRemoteServerEndpoints } from '../../../src/lib/remote-servers/resolve-remote-server-endpoints';
+} from '../../../packages/client/src/lib/remote-servers/active-endpoint';
+import { handshakeRemoteServer } from '../../../packages/client/src/lib/remote-servers/handshake-remote-server';
+import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
+import { resolveRemoteServerEndpoints } from '../../../packages/client/src/lib/remote-servers/resolve-remote-server-endpoints';
 
 const mac: RemoteServerEntry = {
   id: 'mac',

@@ -81,7 +81,7 @@ packs, dotfiles repos) works on our files unchanged.
 - Colour: `vscodeThemeProfile` imports VS Code colour JSON into our
   `--var` layer — one-way, lossy (unknown colours dropped, tokenColors
   approximated), no export back to VS Code format.
-- File icons: `src/lib/icon-pack/` imports VS Code file/product icon
+- File icons: `packages/client/src/lib/icon-pack/` imports VS Code file/product icon
   themes into `appearance.customIcons` + mapping tables — lossy by
   design: `light`/`highContrast` variants ignored, `languageIds`
   skipped, font-glyph definitions skipped, `rootFolder*` and
@@ -115,7 +115,7 @@ Canonical document = VS Code file icon theme + extension:
               "weight": "normal", "style": "normal", "size": "150%" }],
   "file": "_file", "folder": "_folder", "folderExpanded": "_folder_open",
   "rootFolder": "_root", "rootFolderExpanded": "_root_open",
-  "fileNames": { "package.json": "_npm", "src/package.json": "_npm_src" },
+  "fileNames": { "package.json": "_npm", "packages/client/src/package.json": "_npm_src" },
   "fileExtensions": { "ts": "_ts", "d.ts": "_dts" },
   "languageIds": { "typescript": "_ts" },
   "folderNames": { "src": "_folder_src" },
@@ -336,7 +336,7 @@ Canonical document = VS Code profile export + extension:
 ## Migration plan (strangler, each step shippable)
 
 1. **Documents + round-trip core.** Pure parsers/serialisers per
-   document kind in `src/lib/vscode-format/` (one function per file),
+   document kind in `packages/client/src/lib/vscode-format/` (one function per file),
    unknown-preservation, fixture corpus (Seti, Codicons, a Material
    icon theme, Dark Modern, a real exported `.code-profile`, a
    dotfiles `settings.json` with comments), round-trip property

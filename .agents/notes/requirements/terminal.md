@@ -36,10 +36,10 @@ dockable workspace as every other app, starting in the active repo.
 
 - The WebSocket endpoint is session-gated like every surface (PRD §7);
   resize, input, and output frames are the wire contract between
-  `src/panels/TerminalPanel.tsx` and the server PTY in
-  `src/server/index.ts` (shell and cwd resolution in
-  `src/server/resolve-terminal-shell.ts` and
-  `src/server/resolve-terminal-cwd.ts`, profile argv and environment
+  `packages/client/src/panels/TerminalPanel.tsx` and the server PTY in
+  `packages/server/src/index.ts` (shell and cwd resolution in
+  `packages/server/src/resolve-terminal-shell.ts` and
+  `packages/server/src/resolve-terminal-cwd.ts`, profile argv and environment
   validated server-side).
 - Terminal state is session state: the PTY lives while its socket
   lives. Command history and scrollback persist in localStorage per
@@ -63,7 +63,7 @@ follows the shell theme variables.
 
 - A terminal is code execution as the host user, so the socket
   requires a valid session; there is no anonymous or shared PTY.
-- The PTY environment is an allowlist (`src/server/terminal-env.ts`),
+- The PTY environment is an allowlist (`packages/server/src/terminal-env.ts`),
   never the server's own environment, so server secrets stay out of
   the shell. Profile argv and environment additions are validated
   before spawn.

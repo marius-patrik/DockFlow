@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, instantiateFootprint, netIdFor } from '../../../src/lib/kicad/board';
+import {
+  emptyBoard,
+  instantiateFootprint,
+  netIdFor,
+} from '../../../packages/client/src/lib/kicad/board';
 import {
   boardFingerprint,
   plotDrill,
   plotGerbers,
   positionFile,
   preflight,
-} from '../../../src/lib/kicad/manufacturing';
+} from '../../../packages/client/src/lib/kicad/manufacturing';
 import {
   assemblyDrawing,
   BUILTIN_JOBS,
@@ -18,8 +22,8 @@ import {
   plotLayer,
   runOutputJob,
   variantBundle,
-} from '../../../src/lib/kicad/manufacturing-outputs';
-import { emptySchematic } from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/manufacturing-outputs';
+import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
 
 function fixtureBoard() {
   const board = emptyBoard();

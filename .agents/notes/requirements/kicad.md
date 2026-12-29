@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.16). Panel id `kicad`, component
-`src/panels/KicadPanel.tsx`. KiCad parity 456/531 in
+`packages/client/src/panels/KicadPanel.tsx`. KiCad parity 456/531 in
 [`kicad.md`](kicad.md); parity work is
 deferred behind the client-working freeze.
 
@@ -33,8 +33,8 @@ with simulation and output generation on the server.
 
 ### API / data
 
-- tRPC router `kicad` (`src/server/kicad.ts` plus the
-  `src/server/kicad-*.ts` procedure modules), session-gated and
+- tRPC router `kicad` (`packages/server/src/kicad.ts` plus the
+  `packages/server/src/kicad-*.ts` procedure modules), session-gated and
   owner-scoped; every procedure is auto-projected as an MCP tool.
 - Project data round-trips through KiCad file formats
   (`.kicad_sch`, `.kicad_pcb`, `.kicad_pro`, `.kicad_sym`,

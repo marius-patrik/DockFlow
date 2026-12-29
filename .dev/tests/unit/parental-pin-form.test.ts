@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parentalPinErrors } from '../../../src/lib/parental-pin-errors';
+import { parentalPinErrors } from '../../../packages/client/src/lib/parental-pin-errors';
 
 const args = { label: 'Parental PIN (4-8 digits)', message: 'Enter a PIN of 4 to 8 digits.' };
 

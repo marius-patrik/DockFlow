@@ -5,7 +5,7 @@ Editor pane entry point; §9 proofing categories/score).
 
 ## Dictate
 
-- Pure engine `src/lib/document/dictation.ts`:
+- Pure engine `packages/client/src/lib/document/dictation.ts`:
   `parseDictation(transcript, language)` → ordered segments
   (`{kind:'text', text}` | `{kind:'action', action}`), actions:
   `new-paragraph`, `new-line`, `delete-word`, `delete-sentence`, `undo`,
@@ -34,7 +34,7 @@ Editor pane entry point; §9 proofing categories/score).
 
 ## Editor pane
 
-- Pure engine `src/lib/document/proofing.ts`:
+- Pure engine `packages/client/src/lib/document/proofing.ts`:
   `analyzeProofing(paragraphs, options)` → `{ score, wordCount,
   categories, issues }`. Categories follow Word Editor: spelling,
   grammar, clarity, conciseness, formality, vocabulary, punctuation.

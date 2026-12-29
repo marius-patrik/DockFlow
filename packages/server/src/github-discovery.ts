@@ -1,0 +1,448 @@
+import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import {
+  isPrivateHostname,
+  marketplaceQuery,
+  normaliseTopic,
+  parseImportSource,
+  socialPreviewUrl,
+  trendingQuery,
+} from '@dockflow/client/lib/github-discovery';
+import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
+import { getStoredGitHubConnection } from './github-auth';
+import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
+import { WORKSPACE_ROOT } from './workspace-path';
+
+/**
+ * GitHub discovery procedures (Repository parity slice 23,
+ * .agents/notes/requirements/github.md §2): Explore (trending approximation +
+ * featured topics), topics browse, Marketplace (Actions/apps via
+ * repository search — GitHub has no Marketplace API), repository
+ * import (the Source Imports API is retired, so the server
+ * mirror-clones the source and mirror-pushes into a new repository;
+ * credentials travel via askpass env only), social-preview image,
+ * and pinned/pinnable items (GraphQL exposes no pin mutation, so
+ * that state is reported plainly). Auto-projected as MCP tools.
+ */
+
+const loginInput = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .regex(/^[A-Za-z0-9-]+$/, 'Invalid GitHub login');
+const repoNameInput = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .regex(/^[A-Za-z0-9_.-]+$/, 'Invalid GitHub repository')
+  .refine((value) => value !== '.' && value !== '..', 'Invalid GitHub repository');
+
+type SearchRepo = {
+  id: number;
+  full_name: string;
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  private: boolean;
+  topics?: string[];
+  updated_at: string;
+  owner: { login: string; avatar_url: string } | null;
+};
+
+const mapSearchRepo = (repo: SearchRepo) => ({
+  id: repo.id,
+  fullName: repo.full_name,
+  description: repo.description,
+  language: repo.language,
+  stars: repo.stargazers_count,
+  forks: repo.forks_count,
+  private: repo.private,
+  topics: repo.topics ?? [],
+  updatedAt: repo.updated_at,
+  owner: repo.owner ? { login: repo.owner.login, avatarUrl: repo.owner.avatar_url } : null,
+});
+
+async function githubToken(
+  headers: Headers,
+  userId: string,
+): Promise<{ token: string; hostname: string }> {
+  try {
+    return { token: await providerAccessToken(headers, 'github'), hostname: 'github.com' };
+  } catch {
+    const stored = await getStoredGitHubConnection(userId);
+    if (!stored)
+      throw new TRPCError({
+        code: 'PRECONDITION_FAILED',
+        message: 'GitHub is not connected. Use Connect GitHub (device code) first.',
+      });
+    return stored;
+  }
+}
+
+function gitBinary(): string {
+  const bundled = path.join(WORKSPACE_ROOT, 'node_modules', 'dugite', 'git', 'bin', 'git');
+  return existsSync(bundled) ? bundled : 'git';
+}
+
+interface GitResult {
+  stdout: string;
+  stderr: string;
+  ok: boolean;
+}
+
+function git(
+  args: string[],
+  options: { cwd?: string; env?: Record<string, string> } = {},
+): Promise<GitResult> {
+  return new Promise((resolve) => {
+    execFile(
+      gitBinary(),
+      args,
+      {
+        cwd: options.cwd,
+        timeout: 600_000,
+        maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, GIT_TERMINAL_PROMPT: '0', ...options.env },
+      },
+      (error, stdout, stderr) => {
+        resolve({ stdout: stdout ?? '', stderr: stderr ?? '', ok: !error });
+      },
+    );
+  });
+}
+
+/** Askpass helper echoing env credentials; never argv/URL/config. */
+async function askpassEnv(
+  dir: string,
+  name: string,
+  username: string,
+  password: string,
+): Promise<Record<string, string>> {
+  const script = path.join(dir, `${name}.sh`);
+  await writeFile(
+    script,
+    '#!/bin/sh\ncase "$1" in *sername*) echo "$DOCKFLOW_ASK_USER" ;; *) echo "$DOCKFLOW_ASK_PASS" ;; esac\n',
+    { encoding: 'utf8', mode: 0o700 },
+  );
+  return { GIT_ASKPASS: script, DOCKFLOW_ASK_USER: username, DOCKFLOW_ASK_PASS: password };
+}
+
+/** Reject source hosts resolving to private addresses (SSRF guard). */
+async function assertPublicHost(hostname: string): Promise<void> {
+  let addresses: Array<{ address: string }>;
+  try {
+    addresses = await lookup(hostname, { all: true });
+  } catch {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `Cannot resolve ${hostname}.` });
+  }
+  if (addresses.length === 0 || addresses.some((entry) => isPrivateHostname(entry.address)))
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Import source must be a public HTTPS git host.',
+    });
+}
+
+export const githubDiscoveryProcedures = {
+  /** Explore: trending approximation + featured topics. */
+  githubExplore: protectedProcedure
+    .input(
+      z.object({
+        window: z.enum(['day', 'week', 'month']).default('week'),
+        language: z.string().trim().max(50).optional(),
+        ...pageInput,
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const q = trendingQuery(input.window, input.language, new Date());
+      const [trending, topics] = await Promise.allSettled([
+        runGithub(() =>
+          octokit.rest.search.repos({
+            q,
+            sort: 'stars',
+            order: 'desc',
+            page: input.page,
+            per_page: input.perPage,
+          }),
+        ),
+        runGithub(() => octokit.rest.search.topics({ q: 'is:featured', per_page: 30 })),
+      ]);
+      if (trending.status === 'rejected') throw trending.reason;
+      return {
+        query: q,
+        note: 'GitHub has no trending API; this is repositories created in the window, ranked by stars.',
+        total: trending.value.data.total_count,
+        items: trending.value.data.items.map(mapSearchRepo),
+        featuredTopics:
+          topics.status === 'fulfilled'
+            ? topics.value.data.items.map((topic) => ({
+                name: topic.name,
+                displayName: topic.display_name,
+                shortDescription: topic.short_description,
+                featured: topic.featured,
+                curated: topic.curated,
+              }))
+            : [],
+      };
+    }),
+
+  /** Topics browse/search. */
+  githubTopics: protectedProcedure
+    .input(z.object({ query: z.string().trim().max(100).default(''), ...pageInput }))
+    .query(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const q = input.query ? normaliseTopic(input.query) : 'is:featured';
+      const { data } = await runGithub(() =>
+        octokit.rest.search.topics({ q, page: input.page, per_page: input.perPage }),
+      );
+      return {
+        total: data.total_count,
+        items: data.items.map((topic) => ({
+          name: topic.name,
+          displayName: topic.display_name,
+          shortDescription: topic.short_description,
+          description: topic.description,
+          featured: topic.featured,
+          curated: topic.curated,
+          createdAt: topic.created_at,
+        })),
+      };
+    }),
+
+  /** Marketplace: Actions/apps listings via repository search. */
+  githubMarketplace: protectedProcedure
+    .input(
+      z.object({
+        category: z.string().trim().max(50).default('actions'),
+        query: z.string().trim().max(100).optional(),
+        ...pageInput,
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const q = marketplaceQuery(input.category, input.query);
+      const { data } = await runGithub(() =>
+        octokit.rest.search.repos({
+          q,
+          sort: 'stars',
+          order: 'desc',
+          page: input.page,
+          per_page: input.perPage,
+        }),
+      );
+      return {
+        query: q,
+        note: 'GitHub has no Marketplace API; listings are repositories carrying the marketplace topic, ranked by stars.',
+        total: data.total_count,
+        items: data.items.map(mapSearchRepo),
+      };
+    }),
+
+  /**
+   * Import an external git repository: create the target repository,
+   * mirror-clone the source server-side, mirror-push all refs.
+   * Host-access gated (server network + git execution).
+   */
+  githubImportRepository: hostProcedure
+    .input(
+      z.object({
+        sourceUrl: z.string().trim().min(1).max(500),
+        name: repoNameInput,
+        org: loginInput.optional(),
+        private: z.boolean().default(true),
+        description: z.string().max(350).default(''),
+        sourceUsername: z.string().trim().max(200).optional(),
+        sourcePassword: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const source = parseImportSource(input.sourceUrl);
+      if (!source)
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message:
+            'Source must be a public https:// git URL without embedded credentials, e.g. https://gitlab.com/group/project.git',
+        });
+      await assertPublicHost(source.hostname);
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const { token, hostname } = await githubToken(ctx.headers, ctx.session.user.id);
+      const body = {
+        name: input.name,
+        description: input.description || undefined,
+        private: input.private,
+        auto_init: false,
+      };
+      const { data: created } = await runGithub(() =>
+        input.org
+          ? octokit.rest.repos.createInOrg(omitUndefined({ org: input.org, ...body }))
+          : octokit.rest.repos.createForAuthenticatedUser(omitUndefined(body)),
+      );
+      const [owner = '', repo = ''] = created.full_name.split('/');
+      const workRoot = path.join(WORKSPACE_ROOT, 'data', 'github-import', randomUUID());
+      const mirror = path.join(workRoot, 'mirror.git');
+      try {
+        await mkdir(workRoot, { recursive: true });
+        await writeFile(
+          path.join(WORKSPACE_ROOT, 'data', 'github-import', '.gitignore'),
+          '*\n',
+        ).catch(() => undefined);
+        const sourceEnv =
+          input.sourceUsername || input.sourcePassword
+            ? await askpassEnv(
+                workRoot,
+                'source-askpass',
+                input.sourceUsername ?? 'git',
+                input.sourcePassword ?? '',
+              )
+            : {};
+        const cloned = await git(['clone', '--mirror', source.url, mirror], { env: sourceEnv });
+        if (!cloned.ok)
+          throw new TRPCError({
+            code: 'BAD_GATEWAY',
+            message: `Import clone failed (target ${created.full_name} was created empty): ${cloned.stderr.trim().slice(-500)}`,
+          });
+        const counted = await git(['count-objects', '-v'], { cwd: mirror });
+        const sizeKiB = Number(/size-pack:\s*(\d+)/.exec(counted.stdout)?.[1] ?? 0);
+        if (sizeKiB > 2 * 1024 * 1024)
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: `Source pack is ${(sizeKiB / 1024 / 1024).toFixed(2)} GiB, over GitHub's 2 GiB push limit; target ${created.full_name} was created empty.`,
+          });
+        const head = await git(['symbolic-ref', '--short', 'HEAD'], { cwd: mirror });
+        const destEnv = await askpassEnv(workRoot, 'dest-askpass', 'x-access-token', token);
+        const pushed = await git(['push', '--mirror', githubCloneUrl(hostname, owner, repo)], {
+          cwd: mirror,
+          env: destEnv,
+        });
+        if (!pushed.ok)
+          throw new TRPCError({
+            code: 'BAD_GATEWAY',
+            message: `Import push failed (target ${created.full_name} was created empty): ${pushed.stderr.trim().slice(-500)}`,
+          });
+        const defaultBranch = head.ok ? head.stdout.trim() : '';
+        if (defaultBranch && defaultBranch !== created.default_branch) {
+          await runGithub(() =>
+            octokit.rest.repos.update({
+              owner,
+              repo,
+              default_branch: defaultBranch,
+            }),
+          ).catch(() => undefined);
+        }
+        const refs = await git(['for-each-ref', '--format=%(refname)'], { cwd: mirror });
+        return {
+          fullName: created.full_name,
+          url: created.html_url,
+          sourceUrl: source.url,
+          defaultBranch: defaultBranch || created.default_branch,
+          refCount: refs.stdout.split('\n').filter(Boolean).length,
+          packSizeKiB: sizeKiB,
+        };
+      } finally {
+        await rm(workRoot, { recursive: true, force: true }).catch(() => undefined);
+      }
+    }),
+
+  /** Social-preview (OpenGraph) image, fetched server-side. */
+  githubSocialPreview: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
+    await githubClient(ctx.headers, ctx.session.user.id);
+    const url = socialPreviewUrl(input.owner, input.repo);
+    let image: { contentType: string; dataBase64: string } | null = null;
+    try {
+      const response = await fetch(url, { redirect: 'follow' });
+      if (response.ok) {
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.length <= 2 * 1024 * 1024)
+          image = {
+            contentType: response.headers.get('content-type') ?? 'image/png',
+            dataBase64: Buffer.from(bytes).toString('base64'),
+          };
+      }
+    } catch {
+      image = null;
+    }
+    return {
+      url,
+      image,
+      note: 'GitHub exposes no API to upload a custom social-preview image; this is the current preview GitHub serves.',
+    };
+  }),
+
+  /** Pinned + pinnable items for a user/org profile. */
+  githubPinnedItems: protectedProcedure
+    .input(z.object({ login: loginInput, org: z.boolean().default(false) }))
+    .query(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const root = input.org ? 'organization' : 'user';
+      const data = await runGithub(() =>
+        octokit.graphql<Record<string, unknown>>(
+          `query($login: String!) {
+            ${root}(login: $login) {
+              viewerCanChangePinnedItems
+              pinnedItemsRemaining
+              pinnedItems(first: 6) {
+                nodes {
+                  __typename
+                  ... on Repository { id nameWithOwner description stargazerCount isPrivate }
+                  ... on Gist { id name description }
+                }
+              }
+              pinnableItems(first: 100) {
+                nodes {
+                  __typename
+                  ... on Repository { id nameWithOwner description stargazerCount isPrivate }
+                  ... on Gist { id name description }
+                }
+              }
+            }
+          }`,
+          { login: input.login },
+        ),
+      );
+      type Node = {
+        __typename: string;
+        id: string;
+        nameWithOwner?: string;
+        name?: string | undefined;
+        description: string | null;
+        stargazerCount?: number;
+        isPrivate?: boolean;
+      };
+      const profile = data[root] as {
+        viewerCanChangePinnedItems: boolean;
+        pinnedItemsRemaining: number;
+        pinnedItems: { nodes: Node[] };
+        pinnableItems: { nodes: Node[] };
+      };
+      const mapNode = (node: Node) => ({
+        id: node.id,
+        kind: node.__typename === 'Gist' ? ('gist' as const) : ('repository' as const),
+        label: node.nameWithOwner ?? node.name ?? node.id,
+        description: node.description,
+        stars: node.stargazerCount ?? null,
+        private: node.isPrivate ?? false,
+      });
+      const pinned = profile.pinnedItems.nodes.map(mapNode);
+      const pinnedIds = new Set(pinned.map((item) => item.id));
+      return {
+        viewerCanChange: profile.viewerCanChangePinnedItems,
+        remaining: profile.pinnedItemsRemaining,
+        pinned,
+        pinnable: profile.pinnableItems.nodes
+          .map(mapNode)
+          .filter((item) => !pinnedIds.has(item.id)),
+        note: 'GitHub GraphQL exposes pinned/pinnable items but no mutation to change pins; pinning is web-only.',
+      };
+    }),
+};

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { orderSwitcherCandidates } from '../../../src/lib/switcher/order-switcher-candidates';
-import { toggleSwitcherFavourite } from '../../../src/lib/switcher/toggle-switcher-favourite';
+import { orderSwitcherCandidates } from '../../../packages/client/src/lib/switcher/order-switcher-candidates';
+import { toggleSwitcherFavourite } from '../../../packages/client/src/lib/switcher/toggle-switcher-favourite';
 
 describe('orderSwitcherCandidates', () => {
   test('open favourites pin first in MRU order, rest follow in MRU order', () => {

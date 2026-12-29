@@ -12,7 +12,7 @@ import {
   SOURCE_CAPABILITIES,
   type TrackLocation,
   withStoredLocations,
-} from '../../../src/lib/music-residency';
+} from '../../../packages/client/src/lib/music-residency';
 
 const serverTrack = {
   id: 1,

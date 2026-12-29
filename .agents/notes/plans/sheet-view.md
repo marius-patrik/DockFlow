@@ -17,7 +17,7 @@ slice 22 (PR #141); PR into dev.
   sheet, mode, zoom, hidden, percent rect, side-by-side +
   synchronous scrolling). Freeze panes reuse the existing per-sheet
   `freeze` field (xlsx round-trip already).
-- Server `src/server/sheet-view.ts`, procedures auto-project as MCP:
+- Server `packages/server/src/sheet-view.ts`, procedures auto-project as MCP:
   setViewMode, setViewToggles (ruler, formula bar, navigation pane,
   gridlines/headings synced into pageSetup, full screen, Focus Cell),
   setZoom (10–400), zoomToSelection (fits range pixel size from

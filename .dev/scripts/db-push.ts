@@ -30,13 +30,13 @@ if (import.meta.main) {
     process.exit(1);
   }
   // Workspace RLS policies reference the SECURITY DEFINER membership
-  // helper (src/server/db/rls-helpers.ts); create it before drizzle-kit
+  // helper (packages/server/src/db/rls-helpers.ts); create it before drizzle-kit
   // pushes those policies so a fresh database converges. Production
   // gets the same DDL from the checked-in migration.
   const databaseUrl = process.env.DATABASE_URL;
   if (databaseUrl) {
     const { Pool } = await import('pg');
-    const { RLS_HELPERS_SQL } = await import('../../src/server/db/rls-helpers');
+    const { RLS_HELPERS_SQL } = await import('../../packages/server/src/db/rls-helpers');
     const pool = new Pool({ connectionString: databaseUrl });
     try {
       await pool.query(RLS_HELPERS_SQL);

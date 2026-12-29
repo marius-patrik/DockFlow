@@ -5,7 +5,7 @@ legacy form-field protection interplay stays open until verified in
 the live editor — see Honest limits).
 
 Word structured document tags for the Document panel: one shared
-engine (`src/lib/document/content-controls.ts`), an inline atom node
+engine (`packages/client/src/lib/document/content-controls.ts`), an inline atom node
 with a React node view in the editor, a Content Controls bar
 (Insert → Content controls), design mode, an XML mapping pane, and
 `document.contentControls.*` tRPC procedures (auto-projected to MCP).
@@ -52,7 +52,7 @@ repeating section (add/remove items), building-block gallery
 (options seeded from the existing Quick Parts `BUILDING_BLOCKS`),
 group (children rendered, group locks propagate to children).
 
-## Engine (`src/lib/document/content-controls.ts`)
+## Engine (`packages/client/src/lib/document/content-controls.ts`)
 
 Pure; the panel, node view and server procedures share it.
 

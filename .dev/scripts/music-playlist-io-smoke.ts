@@ -6,7 +6,10 @@
  * round-trips, merge/dedupe/sort/filter/stats, and MCP projection of
  * the playlist-io procedures.
  */
-import { matchPlaylistEntries, parsePlaylistFile } from '../../src/lib/music-playlist-io';
+import {
+  matchPlaylistEntries,
+  parsePlaylistFile,
+} from '../../packages/client/src/lib/music-playlist-io';
 import {
   dedupeTrackIds,
   exportPlaylistPls,
@@ -15,7 +18,7 @@ import {
   mergeTrackIds,
   playlistStats,
   sortPlaylistTracks,
-} from '../../src/lib/music-playlist-tools';
+} from '../../packages/client/src/lib/music-playlist-tools';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -133,7 +136,7 @@ const stats = playlistStats(library);
 check('stats', stats.count === 2 && stats.losslessCount === 1 && stats.totalDurationMs === 380_000);
 
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );

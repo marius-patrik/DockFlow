@@ -51,12 +51,14 @@ describe('formatWindowTitle', () => {
   test('expands variables and falls back when empty', () => {
     expect(
       formatWindowTitle('${activeEditorShort} - ${rootName} - ${appName}', {
-        activeFilePath: 'src/lib/settings.ts',
+        activeFilePath: 'packages/client/src/lib/settings.ts',
         rootName: 'dockflow',
       }),
     ).toBe('settings.ts - dockflow - Dockflow');
     expect(
-      formatWindowTitle('${activeEditorMedium}', { activeFilePath: 'src/lib/settings.ts' }),
+      formatWindowTitle('${activeEditorMedium}', {
+        activeFilePath: 'packages/client/src/lib/settings.ts',
+      }),
     ).toBe('lib/settings.ts');
     expect(formatWindowTitle('', { activeFilePath: 'a.ts' })).toBe('Dockflow');
     expect(formatWindowTitle('${unknown}', {})).toBe('Dockflow');

@@ -9,8 +9,8 @@ import {
   measureDimensions,
   ordinateDimensions,
   toggleRadiusDiameter,
-} from '../../../src/lib/cad/sketch-dimensions';
-import type { CadConstraint, CadSketchEntity } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/sketch-dimensions';
+import type { CadConstraint, CadSketchEntity } from '../../../packages/client/src/lib/cad-types';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 40, y2: 0 },

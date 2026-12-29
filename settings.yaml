@@ -27,6 +27,29 @@ sections:
             value: ltr
           - label: Right to left (mirrored)
             value: rtl
+      - key: general.languagePackSourceUrl
+        label: Language pack source URL
+        description: Where Install language pack fetches a .vsix/.zip pack from when you choose the URL source. Blank asks for a file instead.
+        type: text
+        default: ""
+        placeholder: https://example.com/pack.vsix
+      - key: general.languagePackAutoUpdate
+        label: Update language packs automatically
+        description: On launch, re-fetch installed packs that declare an update URL and replace them when the version changes.
+        type: boolean
+        default: false
+      - key: general.icuMissingValue
+        label: ICU message missing value
+        description: What an ICU language-pack message does when a value it needs was not supplied — fail loudly, keep the placeholder, or render empty.
+        type: select
+        default: throw
+        options:
+          - label: Fail loudly
+            value: throw
+          - label: Keep placeholder
+            value: keep
+          - label: Render empty
+            value: empty
       - key: auth.preferPasskey
         label: Passkey first at sign-in
         description: Offer the passkey before email and password when this server and browser support passkeys. Email sign-in always stays available.
@@ -3019,6 +3042,24 @@ sections:
         description: Before exporting, list document features the target format will flatten or drop and ask for confirmation.
         type: boolean
         default: true
+      - key: document.collaborationTransport
+        label: Collaboration transport
+        description: Live document collaboration over the server websocket (presence, remote carets, edit diffs), or local-only presence.
+        type: select
+        default: websocket
+        options:
+          - label: Live websocket
+            value: websocket
+          - label: Local only
+            value: off
+      - key: document.collaborationHeartbeatSeconds
+        label: Collaboration heartbeat (seconds)
+        description: How often your presence and caret position are sent to collaborators while a document is open.
+        type: number
+        unit: s
+        default: 15
+        min: 2
+        max: 120
   - id: diagram
     title: Diagram
     description: Diagram editor and export preferences.
@@ -3112,6 +3153,21 @@ sections:
         danger:
           when: 0
           consequence: Copied secrets stay on the clipboard until something else replaces them, readable by any app you paste into.
+      - key: keychain.shareDefaultExpiryHours
+        label: Share link expiry (hours)
+        description: Default lifetime of a keychain item share link. Each share can override it; expired or revoked links stop resolving immediately.
+        type: number
+        unit: h
+        default: 24
+        min: 1
+        max: 8760
+      - key: keychain.shareMaxViews
+        label: Share link max views
+        description: Default number of times a keychain share link can be opened before it burns. 0 = unlimited until expiry.
+        type: number
+        default: 0
+        min: 0
+        max: 1000
   - id: clipboard
     title: Clipboard
     description: Clipboard history, capture and persistence.

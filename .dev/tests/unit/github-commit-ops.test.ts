@@ -11,7 +11,7 @@ import {
   parseConflictedFiles,
   revertGuidance,
   slugifySubject,
-} from '../../../src/lib/github-commit-ops';
+} from '../../../packages/client/src/lib/github-commit-ops';
 
 const target: CommitOpTarget = {
   owner: 'example-org',

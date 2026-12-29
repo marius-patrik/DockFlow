@@ -15,8 +15,8 @@ import {
   smartArtSvg,
   smartArtToShapes,
   smartArtToText,
-} from '../../../src/lib/document/smartart';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+} from '../../../packages/client/src/lib/document/smartart';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document smartart', () => {
   test('catalogue covers 8 categories × 3 layouts', () => {

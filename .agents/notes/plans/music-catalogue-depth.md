@@ -2,7 +2,7 @@
 
 Contract for the Catalogue search & acquisition parity section depth.
 No new dependencies, no schema change. Pure logic in
-`src/lib/music-catalogue-depth.ts` so panel, server procedures
+`packages/client/src/lib/music-catalogue-depth.ts` so panel, server procedures
 (auto-MCP) and tests share one implementation; network fetchers stay
 server-side behind the existing privacy-gated remote fetch.
 

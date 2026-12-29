@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { planegcsPrimitives } from '../../../src/lib/cad/planegcs-primitives';
-import { solveSketchPlanegcs } from '../../../src/server/cad/planegcs-solve';
+import { planegcsPrimitives } from '../../../packages/client/src/lib/cad/planegcs-primitives';
+import { solveSketchPlanegcs } from '../../../packages/server/src/cad/planegcs-solve';
 
 const entities = [
   { type: 'line' as const, x1: 0, y1: 0, x2: 10, y2: 1 },

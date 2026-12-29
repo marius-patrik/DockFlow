@@ -19,7 +19,7 @@ with panel echo, every procedure auto-MCP under `cad.history.*`.
 - `CadComponentInstance.configurationId?: string` — variant chosen
   when a configured instance was inserted.
 
-## Engine `src/lib/cad/history-depth.ts` (pure)
+## Engine `packages/client/src/lib/cad/history-depth.ts` (pure)
 
 - `featureDependencies(design)` — feature id → referenced feature
   ids, found by scanning stored inputs (sketch/plane/section/host
@@ -51,7 +51,7 @@ with panel echo, every procedure auto-MCP under `cad.history.*`.
   `source!cell`; report updated, missing and unlinked parameters.
 - `historyCatalogue()` — operation catalogue for panel/MCP discovery.
 
-## Server `src/server/cad-history.ts`
+## Server `packages/server/src/cad-history.ts`
 
 `cad.history.catalogue/dependencies/reorder/deletePreview/
 editFields/applyEdit/lostReferences/repair/timeline/

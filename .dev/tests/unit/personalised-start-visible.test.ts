@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { personalisedStartVisible } from '../../../src/lib/personalised-start/personalised-start-visible';
+import { personalisedStartVisible } from '../../../packages/client/src/lib/personalised-start/personalised-start-visible';
 
 describe('personalisedStartVisible', () => {
   test('shows by default and when explicitly enabled in Preferences', () => {

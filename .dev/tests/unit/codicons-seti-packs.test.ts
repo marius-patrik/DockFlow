@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { codiconName } from '../../../src/lib/icon-pack/codicon-name';
-import { setiColor, setiSvg } from '../../../src/lib/icon-pack/seti-file-icon';
-import { SETTINGS_SCHEMA } from '../../../src/lib/settings-schema';
+import { codiconName } from '../../../packages/client/src/lib/icon-pack/codicon-name';
+import { setiColor, setiSvg } from '../../../packages/client/src/lib/icon-pack/seti-file-icon';
+import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 
 /** TODO row 52: bundled Codicons (UI) + Seti (file) icon packs. */
 describe('codicons/seti packs', () => {

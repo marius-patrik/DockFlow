@@ -38,7 +38,7 @@ Consequences:
   in `.agents/AGENTS.md`. That is the point of the test case: the
   profile proves the system, it does not bypass it.
 - Verification includes a grep gate: no profile-id conditionals in
-  `src/components` / `src/panels` shell code.
+  `packages/client/src/components` / `packages/client/src/panels` shell code.
 
 ## Contract
 
@@ -210,7 +210,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   VS Code profile enables as layout-layer data), single preview slot
   replaced on next single-click open, dirty preview never auto-closed,
   italic tab, double-click file/tab + edit + Keep Open context action
-  make permanent. Pure decision logic `src/lib/preview-tabs.ts`,
+  make permanent. Pure decision logic `packages/client/src/lib/preview-tabs.ts`,
   unit-tested. Remaining slice 8: pinned tabs, tab sizing/wrap,
   group layout presets, recently-closed reopen.
 - 2026-12-27: pinned tabs + recently-closed reopen (slice 8) and
@@ -231,7 +231,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   close slot, Close others/right spare pinned tabs, pinning ends
   preview state. Explicit editor closes push a persisted
   recently-closed stack (cap 20; preview auto-close excluded).
-  Pure bookkeeping `src/lib/pinned-tabs.ts`, unit-tested 6/6.
+  Pure bookkeeping `packages/client/src/lib/pinned-tabs.ts`, unit-tested 6/6.
   Remaining slice 8: tab sizing/wrap, group layout presets, MRU
   Ctrl+Tab switcher, middle-click close.
 - 2026-12-27: tab sizing/wrap + middle-click close (slice 8
@@ -239,11 +239,11 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `editor.tabSizing` fit/shrink/fixed + `editor.wrapTabs`, stamped
   as html data attributes, `--tab-fixed-width` theme var; middle-
   click closes unpinned tabs with the dirty confirm. Pure
-  `src/lib/tab-sizing.ts` unit-tested. Remaining slice 8: group
+  `packages/client/src/lib/tab-sizing.ts` unit-tested. Remaining slice 8: group
   layout presets, readonly editors, tab height density.
 - 2026-12-27: editor group layout presets (slice 8 continued, on
   tab-sizing branch): 8 presets as slot data
-  (`src/lib/editor-group-layout.ts`), `applyEditorGroupLayout`
+  (`packages/client/src/lib/editor-group-layout.ts`), `applyEditorGroupLayout`
   rearranges main-grid groups and redistributes panels in tab order,
   `view.editor-layout-*` commands. Remaining slice 8: readonly
   editors, tab height density.
@@ -263,7 +263,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   click opens Problems), VS Code profile status bar = host/remote +
   branch/sync + problems + sync + spacer + editor items as layout
   data (no repo selector/omnibar/clipboard). Pure
-  `src/lib/editor-status.ts` unit-tested 5/5. Remaining slice 6:
+  `packages/client/src/lib/editor-status.ts` unit-tested 5/5. Remaining slice 6:
   feedback/bell, branch/encoding/language pickers, right-click item
   toggle menu, extension items. Remaining slices: 3, 9, 10, 11.
 - 2026-12-27: slice 6 complete — status pickers + bell + item toggles,
@@ -271,7 +271,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   rendered by panel-status; branch picker on git-status (local +
   remote-tracking checkout); indentation picker (spaces/tabs × 2/4/8,
   convert indentation, `editor.insertSpaces`); encoding picker with
-  real server codec (`src/server/file-encoding.ts`: UTF-8/BOM,
+  real server codec (`packages/server/src/file-encoding.ts`: UTF-8/BOM,
   UTF-16 LE/BE, Windows-1250/1252, ISO-8859-1/2, detection, local +
   SSH, unrepresentable = error) for reopen/save; EOL picker; language
   picker with per-file `editor.languageOverrides`; notifications bell
@@ -292,7 +292,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   brackets, format on type/paste, smooth caret, ambiguous-Unicode
   highlight, minimap characters/max column/autohide), all
   theme-managed and resolved by the pure, unit-tested
-  `src/lib/editor-options/resolve-editor-settings-options.ts` into
+  `packages/client/src/lib/editor-options/resolve-editor-settings-options.ts` into
   `useMonacoOptions` (stock defaults < settings < caller; reduced
   motion still wins). Schema defaults reproduce stock Dockflow; the
   VS Code profile ships its differing defaults (detect indentation,
@@ -363,7 +363,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   extracted from SidebarSection: Aa/ab|/.* toggles, replace +
   preview/replace-all, include/exclude inputs, grouped highlighted
   results with dismiss match/file, count summary, persisted history.
-  Pure engine `src/lib/workspace-search/` unit-tested 8/8. Parity
+  Pure engine `packages/client/src/lib/workspace-search/` unit-tested 8/8. Parity
   132 -> 134 checked / 518 open (§10 partials annotated: open-editors
   only, collapse/expand all, per-match replace diff/single,
   clear/refresh, search editors remain). Remaining slices: 3
@@ -408,7 +408,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   (debug/testing/extensions), 11.
 - 2026-12-27: slice 9 continued (when-clause keybindings, contract
   `.agents/notes/plans/vscode-when-clauses.md`) — general when-clause engine
-  (`src/lib/keybinding-when/`: !/&&/||/parens/==/!=/=~/in, malformed
+  (`packages/client/src/lib/keybinding-when/`: !/&&/||/parens/==/!=/=~/in, malformed
   never matches), context-key registry with shell keys published on
   keydown (sideBarVisible/panelVisible/auxiliaryBarVisible/
   statusBarVisible/titleBarVisible/zenMode/activePanelId/
@@ -424,7 +424,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   (debug/testing/extensions), 11.
 - 2026-12-27: slice 9 continued (keybindings.json schema/editor,
   contract `.agents/notes/plans/vscode-keybindings-json.md`) — general
-  `src/lib/keybindings-json/` engine (JSONC parse, JSON Schema,
+  `packages/client/src/lib/keybindings-json/` engine (JSONC parse, JSON Schema,
   VS Code key normalisation both ways incl. chords/oem/numpad,
   `-command` removal, when validation, unknown/args/duplicate
   warnings, apply-over-stack, export round-trip) + Settings →
@@ -521,7 +521,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `tab.close-saved` (closes clean unpinned editors in the clicked
   tab's group, spares dirty/pinned/non-editor, closed editors join
   the reopen stack; pure `savedClosableTabIds` in
-  `src/lib/pinned-tabs.ts`), `tab.copy-path` +
+  `packages/client/src/lib/pinned-tabs.ts`), `tab.copy-path` +
   `tab.copy-relative-path` (editor tabs; client paths are
   workspace-relative, so both copy the stored path like Explorer
   `file.copy-path` — no faked absolute path), and

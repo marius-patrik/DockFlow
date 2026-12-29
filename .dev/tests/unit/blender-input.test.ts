@@ -16,9 +16,9 @@ import {
   resolveChord,
   scrubValue,
   searchBindings,
-} from '../../../src/lib/blender/input';
-import { applyInputOperator } from '../../../src/lib/blender/input-operators';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/input';
+import { applyInputOperator } from '../../../packages/client/src/lib/blender/input-operators';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 
 describe('blender input', () => {
   test('normalize seeds the blender preset and repairs junk', () => {

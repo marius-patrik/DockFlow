@@ -10,8 +10,8 @@ import {
   playlistFolderTree,
   playlistPage,
   trashState,
-} from '../../src/lib/music-playlist-depth';
-import { musicPlaylistDepthProcedures } from '../../src/server/music-playlist-depth';
+} from '../../packages/client/src/lib/music-playlist-depth';
+import { musicPlaylistDepthProcedures } from '../../packages/server/src/music-playlist-depth';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

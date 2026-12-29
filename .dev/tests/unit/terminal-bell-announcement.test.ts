@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { terminalBellAnnouncement } from '../../../src/lib/accessibility/terminal-bell-announcement';
-import { SETTING_DEFAULTS } from '../../../src/lib/settings-defaults';
+import { terminalBellAnnouncement } from '../../../packages/client/src/lib/accessibility/terminal-bell-announcement';
+import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
 
 describe('terminal bell live region (UX §8, TODO row 43)', () => {
   test('announces the bell when the user opted in', () => {

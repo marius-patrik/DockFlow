@@ -8,7 +8,7 @@ as `general.pinnedDockAttention`).
 ## Contract
 
 General customisation, no profile special cases. Desktop minimize
-(`minimizePanelById` / `restoreMinimizedPanel` in `src/lib/layout.ts`)
+(`minimizePanelById` / `restoreMinimizedPanel` in `packages/client/src/lib/layout.ts`)
 gains a motion choice; every profile and user sets it as data.
 
 - Setting `appearance.windowMinimizeEffect` (select, theme-managed):
@@ -26,11 +26,11 @@ gains a motion choice; every profile and user sets it as data.
   (max genie skew in degrees, 12). Easing reuses
   `--motion-ease-emphasized`.
 - Engine: pure keyframe geometry in
-  `src/lib/window-minimize/minimize-keyframes.ts` (source rect,
+  `packages/client/src/lib/window-minimize/minimize-keyframes.ts` (source rect,
   optional target rect, effect, direction → WAAPI keyframes;
   genie squeezes horizontally first with skew toward the target,
   scale shrinks uniformly). DOM driver
-  `src/lib/window-minimize/animate-window-minimize.ts` finds the
+  `packages/client/src/lib/window-minimize/animate-window-minimize.ts` finds the
   pinned button (`[data-ctx-panel-id]` inside a pinned surface),
   reads duration/easing vars, runs `element.animate`, and always
   calls its completion callback (cancel/error included) so window

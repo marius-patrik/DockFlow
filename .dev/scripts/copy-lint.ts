@@ -5,12 +5,12 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { copyLint } from '../../src/lib/measurement/copy-lint';
+import { copyLint } from '../../packages/client/src/lib/measurement/copy-lint';
 
 const root = path.join(import.meta.dir, '../..');
 const entries: Record<string, string> = {};
-for (const file of readdirSync(path.join(root, 'src/i18n/en')).sort()) {
-  const text = readFileSync(path.join(root, 'src/i18n/en', file), 'utf8');
+for (const file of readdirSync(path.join(root, 'packages/client/src/i18n/en')).sort()) {
+  const text = readFileSync(path.join(root, 'packages/client/src/i18n/en', file), 'utf8');
   for (const match of text.matchAll(/(\w+):\s*'([^']*)'/g)) {
     const [, key, value] = match;
     if (key && value !== undefined) entries[`${file}:${key}`] = value;

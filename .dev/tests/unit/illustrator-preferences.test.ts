@@ -15,8 +15,8 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
-} from '../../../src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../src/lib/illustrator/workspace';
+} from '../../../packages/client/src/lib/illustrator/preferences';
+import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 
 describe('vector preferences (§23 slice 29)', () => {
   test('catalogue covers every schema field exactly once', () => {

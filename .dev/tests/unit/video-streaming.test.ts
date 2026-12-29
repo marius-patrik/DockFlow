@@ -20,7 +20,7 @@ import {
   relayWindowSegments,
   selectQualityVariant,
   timestampRecoveryArgs,
-} from '../../../src/lib/video-streaming';
+} from '../../../packages/client/src/lib/video-streaming';
 
 describe('cache + reconnect policy', () => {
   test('cache settings clamp and default', () => {

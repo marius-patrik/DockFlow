@@ -10,7 +10,7 @@ import {
   parseDirectoryRecords,
   parseVolumeDescriptor,
   validateCaptureDevice,
-} from '../../../src/lib/video-disc';
+} from '../../../packages/client/src/lib/video-disc';
 
 describe('classifyDisc', () => {
   test('dvd titles group VOB parts, menu excluded, main feature largest', () => {

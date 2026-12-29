@@ -13,7 +13,7 @@ nor reachable over MCP.
 
 ## Contract
 
-- Engine `src/lib/illustrator/preferences.ts`, pure:
+- Engine `packages/client/src/lib/illustrator/preferences.ts`, pure:
   - `PREFERENCE_CATALOGUE`: every section/field as data — section id +
     label, field key, label, kind (`boolean|number|select|color|text`),
     select options, number min/max/step, search keywords. Catalogue is
@@ -36,7 +36,7 @@ nor reachable over MCP.
     `historyCap(prefs)`, `richBlack(prefs, mode)` CMYK values,
     `convertUnit(value, from, to)` for the units prefs,
     `scratchQuotaCheck(prefs, usedMb)`.
-- Procedures (auto-MCP, `src/server/illustrator-preferences.ts`, spread
+- Procedures (auto-MCP, `packages/server/src/illustrator-preferences.ts`, spread
   into the illustrator router): `preferencesCatalogue`,
   `preferencesOp` (normalize/diff/reset/export/import/search/derived).
   Pure computation over supplied JSON; no host/DB access.

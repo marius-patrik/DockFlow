@@ -36,7 +36,7 @@ escaped path arguments).
 
 ## Contract
 
-Shared types `src/lib/host-types.ts`: `HostInfo { id: 'local'|number,
+Shared types `packages/client/src/lib/host-types.ts`: `HostInfo { id: 'local'|number,
 name, kind: 'local'|'ssh', hostname, username, port, defaultPath, … }`.
 
 tRPC `hosts.*` (host-access gated, auto-projected as MCP tools):
@@ -48,7 +48,7 @@ output, timeout), `listDir`/`readFile`/`writeFile` (SFTP-equivalent over
 ssh, base64, capped), `forwardStart`/`forwardStop`/`forwardList`
 (`ssh -N -L` local forwards, registry in server memory).
 
-Server transport `src/server/hosts/` one-function-per-file:
+Server transport `packages/server/src/hosts/` one-function-per-file:
 `parse-ssh-config`, `ssh-args` (argv builder), `run-on-host`
 (local spawn | ssh exec, same result shape), `active-host` (resolve
 user's host row or Local), `port-forwards`.
@@ -88,9 +88,9 @@ user's host row or Local), `port-forwards`.
   (probe/open materialise the remote file once into
   `data/video-cache/remote`, keyed by host+path+size+mtime, so
   ffprobe/ffmpeg/Range keep seekable local files). Binary transport
-  is `src/server/hosts/remote-source.ts` (streaming `cat`, same
+  is `packages/server/src/hosts/remote-source.ts` (streaming `cat`, same
   .env/internal/symlink guards); DB forwarding is
-  `src/server/hosts/db-forward.ts`.
+  `packages/server/src/hosts/db-forward.ts`.
 - Switching host invalidates host-bound queries client-side (query keys
   carry active host id where panels adopt it).
 

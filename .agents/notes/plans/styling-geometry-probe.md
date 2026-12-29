@@ -18,7 +18,7 @@ with the token, live, inside layout edit mode where the fix happens.
 
 ## Contract
 
-Pure engine, no DOM (`src/lib/geometry-probe/`):
+Pure engine, no DOM (`packages/client/src/lib/geometry-probe/`):
 
 - `ProbeRect` — `{ id, label, left, top, right, bottom }` in viewport px.
 - `ProbeInput` — `{ spacing, mainGap, viewport, regions, mainCard?,
@@ -44,7 +44,7 @@ Pure engine, no DOM (`src/lib/geometry-probe/`):
 - `summariseMeasurements(measurements)` — counts per status plus the
   warn/fail list, worst first.
 
-DOM collection + rendering (`src/components/GeometryProbeOverlay.tsx`,
+DOM collection + rendering (`packages/client/src/components/GeometryProbeOverlay.tsx`,
 lazy with the edit panel, so zero shell-chunk cost):
 
 - Reads `[data-shell-region]` containers, `[data-shell-element]`

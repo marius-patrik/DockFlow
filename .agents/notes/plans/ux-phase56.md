@@ -4,8 +4,8 @@ Contract for the §18 Forms P0 remainder in
 `.agents/notes/requirements/ux.md` ("Remaining: the long tail of
 smaller forms"), after waves 12+13 (phases 54+55, PR #484).
 Measured on dev 2026-12-28: 115 `disabled={…trim()…}` submits in
-`src/**/*.tsx`. This wave touches
-`src/components/cad/ViewportSection.tsx`, verified untouched by
+`packages/client/src/**/*.tsx`. This wave touches
+`packages/client/src/components/cad/ViewportSection.tsx`, verified untouched by
 open PRs into `dev`.
 
 ## Problem

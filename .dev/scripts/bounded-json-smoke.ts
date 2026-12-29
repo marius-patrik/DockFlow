@@ -3,7 +3,7 @@ import {
   jsonObjectWithinBytes,
   jsonValueInput,
   jsonValueWithinBytes,
-} from '../../src/server/bounded-json';
+} from '../../packages/server/src/bounded-json';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

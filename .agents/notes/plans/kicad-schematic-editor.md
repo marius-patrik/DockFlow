@@ -3,7 +3,7 @@
 Contract for §2 canvas/navigation/selection/find/inspector depth.
 No new dependencies, no profile special cases.
 
-## Engine (`src/lib/kicad/schematic-editor.ts`, pure)
+## Engine (`packages/client/src/lib/kicad/schematic-editor.ts`, pure)
 
 - Item model: every schematic item has uuid + kind
   (`symbol|wire|label|junction|noConnect`) + axis-aligned bounds
@@ -43,7 +43,7 @@ No new dependencies, no profile special cases.
   `historyLabels` for the named-step list. Snapshots are schematic
   documents (structured clone by caller).
 
-## Server (`src/server/kicad-schematic-editor.ts`)
+## Server (`packages/server/src/kicad-schematic-editor.ts`)
 
 `kicad.schematicEditor.*` protected procedures, auto-MCP, schematic
 input via the shared bounded `schematicInput`:

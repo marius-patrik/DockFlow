@@ -17,7 +17,7 @@ import {
   readingOrder,
   structureTree,
   validateCaptions,
-} from '../../../src/lib/document/accessibility';
+} from '../../../packages/client/src/lib/document/accessibility';
 
 const text = (value: string, marks?: unknown[]) => ({
   type: 'text',

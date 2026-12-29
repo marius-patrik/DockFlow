@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { collectFormErrors } from '../../../src/lib/form-errors/collect-form-errors';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
+import { collectFormErrors } from '../../../packages/client/src/lib/form-errors/collect-form-errors';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
 
 /**
  * GitHub silent-disabled migration: every migrated form submits
@@ -43,7 +43,7 @@ const FORMS: Array<{ form: string; fields: Array<[string, string, string]> }> = 
   {
     form: 'code commit',
     fields: [
-      ['github-code-new-path', 'New path', 'src/app.ts'],
+      ['github-code-new-path', 'New path', 'packages/client/src/app.ts'],
       ['github-code-message', 'Commit message', 'Rename file'],
     ],
   },

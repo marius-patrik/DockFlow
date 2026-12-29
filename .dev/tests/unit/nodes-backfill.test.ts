@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { legacyNodeId, planNodeBackfill } from '../../../src/server/nodes-backfill';
+import { legacyNodeId, planNodeBackfill } from '../../../packages/server/src/nodes-backfill';
 
 const at = new Date('2026-12-29T00:00:00Z');
 

@@ -11,7 +11,7 @@ PR into dev.
   `notes` legacy notes (id, sheetId, ref, author, text, visible,
   width/height), `review` settings (showComments, showNotes,
   showIndicators). Charts gain `altText`.
-- Server `src/server/sheet-review.ts`, procedures auto-project as MCP:
+- Server `packages/server/src/sheet-review.ts`, procedures auto-project as MCP:
   addComment / replyComment / editCommentMessage / deleteComment /
   setCommentResolved, addNote / editNote / deleteNote /
   convertNoteToComment (all notes or one), commentNavigation

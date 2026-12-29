@@ -10,8 +10,8 @@ import {
   browsingArtistGroups,
   folderTree,
   parseVisibleColumns,
-} from '../../src/lib/music-browsing-depth';
-import { musicBrowsingDepthProcedures } from '../../src/server/music-browsing-depth';
+} from '../../packages/client/src/lib/music-browsing-depth';
+import { musicBrowsingDepthProcedures } from '../../packages/server/src/music-browsing-depth';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

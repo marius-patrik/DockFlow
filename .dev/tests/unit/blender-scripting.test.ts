@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   consoleCompletions,
   evaluateDriverFunction,
@@ -17,8 +17,8 @@ import {
   searchApiDocs,
   tickScriptTimers,
   validateManifest,
-} from '../../../src/lib/blender/scripting';
-import { applyScriptingOperator } from '../../../src/lib/blender/scripting-operators';
+} from '../../../packages/client/src/lib/blender/scripting';
+import { applyScriptingOperator } from '../../../packages/client/src/lib/blender/scripting-operators';
 
 function docWithScript(source: string) {
   const document = defaultSceneDocument();

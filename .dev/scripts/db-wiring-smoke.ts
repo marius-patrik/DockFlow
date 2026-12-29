@@ -11,8 +11,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { and, eq } from 'drizzle-orm';
-import { getDb } from '../../src/db';
-import { user } from '../../src/db/auth-schema';
+import { user } from '../../packages/client/src/db/auth-schema';
+import { getDb } from '../../packages/client/src/db/index';
 import {
   agentMessages,
   auditEvents,
@@ -27,12 +27,12 @@ import {
   sheetWorkbooks,
   workspaceMembers,
   workspaces,
-} from '../../src/db/schema';
-import { allocateAgentSeqs, ensureAgentSeq } from '../../src/server/agent/agent-seq';
-import { LocalBlobStore, sha256Hex } from '../../src/server/blob-store';
-import { runBlobGc, uploadBlob } from '../../src/server/blob-upload';
-import { sweepExpiredIdempotencyKeys } from '../../src/server/idempotency';
-import { backfillNodes, legacyNodeId } from '../../src/server/nodes-backfill';
+} from '../../packages/client/src/db/schema';
+import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
+import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

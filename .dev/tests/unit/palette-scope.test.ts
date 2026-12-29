@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { nextPaletteScope } from '../../../src/lib/palette/next-palette-scope';
-import { paletteScopeCounts } from '../../../src/lib/palette/palette-scope-counts';
-import { scopeShowsGroup } from '../../../src/lib/palette/scope-shows-group';
+import { nextPaletteScope } from '../../../packages/client/src/lib/palette/next-palette-scope';
+import { paletteScopeCounts } from '../../../packages/client/src/lib/palette/palette-scope-counts';
+import { scopeShowsGroup } from '../../../packages/client/src/lib/palette/scope-shows-group';
 
 describe('palette scope chips', () => {
   test('all scope shows every group', () => {

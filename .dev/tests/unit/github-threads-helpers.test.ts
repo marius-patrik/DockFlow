@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { githubThreadsProcedures } from '../../../src/server/github-threads';
-import { mapLabel } from '../../../src/server/github-threads/map-label';
-import { mapMilestone } from '../../../src/server/github-threads/map-milestone';
-import { mapReaction } from '../../../src/server/github-threads/map-reaction';
-import { mapThreadRef } from '../../../src/server/github-threads/map-thread-ref';
+import { githubThreadsProcedures } from '../../../packages/server/src/github-threads';
+import { mapLabel } from '../../../packages/server/src/github-threads/map-label';
+import { mapMilestone } from '../../../packages/server/src/github-threads/map-milestone';
+import { mapReaction } from '../../../packages/server/src/github-threads/map-reaction';
+import { mapThreadRef } from '../../../packages/server/src/github-threads/map-thread-ref';
 import {
   colorInput,
   lockReasonInput,
   loginInput,
   reactionInput,
   threadInput,
-} from '../../../src/server/github-threads/thread-inputs';
+} from '../../../packages/server/src/github-threads/thread-inputs';
 
 describe('github threads helpers', () => {
   test('procedure names and order are unchanged', () => {

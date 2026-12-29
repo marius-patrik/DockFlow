@@ -7,7 +7,7 @@ import { readSourceWithParts } from './read-source-with-parts';
  * undefined component and crashed the shell (e2e Explorer/palette
  * never opened). Every default icon name must resolve in both packs.
  */
-const source = readSourceWithParts('src/components/panel-icons.tsx');
+const source = readSourceWithParts('packages/client/src/components/panel-icons.tsx');
 
 function block(name: string): string {
   const start = source.indexOf(`const ${name}`);
