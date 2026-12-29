@@ -89,7 +89,9 @@ export const protectedProcedure = t.procedure
           return result.data;
         },
       );
-      return { ok: true, data: run.result, ctx } as Awaited<ReturnType<typeof next>>;
+      // Replay result in tRPC's middleware-result shape (the marker
+      // symbol is internal to tRPC; callers read ok/data/ctx).
+      return { ok: true, data: run.result, ctx } as unknown as Awaited<ReturnType<typeof next>>;
     } catch (error) {
       if (
         error instanceof IdempotencyConflictError ||
