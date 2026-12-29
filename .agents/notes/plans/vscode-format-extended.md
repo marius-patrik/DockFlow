@@ -242,6 +242,16 @@ Canonical document = VS Code `settings.json` (JSONC):
   real file, edits apply live, invalid JSONC shows parse errors
   inline and never clobbers the last good document.
 
+Settings import/export is built: `parse-vscode-settings.ts` maps
+known keys, imports `dockflow.*` back to Dockflow keys, and keeps
+unknown/extension/language/theme-pointer keys verbatim in
+`preserved` (persisted per account); `serialize-vscode-settings.ts`
+exports every present key under its VS Code name (renamed via the
+shared `vscode-settings-key-map.ts` table, Dockflow-only under
+`dockflow.*`) plus preserved keys verbatim, so import → export and
+export → import round-trip losslessly (unit + seeded property
+tests). The launchpad import card carries both directions.
+
 ## 4. Keybindings (`keybindings.json`)
 
 Canonical document = VS Code array form:

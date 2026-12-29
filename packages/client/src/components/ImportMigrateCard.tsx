@@ -12,6 +12,7 @@ import {
   type VscodeSettingsImport,
 } from '@/lib/import-migrate/parse-vscode-settings';
 import { planBookmarkImport } from '@/lib/import-migrate/plan-bookmark-import';
+import { serializeVscodeSettings } from '@/lib/import-migrate/serialize-vscode-settings';
 import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
 import {
   type ProfileFolder,
@@ -103,7 +104,13 @@ export function ImportMigrateCard() {
         const prior: Record<string, unknown> = {};
         const current = getSettingsValues();
         for (const key of Object.keys(preview.result.patch)) prior[key] = current[key];
-        updateSettingsValues(preview.result.patch);
+        prior['general.vscodeSettingsPreserved'] = current['general.vscodeSettingsPreserved'];
+        updateSettingsValues({
+          ...preview.result.patch,
+          // Unknown/extension/language keys ride along verbatim so
+          // Export re-emits the imported document losslessly.
+          'general.vscodeSettingsPreserved': preview.result.preserved,
+        });
         undoRef.current = async () => {
           updateSettingsValues(prior);
         };
@@ -175,6 +182,28 @@ export function ImportMigrateCard() {
     }
   };
 
+  const exportVscode = () => {
+    const values = getSettingsValues();
+    const preservedRaw = values['general.vscodeSettingsPreserved'];
+    const result = serializeVscodeSettings(values, {
+      preserved:
+        preservedRaw && typeof preservedRaw === 'object' && !Array.isArray(preservedRaw)
+          ? (preservedRaw as Record<string, unknown>)
+          : undefined,
+    });
+    const url = URL.createObjectURL(new Blob([result.text], { type: 'application/json' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'settings.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+    toast.add({
+      title: t('launchpad.exportVscodeDone', {
+        count: result.exported.length + result.dockflowNamespaced.length + result.preserved.length,
+      }),
+    });
+  };
+
   const current = getSettingsValues();
   const applyDisabled =
     busy || (preview?.kind === 'bookmarks' && (!session || preview.fresh.length === 0));
@@ -221,6 +250,9 @@ export function ImportMigrateCard() {
           onClick={() => bookmarksInput.current?.click()}
         >
           {t('launchpad.importBookmarks')}
+        </Button>
+        <Button variant="outline" size="sm" disabled={busy} onClick={exportVscode}>
+          {t('launchpad.exportVscode')}
         </Button>
         {canUndo ? (
           <Button variant="ghost" size="sm" disabled={busy} onClick={() => void undo()}>
