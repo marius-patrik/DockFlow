@@ -11,6 +11,7 @@
     "build": "bun --filter @dockflow/client build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run .dev/scripts/db-migrate.ts",
+    "db:check-migrations": "bun run .dev/scripts/db-migration-safety.ts",
     "db:push": "bun run .dev/scripts/db-push.ts",
     "db:roles": "bun run .dev/scripts/db-roles.ts",
     "db:studio": "drizzle-kit studio",

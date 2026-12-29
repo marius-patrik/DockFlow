@@ -430,6 +430,17 @@ and does not ship.
   `dockflow_migrator` with `SET row_security = off` so accidental
   RLS filtering errors instead of silently updating zero rows.
   Seed/reference data ships separate from schema migrations.
+  Wired: `bun run db:migrate` (`.dev/scripts/db-migrate.ts`) holds
+  the advisory lock and passes `lock_timeout=5000` +
+  `row_security=off` to the drizzle-kit session via PGOPTIONS;
+  `bun run db:check-migrations`
+  (`.dev/scripts/db-migration-safety.ts`) gates contract-phase
+  hazards (drop/rename/set-not-null/type change) behind a
+  `-- contract:` justification marker in the migration file from
+  `0014` on. A push-converged database adopts the journal with
+  `bun run db:migrate -- --record-applied-through <tag>`: it
+  verifies every table the recorded migrations create already
+  exists, then writes journal rows without executing DDL.
 - CI: migrations apply from empty and from the previous release
   snapshot (§12); both are merge gates for schema changes.
 
