@@ -366,7 +366,7 @@ are sound; the cost is honest (~40 merges) and every step
 reverts cleanly. The two real risks are the linker
 (singletons/worktree flow) and agent contention, both
 gated by spikes before moves. Nothing starts until the
-freeze lifts and Patrik approves.
+freeze lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|

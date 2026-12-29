@@ -156,7 +156,7 @@ needs no new dependency and is independent of the
 Cordis/multipackage programme; when plugins land, the
 link registry becomes a manifest projection and link
 paths do not change. Nothing starts until the freeze
-lifts and Patrik approves.
+lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|

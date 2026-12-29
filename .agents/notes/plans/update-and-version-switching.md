@@ -104,7 +104,7 @@ updater dependency: adopted, unsigned OS releases fine).
 The remaining risk is custody of the signing key for
 server manifests and the auto-update default on
 self-hosted installs. Nothing starts until the freeze
-lifts and Patrik approves.
+lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|

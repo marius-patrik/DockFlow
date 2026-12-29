@@ -5,7 +5,7 @@
  * assignments from TODO whenever running < cap.
  *
  *   bun scripts/capacity-watchdog.ts --running <n> [--cap 8]
- *     [--owner percy|annie|both] [--json] [--check]
+ *     [--owner integrator|coordinator|both] [--json] [--check]
  *   bun scripts/dispatch.ts --check --running <n>   (same check)
  *
  * --check exits 1 while refill assignments exist, so a coordinator
@@ -15,8 +15,8 @@
  * assignments — spawning agents is the coordinator's job, this
  * script makes the shortfall impossible to miss or miscount.
  *
- * Partition: the integrator (owner id `percy`) owns odd TODO rows
- * + integration/landing, the second coordinator (owner id `annie`)
+ * Partition: the integrator (owner id `integrator`) owns odd TODO rows
+ * + integration/landing, the second coordinator (owner id `coordinator`)
  * even TODO rows (deterministic, no negotiation). Dependent rows
  * (files overlap an active branch's row) stack on that branch;
  * independent rows are new stack roots into dev.
@@ -38,7 +38,7 @@ export interface TodoRow {
 export interface RefillAssignment {
   row: number;
   title: string;
-  owner: 'percy' | 'annie';
+  owner: 'integrator' | 'coordinator';
   slug: string;
   stackOn: string | null;
   command: string;
@@ -51,7 +51,7 @@ export interface CapacityPlan {
   shortfall: number;
   loadOk: boolean;
   loadReasons: string[];
-  counts: { todo: number; active: number; unclaimed: number; percy: number; annie: number };
+  counts: { todo: number; active: number; unclaimed: number; integrator: number; coordinator: number };
   assignments: RefillAssignment[];
   atMax: boolean;
 }
@@ -94,7 +94,7 @@ export function slugify(title: string, row: number): string {
 
 // Marker text is gate-coupled (scripts/todo-table.ts); `owner` alternative
 // keeps this working when the marker is renamed.
-const BLOCKED = /needs (patrik|owner) approval|do not implement|pending (patrik|owner)|frozen/i;
+const BLOCKED = /needs (maintainer|owner) approval|do not implement|pending (maintainer|owner)|frozen/i;
 
 export function planCapacity(input: {
   rows: TodoRow[];
@@ -102,7 +102,7 @@ export function planCapacity(input: {
   cap: number;
   loadOk: boolean;
   loadReasons?: string[];
-  owner?: 'percy' | 'annie' | 'both';
+  owner?: 'integrator' | 'coordinator' | 'both';
 }): CapacityPlan {
   const { rows, running, cap, loadOk } = input;
   const owner = input.owner ?? 'both';
@@ -112,7 +112,7 @@ export function planCapacity(input: {
   const shortfall = Math.max(0, effectiveCap - running);
   const active = rows.filter((r) => r.active);
   const unclaimed = rows.filter((r) => !r.active && r.priority === 'P0' && !BLOCKED.test(r.status));
-  const ownerOf = (r: TodoRow): 'percy' | 'annie' => (r.number % 2 === 1 ? 'percy' : 'annie');
+  const ownerOf = (r: TodoRow): 'integrator' | 'coordinator' => (r.number % 2 === 1 ? 'integrator' : 'coordinator');
   const pool = unclaimed.filter((r) => owner === 'both' || ownerOf(r) === owner);
   const assignments = pool.slice(0, shortfall).map((r): RefillAssignment => {
     const parent = active.find(
@@ -139,8 +139,8 @@ export function planCapacity(input: {
       todo: rows.length,
       active: active.length,
       unclaimed: unclaimed.length,
-      percy: unclaimed.filter((r) => ownerOf(r) === 'percy').length,
-      annie: unclaimed.filter((r) => ownerOf(r) === 'annie').length,
+      integrator: unclaimed.filter((r) => ownerOf(r) === 'integrator').length,
+      coordinator: unclaimed.filter((r) => ownerOf(r) === 'coordinator').length,
     },
     assignments,
     atMax: assignments.length === 0,
@@ -164,10 +164,10 @@ if (import.meta.main) {
   }
   const running = Number(argValue(args, '--running') ?? process.env.DOCKFLOW_RUNNING_AGENTS ?? 0);
   const cap = Number(argValue(args, '--cap') ?? process.env.DOCKFLOW_CAPACITY_CAP ?? 8);
-  const owner = (argValue(args, '--owner') ?? 'both') as 'percy' | 'annie' | 'both';
+  const owner = (argValue(args, '--owner') ?? 'both') as 'integrator' | 'coordinator' | 'both';
   if (!Number.isFinite(running) || !Number.isFinite(cap) || cap < 1) {
     console.error(
-      'usage: capacity-watchdog.ts --running <n> [--cap 8] [--owner percy|annie|both] [--json] [--check]',
+      'usage: capacity-watchdog.ts --running <n> [--cap 8] [--owner integrator|coordinator|both] [--json] [--check]',
     );
     process.exit(64);
   }
@@ -188,7 +188,7 @@ if (import.meta.main) {
       `capacity: running ${plan.running}/${plan.effectiveCap} effective cap (cap ${plan.cap}, load ${plan.loadOk ? 'ok' : `overloaded: ${plan.loadReasons.join('; ')}`})`,
     );
     console.log(
-      `counts: TODO ${plan.counts.todo} = active ${plan.counts.active} + unclaimed P0 ${plan.counts.unclaimed} (percy ${plan.counts.percy} + annie ${plan.counts.annie}) + blocked/other ${plan.counts.todo - plan.counts.active - plan.counts.unclaimed}`,
+      `counts: TODO ${plan.counts.todo} = active ${plan.counts.active} + unclaimed P0 ${plan.counts.unclaimed} (integrator ${plan.counts.integrator} + coordinator ${plan.counts.coordinator}) + blocked/other ${plan.counts.todo - plan.counts.active - plan.counts.unclaimed}`,
     );
     for (const a of plan.assignments)
       console.log(`refill [${a.owner}] row ${a.row} ${a.title}\n  ${a.command}`);

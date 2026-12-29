@@ -346,7 +346,7 @@ standing rules (everything configurable, manifest projection
 as canonical source, fail-closed lifecycle, anyone-app).
 The open risk is the rc dependency, which D1's spike
 settles with numbers before any adoption. Nothing here
-starts until the freeze lifts and Patrik approves.
+starts until the freeze lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|

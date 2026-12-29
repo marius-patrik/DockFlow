@@ -49,7 +49,7 @@ import {
   todoFileForRow,
   todoItemKey,
   todoRowIsNewImplementation,
-  todoRowNeedsPatrikApproval,
+  todoRowNeedsMaintainerApproval,
   todoRowNumber,
   todoSectionForRow,
 } from './todo-table';
@@ -817,7 +817,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           findings.push({
             // Approval-marker rows awaiting the owner live in DECISIONS,
             // never TODO/BACKLOG (2026-12-28 16:58 CET).
-            rule: todoRowNeedsPatrikApproval(normalized)
+            rule: todoRowNeedsMaintainerApproval(normalized)
               ? 'todo-approval-not-in-decisions'
               : todoRowIsNewImplementation(normalized)
                 ? 'todo-new-implementation-not-in-backlog'

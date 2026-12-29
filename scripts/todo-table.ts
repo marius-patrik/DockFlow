@@ -50,8 +50,8 @@ export const isPlanPath = (p: string) =>
  * placement mechanically — approved direction with implementation
  * remaining carries no marker and stays in TODO.
  */
-export const NEEDS_PATRIK_APPROVAL_MARKER =
-  'Needs Patrik approval — do not implement until approved';
+export const NEEDS_MAINTAINER_APPROVAL_MARKER =
+  'Needs maintainer approval — do not implement until approved';
 
 export const NEW_IMPLEMENTATION_MARKER = 'New implementation — BACKLOG until TODO fixes clear';
 
@@ -59,9 +59,9 @@ export function todoRowIsNewImplementation(cells: string[]): boolean {
   return (cells[5] ?? '').includes(NEW_IMPLEMENTATION_MARKER);
 }
 
-export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
+export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
   const status = cells[5] ?? '';
-  return status.includes(NEEDS_PATRIK_APPROVAL_MARKER) || status.includes('needs-patrik-approval');
+  return status.includes(NEEDS_MAINTAINER_APPROVAL_MARKER) || status.includes('needs-maintainer-approval');
 }
 
 /**
@@ -80,7 +80,7 @@ export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
  * merge-artefacts gate enforces it.
  */
 export function todoSectionForRow(cells: string[], current: PlanSection = 'TODO'): PlanSection {
-  if (todoRowNeedsPatrikApproval(cells)) return 'DECISIONS';
+  if (todoRowNeedsMaintainerApproval(cells)) return 'DECISIONS';
   if (todoRowIsNewImplementation(cells)) return 'BACKLOG';
   const priority = cells[1];
   if (priority === 'P2' || priority === 'P3') return 'BACKLOG';
@@ -186,7 +186,7 @@ export function mergeTodoRowsWithSections(
       status,
     ];
     // Approval/new-implementation marker rows are never active work.
-    if (todoRowNeedsPatrikApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
+    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
     return {
       first,
       section: todoSectionForRow(cells, rows[0]!.section),
