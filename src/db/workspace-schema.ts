@@ -14,7 +14,7 @@ import { user } from './auth-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
 
 /**
- * DB slice 5 foundation (TODO row 118 / issue #322, approved by Patrik
+ * DB slice 5 foundation (TODO row 118 / issue #322, approved by the maintainer
  * 2026-12-28): workspaces + membership + row-level security.
  *
  * `user_id` stays the tenant key on existing tables until the

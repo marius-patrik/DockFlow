@@ -683,7 +683,6 @@ export default {
     profileActive: 'Active',
     hintSidebar: 'Pick a panel from the sidebar, or search everything.',
     hintPalette: 'Search everything from the command palette.',
-    percyAgent: 'Assistant',
     sampleTitle: 'Try a sample workspace',
     sampleHint:
       'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table, a sample chat and a real database table. Delete it all in one click when you are done.',

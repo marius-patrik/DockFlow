@@ -6,7 +6,7 @@ import path from 'node:path';
 import { toolCandidates } from './tool-path';
 
 /**
- * DWG read via LibreDWG `dwg2dxf` (TODO row 57; Patrik decided
+ * DWG read via LibreDWG `dwg2dxf` (TODO row 57; decided
  * 2026-12-28: LibreDWG server-side, GPLv3/AGPL-compatible). The binary
  * is not an npm dep: resolution is $DWG2DXF_BIN, then a managed copy
  * under tools/libredwg/ (anyone-safe candidates, tool-path.ts), then

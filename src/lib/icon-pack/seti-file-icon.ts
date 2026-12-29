@@ -1,5 +1,5 @@
 /**
- * Bundled Seti file-icon pack (TODO row 52, Patrik approved
+ * Bundled Seti file-icon pack (TODO row 52, approved
  * 2026-12-28): `seti-icons` (MIT) SVG glyphs + colour names, the
  * Seti-UI set VS Code ships. The package loads lazily in
  * `file-icons.tsx`; this module only maps its colour names to hex

@@ -1,6 +1,6 @@
 /**
  * Semver parts sum to total commit count, never reset
- * (Patrik 2026-12-29): e.g. commit 6347 -> `3.6340.4`
+ * (2026-12-29): e.g. commit 6347 -> `3.6340.4`
  * (3 + 6340 + 4 = 6347). Major increments on main promotion;
  * dev merges increment minor or patch by PR tag. The base
  * version carries the chosen major/minor; patch is the remainder

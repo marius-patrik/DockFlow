@@ -135,7 +135,7 @@ export function HostSwitcher() {
 
 /**
  * Host selector inside the account menu (Dockflow layout default,
- * Patrik 2026-12-29). Hidden when the host-switcher shell element is
+ * 2026-12-29). Hidden when the host-switcher shell element is
  * placed in a visible region instead — one selector, configurable
  * placement, never duplicated.
  */
@@ -326,8 +326,8 @@ function ManageHostsDialog({
             ))}
           <FormErrorSummary errors={formErrors} />
           <div className="grid grid-cols-2 gap-2">
-            {field('name', t('hosts.name'), 'mac')}
-            {field('hostname', t('hosts.hostname'), 'mac.tailnet.ts.net')}
+            {field('name', t('hosts.name'), 'server')}
+            {field('hostname', t('hosts.hostname'), 'host.example')}
             {field('username', t('hosts.username'), 'username')}
             {field('port', t('hosts.port'), '22')}
             {field('defaultPath', t('hosts.defaultPath'), '~/projects')}

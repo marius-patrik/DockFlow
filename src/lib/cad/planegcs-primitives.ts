@@ -2,7 +2,7 @@ import type { CadConstraint, CadPointRef, CadSketchEntity } from '../cad-types';
 
 /**
  * Dockflow sketch -> planegcs (FreeCAD PlaneGCS) primitives.
- * Patrik 2026-12-28: adopt planegcs, replace custom LM. This is the
+ * Decision 2026-12-28: adopt planegcs, replace custom LM. This is the
  * pure mapping half; the WASM driver lives server-side. Constraints
  * with no faithful planegcs equivalent are reported unsupported so the
  * caller falls back whole-solve — never silently dropped.

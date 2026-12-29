@@ -470,7 +470,7 @@ export function importSwatchLibrary(doc: VectorDocument, json: string): VectorDo
     if (typeof raw.name !== 'string' || typeof raw.color !== 'string') continue;
     if (!parseCssColor(raw.color)) continue;
     if (existing.has(`${raw.name}|${raw.color.toLowerCase()}`)) continue;
-    // Licensed colour books are import-only (Patrik 2026-12-28): the
+    // Licensed colour books are import-only (2026-12-28): the
     // user's own book file carries exact spot definitions, so preserve
     // validated colour mode/values/alternate instead of dropping them
     // to the resolved hex alone. Junk values are dropped, never trusted.

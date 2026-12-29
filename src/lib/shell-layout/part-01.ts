@@ -520,7 +520,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
   return {
     version: 9,
     regions: {
-      // Dockflow layout (Patrik 2026-12-29): menubar, repo selector,
+      // Dockflow layout (2026-12-29): menubar, repo selector,
       // separator, omnibar (location selector + chevron inside it),
       // then the global toolbar, version and layout controls. Every
       // element stays movable/removable; omnibarLocation seeds elsewhere.

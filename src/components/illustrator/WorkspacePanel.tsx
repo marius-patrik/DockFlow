@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +16,7 @@ import {
   languageMetadata,
   lookupTerm,
   missingTranslations,
+  normalizeLocale,
   parseMeasurement,
   punctuationSpacing,
   shortcutDisplay,
@@ -109,12 +111,13 @@ export function WorkspacePanel({
   onStatus: (status: string) => void;
   onPreset: (preset: WorkspacePreset) => void;
 }) {
+  const { i18n } = useTranslation();
   const [state, setState] = useState<StoredState>(loadState);
   const [customName, setCustomName] = useState('My workspace');
   const [shortcutCommand, setShortcutCommand] = useState('tool.selection');
   const [shortcutKey, setShortcutKey] = useState('v');
   const [prefQuery, setPrefQuery] = useState('');
-  const [docLocale, setDocLocale] = useState<VectorLocale>('cs');
+  const [docLocale, setDocLocale] = useState<VectorLocale>(() => normalizeLocale(i18n.language));
   const [langText, setLangText] = useState('"barva" 50% 12,5 mm');
   const conflicts = findShortcutConflicts(state.shortcuts);
   const selected = selection[0] ?? null;
