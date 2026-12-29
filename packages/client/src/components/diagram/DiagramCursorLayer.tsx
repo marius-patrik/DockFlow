@@ -119,7 +119,7 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
             </svg>
             {labelMode !== 'hidden' ? (
               <span
-                className="absolute top-4 left-3 rounded-full px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-white"
+                className="absolute top-4 left-3 rounded-full px-1.5 py-0.5 text-caption font-medium whitespace-nowrap text-white"
                 style={{ backgroundColor: color }}
               >
                 {labelMode === 'initials'
