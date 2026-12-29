@@ -150,4 +150,14 @@ describe('hardware encoder status', () => {
     const withDevice = hardwareEncoderStatus(encoders, true);
     expect(withDevice.find((f) => f.id === 'qsv')?.usable).toBe(true);
   });
+
+  test('absent ffmpeg reports the capability state for every family', () => {
+    const absent = hardwareEncoderStatus(null, true);
+    expect(absent.length).toBeGreaterThan(0);
+    for (const family of absent) {
+      expect(family.compiled).toEqual([]);
+      expect(family.usable).toBe(false);
+      expect(family.status).toBe('ffmpeg is not installed on this server');
+    }
+  });
 });

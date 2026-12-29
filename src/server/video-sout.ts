@@ -116,14 +116,29 @@ const commandInput = z.discriminatedUnion('kind', [
 
 export const videoSoutProcedures = {
   soutCatalogue: protectedProcedure.query(async () => {
-    const proc = Bun.spawn([FFMPEG, '-hide_banner', '-encoders'], {
-      stdout: 'pipe',
-      stderr: 'ignore',
-    });
-    const encodersText = await new Response(proc.stdout as ReadableStream).text();
-    await proc.exited;
+    // The Video panel queries the catalogue on mount, so a host
+    // without ffmpeg (CI runners, minimal installs) gets the typed
+    // unavailable state, not a 500: destination kinds and SAP
+    // defaults are still true, encoder families report ffmpeg
+    // absent. Spawning blindly threw "Executable not found in $PATH"
+    // as an unnamed console error in headless e2e (2026-12-29).
+    const ffmpegPresent = FFMPEG.includes('/') ? existsSync(FFMPEG) : Bun.which(FFMPEG) !== null;
+    let encodersText: string | null = null;
+    if (ffmpegPresent) {
+      try {
+        const proc = Bun.spawn([FFMPEG, '-hide_banner', '-encoders'], {
+          stdout: 'pipe',
+          stderr: 'ignore',
+        });
+        const text = await new Response(proc.stdout as ReadableStream).text();
+        if ((await proc.exited) === 0) encodersText = text;
+      } catch {
+        encodersText = null;
+      }
+    }
     const devicePresent = existsSync('/dev/dri');
     return {
+      ffmpegAvailable: encodersText !== null,
       destinationKinds: SOUT_DESTINATION_KINDS,
       pushSchemes: ['rtmp', 'rtmps', 'srt', 'udp', 'rtp'],
       progressiveHttp: 'tokenised /api/video/sout/<token>/stream.ts (MPEG-TS, Range when done)',
