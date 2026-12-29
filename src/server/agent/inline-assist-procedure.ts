@@ -7,11 +7,12 @@ import { inlineAssistPrompt } from '../../lib/inline-ai-assist/inline-assist-pro
 import { omitUndefined } from '../../lib/omit-undefined';
 import { protectedProcedure } from '../procedure';
 import { fetchGatewayModels } from './fetch-gateway-models';
-import { litellmBaseUrl } from './litellm-base-url';
+import { resolveAiProvider } from './resolve-ai-provider';
 
 /**
  * Inline AI assist (UX §18): one-shot rewrite of a long text field
- * through the same LiteLLM gateway and model resolution as chat —
+ * through the same provider resolution as chat (account key or
+ * LiteLLM gateway) —
  * the client's `agent.defaultModel`, else LITELLM_DEFAULT_MODEL.
  * No tools: the reply is replacement text for the field, nothing
  * else. Fail-closed: no model or a down gateway is a named error
@@ -25,16 +26,21 @@ export const inlineAssistProcedure = protectedProcedure
       model: z.string().max(200).optional(),
     }),
   )
-  .mutation(async ({ input }) => {
-    const model = input.model?.trim() || process.env.LITELLM_DEFAULT_MODEL || undefined;
+  .mutation(async ({ ctx, input }) => {
+    const resolved = await resolveAiProvider(ctx.session.user.id);
+    const model =
+      input.model?.trim() ||
+      resolved.defaultModel ||
+      process.env.LITELLM_DEFAULT_MODEL ||
+      undefined;
     if (!model) {
       throw new TRPCError({
         code: 'PRECONDITION_FAILED',
         message: 'no-model: choose a model in Preferences → Agent first',
       });
     }
-    const gateway = await fetchGatewayModels();
-    if (gateway.gateway === 'down') {
+    const gateway = resolved.source === 'gateway' ? await fetchGatewayModels() : null;
+    if (gateway?.gateway === 'down') {
       throw new TRPCError({
         code: 'BAD_GATEWAY',
         message: 'gateway-unreachable: the AI gateway is not reachable',
@@ -42,9 +48,9 @@ export const inlineAssistProcedure = protectedProcedure
     }
     const provider = createOpenAICompatible(
       omitUndefined({
-        name: 'litellm',
-        baseURL: litellmBaseUrl(),
-        apiKey: process.env.LITELLM_MASTER_KEY,
+        name: resolved.name,
+        baseURL: resolved.baseURL,
+        apiKey: resolved.apiKey,
       }),
     );
     const result = await generateText({

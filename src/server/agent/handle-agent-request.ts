@@ -16,6 +16,7 @@ import { agentMessageMetadata } from './agent-message-metadata';
 import type { AgentRequestBody } from './agent-request-body';
 import { fetchGatewayModels } from './fetch-gateway-models';
 import { litellmBaseUrl } from './litellm-base-url';
+import { resolveAiProvider } from './resolve-ai-provider';
 
 /**
  * POST /api/agent handler (session already verified by the caller in
@@ -55,12 +56,16 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
       model = undefined;
     }
   }
-  model ??= process.env.LITELLM_DEFAULT_MODEL || undefined;
+  // The account's own provider key (Keychain service keys) wins over
+  // the host gateway; its default model fills in before the env one.
+  const resolved = await resolveAiProvider(userId);
+  model ??= resolved.defaultModel ?? process.env.LITELLM_DEFAULT_MODEL ?? undefined;
   if (!model) {
     return Response.json(
       {
         error: 'no-model',
-        message: 'No model specified and none configured (set LITELLM_DEFAULT_MODEL)',
+        message:
+          'No model specified and none configured (choose a model, or set a default with your AI provider key in Keychain → Service keys)',
       },
       { status: 400 },
     );
@@ -69,8 +74,8 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
   // Preflight so an unreachable gateway is a clean JSON 502 instead of a
   // broken UI stream. A reachable gateway that rejects the model/key still
   // surfaces through the stream's error part.
-  const gateway = await fetchGatewayModels();
-  if (gateway.gateway === 'down') {
+  const gateway = resolved.source === 'gateway' ? await fetchGatewayModels() : null;
+  if (gateway?.gateway === 'down') {
     return Response.json(
       {
         error: 'gateway-unreachable',
@@ -82,9 +87,9 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
 
   const provider = createOpenAICompatible(
     omitUndefined({
-      name: 'litellm',
-      baseURL: litellmBaseUrl(),
-      apiKey: process.env.LITELLM_MASTER_KEY,
+      name: resolved.name,
+      baseURL: resolved.baseURL,
+      apiKey: resolved.apiKey,
     }),
   );
 

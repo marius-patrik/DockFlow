@@ -46,10 +46,10 @@ discovery and listening history, for anyone.
   `music_podcast_episodes`, `music_podcast_bookmarks` and the social
   tables (`src/db/tables/music-*.ts`), with localStorage mirrors.
 - Catalogue lookup, analysis, residency resolution and acquisition
-  run server-side. Per-user service keys (fingerprinting, scrobbling)
-  belong in the Keychain, encrypted per user; `.env` holds server
-  secrets only — that wiring is backlog direction, host configuration
-  is today's route.
+  run server-side. Per-user service keys live in Keychain → Service
+  keys, encrypted per account (`service_keys`, plan
+  `service-keys.md`): AcoustID identification uses the account key
+  with an env fallback; `.env` holds server secrets only.
 
 ### Configuration
 
@@ -251,7 +251,7 @@ discovery and listening history, for anyone.
 - [x] Artwork replace/remove/embed from file or URL — URL/upload/Cover Art Archive/remove + optional embed; sharp-validated (slice 29)
 - [x] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns; tag-to-filename pending) — `%artist%/%album%/%track%…` patterns both ways + preview procedure (slice 29)
 - [x] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata) — metadata/ISRC lookup with scored candidates, server-side re-fetch on apply; fingerprint is the separate box below (slice 29)
-- [ ] Acoustic fingerprint identification (Chromaprint/AcoustID)
+- [x] Acoustic fingerprint identification (Chromaprint/AcoustID) — `music.identifyTrack` fingerprints server-resident tracks with fpcalc (`DOCKFLOW_FPCALC`) and looks up AcoustID with the account key from Keychain → Service keys; matches apply through auto-tag; missing key/binary are named errors
 - [x] Cover art fetch from MusicBrainz Cover Art Archive — front-1200 by release ID (slice 29)
 - [x] Lyrics fetch from LRCLIB (synced where available)
 - [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed)
