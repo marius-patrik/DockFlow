@@ -390,7 +390,11 @@ describe('panel UX helpers (§20)', () => {
 
   test('ER edges come from foreign-key labels, external targets kept', () => {
     expect(parseForeignKey('users(id)')).toEqual({ schema: null, table: 'users', column: 'id' });
-    expect(parseForeignKey('public.users(id)')).toEqual({ schema: 'public', table: 'users', column: 'id' });
+    expect(parseForeignKey('public.users(id)')).toEqual({
+      schema: 'public',
+      table: 'users',
+      column: 'id',
+    });
     expect(
       erEdges([
         {
