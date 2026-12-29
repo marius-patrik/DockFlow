@@ -58,7 +58,7 @@ updated: 2026-12-29
 | 20. DB checklist: event sourcing versus CRUD | P1 | no | — | `.agents/notes/requirements/database.md` | 1 open box: append-only doc/audit/outbox/version logs wired · Issue #224 |
 | 21. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes: outbox relay, catch-up, CRDT persistence, routing, token scopes, OAuth, cursor pagination · Issue #224 |
 | 22. DB slice 5 workspace_id backfill | P1 | no | — | `packages/client/src/db/workspace-schema.ts`, `packages/server/src/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 |
-| 23. DB RLS enforcement host flip | P1 | no | — | `.dev/scripts/db-roles.ts`, `.dev/ops/README.md` | Switch on dev: `DATABASE_RLS_ENFORCEMENT=warn|enforce|off`, migration 0013, `db:roles --check/--apply/--rollback`; remaining host action: run `--apply --write-env` on the live host, restart API, verify live client · Issue #322 |
+| 23. DB RLS enforcement host flip | P1 | no | — | `.dev/scripts/db-roles.ts`, `.dev/ops/README.md` | Switch on dev: `DATABASE_RLS_ENFORCEMENT` warn/enforce/off, migration 0013, `db:roles --check/--apply/--rollback`; remaining host action: run `--apply --write-env` on the live host, restart API, verify live client · Issue #322 |
 | 24. DB slice 2 schema_version jsonb | P1 | no | — | `.agents/notes/plans/database-design.md` | Schema_version jsonb to land on dev · Issue #295 |
 | 25. DB slice 3 outbox relay loop | P1 | no | — | `packages/client/src/db/audit-schema.ts`, `packages/server/src/audit-outbox.ts` | Foundation on dev (PR #589) · Issue #296 |
 | 26. DB slice 6 nodes writer switch-over | P1 | no | — | `packages/client/src/db/nodes-schema.ts` | Foundation on dev (PR #504) · Issue #298 |
