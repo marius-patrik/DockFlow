@@ -14,6 +14,7 @@ import {
   SOURCE_CAPABILITIES,
   storedLocations,
   type TrackLocation,
+  unifyLibraryRows,
   withStoredLocations,
 } from '@dockflow/client/lib/music-residency';
 import { TRPCError } from '@trpc/server';
@@ -107,6 +108,29 @@ export const musicResidencyProcedures = {
             };
           })
           .filter((entry) => matchesResidencyFilter(entry.locations, filter, input?.context)),
+      };
+    }),
+  residencyUnifiedRows: protectedProcedure
+    .input(
+      z
+        .object({
+          query: z.string().max(500).optional(),
+          filter: z.enum(RESIDENCY_FILTERS as unknown as [string, ...string[]]).optional(),
+          context: contextInput,
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const tracks = await db
+        .select()
+        .from(musicTracks)
+        .where(eq(musicTracks.userId, ctx.session.user.id));
+      const filter = (input?.filter ?? 'all') as (typeof RESIDENCY_FILTERS)[number];
+      return {
+        rows: unifyLibraryRows(tracks, input?.context, input?.query ?? '').filter((row) =>
+          matchesResidencyFilter(row.locations, filter, input?.context),
+        ),
       };
     }),
   trackLocations: protectedProcedure
