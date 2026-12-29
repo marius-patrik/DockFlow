@@ -46,6 +46,16 @@ export function validateLanguagePack(
       errors.push(`contributes.${point} refused: language packs contribute localizations only`);
     }
   }
+  const declaredDirection = pack.manifest.dockflow?.localization?.direction;
+  if (
+    declaredDirection !== undefined &&
+    declaredDirection !== 'ltr' &&
+    declaredDirection !== 'rtl'
+  ) {
+    errors.push(
+      `dockflow.localization.direction "${String(declaredDirection)}" is not "ltr" or "rtl"`,
+    );
+  }
   const localizations = pack.manifest.contributes?.localizations ?? [];
   if (localizations.length === 0) errors.push('contributes.localizations is required');
 

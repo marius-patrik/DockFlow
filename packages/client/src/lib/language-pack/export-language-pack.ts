@@ -9,6 +9,7 @@
  * Form follows function.
  */
 
+import { localeDirection } from '../layout-direction/resolve-layout-direction';
 import { zipFiles } from '../profile-zip';
 import { buildCanonicalPayload, canonicalNamespaces } from './build-canonical-payload';
 import type { LanguagePack } from './language-pack-types';
@@ -70,6 +71,22 @@ export function exportLanguagePack(
     return { ...localization, translations: [{ id: 'dockflow.dockflow', path: `./${path}` }] };
   });
   manifest.contributes = { ...manifest.contributes, localizations };
+  // Direction rides in the manifest (plan §3): a declared value is
+  // preserved losslessly; an absent one is stamped from the locale
+  // ids when every localization agrees, so the exported pack states
+  // its direction instead of leaving importers to derive it.
+  if (!manifest.dockflow?.localization?.direction) {
+    const derived = new Set(localizations.map((entry) => localeDirection(entry.languageId)));
+    if (derived.size === 1) {
+      manifest.dockflow = {
+        ...manifest.dockflow,
+        localization: {
+          ...manifest.dockflow?.localization,
+          direction: [...derived][0],
+        },
+      };
+    }
+  }
   files['extension/package.json'] = JSON.stringify(manifest, null, 2);
   files['extension/package.nls.json'] = JSON.stringify(
     {
