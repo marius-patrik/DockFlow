@@ -27,8 +27,10 @@ Status: implementing (PLAN rows 25 + 61, issue #275). Requirements:
 ## Row 25 contract: SSH identity belongs to the account
 
 - Per-account SSH home under the account's workspace data root
-  (`userWorkspaceRoot(userId).data/ssh/`, mode 0700): `config`
-  (0600), `known_hosts`, `keys/` (0700). Configurable base stays
+  (`userWorkspaceRoot(userId).data/home/.ssh/`, mode 0700): `config`
+  (0600), `known_hosts`, `keys/` (0700); ssh spawns run with `HOME`
+  at the account home so `~/…` in the account config resolves
+  inside the account tree. Configurable base stays
   `DOCKFLOW_USER_WORKSPACE_DIR`; no new env, no schema change.
 - `HostInfo` carries `ownerId` (null for Local); every SSH host row
   already knows its owner, so all existing spawn sites (terminal,

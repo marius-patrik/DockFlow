@@ -1,5 +1,6 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { shellQuote, sshArgs } from '../hosts/ssh-args';
+import { sshSpawnEnv } from '../hosts/user-ssh-dir';
 import { buildTerminalEnv } from '../terminal-env';
 
 /**
@@ -34,6 +35,11 @@ export function spawnLanguageServer(
       ...sshArgs(host, ['-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4']),
       remoteServerCommand(workspaceRoot, command),
     ],
-    { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' },
+    {
+      ...(host.ownerId ? { env: sshSpawnEnv(host.ownerId) } : {}),
+      stdin: 'pipe',
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
   );
 }
