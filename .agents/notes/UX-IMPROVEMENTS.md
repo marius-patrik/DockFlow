@@ -132,16 +132,18 @@ checked — that is the flip condition for these boxes, TODO row 35).
   forever via localStorage, no animation under reduced motion;
   pure logic unit-tested 5/5; EN/CS/SK copy. Headless screenshot
   pending.)
-- [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
+- [x] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
-  preview + undo. (Bitwarden JSON / browser-password CSV leg:
-  keychain import now always previews counts + sample titles with
-  import-new / import-everything / cancel, and the success toast
-  offers Undo import deleting exactly the created item ids.
-  Existing git repos clone/open via RepoSelector + GitHub panel.
-  Remaining: VS Code settings/theme import UI (theme-profile
-  conversion exists in `src/lib/theme-stack`), browser bookmarks
-  import, preview + undo for those legs.)
+  preview + undo. (Welcome-surface import card — VS Code
+  settings.json/settings.jsonc mapped with skipped-key report,
+  VS Code theme JSON via the profile conversion, browser bookmarks
+  from Netscape HTML / Chrome Bookmarks JSON; all preview-first with
+  exact undo; EN/CS/SK; pure parsers unit-tested 9/9,
+  .agents/notes/plans/import-migrate.md. Bitwarden JSON /
+  browser-password CSV leg: keychain import previews counts + sample
+  titles with import-new / import-everything / cancel, success toast
+  offers Undo import deleting exactly the created item ids. Existing
+  git repos clone/open via RepoSelector + GitHub panel.)
 - [x] **P2** Personalised start: name/avatar greeting, time-aware
   suggestions, keyboard-shortcut of the day (opt-out).
   (Returning-user launchpad line: account name/avatar, morning/
