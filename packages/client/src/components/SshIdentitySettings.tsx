@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,6 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 
@@ -31,6 +34,20 @@ export function SshIdentitySettings() {
   const keys = useQuery(trpc.hosts.sshKeys.queryOptions());
   const [configText, setConfigText] = useState('');
   const [keyName, setKeyName] = useState('');
+  const [importSubmitted, setImportSubmitted] = useState(false);
+  const [keySubmitted, setKeySubmitted] = useState(false);
+  const importErrors = importSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'ssh-identity-config', label: t('sshIdentity.config'), value: configText }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const keyErrors = keySubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'ssh-identity-key-name', label: t('sshIdentity.keyName'), value: keyName }],
+        t('formFieldRequired'),
+      )
+    : [];
 
   useEffect(() => {
     if (config.data) setConfigText(config.data.configText);
@@ -64,6 +81,7 @@ export function SshIdentitySettings() {
       onSuccess: () => {
         invalidate();
         setKeyName('');
+        setKeySubmitted(false);
       },
       onError,
     }),
@@ -91,17 +109,29 @@ export function SshIdentitySettings() {
         <h3 className="text-sm font-medium">{t('sshIdentity.title')}</h3>
         <p className="text-sm text-muted-foreground">{t('sshIdentity.description')}</p>
       </div>
+      <FormErrorSummary errors={importErrors} />
       <label htmlFor="ssh-identity-config" className="grid min-w-0 gap-1 text-xs">
-        {t('sshIdentity.config')}
+        <span>
+          {t('sshIdentity.config')}
+          <RequiredMark />
+        </span>
         <Textarea
           id="ssh-identity-config"
           aria-label={t('sshIdentity.config')}
+          aria-required
+          aria-invalid={importErrors.length > 0 || undefined}
+          aria-describedby={importErrors.length > 0 ? 'ssh-identity-config-error' : undefined}
           placeholder={t('sshIdentity.configPlaceholder')}
           value={configText}
           onChange={(event) => setConfigText(event.target.value)}
           rows={6}
           className="w-full min-w-0 font-mono text-xs"
         />
+        {importErrors[0] ? (
+          <span id="ssh-identity-config-error" className="text-destructive">
+            {importErrors[0].message}
+          </span>
+        ) : null}
       </label>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -113,8 +143,26 @@ export function SshIdentitySettings() {
         </Button>
         <Button
           variant="outline"
-          disabled={importConfig.isPending || !configText.trim()}
-          onClick={() => importConfig.mutate({ configText })}
+          disabled={importConfig.isPending}
+          onClick={() => {
+            setImportSubmitted(true);
+            const errors = validateRequiredText(
+              [
+                {
+                  fieldId: 'ssh-identity-config',
+                  label: t('sshIdentity.config'),
+                  value: configText,
+                },
+              ],
+              t('formFieldRequired'),
+            );
+            const first = firstFormErrorFieldId(errors);
+            if (first) {
+              focusFormField(first);
+              return;
+            }
+            importConfig.mutate({ configText });
+          }}
         >
           {t('sshIdentity.importConfig')}
         </Button>
@@ -147,17 +195,50 @@ export function SshIdentitySettings() {
             ))}
           </ul>
         )}
-        <div className="flex gap-2">
-          <Input
-            className="min-w-0 flex-1"
-            aria-label={t('sshIdentity.keyName')}
-            placeholder="id_work"
-            value={keyName}
-            onChange={(event) => setKeyName(event.target.value)}
-          />
+        <FormErrorSummary errors={keyErrors} />
+        <div className="flex items-end gap-2">
+          <label htmlFor="ssh-identity-key-name" className="grid min-w-0 flex-1 gap-1 text-xs">
+            <span>
+              {t('sshIdentity.keyName')}
+              <RequiredMark />
+            </span>
+            <Input
+              id="ssh-identity-key-name"
+              aria-label={t('sshIdentity.keyName')}
+              aria-required
+              aria-invalid={keyErrors.length > 0 || undefined}
+              aria-describedby={keyErrors.length > 0 ? 'ssh-identity-key-name-error' : undefined}
+              placeholder="id_work"
+              value={keyName}
+              onChange={(event) => setKeyName(event.target.value)}
+            />
+            {keyErrors[0] ? (
+              <span id="ssh-identity-key-name-error" className="text-destructive">
+                {keyErrors[0].message}
+              </span>
+            ) : null}
+          </label>
           <Button
-            disabled={generateKey.isPending || !keyName.trim()}
-            onClick={() => generateKey.mutate({ name: keyName.trim() })}
+            disabled={generateKey.isPending}
+            onClick={() => {
+              setKeySubmitted(true);
+              const errors = validateRequiredText(
+                [
+                  {
+                    fieldId: 'ssh-identity-key-name',
+                    label: t('sshIdentity.keyName'),
+                    value: keyName,
+                  },
+                ],
+                t('formFieldRequired'),
+              );
+              const first = firstFormErrorFieldId(errors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
+              generateKey.mutate({ name: keyName.trim() });
+            }}
           >
             {t('sshIdentity.generateKey')}
           </Button>
@@ -179,6 +260,19 @@ export function SshConfigImportDialog({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [configText, setConfigText] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'ssh-identity-import-config',
+            label: t('sshIdentity.config'),
+            value: configText,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
   const importConfig = useMutation(
     trpc.hosts.importSshConfig.mutationOptions({
       onSuccess: (result) => {
@@ -197,19 +291,53 @@ export function SshConfigImportDialog({
         </DialogHeader>
         <div className="grid gap-2">
           <p className="text-sm text-muted-foreground">{t('sshIdentity.description')}</p>
-          <Textarea
-            aria-label={t('sshIdentity.config')}
-            placeholder={t('sshIdentity.configPlaceholder')}
-            value={configText}
-            onChange={(event) => setConfigText(event.target.value)}
-            rows={10}
-            className="w-full min-w-0 font-mono text-xs"
-          />
+          <FormErrorSummary errors={errors} />
+          <label htmlFor="ssh-identity-import-config" className="grid min-w-0 gap-1 text-xs">
+            <span>
+              {t('sshIdentity.config')}
+              <RequiredMark />
+            </span>
+            <Textarea
+              id="ssh-identity-import-config"
+              aria-label={t('sshIdentity.config')}
+              aria-required
+              aria-invalid={errors.length > 0 || undefined}
+              aria-describedby={errors.length > 0 ? 'ssh-identity-import-config-error' : undefined}
+              placeholder={t('sshIdentity.configPlaceholder')}
+              value={configText}
+              onChange={(event) => setConfigText(event.target.value)}
+              rows={10}
+              className="w-full min-w-0 font-mono text-xs"
+            />
+            {errors[0] ? (
+              <span id="ssh-identity-import-config-error" className="text-destructive">
+                {errors[0].message}
+              </span>
+            ) : null}
+          </label>
         </div>
         <DialogFooter>
           <Button
-            disabled={importConfig.isPending || !configText.trim()}
-            onClick={() => importConfig.mutate({ configText })}
+            disabled={importConfig.isPending}
+            onClick={() => {
+              setSubmitted(true);
+              const nextErrors = validateRequiredText(
+                [
+                  {
+                    fieldId: 'ssh-identity-import-config',
+                    label: t('sshIdentity.config'),
+                    value: configText,
+                  },
+                ],
+                t('formFieldRequired'),
+              );
+              const first = firstFormErrorFieldId(nextErrors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
+              importConfig.mutate({ configText });
+            }}
           >
             {t('sshIdentity.importConfig')}
           </Button>

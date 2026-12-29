@@ -161,9 +161,18 @@ export default {
     purged: 'Smazáno navždy',
     emptyAction: 'Vysypat koš',
     emptyTitle: 'Vysypat koš?',
-    emptyDescription:
+    emptyDescription_one:
+      '{{count}} položka z koše a vše pod ní se trvale smaže. Tuto akci nelze vrátit.',
+    emptyDescription_few:
+      '{{count}} položky z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
+    emptyDescription_many:
       '{{count}} položek z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
-    emptied: 'Koš vysypán ({{count}} položek)',
+    emptyDescription_other:
+      '{{count}} položek z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
+    emptied_one: 'Koš vysypán ({{count}} položka)',
+    emptied_few: 'Koš vysypán ({{count}} položky)',
+    emptied_many: 'Koš vysypán ({{count}} položek)',
+    emptied_other: 'Koš vysypán ({{count}} položek)',
     failed: 'Operace s košem selhala',
     kind: {
       document: 'Dokument',

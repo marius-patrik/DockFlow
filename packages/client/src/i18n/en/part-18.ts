@@ -161,9 +161,18 @@ export default {
     purged: 'Deleted forever',
     emptyAction: 'Empty trash',
     emptyTitle: 'Empty trash?',
-    emptyDescription:
-      '{{count}} trashed item(s) and everything under them are deleted permanently. This cannot be undone.',
-    emptied: 'Trash emptied ({{count}} item(s))',
+    emptyDescription_one:
+      '{{count}} trashed item and everything under it is deleted permanently. This cannot be undone.',
+    emptyDescription_few:
+      '{{count}} trashed items and everything under them are deleted permanently. This cannot be undone.',
+    emptyDescription_many:
+      '{{count}} trashed items and everything under them are deleted permanently. This cannot be undone.',
+    emptyDescription_other:
+      '{{count}} trashed items and everything under them are deleted permanently. This cannot be undone.',
+    emptied_one: 'Trash emptied ({{count}} item)',
+    emptied_few: 'Trash emptied ({{count}} items)',
+    emptied_many: 'Trash emptied ({{count}} items)',
+    emptied_other: 'Trash emptied ({{count}} items)',
     failed: 'Trash operation failed',
     kind: {
       document: 'Document',
