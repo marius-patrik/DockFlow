@@ -201,6 +201,13 @@ nodes(id uuid PK,                      -- UUIDv7
 - Git objects stay git objects: bare repos on disk (later object
   store packs), Postgres holds `git_repos`/`git_refs` metadata and
   permissions only.
+- Writer switch-over: the document/sheet/slide/diagram/vector/CAD/3D
+  create, save and delete procedures maintain their `nodes` row in
+  the same request (`packages/server/src/nodes-writer.ts`,
+  deterministic `legacyNodeId` identity, upsert bumps `version`,
+  delete removes the row); the maintenance backfill
+  (`nodes-backfill.ts`) reconciles rows from other paths (imports,
+  restores, recovery/version rows).
 
 ### 3.1 Trash, versions, shares
 

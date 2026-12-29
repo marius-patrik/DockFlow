@@ -35,7 +35,7 @@ const NODE_BACKFILL_KINDS = [
   'cad',
   'blender',
 ] as const;
-type NodeBackfillKind = (typeof NODE_BACKFILL_KINDS)[number];
+export type NodeBackfillKind = (typeof NODE_BACKFILL_KINDS)[number];
 
 /** Deterministic UUID (RFC 9562 v8 layout) for a legacy document row. */
 export function legacyNodeId(ownerId: string, kind: NodeBackfillKind, sourceId: number): string {

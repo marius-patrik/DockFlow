@@ -33,6 +33,7 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
+import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { withTypstPreamble } from '../tiptap-typst';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
@@ -211,7 +212,7 @@ export const documentProceduresPart03 = {
           },
           updatedAt,
         };
-        await db
+        const [saved] = await db
           .insert(documentStates)
           .values(values)
           .onConflictDoUpdate({
@@ -224,7 +225,16 @@ export const documentProceduresPart03 = {
               settings: values.settings,
               updatedAt,
             },
+          })
+          .returning({ id: documentStates.id });
+        if (saved) {
+          await syncNodeIdentity(db, {
+            ownerId: ctx.session.user.id,
+            kind: 'document',
+            sourceId: saved.id,
+            name: values.title || 'Untitled document',
           });
+        }
         return { updatedAt: updatedAt.toISOString() };
       }),
     delete: protectedProcedure
@@ -240,6 +250,13 @@ export const documentProceduresPart03 = {
             ),
           )
           .returning({ id: documentStates.id });
+        for (const row of deleted) {
+          await removeNodeIdentity(db, {
+            ownerId: ctx.session.user.id,
+            kind: 'document',
+            sourceId: row.id,
+          });
+        }
         return { deleted: deleted.length > 0 };
       }),
     list: protectedProcedure.query(async ({ ctx }) => {

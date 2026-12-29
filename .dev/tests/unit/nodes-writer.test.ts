@@ -1,0 +1,96 @@
+import { describe, expect, test } from 'bun:test';
+import { legacyNodeId } from '../../../packages/server/src/nodes-backfill';
+import {
+  planNodeIdentity,
+  removeNodeIdentity,
+  syncNodeIdentity,
+} from '../../../packages/server/src/nodes-writer';
+
+/**
+ * Nodes writer switch-over (#298): writers and the backfill converge on
+ * the same deterministic identity row; sync upserts, delete removes.
+ */
+
+describe('nodes writer planning (#298)', () => {
+  test('plan carries the deterministic id the backfill computes', () => {
+    const planned = planNodeIdentity({
+      ownerId: 'u1',
+      kind: 'sheet',
+      sourceId: 42,
+      name: 'Budget',
+    });
+    expect(planned).toEqual({
+      id: legacyNodeId('u1', 'sheet', 42),
+      ownerId: 'u1',
+      parentId: null,
+      kind: 'sheet',
+      name: 'Budget',
+      version: 1,
+      deletedAt: null,
+    });
+  });
+
+  test('every backfill kind plans a distinct identity', () => {
+    const kinds = ['document', 'diagram', 'slide', 'sheet', 'vector', 'cad', 'blender'] as const;
+    const ids = kinds.map(
+      (kind) => planNodeIdentity({ ownerId: 'u1', kind, sourceId: 1, name: 'x' }).id,
+    );
+    expect(new Set(ids).size).toBe(kinds.length);
+  });
+
+  test('invalid identity input fails closed', () => {
+    expect(() =>
+      planNodeIdentity({ ownerId: ' ', kind: 'sheet', sourceId: 1, name: 'x' }),
+    ).toThrow();
+    expect(() =>
+      planNodeIdentity({ ownerId: 'u1', kind: 'sheet', sourceId: -1, name: 'x' }),
+    ).toThrow();
+  });
+});
+
+describe('nodes writer execution (#298)', () => {
+  test('sync upserts by id and returns the node id', async () => {
+    const calls: { values?: unknown; conflict?: unknown } = {};
+    const db = {
+      insert: () => ({
+        values: (values: unknown) => {
+          calls.values = values;
+          return {
+            onConflictDoUpdate: (conflict: unknown) => {
+              calls.conflict = conflict;
+              return Promise.resolve();
+            },
+          };
+        },
+      }),
+    };
+    const id = await syncNodeIdentity(db as never, {
+      ownerId: 'u1',
+      kind: 'diagram',
+      sourceId: 7,
+      name: 'Flow',
+    });
+    expect(id).toBe(legacyNodeId('u1', 'diagram', 7));
+    expect(calls.values).toMatchObject({ id, ownerId: 'u1', kind: 'diagram', name: 'Flow' });
+    expect(calls.conflict).toMatchObject({ set: { name: 'Flow', deletedAt: null } });
+  });
+
+  test('remove deletes by deterministic id and reports the outcome', async () => {
+    const db = {
+      delete: () => ({
+        where: () => ({
+          returning: () => Promise.resolve([{ id: legacyNodeId('u1', 'cad', 3) }]),
+        }),
+      }),
+    };
+    expect(await removeNodeIdentity(db as never, { ownerId: 'u1', kind: 'cad', sourceId: 3 })).toBe(
+      true,
+    );
+    const empty = {
+      delete: () => ({ where: () => ({ returning: () => Promise.resolve([]) }) }),
+    };
+    expect(
+      await removeNodeIdentity(empty as never, { ownerId: 'u1', kind: 'cad', sourceId: 3 }),
+    ).toBe(false);
+  });
+});

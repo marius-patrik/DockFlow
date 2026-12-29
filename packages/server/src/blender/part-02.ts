@@ -82,6 +82,7 @@ import { volumeProcedures } from '../blender-volume';
 import { pointCloudPresetInput, volumePresetInput } from '../blender-volume-input';
 import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
+import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import {
   baseMeshOf,
@@ -122,6 +123,12 @@ export const blenderRouter = t.router({
           document: defaultSceneDocument(),
         })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'blender',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row as typeof blenderScenes.$inferSelect);
     }),
   save: protectedProcedure
@@ -147,6 +154,12 @@ export const blenderRouter = t.router({
         })
         .where(and(eq(blenderScenes.id, input.id), eq(blenderScenes.userId, ctx.session.user.id)))
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'blender',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row as typeof blenderScenes.$inferSelect);
     }),
   delete: protectedProcedure
@@ -159,6 +172,11 @@ export const blenderRouter = t.router({
         .returning({ id: blenderScenes.id });
       if (deleted.length === 0)
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Scene not found' });
+      await removeNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'blender',
+        sourceId: input.id,
+      });
       return { deleted: true };
     }),
   addObject: protectedProcedure

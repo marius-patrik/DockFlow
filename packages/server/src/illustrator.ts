@@ -85,6 +85,7 @@ import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
+import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -170,6 +171,12 @@ export const illustratorRouter = t.router({
           document: normalizeDocument(input.document),
         })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'vector',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row!);
     }),
   update: protectedProcedure
@@ -205,20 +212,34 @@ export const illustratorRouter = t.router({
         .where(where)
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Artwork not found' });
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'vector',
+        sourceId: row.id,
+        name: row.name,
+      });
       return toClient(row);
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      await db
+      const deleted = await db
         .delete(illustratorDocuments)
         .where(
           and(
             eq(illustratorDocuments.id, input.id),
             eq(illustratorDocuments.userId, ctx.session.user.id),
           ),
-        );
+        )
+        .returning({ id: illustratorDocuments.id });
+      if (deleted.length > 0) {
+        await removeNodeIdentity(db, {
+          ownerId: ctx.session.user.id,
+          kind: 'vector',
+          sourceId: input.id,
+        });
+      }
       return { deleted: true };
     }),
   /** Pathfinder boolean over flattened rings (Clipper2, server-side). */

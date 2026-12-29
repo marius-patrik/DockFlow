@@ -44,6 +44,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
+import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
@@ -84,6 +85,12 @@ export const presentationsProceduresPart01 = {
         .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
         .limit(1);
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'slide',
+        sourceId: row.id,
+        name: row.name,
+      });
       return toClient(row);
     }),
   create: protectedProcedure
@@ -94,6 +101,12 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: input.name, deck: input.deck })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'slide',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row!);
     }),
   update: protectedProcedure
@@ -155,6 +168,11 @@ export const presentationsProceduresPart01 = {
       if (deleted.length === 0) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
       }
+      await removeNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'slide',
+        sourceId: input.id,
+      });
       return { deleted: true };
     }),
   templates: protectedProcedure

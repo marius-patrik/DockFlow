@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_CODE_BYTES = 512 * 1024;
@@ -43,6 +44,12 @@ export const diagramsRouter = t.router({
         .where(and(eq(diagrams.id, input.id), eq(diagrams.userId, ctx.session.user.id)))
         .limit(1);
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Diagram not found' });
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'diagram',
+        sourceId: row.id,
+        name: row.name,
+      });
       return toClient(row);
     }),
   create: protectedProcedure
@@ -53,6 +60,12 @@ export const diagramsRouter = t.router({
         .insert(diagrams)
         .values({ userId: ctx.session.user.id, name: input.name, code: input.code })
         .returning();
+      await syncNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'diagram',
+        sourceId: row!.id,
+        name: row!.name,
+      });
       return toClient(row!);
     }),
   update: protectedProcedure
@@ -97,6 +110,11 @@ export const diagramsRouter = t.router({
       if (deleted.length === 0) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Diagram not found' });
       }
+      await removeNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'diagram',
+        sourceId: input.id,
+      });
       return { deleted: true };
     }),
 });
