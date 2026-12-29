@@ -242,7 +242,11 @@ describe('colour guide', () => {
       const rows = colourVariations('#3366cc', kind);
       expect(rows.length).toBeGreaterThanOrEqual(4);
       expect(rows.flat().every((c) => /^#[0-9a-f]{6}$/i.test(c))).toBe(true);
+      // Rows render colour-keyed: no duplicate swatch in a row (the
+      // tints/shades t=1 row used to be [base, base]).
+      for (const row of rows) expect(new Set(row).size).toBe(row.length);
     }
+    expect(colourVariations('#f08c00', 'tints-shades').flat()).toContain('#f08c00');
     const doc = createDocument('x');
     const limited = limitToSwatches(['#fe0101', '#0101fe'], doc.swatches);
     expect(limited[0]).toBe('#e03131');

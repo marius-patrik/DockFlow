@@ -302,9 +302,22 @@ const HW_FAMILIES: Array<{ id: HardwareEncoderFamily['id']; label: string; suffi
 ];
 
 export function hardwareEncoderStatus(
-  encodersText: string,
+  encodersText: string | null,
   devicePresent: boolean,
 ): HardwareEncoderFamily[] {
+  // Null encoders text means ffmpeg itself is absent on this host: a
+  // capability state the catalogue reports plainly, never a server
+  // fault (the Video panel queries this on mount, so a host without
+  // ffmpeg must still render).
+  if (encodersText === null) {
+    return HW_FAMILIES.map((family) => ({
+      id: family.id,
+      label: family.label,
+      compiled: [],
+      usable: false,
+      status: 'ffmpeg is not installed on this server',
+    }));
+  }
   const names = new Set<string>();
   for (const line of encodersText.split('\n')) {
     const match = /^\s*[VAS.][A-Z.]{5}\s+(\S+)\s/.exec(line);

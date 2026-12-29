@@ -309,7 +309,9 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                   <CommandItem disabled value="mine-error">
                     <Github className="size-4 shrink-0" />
                     <span className="truncate text-muted-foreground">
-                      GitHub not connected — connect from the account menu.
+                      {mine.isError
+                        ? 'GitHub repos could not be loaded.'
+                        : 'GitHub not connected — connect from the account menu.'}
                     </span>
                   </CommandItem>
                 </CommandGroup>

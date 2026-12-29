@@ -220,7 +220,11 @@ export function DiffView({
     );
   }
   return (
+    // Keyed by file: swapping original/modified props on one editor
+    // races Monaco's model disposal ("TextModel got disposed before
+    // DiffEditorWidget model got reset") when files switch quickly.
     <DiffEditor
+      key={`${selected.path}:${selected.staged ? 'staged' : 'working'}`}
       original={original.data?.content ?? ''}
       modified={modified.data?.content ?? ''}
       language={languageFor(selected.path)}
