@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
@@ -202,14 +202,19 @@ export function EditField({
   invalid?: boolean | undefined;
   describedBy?: string | undefined;
 }) {
+  // Every visible label is associated with its control: callers may
+  // pin an id (form-error focus), otherwise one is generated here so
+  // no call site can render an unassociated label.
+  const generatedId = useId();
+  const fieldId = id ?? generatedId;
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
+      <Label htmlFor={fieldId} className="text-xs text-muted-foreground">
         {label}
         {required ? <RequiredMark /> : null}
       </Label>
       <Input
-        id={id}
+        id={fieldId}
         type={type}
         value={value}
         placeholder={placeholder}
@@ -237,10 +242,14 @@ export function EditTextArea({
   rows?: number;
   mono?: boolean;
 }) {
+  const fieldId = useId();
   return (
     <div className="flex flex-col gap-1">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label htmlFor={fieldId} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
       <Textarea
+        id={fieldId}
         value={value}
         rows={rows}
         className={cn('text-sm', mono && 'font-mono text-sm')}

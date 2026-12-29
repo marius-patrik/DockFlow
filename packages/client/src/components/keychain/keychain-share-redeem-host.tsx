@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { openKeychainShare, parseKeychainShareLink } from '@/lib/keychain-sharing/keychain-share';
 import { type SharedItemView, sharedItemView } from '@/lib/keychain-sharing/shared-item-view';
@@ -87,38 +88,22 @@ export function KeychainShareRedeemHost() {
   };
 
   const fieldRow = (label: string, value: string, secret: boolean) => (
-    <div key={label} className="flex items-center gap-2">
-      <span className="w-28 shrink-0 text-xs text-muted-foreground">{label}</span>
-      <Input
-        readOnly
-        type={secret && !revealed.has(label) ? 'password' : 'text'}
-        value={value}
-        aria-label={label}
-        className="h-7 min-w-0 flex-1 text-xs"
-      />
-      {secret ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() =>
-            setRevealed((prev) => {
-              const next = new Set(prev);
-              if (next.has(label)) next.delete(label);
-              else next.add(label);
-              return next;
-            })
-          }
-        >
-          {revealed.has(label)
-            ? t('keychain.shareHide', { defaultValue: 'Hide' })
-            : t('keychain.shareReveal', { defaultValue: 'Reveal' })}
-        </Button>
-      ) : null}
-      <Button type="button" size="sm" variant="outline" onClick={() => void copy(value)}>
-        {t('keychain.shareCopy', { defaultValue: 'Copy' })}
-      </Button>
-    </div>
+    <ShareFieldRow
+      key={`${label}:${value}`}
+      label={label}
+      value={value}
+      secret={secret}
+      revealed={revealed.has(label)}
+      onToggleReveal={() =>
+        setRevealed((prev) => {
+          const next = new Set(prev);
+          if (next.has(label)) next.delete(label);
+          else next.add(label);
+          return next;
+        })
+      }
+      onCopy={() => void copy(value)}
+    />
   );
 
   return (
@@ -186,5 +171,49 @@ export function KeychainShareRedeemHost() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** One shared field: visible label associated with its read-only input. */
+function ShareFieldRow({
+  label,
+  value,
+  secret,
+  revealed,
+  onToggleReveal,
+  onCopy,
+}: {
+  label: string;
+  value: string;
+  secret: boolean;
+  revealed: boolean;
+  onToggleReveal: () => void;
+  onCopy: () => void;
+}) {
+  const { t } = useTranslation();
+  const fieldId = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <Label htmlFor={fieldId} className="w-28 shrink-0 text-xs text-muted-foreground">
+        {label}
+      </Label>
+      <Input
+        id={fieldId}
+        readOnly
+        type={secret && !revealed ? 'password' : 'text'}
+        value={value}
+        className="h-7 min-w-0 flex-1 text-xs"
+      />
+      {secret ? (
+        <Button type="button" size="sm" variant="outline" onClick={onToggleReveal}>
+          {revealed
+            ? t('keychain.shareHide', { defaultValue: 'Hide' })
+            : t('keychain.shareReveal', { defaultValue: 'Reveal' })}
+        </Button>
+      ) : null}
+      <Button type="button" size="sm" variant="outline" onClick={onCopy}>
+        {t('keychain.shareCopy', { defaultValue: 'Copy' })}
+      </Button>
+    </div>
   );
 }

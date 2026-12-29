@@ -148,10 +148,11 @@ export function ItemEditor({
             }
           />
           <div className="flex items-center justify-between gap-3">
-            <Label className="text-xs">
+            <Label htmlFor="keychain-item-otp" className="text-xs">
               {t('keychain.otp.enable', { defaultValue: 'One-time password' })}
             </Label>
             <Switch
+              id="keychain-item-otp"
               size="sm"
               checked={login.totp !== null}
               onCheckedChange={(checked) =>
@@ -292,7 +293,7 @@ export function ItemEditor({
       {draft.type === 'key' ? (
         <>
           <div className="flex flex-col gap-1">
-            <Label className="text-xs text-muted-foreground">
+            <Label htmlFor="keychain-item-key-kind" className="text-xs text-muted-foreground">
               {t('keychain.field.keyKind', { defaultValue: 'Key type' })}
             </Label>
             <Select
@@ -301,7 +302,7 @@ export function ItemEditor({
                 if (next) patchPayload({ kind: next });
               }}
             >
-              <SelectTrigger className="h-8 w-full">
+              <SelectTrigger id="keychain-item-key-kind" className="h-8 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -392,10 +393,11 @@ export function ItemEditor({
         />
       </div>
       <div className="flex items-center justify-between gap-3">
-        <Label className="text-xs">
+        <Label htmlFor="keychain-item-favourite" className="text-xs">
           {t('keychain.field.favourite', { defaultValue: 'Favourite' })}
         </Label>
         <Switch
+          id="keychain-item-favourite"
           size="sm"
           checked={draft.favourite}
           onCheckedChange={(favourite) => patch({ favourite })}
