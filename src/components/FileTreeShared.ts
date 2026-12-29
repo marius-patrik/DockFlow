@@ -43,7 +43,7 @@ export interface FileEntry {
 
 export type DialogState =
   | { kind: 'create-file' | 'create-folder'; parentPath: string }
-  | { kind: 'rename' | 'delete'; entry: FileEntry }
+  | { kind: 'rename' | 'delete' | 'tags'; entry: FileEntry }
   | { kind: 'move'; from: string; to: string }
   | null;
 
