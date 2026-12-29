@@ -228,8 +228,8 @@
 - [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints
 - [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position
 - [ ] Inline values in editor while debugging, hover evaluation, debug console REPL
-- [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask
-- [ ] Attach configs, remote debugging framework
+- [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask — engine on branch `agent/annie-even-80-82`: `debug-launch.ts` parse/validate (named issues, duplicate names, compound references), compound resolution with preLaunchTask order + stopAll, variable substitution with unresolved refusal, `settings.debugLaunch`; IntelliSense + adapter start remain
+- [ ] Attach configs, remote debugging framework — partial on branch `agent/annie-even-80-82`: attach configurations validated (processId/port/url target required, named issue otherwise) and resolvable like launch configs; remote debugging framework remains
 - [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight)
 
 ## 13. Testing
@@ -279,7 +279,7 @@
 
 ## 17. Themes & icons
 
-- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others
+- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`; theme catalogue + screenshot suite remain
 - [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values
 - [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.)
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
@@ -366,7 +366,7 @@
 
 ## 26. Exact-match visual test
 
-- [ ] Side-by-side screenshot diff vs reference VS Code at same window size, same workspace fixture, Dark Modern
+- [ ] Side-by-side screenshot diff vs reference VS Code at same window size, same workspace fixture, Dark Modern — headless colour half on branch `agent/annie-even-80-82` (Light Modern surface luminance/contrast/exact-hex audit over resolved vars); screenshot diff remains
 - [ ] Geometry assertions: activity bar 48px, sidebar 300px default, tab bar 35px, status bar 22px, title bar height, tree row 22px, panel header height
 - [ ] Colour sampling: activityBar/sideBar/editor/tab/panel/statusBar/titleBar backgrounds and borders equal theme hex within 0 delta
 - [ ] Typography: workbench 13px system font, editor 14px mono, sidebar title 11px uppercase letterspaced
