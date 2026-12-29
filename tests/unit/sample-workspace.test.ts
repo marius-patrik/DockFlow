@@ -23,13 +23,13 @@ describe('sample workspace files', () => {
   });
 });
 
-import { parseSampleMarker } from '../../src/lib/sample-workspace/parse-sample-marker';
-import { serializeSampleMarker } from '../../src/lib/sample-workspace/serialize-sample-marker';
 import {
   SAMPLE_CHAT_TITLE,
   SAMPLE_TABLE,
   SAMPLE_TABLE_ROWS,
 } from '../../src/lib/sample-workspace/build-sample-files';
+import { parseSampleMarker } from '../../src/lib/sample-workspace/parse-sample-marker';
+import { serializeSampleMarker } from '../../src/lib/sample-workspace/serialize-sample-marker';
 
 describe('sample marker (chat + database table)', () => {
   test('round-trips what delete must remove', () => {
