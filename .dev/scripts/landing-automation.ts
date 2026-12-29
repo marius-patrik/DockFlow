@@ -278,7 +278,9 @@ export function restPrToPr(raw: Record<string, unknown>): {
 
 /**
  * Reconcile TODO/BACKLOG/DECISIONS as one set: duplicate items
- * across files merge into one row, P2/P3 rows move to BACKLOG,
+ * across files merge into one row, marker rows re-home per the
+ * section rule (editor-parity/later to BACKLOG, approval to
+ * DECISIONS, everything else TODO whatever its priority),
  * numbers stay globally unique. Returns new text per path (only
  * paths whose content changes need writing). Headers preserved.
  */
