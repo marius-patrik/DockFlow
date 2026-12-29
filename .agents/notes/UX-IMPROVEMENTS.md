@@ -497,12 +497,28 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   density passes on the default profile, screenshot per pass,
   `scripts/geometry-probe-headless.ts` in verify; placements are the
   ones the profiles ship. Not live-verified in Patrik's client.)
-- [ ] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
-  sidebar, statusbar; icon optical alignment per icon set.
-- [ ] **P0** Every surface uses the same component vocabulary (buttons,
+- [x] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
+  sidebar, statusbar; icon optical alignment per icon set. (Shell
+  spacing single-source — one `--shell-spacing` owner per junction,
+  icon pitch = button + 1x in every region — measured per built-in
+  profile by the geometry probe in verify
+  (`scripts/geometry-probe-headless.ts`); three shared icon-size
+  tokens with optical stroke (`src/lib/optical-icon-stroke.ts`,
+  gate-tested). Specimen bars share left/right/icon edges within
+  0.5px at 100%/125%/150% — `scripts/ux-spacing-specimen.ts`,
+  `~/workspace/screenshots/todo-final-a/` + `audit.json`.)
+- [x] **P0** Every surface uses the same component vocabulary (buttons,
   rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
-  vendor components restyled to the system or removed.
-- [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
+  vendor components restyled to the system or removed. (Canonical
+  `Button` everywhere — raw `<button>` zero, gate-tested; ui
+  primitives consume the semantic radius/shadow/highlight tokens;
+  duplicated button-chrome class strings removed from Slide
+  Duplicate/Delete/Insert-image (now canonical Button + shared
+  Input, as are Terminal find and command-history search); vendor
+  Hairline surfaces in use (agent composer/markdown, empty state)
+  render through the same tokens, the rest of the vendor dirs is
+  unimported. Specimen `~/workspace/screenshots/todo-final-a/`.)
+- [x] **P1** Density (compact/comfortable/spacious) verified per panel,
   not just shell; touch density auto on coarse pointers. (Touch half
   done 2026-12-28: coarse pointers adopt ≥40px row/control density at
   the comfortable default, explicit compact/spacious respected —
@@ -510,26 +526,30 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (`appearance.touchMode`, default Auto, legacy booleans migrate to
   the pinned choice): Auto adds the 44px targets + spacing on coarse
   pointers, Off opts out of both touch blocks. Per-panel
-  verification remains: density vars are consumed from shell CSS,
-  not yet audited panel by panel. Per-panel audit done 2026-12-28
+  Per-panel audit done 2026-12-28
   (TODO row 41): input/select h-6/7/9/10 and raw <select> heights map
   onto the density control scale in `src/ux-foundations.css`, list
   rows opt in via `data-list-row` (Editor recent files adopted), PDF
   search bar consumes --density-control-height-lg;
-  `bun scripts/density-audit.ts --strict` measures 76 panel files,
-  27 mapped heights, 0 fixed-height bypasses. Screenshot-per-panel
-  evidence remains, box stays open.)
-- [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
+  `bun scripts/density-audit.ts --strict` measures 80 panel files,
+  39 mapped heights, 0 fixed-height bypasses (Slide/Terminal/
+  command-history raw inputs and the Slide label-button moved onto
+  the shared Input/Button density scale). Density specimen at all
+  three steps in `~/workspace/screenshots/todo-final-a/`.)
+- [x] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
-  overlay part remains; scroll shadows on the shared ScrollArea
+  scroll shadows on the shared ScrollArea
   (edge fades exactly while content lies beyond the edge,
   `resolve-scroll-shadow`, unit-tested) and on native overflow
   containers via scroll-timeline inset shadows on the same
   `--scroll-shadow-*` tokens, `src/scrollbars.css`; overscroll
   contained per scroll container so wheeling a list never chains to
-  the panel behind it, `src/ux-foundations.css`. Screenshot evidence
-  remains, box stays open.)
+  the panel behind it, `src/ux-foundations.css`. Overlay where
+  appropriate: the shared ScrollArea floats its thumb + edge fades
+  over content; native containers reserve the stable gutter so
+  content never shifts. Specimen
+  `~/workspace/screenshots/todo-final-a/specimen.png`.)
 - [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
@@ -545,7 +565,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   indicator/overview, diagram and shapes popovers, terminal chips)
   consume semantic elevation tokens instead of raw shadow utilities
   — `tests/unit/elevation-scale.test.ts`.)
-- [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
+- [x] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens
   `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption: scale
@@ -556,8 +576,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `--menu-radius`/`--menu-item-radius` concentric, `--input-radius`,
   `--toast-radius`, `--badge-radius`, palette `--radius-inner-xl`
   items) instead of fixed rounded-* steps, so one theme setting moves
-  every surface. Remaining nested panel surfaces keep the box open.)
-- [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
+  every surface; nested rows/popovers consume the concentric inner
+  tokens (command items, menu items, terminal command-history rows
+  inside its popover-radius shell, switcher rows). Specimen
+  `~/workspace/screenshots/todo-final-a/specimen.png`.)
+- [x] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
   (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
   `--df-hairline` = one device pixel, re-snapped on display/zoom
@@ -565,8 +588,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   Plain Tailwind border/divide utilities and the dialog/popover/menu
   ring hairlines now consume `--border-width` too
   (`src/ux-foundations.css`), so panel borders snap with the shell
-  instead of rendering 1.25/1.5 device px. Remaining: screenshot
-  evidence at 125%/150%, box stays open.)
+  instead of rendering 1.25/1.5 device px. Screenshot evidence at
+  125%/150% device scale with alignment edges measured within
+  0.5px — `scripts/ux-spacing-specimen.ts`,
+  `~/workspace/screenshots/todo-final-a/specimen-125.png` +
+  `specimen-150.png` + `audit.json`.)
 
 ## 7. Colour, contrast & theming
 

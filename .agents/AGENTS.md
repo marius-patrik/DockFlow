@@ -163,6 +163,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   outside vendor dirs is zero (gate `tests/unit/raw-buttons.test.ts`).
   `plain` + `size="none"` is for cards/tiles/rows/canvas controls whose
   form is not button chrome; layout stays in className.
+- Discoverability (UX §2): visible tab-group "+" menu, command palette
+  and context View → Panels all enumerate `panelCatalogueIds()`
+  (`src/lib/discoverability/`); the MRU switcher lists open panels plus
+  closed file/chat/table/site recents with favourites first
+  (`src/lib/switcher/`, tables/sites recorded at `requestDbTable` /
+  `openBrowserTab`, private tabs never record).
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);

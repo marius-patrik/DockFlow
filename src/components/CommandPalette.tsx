@@ -29,6 +29,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
 import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
@@ -40,7 +41,7 @@ import {
   useKeybindingsVersion,
 } from '@/lib/keybindings';
 import { labsFlagEnabled } from '@/lib/labs/labs-flag-enabled';
-import { openPanel, PANEL_IDS, panelTitle } from '@/lib/layout';
+import { openPanel, panelTitle } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
@@ -205,7 +206,7 @@ export function CommandPalette({
     (profile) => `Profile ${profile.manifest.label}`,
   );
   const panelItems = byScore(
-    [...PANEL_IDS],
+    panelCatalogueIds(),
     (id) => `panel-${id}`,
     (id) => `Open ${panelTitle(id)} ${panelSearchAliases(id)}`,
   );
