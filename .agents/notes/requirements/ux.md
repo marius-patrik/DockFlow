@@ -1995,7 +1995,10 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   table with progress and collapse missed intervals into one run —
   `packages/client/src/lib/panel-ux/parse-export-schedules.ts`, unit-tested.
   Limitation, stated in the UI: schedules run while the table is
-  open in Dockflow, not server-side. EN/CS/SK.)
+  open in Dockflow, not server-side; a failed scheduled export
+  retries on the next 30 s check rather than being skipped, and
+  duplicate-key diff rows match in order with surplus rows reported
+  added/removed (PLAN row 48). EN/CS/SK.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom

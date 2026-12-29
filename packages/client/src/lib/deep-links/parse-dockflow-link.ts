@@ -12,7 +12,9 @@ function decodeInput(encoded: string): Record<string, unknown> {
   const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
   let text: string;
   try {
-    text = atob(padded);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
     throw new Error('Link input is not valid base64url');
   }
@@ -43,7 +45,7 @@ export function parseDockflowLink(raw: string): DockflowLink {
   }
   let form: DockflowLink['form'];
   let path: string;
-  if (url.protocol === 'dockflow:') {
+  if (url.protocol === 'dockflow:' || url.protocol === 'web+dockflow:') {
     form = 'scheme';
     // dockflow://action/<path> and dockflow://<path>
     const segments = [url.hostname, ...url.pathname.split('/').filter(Boolean)];
@@ -63,9 +65,10 @@ export function parseDockflowLink(raw: string): DockflowLink {
     throw new Error(`"${path}" is never linkable`);
   }
   const input: Record<string, unknown> = {};
+  const encoded = url.searchParams.get('input');
+  if (encoded !== null) Object.assign(input, decodeInput(encoded));
   for (const [key, value] of url.searchParams.entries()) {
-    if (key === 'input') Object.assign(input, decodeInput(value));
-    else input[key] = coerceScalar(value);
+    if (key !== 'input') input[key] = coerceScalar(value);
   }
   return { path, input, form };
 }
