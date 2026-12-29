@@ -19,6 +19,7 @@ import type {
 } from './part-01';
 import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
 import {
+  baseCoversResolved,
   expandedProfileStack,
   findProfile,
   isRecord,
@@ -31,6 +32,7 @@ import {
   SCHEMA_DEFAULTS,
   sameValue,
   settingsBucketId,
+  THEME_MANAGED_KEYS,
   userOverrides,
 } from './part-02';
 
@@ -91,10 +93,18 @@ export function resetBaseKeys(
 export function snapshotProfileSettings(
   values: Record<string, unknown>,
   base: Record<string, unknown> = {},
+  resolved?: Record<string, unknown>,
 ): ProfileSettingsSnapshot {
   const snapshot: ProfileSettingsSnapshot = {};
   for (const [key, value] of Object.entries(values)) {
     if (PROFILE_META_KEYS.has(key) || value === undefined) continue;
+    // Unproven managed keys (incomplete base) stay out of the
+    // bucket: capturing them would store a previous profile's look
+    // as this profile's own tweaks and restore it on every return.
+    // See userOverrides.
+    if (resolved && MANAGED.has(key) && !(key in base) && !baseCoversResolved(base, resolved)) {
+      continue;
+    }
     const baseline = MANAGED.has(key) && key in base ? base[key] : SCHEMA_DEFAULTS[key];
     if (key in SCHEMA_DEFAULTS && sameValue(value, baseline)) continue;
     snapshot[key] = value;
@@ -138,8 +148,18 @@ export function resolveThemedValues(
   const resolved = resolveStack(state);
   const effective: Record<string, unknown> = { ...values };
   resetBaseKeys(effective, state.base);
+  if (!baseCoversResolved(state.base, resolved)) {
+    // Incomplete base: managed keys outside it may be a previous
+    // profile's leftovers, so they reset to defaults before the
+    // stack and the proven overrides apply (see userOverrides).
+    const unproven: Record<string, unknown> = {};
+    for (const key of THEME_MANAGED_KEYS) {
+      if (!(key in state.base)) unproven[key] = true;
+    }
+    resetBaseKeys(effective, unproven);
+  }
   mergeLayerSettings(effective, resolved);
-  mergeLayerSettings(effective, userOverrides(values, state.base));
+  mergeLayerSettings(effective, userOverrides(values, state.base, resolved));
   return effective;
 }
 
@@ -183,13 +203,17 @@ export function stackPatch(
     // does not must revert, not keep the removed layer's values.
     resetBaseKeys(patch, state.base, resolved);
     mergeLayerSettings(patch, resolved);
-    mergeLayerSettings(patch, userOverrides(values, state.base));
+    mergeLayerSettings(patch, userOverrides(values, state.base, resolveStack(state)));
     patch['appearance.profileState'] = { ...nextState, base: resolved };
     return patch;
   }
   const settingsByProfile = {
     ...state.settingsByProfile,
-    [settingsBucketId(state.activeProfileId)]: snapshotProfileSettings(values, state.base),
+    [settingsBucketId(state.activeProfileId)]: snapshotProfileSettings(
+      values,
+      state.base,
+      resolveStack(state),
+    ),
   };
   const target = settingsByProfile[settingsBucketId(activeProfileId)];
   // Reset every key the outgoing profile could have set: schema keys to
