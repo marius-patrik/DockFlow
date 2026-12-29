@@ -40,6 +40,24 @@ choices, never product doctrine.
   per profile, folder/zip import-export, VS Code theme import, icon
   packs, mappings and custom SVG uploads.
 - Window rules editor with match tester; pinned-panel placement.
+- Custom background/wallpaper: `appearance.wallpaper` selects none
+  (stock shell background), a bundled gradient (aurora, dunes,
+  meadow, bloom, grid — CSS data, no image assets) or a custom image
+  (`appearance.wallpaperCustom`: uploaded reference, image URL,
+  small data URL, or a CSS gradient a profile ships as data).
+  Fit (cover/contain/fill/tile), position, opacity, blur and a
+  shell-background scrim are settings deriving the
+  `--window-backdrop-*` theme variables; explicit theme-variable
+  values win per variable. The image paints on the shell backdrop
+  layer behind the main card and chrome (opacity/blur affect the
+  wallpaper only), the scrim keeps chrome text readable, and
+  Remove/reset returns to none. Uploads are processed server-side
+  (validate, cap 3840×2160, strip metadata, WebP) into the blob
+  store; the settings record keeps only the
+  `/api/wallpaper/<sha256>` reference, so the choice persists per
+  account and per profile like every appearance setting, and
+  profile layers ship a wallpaper as data (Windows XP ships
+  `meadow`).
 
 ## API / data
 

@@ -74,7 +74,10 @@ export const SETTING_SYNONYMS: Record<string, string> = {
     'minimize minimise genie scale window animation minimalizovat minimalizacia',
   'general.pinnedDockMinimizeIntoIcon': 'minimize minimise dock icon genie taskbar minimalizovat',
   'appearance.material':
-    'glass blur acrylic mica vibrancy wallpaper transparency priehladnost pruhlednost',
+    'glass blur acrylic mica vibrancy transparency priehladnost pruhlednost',
+  'appearance.wallpaper':
+    'wallpaper background image backdrop picture tapeta pozadie pozadi obrazok obrazek',
+  'appearance.wallpaperCustom': 'wallpaper upload image url tapeta nahrat pozadie pozadi',
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',
   'appearance.increaseContrast': 'contrast accessibility viditelnost kontrast',
   'appearance.colourVisionSafe':
