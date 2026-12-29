@@ -28,6 +28,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const { t } = useTranslation();
   const tabDisplay = useAppStore((state) => state.tabDisplay);
   const [title, setTitle] = useState(props.api.title ?? props.api.id);
+  const [labelClipped, setLabelClipped] = useState(false);
 
   useEffect(() => {
     setTitle(props.api.title ?? props.api.id);
@@ -107,6 +108,10 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     <Tip
       content={tabHoverPreview({
         label,
+        // The tooltip never repeats a fully visible label; a clipped
+        // or icon-only label is named here instead (the label's own
+        // TruncatedText tooltip is off, so exactly one renders).
+        labelVisible: showText && !labelClipped,
         path: filePath,
         dirty,
         unsavedLabel: t('panelUx.unsavedChanges'),
@@ -150,7 +155,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         {showIcon ? (
           /* Fixed 14px icon slot even when a panel has no icon, so
              the label inset never shifts between tabs. */
-          <span className="flex size-3.5 shrink-0 items-center justify-center">
+          <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
             {filePath ? (
               <FileTypeIcon name={filePath.split('/').pop() ?? label} className="size-3.5" />
             ) : PanelIcon ? (
@@ -159,7 +164,12 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           </span>
         ) : null}
         {showText ? (
-          <TruncatedText text={label} className="dockflow-tab-label max-w-40 leading-flat" />
+          <TruncatedText
+            text={label}
+            className="dockflow-tab-label max-w-40 leading-flat"
+            tooltip={false}
+            onClippedChange={setLabelClipped}
+          />
         ) : null}
         {readonly ? (
           <span

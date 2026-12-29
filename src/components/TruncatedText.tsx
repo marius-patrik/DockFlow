@@ -14,11 +14,20 @@ export function TruncatedText({
   lines = 1,
   className,
   side = 'bottom',
+  tooltip = true,
+  onClippedChange,
 }: {
   text: string;
   lines?: 1 | 2 | 3;
   className?: string;
   side?: 'top' | 'right' | 'bottom' | 'left';
+  /**
+   * False when an ancestor already owns the hover tooltip (tabs):
+   * the ancestor reads `onClippedChange` and includes the full label
+   * itself, so exactly one tooltip renders.
+   */
+  tooltip?: boolean;
+  onClippedChange?: (clipped: boolean) => void;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [clipped, setClipped] = useState(false);
@@ -30,13 +39,15 @@ export function TruncatedText({
     const el = ref.current;
     if (!el) return;
     const measure = () => {
-      setClipped(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+      const next = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+      setClipped(next);
+      onClippedChange?.(next);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [text, lines]);
+  }, [text, lines, onClippedChange]);
 
   const span = (
     <span
@@ -51,8 +62,8 @@ export function TruncatedText({
       {text}
     </span>
   );
-  return clipped ? (
-    <Tip content={text} side={side}>
+  return clipped && tooltip ? (
+    <Tip content={text} side={side} repeatVisibleLabel>
       {span}
     </Tip>
   ) : (

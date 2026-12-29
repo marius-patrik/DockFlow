@@ -22,6 +22,12 @@ export interface TooltipOptions {
   shortcut?: string | undefined;
   consequence?: string | undefined;
   side?: 'top' | 'right' | 'bottom' | 'left';
+  /**
+   * Show the tooltip even when it repeats the visible label. Only
+   * for clipped text (TruncatedText), where the full label is not
+   * actually readable on the surface.
+   */
+  repeatVisibleLabel?: boolean;
 }
 
 /** Visible text inside the wrapped control; aria-labels do not count. */
@@ -31,7 +37,11 @@ function visibleText(node: ReactNode): string {
     if (typeof child === 'string' || typeof child === 'number') {
       text += `${child} `;
     } else if (isValidElement(child)) {
-      text += visibleText((child.props as { children?: ReactNode }).children);
+      const props = child.props as { children?: ReactNode; text?: unknown };
+      // Components that take their visible label as a `text` prop
+      // (TruncatedText) show that text, not their children.
+      if (typeof props.text === 'string') text += `${props.text} `;
+      text += visibleText(props.children);
     }
   });
   return text.trim();
@@ -42,6 +52,7 @@ export function Tip({
   shortcut,
   consequence,
   side = 'bottom',
+  repeatVisibleLabel = false,
   children,
 }: TooltipOptions & { children: ReactNode }) {
   const enabled = useSetting<boolean>('appearance.tooltipsEnabled');
@@ -52,7 +63,7 @@ export function Tip({
     typeof content === 'string' || content == null
       ? resolveTooltipCopy({
           action: typeof content === 'string' ? content : undefined,
-          visibleLabel: visibleText(children),
+          visibleLabel: repeatVisibleLabel ? undefined : visibleText(children),
           shortcut,
           consequence,
         })
