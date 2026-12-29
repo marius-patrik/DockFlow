@@ -49,6 +49,8 @@ describe('workspace packages', () => {
         expect(conditions.types).toBe(conditions.default);
         // Pattern targets resolve to a real source directory;
         // concrete targets resolve to a real file.
+        if (!conditions.default)
+          throw new Error(`${dir} export ${subpath} needs a default condition`);
         const resolved = conditions.default.replace(/\*.*$/, '');
         expect(existsSync(join(root, dir, resolved))).toBe(true);
       }
