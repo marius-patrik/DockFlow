@@ -67,6 +67,7 @@ import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } 
 import { profilesRouter } from './profiles';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
+import { searchRouter } from './search-router';
 import { resolveHealth } from './resolve-health';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
@@ -98,6 +99,7 @@ export const appRouter = t.router({
   blobs: blobsRouter,
   db: databaseRouter,
   settings: settingsRouter,
+  search: searchRouter,
   plugins: pluginsRouter,
   wallpaper: wallpaperRouter,
   setup: setupRouter,
