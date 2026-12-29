@@ -17,8 +17,28 @@ export async function remoteGit(
   );
 }
 
+const NO_REPO = /not a git repository/i;
+
 export async function remoteGitStatus(host: HostInfo) {
-  const out = await remoteGit(host, ['status', '--porcelain=v2', '--branch']);
+  const out = await remoteGit(host, ['status', '--porcelain=v2', '--branch']).catch(
+    (error: unknown) => {
+      // Plain folder on the host: expected empty state, not a 400.
+      if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
+      throw error;
+    },
+  );
+  if (out === null) {
+    return {
+      isRepo: false,
+      branch: '',
+      upstream: null,
+      ahead: 0,
+      behind: 0,
+      staged: [],
+      unstaged: [],
+      untracked: [],
+    };
+  }
   let branch = 'HEAD';
   let upstream: string | null = null;
   let ahead = 0;
@@ -50,7 +70,7 @@ export async function remoteGitStatus(host: HostInfo) {
       if (xy[1] !== '.') unstaged.push({ path: p, status: xy[1] ?? '' });
     }
   }
-  return { branch, upstream, ahead, behind, staged, unstaged, untracked };
+  return { isRepo: true, branch, upstream, ahead, behind, staged, unstaged, untracked };
 }
 
 export async function remoteGitLog(host: HostInfo, args: string[]) {
@@ -81,7 +101,11 @@ export async function remoteGitBranches(host: HostInfo) {
     'branch',
     '-a',
     '--format=%(refname)%00%(HEAD)%00%(refname:short)',
-  ]);
+  ]).catch((error: unknown) => {
+    if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
+    throw error;
+  });
+  if (out === null) return { isRepo: false, current: '', branches: [] };
   let current = '';
   const branches = out
     .split('\n')
@@ -95,5 +119,5 @@ export async function remoteGitBranches(host: HostInfo) {
       return { name, current: isCurrent, remote };
     })
     .filter((b) => !b.name.includes(' -> '));
-  return { current, branches };
+  return { isRepo: true, current, branches };
 }

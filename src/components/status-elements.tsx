@@ -132,7 +132,7 @@ export function GitStatusElement({ region }: StatusElementProps) {
           }
         >
           <GitBranch className="size-3.5 shrink-0" />
-          {gitStatus.data ? (
+          {gitStatus.data?.isRepo ? (
             <>
               <span className="font-medium text-foreground">{gitStatus.data.branch}</span>
               {gitStatus.data.ahead > 0 ? (

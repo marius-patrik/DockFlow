@@ -46,6 +46,7 @@ import { setFileTags } from '@/lib/file-tree/set-file-tags';
 import { toggleFileFavourite } from '@/lib/file-tree/toggle-file-favourite';
 import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
+import { isBinaryFileName } from '@/lib/is-binary-file-name';
 import { isMusicAudioPath } from '@/lib/music-shell';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, updateSettingsValues, useSetting } from '@/lib/settings';
@@ -118,7 +119,7 @@ export function FileTree({
   // (server read cap is 1 MB) so the click opens from cache.
   const intentPrefetch = useRef(createIntentPrefetch()).current;
   const prefetchFile = (entry: FileEntry) => {
-    if (entry.size > 1_000_000) return;
+    if (entry.size > 1_000_000 || isBinaryFileName(entry.name)) return;
     intentPrefetch.schedule(`file:${entry.path}`, () =>
       queryClient.prefetchQuery(trpc.files.read.queryOptions({ path: entry.path })),
     );
