@@ -50,7 +50,10 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          'top-1/3 translate-y-0 overflow-hidden rounded-(--palette-radius)! p-0 sm:max-w-[var(--palette-width)]',
+          // Fade only, no zoom: scaling the palette rasterises its text
+          // at a fractional size and reads as blur, especially over a
+          // blurred backdrop. Motion duration still comes from tokens.
+          'top-1/3 translate-y-0 overflow-hidden rounded-(--palette-radius)! p-0 data-open:[--tw-enter-scale:1]! data-closed:[--tw-exit-scale:1]! sm:max-w-[var(--palette-width)]',
           className,
         )}
         showCloseButton={showCloseButton}
