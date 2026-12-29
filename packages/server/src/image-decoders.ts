@@ -170,10 +170,7 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     format: 'exr',
     hdrCapable: true,
     outputBitDepth: 16,
-    losses: [
-      'float values outside 0..1 have no representation in 16-bit PNG',
-      DOWNSTREAM_8BIT,
-    ],
+    losses: ['float values outside 0..1 have no representation in 16-bit PNG', DOWNSTREAM_8BIT],
   },
   raw: {
     format: 'raw',
@@ -192,8 +189,7 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 /** IHDR bit depth of PNG bytes; null when the bytes are not a PNG. */
 export function pngBitDepth(bytes: Uint8Array): number | null {
   if (bytes.length < 26) return null;
-  for (let i = 0; i < PNG_SIGNATURE.length; i++)
-    if (bytes[i] !== PNG_SIGNATURE[i]) return null;
+  for (let i = 0; i < PNG_SIGNATURE.length; i++) if (bytes[i] !== PNG_SIGNATURE[i]) return null;
   // IHDR is the first chunk: length(4) + 'IHDR' + width(4) + height(4),
   // then the bit-depth byte.
   if (String.fromCharCode(...bytes.subarray(12, 16)) !== 'IHDR') return null;
