@@ -60,6 +60,23 @@ export default {
     sharesTitle: 'Odkazy ke sdílení',
     shareExpires: 'Vyprší {{expiry}} · {{views}} zobrazení',
     shareRevoke: 'Zrušit odkaz',
+    shareFailed: 'Odkaz ke sdílení se nepodařilo vytvořit: {{reason}}',
+    shareRevokeFailed: 'Odkaz ke sdílení se nepodařilo zrušit: {{reason}}',
+    shareCopyFailedLink:
+      'Odkaz ke sdílení byl vytvořen, ale kopírování selhalo — zrušte ho níže a sdílejte znovu',
+    shareReceivedTitle: 'Sdíleno s vámi: {{title}}',
+    shareReceivedTitleFallback: 'Sdílená položka',
+    shareOpening: 'Otevírání sdílené položky…',
+    shareOpenFailed: 'Tento odkaz ke sdílení se nepodařilo otevřít: {{reason}}',
+    shareReceivedDescription:
+      'Vyprší {{expiry}}. Zkopírujte si, co potřebujete, hned — odkaz už nemusí jít otevřít znovu.',
+    shareViewsRemaining: 'Po tomto zobrazení zbývá {{count}} zobrazení',
+    shareCopy: 'Kopírovat',
+    shareCopied: 'Zkopírováno',
+    shareCopyFailed: 'Kopírování selhalo',
+    shareReveal: 'Zobrazit',
+    shareHide: 'Skrýt',
+    shareDone: 'Hotovo',
     dontFill: 'Nevyplňovat',
     keepItem: 'Ponechat položku',
     category: {

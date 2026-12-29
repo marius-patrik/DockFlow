@@ -6,13 +6,13 @@ import { DatePicker } from '@/components/DatePicker';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import {
   type ActivityEvent,
   acquireLock,
   activityFor,
   appendActivity,
   type Checkout,
-  COLLABORATION_STATUS,
   canEditDocument,
   defaultShareLink,
   joinPresence,
@@ -83,6 +83,7 @@ export function DocumentCollaborationBar({
 }) {
   const { t } = useTranslation();
   const [state, setState] = useState<CollaborationState>(loadState);
+  const [authorDraft, setAuthorDraft] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const author = useMemo(
     () => makeAuthor(state.authorName || 'local-author', state.authorName || 'You'),
@@ -235,8 +236,16 @@ export function DocumentCollaborationBar({
           {author.name.slice(0, 2).toUpperCase()}
         </span>
         <Input
-          value={state.authorName}
-          onChange={(event) => save({ ...state, authorName: event.target.value })}
+          value={authorDraft ?? state.authorName}
+          onChange={(event) => setAuthorDraft(event.target.value)}
+          onBlur={() => {
+            if (authorDraft !== null && authorDraft !== state.authorName)
+              save({ ...state, authorName: authorDraft });
+            setAuthorDraft(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+          }}
           placeholder={t('document.collabYourName', 'Your name')}
           className="h-7 w-36 text-xs"
         />
@@ -347,6 +356,20 @@ export function DocumentCollaborationBar({
           />
           {t('document.collabGuestAllowed', 'Guest access')}
         </label>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={() => {
+            void navigator.clipboard
+              .writeText(window.location.href)
+              .then(() => toast.success(t('document.collabLinkCopied', 'Document link copied')))
+              .catch(() => toast.error(t('document.collabLinkCopyFailed', 'Could not copy link')));
+          }}
+        >
+          {t('document.collabCopyLink', 'Copy link')}
+        </Button>
         <span className="text-xs text-muted-foreground">
           {t(
             `document.collabLinkStatus.${shareLinkStatus(state.share, now)}`,
@@ -356,12 +379,13 @@ export function DocumentCollaborationBar({
       </div>
       <p className="text-xs text-muted-foreground">
         {transportStatus === 'live'
-          ? t('document.collabLive', 'Live — presence and edits sync over the server websocket')
+          ? t('document.collabLive', 'Live — presence and edits sync with collaborators')
           : transportStatus === 'off'
             ? t('document.collabLocalOnly', 'Local only — live transport is off in Preferences')
-            : t('document.collabConnecting', 'Connecting to collaborators…')}
+            : transportStatus === 'offline'
+              ? t('document.collabOffline', 'Offline — reconnecting; edits queue on this device')
+              : t('document.collabConnecting', 'Connecting to collaborators…')}
       </p>
-      <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.agentMeeting}</p>
       {state.activity.length ? (
         <ul className="flex flex-col gap-0.5">
           {activityFor(state.activity)
