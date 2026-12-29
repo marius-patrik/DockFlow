@@ -11,6 +11,10 @@
  *   bun .dev/scripts/visual-regression.ts              compare (exit 1 on drift)
  *   bun .dev/scripts/visual-regression.ts --surface shell-macos
  *   bun .dev/scripts/visual-regression.ts --update --reviewed
+ *   bun .dev/scripts/visual-regression.ts --out-dir <dir>
+ *     write .current/.diff captures to <dir> instead of
+ *     .dev/tests/visual/ (verify.ts passes a temp dir so a verify
+ *     run never dirties the tree)
  *   bun .dev/scripts/visual-regression.ts --switch-tour
  *     one session clicks every profile card forward + reverse,
  *     screenshotting each stop to .dev/tests/visual/switch-tour/ and
@@ -630,9 +634,12 @@ if (import.meta.main) {
     );
     process.exit(2);
   }
+  const outDirArg = process.argv.indexOf('--out-dir');
+  const outDir =
+    outDirArg >= 0 ? (process.argv[outDirArg + 1] ?? '.dev/tests/visual') : '.dev/tests/visual';
   let failures = 0;
   for (const surface of surfaces) {
-    const currentPath = path.join('.dev/tests/visual', `${surface.id}.current.png`);
+    const currentPath = path.join(outDir, `${surface.id}.current.png`);
     mkdirSync(path.dirname(currentPath), { recursive: true });
     await capture(surface, currentPath);
     const current = decodePng(readFileSync(currentPath));
@@ -661,7 +668,7 @@ if (import.meta.main) {
     const diff = diffPng(baseline, current);
     const verdict = evaluateVisual(diff);
     if (!verdict.ok) {
-      const diffPath = path.join('.dev/tests/visual', `${surface.id}.diff.png`);
+      const diffPath = path.join(outDir, `${surface.id}.diff.png`);
       writeFileSync(diffPath, encodePng(diffImage(baseline, current)));
       console.error(
         `visual-regression: FAIL ${surface.id} — ${verdict.detail}; see ${currentPath} and ${diffPath}`,
