@@ -423,4 +423,10 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-29',
+    title:
+      'Trash bin for file-like items: restore with name-conflict errors, delete forever, empty trash, automatic purge after the retention period',
+    surface: 'Files → Trash',
+  },
 ];

@@ -138,4 +138,43 @@ export default {
     verifyTailnetOnly: 'Pouze tailnet (bez funnelu)',
     verifyHealth: 'Žádná zdravotní varování ani expirovaný klíč',
   },
+  nodeTrash: {
+    title: 'Koš',
+    description:
+      'Položky v koši se uchovávají {{days}} dní a poté se navždy smažou včetně historie a vyhledávacího indexu.',
+    loading: 'Načítám koš…',
+    empty: 'Koš je prázdný.',
+    retry: 'Zkusit znovu',
+    close: 'Zavřít',
+    untitled: 'Bez názvu',
+    trashedOn: 'Přesunuto do koše {{date}}',
+    restore: 'Obnovit',
+    restored: 'Obnoveno „{{name}}“',
+    restoreConflictTitle: 'Nelze obnovit',
+    restoreConflict:
+      'Živá položka s názvem „{{name}}“ už na stejném místě existuje. Nejprve ji přejmenujte nebo odstraňte — položka zůstává v koši.',
+    notTrashed: 'Tato položka už v koši není.',
+    purgeAction: 'Smazat navždy',
+    purgeTitle: 'Smazat „{{name}}“ navždy?',
+    purgeDescription:
+      'Položka, její podřízené položky, historie verzí a vyhledávací index se trvale smažou. Tuto akci nelze vrátit.',
+    purged: 'Smazáno navždy',
+    emptyAction: 'Vysypat koš',
+    emptyTitle: 'Vysypat koš?',
+    emptyDescription:
+      '{{count}} položek z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
+    emptied: 'Koš vysypán ({{count}} položek)',
+    failed: 'Operace s košem selhala',
+    kind: {
+      document: 'Dokument',
+      diagram: 'Diagram',
+      slide: 'Prezentace',
+      sheet: 'Tabulka',
+      vector: 'Vektor',
+      cad: 'CAD',
+      blender: '3D scéna',
+      file: 'Soubor',
+      folder: 'Složka',
+    },
+  },
 };
