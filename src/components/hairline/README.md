@@ -4,7 +4,7 @@ Installed 2026-12-27 from the Hairline UI shadcn registry
 (`@hairline` -> https://hairlineui.com/r/{name}.json, configured in
 `components.json`) via `bun x shadcn add @hairline/<name> --path src/components/hairline`.
 
-- 319 of 343 listed components/blocks installed (499 files incl. shared helpers).
+- 319 of 343 listed components/blocks installed (499 component/helper files, plus this README).
 - 24 Pro blocks could not be installed (registry returns "not found" without
   an All-Access token): terrace-hero, galton-hero, tumbler-hero, groove-hero,
   reed-hero, lumen-hero, mist-hero, veil-hero, rift-hero, ferro-hero,

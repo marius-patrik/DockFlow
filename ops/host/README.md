@@ -1,19 +1,31 @@
-# Host scaffold (interim)
+# Host scaffold
 
-Runs Dockflow on a personal machine from a git checkout until the
-in-app update feature lands (`docs/plans/update-and-version-switching.md`),
-then this folder is deleted.
+Runs Dockflow on a personal machine from a git checkout. This is
+the current serving path: Patrik's Windows desktop serves the
+live client this way, auto-updating to `origin/dev`, exposed
+tailnet-only via Tailscale Serve (the Serve mapping is host
+configuration, outside this scaffold). The in-app update feature
+(`.agents/notes/plans/update-and-version-switching.md`) is the
+planned successor.
 
 Windows (PowerShell):
-`ops\host\dockflow-host.ps1 install|autostart|start|stop|status|update`
+`ops\host\dockflow-host.ps1 install|autostart|no-autostart|start|stop|restart|status|update|supervise`
 - `autostart` = Scheduled Task at logon (supervise + health restart)
   and `Dockflow-Update` every 5 min (ff-only `dev`; restart only what changed — client-only via HMR, API only server/db/deps batched 1/10min, db:push only schema, `scripts/classify-update.ts`).
+- Embedded Postgres runs on `PGPORT=55432` (5432 often sits in
+  Windows excluded port ranges).
 
 macOS/Linux:
-`ops/host/dockflow-host.sh install|autostart|start|stop|status|update`
+`ops/host/dockflow-host.sh install|autostart|no-autostart|start|stop|restart|status|update|supervise [branch]`
 - `install` sets up deps/.env/schema and does not start anything.
 - `autostart` registers LaunchAgent / systemd user unit (explicit only).
+- `update` applies the same ff-only, restart-only-what-changed
+  classification as Windows.
 
-Ports: client 5173, API 3001, embedded Postgres 5432. `.env` is
-generated locally with a random secret; never commit it. Logs and pid
-files: `data/host-logs/`.
+Ports: client 5173, API 3001, embedded Postgres 5432
+(Windows: 55432, above). `.env` is generated locally with a
+random secret and holds server secrets only; never commit it.
+Logs and pid files: `data/host-logs/`. The assistant mailbox
+defaults inside the checkout at `data/assistant-bridge/`
+(`ops/assistant-bridge.md`). Backups are scheduled separately
+(`ops/backup.md`) — the host scaffold does not run them.

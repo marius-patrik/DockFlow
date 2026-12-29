@@ -1,10 +1,17 @@
 ## Summary
 
-<!-- What changed and why. Link the PLAN row (`.agents/PLAN.md` TODO/BACKLOG/DECISIONS section) or issue. -->
+<!-- What changed and why. Link the PLAN row (`.agents/PLAN.md` TODO/BACKLOG/DECISIONS section) or issue.
+
+     Landing model: internal slices land through the integrator
+     (batch-merged into `dev`, pushed directly — `dev` is the
+     integration branch). PRs are for `dev` -> `main` promotion,
+     external contributions, and risky schema/auth/deps/gate
+     changes needing review. External PRs are never auto-merged
+     or batch-landed; Patrik approves any outside PR. -->
 
 - TODO row / issue:
-- Base branch: `dev`
-- Risk tier (`bun scripts/risk-tier.ts`, see `AGENTS.md`):
+- Base branch: `dev` (promotion PRs: `main`)
+- Risk tier (`bun scripts/risk-tier.ts`, see `.agents/AGENTS.md`):
 
 ## Scope
 
@@ -19,10 +26,12 @@
 - [ ] `bun run typecheck`
 - [ ] Targeted tests: `bun test <path>`
 - [ ] `bun run lint` / format on touched files
-- [ ] UI change: screenshot or live check attached, or marked not verified live
+- [ ] UI change: screenshots attached (the PR screenshots workflow
+      posts them for same-repo heads; attach manually otherwise),
+      or marked not verified live
 - [ ] Owning `.agents/PLAN.md` row updated in this change (status/counts/branch)
-- [ ] Docs updated in this change (`README.md` / `AGENTS.md` / `docs/`)
-      where behaviour, architecture, or conventions changed
+- [ ] Docs updated in this change (`README.md` / `.agents/AGENTS.md` /
+      `.agents/notes/`) where behaviour, architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff
 - [ ] Licence: my contribution is licensed under AGPL-3.0-only, the
       same licence as Dockflow itself (see `LICENSE`; inbound =

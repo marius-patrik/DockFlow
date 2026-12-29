@@ -1,11 +1,21 @@
 # Dockflow ops — running the stack on any host
 
+Current deployment: the live client is served from a personal
+Windows desktop running the host scaffold in `ops/host/`
+(auto-updating to `origin/dev` about every 5 minutes, exposed
+tailnet-only via Tailscale Serve); agents and development run on
+a separate VM, where the systemd serving stack below is stopped
+and only the branch sync/hygiene/capacity timers run
+(`ops/ensure-stack.sh --hygiene-only`). The systemd stack is the
+Linux serving/recovery path for any host that runs Dockflow
+itself.
+
 The systemd units in `ops/systemd/` are **templates**: every
 host/user/path/port is a placeholder rendered by
 `ops/ensure-stack.sh` from environment variables defined in
-`ops/defaults.sh`. Defaults are the current deployment's values, so
-with no overrides the rendered stack is unchanged. On a new host, set
-the variables below and run the installer — no file edits needed.
+`ops/defaults.sh`. Defaults preserve the original VM deployment's
+values. On a new host, set the variables below and run the
+installer — no file edits needed.
 
 ```sh
 # Preview what would be installed (no systemctl, no downloads):
@@ -13,12 +23,16 @@ ops/ensure-stack.sh --render-only /tmp/dockflow-units
 
 # Install + start (idempotent; also the watchdog/recovery entry point):
 ops/ensure-stack.sh
+
+# Timers only (branch sync/hygiene/capacity), serving stack untouched —
+# for a checkout host where Dockflow is served from elsewhere:
+ops/ensure-stack.sh --hygiene-only
 ```
 
 Do not copy `ops/systemd/*.service` into `/etc/systemd/system/`
 unrendered — systemd would see literal placeholders.
 
-## Variables (defaults = current deployment)
+## Variables (defaults in `ops/defaults.sh`)
 
 | Variable | Default | Used for |
 |---|---|---|
@@ -43,7 +57,7 @@ unrendered — systemd would see literal placeholders.
 | `YT_DLP_BIN` / `DOCKFLOW_YT_DLP_ASSET` | `$DOCKFLOW_TOOLS_DIR/music/yt-dlp`, `yt-dlp_linux` | yt-dlp standalone binary ensure-stack downloads when missing (music/video acquisition) |
 | `ARIA2_BIN` | `$DOCKFLOW_TOOLS_DIR/aria2/aria2c` | aria2 wrapper ensure-stack extracts from Ubuntu .debs when no PATH `aria2c` (magnet acquisition) |
 | `DOCKFLOW_CAD_VENV_DIR` / `DOCKFLOW_CAD_OCP_PACKAGE` / `DOCKFLOW_PYTHON_BIN` | `$DOCKFLOW_TOOLS_DIR/cad-venv`, `cadquery-ocp==8.0.1.2.0`, `python3` | CAD kernel venv ensure-stack rebuilds when OCP import is broken; `DOCKFLOW_SKIP_CAD_VENV=1` opts out |
-| `DOCKFLOW_TUNNEL_HOST` | `patrik-mac` | reverse-tunnel ssh destination (alias or `user@host`) |
+| `DOCKFLOW_TUNNEL_HOST` | `dockflow-host` | reverse-tunnel ssh destination (alias or `user@host`) |
 | `DOCKFLOW_SSH_BIN` / `DOCKFLOW_SSH_CONFIG` | `ssh` / `$DOCKFLOW_HOME/.ssh/config` | tunnel ssh command/config |
 | `DOCKFLOW_TUNNEL_REMOTE_BIND` / `_REMOTE_PORT` | `127.0.0.1` / `5173` | listen side on the tunnel host |
 | `DOCKFLOW_TUNNEL_LOCAL_BIND` / `_LOCAL_PORT` | `127.0.0.1` / `5173` | Dockflow dev server side |
