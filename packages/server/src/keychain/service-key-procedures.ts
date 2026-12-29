@@ -1,7 +1,13 @@
 import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
 import { aiProviderConfigRecord } from '@dockflow/client/lib/service-keys/ai-provider-config-record';
 import { normalizeServiceKeyValue } from '@dockflow/client/lib/service-keys/normalize-service-key-value';
+import { openSubtitlesConfigRecord } from '@dockflow/client/lib/service-keys/opensubtitles-config-record';
+import {
+  decodeOpenSubtitlesCredential,
+  encodeOpenSubtitlesCredential,
+} from '@dockflow/client/lib/service-keys/opensubtitles-credential';
 import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
 import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
 import { scrobbleConfigRecord } from '@dockflow/client/lib/service-keys/scrobble-config-record';
 import {
@@ -21,6 +27,8 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { decryptPassword, encryptPassword } from '../db-drivers';
+import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';
+import { testOpenSubtitlesConnection } from '../opensubtitles/test-opensubtitles-connection';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { audioscrobblerAuthFinish, audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth';
 import { getServiceKey } from './get-service-key';
@@ -43,6 +51,15 @@ async function listStatus(userId: string) {
     // authorised (Last.fm/Libre.fm). Decrypted only to check shape;
     // the value itself never leaves the server.
     let connected = Boolean(row);
+    if (row && service === 'opensubtitles') {
+      try {
+        const credential = decodeOpenSubtitlesCredential(decryptPassword(row.valueEncrypted));
+        const { username } = resolveOpenSubtitlesConfig(row.config);
+        connected = Boolean(credential.apiKey && username && credential.password);
+      } catch {
+        connected = false;
+      }
+    }
     if (row && isScrobbleService(service)) {
       try {
         const credential = decodeScrobbleCredential(decryptPassword(row.valueEncrypted));
@@ -76,6 +93,16 @@ function validatedConfig(service: ServiceKeyService, config: unknown): Record<st
       });
     }
   }
+  if (service === 'opensubtitles') {
+    try {
+      return openSubtitlesConfigRecord(resolveOpenSubtitlesConfig(config));
+    } catch (error) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: error instanceof Error ? error.message : 'Invalid OpenSubtitles config',
+      });
+    }
+  }
   if (isScrobbleService(service)) {
     try {
       return scrobbleConfigRecord(resolveScrobbleConfig(service, config));
@@ -97,6 +124,18 @@ function validatedConfig(service: ServiceKeyService, config: unknown): Record<st
  * caller merging before save). The hint masks the secret part.
  */
 function validatedValue(service: ServiceKeyService, raw: string): { value: string; hint: string } {
+  if (service === 'opensubtitles') {
+    const credential = decodeOpenSubtitlesCredential(raw.trim());
+    const apiKey = normalizeServiceKeyValue(credential.apiKey ?? '');
+    const password = credential.password;
+    if (password !== undefined && (password.length < 1 || password.length > 512)) {
+      throw new Error('That OpenSubtitles password looks wrong — paste it again.');
+    }
+    return {
+      value: encodeOpenSubtitlesCredential(password ? { apiKey, password } : { apiKey }),
+      hint: serviceKeyHint(apiKey),
+    };
+  }
   if (isScrobbleService(service)) {
     const credential = decodeScrobbleCredential(raw.trim());
     if (SCROBBLE_SERVICE_INFO[service].kind === 'listenbrainz') {
@@ -150,6 +189,30 @@ export const serviceKeyProcedures = t.router({
               hint: serviceKeyHint(previous.sessionKey),
             };
           }
+        }
+      }
+      // Replacing the OpenSubtitles API key keeps the saved account
+      // password unless the save carries a new one; a password needs
+      // its username beside it for the download login.
+      if (input.service === 'opensubtitles') {
+        const credential = decodeOpenSubtitlesCredential(validated.value);
+        if (!credential.password) {
+          const existing = await getServiceKey(ctx.session.user.id, input.service);
+          const previous = existing ? decodeOpenSubtitlesCredential(existing.value) : {};
+          if (previous.password) {
+            validated = {
+              value: encodeOpenSubtitlesCredential({ ...credential, password: previous.password }),
+              hint: validated.hint,
+            };
+          }
+        }
+        const finalCredential = decodeOpenSubtitlesCredential(validated.value);
+        const { username } = resolveOpenSubtitlesConfig(input.config ?? {});
+        if (finalCredential.password && !username) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'OpenSubtitles downloads need the account username beside the password.',
+          });
         }
       }
       const config = validatedConfig(input.service, input.config ?? {});
@@ -225,6 +288,20 @@ export const serviceKeyProcedures = t.router({
         .values({ ...values, createdAt: now })
         .onConflictDoUpdate({ target: [serviceKeys.userId, serviceKeys.service], set: values });
       return listStatus(userId);
+    }),
+
+  /** Live-check the saved OpenSubtitles key/account; status only. */
+  test: protectedProcedure
+    .input(z.object({ service: serviceInput }))
+    .mutation(async ({ ctx, input }) => {
+      if (input.service !== 'opensubtitles') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Connection testing is available for OpenSubtitles',
+        });
+      }
+      const resolved = await resolveOpenSubtitlesCredentials(ctx.session.user.id);
+      return testOpenSubtitlesConnection(resolved);
     }),
 
   remove: protectedProcedure

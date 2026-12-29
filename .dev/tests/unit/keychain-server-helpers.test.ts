@@ -29,6 +29,10 @@ describe('keychain server helpers', () => {
       'serviceKeys.set',
       'serviceKeys.scrobbleAuthStart',
       'serviceKeys.scrobbleAuthFinish',
+<<<<<<< HEAD
+=======
+      'serviceKeys.test',
+>>>>>>> origin/agent/odd-opensubs
       'serviceKeys.remove',
       'shares.create',
       'shares.list',

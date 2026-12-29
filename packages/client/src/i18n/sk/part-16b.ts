@@ -40,6 +40,18 @@ export default {
         description:
           'Scrobbluje zaznamenané prehrávania na Libre.fm (alebo vlastnú GNU FM inštanciu cez základnú URL). Uložte API kľúč a zdieľané tajomstvo a pripojte sa pre autorizáciu Dockflow.',
       },
+      opensubtitles: {
+        title: 'OpenSubtitles',
+        description:
+          'Vyhľadáva a sťahuje titulky vo Videu. API kľúč zadarmo z opensubtitles.com; na sťahovanie pridajte používateľské meno a heslo účtu. Prázdne heslo ponechá uložené.',
+        username: 'Používateľské meno',
+        password: 'Heslo účtu',
+        passwordKeepPlaceholder: 'Prázdne ponechá uložené heslo',
+        usernameRequired: 'Pridajte vedľa hesla aj používateľské meno OpenSubtitles.',
+        test: 'Otestovať pripojenie',
+        testOk: 'Pripojenie k OpenSubtitles funguje',
+        testFailed: 'Pripojenie k OpenSubtitles zlyhalo',
+      },
       scrobble: {
         username: 'Používateľské meno',
         apiKey: 'API kľúč',

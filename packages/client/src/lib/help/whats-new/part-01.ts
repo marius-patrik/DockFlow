@@ -5,6 +5,13 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-29',
     title:
+      'OpenSubtitles joins Keychain service keys: save your API key with your account username and password in Keychain → Service keys (encrypted for your account, never shown again), test the connection there, and Video subtitle search and download use it — the Video → Subtitles fields edit the same saved key',
+    surface: 'Keychain, Video',
+    target: { kind: 'panel', panelId: 'keychain' },
+  },
+  {
+    date: '2026-12-29',
+    title:
       'Human-verdict polish: account menu opens into the viewport, Preferences left-aligns with an edge scrollbar and no secondary header, tabs stop repeating their label in tooltips, Explorer context menu consolidates into primary verbs and submenus with file names left-aligned, one search highlight and app search input everywhere, panel picker and tab list share canonical rendering, Vector labels stop overlapping, Diagram rail centres, Windows palette follows the overlay-blur token with crisp text, empty tab bars can auto-hide (Windows/macOS profiles), custom wallpapers with upload/fit/opacity/blur/scrim in Appearance, repo selector gets a canonical icon, and the Dockflow profile renders as Dockflow',
     surface: 'Shell, Preferences, Explorer, Appearance',
     target: { kind: 'panel', panelId: 'appearance' },

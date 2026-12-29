@@ -1,0 +1,45 @@
+import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
+import { openSubtitlesConfigRecord } from '@dockflow/client/lib/service-keys/opensubtitles-config-record';
+import { encodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/opensubtitles-credential';
+import { serviceKeyHint } from '@dockflow/client/lib/service-keys/service-key-hint';
+import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
+import { and, eq } from 'drizzle-orm';
+import { encryptPassword } from '../db-drivers';
+import { requireDb } from '../procedure';
+
+/**
+ * Persist the account's OpenSubtitles credentials as its Keychain
+ * service key: API key + password encrypted per user, username as
+ * non-secret config. All-empty credentials remove the row. Plaintext
+ * never leaves the server.
+ */
+export async function storeOpenSubtitlesCredentials(
+  userId: string,
+  credentials: ProviderCredentials,
+): Promise<void> {
+  const db = requireDb();
+  if (!credentials.apiKey && !credentials.username && !credentials.password) {
+    await db
+      .delete(serviceKeys)
+      .where(and(eq(serviceKeys.userId, userId), eq(serviceKeys.service, 'opensubtitles')));
+    return;
+  }
+  const now = new Date();
+  const values = {
+    userId,
+    service: 'opensubtitles',
+    valueEncrypted: encryptPassword(
+      encodeOpenSubtitlesCredential({
+        apiKey: credentials.apiKey ?? undefined,
+        password: credentials.password ?? undefined,
+      }),
+    ),
+    hint: credentials.apiKey ? serviceKeyHint(credentials.apiKey) : '',
+    config: openSubtitlesConfigRecord({ username: credentials.username ?? '' }),
+    updatedAt: now,
+  };
+  await db
+    .insert(serviceKeys)
+    .values({ ...values, createdAt: now })
+    .onConflictDoUpdate({ target: [serviceKeys.userId, serviceKeys.service], set: values });
+}

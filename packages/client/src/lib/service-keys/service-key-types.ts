@@ -11,6 +11,7 @@ export const SERVICE_KEY_SERVICES = [
   'lastfm',
   'listenbrainz',
   'librefm',
+  'opensubtitles',
 ] as const;
 export type ServiceKeyService = (typeof SERVICE_KEY_SERVICES)[number];
 
