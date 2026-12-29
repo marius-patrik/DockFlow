@@ -6,6 +6,10 @@ as an `AGENTS.md` inside `.data/resourcepacks/`. Keep it short.
 
 Form follows function.
 
+- Standalone data folders sit beside the packs in `.data/`:
+  `themes/`, `profiles/`, `layouts/`, `icons/file/`, `icons/ui/`,
+  `languages/` — same categories as a pack's subfolders, for data
+  that is not bundled into a pack.
 - A built-in profile is a resource pack: `.data/resourcepacks/<pack>/`
   with subfolders `languages/`, `layouts/`, `profiles/`,
   `icons/file/`, `icons/ui/`, `themes/`. Files are named per pack:
