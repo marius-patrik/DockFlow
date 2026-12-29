@@ -68,6 +68,16 @@ export default {
     installPack: 'Install language pack…',
     packInstalled: 'Installed {{name}} ({{language}})',
     packFailed: 'Language pack refused: {{reason}}',
+    exportPack: 'Export {{name}}…',
+  },
+  deepLink: {
+    confirmTitle: 'Run this link action?',
+    confirmBody: '{{action}} will run with this input: {{input}}',
+    run: 'Run',
+    cancel: 'Cancel',
+    refused: 'This link was refused: {{reason}}',
+    done: 'Link action {{action}} finished',
+    failed: 'Link action {{action}} failed: {{reason}}',
   },
   diagramPanel: {
     templateGallery: 'Template gallery',

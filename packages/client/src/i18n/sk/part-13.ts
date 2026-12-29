@@ -516,6 +516,15 @@ export default {
     sitePermissions: 'Oprávnenia webu',
     sitePermissionsPrivate: 'Voľby platia len pre túto súkromnú kartu a neukladajú sa.',
     sitePermissionsReset: 'Obnoviť predvolené',
+    tabGroups: 'Skupiny kariet',
+    tabGroupAdd: 'Pridať kartu do skupiny…',
+    tabGroupNamePrompt: 'Názov skupiny',
+    tabGroupRemoveTab: 'Odobrať kartu zo skupiny',
+    tabGroupDelete: 'Zmazať skupinu',
+    tabGroupOpen: 'Otvoriť karty skupiny',
+    tabGroupCount: '{{count}} kariet',
+    tabGroupPrivate: 'Súkromné karty sa do skupiny nikdy nepridávajú',
+    tabGroupJoined: 'Karta pridaná do {{name}}',
   },
   settingsHistory: {
     empty:
