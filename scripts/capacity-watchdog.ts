@@ -51,7 +51,13 @@ export interface CapacityPlan {
   shortfall: number;
   loadOk: boolean;
   loadReasons: string[];
-  counts: { todo: number; active: number; unclaimed: number; integrator: number; coordinator: number };
+  counts: {
+    todo: number;
+    active: number;
+    unclaimed: number;
+    integrator: number;
+    coordinator: number;
+  };
   assignments: RefillAssignment[];
   atMax: boolean;
 }
@@ -94,7 +100,8 @@ export function slugify(title: string, row: number): string {
 
 // Marker text is gate-coupled (scripts/todo-table.ts); `owner` alternative
 // keeps this working when the marker is renamed.
-const BLOCKED = /needs (maintainer|owner) approval|do not implement|pending (maintainer|owner)|frozen/i;
+const BLOCKED =
+  /needs (maintainer|owner) approval|do not implement|pending (maintainer|owner)|frozen/i;
 
 export function planCapacity(input: {
   rows: TodoRow[];
@@ -112,7 +119,8 @@ export function planCapacity(input: {
   const shortfall = Math.max(0, effectiveCap - running);
   const active = rows.filter((r) => r.active);
   const unclaimed = rows.filter((r) => !r.active && r.priority === 'P0' && !BLOCKED.test(r.status));
-  const ownerOf = (r: TodoRow): 'integrator' | 'coordinator' => (r.number % 2 === 1 ? 'integrator' : 'coordinator');
+  const ownerOf = (r: TodoRow): 'integrator' | 'coordinator' =>
+    r.number % 2 === 1 ? 'integrator' : 'coordinator';
   const pool = unclaimed.filter((r) => owner === 'both' || ownerOf(r) === owner);
   const assignments = pool.slice(0, shortfall).map((r): RefillAssignment => {
     const parent = active.find(

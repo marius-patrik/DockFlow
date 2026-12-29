@@ -16,7 +16,13 @@ describe('capacity watchdog', () => {
     const rows = parseTodoRows(md);
     expect(rows).toHaveLength(5);
     const plan = planCapacity({ rows, running: 8, cap: 8, loadOk: true });
-    expect(plan.counts).toEqual({ todo: 5, active: 1, unclaimed: 2, integrator: 1, coordinator: 1 });
+    expect(plan.counts).toEqual({
+      todo: 5,
+      active: 1,
+      unclaimed: 2,
+      integrator: 1,
+      coordinator: 1,
+    });
     expect(plan.atMax).toBe(true);
   });
 

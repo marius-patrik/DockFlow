@@ -28,7 +28,10 @@ describe('client-working freeze', () => {
       true,
     );
     expect(
-      freezeAllowsPr(pr({ number: 587, headRefName: 'agent/coordinator-land-trackb-1612' }), freeze),
+      freezeAllowsPr(
+        pr({ number: 587, headRefName: 'agent/coordinator-land-trackb-1612' }),
+        freeze,
+      ),
     ).toBe(true);
     expect(freezeAllowsPr(pr({ headRefName: 'agent/land-batch-202612281700-1' }), freeze)).toBe(
       true,

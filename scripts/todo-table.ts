@@ -61,7 +61,10 @@ export function todoRowIsNewImplementation(cells: string[]): boolean {
 
 export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
   const status = cells[5] ?? '';
-  return status.includes(NEEDS_MAINTAINER_APPROVAL_MARKER) || status.includes('needs-maintainer-approval');
+  return (
+    status.includes(NEEDS_MAINTAINER_APPROVAL_MARKER) ||
+    status.includes('needs-maintainer-approval')
+  );
 }
 
 /**
