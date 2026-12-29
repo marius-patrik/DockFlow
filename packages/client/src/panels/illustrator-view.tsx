@@ -270,7 +270,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             <Button
               variant={tool === t.id ? 'default' : 'ghost'}
               size="sm"
-              className="w-10 shrink-0 text-xs leading-none"
+              className="w-10 shrink-0 text-xs leading-flat"
               onClick={() => setTool(t.id)}
               aria-label={t.label}
               aria-pressed={tool === t.id}
@@ -317,7 +317,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 shrink-0 text-xs leading-none"
+            className="w-10 shrink-0 text-xs leading-flat"
             onClick={swapFillStroke}
           >
             ⇄
@@ -327,7 +327,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 shrink-0 text-xs leading-none"
+            className="w-10 shrink-0 text-xs leading-flat"
             onClick={() => selected && applyAppearance(defaultAppearance())}
           >
             D

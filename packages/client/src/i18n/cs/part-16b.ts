@@ -70,7 +70,10 @@ export default {
     shareOpenFailed: 'Tento odkaz ke sdílení se nepodařilo otevřít: {{reason}}',
     shareReceivedDescription:
       'Vyprší {{expiry}}. Zkopírujte si, co potřebujete, hned — odkaz už nemusí jít otevřít znovu.',
-    shareViewsRemaining: 'Po tomto zobrazení zbývá {{count}} zobrazení',
+    shareViewsRemaining_one: 'Po tomto zobrazení zbývá {{count}} zobrazení',
+    shareViewsRemaining_few: 'Po tomto zobrazení zbývají {{count}} zobrazení',
+    shareViewsRemaining_many: 'Po tomto zobrazení zbývá {{count}} zobrazení',
+    shareViewsRemaining_other: 'Po tomto zobrazení zbývá {{count}} zobrazení',
     shareCopy: 'Kopírovat',
     shareCopied: 'Zkopírováno',
     shareCopyFailed: 'Kopírování selhalo',

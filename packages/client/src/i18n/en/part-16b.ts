@@ -69,7 +69,10 @@ export default {
     shareOpenFailed: 'This share link could not be opened: {{reason}}',
     shareReceivedDescription:
       'Expires {{expiry}}. Copy what you need now — this link may not open again.',
-    shareViewsRemaining: '{{count}} views remaining after this one',
+    shareViewsRemaining_one: '{{count}} view remaining after this one',
+    shareViewsRemaining_few: '{{count}} views remaining after this one',
+    shareViewsRemaining_many: '{{count}} views remaining after this one',
+    shareViewsRemaining_other: '{{count}} views remaining after this one',
     shareCopy: 'Copy',
     shareCopied: 'Copied',
     shareCopyFailed: 'Could not copy',
