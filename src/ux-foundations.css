@@ -253,3 +253,46 @@ select[class~="h-10"] {
 [data-list-row="lg"] {
   height: var(--list-row-height-lg);
 }
+
+/* §6: the hairline is one configurable token. Tailwind's border
+   utilities hardcode 1px, so at fractional scaling (125%/150%) every
+   panel border rendered 1.25/1.5 device px and a profile setting
+   --border-width changed only shell chrome. The plain border/divide
+   utilities now consume --border-width (= one device pixel via
+   --df-hairline by default); explicit widths (border-2, border-0)
+   stay explicit. Same layer as the utilities, later file wins. */
+@layer utilities {
+  .border {
+    border-width: var(--border-width);
+  }
+  .border-x {
+    border-inline-width: var(--border-width);
+  }
+  .border-y {
+    border-block-width: var(--border-width);
+  }
+  .border-t {
+    border-top-width: var(--border-width);
+  }
+  .border-r {
+    border-right-width: var(--border-width);
+  }
+  .border-b {
+    border-bottom-width: var(--border-width);
+  }
+  .border-l {
+    border-left-width: var(--border-width);
+  }
+  .border-s {
+    border-inline-start-width: var(--border-width);
+  }
+  .border-e {
+    border-inline-end-width: var(--border-width);
+  }
+  .divide-x > :not(:last-child) {
+    border-inline-end-width: var(--border-width);
+  }
+  .divide-y > :not(:last-child) {
+    border-bottom-width: var(--border-width);
+  }
+}

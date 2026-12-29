@@ -202,4 +202,38 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
       expect(read(`src/components/ui/${ui}.tsx`)).toContain('origin-(--transform-origin)');
     }
   });
+  test('§6 plain border/divide utilities consume the hairline token', () => {
+    for (const utility of [
+      '.border {',
+      '.border-x {',
+      '.border-t {',
+      '.divide-y > :not(:last-child) {',
+    ])
+      expect(css).toContain(utility);
+    expect(css).toContain('border-width: var(--border-width)');
+    expect(css).toContain('border-bottom-width: var(--border-width)');
+  });
+
+  test('§6 ui primitives consume semantic radius tokens, items concentric', () => {
+    expect(read('src/components/ui/dialog.tsx')).toContain('rounded-(--dialog-radius)');
+    expect(read('src/components/ui/popover.tsx')).toContain('rounded-(--popover-radius)');
+    expect(read('src/components/ui/dropdown-menu.tsx')).toContain('rounded-(--menu-radius)');
+    expect(read('src/components/ui/dropdown-menu.tsx')).toContain('rounded-(--menu-item-radius)');
+    expect(read('src/components/ui/input.tsx')).toContain('rounded-(--input-radius)');
+    expect(read('src/components/ui/toast.tsx')).toContain('rounded-(--toast-radius)');
+    expect(read('src/components/ui/command.tsx')).toContain('rounded-(--radius-inner-xl)');
+  });
+
+  test('§8 focus ring width is the one configurable token on ui primitives', () => {
+    for (const file of [
+      'src/components/ui/button.tsx',
+      'src/components/ui/input.tsx',
+      'src/components/ui/tabs.tsx',
+      'src/components/ui/switch.tsx',
+    ])
+      expect(read(file)).toContain('focus-visible:ring-(length:--ring-width)');
+    expect(read('src/components/ui/command.tsx')).toContain(
+      'data-[selected=true]:bg-(--highlight-fill)',
+    );
+  });
 });

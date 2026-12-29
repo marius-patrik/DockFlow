@@ -242,7 +242,7 @@ export function SetupChecklist({
                 data-setup-step={step.id}
                 data-setup-state={done ? 'done' : next ? 'next' : 'todo'}
                 onClick={() => visit(step.id, step.action)}
-                className="flex w-full min-w-0 items-center text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex w-full min-w-0 items-center text-left transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
                 style={{
                   gap: 'var(--setup-row-gap)',
                   borderRadius: 'var(--setup-row-radius)',

@@ -157,7 +157,7 @@ export function UvProperties({
         ref={canvasRef}
         width={256}
         height={256}
-        className="w-full rounded-md border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="w-full rounded-md border border-input outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
         role="img"
         aria-label={t('a11y.uvCanvas', { islands: statistics.islandCount })}
         tabIndex={0}

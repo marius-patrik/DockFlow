@@ -31,6 +31,19 @@ import { profileSeedSettings, VISUAL_PROFILE_IDS } from './visual-regression';
 /** Every built-in profile, pinned to the resourcepacks by unit test. */
 export const GEOMETRY_PROFILE_IDS = VISUAL_PROFILE_IDS;
 
+/** Densities asserted on the default profile beyond its comfortable pass. */
+export const GEOMETRY_DENSITIES = ['compact', 'spacious'] as const;
+
+/** Profile seed with an explicit density choice layered in. */
+export function densitySeedSettings(profileId: string, density: string): string {
+  const seed = JSON.parse(profileSeedSettings(profileId)) as {
+    values: Record<string, unknown>;
+    updatedAt: null;
+  };
+  seed.values['appearance.density'] = density;
+  return JSON.stringify(seed);
+}
+
 export interface GeometryArgs {
   url: string;
   profiles: string[];
@@ -259,6 +272,13 @@ async function main(): Promise<void> {
   let failures = 0;
   const passes: { id: string; seed: string | null; signIn: boolean }[] = [
     ...args.profiles.map((id) => ({ id, seed: profileSeedSettings(id), signIn: false })),
+    ...(args.profiles.includes('dockflow')
+      ? GEOMETRY_DENSITIES.map((density) => ({
+          id: `dockflow-${density}`,
+          seed: densitySeedSettings('dockflow', density),
+          signIn: false,
+        }))
+      : []),
     ...(args.signedIn ? [{ id: 'signed-in', seed: null, signIn: true }] : []),
   ];
   try {

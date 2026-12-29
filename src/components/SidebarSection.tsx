@@ -303,7 +303,7 @@ export function SidebarSection() {
                   defaultValue: 'Switch sidebar view',
                 })}
                 data-sidebar-section-header=""
-                className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
+                className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-(length:--ring-width) focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
               >
                 <ActiveIcon className="size-3.5 shrink-0" />
                 <span className="min-w-0 truncate">

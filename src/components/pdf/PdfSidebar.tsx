@@ -43,6 +43,7 @@ const Thumbnail = memo(function Thumbnail({
   active: boolean;
   onClick: () => void;
 }) {
+  const { t } = useTranslation();
   const rootRef = useRef<HTMLButtonElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [near, setNear] = useState(false);
@@ -93,7 +94,8 @@ const Thumbnail = memo(function Thumbnail({
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="none"
+      aria-label={t('a11y.pdfPage', { page: pageNumber })}
       ref={rootRef}
       type="button"
       onClick={onClick}

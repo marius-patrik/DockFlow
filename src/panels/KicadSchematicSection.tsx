@@ -273,7 +273,7 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
           tabIndex={0}
           aria-label={`Schematic canvas. ${schematic.symbols.length} symbols, ${nets.length} nets. Tab cycles symbols, arrow keys nudge, R rotates, Delete removes.`}
           {...ctxAttrs('kicad-canvas', { label: 'Schematic canvas' })}
-          className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+          className="h-full w-full touch-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-[-2px]"
           style={{
             cursor: spaceHeld ? 'grab' : preferences.cursor === 'arrow' ? 'default' : 'none',
           }}

@@ -313,7 +313,7 @@ export function FilePanel({
           .map((template) => (
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="none"
               key={template.id}
               type="button"
               className="rounded border p-1 text-left text-xs hover:bg-accent"

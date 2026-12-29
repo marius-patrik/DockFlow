@@ -61,7 +61,7 @@ function fileFolder(path: string): string {
 }
 
 const cardClass =
-  'pointer-events-auto flex min-w-0 flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-left text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring';
+  'pointer-events-auto flex min-w-0 flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-left text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-(length:--ring-width) focus-visible:outline-ring';
 
 function SectionHeading({ children }: { children: string }) {
   return (
@@ -276,7 +276,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                           size="default"
                           key={id}
                           type="button"
-                          className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
                           onClick={() => openPanel(id as PanelId)}
                         >
                           {Icon ? <Icon className="size-4" animateOnHover /> : null}

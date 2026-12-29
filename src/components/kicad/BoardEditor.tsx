@@ -246,7 +246,7 @@ export function BoardEditor(props: BoardEditorProps) {
           tabIndex={0}
           aria-label={`PCB canvas. ${board.footprints.length} footprints, ${board.tracks.length} tracks. Tab cycles footprints, R rotates, F flips, Delete removes.`}
           {...ctxAttrs('kicad-board-canvas', { label: 'PCB canvas' })}
-          className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+          className="h-full w-full touch-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-[-2px]"
           style={{
             cursor:
               preferences.cursor === 'arrow'
