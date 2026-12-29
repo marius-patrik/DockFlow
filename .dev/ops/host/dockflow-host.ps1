@@ -62,6 +62,19 @@ function Ensure-Tools {
       Log 'installed typst'
     } catch { Log "typst download failed: $_" }
   }
+  # Image/CAD decoder binaries (heif-convert, ffmpeg, dcraw_emu,
+  # dwg2dxf) into tools\<dir>: pinned + sha256-verified downloads,
+  # fail-soft like pandoc/typst above — a missing decoder reports
+  # plainly in-product instead of faking a decode. Only invoked
+  # while a managed binary is absent, so the supervise loop stays
+  # cheap once provisioned.
+  $decoders = @('libheif\heif-convert.exe','ffmpeg\ffmpeg.exe','libraw\dcraw_emu.exe','libredwg\dwg2dxf.exe')
+  if ($decoders | Where-Object { -not (Test-Path (Join-Path $env:DOCKFLOW_TOOLS_DIR $_)) }) {
+    try {
+      & $Bun run .dev/scripts/provision-tools.ts --install
+      Log "provision-tools exit $LASTEXITCODE"
+    } catch { Log "provision-tools failed: $_" }
+  }
 }
 function Start-Stack {
   Ensure-Env

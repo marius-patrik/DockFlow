@@ -92,10 +92,21 @@ describe('cad import catalogue + detection', () => {
     for (const id of ['step', 'iges', 'dxf', 'svg', 'stl', 'obj', 'ply', '3mf'] as const) {
       expect(byId.get(id)?.kind).not.toBe('status');
     }
-    for (const id of ['sat', 'parasolid', 'fusion-archive', 'dwg', 'rhino', 'sketchup'] as const) {
+    for (const id of [
+      'sat',
+      'parasolid',
+      'fusion-archive',
+      'native-cad',
+      'dwg',
+      'rhino',
+      'sketchup',
+    ] as const) {
       expect(byId.get(id)?.kind).toBe('status');
       expect(byId.get(id)?.statusNote).toBeTruthy();
     }
+    // DWG is decided + wired, not a pending decoder decision.
+    expect(byId.get('dwg')?.decoder).toContain('LibreDWG dwg2dxf');
+    expect(byId.get('dwg')?.statusNote).toContain('tools/libredwg');
   });
 
   test('detection by magic and extension', () => {

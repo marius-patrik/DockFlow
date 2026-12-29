@@ -123,9 +123,9 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     label: 'DWG (2D)',
     extensions: ['dwg'],
     kind: 'status',
-    decoder: 'Binary DWG needs a decoder library',
+    decoder: 'LibreDWG dwg2dxf server-side (DWG to DXF, then DXF import)',
     statusNote:
-      'LibreDWG runs server-side (decision 2026-12-28, GPLv3/AGPL-compatible); DXF import covers the same geometry today.',
+      'Conversion is wired server-side and the host provisioner installs dwg2dxf into tools/libredwg (decision 2026-12-28, GPLv3/AGPL-compatible); CAD sketch import stays status until a real DWG file verifies end to end, and DXF import covers the same geometry today.',
   },
   {
     id: 'rhino',

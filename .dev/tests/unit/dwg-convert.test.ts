@@ -30,6 +30,9 @@ describe('dwg-convert (row 57 LibreDWG)', () => {
   test('bin resolution: env wins, PATH fallback', () => {
     expect(dwg2dxfBin('/opt/dwg2dxf')).toBe('/opt/dwg2dxf');
     expect(dwg2dxfBin(undefined, () => false)).toBe('dwg2dxf');
+    expect(dwg2dxfBin(undefined, (c) => c.endsWith('tools/libredwg/dwg2dxf'))).toEndWith(
+      'tools/libredwg/dwg2dxf',
+    );
   });
 
   test('converts via dwg2dxf -o output input', async () => {
