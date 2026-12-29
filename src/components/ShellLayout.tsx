@@ -168,7 +168,7 @@ function SortableElement({
         region === 'sidebar' ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
         editMode
-          ? `cursor-grab rounded-md outline-(length:--border-width) outline-dashed outline-offset-1 active:cursor-grabbing ${
+          ? `cursor-grab rounded-md outline-1 outline-dashed outline-offset-1 active:cursor-grabbing ${
               selected ? 'outline-primary' : 'outline-muted-foreground/40'
             }`
           : ''
@@ -186,7 +186,7 @@ function SortableElement({
           size="default"
           type="button"
           aria-label={`Drag ${def?.label ?? instance.elementId}`}
-          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow-(--shadow-sm) active:cursor-grabbing"
+          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow-(--menu-shadow) active:cursor-grabbing"
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
@@ -520,7 +520,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
         {activeDrag ? (
           <div
             data-drag-ghost
-            className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-(--menu-shadow)"
+            className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground"
           >
             {activeDrag.label}
           </div>
