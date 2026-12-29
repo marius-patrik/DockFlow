@@ -328,6 +328,10 @@ export function FileTree({
         setInlineEdit({ kind: 'rename', entry: state.entry, value: state.entry.name });
         return;
       }
+      // Only the create kinds carry parentPath (the rename check above
+      // cannot narrow the union: rename shares its member with
+      // delete/tags).
+      if (!('parentPath' in state)) return;
       const kind = state.kind === 'create-file' ? 'file' : 'folder';
       const activeFileName = selectedFile?.split('/').pop();
       const generic =

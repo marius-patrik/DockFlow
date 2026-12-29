@@ -119,7 +119,9 @@ export function ImportMigrateCard() {
             ],
           },
         });
-        undoRef.current = async () => updateSettingsValues({ 'appearance.profileState': priorRaw });
+        undoRef.current = async () => {
+          updateSettingsValues({ 'appearance.profileState': priorRaw });
+        };
       } else {
         if (!session) return;
         const existing = await client.browser.bookmarks.list.query();
