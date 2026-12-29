@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useNamingConvention: env var names are the fixture
 /**
  * WAL archiving + point-in-time recovery (PITR) core (#337, TODO row 41).
  *

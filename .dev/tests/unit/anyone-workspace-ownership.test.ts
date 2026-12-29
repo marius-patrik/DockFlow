@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useNamingConvention: env var names are the fixture
 import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';

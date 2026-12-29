@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useNamingConvention: env var names are the fixture
 /**
  * PITR drill (#337): proves WAL archiving + point-in-time recovery on a
  * throwaway local cluster — base backup, archived WAL, restore to a
