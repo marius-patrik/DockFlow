@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { generateCamToolpaths } from '../../../src/lib/cad/cam';
+import { generateCamToolpaths } from '../../../packages/client/src/lib/cad/cam';
 import {
   ADDITIVE_MACHINES,
   additiveBuild,
@@ -9,10 +9,14 @@ import {
   inspectionDeviation,
   nestParts,
   stockVerification,
-} from '../../../src/lib/cad/cam-additive';
-import { postProcessCam } from '../../../src/lib/cad/cam-post';
-import { probeWorkOffsetUpdate } from '../../../src/lib/cad/cam-turning';
-import type { CadCamOperation, CadCamSetup, CadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/cam-additive';
+import { postProcessCam } from '../../../packages/client/src/lib/cad/cam-post';
+import { probeWorkOffsetUpdate } from '../../../packages/client/src/lib/cad/cam-turning';
+import type {
+  CadCamOperation,
+  CadCamSetup,
+  CadDesign,
+} from '../../../packages/client/src/lib/cad-types';
 
 const design = { features: [], camSetups: [] } as unknown as CadDesign;
 

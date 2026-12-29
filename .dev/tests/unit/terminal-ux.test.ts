@@ -22,8 +22,8 @@ import {
 } from '@/lib/terminal-sessions/is-terminal-panel-id';
 import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
 import { cwdBasename, terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
-import { parseTerminalEnvParam } from '../../../src/server/parse-terminal-env-param';
-import { resolveTerminalCwd } from '../../../src/server/resolve-terminal-cwd';
+import { parseTerminalEnvParam } from '../../../packages/server/src/parse-terminal-env-param';
+import { resolveTerminalCwd } from '../../../packages/server/src/resolve-terminal-cwd';
 
 describe('terminal sessions (tabs/splits)', () => {
   test('panel ids classify and number', () => {

@@ -15,7 +15,7 @@ with an existing name is only discovered on submit.
 
 ## Contract
 
-- **Pure engine** `src/lib/smart-defaults/` (one function per file,
+- **Pure engine** `packages/client/src/lib/smart-defaults/` (one function per file,
   unit-tested, junk-tolerant):
   - `slugifyName(text, separator)` — diacritics-folded lowercase slug
     (`-` or `_`), empty for junk.
@@ -34,7 +34,7 @@ with an existing name is only discovered on submit.
     a plain message slugs under the prefix style the repo already
     uses (majority `feat/`-style prefix among existing branches,
     else `feat/`); with no message, the shared top directory of the
-    changed paths names it (`src/…` → `feat/src-changes`); otherwise
+    changed paths names it (`packages/client/src/…` → `feat/src-changes`); otherwise
     `new-branch`. Always uniquified against existing branches and
     git-ref safe (no `..`, no trailing `.lock`, capped length).
   - `suggestTableName(existingTables)` — `new_table`, uniquified

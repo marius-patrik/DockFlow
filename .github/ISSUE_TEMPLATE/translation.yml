@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for helping Dockflow speak your language. Shipped locales
-        (EN/CS/SK) live in `src/i18n/<locale>/` — a pull request editing
+        (EN/CS/SK) live in `packages/client/src/i18n/<locale>/` — a pull request editing
         those files directly is welcome too; new keys land in EN, CS and
         SK together so the parity gate stays green.
   - type: dropdown

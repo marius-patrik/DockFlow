@@ -28,7 +28,7 @@ dependencies, no profile special cases.
 
 ## Contract
 
-Pure engine `src/lib/sheet-find-replace.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-find-replace.ts` over `SheetWorkbook`
 (server-side processing rule: procedures run it; the panel only renders
 results and applies the returned workbook):
 

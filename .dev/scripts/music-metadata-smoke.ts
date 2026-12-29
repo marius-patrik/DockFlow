@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
-import { groupAlbums, searchLibrary, sortLibraryTracks } from '../../src/lib/music-library';
+import {
+  groupAlbums,
+  searchLibrary,
+  sortLibraryTracks,
+} from '../../packages/client/src/lib/music-library';
 import {
   commonMusicMetadata,
   groupMusicFacet,
   metadataFromFilename,
   metadataFromProbeTags,
   normalizeMusicMetadataPatch,
-} from '../../src/lib/music-metadata';
-import { evaluateSmartPlaylist } from '../../src/lib/music-smart-playlist';
+} from '../../packages/client/src/lib/music-metadata';
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
 
 let checks = 0;
 const check = (name: string, fn: () => void) => {

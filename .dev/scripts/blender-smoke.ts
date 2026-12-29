@@ -1,69 +1,84 @@
-import { applyAnimationOperator, evaluateAnimation } from '../../src/lib/blender/animation';
-import { applyArmatureOperator, evaluateArmature } from '../../src/lib/blender/armature';
-import { BAKE_TYPES, bakeObject } from '../../src/lib/blender/baking';
+import {
+  applyAnimationOperator,
+  evaluateAnimation,
+} from '../../packages/client/src/lib/blender/animation';
+import {
+  applyArmatureOperator,
+  evaluateArmature,
+} from '../../packages/client/src/lib/blender/armature';
+import { BAKE_TYPES, bakeObject } from '../../packages/client/src/lib/blender/baking';
 import {
   builtinBrushAssets,
   normalizeBrushAssets,
   upsertBrushAsset,
-} from '../../src/lib/blender/brush-assets';
-import { defaultConstraint, evaluateTransform } from '../../src/lib/blender/evaluate-constraints';
+} from '../../packages/client/src/lib/blender/brush-assets';
+import {
+  defaultConstraint,
+  evaluateTransform,
+} from '../../packages/client/src/lib/blender/evaluate-constraints';
 import {
   applyCurveOperator,
   curveLength,
   defaultCurve,
   evaluateCurveMesh,
-} from '../../src/lib/blender/evaluate-curve';
+} from '../../packages/client/src/lib/blender/evaluate-curve';
 import {
   applyLatticeOperator,
   defaultLattice,
   latticeStatistics,
-} from '../../src/lib/blender/evaluate-lattice';
+} from '../../packages/client/src/lib/blender/evaluate-lattice';
 import {
   defaultMetaball,
   evaluateMetaballFamilyMesh,
   metaballStatistics,
-} from '../../src/lib/blender/evaluate-metaball';
-import { defaultModifier, evaluateModifiers } from '../../src/lib/blender/evaluate-modifiers';
+} from '../../packages/client/src/lib/blender/evaluate-metaball';
+import {
+  defaultModifier,
+  evaluateModifiers,
+} from '../../packages/client/src/lib/blender/evaluate-modifiers';
 import {
   defaultPointCloud,
   evaluatePointCloudMesh,
   pointCloudStatistics,
-} from '../../src/lib/blender/evaluate-point-cloud';
+} from '../../packages/client/src/lib/blender/evaluate-point-cloud';
 import {
   applySurfaceOperator,
   defaultSurface,
   evaluateSurfaceMesh,
   surfaceStatistics,
-} from '../../src/lib/blender/evaluate-surface';
-import { defaultText } from '../../src/lib/blender/evaluate-text';
+} from '../../packages/client/src/lib/blender/evaluate-surface';
+import { defaultText } from '../../packages/client/src/lib/blender/evaluate-text';
 import {
   applyVolumeOperator,
   defaultVolume,
   evaluateVolumeMesh,
   volumeStatistics,
-} from '../../src/lib/blender/evaluate-volume';
-import { exportGltf } from '../../src/lib/blender/export-gltf';
+} from '../../packages/client/src/lib/blender/evaluate-volume';
+import { exportGltf } from '../../packages/client/src/lib/blender/export-gltf';
 import {
   applyGeometryNodeOperator,
   evaluateGeometryGroup,
-} from '../../src/lib/blender/geometry-nodes';
+} from '../../packages/client/src/lib/blender/geometry-nodes';
 import {
   applyGreasePencilOperator,
   evaluateGreasePencil,
-} from '../../src/lib/blender/grease-pencil';
+} from '../../packages/client/src/lib/blender/grease-pencil';
 import {
   applyPaintSlotOperator,
   defaultImage,
   paintTextureStroke,
   sampleImage,
-} from '../../src/lib/blender/images';
-import { importGltfObjects, parseGltfJson } from '../../src/lib/blender/import-gltf';
+} from '../../packages/client/src/lib/blender/images';
+import {
+  importGltfObjects,
+  parseGltfJson,
+} from '../../packages/client/src/lib/blender/import-gltf';
 import {
   evaluateNumericExpression,
   inputReadout,
   normalizeInput,
-} from '../../src/lib/blender/input';
-import { applyInputOperator } from '../../src/lib/blender/input-operators';
+} from '../../packages/client/src/lib/blender/input';
+import { applyInputOperator } from '../../packages/client/src/lib/blender/input-operators';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -71,13 +86,17 @@ import {
   materialLibrary,
   materialPreviewSvg,
   materialStatistics,
-} from '../../src/lib/blender/materials';
-import { applyMeshOperator, meshEdges, meshStatistics } from '../../src/lib/blender/mesh-operators';
+} from '../../packages/client/src/lib/blender/materials';
+import {
+  applyMeshOperator,
+  meshEdges,
+  meshStatistics,
+} from '../../packages/client/src/lib/blender/mesh-operators';
 import {
   applyNodeGroupOperator,
   exportNodeGroup,
   nodeGroupUsers,
-} from '../../src/lib/blender/node-groups';
+} from '../../packages/client/src/lib/blender/node-groups';
 import {
   applyPaintOperator,
   applyPaintStroke,
@@ -85,17 +104,23 @@ import {
   defaultPaintBrush,
   paintStatistics,
   samplePaint,
-} from '../../src/lib/blender/paint';
-import { applyParticleOperator, evaluateParticleSystem } from '../../src/lib/blender/particles';
-import { performanceReadout } from '../../src/lib/blender/performance';
-import { applyPerformanceOperator } from '../../src/lib/blender/performance-operators';
-import { applyPhysicsOperator, evaluatePhysics } from '../../src/lib/blender/physics';
-import { primitiveMesh } from '../../src/lib/blender/primitive-mesh';
+} from '../../packages/client/src/lib/blender/paint';
+import {
+  applyParticleOperator,
+  evaluateParticleSystem,
+} from '../../packages/client/src/lib/blender/particles';
+import { performanceReadout } from '../../packages/client/src/lib/blender/performance';
+import { applyPerformanceOperator } from '../../packages/client/src/lib/blender/performance-operators';
+import {
+  applyPhysicsOperator,
+  evaluatePhysics,
+} from '../../packages/client/src/lib/blender/physics';
+import { primitiveMesh } from '../../packages/client/src/lib/blender/primitive-mesh';
 import {
   applyRenderOperator,
   evaluateCompositor,
   renderPlan,
-} from '../../src/lib/blender/rendering';
+} from '../../packages/client/src/lib/blender/rendering';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -105,15 +130,18 @@ import {
   emptyHelperSegments,
   lightIlluminanceAt,
   speakerGainAt,
-} from '../../src/lib/blender/scene-objects';
-import { defaultSceneDocument, identityTransform } from '../../src/lib/blender/scene-types';
+} from '../../packages/client/src/lib/blender/scene-objects';
+import {
+  defaultSceneDocument,
+  identityTransform,
+} from '../../packages/client/src/lib/blender/scene-types';
 import {
   normalizeScripting,
   runConsoleLine,
   runScriptText,
   scriptingReadout,
-} from '../../src/lib/blender/scripting';
-import { applyScriptingOperator } from '../../src/lib/blender/scripting-operators';
+} from '../../packages/client/src/lib/blender/scripting';
+import { applyScriptingOperator } from '../../packages/client/src/lib/blender/scripting-operators';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -123,26 +151,33 @@ import {
   dynamicTopology,
   sculptStatistics,
   voxelRemesh,
-} from '../../src/lib/blender/sculpt';
+} from '../../packages/client/src/lib/blender/sculpt';
 import {
   applySculptHide,
   applySculptMaskBy,
   applySculptTrim,
-} from '../../src/lib/blender/sculpt-advanced';
+} from '../../packages/client/src/lib/blender/sculpt-advanced';
 import {
   applySculptMultiresOperator,
   multiresStatistics,
-} from '../../src/lib/blender/sculpt-multires';
-import { evaluateSequencer, sequencerPlan } from '../../src/lib/blender/sequencer';
-import { applySequencerOperator } from '../../src/lib/blender/sequencer-operators';
-import { evaluateShaderTree, shaderPreviewSvg } from '../../src/lib/blender/shader-evaluate';
+} from '../../packages/client/src/lib/blender/sculpt-multires';
+import { evaluateSequencer, sequencerPlan } from '../../packages/client/src/lib/blender/sequencer';
+import { applySequencerOperator } from '../../packages/client/src/lib/blender/sequencer-operators';
+import {
+  evaluateShaderTree,
+  shaderPreviewSvg,
+} from '../../packages/client/src/lib/blender/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   SHADER_NODE_CATALOGUE,
-} from '../../src/lib/blender/shader-nodes';
-import { maskCoverage, normalizeTracking, solveReadout } from '../../src/lib/blender/tracking';
-import { applyTrackingOperator } from '../../src/lib/blender/tracking-operators';
+} from '../../packages/client/src/lib/blender/shader-nodes';
+import {
+  maskCoverage,
+  normalizeTracking,
+  solveReadout,
+} from '../../packages/client/src/lib/blender/tracking';
+import { applyTrackingOperator } from '../../packages/client/src/lib/blender/tracking-operators';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -150,20 +185,23 @@ import {
   unwrapMesh,
   uvLayoutSvg,
   uvStatistics,
-} from '../../src/lib/blender/uv-unwrap';
-import { normalizeWorkspaces, workspacesReadout } from '../../src/lib/blender/workspaces';
-import { applyWorkspacesOperator } from '../../src/lib/blender/workspaces-operators';
+} from '../../packages/client/src/lib/blender/uv-unwrap';
+import {
+  normalizeWorkspaces,
+  workspacesReadout,
+} from '../../packages/client/src/lib/blender/workspaces';
+import { applyWorkspacesOperator } from '../../packages/client/src/lib/blender/workspaces-operators';
 import {
   activeWorld,
   applyLightTreeOperator,
   applyWorldOperator,
   evaluateLight,
   evaluateWorld,
-} from '../../src/lib/blender/worlds';
-import { sceneObjectStatistics } from '../../src/server/blender-scene-objects';
-import { refreshTextMesh } from '../../src/server/blender-text';
-import { buildToolRegistry } from '../../src/server/mcp/build-tool-registry';
-import { appRouter } from '../../src/server/trpc';
+} from '../../packages/client/src/lib/blender/worlds';
+import { sceneObjectStatistics } from '../../packages/server/src/blender-scene-objects';
+import { refreshTextMesh } from '../../packages/server/src/blender-text';
+import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
+import { appRouter } from '../../packages/server/src/trpc';
 
 let failures = 0;
 const failedLabels: string[] = [];

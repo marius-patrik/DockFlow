@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { successCopy } from '../../../src/lib/microcopy/success-copy';
+import { successCopy } from '../../../packages/client/src/lib/microcopy/success-copy';
 
 describe('successCopy', () => {
   test('composes done, detail and next in order', () => {

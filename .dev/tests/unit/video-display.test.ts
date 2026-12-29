@@ -20,7 +20,7 @@ import {
   stepZoom,
   storeDisplayPrefs,
   swipeAction,
-} from '../../../src/lib/video-display';
+} from '../../../packages/client/src/lib/video-display';
 
 describe('video display geometry', () => {
   test('aspect parsing and cycling', () => {

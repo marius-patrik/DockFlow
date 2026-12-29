@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { CONTEXTUAL_HELP_TOPICS } from '../../../src/lib/help/contextual-help';
-import { buildHelpSearchIndex } from '../../../src/lib/help-search/build-help-search-index';
-import { parsePrdHelpCorpus } from '../../../src/lib/help-search/parse-prd-help-corpus';
-import { PRD_HELP_CORPUS } from '../../../src/lib/help-search/prd-help-corpus';
-import { searchHelpEntries } from '../../../src/lib/help-search/search-help-entries';
+import { CONTEXTUAL_HELP_TOPICS } from '../../../packages/client/src/lib/help/contextual-help';
+import { buildHelpSearchIndex } from '../../../packages/client/src/lib/help-search/build-help-search-index';
+import { parsePrdHelpCorpus } from '../../../packages/client/src/lib/help-search/parse-prd-help-corpus';
+import { PRD_HELP_CORPUS } from '../../../packages/client/src/lib/help-search/prd-help-corpus';
+import { searchHelpEntries } from '../../../packages/client/src/lib/help-search/search-help-entries';
 
 const STRINGS: Record<string, string> = {
   'help.subtitle': 'Tour, setup, what is new, and reporting a problem.',

@@ -20,7 +20,7 @@ the build that has X?" is unanswerable in-app.
   openable home (welcome, empty workspace, status-bar switcher)
   carry no target and render no button — never a dead link.
 - **One resolver**: `resolveWhatsNewTarget(entry)` in
-  `src/lib/help/` (one function per file) validates the target
+  `packages/client/src/lib/help/` (one function per file) validates the target
   shape and returns the action descriptor, or `null` for
   missing/malformed targets. The dialog executes it through the
   existing paths only: `openPanel`, `requestSettingsField` +

@@ -22,7 +22,7 @@ import {
   removeEquationFromGallery,
   saveEquationToGallery,
   validateEquation,
-} from '../../../src/lib/document/equations';
+} from '../../../packages/client/src/lib/document/equations';
 
 describe('document equations (§16)', () => {
   test('structures cover every Word kind with placeholders', () => {

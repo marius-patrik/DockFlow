@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { passkeyCeremonyOutcome } from '../../../src/lib/auth-form/passkey-ceremony-outcome';
-import { passkeyDeleteWarning } from '../../../src/lib/auth-form/passkey-delete-warning';
-import { passkeyEnrolReadiness } from '../../../src/lib/auth-form/passkey-enrol-readiness';
+import { passkeyCeremonyOutcome } from '../../../packages/client/src/lib/auth-form/passkey-ceremony-outcome';
+import { passkeyDeleteWarning } from '../../../packages/client/src/lib/auth-form/passkey-delete-warning';
+import { passkeyEnrolReadiness } from '../../../packages/client/src/lib/auth-form/passkey-enrol-readiness';
 
 describe('passkey ceremony outcome', () => {
   test('cancelled enrol returns silently to the form', () => {

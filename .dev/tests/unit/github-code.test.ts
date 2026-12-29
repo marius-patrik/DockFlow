@@ -9,11 +9,11 @@ import {
   parseDelimited,
   parseNotebook,
   rawFileUrl,
-} from '../../../src/lib/github-code';
+} from '../../../packages/client/src/lib/github-code';
 
 describe('github code helpers', () => {
   test('language detection by extension and filename', () => {
-    expect(monacoLanguageForPath('src/index.tsx')).toBe('typescript');
+    expect(monacoLanguageForPath('packages/client/src/index.tsx')).toBe('typescript');
     expect(monacoLanguageForPath('a/b/main.py')).toBe('python');
     expect(monacoLanguageForPath('Dockerfile')).toBe('dockerfile');
     expect(monacoLanguageForPath('Makefile')).toBe('makefile');
@@ -27,7 +27,7 @@ describe('github code helpers', () => {
     expect(filePreviewKind('data.tsv')).toBe('csv');
     expect(filePreviewKind('nb.ipynb')).toBe('notebook');
     expect(filePreviewKind('doc.pdf')).toBe('pdf');
-    expect(filePreviewKind('src/main.rs')).toBe('code');
+    expect(filePreviewKind('packages/client/src/main.rs')).toBe('code');
   });
 
   test('delimited parsing honours quoting and caps', () => {
@@ -70,8 +70,8 @@ describe('github code helpers', () => {
   });
 
   test('permalinks, raw urls and clone commands encode paths', () => {
-    expect(filePermalink('a/b', 'main', 'src/my file.ts', 3, 7)).toBe(
-      'https://github.com/a/b/blob/main/src/my%20file.ts#L3-L7',
+    expect(filePermalink('a/b', 'main', 'packages/client/src/my file.ts', 3, 7)).toBe(
+      'https://github.com/a/b/blob/main/packages/client/src/my%20file.ts#L3-L7',
     );
     expect(filePermalink('a/b', 'v1', 'x.ts')).toBe('https://github.com/a/b/blob/v1/x.ts');
     expect(rawFileUrl('a/b', 'main', 'x/y.ts')).toBe(

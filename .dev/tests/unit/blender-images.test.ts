@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { exportGltf } from '../../../src/lib/blender/export-gltf';
+import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
 import {
   applyImageOperator,
   applyPaintSlotOperator,
@@ -13,16 +13,22 @@ import {
   sampleImage,
   samplePaintChannel,
   setImagePixels,
-} from '../../../src/lib/blender/images';
-import { applySlotOperator, defaultMaterial } from '../../../src/lib/blender/materials';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
+} from '../../../packages/client/src/lib/blender/images';
+import {
+  applySlotOperator,
+  defaultMaterial,
+} from '../../../packages/client/src/lib/blender/materials';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
-} from '../../../src/lib/blender/scene-types';
-import { evaluateShaderTree } from '../../../src/lib/blender/shader-evaluate';
-import { applyShaderNodeOperator, defaultShaderTree } from '../../../src/lib/blender/shader-nodes';
+} from '../../../packages/client/src/lib/blender/scene-types';
+import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+} from '../../../packages/client/src/lib/blender/shader-nodes';
 
 function docWithMaterial(): BlenderSceneDocument {
   const doc = defaultSceneDocument();

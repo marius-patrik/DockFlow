@@ -6,7 +6,7 @@ blank page, page break Ctrl+Enter).
 
 ## Model
 
-- Pure engine `src/lib/document/insert-pages.ts` (no tiptap imports,
+- Pure engine `packages/client/src/lib/document/insert-pages.ts` (no tiptap imports,
   shared by editor, server Typst serializer/parser and tests):
   - `COVER_TEMPLATES`: six cover designs (classic, modern, minimal,
     report, proposal, academic) as data — accent colour, alignment,

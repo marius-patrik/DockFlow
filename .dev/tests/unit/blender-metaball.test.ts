@@ -9,9 +9,12 @@ import {
   metaballFamily,
   metaballField,
   metaballStatistics,
-} from '../../../src/lib/blender/evaluate-metaball';
-import type { BlenderObject, BlenderSceneDocument } from '../../../src/lib/blender/scene-types';
-import { identityTransform } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/evaluate-metaball';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+} from '../../../packages/client/src/lib/blender/scene-types';
+import { identityTransform } from '../../../packages/client/src/lib/blender/scene-types';
 
 const analyticBallRadius = Math.sqrt(1 - Math.sqrt(0.6)); // threshold .6, stiffness 2
 

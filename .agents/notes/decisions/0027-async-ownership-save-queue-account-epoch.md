@@ -20,7 +20,7 @@ fresh instance ids, remounting the shell. Plan + contract:
 
 One pattern everywhere:
 
-- **Revisioned save queue** (`src/lib/save-queue/`): single-flight,
+- **Revisioned save queue** (`packages/client/src/lib/save-queue/`): single-flight,
   coalescing (newest queued save wins), monotonic revisions,
   generation tombstone for delete/account-switch. Document has one
   queue per open document, Diagram one per diagram key, Settings one
@@ -30,8 +30,8 @@ One pattern everywhere:
 - **Optimistic concurrency**: `settings.save`, `layouts.save`,
   `document.state.save` and `diagrams.update` accept optional
   `baseUpdatedAt`; a stored row newer than the base refuses the write
-  with `CONFLICT` (`src/server/assert-write-base-current.ts`).
-- **Account epoch** (`src/lib/account-epoch.ts`): increments exactly
+  with `CONFLICT` (`packages/server/src/assert-write-base-current.ts`).
+- **Account epoch** (`packages/client/src/lib/account-epoch.ts`): increments exactly
   when the signed-in user changes; async completions apply only while
   their captured epoch is current. Settings and clipboard mirrors are
   keyed per account (`<base>:<userId|anonymous>`); the legacy unkeyed
@@ -39,7 +39,7 @@ One pattern everywhere:
   the incoming account's settings on switch before any sync write,
   and settings sync compares a last-synced snapshot so the first
   change after sign-in syncs.
-- **Vault epoch** (`src/lib/keychain-vault.ts`): increments on lock,
+- **Vault epoch** (`packages/client/src/lib/keychain-vault.ts`): increments on lock,
   unlock and vault identity change. A different vault id (or null)
   zeroes the key and drops plaintext/records; same-id wrapped-key
   rotation keeps the session. Unlock/upsert/remove completions carry

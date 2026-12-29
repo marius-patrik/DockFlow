@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { aria2Path } from '../../../src/server/music/aria2-path';
+import { aria2Path } from '../../../packages/server/src/music/aria2-path';
 
 const root = path.join(import.meta.dir, '../../..');
 const ensureStack = readFileSync(path.join(root, '.dev/ops/ensure-stack.sh'), 'utf8');

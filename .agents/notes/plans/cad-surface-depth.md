@@ -25,7 +25,7 @@ as first-class timeline features plus a pure analysis engine.
   stitched sheet body (radius / distance).
 - `splitSurface`: split sheet by origin plane keeping both sides.
 
-## Engine (`src/lib/cad/surface.ts`, pure, junk-tolerant)
+## Engine (`packages/client/src/lib/cad/surface.ts`, pure, junk-tolerant)
 
 Catalogue of operations/conditions/direction/extension types;
 resolvers validating each feature (warnings, never throws);

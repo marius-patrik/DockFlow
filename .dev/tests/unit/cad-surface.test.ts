@@ -8,7 +8,7 @@ import {
   surfaceCatalogue,
   wrapCurve,
   zebraPlan,
-} from '../../../src/lib/cad/surface';
+} from '../../../packages/client/src/lib/cad/surface';
 
 describe('cad surface depth (slice 32)', () => {
   test('catalogue lists operations and option sets', () => {

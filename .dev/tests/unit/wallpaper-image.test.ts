@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import sharp from 'sharp';
-import { processWallpaperImage } from '@/server/wallpaper/process-wallpaper-image';
+import { processWallpaperImage } from '../../../packages/server/src/wallpaper/process-wallpaper-image';
 
 async function png(width: number, height: number): Promise<Uint8Array> {
   const data = await sharp({

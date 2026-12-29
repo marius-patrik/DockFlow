@@ -13,8 +13,8 @@ import {
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
-} from '../../../src/lib/cad/history-depth';
-import type { CadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/history-depth';
+import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const design = (): CadDesign =>
   ({

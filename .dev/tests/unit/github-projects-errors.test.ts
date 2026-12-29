@@ -3,7 +3,7 @@ import {
   classifyGithubProjectsError,
   degradedGithubProjectsResult,
   GithubProjectsFailureCache,
-} from '../../../src/server/github-projects-errors';
+} from '../../../packages/server/src/github-projects-errors';
 
 /** Mocked upstream failures: githubProjects must degrade, never 502. */
 

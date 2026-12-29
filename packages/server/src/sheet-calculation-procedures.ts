@@ -1,0 +1,39 @@
+import { sheetCalculationSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { z } from 'zod';
+import { protectedProcedure } from './procedure';
+import {
+  calculateWorkbookNow,
+  calculationSettings,
+  calculationStatus,
+  setCalculationSettings,
+} from './sheet-calculation';
+
+/**
+ * Formulas > Calculation procedures (slice 19,
+ * .agents/notes/plans/sheet-calculation.md), spread into the sheet router;
+ * auto-project as MCP tools. Calculation runs server-side.
+ */
+const workbookInput = { workbook: sheetWorkbookSchema };
+
+export const sheetCalculationProcedures = {
+  calculationSettings: protectedProcedure
+    .input(z.object(workbookInput))
+    .query(({ input }) => ({ settings: calculationSettings(input.workbook) })),
+  setCalculationSettings: protectedProcedure
+    .input(z.object({ ...workbookInput, patch: sheetCalculationSchema.partial() }))
+    .mutation(({ input }) => setCalculationSettings(input.workbook, input.patch)),
+  calculationStatus: protectedProcedure
+    .input(z.object(workbookInput))
+    .mutation(({ input }) => calculationStatus(input.workbook)),
+  calculateNow: protectedProcedure
+    .input(z.object(workbookInput))
+    .mutation(({ input }) => calculateWorkbookNow(input.workbook, { scope: 'workbook' })),
+  calculateSheet: protectedProcedure
+    .input(z.object({ ...workbookInput, sheetName: z.string().max(255).optional() }))
+    .mutation(({ input }) =>
+      calculateWorkbookNow(input.workbook, { scope: 'sheet', sheetName: input.sheetName }),
+    ),
+  calculateFull: protectedProcedure
+    .input(z.object(workbookInput))
+    .mutation(({ input }) => calculateWorkbookNow(input.workbook, { scope: 'full' })),
+};

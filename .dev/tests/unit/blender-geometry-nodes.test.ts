@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateModifiers } from '../../../src/lib/blender/evaluate-modifiers';
+import { evaluateModifiers } from '../../../packages/client/src/lib/blender/evaluate-modifiers';
 import {
   applyGeometryNodeOperator,
   defaultGeometryNodeGroup,
   evaluateGeometryGroup,
   GEOMETRY_NODE_CATALOGUE,
   normalizeGeometryNodeGroups,
-} from '../../../src/lib/blender/geometry-nodes';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
+} from '../../../packages/client/src/lib/blender/geometry-nodes';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import {
   type BlenderGeometryNode,
   type BlenderGeometryNodeGroup,
   defaultSceneDocument,
-} from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/scene-types';
 
 function node(
   id: string,

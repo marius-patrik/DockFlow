@@ -12,7 +12,7 @@ import {
   stopPlan,
   timelineBookmarks,
   timeshiftPlan,
-} from '../../../src/lib/video-playback-depth';
+} from '../../../packages/client/src/lib/video-playback-depth';
 
 describe('video playback depth (slice 36, §5/§6)', () => {
   test('stop keeps or clears position per setting', () => {

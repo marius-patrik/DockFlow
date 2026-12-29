@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { emptySchematic, placedPins, type Schematic } from '../../../src/lib/kicad/schematic';
+import {
+  emptySchematic,
+  placedPins,
+  type Schematic,
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   alignSchematicToGrid,
   cleanupSchematic,
@@ -11,7 +15,7 @@ import {
   searchDesignBlocks,
   serializeDesignBlockLibrary,
   upsertDesignBlock,
-} from '../../../src/lib/kicad/schematic-design-blocks';
+} from '../../../packages/client/src/lib/kicad/schematic-design-blocks';
 
 function fixture(): Schematic {
   const schematic = emptySchematic();

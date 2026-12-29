@@ -10,7 +10,7 @@ import {
   nextTabSize,
   parseLanguageOverrides,
   resolveEditorLanguage,
-} from '../../../src/lib/editor-status';
+} from '../../../packages/client/src/lib/editor-status';
 
 describe('editor status helpers', () => {
   test('cursor readout with and without selection', () => {
@@ -60,13 +60,17 @@ describe('editor status helpers', () => {
 
   test('language overrides parse strictly and resolve over detected', () => {
     const overrides = parseLanguageOverrides({
-      'src/a.txt': 'markdown',
-      'src/b.txt': 'brainfuck',
-      'src/c.txt': 3,
+      'packages/client/src/a.txt': 'markdown',
+      'packages/client/src/b.txt': 'brainfuck',
+      'packages/client/src/c.txt': 3,
     });
-    expect(overrides).toEqual({ 'src/a.txt': 'markdown' });
-    expect(resolveEditorLanguage(overrides, 'src/a.txt', 'plaintext')).toBe('markdown');
-    expect(resolveEditorLanguage(overrides, 'src/z.txt', 'plaintext')).toBe('plaintext');
+    expect(overrides).toEqual({ 'packages/client/src/a.txt': 'markdown' });
+    expect(resolveEditorLanguage(overrides, 'packages/client/src/a.txt', 'plaintext')).toBe(
+      'markdown',
+    );
+    expect(resolveEditorLanguage(overrides, 'packages/client/src/z.txt', 'plaintext')).toBe(
+      'plaintext',
+    );
     expect(parseLanguageOverrides(null)).toEqual({});
   });
 });

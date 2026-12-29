@@ -22,7 +22,7 @@ Contract, top-down after slice 34 (history depth merged, dev 607 checked / 142 o
 - §2 SpaceMouse: honest support-status surface (WebHID availability +
   axis mapping catalogue); driver remains a dependency decision, not faked.
 
-Engine `src/lib/cad/viewport-interaction.ts` (pure, server-side processing
+Engine `packages/client/src/lib/cad/viewport-interaction.ts` (pure, server-side processing
 per architecture rule), procedures on `cad.viewport.*` (auto-MCP), panel
 surface in `ViewportSection`, EN/CS/SK i18n, unit tests
 `.dev/tests/unit/cad-viewport-interaction.test.ts`, requirements/TODO/requests updated

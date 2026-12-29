@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { cloneCommands, filePermalink, rawFileUrl } from '../../../src/lib/github-code';
-import { gitHubRouteUrl, parseGitHubUrl } from '../../../src/lib/github-route';
-import { extractGitHubRouteFromText } from '../../../src/lib/github-shell';
+import {
+  cloneCommands,
+  filePermalink,
+  rawFileUrl,
+} from '../../../packages/client/src/lib/github-code';
+import { gitHubRouteUrl, parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
+import { extractGitHubRouteFromText } from '../../../packages/client/src/lib/github-shell';
 
 const GHES = 'github.example.com';
 const GHES_PORT = 'github.corp.example:8443';
@@ -18,11 +22,13 @@ describe('enterprise deep-link routing (slice 41)', () => {
       repo: 'acme/app',
       number: 7,
     });
-    expect(parseGitHubUrl(`https://${GHES}/acme/app/blob/main/src/x.ts#L9`, GHES)).toEqual({
+    expect(
+      parseGitHubUrl(`https://${GHES}/acme/app/blob/main/packages/client/src/x.ts#L9`, GHES),
+    ).toEqual({
       kind: 'file',
       repo: 'acme/app',
       ref: 'main',
-      path: 'src/x.ts',
+      path: 'packages/client/src/x.ts',
       line: 9,
     });
     expect(parseGitHubUrl(`https://${GHES}/orgs/acme/projects/3`, GHES)).toEqual({

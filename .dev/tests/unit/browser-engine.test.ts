@@ -9,7 +9,7 @@ import {
   newBrowserTabId,
   recordLocalBrowserTab,
   saveLocalBrowserSession,
-} from '../../../src/lib/browser-engine';
+} from '../../../packages/client/src/lib/browser-engine';
 
 const store = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {

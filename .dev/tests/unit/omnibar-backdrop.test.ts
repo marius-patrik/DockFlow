@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveOmnibarBackdrop } from '../../../src/lib/palette/resolve-omnibar-backdrop';
+import { resolveOmnibarBackdrop } from '../../../packages/client/src/lib/palette/resolve-omnibar-backdrop';
 
 describe('resolveOmnibarBackdrop', () => {
   test('theme style follows the shared overlay-blur token', () => {

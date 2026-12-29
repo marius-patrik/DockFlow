@@ -22,7 +22,7 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { parseYaml } from '../../src/lib/parse-yaml';
+import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
@@ -202,7 +202,7 @@ if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
-// Settings dead keys: every settings.yaml key must be consumed in src/
+// Settings dead keys: every settings.yaml key must be consumed in packages/client/src/
 // outside definition/defaults/i18n, or allowlisted with a reason in
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
 if (inSection('static'))

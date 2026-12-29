@@ -3,7 +3,7 @@
 Contract for closing the Smart playlists & rules dynamic-mix boxes in
 `.agents/notes/requirements/music.md`. No new dependencies, no profile special cases.
 
-## Engine (`src/lib/music-dynamic-mixes.ts`, pure)
+## Engine (`packages/client/src/lib/music-dynamic-mixes.ts`, pure)
 
 Input: library tracks enriched with `plays`/`lastPlayedAt`, play
 history snapshots (`trackId`, `playedAt`), and options
@@ -45,7 +45,7 @@ trackIds, external, reasons: {trackId -> plain reason}, stats }`.
 second account's profile can be supplied to `blend` without sharing
 raw history.
 
-## Server (`src/server/music-dynamic-mixes.ts`, auto-MCP)
+## Server (`packages/server/src/music-dynamic-mixes.ts`, auto-MCP)
 
 - `dynamicMixCatalogue` — kind catalogue + mood/decade options.
 - `dynamicMixes` — all mixes for the caller from their library +

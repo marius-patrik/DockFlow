@@ -1,16 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { mockAgentCandidates, mockAgentPath } from '../../../src/server/acp/mock-agent-path';
-import { kernelScriptCandidates } from '../../../src/server/cad-kernel';
+import {
+  mockAgentCandidates,
+  mockAgentPath,
+} from '../../../packages/server/src/acp/mock-agent-path';
+import { kernelScriptCandidates } from '../../../packages/server/src/cad-kernel';
 import { RUNTIME_FILES } from '../../scripts/package-server';
 
 const root = path.resolve(import.meta.dir, '../../..');
 
 describe('runtime files ship with the server, dev tooling stays in .dev/', () => {
-  test('every packaged runtime file exists under src/server/', () => {
+  test('every packaged runtime file exists under packages/server/src/', () => {
     for (const [from, to] of RUNTIME_FILES) {
-      expect(from.startsWith('src/server/')).toBe(true);
+      expect(from.startsWith('packages/server/src/')).toBe(true);
       expect(existsSync(path.join(root, from))).toBe(true);
       expect(to.startsWith('.dev/')).toBe(false);
       expect(to.startsWith('scripts/')).toBe(false);
@@ -28,13 +31,13 @@ describe('runtime files ship with the server, dev tooling stays in .dev/', () =>
     expect(kernelScriptCandidates('/archive')).toContain(path.join('/archive', 'cad', 'kernel.py'));
   });
 
-  test('src/ runtime code references no .dev/ path', () => {
+  test('packages/client/src/ runtime code references no .dev/ path', () => {
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name !== 'hairline' && entry.name !== 'react-bits') walk(full);
+          if (!['hairline', 'react-bits', 'node_modules'].includes(entry.name)) walk(full);
         } else if (/\.(ts|tsx)$/.test(entry.name)) {
           const text = readFileSync(full, 'utf8');
           // Quoted path literals only: comments naming a dev script are fine,
@@ -45,7 +48,7 @@ describe('runtime files ship with the server, dev tooling stays in .dev/', () =>
         }
       }
     };
-    walk(path.join(root, 'src'));
+    walk(path.join(root, 'packages'));
     expect(offenders).toEqual([]);
   });
 });

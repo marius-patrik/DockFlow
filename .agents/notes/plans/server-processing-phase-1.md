@@ -25,7 +25,7 @@ all editor state.
 ## Contract
 
 All procedures live on the existing `document` router
-(`src/server/document.ts`), `protectedProcedure`. Binary payloads travel
+(`packages/server/src/document.ts`), `protectedProcedure`. Binary payloads travel
 as base64 strings (the established convention: `convert`, `compileTypst`,
 `readFile`/`writeFile`/`upload`). Inputs are zod-validated with caps:
 48 MB base64 per PDF (~36 MB decoded, matching `MAX_UPLOAD_BASE64`),
@@ -71,16 +71,16 @@ serializer dropped, exactly as the client implementation reported.
 
 ## Implementation map
 
-- `src/server/pdf-operations.ts` — pdf-lib logic (moved from
-  `src/lib/document-pdf.ts`, which is deleted).
-- `src/server/pdf-text-extraction.ts` — pdf.js legacy build under Bun
+- `packages/server/src/pdf-operations.ts` — pdf-lib logic (moved from
+  `packages/client/src/lib/document-pdf.ts`, which is deleted).
+- `packages/server/src/pdf-text-extraction.ts` — pdf.js legacy build under Bun
   (`pdfjs-dist/legacy/build/pdf.mjs`, `standardFontDataUrl`/`cMapUrl`
   resolved from the installed package) + line reconstruction +
-  `extractedTextToTiptap` (moved from `src/lib/pdf-engine.ts`).
-- `src/server/tiptap-typst.ts` — serializer/parser/preamble (moved from
-  `src/lib/document-typst.ts`, which is deleted; outline/plain-text UI
-  derivations move to `src/lib/document-outline.ts`).
-- `src/lib/document.ts` — shared contract types (`PdfFormField`,
+  `extractedTextToTiptap` (moved from `packages/client/src/lib/pdf-engine.ts`).
+- `packages/server/src/tiptap-typst.ts` — serializer/parser/preamble (moved from
+  `packages/client/src/lib/document-typst.ts`, which is deleted; outline/plain-text UI
+  derivations move to `packages/client/src/lib/document-outline.ts`).
+- `packages/client/src/lib/document.ts` — shared contract types (`PdfFormField`,
   `RedactRect`, `TiptapNode`, `PageSetup`) + mirrored client interface
   extended with the new procedures.
 - `PdfTools.tsx` / `DocumentPanel.tsx` — send bytes/edits, receive

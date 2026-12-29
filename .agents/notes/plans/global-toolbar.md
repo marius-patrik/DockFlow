@@ -17,7 +17,7 @@ at the right edge of the status bar, so panel toolbars are its norm.
 
 ## Current state found by audit (2026-12-27)
 
-- The toolbar hook registry (`src/lib/toolbar.ts`) already collects
+- The toolbar hook registry (`packages/client/src/lib/toolbar.ts`) already collects
   per-panel `menus` / `actions` / `context` / `status` contributions and
   the shell renders the active panel's set.
 - The `toolbar-actions` shell element renders `actions` as icon buttons,
@@ -34,7 +34,7 @@ at the right edge of the status bar, so panel toolbars are its norm.
 
 ### 1. The component
 
-- `GlobalToolbar` (`src/components/GlobalToolbar.tsx`) is the single
+- `GlobalToolbar` (`packages/client/src/components/GlobalToolbar.tsx`) is the single
   toolbar surface. The shell-layout element id stays `toolbar-actions`
   (persisted layouts keep working); its label is "Global toolbar".
 - Default placement: titlebar, right side (after menubar / header
@@ -58,7 +58,7 @@ at the right edge of the status bar, so panel toolbars are its norm.
 - Settings: `general.toolbarLabels` (`icons` default | `icons-labels`)
   shows text labels next to icons. Live-applied, persisted per account.
 - Panel fallback: `PanelToolbar` (same file) renders at the top of
-  every panel (wrapper in `src/lib/layout/panel-registry.ts`, all panel components
+  every panel (wrapper in `packages/client/src/lib/layout/panel-registry.ts`, all panel components
   incl. dynamic editor/document/browser) when
   `isShellElementVisible(layout, 'toolbar-actions')` is false.
   `general.panelToolbar` (`auto` default | `always` | `never`,
@@ -70,13 +70,13 @@ at the right edge of the status bar, so panel toolbars are its norm.
 
 ### 2. Focused target layer
 
-`src/lib/toolbar-focus.ts`:
+`packages/client/src/lib/toolbar-focus.ts`:
 
 ```ts
 export interface ToolbarFocus {
   /** Dockview panel id the target belongs to. */
   panelId: string;
-  /** Stable identity of the focused thing, e.g. `file:src/App.tsx`. */
+  /** Stable identity of the focused thing, e.g. `file:packages/client/src/App.tsx`. */
   key: string;
   /** Target kind, aligned with context-target types (`file`, `db-cell`, …). */
   type: string;

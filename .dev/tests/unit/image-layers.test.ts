@@ -13,7 +13,7 @@ import {
   rgbaStats,
   type StackLayer,
   searchLayersCases,
-} from '../../../src/lib/image-layers';
+} from '../../../packages/client/src/lib/image-layers';
 
 const solid = (w: number, h: number, c: [number, number, number, number]) => makeRgba(w, h, c);
 

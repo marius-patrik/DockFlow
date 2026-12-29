@@ -23,7 +23,7 @@ react-table|react-virtual`, `@xyflow/react`, `@tiptap/*`, `date-fns`.
   `schema_version`, indexed FKs, soft delete only for trash-able entities,
   append-only activity/audit log, idempotency keys on mutations.
 
-## Data model (contract, `src/db/project-management-schema.ts`)
+## Data model (contract, `packages/client/src/db/project-management-schema.ts`)
 All ids UUIDv7 (app-generated until DB default proven), `created_at/
 updated_at timestamptz`, `revision int` optimistic concurrency,
 `deleted_at` where trash-able. Scoping: `workspace_id` on every row;
@@ -105,8 +105,8 @@ queries always scope by both columns from day one.
   trigger evaluation, idempotency key accepted.
 
 ## Client contract
-- `src/panels/ProjectsPanel.tsx` shell; view components in
-  `src/components/projects/` (board, list, timeline, calendar, backlog,
+- `packages/client/src/panels/ProjectsPanel.tsx` shell; view components in
+  `packages/client/src/components/projects/` (board, list, timeline, calendar, backlog,
   task-detail, project-overview, dashboard, my-work) — one function/file,
   kebab-case, shared primitives from existing ui/hairline sets, icon sizes
   from shared tokens, spacing token only.
@@ -169,7 +169,7 @@ DB slices in flight/landed after this plan was written change slice 1:
   URL scheme.
 - **Multipackage (row 91, plan only):** if approved before slice 1, PM
   lands as `plugins/projects/` (components/ + functions/); until then
-  current `src/panels` + `src/components/projects/` layout. Either way
+  current `packages/client/src/panels` + `packages/client/src/components/projects/` layout. Either way
   persisted ids (`projects` panel, `pm.*` procedures) are frozen now.
 
 ## Slice 1 acceptance (gate before parity boxes flip)

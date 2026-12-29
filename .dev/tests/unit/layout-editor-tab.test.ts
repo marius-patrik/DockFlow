@@ -10,10 +10,10 @@ import { readSourceWithParts } from './read-source-with-parts';
 // PANEL_IDS lives in the leaf panel-ids module (split out of the
 // registry); the registry re-exports it and carries the definitions.
 const registry =
-  readSourceWithParts('src/lib/layout/panel-registry.ts') +
-  readFileSync('src/lib/layout/panel-ids.ts', 'utf8');
-const shellLayout = readSourceWithParts('src/components/ShellLayout.tsx');
-const editPanel = readSourceWithParts('src/components/ShellEditPanel.tsx');
+  readSourceWithParts('packages/client/src/lib/layout/panel-registry.ts') +
+  readFileSync('packages/client/src/lib/layout/panel-ids.ts', 'utf8');
+const shellLayout = readSourceWithParts('packages/client/src/components/ShellLayout.tsx');
+const editPanel = readSourceWithParts('packages/client/src/components/ShellEditPanel.tsx');
 
 describe('layout editor tab', () => {
   test('registered as a real Dockview panel', () => {

@@ -759,7 +759,7 @@
 
 ### 3D milling
 
-Slice 13: strategies over analytic/heightfield target surfaces inside the operation boundary (`src/lib/cad/cam-surface.ts`), verified `.dev/tests/unit/cad-cam-advanced.test.ts` + `.dev/scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains.
+Slice 13: strategies over analytic/heightfield target surfaces inside the operation boundary (`packages/client/src/lib/cad/cam-surface.ts`), verified `.dev/tests/unit/cad-cam-advanced.test.ts` + `.dev/scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains.
 
 - [x] 3D adaptive clearing (rest machining from previous stock)
 - [x] Pocket clearing / horizontal clearing
@@ -777,7 +777,7 @@ Slice 13: strategies over analytic/heightfield target surfaces inside the operat
 
 ### Turning
 
-Slice 13: profile-polyline lathe operations + lathe setup (`src/lib/cad/cam-turning.ts`), G76/G50 posts, verified as above.
+Slice 13: profile-polyline lathe operations + lathe setup (`packages/client/src/lib/cad/cam-turning.ts`), G76/G50 posts, verified as above.
 
 - [x] Lathe setup: chuck, stock, spindle speed limits
 - [x] Turning profile roughing (grooving-aware)
@@ -790,7 +790,7 @@ Slice 13: profile-polyline lathe operations + lathe setup (`src/lib/cad/cam-turn
 
 ### Additive, cutting, inspection
 
-Slice 13: `src/lib/cad/cam-additive.ts` + `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP, verified as above. Additive shapes are box/cylinder/sphere/heightfield; body-mesh slicing remains.
+Slice 13: `packages/client/src/lib/cad/cam-additive.ts` + `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP, verified as above. Additive shapes are box/cylinder/sphere/heightfield; body-mesh slicing remains.
 
 - [x] Additive setup: FFF/SLA/SLS/metal machine definitions
 - [x] Build orientation optimisation, support generation
@@ -803,8 +803,8 @@ Slice 13: `src/lib/cad/cam-additive.ts` + `cad.camAdditive/camCutting/camInspect
 
 ## 14. Drawings
 
-Slice 14: drawings persist with the design (`src/lib/cad/drawing-types.ts`);
-server projection from the recompute mesh in `src/lib/cad/drawings.ts`
+Slice 14: drawings persist with the design (`packages/client/src/lib/cad/drawing-types.ts`);
+server projection from the recompute mesh in `packages/client/src/lib/cad/drawings.ts`
 (feature/silhouette/tangent edges, midpoint-occlusion hidden lines, shaded
 faces), tables/tolerances in `drawing-tables.ts`, SVG/layered-DXF/multi-page
 PDF in `drawing-export.ts`; `cad.drawingLibrary/Generate/Export/
@@ -867,12 +867,12 @@ path; tessellation edges are the current geometry source.
 ## 15. Render and Animation
 
 Slice 15: render scenes + storyboards persist with the design
-(`src/lib/cad/render-types.ts`); deterministic server rasterizer in
-`src/lib/cad/render.ts` (physical appearance + per-face overrides,
+(`packages/client/src/lib/cad/render-types.ts`); deterministic server rasterizer in
+`packages/client/src/lib/cad/render.ts` (physical appearance + per-face overrides,
 procedural/custom environments, ground shadow catcher + planar
 reflections, focal-length camera + depth of field, transparent
 background, supersampling, textured decal/canvas quads), storyboard
-sampling in `src/lib/cad/animation.ts` (transform/explode/camera/
+sampling in `packages/client/src/lib/cad/animation.ts` (transform/explode/camera/
 visibility/joint actions with easing, explode offsets, trail lines);
 `cad.renderLibrary/Scene/Start/Job/Cancel/Turntable` +
 `cad.animationSample/Frame/Publish/CaptureJoint` auto-MCP, batch

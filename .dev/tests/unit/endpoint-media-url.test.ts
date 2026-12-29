@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { setActiveRemoteServer } from '../../../src/lib/remote-servers/active-endpoint';
-import { endpointMediaUrl } from '../../../src/lib/remote-servers/endpoint-media-url';
-import type { RemoteServerEntry } from '../../../src/lib/remote-servers/remote-server-types';
+import { setActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/active-endpoint';
+import { endpointMediaUrl } from '../../../packages/client/src/lib/remote-servers/endpoint-media-url';
+import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
 
 const desktop: RemoteServerEntry = {
   id: 'desktop',
@@ -48,7 +48,7 @@ describe('endpointMediaUrl', () => {
       for (const name of readdirSync(dir)) {
         const path = join(dir, name);
         if (statSync(path).isDirectory()) {
-          if (!path.endsWith('src/server')) walk(path);
+          if (!path.endsWith('packages/server/src')) walk(path);
         } else if (/\.tsx?$/.test(name)) {
           const text = readFileSync(path, 'utf8');
           if (/fetch\(\s*['"`]\/api\//.test(text)) offenders.push(`${path}: fetch('/api`);
@@ -58,7 +58,12 @@ describe('endpointMediaUrl', () => {
         }
       }
     };
-    for (const dir of ['src/components/music', 'src/panels', 'src/hooks']) walk(dir);
+    for (const dir of [
+      'packages/client/src/components/music',
+      'packages/client/src/panels',
+      'packages/client/src/hooks',
+    ])
+      walk(dir);
     expect(offenders).toEqual([]);
   });
 });

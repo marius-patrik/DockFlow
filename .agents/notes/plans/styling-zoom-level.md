@@ -18,7 +18,7 @@ stops at 80–150%, short of both reference behaviours:
 ## Change
 
 - Range widens to **50–200%**: `UI_SCALE_MIN = 50`,
-  `UI_SCALE_MAX = 200` in `src/lib/ui-scale/resolve-ui-scale.ts`
+  `UI_SCALE_MAX = 200` in `packages/client/src/lib/ui-scale/resolve-ui-scale.ts`
   (the single clamp every stored/imported/profile value passes
   through), and the Settings slider (`settings.json`,
   `appearance.uiScale`) declares the same min/max, step 5,

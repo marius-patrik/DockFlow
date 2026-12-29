@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../../src/lib/sheet-model';
+import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   checkAccessibility,
   checkCompatibility,
   inspectWorkbook,
   removePersonalInfo,
   validateCustomProperties,
-} from '../../../src/lib/sheet-workbook-file';
+} from '../../../packages/client/src/lib/sheet-workbook-file';
 
 function fixture() {
   const workbook = blankWorkbook('Budget');

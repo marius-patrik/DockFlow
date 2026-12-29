@@ -9,7 +9,7 @@ import { readSourceWithParts } from './read-source-with-parts';
  * the items render there unconditionally; signed out keeps the rows
  * beside Sign in because there is no account menu yet.
  */
-const auth = readSourceWithParts('src/components/AuthControls.tsx');
+const auth = readSourceWithParts('packages/client/src/components/AuthControls.tsx');
 
 function occurrences(needle: string): number {
   return auth.split(needle).length - 1;

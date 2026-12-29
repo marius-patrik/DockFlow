@@ -7,7 +7,7 @@ import {
   mergeHdrLayers,
   photomergeLayers,
   stackStatisticsLayers,
-} from '../../../src/server/image-merge';
+} from '../../../packages/server/src/image-merge';
 
 async function solidLayer(id: string, value: number, width = 32, height = 32) {
   const data = Buffer.alloc(width * height * 4);

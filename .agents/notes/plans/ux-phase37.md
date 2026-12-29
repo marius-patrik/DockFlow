@@ -21,7 +21,7 @@ formatting. Eleven copies also mean eleven places to fix.
 
 ## Contract
 
-- One shared `src/components/blender/NumberField.tsx` renders the
+- One shared `packages/client/src/components/blender/NumberField.tsx` renders the
   shared `NumericInput` (draft-until-commit, Esc undo,
   ArrowUp/Down stepping with Shift ×10, decimal comma/grouping,
   clamp/step-snap, locale formatting, invalid text keeps the

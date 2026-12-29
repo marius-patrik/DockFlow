@@ -9,7 +9,7 @@ import {
   soundex,
   wildcardToRegExpSource,
   wordForms,
-} from '../../../src/lib/document/find-replace';
+} from '../../../packages/client/src/lib/document/find-replace';
 
 const opts = (partial: Partial<typeof DEFAULT_FIND_OPTIONS>) => ({
   ...DEFAULT_FIND_OPTIONS,

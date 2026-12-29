@@ -14,7 +14,7 @@ import {
   parseSvg,
   standardPartDesign,
   standardPartFeatures,
-} from '../../../src/lib/cad/import';
+} from '../../../packages/client/src/lib/cad/import';
 
 const cubeStlAscii = `solid cube
 ${[

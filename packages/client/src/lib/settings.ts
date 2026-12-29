@@ -1,0 +1,809 @@
+import { useSyncExternalStore } from 'react';
+import i18n, { ensureLanguage } from '@/i18n';
+import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
+import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
+import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
+import {
+  DENSITY_REGIONS,
+  regionDensityKey,
+  resolveRegionDensity,
+} from '@/lib/density/resolve-region-density';
+import {
+  DENSITY_SURFACES,
+  resolveSurfaceDensity,
+  surfaceDensityKey,
+} from '@/lib/density/resolve-surface-density';
+import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
+import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import { setIcuMissingValue } from '@/lib/language-pack/format-pack-message';
+import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
+import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
+import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import {
+  defaultValues,
+  HIGHLIGHT_STYLES,
+  type HighlightStyle,
+  LEGACY_TAB_HIGHLIGHT,
+  mergeWithDefaults,
+  type SettingsValues,
+  saveLocalSettings,
+  TAB_STYLES,
+  type TabStyle,
+} from '@/lib/settings-values';
+
+export {
+  defaultValues,
+  loadLocalSettings,
+  mergeWithDefaults,
+  type SettingField,
+  type SettingSection,
+  type SettingsValues,
+  saveLocalSettings,
+} from '@/lib/settings-values';
+
+import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
+import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
+import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
+import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
+import { resolveOmnibarBackdrop } from '@/lib/palette/resolve-omnibar-backdrop';
+import { recordSettingsHistory } from '@/lib/settings-history/settings-history-store';
+import {
+  defaultShellLayout,
+  parseShellLayout,
+  SHELL_REGION_VISIBILITY_KEYS,
+  SHELL_REGIONS,
+  type ShellRegionId,
+  withShellRegionVisibility,
+} from '@/lib/shell-layout';
+import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
+import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
+import { resolveTabBarVisibility } from '@/lib/tab-bar-visibility/resolve-tab-bar-visibility';
+import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
+import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
+import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-ms';
+import { resolveScheduledTheme } from '@/lib/theme-schedule/resolve-scheduled-theme';
+import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/lib/theme-stack';
+import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
+import { resolveTransientMotion } from '@/lib/transient-motion';
+import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
+import { resolveWallpaperVars } from '@/lib/wallpaper/resolve-wallpaper-vars';
+import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import {
+  hotExitPromptsOnLeave,
+  preferredThemeMode,
+  resolveEditorActionsLocation,
+  resolveHotExit,
+  resolvePanelAlignment,
+  resolvePreferredThemeName,
+  resolveTerminalTabsEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch3';
+import {
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+} from '@/lib/workbench-options/resolve-settings-batch4';
+import {
+  resolveAutoForwardPorts,
+  resolveDebugOpenDebug,
+  resolveDebugToolBarLocation,
+  resolveInlineAgentEnabled,
+  resolveOpenRepositoryInParentFolders,
+  resolveSimpleDialogEnable,
+  resolveWorkspaceTrustEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch5';
+import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
+import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import {
+  activeFilePathFromPanelId,
+  type OmnibarLocation,
+  type TabDisplay,
+  useAppStore,
+} from '@/store/app-store';
+
+/**
+ * Dynamic settings: the form schema lives in `settings.yaml` at the project
+ * root and is rendered by the Settings panel. Values are a flat key/value
+ * record persisted in localStorage AND per-account in Postgres
+ * (`user_settings` table via the `settings` tRPC router). Settings are
+ * scoped per profile: the record holds the active profile's live values
+ * plus every profile's snapshot inside `appearance.profileState`
+ * (.agents/notes/plans/settings-per-profile.md).
+ */
+
+// --- reactive current values -------------------------------------------------
+// Components read live settings via useSetting(); applySettings() is the
+// single entry point that updates the snapshot, the DOM, and the app store.
+
+let currentValues: SettingsValues = defaultValues();
+const settingsListeners = new Set<() => void>();
+function emitSettings() {
+  for (const listener of settingsListeners) listener();
+}
+
+export function getSettingsValues(): SettingsValues {
+  return currentValues;
+}
+
+export function subscribeSettings(listener: () => void): () => void {
+  settingsListeners.add(listener);
+  return () => settingsListeners.delete(listener);
+}
+
+/**
+ * Live value of one setting. Snapshot is the value itself, so
+ * useSyncExternalStore only re-renders when THIS key changes (Object.is) —
+ * previously a global version counter re-rendered every subscriber in the
+ * shell on any settings write.
+ */
+export function useSetting<T = unknown>(key: string): T {
+  return useSyncExternalStore(
+    subscribeSettings,
+    () => currentValues[key] as T,
+    () => currentValues[key] as T,
+  );
+}
+
+let systemThemeQuery: MediaQueryList | null = null;
+let themeScheduleTimer: ReturnType<typeof setTimeout> | null = null;
+
+// window.title: re-expand the template when the active editor changes
+// (applySettings covers template changes; this covers tab switches).
+let lastTitlePanelId: string | null = null;
+useAppStore.subscribe((state) => {
+  if (state.activePanelId === lastTitlePanelId) return;
+  lastTitlePanelId = state.activePanelId;
+  const template = currentValues['window.title'];
+  if (typeof template === 'string' && template.trim()) {
+    document.title = formatWindowTitle(template, {
+      activeFilePath: activeFilePathFromPanelId(state.activePanelId),
+    });
+  }
+});
+
+/** UI density (appearance.density); CSS lives in index.css [data-density]. */
+export type Density = 'compact' | 'comfortable' | 'spacious';
+
+/** Sanitised accent colour, or null when unset/invalid (theme defaults).
+ * A colour-blind-safe preset (appearance.accentPreset) wins over the
+ * custom colour so the choice survives profile accent changes. */
+function validAccent(values: SettingsValues): string | null {
+  const preset = resolveAccentPreset(values['appearance.accentPreset']);
+  if (preset) return preset;
+  const accent = values['appearance.accentColor'];
+  return typeof accent === 'string' && accent && accent.length <= 64 && !/[;{}<>]/.test(accent)
+    ? accent
+    : null;
+}
+
+const WALLPAPER_KEYS = [
+  'appearance.wallpaper',
+  'appearance.wallpaperCustom',
+  'appearance.wallpaperFit',
+  'appearance.wallpaperPosition',
+  'appearance.wallpaperOpacity',
+  'appearance.wallpaperBlur',
+  'appearance.wallpaperScrim',
+] as const;
+
+/**
+ * Wallpaper (appearance.wallpaper*): derived --window-backdrop-* vars
+ * on <html>, applied after theme overrides; a variable the theme
+ * itself sets for this mode is never overwritten, so explicit
+ * theme-editor/profile values win per variable (same precedence as
+ * the accent derivation). A patch omitting a wallpaper key keeps the
+ * live value for that key, like density/accent above.
+ */
+function applyWallpaper(
+  values: SettingsValues,
+  merged: SettingsValues,
+  previousValues: SettingsValues,
+  mode: 'dark' | 'light',
+): void {
+  const effective: SettingsValues = {};
+  for (const key of WALLPAPER_KEYS) {
+    effective[key] = key in values ? merged[key] : previousValues[key];
+  }
+  const { active, vars } = resolveWallpaperVars(effective);
+  const themeOverrides = parseThemeOverrides(values['appearance.themeVars'])[mode];
+  for (const [name, value] of Object.entries(vars)) {
+    if (!(name in themeOverrides)) {
+      document.documentElement.style.setProperty(name, value);
+    }
+  }
+  document.documentElement.dataset.wallpaper = active ? 'on' : 'off';
+}
+
+let hotExitGuardInstalled = false;
+/** files.hotExit=off: prompt before leaving with dirty editors. */
+function ensureHotExitGuard(): void {
+  if (hotExitGuardInstalled || typeof window === 'undefined') return;
+  hotExitGuardInstalled = true;
+  window.addEventListener('beforeunload', (event) => {
+    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
+    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
+      event.preventDefault();
+    }
+  });
+}
+
+/** Apply every setting that has real app behaviour. */
+export function applySettings(unmigratedValues: SettingsValues): void {
+  const rawValues = migrateSettingKeys(unmigratedValues);
+  // Theme stack resolution: defaults -> stack layers -> user overrides
+  // (diff vs the stack base). Everything below reads the effective values.
+  const profileState = parseProfileState(rawValues['appearance.profileState']);
+  // Lazy built-in profile layers: stored live values carry the resolved
+  // look until they arrive, then re-resolve against the real documents.
+  void ensureStackProfiles(profileState).then((loaded) => {
+    if (loaded) applySettings(rawValues);
+  });
+  const values = resolveThemedValues(rawValues, profileState);
+  const merged = mergeWithDefaults(values);
+  // A patch that doesn't mention the shell layout (e.g. Settings form state
+  // captured before an edit) must not wipe a stored layout.
+  if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
+    merged['general.shellLayout'] = currentValues['general.shellLayout'];
+  }
+  // Same for the sidebar section view: a patch that doesn't mention it
+  // (e.g. Settings form state captured before a switch) must not reset
+  // the lower sidebar section back to Files.
+  if (!('general.sidebarSection' in values) && 'general.sidebarSection' in currentValues) {
+    merged['general.sidebarSection'] = currentValues['general.sidebarSection'];
+  }
+  // Snapshot before overwriting: patches that omit density/tabStyle/accent
+  // must keep the live choice, not fall back to schema defaults.
+  const previousValues = currentValues;
+  currentValues = merged;
+  // Notification preferences + quiet hours (UX phase 23): the toast
+  // gate reads these live from the same merged record.
+  setNotificationPreferences(resolveNotificationPreferences(merged));
+  // Sound cues (UX phase 24): same merged record, opt-in, quiet
+  // hours carried over so cues honour the silent window too.
+  setSoundPreferences(resolveSoundPreferences(merged));
+  // OS notifications (UX phase 25): opt-in, only-when-away by
+  // default, quiet hours carried over like sound.
+  setOsNotificationPreferences(resolveOsNotificationPreferences(merged));
+  const store = useAppStore.getState();
+
+  setIcuMissingValue(merged['general.icuMissingValue']);
+  const language = values['general.language'];
+  if (typeof language === 'string' && language && i18n.language !== language) {
+    void ensureLanguage(language);
+  }
+  // Mirrored chrome (UX §19): html dir follows the layout-direction
+  // setting, auto = the interface locale's script direction.
+  if (typeof document !== 'undefined') {
+    const directionSetting = merged['general.layoutDirection'];
+    if (directionSetting === 'ltr' || directionSetting === 'rtl') {
+      document.documentElement.dataset.layoutDirectionOverride = directionSetting;
+    } else {
+      delete document.documentElement.dataset.layoutDirectionOverride;
+    }
+    document.documentElement.dir = resolveLayoutDirection(
+      directionSetting,
+      typeof language === 'string' && language ? language : i18n.language,
+    );
+  }
+
+  // Theme: dark / light / system (resolved into the store + document class).
+  const workbench = resolveWorkbenchOptions(merged);
+  const theme = values['appearance.theme'];
+  const resolveTheme = (): 'dark' | 'light' => {
+    if (theme === 'light') return 'light';
+    if (theme === 'scheduled') {
+      return resolveScheduledTheme(
+        merged['appearance.themeScheduleLightAt'],
+        merged['appearance.themeScheduleDarkAt'],
+        new Date(),
+      );
+    }
+    if (theme !== 'system') return 'dark';
+    const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light'
+      : 'dark';
+    const preferred = resolvePreferredThemeName(
+      merged[
+        systemMode === 'dark'
+          ? 'workbench.preferredDarkColorTheme'
+          : 'workbench.preferredLightColorTheme'
+      ],
+      systemMode,
+    );
+    document.documentElement.dataset.preferredColorTheme = preferred;
+    return preferredThemeMode(preferred, systemMode);
+  };
+  const resolved = resolveTheme();
+  store.setResolvedTheme(resolved);
+  // Mode class on <html> so inline theme-var overrides win over .light rules.
+  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.classList.toggle('light', resolved === 'light');
+  if (theme === 'system') {
+    if (!systemThemeQuery) {
+      systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
+      systemThemeQuery.addEventListener('change', () => {
+        if (currentValues['appearance.theme'] === 'system') {
+          const next = resolveTheme();
+          useAppStore.getState().setResolvedTheme(next);
+          document.documentElement.classList.toggle('dark', next === 'dark');
+          document.documentElement.classList.toggle('light', next === 'light');
+          applyThemeOverrides(
+            parseThemeOverrides(currentValues['appearance.themeVars']),
+            next,
+            validAccent(currentValues),
+          );
+          applyWallpaper(currentValues, currentValues, currentValues, next);
+          emitSettings();
+        }
+      });
+    }
+  }
+
+  // Scheduled theme: one timer for the exact next boundary (no
+  // polling); re-armed on every settings apply, cleared when the
+  // theme leaves Scheduled. The boundary re-apply reads the live
+  // values, so edited times take effect from the next switch.
+  if (themeScheduleTimer) clearTimeout(themeScheduleTimer);
+  themeScheduleTimer = null;
+  if (theme === 'scheduled') {
+    const lightAt = merged['appearance.themeScheduleLightAt'];
+    const darkAt = merged['appearance.themeScheduleDarkAt'];
+    themeScheduleTimer = setTimeout(
+      () => {
+        if (currentValues['appearance.theme'] !== 'scheduled') return;
+        const next = resolveScheduledTheme(
+          currentValues['appearance.themeScheduleLightAt'],
+          currentValues['appearance.themeScheduleDarkAt'],
+          new Date(),
+        );
+        useAppStore.getState().setResolvedTheme(next);
+        document.documentElement.classList.toggle('dark', next === 'dark');
+        document.documentElement.classList.toggle('light', next === 'light');
+        applyThemeOverrides(
+          parseThemeOverrides(currentValues['appearance.themeVars']),
+          next,
+          validAccent(currentValues),
+        );
+        applyWallpaper(currentValues, currentValues, currentValues, next);
+        emitSettings();
+        // Re-arm for the following boundary.
+        applySettings(currentValues);
+      },
+      nextScheduleSwitchMs(lightAt, darkAt, new Date()) + 50,
+    );
+  }
+
+  // Accent colour: derived theme vars are applied together with the theme
+  // overrides at the end of this function (explicit theme-editor overrides
+  // win per-variable; see applyThemeOverrides in lib/theme.ts). A patch
+  // that doesn't mention the accent keeps the current one.
+  const accent =
+    'appearance.accentColor' in values || 'appearance.accentPreset' in values
+      ? validAccent(values)
+      : validAccent(previousValues);
+  document.documentElement.dataset.accent = accent ? 'on' : 'off';
+
+  const floatingCorners = values['appearance.floatingCorners'];
+  document.documentElement.dataset.floatingCorners =
+    floatingCorners === 'straight' ? 'straight' : 'rounded';
+
+  // Density + tab shape + highlight style are pure CSS (index.css) keyed
+  // off these dataset attributes, so changing them live-applies with no
+  // re-render. Unknown / missing values fall back to the defaults
+  // (comfortable / pill / fill); a patch that doesn't mention them keeps
+  // the current choice. 'default' is an accepted density alias for
+  // 'comfortable'. Tab/highlight read from `merged` so the legacy
+  // tabStyle migration in mergeWithDefaults applies here too.
+  const densityRaw =
+    'appearance.density' in values
+      ? values['appearance.density']
+      : previousValues['appearance.density'];
+  const density: Density =
+    densityRaw === 'compact' || densityRaw === 'spacious' ? densityRaw : 'comfortable';
+  document.documentElement.dataset.density = density;
+  // Per-surface density (§J): each surface class may override the global
+  // preset; `inherit` leaves the global bundle in charge. CSS surface
+  // blocks in index.css sit after the global density blocks, so an
+  // explicit surface wins for its var subset only. Touch mode is the
+  // same shape: one attribute raising --min-target-size and the shell
+  // spacing multiplier in CSS. Patches omitting these keys keep the
+  // live choice, like density above.
+  for (const surface of DENSITY_SURFACES) {
+    const key = surfaceDensityKey(surface);
+    const raw = key in values ? values[key] : previousValues[key];
+    const attr = `density${(surface[0] ?? '').toUpperCase()}${surface.slice(1)}`;
+    document.documentElement.dataset[attr] = resolveSurfaceDensity(raw);
+  }
+  // Per-region density (§B): same shape, scoped in CSS to each shell
+  // region's container so e.g. a compact sidebar can sit beside a
+  // comfortable main area. Region blocks sit after the surface blocks,
+  // so an explicit region wins inside its region only.
+  for (const region of DENSITY_REGIONS) {
+    const key = regionDensityKey(region);
+    const raw = key in values ? values[key] : previousValues[key];
+    const attr = `densityRegion${(region[0] ?? '').toUpperCase()}${region.slice(1)}`;
+    document.documentElement.dataset[attr] = resolveRegionDensity(raw);
+  }
+  const touchRaw =
+    'appearance.touchMode' in values
+      ? values['appearance.touchMode']
+      : previousValues['appearance.touchMode'];
+  document.documentElement.dataset.touchMode = resolveTouchMode(touchRaw);
+  const motionRaw =
+    'appearance.motion' in values
+      ? values['appearance.motion']
+      : previousValues['appearance.motion'];
+  document.documentElement.dataset.motion =
+    motionRaw === 'full' || motionRaw === 'reduced' || motionRaw === 'off' ? motionRaw : 'system';
+  // Material preset + accessibility switches are pure CSS (index.css)
+  // keyed off these dataset attributes, like density/motion above.
+  // Explicit --material-* theme-var values (inline on <html>) win over
+  // the preset bundle; reduce-transparency / increase-contrast also
+  // follow the OS media queries in CSS.
+  const materialRaw =
+    'appearance.material' in values
+      ? values['appearance.material']
+      : previousValues['appearance.material'];
+  document.documentElement.dataset.material =
+    materialRaw === 'acrylic' ||
+    materialRaw === 'mica' ||
+    materialRaw === 'vibrancy' ||
+    materialRaw === 'liquid-glass'
+      ? materialRaw
+      : 'flat';
+  const reduceTransparencyRaw =
+    'appearance.reduceTransparency' in values
+      ? values['appearance.reduceTransparency']
+      : previousValues['appearance.reduceTransparency'];
+  document.documentElement.dataset.reduceTransparency =
+    reduceTransparencyRaw === true ? 'on' : 'off';
+  const increaseContrastRaw =
+    'appearance.increaseContrast' in values
+      ? values['appearance.increaseContrast']
+      : previousValues['appearance.increaseContrast'];
+  document.documentElement.dataset.increaseContrast = increaseContrastRaw === true ? 'on' : 'off';
+  const colourVisionRaw =
+    'appearance.colourVisionSafe' in values
+      ? values['appearance.colourVisionSafe']
+      : previousValues['appearance.colourVisionSafe'];
+  document.documentElement.dataset.colourVision = resolveColourVisionPreset(colourVisionRaw);
+
+  const tabStyleRaw =
+    'appearance.tabStyle' in values
+      ? merged['appearance.tabStyle']
+      : previousValues['appearance.tabStyle'];
+  const tabStyle: TabStyle = TAB_STYLES.includes(tabStyleRaw as TabStyle)
+    ? (tabStyleRaw as TabStyle)
+    : 'pill';
+  document.documentElement.dataset.tabStyle = tabStyle;
+  const tabCloseRaw =
+    'appearance.tabCloseVisibility' in values
+      ? merged['appearance.tabCloseVisibility']
+      : previousValues['appearance.tabCloseVisibility'];
+  document.documentElement.dataset.tabClose =
+    tabCloseRaw === 'hover' || tabCloseRaw === 'never' ? tabCloseRaw : 'always';
+  const dropTargetRaw =
+    'appearance.dropTargetStyle' in values
+      ? merged['appearance.dropTargetStyle']
+      : previousValues['appearance.dropTargetStyle'];
+  document.documentElement.dataset.dropTargetStyle =
+    dropTargetRaw === 'outline' || dropTargetRaw === 'fill' || dropTargetRaw === 'dashed'
+      ? dropTargetRaw
+      : 'outline-fill';
+  const tabSizingRaw =
+    'editor.tabSizing' in values ? merged['editor.tabSizing'] : previousValues['editor.tabSizing'];
+  document.documentElement.dataset.tabSizing = resolveTabSizing(tabSizingRaw);
+  const wrapTabsRaw =
+    'editor.wrapTabs' in values ? merged['editor.wrapTabs'] : previousValues['editor.wrapTabs'];
+  document.documentElement.dataset.wrapTabs = wrapTabsRaw === true ? 'on' : 'off';
+  const showTabsRaw =
+    'workbench.editor.showTabs' in values
+      ? merged['workbench.editor.showTabs']
+      : previousValues['workbench.editor.showTabs'];
+  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+  const tabBarVisibilityRaw =
+    'appearance.tabBarVisibility' in values
+      ? merged['appearance.tabBarVisibility']
+      : previousValues['appearance.tabBarVisibility'];
+  document.documentElement.dataset.tabBarVisibility = resolveTabBarVisibility(tabBarVisibilityRaw);
+  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
+    merged['workbench.panel.alignment'],
+  );
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  );
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  );
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  );
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
+  const tabHeightRaw =
+    'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
+  document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
+  // Transient-layer motion tokens (STYLING-ENGINE §H): one choice per
+  // layer, stamped for the index.css keyframe rules.
+  for (const [key, dataset, fallback] of [
+    ['appearance.menuMotion', 'menuMotion', 'fade-zoom'],
+    ['appearance.dialogMotion', 'dialogMotion', 'fade-zoom'],
+    ['appearance.panelMotion', 'panelMotion', 'fade-zoom'],
+    ['appearance.toastMotion', 'toastMotion', 'slide'],
+  ] as const) {
+    const raw = key in values ? merged[key] : previousValues[key];
+    document.documentElement.dataset[dataset] = resolveTransientMotion(raw, fallback);
+  }
+  const toastPositionRaw =
+    'appearance.toastPosition' in values
+      ? merged['appearance.toastPosition']
+      : previousValues['appearance.toastPosition'];
+  document.documentElement.dataset.toastPosition = resolveToastPosition(toastPositionRaw);
+  const previewTabItalicRaw =
+    'editor.previewTabItalic' in values
+      ? merged['editor.previewTabItalic']
+      : previousValues['editor.previewTabItalic'];
+  document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
+  // A legacy tabStyle in the patch also carries its migrated highlight
+  // (merged), even when the patch itself has no highlightStyle key.
+  const highlightStyleRaw =
+    'appearance.highlightStyle' in values ||
+    (typeof values['appearance.tabStyle'] === 'string' &&
+      values['appearance.tabStyle'] in LEGACY_TAB_HIGHLIGHT)
+      ? merged['appearance.highlightStyle']
+      : previousValues['appearance.highlightStyle'];
+  const highlightStyle: HighlightStyle = HIGHLIGHT_STYLES.includes(
+    highlightStyleRaw as HighlightStyle,
+  )
+    ? (highlightStyleRaw as HighlightStyle)
+    : 'fill';
+  document.documentElement.dataset.highlightStyle = highlightStyle;
+  // Keep the live snapshot in sync with what was applied (a patch that
+  // omitted these keys must not leave schema defaults in currentValues).
+  currentValues['appearance.tabStyle'] = tabStyle;
+  currentValues['appearance.highlightStyle'] = highlightStyle;
+
+  // Text scaling independent of zoom: fontSize, raised to the
+  // fontSizeFloor minimum. A patch omitting either key keeps the live
+  // value for that key.
+  const fontSize = resolveFontSize(
+    'appearance.fontSize' in values
+      ? values['appearance.fontSize']
+      : previousValues['appearance.fontSize'],
+    'appearance.fontSizeFloor' in values
+      ? values['appearance.fontSizeFloor']
+      : previousValues['appearance.fontSizeFloor'],
+  );
+  document.documentElement.style.fontSize = `${fontSize}px`;
+  document.documentElement.dataset.fontSize = String(fontSize);
+  // UI zoom: CSS zoom scales px and rem alike (fontSize alone cannot),
+  // and stays independent of the browser's own zoom. A patch that
+  // doesn't mention it keeps the live scale.
+  const uiScale = resolveUiScale(
+    'appearance.uiScale' in values
+      ? values['appearance.uiScale']
+      : previousValues['appearance.uiScale'],
+  );
+  document.documentElement.style.setProperty('zoom', String(uiScale / 100));
+  document.documentElement.dataset.uiScale = String(uiScale);
+  currentValues['appearance.uiScale'] = uiScale;
+  // workbench.fontAliasing: font smoothing for the whole shell.
+  document.documentElement.style.setProperty(
+    '-webkit-font-smoothing',
+    workbench.fontAliasing === 'antialiased'
+      ? 'antialiased'
+      : workbench.fontAliasing === 'none'
+        ? 'none'
+        : 'auto',
+  );
+  document.documentElement.dataset.fontAliasing = workbench.fontAliasing;
+  // workbench.viewAlwaysShowHeaderActions: hover-revealed view action
+  // clusters stay visible (index.css rule over [data-view-header-actions]).
+  const alwaysShowHeaderActionsRaw =
+    'workbench.viewAlwaysShowHeaderActions' in values
+      ? values['workbench.viewAlwaysShowHeaderActions']
+      : previousValues['workbench.viewAlwaysShowHeaderActions'];
+  document.documentElement.dataset.alwaysShowHeaderActions =
+    alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
+  // Canonical VS Code keys (settings batch 5): resolved data-*
+  // contract for surfaces that do not exist yet.
+  document.documentElement.dataset.openRepositoryInParentFolders =
+    resolveOpenRepositoryInParentFolders(merged['git.openRepositoryInParentFolders']);
+  document.documentElement.dataset.debugToolBarLocation = resolveDebugToolBarLocation(
+    merged['debug.toolBarLocation'],
+  );
+  document.documentElement.dataset.debugOpenDebug = resolveDebugOpenDebug(
+    merged['debug.openDebug'],
+  );
+  document.documentElement.dataset.workspaceTrustEnabled = resolveWorkspaceTrustEnabled(
+    merged['security.workspace.trust.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.autoForwardPorts = resolveAutoForwardPorts(
+    merged['remote.autoForwardPorts'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.inlineAgentEnabled = resolveInlineAgentEnabled(
+    merged['inlineAgent.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.simpleDialogEnable = resolveSimpleDialogEnable(
+    merged['files.simpleDialog.enable'],
+  )
+    ? 'on'
+    : 'off';
+  const secondaryPanelLocation =
+    'general.secondaryPanelLocation' in values
+      ? values['general.secondaryPanelLocation']
+      : previousValues['general.secondaryPanelLocation'];
+  document.documentElement.dataset.secondaryPanelLocation =
+    secondaryPanelLocation === 'top' ||
+    secondaryPanelLocation === 'left' ||
+    secondaryPanelLocation === 'right'
+      ? secondaryPanelLocation
+      : 'bottom';
+  // window.title template (empty = stock title). Active-file changes
+  // re-expand it via the store subscription below.
+  document.title = formatWindowTitle(workbench.windowTitle, {
+    activeFilePath: activeFilePathFromPanelId(store.activePanelId),
+  });
+  // appearance.iconSize (px, 16 = stock) drives the base --icon-size
+  // token; --icon-size-sm/--icon-size-lg derive from it unless a
+  // profile/theme override pins either token (applied last).
+  const iconSize = values['appearance.iconSize'];
+  if (typeof iconSize === 'number' && iconSize >= 10 && iconSize <= 32) {
+    document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
+  }
+
+  const omnibar = values['general.omnibarLocation'];
+  // 'sidebar' was replaced by 'activity-bar' (the omnibar lives in the
+  // pinned-apps surface, whichever placement that is).
+  if (omnibar === 'sidebar') {
+    store.setOmnibarLocation('activity-bar');
+  } else if (
+    omnibar === 'header' ||
+    omnibar === 'statusbar' ||
+    omnibar === 'activity-bar' ||
+    omnibar === 'hidden' ||
+    omnibar === 'floating'
+  ) {
+    store.setOmnibarLocation(omnibar as OmnibarLocation);
+  }
+  const tabDisplay = values['appearance.tabDisplay'];
+  if (tabDisplay === 'icon' || tabDisplay === 'icon-text' || tabDisplay === 'text') {
+    store.setTabDisplay(tabDisplay as TabDisplay);
+  }
+  const pinned = values['general.pinnedPanels'];
+  if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
+    store.setPinnedPanels(migratePinnedPanels(pinned));
+  }
+  // Omnibar/command-palette backdrop: theme style (default) follows the
+  // shared --overlay-blur token; explicit styles resolve as configured.
+  const backdrop = resolveOmnibarBackdrop({
+    style: values['general.omnibarBackdropStyle'],
+    blur: values['general.omnibarBackdropBlur'],
+    color: values['general.omnibarBackdropColor'],
+    opacity: values['general.omnibarBackdropOpacity'],
+  });
+  document.documentElement.style.setProperty('--omnibar-backdrop', backdrop.background);
+  document.documentElement.style.setProperty('--omnibar-backdrop-filter', backdrop.filter);
+
+  // Parametric theme overrides apply last (win over accent colour).
+  const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
+  applyThemeOverrides(themeOverrides, resolved, accent);
+  // applyThemeOverrides clears previously applied vars, which would drop
+  // the iconSize-derived base token above; restore it unless the theme
+  // itself overrides --icon-size. Pinned small/large tokens stay.
+  if (
+    typeof iconSize === 'number' &&
+    iconSize >= 10 &&
+    iconSize <= 32 &&
+    !('--icon-size' in themeOverrides[resolved])
+  ) {
+    document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
+  }
+  // Wallpaper backdrop vars derive from appearance.wallpaper* and
+  // apply after theme overrides (explicit theme vars win per name).
+  applyWallpaper(values, merged, previousValues, resolved);
+  // Shell layout: stored config wins; otherwise seed from location settings.
+  // Identity-stable: an unchanged config keeps the previous object, so a
+  // settings write never remounts the shell (deterministic instance ids
+  // in shell-layout.ts make the seeded default stable too).
+  const applyShellLayout = (config: ReturnType<typeof defaultShellLayout>, customized: boolean) => {
+    const previous = store.shellLayout;
+    if (
+      store.shellLayoutCustomized === customized &&
+      JSON.stringify(previous) === JSON.stringify(config)
+    ) {
+      return;
+    }
+    store.setShellLayout(config, customized);
+  };
+  // Explicit visibility choices (Settings switches / profile layers)
+  // win over the stored layout's hiddenRegions; absent keys keep the
+  // layout's own state, so older stored layouts are untouched.
+  const regionVisibility: Partial<Record<ShellRegionId, boolean>> = {};
+  for (const { id } of SHELL_REGIONS) {
+    const choice = values[SHELL_REGION_VISIBILITY_KEYS[id]];
+    if (typeof choice === 'boolean') regionVisibility[id] = choice;
+  }
+  const shellLayout = parseShellLayout(currentValues['general.shellLayout']);
+  if (shellLayout) {
+    applyShellLayout(withShellRegionVisibility(shellLayout, regionVisibility), true);
+  } else {
+    applyShellLayout(
+      withShellRegionVisibility(
+        defaultShellLayout({
+          omnibarLocation:
+            typeof values['general.omnibarLocation'] === 'string'
+              ? values['general.omnibarLocation']
+              : undefined,
+          languageMenuLocation:
+            typeof values['general.languageMenuLocation'] === 'string'
+              ? values['general.languageMenuLocation']
+              : undefined,
+          settingsButtonLocation:
+            typeof values['general.settingsButtonLocation'] === 'string'
+              ? values['general.settingsButtonLocation']
+              : undefined,
+          secondaryPanelToggleLocation:
+            typeof values['general.secondaryPanelToggleLocation'] === 'string'
+              ? values['general.secondaryPanelToggleLocation']
+              : undefined,
+          secondarySidebarToggleLocation:
+            typeof values['general.secondarySidebarToggleLocation'] === 'string'
+              ? values['general.secondarySidebarToggleLocation']
+              : undefined,
+        }),
+        regionVisibility,
+      ),
+      false,
+    );
+  }
+  const overrides = values['keybindings.overrides'];
+  if (overrides && typeof overrides === 'object') {
+    setBindingOverrides(overrides as Record<string, string>);
+  }
+  const whenClauses = values['keybindings.whenClauses'];
+  setWhenClauseOverrides(
+    whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},
+  );
+  emitSettings();
+}
+
+/**
+ * Patch settings values (pinned panels, keybindings, …): persist locally,
+ * apply live, and notify subscribers — the shell syncs to the account.
+ */
+export function updateSettingsValues(patch: SettingsValues): SettingsValues {
+  const next = { ...currentValues, ...patch };
+  recordSettingsHistory(currentValues, next, 'app');
+  saveLocalSettings(next, new Date().toISOString());
+  applySettings(next);
+  return next;
+}
+
+/** Whether destructive actions must ask first (general.confirmDestructive). */
+export function confirmDestructiveEnabled(): boolean {
+  return currentValues['general.confirmDestructive'] !== false;
+}

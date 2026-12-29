@@ -4,7 +4,7 @@ import {
   instantiateFootprint,
   parseBoard,
   serializeBoard,
-} from '../../../src/lib/kicad/board';
+} from '../../../packages/client/src/lib/kicad/board';
 import {
   applyForwardAnnotation,
   backAnnotate,
@@ -12,8 +12,11 @@ import {
   planForwardAnnotation,
   symbolForFootprint,
   syncReportText,
-} from '../../../src/lib/kicad/board-sync';
-import { emptySchematic, type PlacedSymbol } from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/board-sync';
+import {
+  emptySchematic,
+  type PlacedSymbol,
+} from '../../../packages/client/src/lib/kicad/schematic';
 
 const R = 'Resistor_SMD:R_0603_1608Metric';
 const C = 'Capacitor_SMD:C_0603_1608Metric';

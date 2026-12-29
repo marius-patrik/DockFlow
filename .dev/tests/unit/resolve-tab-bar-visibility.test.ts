@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTabBarVisibility } from '../../../src/lib/tab-bar-visibility/resolve-tab-bar-visibility';
+import { resolveTabBarVisibility } from '../../../packages/client/src/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 
 describe('resolveTabBarVisibility', () => {
   test('auto-hide-empty passes through', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { profilePreviewSwatches } from '../../../src/lib/profile-preview/profile-preview-swatches';
+import { profilePreviewSwatches } from '../../../packages/client/src/lib/profile-preview/profile-preview-swatches';
 
 describe('profilePreviewSwatches (preview before apply)', () => {
   test('reads the colour layer mode vars in surface-to-status order', () => {

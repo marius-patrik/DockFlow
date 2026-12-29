@@ -5,7 +5,7 @@ hardware-encoder status box, and the §32 watch-together box. No new
 dependencies; no profile special cases; every procedure auto-projects
 as an MCP tool.
 
-## Pure engine `src/lib/video-sout.ts`
+## Pure engine `packages/client/src/lib/video-sout.ts`
 
 - `parseSoutDestination(url)` — scheme/host/port + multicast
   classification (IPv4 224.0.0.0/4, IPv6 ff00::/8) for
@@ -54,7 +54,7 @@ as an MCP tool.
   hardware-encoder status (encoders probe + `/dev/dri` presence).
 - `video.sapPreview` — SDP + packet byte length for a destination
   without sending anything.
-- Watch rooms (`src/server/video-sout.ts`, in-memory, 6 h expiry,
+- Watch rooms (`packages/server/src/video-sout.ts`, in-memory, 6 h expiry,
   same posture as sout jobs): `watchRoomCreate` (host-gated; media
   path + optional tokenised sout HLS URL so guests can actually
   watch), `watchRoomJoin`/`watchRoomState`/`watchRoomLeave`

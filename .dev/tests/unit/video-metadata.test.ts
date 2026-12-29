@@ -17,7 +17,7 @@ import {
   rankPosterCandidates,
   serializeLibraryExport,
   verifyChecksum,
-} from '../../../src/lib/video-metadata';
+} from '../../../packages/client/src/lib/video-metadata';
 
 function item(id: number, title: string, extra: Partial<LibraryViewItem> = {}): LibraryViewItem {
   return {

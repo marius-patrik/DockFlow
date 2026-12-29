@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { PANEL_IDS } from '../../../src/lib/layout/panel-ids';
-import { paletteCoverageOrphans } from '../../../src/lib/palette/palette-coverage-orphans';
-import { panelSearchAliases } from '../../../src/lib/palette/panel-search-aliases';
-import { SETTINGS_SCHEMA } from '../../../src/lib/settings-schema';
-import { settingSearchHaystack } from '../../../src/lib/settings-search/setting-search-haystack';
+import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
+import { paletteCoverageOrphans } from '../../../packages/client/src/lib/palette/palette-coverage-orphans';
+import { panelSearchAliases } from '../../../packages/client/src/lib/palette/panel-search-aliases';
+import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
+import { settingSearchHaystack } from '../../../packages/client/src/lib/settings-search/setting-search-haystack';
 
 describe('paletteCoverageOrphans', () => {
   test('labelled, aliased, unique entries are all reachable', () => {

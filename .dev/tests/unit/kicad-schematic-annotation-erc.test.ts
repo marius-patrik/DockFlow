@@ -4,7 +4,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   annotateProject,
   excludeMarker,
@@ -15,8 +15,8 @@ import {
   setPinConflict,
   setReference,
   setRuleSeverity,
-} from '../../../src/lib/kicad/schematic-annotation-erc';
-import { addSheet } from '../../../src/lib/kicad/schematic-hierarchy';
+} from '../../../packages/client/src/lib/kicad/schematic-annotation-erc';
+import { addSheet } from '../../../packages/client/src/lib/kicad/schematic-hierarchy';
 
 function resistor(uuid: string, reference: string, x = 50.8, y = 50.8) {
   return {

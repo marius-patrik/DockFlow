@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { signOutGuard } from '../../../src/lib/session/sign-out-guard';
+import { signOutGuard } from '../../../packages/client/src/lib/session/sign-out-guard';
 
 describe('signOutGuard', () => {
   test('clean buffers sign out without a confirm', () => {

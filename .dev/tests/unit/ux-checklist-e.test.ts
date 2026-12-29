@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { classifyDestructiveSql } from '../../../src/lib/database/classify-destructive-sql';
-import { rowsToCsv } from '../../../src/lib/database/rows-to-csv';
-import { nextDiagramSelection } from '../../../src/lib/diagram/next-diagram-selection';
-import { canDropFileEntry } from '../../../src/lib/file-tree/can-drop-file-entry';
-import { toggleFileSelection } from '../../../src/lib/file-tree/toggle-file-selection';
-import { validateFileEntryName } from '../../../src/lib/file-tree/validate-file-entry-name';
-import { validateCommitMessage } from '../../../src/lib/git/validate-commit-message';
-import { formatCountdown } from '../../../src/lib/keychain-vault/format-countdown';
-import { nextSearchResultIndex } from '../../../src/lib/workspace-search/next-search-result-index';
+import { classifyDestructiveSql } from '../../../packages/client/src/lib/database/classify-destructive-sql';
+import { rowsToCsv } from '../../../packages/client/src/lib/database/rows-to-csv';
+import { nextDiagramSelection } from '../../../packages/client/src/lib/diagram/next-diagram-selection';
+import { canDropFileEntry } from '../../../packages/client/src/lib/file-tree/can-drop-file-entry';
+import { toggleFileSelection } from '../../../packages/client/src/lib/file-tree/toggle-file-selection';
+import { validateFileEntryName } from '../../../packages/client/src/lib/file-tree/validate-file-entry-name';
+import { validateCommitMessage } from '../../../packages/client/src/lib/git/validate-commit-message';
+import { formatCountdown } from '../../../packages/client/src/lib/keychain-vault/format-countdown';
+import { nextSearchResultIndex } from '../../../packages/client/src/lib/workspace-search/next-search-result-index';
 
 describe('search keyboard navigation', () => {
   test('wraps both ends and starts from either end', () => {

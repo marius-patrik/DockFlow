@@ -20,7 +20,7 @@ const MATCHES = [
   { path: '.dev/tests/unit/a.test.ts', line: 5, preview: "  it.skip('later', () => {});" },
   { path: '.dev/tests/unit/a.test.ts', line: 8, preview: "describe('beta', () => {" },
   { path: '.dev/tests/unit/a.test.ts', line: 9, preview: '  test("works", () => {});' },
-  { path: 'src/lib/x.ts', line: 1, preview: "test('not a test file', () => {});" },
+  { path: 'packages/client/src/lib/x.ts', line: 1, preview: "test('not a test file', () => {});" },
   { path: '.dev/tests/unit/b.spec.tsx', line: 2, preview: "test('renders', () => {});" },
   { path: '.dev/tests/unit/b.spec.tsx', line: null, preview: 'b.spec.tsx' },
 ];
@@ -28,10 +28,10 @@ const MATCHES = [
 describe('vscode testing discovery', () => {
   test('isTestFilePath', () => {
     expect(isTestFilePath('.dev/tests/unit/a.test.ts')).toBe(true);
-    expect(isTestFilePath('src/__tests__/a.tsx')).toBe(true);
+    expect(isTestFilePath('packages/client/src/__tests__/a.tsx')).toBe(true);
     expect(isTestFilePath('pkg/foo_test.go')).toBe(true);
-    expect(isTestFilePath('src/lib/latest.ts')).toBe(false);
-    expect(isTestFilePath('src/lib/contest.ts')).toBe(false);
+    expect(isTestFilePath('packages/client/src/lib/latest.ts')).toBe(false);
+    expect(isTestFilePath('packages/client/src/lib/contest.ts')).toBe(false);
   });
 
   test('tree: file > suite > test, skipped honoured, non-test files dropped', () => {
@@ -113,7 +113,7 @@ describe('vscode testing models', () => {
     };
     expect(shouldContinuousRun(base)).toBe(true);
     expect(shouldContinuousRun({ ...base, enabled: false })).toBe(false);
-    expect(shouldContinuousRun({ ...base, changedPath: 'src/x.ts' })).toBe(false);
+    expect(shouldContinuousRun({ ...base, changedPath: 'packages/client/src/x.ts' })).toBe(false);
     expect(shouldContinuousRun({ ...base, now: 500 })).toBe(false);
   });
 

@@ -14,7 +14,7 @@ import {
   parseCadLength,
   searchCadLibrary,
   validateCustomProperties,
-} from '../../../src/lib/cad/documents';
+} from '../../../packages/client/src/lib/cad/documents';
 
 function entry(partial: Partial<CadLibraryEntry>): CadLibraryEntry {
   return {

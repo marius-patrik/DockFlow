@@ -5,7 +5,7 @@
  * runtime import cannot pull server code (secrets, fs, DB) into the
  * browser bundle or client code into the API process.
  *
- * Zones by path under src/:
+ * Zones by path under packages/client/src/:
  *   client  components/ panels/ store/ hooks/ i18n/ App.tsx index.tsx
  *   server  server/
  *   db      db/
@@ -29,8 +29,8 @@
  */
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../../src/lib/parse-yaml';
-import { stringifyYaml } from '../../src/lib/stringify-yaml';
+import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
+import { stringifyYaml } from '../../packages/client/src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '../..');
 const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
@@ -39,10 +39,11 @@ export type Zone = 'client' | 'server' | 'db' | 'lib' | 'other';
 
 export function zoneOf(file: string): Zone {
   const rel = file.replaceAll('\\', '/').replace(/^\.?\//, '');
-  if (rel === 'src/App.tsx' || rel === 'src/index.tsx') return 'client';
-  const match = rel.match(/^src\/(components|panels|store|hooks|i18n|server|db|lib)\//);
+  if (rel === 'packages/client/src/App.tsx' || rel === 'packages/client/src/index.tsx')
+    return 'client';
+  if (rel.startsWith('packages/server/src/')) return 'server';
+  const match = rel.match(/^packages\/client\/src\/(components|panels|store|hooks|i18n|db|lib)\//);
   if (!match) return 'other';
-  if (match[1] === 'server') return 'server';
   if (match[1] === 'db') return 'db';
   if (match[1] === 'lib') return 'lib';
   return 'client';
@@ -86,7 +87,11 @@ export function targetZone(fromFile: string, specifier: string): Zone | 'node' |
   }
   let rel: string;
   if (specifier.startsWith('@/')) {
-    rel = `src/${specifier.slice(2)}`;
+    rel = `packages/client/src/${specifier.slice(2)}`;
+  } else if (specifier.startsWith('@dockflow/client/')) {
+    rel = `packages/client/src/${specifier.slice('@dockflow/client/'.length)}`;
+  } else if (specifier.startsWith('@dockflow/server/')) {
+    rel = `packages/server/src/${specifier.slice('@dockflow/server/'.length)}`;
   } else if (specifier.startsWith('.')) {
     rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
   } else {
@@ -137,10 +142,11 @@ export function violationKey(v: Violation): string {
 }
 
 function scan(): Violation[] {
-  const files = globSync('src/**/*.{ts,tsx}', { cwd: root })
+  const files = globSync('packages/{client,server}/src/**/*.{ts,tsx}', { cwd: root })
     .filter(
       (f) =>
-        !f.startsWith('src/components/hairline/') && !f.startsWith('src/components/react-bits/'),
+        !f.startsWith('packages/client/src/components/hairline/') &&
+        !f.startsWith('packages/client/src/components/react-bits/'),
     )
     .sort();
   return files.flatMap((f) => checkFile(f, readFileSync(path.join(root, f), 'utf8')));

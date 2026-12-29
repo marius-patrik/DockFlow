@@ -12,7 +12,7 @@ import {
   reducedMotionDecision,
   scrimOpacityForContrast,
   typeaheadIndex,
-} from '../../../src/lib/music-accessibility';
+} from '../../../packages/client/src/lib/music-accessibility';
 
 describe('music accessibility prefs', () => {
   test('defaults and junk repair', () => {

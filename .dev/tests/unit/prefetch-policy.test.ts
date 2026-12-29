@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { panelIdsForPrefetch } from '../../../src/lib/prefetch-policy';
+import { panelIdsForPrefetch } from '../../../packages/client/src/lib/prefetch-policy';
 
 const ALL = ['files', 'git', 'browser', 'document', 'settings'];
 

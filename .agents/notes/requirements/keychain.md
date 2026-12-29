@@ -3,7 +3,7 @@
 Status: partial (PRD §5.10); open gap: live passkey registration
 against a real relying party is awaiting verification. Panel id
 `keychain` in the `PANEL_IDS` registry
-(`src/lib/layout/panel-ids.ts`).
+(`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 

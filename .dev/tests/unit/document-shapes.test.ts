@@ -11,7 +11,7 @@ import {
   searchIcons,
   shapeBoxStyle,
   shapeSvg,
-} from '../../../src/lib/document/shapes';
+} from '../../../packages/client/src/lib/document/shapes';
 
 describe('document shapes engine', () => {
   test('catalogue covers every Word category with unique ids', () => {
@@ -114,7 +114,9 @@ describe('document shapes engine', () => {
 
 describe('document shapes typst round-trip', () => {
   test('shape and icon survive serialize/parse', async () => {
-    const { tiptapToTypst, typstToTiptap } = await import('../../../src/server/tiptap-typst');
+    const { tiptapToTypst, typstToTiptap } = await import(
+      '../../../packages/server/src/tiptap-typst'
+    );
     const shape = { ...defaultDocumentShape('flow-decision'), text: 'Approved?' };
     const icon = defaultDocumentIcon('calendar');
     const doc = {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { filterEnvFileDiffSections } from '../../../src/server/git/filter-env-file-diff-sections';
-import { validateBranchName } from '../../../src/server/git/validate-branch-name';
-import { validateGitRef } from '../../../src/server/git/validate-git-ref';
-import { validateRepoPath } from '../../../src/server/git/validate-repo-path';
+import { filterEnvFileDiffSections } from '../../../packages/server/src/git/filter-env-file-diff-sections';
+import { validateBranchName } from '../../../packages/server/src/git/validate-branch-name';
+import { validateGitRef } from '../../../packages/server/src/git/validate-git-ref';
+import { validateRepoPath } from '../../../packages/server/src/git/validate-repo-path';
 
 describe('git validators', () => {
   test('branch names', () => {
@@ -22,7 +22,9 @@ describe('git validators', () => {
   });
 
   test('repo paths refuse env/internal/escaping paths', () => {
-    expect(validateRepoPath('src/index.ts', '/repo')).toBe('src/index.ts');
+    expect(validateRepoPath('packages/client/src/index.ts', '/repo')).toBe(
+      'packages/client/src/index.ts',
+    );
     for (const bad of ['.env', '.env.local', '../x', '/abs', '-rf', '.git/config']) {
       expect(() => validateRepoPath(bad, '/repo')).toThrow();
     }
@@ -37,7 +39,7 @@ describe('git validators', () => {
       '+SECRET=1',
       'diff --git a/.env.example b/.env.example',
       '+EXAMPLE=1',
-      'diff --git a/src/a.ts b/src/a.ts',
+      'diff --git a/packages/client/src/a.ts b/packages/client/src/a.ts',
       '+code',
       '',
     ].join('\n');

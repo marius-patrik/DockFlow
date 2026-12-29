@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.19). Panel id `music`, component
-`src/panels/MusicPanel.tsx`. Parity 364/492 in
+`packages/client/src/panels/MusicPanel.tsx`. Parity 364/492 in
 [`music.md`](music.md); full MIDI
 parity is later direction. Parity work is deferred behind the
 client-working freeze.
@@ -37,19 +37,19 @@ discovery and listening history, for anyone.
 
 ### API / data
 
-- tRPC router `music` (`src/server/music.ts` plus the
-  `src/server/music-*.ts` procedure modules), session-gated and
+- tRPC router `music` (`packages/server/src/music.ts` plus the
+  `packages/server/src/music-*.ts` procedure modules), session-gated and
   owner-scoped; every procedure is auto-projected as an MCP tool.
 - Per-account Postgres tables: `music_tracks`, `music_playlists`,
   `music_playlist_items`, `music_queue`, `music_history`,
   `music_acquisitions`, `music_stations`, `music_podcasts`,
   `music_podcast_episodes`, `music_podcast_bookmarks` and the social
-  tables (`src/db/tables/music-*.ts`), with localStorage mirrors.
+  tables (`packages/client/src/db/tables/music-*.ts`), with localStorage mirrors.
 - Catalogue lookup, analysis, residency resolution and acquisition
-  run server-side. Per-user service keys (fingerprinting, scrobbling)
-  belong in the Keychain, encrypted per user; `.env` holds server
-  secrets only — that wiring is backlog direction, host configuration
-  is today's route.
+  run server-side. Per-user service keys live in Keychain → Service
+  keys, encrypted per account (`service_keys`, plan
+  `service-keys.md`): AcoustID identification uses the account key
+  with an env fallback; `.env` holds server secrets only.
 
 ### Configuration
 
@@ -251,7 +251,7 @@ discovery and listening history, for anyone.
 - [x] Artwork replace/remove/embed from file or URL — URL/upload/Cover Art Archive/remove + optional embed; sharp-validated (slice 29)
 - [x] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns; tag-to-filename pending) — `%artist%/%album%/%track%…` patterns both ways + preview procedure (slice 29)
 - [x] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata) — metadata/ISRC lookup with scored candidates, server-side re-fetch on apply; fingerprint is the separate box below (slice 29)
-- [ ] Acoustic fingerprint identification (Chromaprint/AcoustID)
+- [x] Acoustic fingerprint identification (Chromaprint/AcoustID) — `music.identifyTrack` fingerprints server-resident tracks with fpcalc (`DOCKFLOW_FPCALC`) and looks up AcoustID with the account key from Keychain → Service keys; matches apply through auto-tag; missing key/binary are named errors
 - [x] Cover art fetch from MusicBrainz Cover Art Archive — front-1200 by release ID (slice 29)
 - [x] Lyrics fetch from LRCLIB (synced where available)
 - [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed)
@@ -597,7 +597,7 @@ discovery and listening history, for anyone.
 - [x] Loudness analysis (LUFS, true peak) for normalisation
 - [x] BPM detection
 - [x] Musical key detection (Camelot notation)
-- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `src/lib/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
+- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `packages/client/src/lib/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
 - [x] Waveform peaks generation (overview + detailed)
 - [ ] Fingerprinting for dedupe/identify
 - [ ] Stem separation (vocals/drums/bass/other) for karaoke/remix

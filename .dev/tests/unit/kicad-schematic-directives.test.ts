@@ -5,7 +5,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   autoPlaceRemainingUnits,
   classifySchematicText,
@@ -17,9 +17,9 @@ import {
   swapPins,
   swappablePinGroups,
   updateNetClassDirective,
-} from '../../../src/lib/kicad/schematic-directives';
-import { placeSymbolUnit } from '../../../src/lib/kicad/schematic-symbols';
-import { BUILTIN_SYMBOLS } from '../../../src/lib/kicad/symbol-library';
+} from '../../../packages/client/src/lib/kicad/schematic-directives';
+import { placeSymbolUnit } from '../../../packages/client/src/lib/kicad/schematic-symbols';
+import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
 
 const def = (libId: string) => {
   const found = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === libId);

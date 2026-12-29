@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { parseCssColor } from '../../../src/lib/color/parse-css-color';
-import { contrastRatio } from '../../../src/lib/contrast/contrast-ratio';
-import { legibleIconColour } from '../../../src/lib/icon-pack/legible-icon-colour';
+import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
+import { contrastRatio } from '../../../packages/client/src/lib/contrast/contrast-ratio';
+import { legibleIconColour } from '../../../packages/client/src/lib/icon-pack/legible-icon-colour';
 
 const WHITE = { r: 255, g: 255, b: 255, a: 1 };
 const NEAR_BLACK = { r: 17, g: 17, b: 17, a: 1 };

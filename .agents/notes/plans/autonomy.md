@@ -47,7 +47,7 @@ main stays green — that is what makes max parallel survivable.)
 | Golden eval runner (validate/aggregate/regression/append) | `.dev/scripts/golden-eval.ts`, `.agents/notes/requirements/golden-eval-runs.md` |
 | Visual regression, reviewed baselines only | `.dev/scripts/visual-regression.ts`, `.dev/tests/visual/` |
 | Import boundaries (client/server/db/lib zones, in verify) | `.dev/scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
-| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `.dev/scripts/`, `.dev/tests/`; resource-pack notes live in `.agents/notes/resourcepacks.md`, packs are data only |
+| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `packages/client/src/{server,components,lib,panels}/AGENTS.md`, `.dev/scripts/`, `.dev/tests/`; resource-pack notes live in `.agents/notes/resourcepacks.md`, packs are data only |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `.dev/scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `.dev/scripts/hotspot-rank.ts` |
 | Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `.dev/scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
@@ -161,7 +161,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    widened to `?: T | undefined` in hairline/react-bits (+ ToolbarAction
    / TooltipOptions), measured 864 → 521 diagnostics on the branch.
    Server-boundary slice 2026-12-27: `omitUndefined`
-   (`src/lib/omit-undefined.ts`) strips explicit-undefined keys at
+   (`packages/client/src/lib/omit-undefined.ts`) strips explicit-undefined keys at
    Octokit/image/kicad/illustrator call boundaries, and the image,
    kicad and illustrator model interfaces accept `?: T | undefined`
    for zod-produced data; measured 648 → 460 on current main (the
@@ -244,7 +244,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    title optional, ZonesSection copperLayerNames argument and an
    illustrator anchor-point shadowing bug fixed. Full-tree tsc
    OOM-killed under parallel load, so measurement is chunked:
-   src/server chunk 186 -> 0 diagnostics with the flag on; lib
+   packages/server/src chunk 186 -> 0 diagnostics with the flag on; lib
    chunk 103 diagnostics addressed (CSS side-effect artefacts
    excluded). Baseline stays 347 until a quiet-tree full
    measurement shrinks it — never raised.
@@ -269,7 +269,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    noUncheckedIndexedAccess 13,286.
    Slice 11 2026-12-28: measured 19,486 tree-wide, 12,412 vendored
    (hairline 3,457 + react-bits 8,955). Adoption path: flag on in
-   tsconfig.app.json (src/scripts/tests, vendor excluded; imported
+   tsconfig.app.json (packages/client/src/scripts/tests, vendor excluded; imported
    vendor subset still checked, 23), tsconfig.vendor.json checks
    vendor without the flag, strict-plus measures the app config.
    Non-vendor mass 7,074 by area: tests 1,481, cad 1,281,
@@ -283,15 +283,15 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    excluded, baseline entry deleted, typecheck = app + vendor.
 4. **Type-aware lint + import boundaries** — boundaries DONE
    2026-12-27 without a dependency: `.dev/scripts/import-boundaries.ts`
-   zones src/ into client/server/db/lib and fails verify on runtime
+   zones packages/client/src/ into client/server/db/lib and fails verify on runtime
    server/db/`node:` imports from client or shared lib (type-only
    `AppRouter` contract stays legal), server importing client zones,
    or db importing either; one allowlisted server-only lib file
-   (`src/lib/blender/export-gltf.ts` → `node:zlib`) in
+   (`packages/client/src/lib/blender/export-gltf.ts` → `node:zlib`) in
    `import-boundaries-baseline.json`, shrink-only. Type-aware lint
    spike DONE 2026-12-28 (the maintainer approved): no new dependency —
    Biome's nursery `noFloatingPromises` (types domain) measured
-   7 findings across src/scripts/tests (3,745 files, ~24s), all 7
+   7 findings across packages/client/src/scripts/tests (3,745 files, ~24s), all 7
    fixed (void IIFEs, exitFullscreen catch, illustrator renderer
    catch). Gate: `bun run lint:type-aware`
    (`biome.type-aware.json` extends base, rule = error), kept out
@@ -391,7 +391,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     not line coverage). Vendor (hairline/react-bits), generated,
     test and smoke files excluded. This is the picker for the
     1-in-5 debt slots; first run surfaced IllustratorPanel,
-    `src/lib/layout.ts` and `src/server/sheet-calc.ts`. Scores are
+    `packages/client/src/lib/layout.ts` and `packages/server/src/sheet-calc.ts`. Scores are
     relative within a run only.
 
 13. **Flaky-test quarantine** — DONE 2026-12-27:

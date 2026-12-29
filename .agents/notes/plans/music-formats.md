@@ -4,7 +4,7 @@ Contract for the Formats & codecs parity section
 (`.agents/notes/requirements/music.md`), previously 0 checked despite playback and
 quality transcodes existing since slices 1/19.
 
-## Pure engine — `src/lib/music-formats.ts`
+## Pure engine — `packages/client/src/lib/music-formats.ts`
 
 - `AUDIO_FORMATS`: catalogue as data. Each entry: id, label,
   extensions, MIME type, ffprobe codec names, lossless flag, and
@@ -38,7 +38,7 @@ quality transcodes existing since slices 1/19.
 - `channelLayout(channels)`: mono/stereo/5.1/7.1 naming and whether
   a stereo downmix applies for browser playback.
 
-## Server — `src/server/music-formats.ts` (auto-MCP)
+## Server — `packages/server/src/music-formats.ts` (auto-MCP)
 
 - `music.formatCatalogue` — catalogue + transcode profiles.
 - `music.trackFormatInfo({ trackId })` — owned track only; when the

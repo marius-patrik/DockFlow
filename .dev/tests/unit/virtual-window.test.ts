@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { nextRenderCount, RENDER_CHUNK } from '../../../src/lib/perf/next-render-count';
-import { scrollTopForIndex } from '../../../src/lib/perf/scroll-top-for-index';
-import { virtualWindow } from '../../../src/lib/perf/virtual-window';
+import {
+  nextRenderCount,
+  RENDER_CHUNK,
+} from '../../../packages/client/src/lib/perf/next-render-count';
+import { scrollTopForIndex } from '../../../packages/client/src/lib/perf/scroll-top-for-index';
+import { virtualWindow } from '../../../packages/client/src/lib/perf/virtual-window';
 
 describe('virtualWindow (shared long-list engine, TODO row 45)', () => {
   test('a 20k-row list mounts only the viewport plus overscan', () => {

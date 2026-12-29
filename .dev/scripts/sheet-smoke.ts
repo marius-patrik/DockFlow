@@ -1,7 +1,7 @@
-import { searchSheetFunctions } from '../../src/lib/sheet-function-catalogue';
-import { blankWorkbook } from '../../src/lib/sheet-model';
-import { calculateWorkbook } from '../../src/server/sheet-calc';
-import { workbookToXlsx, xlsxToWorkbook } from '../../src/server/sheet-xlsx';
+import { searchSheetFunctions } from '../../packages/client/src/lib/sheet-function-catalogue';
+import { blankWorkbook } from '../../packages/client/src/lib/sheet-model';
+import { calculateWorkbook } from '../../packages/server/src/sheet-calc';
+import { workbookToXlsx, xlsxToWorkbook } from '../../packages/server/src/sheet-xlsx';
 
 function assert(condition: unknown, label: string) {
   if (!condition) throw new Error(`FAIL: ${label}`);
@@ -47,8 +47,11 @@ assert(
 console.log('sheet smoke: all ok');
 
 // Slice 2: functions, CSV/TSV, templates, statistics
-import { delimitedToWorkbook, workbookToDelimited } from '../../src/server/sheet-csv';
-import { workbookFromTemplate, workbookStatistics } from '../../src/server/sheet-templates';
+import { delimitedToWorkbook, workbookToDelimited } from '../../packages/server/src/sheet-csv';
+import {
+  workbookFromTemplate,
+  workbookStatistics,
+} from '../../packages/server/src/sheet-templates';
 
 const wb2 = blankWorkbook('Slice2');
 wb2.sheets['sheet-1']!.cellData = {
@@ -110,8 +113,11 @@ assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
 console.log('sheet slice2 smoke: all ok');
 
 // Slice 3: defined names, conditional formatting, data validation
-import { isValidDefinedName } from '../../src/lib/sheet-model';
-import { evaluateConditionalFormats, evaluateDataValidations } from '../../src/server/sheet-rules';
+import { isValidDefinedName } from '../../packages/client/src/lib/sheet-model';
+import {
+  evaluateConditionalFormats,
+  evaluateDataValidations,
+} from '../../packages/server/src/sheet-rules';
 
 const wb3 = blankWorkbook('Slice3');
 const s3 = wb3.sheets['sheet-1']!;
@@ -215,7 +221,7 @@ import {
   checkCompatibility,
   inspectWorkbook,
   removePersonalInfo,
-} from '../../src/lib/sheet-workbook-file';
+} from '../../packages/client/src/lib/sheet-workbook-file';
 
 const wb6 = blankWorkbook('Slice6');
 wb6.properties = { title: 'Budget 2027', author: 'Ada', tags: 'finance', category: 'Reports' };
@@ -247,7 +253,7 @@ import {
   goToSpecial,
   replaceInWorkbook,
   resolveGoTo,
-} from '../../src/lib/sheet-find-replace';
+} from '../../packages/client/src/lib/sheet-find-replace';
 
 const wb7 = blankWorkbook('Slice7');
 const sheet7 = wb7.sheets[wb7.sheetOrder[0]!]!;
@@ -278,7 +284,7 @@ import {
   setAutoFilter,
   sortRange,
   textToColumns,
-} from '../../src/lib/sheet-sort-filter';
+} from '../../packages/client/src/lib/sheet-sort-filter';
 
 const wb8 = blankWorkbook('Slice8');
 const sheet8 = wb8.sheets[wb8.sheetOrder[0]!]!;
@@ -318,7 +324,7 @@ import {
   fillRange,
   pasteCells,
   seriesFill,
-} from '../../src/lib/sheet-clipboard';
+} from '../../packages/client/src/lib/sheet-clipboard';
 
 const wb9 = blankWorkbook('Slice9');
 const sheet9 = wb9.sheets[wb9.sheetOrder[0]!]!;
@@ -359,7 +365,7 @@ import {
   renameSheet,
   setColumnWidth,
   setSheetTabColor,
-} from '../../src/lib/sheet-structure';
+} from '../../packages/client/src/lib/sheet-structure';
 
 const wb10 = blankWorkbook('Slice10');
 const sheet10 = wb10.sheets[wb10.sheetOrder[0]!]!;
@@ -405,7 +411,7 @@ import {
   formatCatalogue,
   mergeCells,
   previewNumberFormat,
-} from '../../src/lib/sheet-format';
+} from '../../packages/client/src/lib/sheet-format';
 
 const wb11 = blankWorkbook('Slice11');
 const sheet11 = wb11.sheets[wb11.sheetOrder[0]!]!;
@@ -455,7 +461,7 @@ import {
   tableStyleCatalogue,
   upsertCellStyle,
   upsertTableStyle,
-} from '../../src/lib/sheet-styles';
+} from '../../packages/client/src/lib/sheet-styles';
 
 const wb12 = blankWorkbook('Slice12');
 const sheet12 = wb12.sheets[wb12.sheetOrder[0]!]!;
@@ -510,7 +516,7 @@ import {
   listTables,
   setCalculatedColumn,
   setTableOptions,
-} from '../../src/lib/sheet-tables';
+} from '../../packages/client/src/lib/sheet-tables';
 
 const wb13 = blankWorkbook('Slice13');
 const sheet13 = wb13.sheets[wb13.sheetOrder[0]!]!;
@@ -541,7 +547,7 @@ import {
   outlineInfo,
   removeSubtotals,
   setGroupCollapsed,
-} from '../../src/lib/sheet-outline';
+} from '../../packages/client/src/lib/sheet-outline';
 
 const wb14 = blankWorkbook('Slice14');
 const sheet14 = wb14.sheets[wb14.sheetOrder[0]!]!;
@@ -587,8 +593,8 @@ import {
   listHyperlinks,
   resolveHyperlink,
   setHyperlink,
-} from '../../src/lib/sheet-links';
-import { insertSymbol, searchSymbols } from '../../src/lib/sheet-symbols';
+} from '../../packages/client/src/lib/sheet-links';
+import { insertSymbol, searchSymbols } from '../../packages/client/src/lib/sheet-symbols';
 
 const wb15 = blankWorkbook('Slice15');
 const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
@@ -644,7 +650,7 @@ import {
   setPageSetup,
   setPrintArea,
   setPrintTitles,
-} from '../../src/lib/sheet-page-setup';
+} from '../../packages/client/src/lib/sheet-page-setup';
 
 const wb16 = blankWorkbook('Slice16');
 const sheet16 = wb16.sheets[wb16.sheetOrder[0]!]!;
@@ -689,8 +695,13 @@ assert(copyPageSetup(setup16, {}).copiedTo.length === 0, 'slice16 copy with one 
 console.log('sheet slice16 smoke: all ok');
 
 // Slice 17: Page Layout > Themes.
-import { applyTheme, saveCustomTheme, setThemeColors, themeInfo } from '../../src/lib/sheet-themes';
-import { buildThemeFile, parseThemeFile } from '../../src/server/sheet-theme-file';
+import {
+  applyTheme,
+  saveCustomTheme,
+  setThemeColors,
+  themeInfo,
+} from '../../packages/client/src/lib/sheet-themes';
+import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
 
 const wb17 = blankWorkbook('Slice17');
 const sheet17 = wb17.sheets[wb17.sheetOrder[0]!]!;
@@ -738,7 +749,7 @@ import {
   cellStyleCatalogue as namedCellStyleCatalogue,
   upsertCellStyle as upsertCellStyle15,
   upsertCellStyle as upsertNamedCellStyle,
-} from '../../src/lib/sheet-cell-styles';
+} from '../../packages/client/src/lib/sheet-cell-styles';
 
 {
   const wb15 = blankWorkbook('Slice15');

@@ -5,7 +5,7 @@ Stacked on slice 20 (PR #124) / slice 19 (PR #113); PR into dev.
 
 ## Contract
 
-- Server ETS engine `src/server/sheet-forecast.ts`: additive Holt-Winters
+- Server ETS engine `packages/server/src/sheet-forecast.ts`: additive Holt-Winters
   (level/trend/seasonal), alpha/beta/gamma fitted by SSE grid search.
   Seasonality: 0 = none, 1 = detect (period scan, kept only when it beats
   the non-seasonal fit), >1 = manual period. Data completion: 0 = zeros,

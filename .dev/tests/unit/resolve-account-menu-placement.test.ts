@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveAccountMenuPlacement } from '../../../src/lib/account-menu/resolve-account-menu-placement';
+import { resolveAccountMenuPlacement } from '../../../packages/client/src/lib/account-menu/resolve-account-menu-placement';
 
 describe('resolveAccountMenuPlacement', () => {
   test('sidebar menu opens away from its window edge', () => {

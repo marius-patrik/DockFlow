@@ -1,11 +1,10 @@
 # Dockflow backup / restore
 
-Logical backups of the PostgreSQL database: `pg_dump` custom format plus a
-JSON manifest sidecar with the dump's SHA-256. Restore verifies the manifest,
-size, checksum and archive table of contents before it touches the target,
-and refuses unsafe targets by default. Issues: #341 (backup/restore +
-production serving), #337 (production migrations / PITR; this is the
-logical-backup half — see "Limits").
+Two layers: logical backups (`pg_dump` custom format plus a JSON manifest
+sidecar with the dump's SHA-256; restore verifies manifest, size, checksum
+and archive table of contents before it touches the target) and physical
+point-in-time recovery (base backups + continuous WAL archiving, § PITR).
+Issues: #341 (backup/restore + production serving), #337 (PITR).
 
 ## Requirement: PostgreSQL client tools
 
@@ -116,11 +115,51 @@ host's own scheduler (Task Scheduler / launchd / cron) against that
 host's database — the scaffold does not run backups, and a backup
 timer on another machine only covers the database it can reach.
 
+## PITR (WAL archiving + point-in-time recovery, #337)
+
+Configuration is environment-only: `DOCKFLOW_PITR_DIR` (required,
+absolute; base backups live here), `DOCKFLOW_PITR_WAL_DIR` (default
+`$DOCKFLOW_PITR_DIR/wal`), `DOCKFLOW_PITR_RETENTION_DAYS` (default 14),
+`DOCKFLOW_PITR_ARCHIVE_TIMEOUT_SEC` (60), `DOCKFLOW_PITR_MAX_WAL_SENDERS`
+(4), `DOCKFLOW_PITR_WAL_KEEP_SIZE` (1GB).
+
+```sh
+export DOCKFLOW_PITR_DIR=/var/backups/dockflow-pitr
+# 1. Server settings (apply to postgresql.conf, restart PostgreSQL):
+bun .dev/scripts/pitr.ts config
+# 2. Base backup (pg_basebackup; manifest sidecar with start WAL):
+bun .dev/scripts/pitr.ts base-backup --source-url postgres://dockflow:…@127.0.0.1:5432/dockflow
+# 3. Restore to a point in time (dry-run plan first, then --yes):
+bun .dev/scripts/pitr.ts restore --base $DOCKFLOW_PITR_DIR/base-<timestamp> \
+  --target-dir /var/lib/postgresql/dockflow-restore \
+  --target time:2026-12-29T12:30:00Z --port 5544
+bun .dev/scripts/pitr.ts restore … --yes
+#    then start PostgreSQL on the target dir: it replays archived WAL
+#    to the target and promotes. Targets: time:<ISO>, lsn:<X/Y>,
+#    name:<restore point>, immediate.
+# 4. Retention (newest base backup always kept):
+bun .dev/scripts/pitr.ts prune          # plan
+bun .dev/scripts/pitr.ts prune --yes
+```
+
+`archive_command` refuses to overwrite an archived segment (collision =
+corruption or two clusters sharing one archive). Restore refuses
+non-empty targets and targets inside the backup/archive trees. The
+daily `dockflow-pitr.timer` (`.dev/ops/backup/`, rendered by
+ensure-stack) takes a base backup and prunes; copy the PITR directory
+off-host for disk-loss coverage, and run the drill after PostgreSQL
+upgrades:
+
+```sh
+bun .dev/scripts/pitr-drill.ts   # throwaway cluster: base backup ->
+                                 # WAL archive -> restore to target time
+```
+
 ## Limits (honest scope)
 
-- Logical backup only: restore point = backup time. WAL archiving /
-  point-in-time recovery is the #337 remainder, scheduled after the
-  current fix freeze.
+- Logical backup restore point = backup time; PITR covers the window
+  between base backups as long as WAL archiving keeps up — monitor
+  archive failures (`pg_stat_archiver`) in production.
 - One database per backup; roles/grants are not dumped (`--no-owner
   --no-acl`), so the target role must already exist.
 - Backups are unencrypted files containing full database contents; store

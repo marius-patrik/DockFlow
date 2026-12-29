@@ -12,7 +12,7 @@ This file adds only layout classification; keep it short.
 - `.dev/ops/` — deployment from a checkout: host scaffold,
   systemd templates, backup and tunnel (`.dev/ops/README.md`).
   It does not ship in the packaged server archive.
-- Runtime code the server spawns lives under `src/server/` and
-  ships in the server archive; nothing under `src/` imports or
+- Runtime code the server spawns lives under `packages/server/src/` and
+  ships in the server archive; nothing under `packages/client/src/` imports or
   spawns a path under `.dev/` (guarded by
   `.dev/tests/unit/runtime-files.test.ts`).

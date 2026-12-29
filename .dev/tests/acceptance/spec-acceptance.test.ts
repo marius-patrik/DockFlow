@@ -11,7 +11,7 @@ import {
   contextBodyBytes,
   isSensitiveContextItem,
   makeContextItem,
-} from '../../../src/lib/context-bus-core';
+} from '../../../packages/client/src/lib/context-bus-core';
 
 const item = (body: string, path?: string) =>
   makeContextItem({
@@ -46,6 +46,6 @@ describe('context bus spec', () => {
     expect(isSensitiveContextItem(item('x', 'config/.env.local'))).toBe(true);
     expect(isSensitiveContextItem(item('x', 'data/secrets.db'))).toBe(true);
     expect(isSensitiveContextItem(item('x', '.env.example'))).toBe(false);
-    expect(isSensitiveContextItem(item('x', 'src/index.ts'))).toBe(false);
+    expect(isSensitiveContextItem(item('x', 'packages/client/src/index.ts'))).toBe(false);
   });
 });

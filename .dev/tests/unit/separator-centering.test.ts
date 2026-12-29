@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
 
 describe('separator centering', () => {
   test('generic separator centres on the cross axis at full length by default', () => {
-    const source = read('src/components/ui/separator.tsx');
+    const source = read('packages/client/src/components/ui/separator.tsx');
     expect(source).toContain('self-center');
     expect(source).toContain('data-vertical:h-full');
     expect(source).toContain('data-horizontal:w-full');
@@ -17,8 +17,8 @@ describe('separator centering', () => {
     expect(inset?.dark).toBe('var(--shell-spacing)');
     expect(inset?.light).toBe('var(--shell-spacing)');
     for (const path of [
-      'src/components/shell-elements/part-02.tsx',
-      'src/components/GlobalToolbar.tsx',
+      'packages/client/src/components/shell-elements/part-02.tsx',
+      'packages/client/src/components/GlobalToolbar.tsx',
     ]) {
       expect(read(path)).toContain(
         'h-[calc(var(--chrome-element-height)-2*var(--separator-inset))]',
@@ -27,7 +27,7 @@ describe('separator centering', () => {
   });
 
   test('menu separators centre between rows with equal token margins', () => {
-    const css = read('src/index.css');
+    const css = read('packages/client/src/index.css');
     expect(css).toContain('[data-slot="command-separator"]');
     expect(css).toContain('margin-block: var(--menu-separator-spacing)');
     expect(css).toContain('margin-inline: calc(-1 * var(--menu-padding))');

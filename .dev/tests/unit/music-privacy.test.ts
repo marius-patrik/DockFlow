@@ -9,7 +9,7 @@ import {
   TokenBucket,
   validateClientRelPath,
   validateMusicUpload,
-} from '../../../src/lib/music-privacy';
+} from '../../../packages/client/src/lib/music-privacy';
 
 const bytes = (text: string) => [...text].map((char) => char.charCodeAt(0));
 const MP3 = [...bytes('ID3'), 4, 0, 0, 0, 0, 0, 0];

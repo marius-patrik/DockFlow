@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchRemotePdf, handlePdfRequest, pdfRouter } from '../../../src/server/pdf';
-import { annotationToClient } from '../../../src/server/pdf/annotation-to-client';
-import { assertPdfMagic } from '../../../src/server/pdf/assert-pdf-magic';
-import { pdfResponse } from '../../../src/server/pdf/pdf-response';
+import { fetchRemotePdf, handlePdfRequest, pdfRouter } from '../../../packages/server/src/pdf';
+import { annotationToClient } from '../../../packages/server/src/pdf/annotation-to-client';
+import { assertPdfMagic } from '../../../packages/server/src/pdf/assert-pdf-magic';
+import { pdfResponse } from '../../../packages/server/src/pdf/pdf-response';
 
 describe('pdf helpers', () => {
   test('router procedure names and order are unchanged', () => {

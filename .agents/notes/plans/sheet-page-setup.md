@@ -62,7 +62,7 @@ breaks) and unblocks the Printing section later. Background picture
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`): each worksheet gains `pageSetup`
+Model (`packages/client/src/lib/sheet-model.ts`): each worksheet gains `pageSetup`
 (defaulted via `blankPageSetup()`, old saves valid).
 
 ```ts
@@ -91,11 +91,11 @@ interface SheetPageSetup {
 }
 ```
 
-Pure engine `src/lib/sheet-page-setup.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-page-setup.ts` over `SheetWorkbook`
 (server-side processing rule), procedures in
-`src/server/sheet-page-setup-procedures.ts` spread into the sheet
+`packages/server/src/sheet-page-setup-procedures.ts` spread into the sheet
 router (auto-project as MCP tools), sidebar section
-`src/components/sheet/sheet-page-setup-section.tsx`, EN/CS/SK keys
+`packages/client/src/components/sheet/sheet-page-setup-section.tsx`, EN/CS/SK keys
 under `sheet.pageSetup.*`. The panel preserves `pageSetup` per sheet
 across Univer snapshots like tables/outline/hyperlinks.
 

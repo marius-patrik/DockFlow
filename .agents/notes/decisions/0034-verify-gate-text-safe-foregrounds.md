@@ -31,8 +31,8 @@ into `.agents/PLAN.md`.
   large bucket is one generic selector, not an enumeration of steps.
   Numeric `size={…}` props are legacy.
 - Document-content type sizes come from shared per-domain scales
-  (`SLIDE_FONT_SIZE` in `src/lib/slide-font.ts`,
-  `SHEET_STYLE_FONT_SIZE` in `src/lib/sheet-styles.ts`), never bare
+  (`SLIDE_FONT_SIZE` in `packages/client/src/lib/slide-font.ts`,
+  `SHEET_STYLE_FONT_SIZE` in `packages/client/src/lib/sheet-styles.ts`), never bare
   literals at call sites.
 - Baselines only shrink. A gate that cannot see a value (unparseable
   colour, split whats-new part files, fixture strings) is fixed to

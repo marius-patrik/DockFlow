@@ -29,7 +29,7 @@ with no profile special cases.
 - Resolution writes one `keybindings.overrides` update, so it
   persists localStorage + Postgres per account like every rebind.
 - Pure override computation lives in
-  `src/lib/keybinding-conflict/` (one function per file):
+  `packages/client/src/lib/keybinding-conflict/` (one function per file):
   `resolveBindingConflict` for replace/swap,
   `findDuplicateBindings` for the list markers.
 

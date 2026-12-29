@@ -56,7 +56,7 @@ exclude / blame) branches.
 
 ## Pure engines
 
-`src/lib/workbench-options/` gains one-function-per-file resolvers:
+`packages/client/src/lib/workbench-options/` gains one-function-per-file resolvers:
 `resolve-title-bar-style`, `resolve-editor-show-tabs`,
 `resolve-editor-actions-location`, `resolve-product-icon-theme`
 (product theme + ui pack → effective pack). Junk/missing values

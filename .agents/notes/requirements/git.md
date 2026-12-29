@@ -1,7 +1,7 @@
 # Source Control requirements (`git`)
 
 Status: done (PRD §5.3). Panel id `git` in the `PANEL_IDS` registry
-(`src/lib/layout/panel-ids.ts`).
+(`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 

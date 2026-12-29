@@ -23,7 +23,7 @@ import {
   subtitleCueCss,
   subtitleDirection,
   validateCues,
-} from '../../../src/lib/video-subtitles';
+} from '../../../packages/client/src/lib/video-subtitles';
 
 describe('video subtitles formats', () => {
   test('parses SRT/VTT/ASS/SBV/MPL2/TTML/MicroDVD/SubViewer', () => {

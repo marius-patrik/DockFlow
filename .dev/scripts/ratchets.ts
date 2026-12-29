@@ -1,7 +1,7 @@
 /**
  * Quality zero gates: defect counts must be zero in CI (2026-12-29: drop ratchets, CI requires zero). No baselines — a
  * nonzero count is a TODO item to fix, not a number to pin. Scope:
- * src/ minus vendored hairline/react-bits.
+ * packages/client/src/ minus vendored hairline/react-bits.
  *
  * Usage: bun .dev/scripts/ratchets.ts
  */
@@ -59,7 +59,11 @@ export const PATTERNS: Record<string, RegExp> = {
  * its primitives. Panel interiors have their own parity/audit queues;
  * shell styling must come from theme vars so every profile restyles it.
  */
-export const SHELL_GLOBS = ['src/App.tsx', 'src/components/*.tsx', 'src/components/ui/*.tsx'];
+export const SHELL_GLOBS = [
+  'packages/client/src/App.tsx',
+  'packages/client/src/components/*.tsx',
+  'packages/client/src/components/ui/*.tsx',
+];
 
 // Hex colours and numeric colour functions. Comment and placeholder=
 // lines are example copy, not styling, and are exempt.
@@ -124,7 +128,7 @@ export function judgeBiomeIgnores(
 }
 
 export function measureBiomeIgnores(): BiomeIgnoreVerdict {
-  const files = globSync('src/**/*.{ts,tsx,css}', { cwd: root }).filter(
+  const files = globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).filter(
     (f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'),
   );
   const found = files.flatMap((f) =>
@@ -137,7 +141,7 @@ export function measureQualityCounts(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
     Object.keys(PATTERNS).map((k) => [k, 0]),
   );
-  const files = globSync('src/**/*.{ts,tsx}', { cwd: root }).filter(
+  const files = globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root }).filter(
     (f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'),
   );
   for (const f of files) {

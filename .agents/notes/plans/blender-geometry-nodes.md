@@ -11,7 +11,7 @@ instances, named attributes, a spreadsheet readout and node
 warnings — the foundation every later §9 slice (curve/point/volume
 node breadth, simulation/repeat/foreach zones, tool groups) builds
 on. No new dependencies; the engine is pure TypeScript in
-`src/lib/blender/geometry-nodes.ts`, shared by server evaluation
+`packages/client/src/lib/blender/geometry-nodes.ts`, shared by server evaluation
 (authoritative) and the client viewport echo, exactly like the
 modifier stack and shader evaluator.
 

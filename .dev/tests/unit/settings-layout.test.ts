@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { KeybindingsEditor } from '../../../src/components/settings/KeybindingsEditor';
-import { SettingsForm } from '../../../src/components/settings/SettingsForm';
-import { SettingsNav } from '../../../src/components/settings/SettingsNav';
-import { registerCommand } from '../../../src/lib/keybindings';
+import { KeybindingsEditor } from '../../../packages/client/src/components/settings/KeybindingsEditor';
+import { SettingsForm } from '../../../packages/client/src/components/settings/SettingsForm';
+import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
+import { registerCommand } from '../../../packages/client/src/lib/keybindings';
 
 /**
  * Preferences layout verdicts: nav and content left-aligned, canonical

@@ -8,7 +8,7 @@ import {
   type MixTrackLike,
   tasteProfile,
   weekSeed,
-} from '../../../src/lib/music-dynamic-mixes';
+} from '../../../packages/client/src/lib/music-dynamic-mixes';
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
 const DAY = 86_400_000;

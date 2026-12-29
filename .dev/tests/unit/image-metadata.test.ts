@@ -23,7 +23,7 @@ import {
   stripJpegMetadata,
   stripPngMetadata,
   verifyProvenanceManifest,
-} from '../../../src/lib/image-metadata';
+} from '../../../packages/client/src/lib/image-metadata';
 
 const info = normaliseFileInfo({
   title: 'Žluťoučký & <kůň>',
