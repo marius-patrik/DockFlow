@@ -35,6 +35,7 @@ import { useSession } from '@/lib/auth-client';
 import { sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useKeyCommand } from '@/lib/keybindings';
+import { openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
@@ -580,10 +581,26 @@ export function GitPanel() {
   });
 
   if (!session || isUnauthorized(status.error)) return <SignInRequired />;
-  if (status.isPending) return <PanelLoading label="Loading source control…" />;
+  if (status.isPending)
+    return (
+      <PanelLoading
+        label="Loading source control…"
+        stage="Reading repository status…"
+        onCancel={() => void queryClient.cancelQueries({ queryKey: trpc.git.status.queryKey() })}
+      />
+    );
   if (status.isError) {
     return (
-      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
+      <PanelEmpty kind="offline" title="No git repository" description={status.error.message}>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button size="sm" onClick={() => void status.refetch()}>
+            Retry
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => openPanel('files')}>
+            Open Files
+          </Button>
+        </div>
+      </PanelEmpty>
     );
   }
 
@@ -612,13 +629,21 @@ export function GitPanel() {
           </div>
           <div className="min-h-0 flex-1">
             {selected ? (
-              <DiffView selected={selected} view={diffView} />
+              <DiffView
+                selected={selected}
+                view={diffView}
+                onSwitchToSide={() => setDiffView('side')}
+              />
             ) : (
               <PanelEmpty
                 kind="no-results"
                 title="No file selected"
                 description="Pick a staged, changed or untracked file on the left."
-              />
+              >
+                <Button size="sm" onClick={() => void status.refetch()}>
+                  Refresh changes
+                </Button>
+              </PanelEmpty>
             )}
           </div>
         </div>

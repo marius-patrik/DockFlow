@@ -51,12 +51,14 @@ export function ImportExportDialog({
   vaultKey,
   items,
   onImport,
+  onUndoImport,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vaultKey: Uint8Array | null;
   items: DecryptedItem[];
-  onImport: (items: ImportedItem[]) => Promise<number>;
+  onImport: (items: ImportedItem[]) => Promise<{ created: number; ids: string[] }>;
+  onUndoImport: (ids: string[]) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [exportPassword, setExportPassword] = useState('');
@@ -70,7 +72,7 @@ export function ImportExportDialog({
   const finishImport = async (imported: ImportedItem[], skipped = 0) => {
     setBusy(true);
     try {
-      const created = await onImport(imported);
+      const { created, ids } = await onImport(imported);
       toast.add({
         title:
           skipped > 0
@@ -83,6 +85,19 @@ export function ImportExportDialog({
                 defaultValue: 'Imported {{count}} items',
                 count: created,
               }),
+        actionProps:
+          ids.length > 0
+            ? {
+                children: t('keychain.import.undo', { defaultValue: 'Undo import' }),
+                onClick: () => {
+                  void onUndoImport(ids).then(() =>
+                    toast.add({
+                      title: t('keychain.import.undone', { defaultValue: 'Import undone' }),
+                    }),
+                  );
+                },
+              }
+            : undefined,
       });
       setPendingReport(null);
       onOpenChange(false);
@@ -96,14 +111,9 @@ export function ImportExportDialog({
     }
   };
 
-  /** Clean files import straight away; collisions get a report first. */
+  /** Every import previews first (UX §1): counts + sample titles, then choose. */
   const reviewImport = async (imported: ImportedItem[]) => {
-    const report = analyseImport(imported, items);
-    if (report.duplicates + report.conflicts === 0) {
-      await finishImport(imported);
-      return;
-    }
-    setPendingReport(report);
+    setPendingReport(analyseImport(imported, items));
   };
 
   const handleFile = async (file: File) => {
@@ -278,11 +288,11 @@ export function ImportExportDialog({
                     })}
                   </span>
                   {pendingReport.entries
-                    .filter((entry) => entry.status === 'conflict')
+                    .filter((entry) => entry.status !== 'duplicate')
                     .slice(0, 5)
                     .map((entry) => (
                       <span
-                        key={`${entry.item.title}-${entry.item.username}-${entry.status}`}
+                        key={`preview-${entry.item.title}-${entry.item.username}`}
                         className="truncate"
                       >
                         {entry.item.title}
@@ -317,6 +327,14 @@ export function ImportExportDialog({
                       {t('keychain.import.importEverything', {
                         defaultValue: 'Import everything',
                       })}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => setPendingReport(null)}
+                    >
+                      {t('keychain.import.cancelPreview', { defaultValue: 'Cancel' })}
                     </Button>
                   </span>
                 </AlertDescription>

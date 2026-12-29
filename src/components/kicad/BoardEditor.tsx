@@ -463,7 +463,16 @@ export function BoardEditor(props: BoardEditorProps) {
               kind="nothing-yet"
               title="PCB layout"
               description="Update PCB from schematic (File menu) to import footprints with nets, or place footprints from the library. Route tracks pad to pad; ratsnest and DRC update live."
-            />
+            >
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => setTool('outline')}>
+                  Draw board outline
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setTool('select')}>
+                  Select tool
+                </Button>
+              </div>
+            </PanelEmpty>
           </div>
         )}
         <div className="absolute right-2 bottom-2 flex items-center gap-1">

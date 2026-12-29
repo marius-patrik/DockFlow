@@ -32,7 +32,8 @@ export interface KeychainDialogsProps {
   setImportExportOpen: (open: boolean) => void;
   vaultKey: Uint8Array | null;
   items: DecryptedItem[];
-  importItems: (imported: ImportedItem[]) => Promise<number>;
+  importItems: (imported: ImportedItem[]) => Promise<{ created: number; ids: string[] }>;
+  undoImport: (ids: string[]) => Promise<void>;
   clipboardClearSeconds: number;
   deleteTarget: VaultItemRecord | null;
   setDeleteTarget: (record: VaultItemRecord | null) => void;
@@ -59,6 +60,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
     vaultKey,
     items,
     importItems,
+    undoImport,
     clipboardClearSeconds,
     deleteTarget,
     setDeleteTarget,
@@ -87,6 +89,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
         vaultKey={vaultKey}
         items={items}
         onImport={importItems}
+        onUndoImport={undoImport}
       />
       <AlertDialog
         open={deleteTarget !== null}

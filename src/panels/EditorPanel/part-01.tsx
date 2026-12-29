@@ -700,7 +700,16 @@ export function RealFileEditor({ path }: { path: string }) {
 
   if (isSessionPending) return <PanelLoading label={`Loading ${path}…`} />;
   if (!session || isUnauthorized(file.error)) return <SignInRequired />;
-  if (file.isPending) return <PanelLoading label={`Loading ${path}…`} />;
+  if (file.isPending)
+    return (
+      <PanelLoading
+        label={`Loading ${path}…`}
+        stage={`Reading ${path} from the workspace…`}
+        onCancel={() =>
+          void queryClient.cancelQueries({ queryKey: trpc.files.read.queryKey({ path }) })
+        }
+      />
+    );
   if (file.isError) {
     return (
       <PanelError

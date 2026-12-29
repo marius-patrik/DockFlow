@@ -576,7 +576,16 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
               kind="nothing-yet"
               title="Schematic"
               description="Pick a symbol from the library, click to place it, then wire pins together. Import a .kicad_sch from the File menu."
-            />
+            >
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => setTool('wire')}>
+                  Draw a wire
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setTool('select')}>
+                  Select tool
+                </Button>
+              </div>
+            </PanelEmpty>
           </div>
         )}
         {inlineEdit && (

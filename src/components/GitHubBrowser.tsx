@@ -376,7 +376,16 @@ export function GitHubBrowser({
               kind="no-results"
               title={t('repository.selectRepository')}
               description={t('repository.selectRepositoryDescription')}
-            />
+            >
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => navigate({ kind: 'explore' })}>
+                  {t('repository.explore', { defaultValue: 'Explore repositories' })}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => navigate({ kind: 'search' })}>
+                  {t('repository.searchGitHub', { defaultValue: 'Search GitHub' })}
+                </Button>
+              </div>
+            </PanelEmpty>
           )}
         </div>
       </div>

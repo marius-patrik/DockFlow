@@ -642,11 +642,12 @@ export default {
     percyAgent: 'Assistant',
     sampleTitle: 'Vyzkoušejte ukázkový pracovní prostor',
     sampleHint:
-      'Vytvoří jasně označenou složku „Sample workspace“ s ukázkovým dokumentem, diagramem a tabulkou. Až budete hotovi, smažete ji jedním kliknutím.',
+      'Vytvoří jasně označenou složku „Sample workspace“ s ukázkovým dokumentem, diagramem a tabulkou, ukázkový chat a skutečnou databázovou tabulku. Až budete hotovi, vše smažete jedním kliknutím.',
     sampleCreate: 'Vytvořit ukázkový pracovní prostor',
     sampleDelete: 'Smazat ukázkový pracovní prostor',
     sampleCreated: 'Ukázkový pracovní prostor vytvořen',
-    sampleCreatedHint: 'Otevřete Welcome.md, Flow.mmd a Tasks.csv a vyzkoušejte každý panel.',
+    sampleCreatedHint:
+      'Otevřete Welcome.md, Flow.mmd, Tasks.csv, ukázkový chat a tabulku sample_tasks a vyzkoušejte každý panel.',
     sampleDeleted: 'Ukázkový pracovní prostor smazán',
     sampleFailed: 'Ukázkový pracovní prostor se nezdařil',
   },
