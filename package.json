@@ -6,7 +6,7 @@
   "scripts": {
     "build": "rsbuild build",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "bun run .dev/scripts/db-migrate.ts",
     "db:push": "bun run .dev/scripts/db-push.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "rsbuild dev",

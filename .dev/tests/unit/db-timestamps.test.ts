@@ -1,0 +1,94 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { getTableColumns, getTableName, is } from 'drizzle-orm';
+import { PgTable } from 'drizzle-orm/pg-core';
+import * as authSchema from '../../../src/db/auth-schema';
+import { migratorUrl } from '../../../src/db/migrator-url';
+import * as schema from '../../../src/db/schema';
+import { UPDATED_AT_TABLES, updatedAtTriggerSql } from '../../../src/db/updated-at-trigger-sql';
+import { migratorLockSql } from '../../scripts/db-migrate';
+
+/**
+ * database.md §13/§5/§21: auth instants are timestamptz, the migrator
+ * session runs in UTC as `dockflow-migrator` under an advisory lock,
+ * and every `updated_at` table carries the DB trigger that stamps
+ * writers which leave the column unchanged.
+ */
+describe('auth timestamptz (database.md §13)', () => {
+  test('every Better Auth timestamp column is timestamptz', () => {
+    const columns = Object.values(authSchema)
+      .filter((value) => is(value, PgTable))
+      .flatMap((table) =>
+        Object.values(getTableColumns(table))
+          .filter((column) => column.columnType === 'PgTimestamp')
+          .map((column) => ({
+            table: getTableName(table),
+            name: column.name,
+            withTimezone: (column as { withTimezone?: boolean }).withTimezone,
+          })),
+      );
+    expect(columns.length).toBe(14);
+    for (const column of columns) {
+      expect(column.withTimezone, `${column.table}.${column.name}`).toBe(true);
+    }
+  });
+});
+
+describe('migrator session (database.md §13/§21)', () => {
+  test('migrator URL sets UTC and application_name, migrator role first', () => {
+    const url = new URL(
+      migratorUrl({
+        MIGRATION_DATABASE_URL: 'postgres://migrator@db:5432/dockflow',
+        DATABASE_URL: 'postgres://app@db:5432/dockflow',
+      }),
+    );
+    expect(url.username).toBe('migrator');
+    expect(url.searchParams.get('options')).toBe(
+      '-c TimeZone=UTC -c application_name=dockflow-migrator',
+    );
+  });
+
+  test('existing options are preserved and the lock SQL is symmetric', () => {
+    const url = new URL(
+      migratorUrl({ DATABASE_URL: 'postgres://app@db/dockflow?options=-c%20search_path%3Dapp' }),
+    );
+    expect(url.searchParams.get('options')).toContain('search_path=app');
+    expect(url.searchParams.get('options')).toContain('TimeZone=UTC');
+    const { lock, unlock } = migratorLockSql();
+    expect(lock).toBe("select pg_advisory_lock(hashtext('dockflow-migrator'))");
+    expect(unlock).toBe("select pg_advisory_unlock(hashtext('dockflow-migrator'))");
+  });
+});
+
+describe('updated_at trigger (database.md §13)', () => {
+  test('registry matches every schema table carrying updated_at', () => {
+    const tables = [...Object.values(schema), ...Object.values(authSchema)]
+      .filter((value) => is(value, PgTable))
+      .filter((table) => getTableColumns(table).updatedAt !== undefined)
+      .map((table) => getTableName(table));
+    expect([...new Set(tables)].sort()).toEqual([...UPDATED_AT_TABLES].sort());
+  });
+
+  test('trigger SQL stamps only unchanged updated_at, per registry table', () => {
+    const sql = updatedAtTriggerSql();
+    expect(sql).toContain('NEW.updated_at IS NOT DISTINCT FROM OLD.updated_at');
+    expect(sql).toContain('NEW.updated_at = now()');
+    for (const table of UPDATED_AT_TABLES) {
+      expect(sql).toContain(`CREATE TRIGGER ${table}_set_updated_at BEFORE UPDATE ON "${table}"`);
+    }
+  });
+
+  test('checked-in migration carries the trigger SQL', () => {
+    const migration = readFileSync(
+      path.join(
+        import.meta.dir,
+        '../../../src/server/db/migrations/0007_auth_timestamptz_updated_at_trigger.sql',
+      ),
+      'utf8',
+    );
+    expect(migration).toContain('timestamp with time zone');
+    expect(migration).toContain('dockflow_set_updated_at()');
+    expect(migration.match(/CREATE TRIGGER/g)?.length).toBe(UPDATED_AT_TABLES.length);
+  });
+});

@@ -50,6 +50,13 @@
       "when": 1798551614103,
       "tag": "0006_jsonb_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798551733088,
+      "tag": "0007_auth_timestamptz_updated_at_trigger",
+      "breakpoints": true
     }
   ]
 }
