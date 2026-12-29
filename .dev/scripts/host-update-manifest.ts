@@ -54,7 +54,7 @@ const CHANNELS: HostUpdateChannel[] = ['stable', 'dev', 'pinned'];
 /** Server archives + web tarball are the host-installable assets. */
 const HOST_ASSET = /^dockflow-(server|web)-/;
 
-export function isHostUpdateAsset(name: string): boolean {
+function isHostUpdateAsset(name: string): boolean {
   return HOST_ASSET.test(name) && !name.endsWith('.sig');
 }
 

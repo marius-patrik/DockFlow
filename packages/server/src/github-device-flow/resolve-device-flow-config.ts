@@ -30,7 +30,7 @@ export interface GithubDeviceFlowConfig {
   defaultHostname: string;
 }
 
-export const DEFAULT_DEVICE_FLOW_SCOPES = ['workflow', 'read:user', 'user:email', 'project'];
+const DEFAULT_DEVICE_FLOW_SCOPES = ['workflow', 'read:user', 'user:email', 'project'];
 
 const SCOPE = /^[A-Za-z0-9][A-Za-z0-9:_-]*$/;
 
