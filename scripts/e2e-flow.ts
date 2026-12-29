@@ -75,10 +75,40 @@ try {
     consoleErrors.push(message.text().slice(0, 200));
   });
   const authResponses: string[] = [];
-  page.on('response', (response: { url: () => string; status: () => number }) => {
-    if (response.url().includes('/api/auth/'))
-      authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
-  });
+  // Failed responses named with method, URL and a body snippet: the
+  // browser console error for a 500 ("Failed to load resource: the
+  // server responded with a status of 500") carries no URL, so a
+  // console-clean FAIL alone cannot identify the endpoint that broke
+  // (CI headless, 2026-12-29: panel Preferences console clean, 500,
+  // endpoint unnamed in both the flow log and the server log).
+  const badResponses: string[] = [];
+  page.on(
+    'response',
+    (response: {
+      url: () => string;
+      status: () => number;
+      request: () => { method: () => string };
+      text: () => Promise<string>;
+    }) => {
+      if (response.url().includes('/api/auth/'))
+        authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
+      if (response.status() < 400) return;
+      // The sign-in probe against a not-yet-created test account gets
+      // the expected 401 the flow then handles by creating the
+      // account (same exclusion as the console handler above).
+      if (response.status() === 401 && response.url().includes('/api/auth/')) return;
+      const label = `${response.status()} ${response.request().method()} ${response.url()}`;
+      badResponses.push(label);
+      const index = badResponses.length - 1;
+      void response
+        .text()
+        .then((body) => {
+          const snippet = body.replace(/\s+/g, ' ').trim().slice(0, 300);
+          if (snippet) badResponses[index] = `${label} — ${snippet}`;
+        })
+        .catch(() => undefined);
+    },
+  );
   // Terminal PTY output frames: the WebGL renderer keeps no DOM rows
   // to probe, and the PTY may run on another host (desktop client),
   // so the echo round-trip asserts on the wire output itself.
@@ -593,14 +623,20 @@ try {
   // DOCKFLOW_E2E_SCREENSHOT_DIR is set, console blockers named per panel.
   const screenshotDir = process.env.DOCKFLOW_E2E_SCREENSHOT_DIR;
   for (const panel of E2E_PANELS) {
-    const errorsBefore = pageErrors.length + consoleErrors.length;
+    const pageBefore = pageErrors.length;
+    const consoleBefore = consoleErrors.length;
+    const badBefore = badResponses.length;
     await openPanel(panel.title, async () => (await bodyText()).includes(panel.probe));
     if (screenshotDir) {
       await page
         .screenshot({ path: path.join(screenshotDir, `panel-${panel.id}.png`) })
         .catch(() => undefined);
     }
-    const newErrors = [...pageErrors, ...consoleErrors].slice(errorsBefore);
+    const newErrors = [
+      ...pageErrors.slice(pageBefore),
+      ...consoleErrors.slice(consoleBefore),
+      ...badResponses.slice(badBefore),
+    ];
     check(`panel ${panel.title} console clean`, newErrors.length === 0, newErrors[0] ?? '');
   }
 
@@ -611,7 +647,9 @@ try {
   // unmount + ToastList update while rendering). Console errors are
   // React warnings here, so the clean check below is the gate.
   {
-    const errorsBefore = pageErrors.length + consoleErrors.length;
+    const pageBefore = pageErrors.length;
+    const consoleBefore = consoleErrors.length;
+    const badBefore = badResponses.length;
     await openPanel('Sheet', async () => (await bodyText()).includes('Sheet'));
     const closeSheet = page.getByRole('button', { name: 'Close Sheet', exact: true }).first();
     if ((await closeSheet.count().catch(() => 0)) > 0) {
@@ -620,12 +658,23 @@ try {
     }
     await openPanel('Sheet', async () => (await bodyText()).includes('Sheet'));
     await page.waitForTimeout(1500);
-    const newErrors = [...pageErrors, ...consoleErrors].slice(errorsBefore);
+    const newErrors = [
+      ...pageErrors.slice(pageBefore),
+      ...consoleErrors.slice(consoleBefore),
+      ...badResponses.slice(badBefore),
+    ];
     check('sheet close/reopen console clean', newErrors.length === 0, newErrors[0] ?? '');
   }
 
   check('no page errors during flow', pageErrors.length === 0, pageErrors[0] ?? '');
-  check('no console errors during flow', consoleErrors.length === 0, consoleErrors[0] ?? '');
+  check(
+    'no console errors during flow',
+    consoleErrors.length === 0,
+    consoleErrors[0]
+      ? `${consoleErrors[0]} | ${badResponses[0] ?? 'no failed response captured'}`
+      : '',
+  );
+  check('no failed responses during flow', badResponses.length === 0, badResponses[0] ?? '');
   if (failures > 0) {
     const shot = path.join(tmpdir(), 'dockflow-e2e-failure.png');
     await page.screenshot({ path: shot }).catch(() => undefined);
