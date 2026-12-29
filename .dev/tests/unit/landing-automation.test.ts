@@ -10,6 +10,7 @@ import {
   restPrToPr,
   withRateLimitBackoff,
 } from '../../scripts/landing-automation';
+import { BACKLOG_LATER_MARKER, NEEDS_MAINTAINER_APPROVAL_MARKER } from '../../scripts/todo-table';
 
 const tip = (branch: string, size: number, files: string[]) => ({ branch, size, files });
 
@@ -157,21 +158,36 @@ describe('PLAN/TODO reconcile across tables', () => {
       ...rows,
       '',
     ].join('\n');
-  test('duplicates merge, P2/P3 re-home to BACKLOG, numbers unique', () => {
+  test('duplicates merge, marker rows re-home, numbers unique', () => {
+    // Section placement is marker-driven, not priority-driven
+    // (2026-12-29): Beta's later marker homes it in BACKLOG and
+    // Gamma's approval marker homes it in DECISIONS; a plain P2
+    // row (Delta) stays in TODO.
     const out = reconcileTodoFiles({
       '.agents/TODO.md': table([
         '| 1. Alpha | P0 | yes | — | a.ts | doing · Issue #10 |',
-        '| 2. Beta | P2 | no | — | b.ts | later |',
+        `| 2. Beta | P2 | no | — | b.ts | ${BACKLOG_LATER_MARKER} |`,
+        '| 4. Delta | P2 | no | — | d.ts | open |',
       ]),
       '.agents/BACKLOG.md': table(['| 1. Alpha | P0 | yes | — | a.ts | doing |']),
-      '.agents/DECISIONS.md': table(['| 3. Gamma | P0 | yes | — | c.ts | decide |']),
+      '.agents/DECISIONS.md': table([
+        `| 3. Gamma | P0 | no | — | c.ts | ${NEEDS_MAINTAINER_APPROVAL_MARKER} |`,
+      ]),
     });
-    expect(out['.agents/TODO.md']).toContain('1. Alpha');
-    expect(out['.agents/TODO.md']).not.toContain('Beta');
-    expect(out['.agents/BACKLOG.md']).toContain('2. Beta');
-    expect(out['.agents/BACKLOG.md']).not.toContain('Alpha');
-    expect(out['.agents/DECISIONS.md']).toContain('3. Gamma');
+    expect(out['.agents/TODO.md']).toContain(
+      '| 1. Alpha | P0 | yes | — | a.ts | doing · Issue #10 |',
+    );
+    expect(out['.agents/TODO.md']).toContain('| 4. Delta | P2 | no | — | d.ts | open |');
+    expect(out['.agents/BACKLOG.md']).toContain(
+      `| 2. Beta | P2 | no | — | b.ts | ${BACKLOG_LATER_MARKER} |`,
+    );
+    expect(out['.agents/DECISIONS.md']).toContain(
+      `| 3. Gamma | P0 | no | — | c.ts | ${NEEDS_MAINTAINER_APPROVAL_MARKER} |`,
+    );
     const all = Object.values(out).join('\n');
     expect(all.match(/Alpha/g)).toHaveLength(1);
+    expect(all.match(/Beta/g)).toHaveLength(1);
+    expect(all.match(/Gamma/g)).toHaveLength(1);
+    expect(all.match(/Delta/g)).toHaveLength(1);
   });
 });

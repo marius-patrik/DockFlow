@@ -69,7 +69,7 @@ try {
     `${session.resolved?.source} ${session.resolved?.version}`,
   );
 
-  const diagnostics = await session.diagnosticsFor('packages/client/src/main.ts');
+  const diagnostics = await session.diagnosticsFor('src/main.ts');
   const items = diagnostics[0]?.items ?? [];
   check(
     'diagnostics pull finds type error',
@@ -79,7 +79,7 @@ try {
 
   const hover = await session.positionRequest<{ contents?: unknown } | null>(
     'textDocument/hover',
-    'packages/client/src/main.ts',
+    'src/main.ts',
     1,
     26,
   );
@@ -87,7 +87,7 @@ try {
 
   const definitionResult = await session.positionRequest<unknown>(
     'textDocument/definition',
-    'packages/client/src/main.ts',
+    'src/main.ts',
     1,
     26,
   );
@@ -114,7 +114,7 @@ try {
 
   const completion = await session.positionRequest<{ items?: unknown[] } | unknown[]>(
     'textDocument/completion',
-    'packages/client/src/main.ts',
+    'src/main.ts',
     2,
     8,
     { context: { triggerKind: 1 } },
@@ -161,7 +161,7 @@ try {
   );
 
   // Slice 2: code actions are offered for the type error.
-  const mainDoc = await session.openDocumentFromDisk('packages/client/src/main.ts', 'agent');
+  const mainDoc = await session.openDocumentFromDisk('src/main.ts', 'agent');
   await session.refreshDiagnostics(mainDoc);
   const actions = await session.request<unknown[]>('textDocument/codeAction', {
     textDocument: { uri: mainDoc.uri },

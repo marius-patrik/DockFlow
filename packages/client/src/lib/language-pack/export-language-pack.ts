@@ -1,5 +1,5 @@
 /**
- * Language-pack distribution export (PLAN row 77, plan §6.3): any
+ * Language-pack distribution export (PLAN row 77, plan §6.3). Any
  * installed pack exports as a standards-valid `.vsix` — VS Code layout
  * `extension/package.json` with `contributes.localizations`, one
  * translation file per language (Microsoft i18n `contents` shape, or the

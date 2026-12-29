@@ -121,6 +121,37 @@ describe('db-audit UUIDv7 ratchet', () => {
     expect(v7.serialCount).toBe(0);
   });
 
+  test('plain text column before an FK column is not itself an FK; unindexed FK still fails', () => {
+    const src = `
+export const grants = pgTable(
+  'grants',
+  {
+    id: uuidv7PrimaryKey(),
+    host: text('host').notNull(),
+    pathPrefix: text('path_prefix').notNull(),
+    grantedBy: text('granted_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('grants_granted_by_idx').on(table.grantedBy)],
+);
+`;
+    expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+    const unindexed = src.replace(
+      "index('grants_granted_by_idx').on(table.grantedBy)",
+      "index('grants_host_idx').on(table.host)",
+    );
+    expect(auditDbSources([{ file: 'schema.ts', src: unindexed }], []).errors).toEqual([
+      'grants: FK column grantedBy has no index starting with it',
+    ]);
+    const uniqueFk = unindexed.replace(
+      '.notNull()\n      .references(() => user.id',
+      '.notNull()\n      .unique()\n      .references(() => user.id',
+    );
+    expect(auditDbSources([{ file: 'schema.ts', src: uniqueFk }], []).errors).toEqual([]);
+  });
+
   test('real schema: 33/33 legacy serial PKs, zero errors', () => {
     const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
     const sources = [

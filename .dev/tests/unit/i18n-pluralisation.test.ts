@@ -181,6 +181,7 @@ describe('i18n count coverage (UX §19)', () => {
       'document.hfFormatName.letter-upper',
       'databasePanel.rolePanel',
       'keychain.importExport.title',
+      'keychain.serviceKeys.acoustid.title',
       'workbenchCommands.symbol',
       'greasePencil.title',
       'kicadView3d.modelDiagnostics',

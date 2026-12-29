@@ -75,6 +75,12 @@ const KeychainBridgeHost = lazy(() =>
     default: m.KeychainBridgeHost,
   })),
 );
+// Keychain share recipient: `#keychain-share=…` links open signed out.
+const KeychainShareRedeemHost = lazy(() =>
+  import('@/components/keychain/keychain-share-redeem-host').then((m) => ({
+    default: m.KeychainShareRedeemHost,
+  })),
+);
 
 import type { AppRouter } from '@dockflow/server/trpc';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
@@ -668,6 +674,7 @@ function DockflowShell() {
       <ContextProducers />
       <Suspense fallback={null}>
         <KeychainBridgeHost />
+        <KeychainShareRedeemHost />
       </Suspense>
       <LazyDialogs paletteOpen={paletteOpen} setPaletteOpen={setPaletteOpen} />
       {shortcutsOpen ? (

@@ -15,7 +15,9 @@ export interface UpdateClass {
 
 export function classifyUpdate(changedFiles: string[]): UpdateClass {
   const files = changedFiles.map((f) => f.replaceAll('\\', '/').trim()).filter(Boolean);
-  const install = files.some((f) => f === 'package.json' || f === 'bun.lock');
+  const install = files.some(
+    (f) => f === 'bun.lock' || f === 'package.json' || f.endsWith('/package.json'),
+  );
   const dbPush = files.some(
     (f) =>
       f.startsWith('packages/client/src/db/') || f.startsWith('packages/server/src/db/migrations/'),
