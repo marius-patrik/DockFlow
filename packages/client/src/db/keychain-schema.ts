@@ -1,4 +1,14 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbGinIndex } from './jsonb-gin-index';
 import { jsonbSizeCheck } from './jsonb-size-check';
@@ -72,6 +82,11 @@ export const keychainItems = pgTable(
   },
   (table) => [
     index('keychain_items_user_idx').on(table.userId),
+    index('keychain_items_user_type_idx').on(table.userId, table.type),
+    check(
+      'keychain_items_type',
+      sql`${table.type} in ('login', 'passkey', 'otp', 'card', 'identity', 'note', 'key')`,
+    ),
     index('keychain_items_vault_idx').on(table.vaultId),
     schemaVersionCheck('keychain_items', table.schemaVersion),
     jsonbSizeCheck('keychain_items', table.urls, 'auxiliary'),
@@ -115,5 +130,9 @@ export const keychainShares = pgTable(
     index('keychain_shares_user_idx').on(table.userId),
     index('keychain_shares_item_idx').on(table.itemId),
     index('keychain_shares_expires_idx').on(table.expiresAt),
+    check(
+      'keychain_shares_type',
+      sql`${table.type} in ('login', 'passkey', 'otp', 'card', 'identity', 'note', 'key')`,
+    ),
   ],
 );

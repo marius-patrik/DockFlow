@@ -82,6 +82,15 @@ export const musicTracks = pgTable(
     index('music_tracks_user_title_idx').on(table.userId, table.title),
     index('music_tracks_user_artist_idx').on(table.userId, table.artist),
     index('music_tracks_blob_idx').on(table.blobSha),
+    index('music_tracks_user_residency_created_idx').on(
+      table.userId,
+      table.residency,
+      table.createdAt,
+    ),
+    check(
+      'music_tracks_residency',
+      sql`${table.residency} in ('client', 'server', 'remote')`,
+    ),
     check(
       'music_tracks_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

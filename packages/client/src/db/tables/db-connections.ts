@@ -1,4 +1,14 @@
-import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
@@ -28,6 +38,7 @@ export const dbConnections = pgTable(
     index('db_connections_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('db_connections', table.workspaceId),
     index('db_connections_user_idx').on(table.userId),
+    check('db_connections_engine', sql`${table.engine} in ('postgres', 'mysql', 'sqlite')`),
   ],
 );
 

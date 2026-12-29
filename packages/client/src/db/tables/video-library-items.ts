@@ -59,6 +59,12 @@ export const videoLibraryItems = pgTable(
     workspaceIdNotNullCheck('video_library_items', table.workspaceId),
     index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
     index('video_library_items_blob_idx').on(table.blobSha),
+    index('video_library_items_user_kind_updated_idx').on(
+      table.userId,
+      table.kind,
+      table.updatedAt,
+    ),
+    check('video_library_items_kind', sql`${table.kind} in ('movie', 'show', 'other')`),
     check(
       'video_library_items_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

@@ -4,17 +4,26 @@ import path from 'node:path';
 import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 import { browserDownloads, browserHistory } from '../../../packages/client/src/db/browser-schema';
 import { clipboardItems } from '../../../packages/client/src/db/clipboard-schema';
+import { keychainItems, keychainShares } from '../../../packages/client/src/db/keychain-schema';
+import { pdfAnnotations } from '../../../packages/client/src/db/pdf-schema';
 import { nodes } from '../../../packages/client/src/db/nodes-schema';
 import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
 import { conversations } from '../../../packages/client/src/db/tables/conversations';
 import { musicPodcastEpisodes } from '../../../packages/client/src/db/tables/music-podcast-episodes';
 import { musicReports } from '../../../packages/client/src/db/tables/music-reports';
+import { dbConnections } from '../../../packages/client/src/db/tables/db-connections';
+import { musicAcquisitions } from '../../../packages/client/src/db/tables/music-acquisitions';
+import { musicPlaylists } from '../../../packages/client/src/db/tables/music-playlists';
+import { musicShares } from '../../../packages/client/src/db/tables/music-shares';
 import { musicStations } from '../../../packages/client/src/db/tables/music-stations';
+import { musicTracks } from '../../../packages/client/src/db/tables/music-tracks';
+import { sshHosts } from '../../../packages/client/src/db/tables/ssh-hosts';
+import { videoLibraryItems } from '../../../packages/client/src/db/tables/video-library-items';
 import { workspaceInvites, workspaces } from '../../../packages/client/src/db/workspace-schema';
 import { mapDbError } from '../../../packages/server/src/map-db-error';
 
 /**
- * DB checklist §6/§12/§14/§23 (PLAN rows 13/15/17/19, issue #224):
+ * DB checklist §6/§12/§14/§23 (PLAN rows 10/12/13/15/17/19, issue #224):
  * natural-key uniques, status/kind + range CHECKs, partial/expression/
  * covering indexes, chat client_id idempotency, workspace kind/storage,
  * and SQLSTATE mapping — asserted on the real Drizzle table configs
@@ -174,6 +183,89 @@ describe('migration 0014 carries the change to existing data', () => {
     expect(sql).toContain('ADD CONSTRAINT "music_reports_has_target"');
     expect(sql).toContain('ADD COLUMN "kind" text DEFAULT \'shared\' NOT NULL');
     expect(sql).toContain('ADD COLUMN "client_id" text');
+  });
+});
+
+describe('remaining status/kind CHECKs (§14, PLAN row 10)', () => {
+  test('every closed-set column carries its CHECK in the schema', () => {
+    expect(checkNames(musicTracks)).toContain('music_tracks_residency');
+    expect(checkNames(musicAcquisitions)).toContain('music_acquisitions_kind');
+    expect(checkNames(musicAcquisitions)).toContain('music_acquisitions_status');
+    expect(checkNames(musicPlaylists)).toContain('music_playlists_kind');
+    expect(checkNames(musicShares)).toContain('music_shares_kind');
+    expect(checkNames(musicShares)).toContain('music_shares_visibility');
+    expect(checkNames(keychainItems)).toContain('keychain_items_type');
+    expect(checkNames(keychainShares)).toContain('keychain_shares_type');
+    expect(checkNames(pdfAnnotations)).toContain('pdf_annotations_type');
+    expect(checkNames(videoLibraryItems)).toContain('video_library_items_kind');
+    expect(checkNames(dbConnections)).toContain('db_connections_engine');
+    expect(checkNames(sshHosts)).toContain('ssh_hosts_source');
+  });
+});
+
+describe('owner-first kind/status indexes (§6, PLAN row 12)', () => {
+  test('composite indexes lead with user_id then the filter column', () => {
+    expect(columnNames(musicTracks, 'music_tracks_user_residency_created_idx')).toEqual([
+      'user_id',
+      'residency',
+      'created_at',
+    ]);
+    expect(columnNames(musicPlaylists, 'music_playlists_user_kind_updated_idx')).toEqual([
+      'user_id',
+      'kind',
+      'updated_at',
+    ]);
+    expect(columnNames(keychainItems, 'keychain_items_user_type_idx')).toEqual([
+      'user_id',
+      'type',
+    ]);
+    expect(columnNames(videoLibraryItems, 'video_library_items_user_kind_updated_idx')).toEqual([
+      'user_id',
+      'kind',
+      'updated_at',
+    ]);
+  });
+
+  test('partial indexes cover only the hot subsets', () => {
+    const active = indexOf(musicAcquisitions, 'music_acquisitions_active_idx');
+    expect(active.where).toBeDefined();
+    expect(columnNames(musicAcquisitions, 'music_acquisitions_active_idx')).toEqual([
+      'user_id',
+      'created_at',
+    ]);
+    const live = indexOf(musicShares, 'music_shares_live_idx');
+    expect(live.where).toBeDefined();
+    expect(columnNames(musicShares, 'music_shares_live_idx')).toEqual(['user_id', 'created_at']);
+  });
+});
+
+describe('migration 0024 carries the change to existing data', () => {
+  const sql = readFileSync(
+    path.join(
+      import.meta.dir,
+      '..',
+      '..',
+      '..',
+      'packages/server/src/db/migrations/0024_status_kind_checks_indexes.sql',
+    ),
+    'utf8',
+  );
+
+  test('normalizes legacy values before the CHECKs apply', () => {
+    expect(sql).toContain(`UPDATE "music_tracks" SET "residency" = 'remote'`);
+    expect(sql).toContain(`UPDATE "music_acquisitions" SET "status" = 'failed'`);
+    expect(sql).toContain(`UPDATE "keychain_items" SET "type" = 'note'`);
+    expect(sql.indexOf('UPDATE "ssh_hosts"')).toBeLessThan(
+      sql.indexOf('ADD CONSTRAINT "ssh_hosts_source"'),
+    );
+  });
+
+  test('creates the indexes and CHECKs', () => {
+    expect(sql).toContain('CREATE INDEX "music_acquisitions_active_idx"');
+    expect(sql).toContain('CREATE INDEX "music_shares_live_idx"');
+    expect(sql).toContain('ADD CONSTRAINT "music_tracks_residency"');
+    expect(sql).toContain('ADD CONSTRAINT "db_connections_engine"');
+    expect(sql).toContain(`CHECK ("video_library_items"."kind" in ('movie', 'show', 'other'))`);
   });
 });
 
