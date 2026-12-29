@@ -13,14 +13,22 @@ export interface FileHoverPreviewInput {
 
 function gitStatusLabel(status: string): string {
   switch (status) {
-    case 'M': return 'modified';
-    case 'A': return 'added';
-    case 'D': return 'deleted';
-    case 'R': return 'renamed';
-    case 'U': return 'untracked';
-    case 'C': return 'conflicting';
-    case '!': return 'ignored';
-    default: return status;
+    case 'M':
+      return 'modified';
+    case 'A':
+      return 'added';
+    case 'D':
+      return 'deleted';
+    case 'R':
+      return 'renamed';
+    case 'U':
+      return 'untracked';
+    case 'C':
+      return 'conflicting';
+    case '!':
+      return 'ignored';
+    default:
+      return status;
   }
 }
 
