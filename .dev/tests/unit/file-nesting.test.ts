@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
@@ -7,7 +8,9 @@ import {
   parseFileNestingPatterns,
 } from '@/lib/workbench-options/nest-explorer-entries';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../../settings.json';
+import schemaYaml from '../../../settings.yaml';
+
+const schemaJson = parseYaml(schemaYaml);
 
 const file = (name: string) => ({ name, path: name, type: 'file' as const });
 const dir = (name: string) => ({ name, path: name, type: 'directory' as const });

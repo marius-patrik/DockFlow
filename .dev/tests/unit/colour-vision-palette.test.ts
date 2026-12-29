@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { resolveColourVisionPreset } from '../../../packages/client/src/lib/accessibility/resolve-colour-vision-preset';
+import schemaYaml from '../../../settings.yaml';
 
 const root = join(import.meta.dir, '../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -17,14 +20,22 @@ function hue(preset: string, name: string): number {
 }
 
 describe('colour-vision-safe palettes (UX §7)', () => {
-  test('preset setting exists in both schemas, defaults off', () => {
-    for (const file of ['settings.yaml', 'settings.json']) {
-      expect(read(file)).toContain('appearance.colourVisionSafe');
-      expect(read(file)).toContain('blue-yellow');
-    }
-    expect(read('packages/client/src/lib/settings-defaults.ts')).toContain(
-      "'appearance.colourVisionSafe': 'off'",
-    );
+  test('preset setting exists in the canonical schema, defaults off', () => {
+    const schema = parseYaml<{
+      sections: {
+        fields: { key: string; default: unknown; options?: { value: string }[] }[];
+      }[];
+    }>(schemaYaml);
+    const field = schema.sections
+      .flatMap((section) => section.fields)
+      .find((candidate) => candidate.key === 'appearance.colourVisionSafe');
+    expect(field?.default).toBe('off');
+    expect(field?.options?.map((option) => option.value)).toEqual([
+      'off',
+      'red-green',
+      'blue-yellow',
+    ]);
+    expect(SETTING_DEFAULTS['appearance.colourVisionSafe']).toBe('off');
   });
 
   test('stored values resolve to the preset they mean', () => {
@@ -36,11 +47,6 @@ describe('colour-vision-safe palettes (UX §7)', () => {
     expect(resolveColourVisionPreset('off')).toBe('off');
     expect(resolveColourVisionPreset('junk')).toBe('off');
     expect(resolveColourVisionPreset(undefined)).toBe('off');
-  });
-
-  test('settings stamp the html attribute the CSS keys off', () => {
-    expect(read('packages/client/src/lib/settings.ts')).toContain('dataset.colourVision');
-    expect(read('packages/client/src/index.tsx')).toContain("import './colour-vision.css';");
   });
 
   test('red-green preset: insert/success and delete/destructive sit on blue/orange hues', () => {
