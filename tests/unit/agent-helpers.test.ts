@@ -59,6 +59,7 @@ describe('agent helpers', () => {
         lastSeq: 9,
         lastReadSeq: 4,
         archivedAt: null,
+        deletedAt: null,
         createdAt,
         updatedAt,
       }),
@@ -72,6 +73,7 @@ describe('agent helpers', () => {
       lastReadSeq: 4,
       unreadCount: 5,
       archivedAt: null,
+      deletedAt: null,
       createdAt: '2026-12-27T10:00:00.000Z',
       updatedAt: '2026-12-27T11:00:00.000Z',
     });

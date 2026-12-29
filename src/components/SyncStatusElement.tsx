@@ -81,7 +81,7 @@ export function SyncStatusElement() {
       if (loadLayout(conflict.server)) {
         useAppStore
           .getState()
-          .setLayoutBlob(conflict.server as LayoutBlob, conflict.serverUpdatedAt);
+          .setLayoutBlob(conflict.server as unknown as LayoutBlob, conflict.serverUpdatedAt);
       }
     } else {
       applySettings(conflict.server);
