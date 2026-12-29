@@ -52,9 +52,7 @@ async function asPrincipal<T>(
       await client.query("select set_config('app.user_id', $1, true)", [principal]);
     }
     if (inviteTokenHash) {
-      await client.query("select set_config('app.invite_token_hash', $1, true)", [
-        inviteTokenHash,
-      ]);
+      await client.query("select set_config('app.invite_token_hash', $1, true)", [inviteTokenHash]);
     }
     const result = await run(client);
     await client.query('commit');
@@ -85,7 +83,14 @@ try {
      values ($1, 'RLS A', $2, true, now(), now()),
             ($3, 'RLS B', $4, true, now(), now()),
             ($5, 'RLS C', $6, true, now(), now())`,
-    [userA, `${userA}@test.invalid`, userB, `${userB}@test.invalid`, userC, `${userC}@test.invalid`],
+    [
+      userA,
+      `${userA}@test.invalid`,
+      userB,
+      `${userB}@test.invalid`,
+      userC,
+      `${userC}@test.invalid`,
+    ],
   );
   await pool.query(
     `insert into workspaces (id, owner_id, name, slug)
@@ -115,15 +120,27 @@ try {
   // Unset principal: zero rows everywhere, fail closed.
   const unset = await asPrincipal(null, async (client) => {
     const ws = await client.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
-    const members = await client.query('select user_id from workspace_members where workspace_id in ($1, $2)', [wsA, wsB]);
-    const invites = await client.query('select id from workspace_invites where workspace_id = $1', [wsB]);
+    const members = await client.query(
+      'select user_id from workspace_members where workspace_id in ($1, $2)',
+      [wsA, wsB],
+    );
+    const invites = await client.query('select id from workspace_invites where workspace_id = $1', [
+      wsB,
+    ]);
     return [ws.rowCount, members.rowCount, invites.rowCount];
   });
-  check('unset principal sees zero rows', unset.every((n) => n === 0), unset.join('/'));
+  check(
+    'unset principal sees zero rows',
+    unset.every((n) => n === 0),
+    unset.join('/'),
+  );
 
   // A reads own workspace + shared wsB (member), only own membership rows.
   const aView = await asPrincipal(userA, async (client) => {
-    const ws = await client.query('select id from workspaces where id in ($1, $2) order by id', [wsA, wsB]);
+    const ws = await client.query('select id from workspaces where id in ($1, $2) order by id', [
+      wsA,
+      wsB,
+    ]);
     const members = await client.query(
       'select workspace_id, role from workspace_members where workspace_id in ($1, $2)',
       [wsA, wsB],
@@ -134,13 +151,21 @@ try {
        where w.id in ($1, $2)`,
       [wsA, wsB],
     );
-    const invites = await client.query('select id from workspace_invites where workspace_id = $1', [wsB]);
-    return { ws: ws.rows.map((r) => r.id), members: members.rows, joined: joined.rowCount, invites: invites.rowCount };
+    const invites = await client.query('select id from workspace_invites where workspace_id = $1', [
+      wsB,
+    ]);
+    return {
+      ws: ws.rows.map((r) => r.id),
+      members: members.rows,
+      joined: joined.rowCount,
+      invites: invites.rowCount,
+    };
   });
   check('member reads own + shared workspace', aView.ws.length === 2);
   check(
     'member reads only own membership rows',
-    aView.members.length === 2 && aView.members.every((m) => m.role === 'owner' || m.role === 'member'),
+    aView.members.length === 2 &&
+      aView.members.every((m) => m.role === 'owner' || m.role === 'member'),
   );
   check('join stays inside the tenant boundary', aView.joined === 2);
   check('plain member cannot read workspace invites', aView.invites === 0);
@@ -148,14 +173,23 @@ try {
   // C (no memberships) sees nothing of either tenant.
   const cView = await asPrincipal(userC, async (client) => {
     const ws = await client.query('select id from workspaces where id in ($1, $2)', [wsA, wsB]);
-    const members = await client.query('select user_id from workspace_members where workspace_id in ($1, $2)', [wsA, wsB]);
+    const members = await client.query(
+      'select user_id from workspace_members where workspace_id in ($1, $2)',
+      [wsA, wsB],
+    );
     return [ws.rowCount, members.rowCount];
   });
-  check('non-member sees zero tenant rows', cView.every((n) => n === 0), cView.join('/'));
+  check(
+    'non-member sees zero tenant rows',
+    cView.every((n) => n === 0),
+    cView.join('/'),
+  );
 
   // Cross-tenant writes: update/delete affect zero rows, inserts reject.
   const crossWrite = await asPrincipal(userC, async (client) => {
-    const updated = await client.query("update workspaces set name = 'hacked' where id = $1", [wsA]);
+    const updated = await client.query("update workspaces set name = 'hacked' where id = $1", [
+      wsA,
+    ]);
     const deleted = await client.query('delete from workspaces where id = $1', [wsA]);
     const memberDeleted = await client.query(
       'delete from workspace_members where workspace_id = $1 and user_id = $2',
@@ -163,7 +197,11 @@ try {
     );
     return [updated.rowCount, deleted.rowCount, memberDeleted.rowCount];
   });
-  check('cross-tenant update/delete affect zero rows', crossWrite.every((n) => n === 0), crossWrite.join('/'));
+  check(
+    'cross-tenant update/delete affect zero rows',
+    crossWrite.every((n) => n === 0),
+    crossWrite.join('/'),
+  );
 
   await expectRlsRejection('insert workspace owned by another user rejects', () =>
     asPrincipal(userC, (client) =>
@@ -206,9 +244,10 @@ try {
   const claimed = await asPrincipal(
     userC,
     async (client) => {
-      const visible = await client.query('select workspace_id from workspace_invites where token_hash = $1', [
-        inviteHash,
-      ]);
+      const visible = await client.query(
+        'select workspace_id from workspace_invites where token_hash = $1',
+        [inviteHash],
+      );
       const updated = await client.query(
         'update workspace_invites set accepted_at = now(), accepted_by = $1 where token_hash = $2 returning id',
         [userC, inviteHash],
@@ -221,7 +260,10 @@ try {
     },
     inviteHash,
   );
-  check('invitee sees and claims exactly the presented invite', claimed.visible === 1 && claimed.updated === 1);
+  check(
+    'invitee sees and claims exactly the presented invite',
+    claimed.visible === 1 && claimed.updated === 1,
+  );
   check('invitee enrols as member after claim', claimed.role === 'member');
 
   const cAfter = await asPrincipal(userC, async (client) => {
@@ -233,12 +275,10 @@ try {
   // Workspace creation shape: owner inserts workspace + own membership.
   const created = await asPrincipal(userC, async (client) => {
     const id = randomUUID();
-    await client.query('insert into workspaces (id, owner_id, name, slug) values ($1, $2, $3, $4)', [
-      id,
-      userC,
-      'C workspace',
-      `c-${suffix}`,
-    ]);
+    await client.query(
+      'insert into workspaces (id, owner_id, name, slug) values ($1, $2, $3, $4)',
+      [id, userC, 'C workspace', `c-${suffix}`],
+    );
     const member = await client.query(
       "insert into workspace_members (workspace_id, user_id, role) values ($1, $2, 'owner') returning role",
       [id, userC],

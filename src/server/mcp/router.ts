@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { mcpTokens } from '../../db/mcp-token-schema';
+import { writeAuditAndOutbox } from '../audit-outbox';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { mcpBearerConfigured } from './owner-session';
 import {
@@ -55,13 +56,26 @@ export const mcpRouter = t.router({
         ? new Date(Date.now() + input.expiresInDays * 24 * 60 * 60 * 1000)
         : null;
       const db = requireDb();
-      await db.insert(mcpTokens).values({
-        id,
-        userId: ctx.session.user.id,
-        name,
-        tokenHash: hashMcpToken(secret),
-        prefix: mcpTokenPrefix(secret),
-        expiresAt,
+      await db.transaction(async (tx) => {
+        await tx.insert(mcpTokens).values({
+          id,
+          userId: ctx.session.user.id,
+          name,
+          tokenHash: hashMcpToken(secret),
+          prefix: mcpTokenPrefix(secret),
+          expiresAt,
+        });
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'mcp.token.created',
+          entityType: 'mcp_token',
+          entityId: id,
+          metadata: { name, prefix: mcpTokenPrefix(secret) },
+          topic: 'mcp.token.changed',
+          payload: { tokenId: id, change: 'created' },
+        });
       });
       // The secret is returned exactly once; only its hash is stored.
       return { id, name, prefix: mcpTokenPrefix(secret), expiresAt, secret };
@@ -70,18 +84,32 @@ export const mcpRouter = t.router({
     .input(z.object({ id: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const updated = await db
-        .update(mcpTokens)
-        .set({ revokedAt: new Date() })
-        .where(
-          and(
-            eq(mcpTokens.id, input.id),
-            eq(mcpTokens.userId, ctx.session.user.id),
-            isNull(mcpTokens.revokedAt),
-          ),
-        )
-        .returning({ id: mcpTokens.id });
-      return { revoked: updated.length > 0 };
+      return db.transaction(async (tx) => {
+        const updated = await tx
+          .update(mcpTokens)
+          .set({ revokedAt: new Date() })
+          .where(
+            and(
+              eq(mcpTokens.id, input.id),
+              eq(mcpTokens.userId, ctx.session.user.id),
+              isNull(mcpTokens.revokedAt),
+            ),
+          )
+          .returning({ id: mcpTokens.id });
+        if (updated.length > 0) {
+          await writeAuditAndOutbox(tx, {
+            userId: ctx.session.user.id,
+            actorType: 'user',
+            actorId: ctx.session.user.id,
+            action: 'mcp.token.revoked',
+            entityType: 'mcp_token',
+            entityId: input.id,
+            topic: 'mcp.token.changed',
+            payload: { tokenId: input.id, change: 'revoked' },
+          });
+        }
+        return { revoked: updated.length > 0 };
+      });
     }),
   pendingUiCommands: protectedProcedure.query(({ ctx }) =>
     pendingUiCommands(ctx.session.user.id).map((command) => ({

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { user } from '../db/auth-schema';
 import { canAdministerAccounts, effectiveAccountRole, roleChangeAllowed } from './account-role';
 import { accountRoleFor, configuredOwnerEmail } from './assistant';
+import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './host-access';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -60,15 +61,28 @@ export const adminRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       await requireAdmin(ctx.session.user);
       const db = requireDb();
-      const [row] = await db
-        .update(user)
-        .set({ hostAccess: input.hostAccess, updatedAt: new Date() })
-        .where(eq(user.id, input.userId))
-        .returning({ id: user.id, hostAccess: user.hostAccess });
-      if (!row) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
-      }
-      return row;
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(user)
+          .set({ hostAccess: input.hostAccess, updatedAt: new Date() })
+          .where(eq(user.id, input.userId))
+          .returning({ id: user.id, hostAccess: user.hostAccess });
+        if (!row) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
+        }
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'account.host-access.changed',
+          entityType: 'user',
+          entityId: input.userId,
+          metadata: { hostAccess: input.hostAccess },
+          topic: 'account.host-access.changed',
+          payload: { userId: input.userId, hostAccess: input.hostAccess },
+        });
+        return row;
+      });
     }),
 
   setRole: protectedProcedure
@@ -94,29 +108,42 @@ export const adminRouter = t.router({
         });
       }
       const db = requireDb();
-      const [row] = await db
-        .update(user)
-        .set({ role: input.role, updatedAt: new Date() })
-        .where(eq(user.id, input.userId))
-        .returning({ id: user.id, role: user.role });
-      if (!row) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
-      }
-      if (input.role === 'owner') {
-        // Single stored owner: everyone else who held it becomes admin.
-        await db
+      return db.transaction(async (tx) => {
+        const [row] = await tx
           .update(user)
-          .set({ role: 'admin', updatedAt: new Date() })
-          .where(and(ne(user.id, input.userId), eq(user.role, 'owner')));
-        // Bootstrap owner had no stored role: persist them as admin so
-        // the fallback cannot resurrect a second owner.
-        if (ctx.session.user.id !== input.userId) {
-          await db
+          .set({ role: input.role, updatedAt: new Date() })
+          .where(eq(user.id, input.userId))
+          .returning({ id: user.id, role: user.role });
+        if (!row) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
+        }
+        if (input.role === 'owner') {
+          // Single stored owner: everyone else who held it becomes admin.
+          await tx
             .update(user)
             .set({ role: 'admin', updatedAt: new Date() })
-            .where(eq(user.id, ctx.session.user.id));
+            .where(and(ne(user.id, input.userId), eq(user.role, 'owner')));
+          // Bootstrap owner had no stored role: persist them as admin so
+          // the fallback cannot resurrect a second owner.
+          if (ctx.session.user.id !== input.userId) {
+            await tx
+              .update(user)
+              .set({ role: 'admin', updatedAt: new Date() })
+              .where(eq(user.id, ctx.session.user.id));
+          }
         }
-      }
-      return row;
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'account.role.changed',
+          entityType: 'user',
+          entityId: input.userId,
+          metadata: { role: input.role },
+          topic: 'account.role.changed',
+          payload: { userId: input.userId, role: input.role },
+        });
+        return row;
+      });
     }),
 });

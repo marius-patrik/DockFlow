@@ -1,14 +1,16 @@
 import { sql } from 'drizzle-orm';
 import { auditEvents, outboxEvents } from '../db/audit-schema';
+import type { requireDb } from './procedure';
 
 /**
- * Same-transaction audit + outbox writer (PLAN row 116, issue #296).
+ * Same-transaction audit + outbox writer (DB slice 3, issue #296).
  * Call inside the business write's transaction: if the transaction rolls
  * back, neither row exists (outbox atomicity); on commit, the NOTIFY poke
  * wakes the relay, which claims pending rows FOR UPDATE SKIP LOCKED and
  * consumers dedupe (at-least-once). Payload stays ids/topic only, well
  * under the 8,000-byte NOTIFY limit. Fail-closed: empty action/topic or
- * unknown actor type throws before any insert.
+ * unknown actor type throws before any insert, and secret-shaped
+ * metadata/payload keys are redacted before they can reach storage.
  */
 
 export type AuditActorType = 'user' | 'token' | 'system';
@@ -26,15 +28,28 @@ export interface AuditOutboxInput {
   payload?: Record<string, unknown>;
 }
 
-/** Minimal transaction surface so callers pass their Drizzle tx as-is. */
-export interface AuditOutboxTx {
-  insert: (table: typeof auditEvents | typeof outboxEvents) => {
-    values: (row: Record<string, unknown>) => PromiseLike<unknown>;
-  };
-  execute: (query: ReturnType<typeof sql>) => PromiseLike<unknown>;
-}
+type Db = ReturnType<typeof requireDb>;
+/** The Drizzle transaction every caller already holds. */
+export type AuditOutboxTx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 const ACTOR_TYPES: ReadonlySet<string> = new Set(['user', 'token', 'system']);
+const SENSITIVE_KEY =
+  /(^|[-_])(token|secret|password|passwd|credential|credentials|authorization|cookie)($|[-_])|api[-_]?key|private[-_]?key|access[-_]?token|refresh[-_]?token|session[-_]?token/i;
+export const REDACTED = '[redacted]';
+
+/** Deep-copy a JSON-shaped value with secret-shaped keys redacted. */
+export function redactAuditValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactAuditValue);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, entry]) => [
+        key,
+        SENSITIVE_KEY.test(key) ? REDACTED : redactAuditValue(entry),
+      ]),
+    );
+  }
+  return value;
+}
 
 export async function writeAuditAndOutbox(
   tx: AuditOutboxTx,
@@ -52,13 +67,13 @@ export async function writeAuditAndOutbox(
     action: input.action,
     entityType: input.entityType ?? null,
     entityId: input.entityId ?? null,
-    metadata: input.metadata ?? {},
+    metadata: redactAuditValue(input.metadata ?? {}) as Record<string, unknown>,
     requestId: input.requestId ?? null,
   });
   await tx.insert(outboxEvents).values({
     userId: input.userId ?? null,
     topic: input.topic,
-    payload: input.payload ?? {},
+    payload: redactAuditValue(input.payload ?? {}) as Record<string, unknown>,
   });
   await tx.execute(sql`select pg_notify('dockflow_outbox', ${input.topic})`);
 }
