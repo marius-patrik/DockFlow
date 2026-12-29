@@ -8,116 +8,130 @@ import type { PrdHelpEntry } from './parse-prd-help-corpus';
 export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   {
     title: '1. Vision',
-    body: 'One desktop-style workspace, built for anyone, that replaces the pile of separate apps its user works in: code editor, file explorer, git/GitHub client, terminal, database client, diagram editor, AI chat + coding agents, web browser, password/ passkey keychain, and office documen',
+    body: 'One desktop-style workspace, built for anyone, that replaces the pile of separate apps its user works in: code editor, file explorer, git/GitHub client, terminal, database client, diagram editor, AI agents, web browser, password/passkey keychain, office documents, image/vector/ v',
   },
   {
-    title: '3. Product principles (binding, from Patrik)',
-    body: '1. Everything through the server; client is frontend only. Formula calc, parsing/conversion/export, search, git, DB, AI, browser proxy, heavy rendering: server. Client renders UI, sends edits, receives results/diffs. Exceptions by design: keychain vault crypto zero-knowledge and ',
-  },
-  { title: '4. Shell / UX requirements', body: '' },
-  { title: '5. Panels / apps', body: '' },
-  {
-    title: '5.1 Files',
-    body: 'Full tab + compact sidebar tree shared FileTree, Simple Icons, ripgrep search, @parcel/watcher live updates, real file CRUD, .env 403 except .env.example, path-traversal/symlink guards. Document-type files open in Document tab. Sidebar highlight derives from active panel clears o',
+    title: '3. Product principles',
+    body: '1. Form follows function. Every surface earns its shape from the job it does; decoration follows use, never the reverse. 2. Everything configurable. Ultracustomizable is a feature: every visual and behavioural value is user-configurable through the preferences system and theme re',
   },
   {
-    title: '5.2 Code (editor)',
-    body: 'Monaco, per-file Dockview tabs editor:<path, dirty dot, untitled buffer with save-as, no internal header, Save via File menu + Cmd+S, outline/ symbol search via omnibar, reveal requests from sidebar search/outline. LSP slices 1-3 live ADR-0031, contract .agents/notes/plans/lsp.md',
+    title: '4. Shell and UX requirements',
+    body: 'The shell is one unified chrome surface — sidebar, titlebar, and statusbar with no borders between them, the main area a rounded inset card, and one uniform spacing token governing every gap ADR-0009. Tab style chooses shape only; highlight style chooses the active indication, co',
   },
   {
-    title: '5.3 Git / Source Control',
-    body: 'simple-git + dugite bundled git: status, stage/unstage/discard worktree/staged/untracked, commit, branches, fetch/pull/push, log, Monaco DiffEditor + react-diff-view word diffs. Unified tab/sidebar component; sidebar diff click opens Git tab with pending selection.',
+    title: '5. Panels and apps',
+    body: 'The registered panel set is the PANELIDS registry src/lib/layout/panel-ids.ts, enumerated by every discovery surface tab-group + menu, command palette, context-menu View → Panels: Explorer, Source Control, Repository, Diagram, Database, Agent, Browser, Keychain, Document, Image, ',
   },
   {
-    title: '5.4 GitHub',
-    body: 'Full in-app GitHub client .agents/notes/plans/github-client.md, .agents/notes/parity/github.md: ALL accessible repos paginated with search/sort/filter, repo detail README, files, branches, commits, issues, PRs, Actions runs/jobs, releases, issue/PR view + comment + create + close',
+    title: '5.1 Explorer',
+    body: 'Full tab plus compact sidebar tree from one shared file-tree component, file-type icons, ripgrep search, live filesystem updates, real file CRUD, and path-traversal/symlink guards; .env files are refused except .env.example. Document-type files open in a Document tab. The sidebar',
+  },
+  {
+    title: '5.2 Code editor',
+    body: 'Monaco in per-file Dockview tabs with dirty indication, untitled buffers with save-as, save via the File menu and Cmd+S, and outline/symbol search through the omnibar. A server-side language-server host per workspace serves the editor diagnostics, completion, hover, definition, r',
+  },
+  {
+    title: '5.3 Source Control',
+    body: 'Git status, stage/unstage/discard worktree/staged/untracked, commit, branches, fetch/pull/push, log, and Monaco plus word-level diffs, in one unified tab/sidebar component; a sidebar diff click opens the Source Control tab with the pending selection.',
+  },
+  {
+    title: '5.4 Repository (GitHub)',
+    body: 'A full in-app GitHub client: all accessible repos paginated with search/sort/filter; repo detail README, files, branches, commits, issues, pull requests, Actions, releases; issue/PR view, comment, create, close/reopen, merge, review submission and pending reviews; gists, orgs/tea',
   },
   {
     title: '5.5 Terminal',
-    body: 'xterm.js + Bun PTY over WebSocket, session-gated unauthenticated WS rejected. Cosmetic "no job control" bash warning known.',
+    body: 'xterm.js with a server PTY over WebSocket, session-gated, one PTY per tab or split, with the active repo as the default working directory.',
   },
   {
     title: '5.6 Database',
-    body: 'TanStack Table grid, server pagination/sort/filter, inline edit/insert/ delete PK-validated, structure/DDL, Monaco SQL console with read-only toggle default ON single-statement, engine-enforced on every engine, tables sidebar collapsible, drag-resizable, persisted. Any database:',
+    body: 'A table grid with server pagination/sort/filter, inline edit/insert/delete with primary-key validation, structure/DDL views, a Monaco SQL console that is read-only by default with single-statement engine enforcement on every engine, and a collapsible, resizable, persisted tables ',
   },
   {
     title: '5.7 Diagram',
-    body: 'Interactive-first React Flow visual editor shape palette, drag-connect edges with labels/styles, grouping, alignment, minimap, undo/redo + Monaco Mermaid code view, bidirectional sync for the flowchart subset; non-flowchart types code+preview with notice; unparsed lines preserved',
+    body: 'An interactive React Flow visual editor shape palette, drag-connect edges with labels/styles, grouping, alignment, minimap, undo/redo plus a Monaco Mermaid code view with bidirectional sync for the flowchart subset; other Mermaid types edit as code with preview and a notice, and ',
   },
   {
-    title: '5.8 Chat + AI',
-    body: 'Models: LiteLLM gateway 127.0.0.1:4000, 9 placeholder models, starts with zero provider keys + AI SDK streaming chat, conversation sidebar, attachments ≤10 MB, stop/regenerate/edit-last, model picker + free-text, XSS-safe markdown, localStorage + Postgres. Blocked on Patrik addin',
+    title: '5.8 Agent',
+    body: 'The Agent panel holds model conversations, coding agents, and a pinned Assistant conversation in one surface with a conversation sidebar. Models: an AI SDK streaming chat over a LiteLLM gateway, with attachments, stop/regenerate/edit-last, a model picker plus free-text model entr',
   },
   {
     title: '5.9 Browser',
-    body: 'Scramjet rewriting proxy, native iframe rendering, per-page tabs, history/ bookmarks/downloads/session in Postgres + local, private tabs, ad/tracker blocklist ~90 domains, find/zoom/view-source/eruda devtools, popup→tab, PDF→Document handoff, clear-data, SSRF guard, keychain auto',
+    body: 'A Scramjet rewriting proxy with native iframe rendering, per-page tabs, history/bookmarks/downloads/session in Postgres and local storage, private tabs, an ad/tracker blocklist, find/zoom/view-source/devtools, popup-to-tab, PDF-to-Document handoff, clear-data, an SSRF guard, keyc',
   },
   {
     title: '5.10 Keychain',
-    body: 'Client-side envelope crypto Argon2id KEK → wrapped vault key → per-item XChaCha20-Poly1305, AAD-bound, recovery key, auto-lock, clipboard clear, HIBP k-anonymity proxy. 7 item types login+TOTP, passkey, OTP, card, identity, note, API/SSH key, folders/tags/favourites/trash, genera',
+    body: 'Client-side envelope crypto Argon2id key-encryption key, wrapped vault key, per-item XChaCha20-Poly1305 with AAD binding, recovery key, auto-lock, clipboard clearing, and HIBP k-anonymity breach checks through a server proxy. Seven item types login+TOTP, passkey, OTP, card, ident',
   },
   {
     title: '5.11 Document',
-    body: 'One editor for any file type. Tiptap WYSIWYG styles/tables/tasks/images/ links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/text boxes + linked boxes/Quick Parts + Building Blocks Organizer/WordArt/drop cap/signature line/date & time/embedded objects/hori',
+    body: 'One editor for any file type: Tiptap WYSIWYG styles, tables, tasks, images, links, shapes and icons, SmartArt, charts, header/footer galleries with page numbering, text boxes, Quick Parts, WordArt, drop cap, signature line, embedded objects, character and paragraph formatting, li',
   },
   {
-    title: '5.12 Sheet (Excel parity)',
-    body: 'Univer grid panel, server formula engine core + criteria/lookup/text/ date/statistical functions slice 2, defined names + conditional formatting + data validation slice 3, Name Manager/rules editors slice 4, extended function library + Insert Function catalogue slice 5, workbook ',
+    title: '5.12 Sheet',
+    body: 'A Univer grid with a server formula engine core, criteria/lookup/ text/date/statistical functions, defined names, conditional formatting, data validation, Name Manager and rules editors, an Insert Function catalogue, workbook properties and inspection, find/replace and Go To, sor',
   },
   {
-    title: '5.13 Slide (PowerPoint parity)',
-    body: 'Custom canvas editor panel slide: slide list + sorter, drag/resize shapes, text/shape/image/table/chart insertion, 8 layouts, 6 themes, slide sizes, transitions, entrance animations, hidden slides/shapes, find & replace, undo/redo, format inspector, notes, present mode click-step',
+    title: '5.13 Slide',
+    body: 'A canvas presentation editor: slide list and sorter, drag/resize shapes, text/shape/image/table/chart insertion, layouts, themes, slide sizes, transitions, entrance animations, hidden slides/shapes, find and replace, undo/redo, a format inspector, notes, and present mode with cli',
   },
   {
-    title: '5.13b Image (Photoshop parity)',
-    body: '712-item checklist in .agents/notes/parity/photoshop.md compound boxes flip only when every clause verifies; plan+contract .agents/notes/plans/photoshop-editor.md panel image, WebGPU tile renderer, server document, latency tiers. Patrik chose WebGPU + ag-psd + sharp + custom brus',
+    title: '5.14 Image',
+    body: 'A Photoshop-parity raster editor: WebGPU tile renderer, server-side document, layers with masks, adjustment/fill layers, clipping, blend modes and layer styles, brush and retouch tools, selections, filters destructive and smart, colour modes and proofing, type/shapes/paths, Camer',
   },
   {
-    title: '5.13c Vector (Illustrator parity)',
-    body: '718-item checklist in .agents/notes/parity/illustrator.md 491 checked / 227 open; print & prepress depth §21 placement/tiling, screening, summary, presets, flattener preview, Attributes, package links, .agents/notes/plans/vector-print.md; core engine §27 scene-graph audit, spatia',
+    title: '5.15 Vector',
+    body: 'An Illustrator-parity vector editor: WebGPU renderer with Canvas2D fallback, Clipper2 booleans, HarfBuzz text shaping, appearance stacks, type depth area type, wrap, composer, hyphenation, OpenType features, text variables, brushes/symbols/masks, effects/envelopes/blends/ repeats',
   },
   {
-    title: '5.14 PCB (KiCad parity)',
-    body: '531-item checklist in .agents/notes/parity/kicad.md; plan + contract in .agents/notes/plans/kicad-editor.md. Patrik approved the recommended stack Clipper2, custom router, ngspice, three.js/OCCT. Slice 1: panel kicad schematic editor place/move/rotate/delete symbols, orthogonal w',
+    title: '5.16 PCB',
+    body: 'A KiCad-parity electronics editor: schematic editing symbols, wires, buses, labels, hierarchy, annotation, ERC with an editable pin-conflict matrix, PCB layout placement, routing with differential pairs and length tuning, zones and keepouts, design rules including custom .kicaddr',
   },
   {
-    title: '5.15 CAD (Fusion 360 parity)',
-    body: '718-item checklist in .agents/notes/parity/fusion360.md; plan + contract in .agents/notes/plans/fusion360-editor.md. Patrik approved the recommended stack OpenCascade server-native, planegcs solver, CalculiX, three.js viewport; ADR-0029. Slice 1: cad panel, sketch line/arc/circle',
+    title: '5.17 CAD',
+    body: 'A Fusion 360-parity CAD editor: sketching with a constraint solver driving/driven dimensions, DOF and conflict diagnostics, solid modelling extrude, sweep, loft, coil, pipe, split, holes, threads, fillets, patterns, construction geometry and surfaces, sheet metal with flat patter',
   },
   {
-    title: '5.16 3D Model (Blender parity)',
-    body: 'Slice 34 §16 video sequencer core, stacked on 33: timeline/fps/preview-range/markers/snap settings, all strip types movie/image/sequence/sound/scene/mask/meta/adjustment/text/ colour/effect with blend/alpha/fades/crop/transform/proxy/cache/ colour-space, retiming keys/freeze/spee',
+    title: '5.18 3D Model',
+    body: 'A Blender-parity 3D editor: WebGPU viewport, object and edit modes with server mesh operators, modifier and constraint stacks evaluated server-side, curve/metaball/text/NURBS-surface/lattice/volume/ point-cloud objects, sculpt and paint modes with a full brush system, UV unwrappi',
   },
   {
-    title: '5.16b Music (Spotify + Apple Music parity)',
-    body: 'Panel music; 488-item checklist in .agents/notes/parity/music.md 314 checked / 174 open; plan + contract in .agents/notes/plans/music-app.md. Catalogue search MusicBrainz/Deezer/iTunes, LRCLIB lyrics, YouTube matching, magnet/YouTube/HTTP acquisition with rights attestation, clie',
+    title: '5.19 Music',
+    body: "A Spotify/Apple Music-parity music app: catalogue search across MusicBrainz/Deezer/iTunes/Discogs, lyrics, acquisition from the user's own sources with rights attestation, client-device or server residency with a scored playback resolver, queue/playlists/smart playlists, library ",
   },
   {
-    title: '5.16c Video (VLC parity)',
-    body: 'Panel video 2026-12-27: Shaka Player HLS+DASH+DRM; hls.js rejected as HLS-only after researched comparison in .agents/notes/plans/video-player.md + JASSUB libass-WASM ASS subtitles + WebVTT tracks, transport overlay, toolbar actions, PiP/fullscreen/ rate. Server ffprobe + direct/',
+    title: '5.20 Video',
+    body: 'A VLC-parity video player: Shaka Player HLS/DASH/DRM with libass ASS subtitles and WebVTT tracks, transport overlay, picture-in-picture, fullscreen, and rate control. The server probes media and chooses direct stream, remux, audio transcode, or full transcode from client capabili',
   },
   {
-    title: '5.17 Settings',
-    body: 'Sections: general, appearance, editor, terminal, chat, browser, keychain, clipboard, document + theme/pinned/keybindings/JSON views.',
+    title: '5.21 Problems',
+    body: 'Diagnostics from the language-server host and other producers in one panel, click-to-locate into the editor, sharing the omnibar and toolbar contribution systems.',
   },
   {
-    title: '6. Architecture requirements',
-    body: 'Licence AGPL-3.0-only LICENSE. Stack: Bun, React 19, TypeScript, Rsbuild, Tauri native shell in apps/native/ never Electron, Dockview, Zustand, i18next, Tailwind 4 + shadcn Base UI Nova 33 ui primitives in use; toast/field are the Base UI forms, Biome, tRPC 11 + TanStack Query, D',
+    title: '5.22 Remote',
+    body: 'A managed per-account Tailscale client userspace daemon, serve HTTPS share link/QR, funnel opt-in merged with SSH host management: subnet routes, exit-node advertising, DNS status, serve mappings, peer whois, account switching, Tailnet Lock status, route-approval readout, SSH-ser',
+  },
+  {
+    title: '5.23 Appearance, Preferences, and Layout editor',
+    body: 'Appearance owns every appearance setting; Preferences owns the rest §4. The Layout editor edits the shell layout as movable elements with an inspector. Preferences sections today: general, labs, editor, workspace, terminal, browser, agent, document, diagram, database, keychain, c',
+  },
+  {
+    title: '6. Data, server, and API requirements',
+    body: "Dockflow's data lives in plain PostgreSQL never a hosted database service as a requirement plus per-account localStorage mirrors §3. The server runs anywhere the operator chooses — a desktop, a home server, a VPS — and serves the client, the API, and all heavy processing from tha",
   },
   {
     title: '7. Auth requirements',
-    body: 'Better Auth email/password: live. Notes/settings/layouts/etc. per-user, session-gated; terminal WS rejects unauthenticated. One account control only: sidebar footer; global sign-in dialog; every SignInRequired panel has a working Sign in button. The dialog validates inline per fi',
+    body: 'Email/password sign-in Better Auth is live, with per-account data separation and session gating on every surface, including the terminal WebSocket. One account control lives in the sidebar footer, with the host selector in its menu §4; a global sign-in dialog validates inline per',
   },
   {
     title: '8. Security requirements',
-    body: 'Secrets in .env, never chat; .env refused by file APIs and ACP fs. Path traversal/symlink guards on all file access; SQLite files confined to data/; ACP fs/terminal confined to project root with env allowlist. DB connection passwords + GitHub token AES-256-GCM encrypted at rest;',
+    body: 'Secrets live in host configuration and the Keychain, never in chat or in the client bundle; .env files are refused by file APIs except .env.example and by agent filesystem access. Path-traversal and symlink guards cover all file access; SQLite files are confined to data/; agent f',
   },
   {
     title: '9. Performance requirements',
-    body: 'Patrik: everything too slow; lag/input latency prioritised over load time. No performance budgets Patrik 2026-12-29: budgets are arbitrary numbers — do the best, measure, report the real numbers. Panel open instant from idle-prefetched chunk; shell interactive fast; initial bundl',
+    body: 'Interaction latency comes first, load time second: typing, dragging, and panel switching stay immediate, with panels opening instantly from idle-prefetched chunks and heavy editors kept out of the initial bundle. There are no performance budgets — arbitrary numbers are the wrong ',
   },
   {
-    title: '10. Scope boundaries',
-    body: 'Native shell is Tauri apps/native/; database is plain PostgreSQL; deployment is per-account self-hosting; windows live in the dockable shell. DRM content plays through licensed paths; VBA macro execution parity is tracked as a status item in the parity checklists. The panel set i',
+    title: '10. Direction and scope boundaries',
+    body: 'Current phase: a client-working freeze until TODO reaches zero. The one remaining TODO is a human-run first-success check; new implementation waits until it clears and Patrik has tested the client on judgement and input. The work list itself lives in .agents/PLAN.md; this section',
   },
 ];
