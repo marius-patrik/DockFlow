@@ -17,6 +17,7 @@ import {
   scanWhatsNew,
   WHATS_NEW_PATH,
 } from '../../scripts/merge-artefacts';
+import { EDITOR_PARITY_MARKER } from '../../scripts/todo-table';
 
 // Conflict markers are assembled at runtime so this file itself passes
 // the gate it tests.
@@ -532,8 +533,8 @@ describe('scanText dispatch', () => {
 
 describe('scanTodoTable new format', () => {
   const header = '| Item | Priority | Active | Branch | Files | Status/counts |';
-  const row = (n: number, item: string, priority = 'P0') =>
-    `| ${n}. ${item} | ${priority} | yes | \`agent/test\` | — | open |`;
+  const row = (n: number, item: string, priority = 'P0', status = 'open') =>
+    `| ${n}. ${item} | ${priority} | yes | \`agent/test\` | — | ${status} |`;
 
   test('flags duplicate number/item, malformed rows and wrong-file rows', () => {
     const text = [
@@ -541,17 +542,36 @@ describe('scanTodoTable new format', () => {
       row(1, 'Alpha'),
       row(1, 'Alpha'),
       '| 2. Beta | P0 | yes |',
-      row(3, 'Gamma', 'P2'),
+      // Section placement is marker-driven, not priority-driven
+      // (2026-12-29): an editor-parity row belongs in BACKLOG
+      // whatever its priority, so in TODO.md it is a wrong-file row.
+      row(3, 'Gamma', 'P2', `open · ${EDITOR_PARITY_MARKER}`),
     ].join('\n');
-    const rules = scanTodoTable('.agents/TODO.md', text).map((f) => f.rule);
+    const findings = scanTodoTable('.agents/TODO.md', text);
+    const rules = findings.map((f) => f.rule);
     expect(rules).toContain('todo-duplicate-number');
     expect(rules).toContain('todo-duplicate-item');
     expect(rules).toContain('todo-malformed-row');
-    expect(rules).toContain('todo-wrong-file');
+    expect(findings.filter((f) => f.rule === 'todo-wrong-file')).toEqual([
+      {
+        rule: 'todo-wrong-file',
+        path: '.agents/TODO.md',
+        line: 5,
+        detail: 'row 3 (P2) belongs in .agents/BACKLOG.md per the section rule',
+      },
+    ]);
   });
 
-  test('clean new-format table passes', () => {
-    const text = [header, row(1, 'Alpha'), row(2, 'Beta', 'P1')].join('\n');
+  test('clean new-format table passes at every priority', () => {
+    // Priority never moves a row out of TODO; only the editor-parity,
+    // later and approval markers do (2026-12-29 section rule).
+    const text = [
+      header,
+      row(1, 'Alpha'),
+      row(2, 'Beta', 'P1'),
+      row(3, 'Gamma', 'P2'),
+      row(4, 'Delta', 'P3'),
+    ].join('\n');
     expect(scanTodoTable('.agents/TODO.md', text)).toEqual([]);
   });
 });
