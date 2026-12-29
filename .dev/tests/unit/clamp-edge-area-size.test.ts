@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { clampEdgeAreaSize } from '../../../src/lib/clamp-edge-area-size';
+import { clampEdgeAreaSize } from '../../../packages/client/src/lib/clamp-edge-area-size';
 
 describe('clampEdgeAreaSize', () => {
   test('inside bounds passes through, rounded', () => {

@@ -19,7 +19,7 @@ import {
   splitCell,
   splitTableAtRow,
   TABLE_STYLES,
-} from '../../../src/lib/document/tables';
+} from '../../../packages/client/src/lib/document/tables';
 
 const grid = () =>
   normalizeGrid([

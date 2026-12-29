@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { meshStatistics } from '../../../src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
-import type { BlenderMesh, Vec3 } from '../../../src/lib/blender/scene-types';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -13,7 +13,7 @@ import {
   sculptFalloffWeight,
   sculptStatistics,
   voxelRemesh,
-} from '../../../src/lib/blender/sculpt';
+} from '../../../packages/client/src/lib/blender/sculpt';
 
 const dab = (co: Vec3, normal: Vec3 = [0, 1, 0], pressure = 1) => ({
   co,

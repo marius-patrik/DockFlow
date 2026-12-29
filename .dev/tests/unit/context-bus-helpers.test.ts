@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { contextItemInput, contextRouter } from '../../../src/server/context-bus';
-import { languageForContextFile } from '../../../src/server/context-bus/language-for-context-file';
+import { contextItemInput, contextRouter } from '../../../packages/server/src/context-bus';
+import { languageForContextFile } from '../../../packages/server/src/context-bus/language-for-context-file';
 
 describe('context bus helpers', () => {
   test('languageForContextFile maps known extensions and passes others through', () => {
-    expect(languageForContextFile('src/app.tsx')).toBe('tsx');
+    expect(languageForContextFile('packages/client/src/app.tsx')).toBe('tsx');
     expect(languageForContextFile('README.MD')).toBe('markdown');
     expect(languageForContextFile('script.py')).toBe('python');
     expect(languageForContextFile('data.parquet')).toBe('parquet');
@@ -17,7 +17,7 @@ describe('context bus helpers', () => {
       kind: 'file',
       label: 'app.ts',
       source: { panelId: 'files', targetType: 'file' },
-      ref: { path: 'src/app.ts' },
+      ref: { path: 'packages/client/src/app.ts' },
       body: '',
       capturedAt: '2026-12-27T20:00:00.000Z',
     };

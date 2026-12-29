@@ -4,7 +4,7 @@ import {
   getHostCredential,
   materialiseCredential,
   setHostCredential,
-} from '../../../src/server/hosts/credential-session';
+} from '../../../packages/server/src/hosts/credential-session';
 
 describe('host credential session', () => {
   test('memory only, per user+host, clearable', () => {

@@ -5,7 +5,7 @@ Status: implemented 2026-12-27. Contract for the Pictures core of
 shapes, icons, SmartArt, charts, screenshot and 3D models stay open;
 EMF/WMF have no decoder on the VM and are refused with a plain error).
 
-## Engine — `src/lib/document/picture-format.ts` (pure, no tiptap imports)
+## Engine — `packages/client/src/lib/document/picture-format.ts` (pure, no tiptap imports)
 
 Shared by the editor picture bar and the server `document.insert.*`
 procedures (auto-MCP), same pattern as `insert-pages.ts`.
@@ -51,7 +51,7 @@ procedures (auto-MCP), same pattern as `insert-pages.ts`.
 - `pictureFormat` — normalize a format object (agents format pictures
   with the identical engine the UI runs).
 
-## UI — `src/components/document/DocumentPictureBar.tsx`
+## UI — `packages/client/src/components/document/DocumentPictureBar.tsx`
 
 Transient bar (find/insert-bar pattern, no in-panel toolbar), opened by
 the Insert image toolbar action (now a submenu: Picture… opens the bar):
@@ -67,7 +67,7 @@ the Insert image toolbar action (now a submenu: Picture… opens the bar):
   (server resize replaces the source, cropped areas stay in the file).
 
 The image node gains a `pictureFormat` attribute (custom Image
-extension in `src/components/document/picture-extension.ts`):
+extension in `packages/client/src/components/document/picture-extension.ts`):
 `data-picture-format` JSON in HTML, style from `pictureCssStyle`.
 Typst serializer emits `width:` from `widthCm` and the alt text;
 data-URL pictures keep the existing placeholder behaviour in Typst

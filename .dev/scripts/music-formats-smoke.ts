@@ -15,8 +15,8 @@ import {
   parseCueSheet,
   qualityBadge,
   TRANSCODE_PROFILES,
-} from '../../src/lib/music-formats';
-import { transcodeProfileFile } from '../../src/server/music-formats';
+} from '../../packages/client/src/lib/music-formats';
+import { transcodeProfileFile } from '../../packages/server/src/music-formats';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -97,10 +97,10 @@ try {
   await rm(dir, { recursive: true, force: true });
 }
 
-const router = await readFile(join(import.meta.dir, '../../src/server/music.ts'), 'utf8');
+const router = await readFile(join(import.meta.dir, '../../packages/server/src/music.ts'), 'utf8');
 check('procedures in router (auto-MCP)', router.includes('musicFormatProcedures'));
 const stream = await readFile(
-  join(import.meta.dir, '../../src/server/music/handle-music-stream.ts'),
+  join(import.meta.dir, '../../packages/server/src/music/handle-music-stream.ts'),
   'utf8',
 );
 check('stream profile downloads wired', stream.includes("searchParams.get('profile')"));

@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { PANEL_IDS } from '../../../src/lib/layout/panel-ids';
+import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 
 // The builders import layout/store modules that touch window at load;
 // stub them so the pure action-list logic can be unit-tested.
@@ -86,7 +86,7 @@ describe('context-menu action builders', () => {
   test('editor tab menu carries close-saved, copy path/relative and reveal', () => {
     const target: ContextTarget = {
       type: 'tab',
-      panelId: 'editor:src/app.ts',
+      panelId: 'editor:packages/client/src/app.ts',
       payload: {},
       element: null,
     };

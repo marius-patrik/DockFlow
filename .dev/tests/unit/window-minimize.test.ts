@@ -150,7 +150,7 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('theme vars registered with CSS defaults', () => {
-    const css = read('src/theme-defaults.generated.css');
+    const css = read('packages/client/src/theme-defaults.generated.css');
     for (const [name, value] of [
       ['--motion-duration-minimize', '320ms'],
       ['--window-minimize-scale', '0.08'],
@@ -164,7 +164,7 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('layout wiring plays the effect both ways, no profile branches', () => {
-    const layout = read('src/lib/layout/workspaces.ts');
+    const layout = read('packages/client/src/lib/layout/workspaces.ts');
     expect(layout).toContain("direction: 'minimize'");
     expect(layout).toContain("direction: 'restore'");
     expect(layout).toContain('resolveWindowMinimizeEffect');

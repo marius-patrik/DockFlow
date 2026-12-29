@@ -5,8 +5,8 @@
  * decision for the owner — see autonomy plan.)
  */
 import { describe, expect, test } from 'bun:test';
-import { parseCssColor } from '../../../src/lib/color/parse-css-color';
-import { rgbaToHex } from '../../../src/lib/color/rgba-to-hex';
+import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
+import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
@@ -14,8 +14,8 @@ import {
   capContextItems,
   contextBodyBytes,
   makeContextItem,
-} from '../../../src/lib/context-bus-core';
-import { changeCase } from '../../../src/lib/document/change-case';
+} from '../../../packages/client/src/lib/context-bus-core';
+import { changeCase } from '../../../packages/client/src/lib/document/change-case';
 import { fingerprint } from '../../scripts/ci-classify';
 
 function mulberry32(seed: number) {

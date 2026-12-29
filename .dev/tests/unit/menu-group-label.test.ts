@@ -8,7 +8,7 @@ import { join } from 'node:path';
 // DropdownMenuGroup (or RadioGroup). Regression: GitStatusElement crashed
 // the shell with a bare <DropdownMenuLabel>Checkout branch</...>.
 
-const SRC = join(import.meta.dir, '../../../src');
+const SRC = join(import.meta.dir, '../../../packages/client/src');
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

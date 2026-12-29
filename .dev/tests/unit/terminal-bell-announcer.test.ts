@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createBellAnnouncer } from '../../../src/lib/accessibility/create-bell-announcer';
+import { createBellAnnouncer } from '../../../packages/client/src/lib/accessibility/create-bell-announcer';
 
 function harness() {
   const announced: number[] = [];

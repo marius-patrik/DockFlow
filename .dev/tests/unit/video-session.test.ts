@@ -11,7 +11,7 @@ import {
   stripCredentials,
   upsertFileState,
   wakeStatus,
-} from '../../../src/lib/video-session';
+} from '../../../packages/client/src/lib/video-session';
 
 describe('video session/state (§37)', () => {
   test('snapshot normalises junk, strips credentials, dedupes ids', () => {

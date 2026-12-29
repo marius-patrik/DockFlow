@@ -13,7 +13,7 @@ import {
   trackCurrentCapacity,
   trackWidth,
   viaProperties,
-} from '../../../src/lib/kicad/calculators';
+} from '../../../packages/client/src/lib/kicad/calculators';
 
 describe('kicad calculators', () => {
   test('track width IPC-2221 known point: 1A, 10C, 1oz external ≈ 0.3mm', () => {

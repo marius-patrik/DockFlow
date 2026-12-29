@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MusicQueueItem } from '../../../src/lib/music-queue';
+import type { MusicQueueItem } from '../../../packages/client/src/lib/music-queue';
 import {
   buildContextQueue,
   clearQueuedItems,
@@ -8,7 +8,7 @@ import {
   queueSummary,
   queueTiming,
   returnToContextIndex,
-} from '../../../src/lib/music-queue-depth';
+} from '../../../packages/client/src/lib/music-queue-depth';
 
 const item = (id: number, durationMs: number | null = 180_000): MusicQueueItem => ({
   trackId: id,

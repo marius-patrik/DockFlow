@@ -6,8 +6,11 @@ import {
   outcomeScatter,
   outcomeToFeatures,
   solveGenerative,
-} from '../../../src/lib/cad/generative';
-import { type CadGenerativeStudy, defaultCadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/generative';
+import {
+  type CadGenerativeStudy,
+  defaultCadDesign,
+} from '../../../packages/client/src/lib/cad-types';
 
 const v = [
   [0, 0, 0],

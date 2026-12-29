@@ -9,7 +9,7 @@ import {
   parseDvdVmgIfo,
   parseDvdVtsIfo,
   parseMpls,
-} from '../../../src/lib/video-disc-navigation';
+} from '../../../packages/client/src/lib/video-disc-navigation';
 
 // ------------------------------------------------------------ fixtures ----
 

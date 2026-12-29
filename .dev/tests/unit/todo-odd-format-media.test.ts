@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { codeProfileFromProfile } from '../../../src/lib/code-profile/code-profile-from-profile';
-import { parseCodeProfile } from '../../../src/lib/code-profile/parse-code-profile';
-import { profileFromCodeProfile } from '../../../src/lib/code-profile/profile-from-code-profile';
-import { serializeCodeProfile } from '../../../src/lib/code-profile/serialize-code-profile';
-import { detectFormat, formatByExtension } from '../../../src/lib/image-access-formats';
+import { codeProfileFromProfile } from '../../../packages/client/src/lib/code-profile/code-profile-from-profile';
+import { parseCodeProfile } from '../../../packages/client/src/lib/code-profile/parse-code-profile';
+import { profileFromCodeProfile } from '../../../packages/client/src/lib/code-profile/profile-from-code-profile';
+import { serializeCodeProfile } from '../../../packages/client/src/lib/code-profile/serialize-code-profile';
+import { detectFormat, formatByExtension } from '../../../packages/client/src/lib/image-access-formats';
 import {
   generateImageWithProvider,
   imageAiProviderStatus,
-} from '../../../src/server/image-ai-provider';
-import { createDocument, openPsd, savePsd } from '../../../src/server/image-core';
-import { exportDocumentFormat } from '../../../src/server/image-formats';
-import { decodeImportSource } from '../../../src/server/image-import';
+} from '../../../packages/server/src/image-ai-provider';
+import { createDocument, openPsd, savePsd } from '../../../packages/server/src/image-core';
+import { exportDocumentFormat } from '../../../packages/server/src/image-formats';
+import { decodeImportSource } from '../../../packages/server/src/image-import';
 import { mutationTestingStatus } from '../../scripts/mutation-status';
 
 describe('VS Code profiles import/export (row 63)', () => {

@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { checkArchiveEntries, safeArchivePath } from '../../../src/lib/kicad/project-archive';
+import {
+  checkArchiveEntries,
+  safeArchivePath,
+} from '../../../packages/client/src/lib/kicad/project-archive';
 import {
   addRecentProject,
   BUILTIN_TEMPLATES,
@@ -13,7 +16,7 @@ import {
   templateById,
   templatesByCategory,
   toggleRecentPin,
-} from '../../../src/lib/kicad/project-templates';
+} from '../../../packages/client/src/lib/kicad/project-templates';
 
 describe('kicad project templates', () => {
   test('built-in gallery covers shield, HAT, Eurocard and fab categories', () => {

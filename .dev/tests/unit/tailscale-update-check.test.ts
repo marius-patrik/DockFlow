@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTailscaleUpdateCheck } from '../../../src/lib/tailscale/parse-update-check';
+import { parseTailscaleUpdateCheck } from '../../../packages/client/src/lib/tailscale/parse-update-check';
 
 describe('tailscale update check', () => {
   test('already latest', () => {

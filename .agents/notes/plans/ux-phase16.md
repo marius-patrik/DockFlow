@@ -21,7 +21,7 @@ Multi-word queries also had to match verbatim.
 ## Contract
 
 - **One matcher everywhere**: pure logic in
-  `src/lib/settings-search/` (one function per file) —
+  `packages/client/src/lib/settings-search/` (one function per file) —
   the palette's `normalizeSearchText` (lowercase + diacritics stripped),
   `SETTING_SYNONYMS` / `SECTION_SYNONYMS` (curated concept terms per
   setting key / section id, EN + CS/SK headline terms),

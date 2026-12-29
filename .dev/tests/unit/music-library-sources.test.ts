@@ -11,7 +11,7 @@ import {
   scanProgress,
   validateRemoteSource,
   visibleLibrarySources,
-} from '../../../src/lib/music-library-sources';
+} from '../../../packages/client/src/lib/music-library-sources';
 
 describe('music library sources', () => {
   test('catalogue covers every kind with honest status', () => {

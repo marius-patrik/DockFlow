@@ -5,7 +5,7 @@ controls built 2026-12-28 (`.agents/notes/plans/document-content-controls.md`),
 legacy form-field protection live verification remains open.
 
 Word field system for the Document panel: one shared engine
-(`src/lib/document/fields.ts`), an inline atom node in the editor, a
+(`packages/client/src/lib/document/fields.ts`), an inline atom node in the editor, a
 Fields bar (Insert → Field), and `document.fields.*` tRPC procedures
 (auto-projected to MCP). No new dependencies, no profile special cases.
 
@@ -27,7 +27,7 @@ In the document JSON a field is an inline atom node
 `{ type: 'field', attrs: { instruction, result, locked } }`; in HTML it
 round-trips as `<span data-field data-result data-locked>result</span>`.
 
-## Engine (`src/lib/document/fields.ts`)
+## Engine (`packages/client/src/lib/document/fields.ts`)
 
 - `FIELD_CATALOGUE` — every §11 field type with category
   (date-time, document-information, document-automation, equations,

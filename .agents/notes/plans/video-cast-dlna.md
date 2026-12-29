@@ -6,7 +6,7 @@ MCP tools; network/device access is host-gated and SSRF-guarded exactly
 like slice 15 (`assertStreamUrlAllowed`: LAN/loopback allowed for
 host-access users, metadata/link-local never).
 
-## Pure engine — `src/lib/video-cast.ts`
+## Pure engine — `packages/client/src/lib/video-cast.ts`
 
 - SSDP: `buildSsdpSearch(target, mxSec)` M-SEARCH datagram;
   `classifySsdpDevice(searchTarget, usn)` → media-server /
@@ -40,7 +40,7 @@ host-access users, metadata/link-local never).
   AirPlay (`webkitShowPlaybackTargetPicker` in Safari; no web API in
   other browsers), DLNA renderer (full AVTransport control here).
 
-## Server — `src/server/video-cast.ts`
+## Server — `packages/server/src/video-cast.ts`
 
 Procedures (all host-gated except catalogue):
 

@@ -2,7 +2,7 @@
  * State-matrix specimen (UX §3): renders every registered panel crossed
  * with every matrix state (empty, loading, error, success, offline,
  * signed-out, no-permission, too-large, corrupt) from the total matrix
- * in `src/lib/panel-states/panel-state-matrix.ts`, one screenshot per
+ * in `packages/client/src/lib/panel-states/panel-state-matrix.ts`, one screenshot per
  * state, so the designed surface and recovery for all 24 × 9 cells is
  * screenshot evidence rather than a claim. The specimen mirrors the
  * shared surfaces' form (icon media, title, purpose, recovery action)
@@ -19,7 +19,7 @@ import { pathToFileURL } from 'node:url';
 import {
   panelStateMatrix,
   STATE_MATRIX_KINDS,
-} from '../../src/lib/panel-states/panel-state-matrix';
+} from '../../packages/client/src/lib/panel-states/panel-state-matrix';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 
 const PANEL_LABELS: Record<string, string> = {

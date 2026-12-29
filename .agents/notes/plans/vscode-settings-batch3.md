@@ -22,7 +22,7 @@ outside every profile bucket — never layer-set, so neither
 workspace-listed nor theme-managed. (Reconciled in the settings
 contract drift fix; the earlier theme-name reading contradicted the
 live App consumer.) Engines live in
-`src/lib/workbench-options/resolve-settings-batch3.ts`; junk resolves
+`packages/client/src/lib/workbench-options/resolve-settings-batch3.ts`; junk resolves
 to the stock default, never throws.
 
 ## Behaviour

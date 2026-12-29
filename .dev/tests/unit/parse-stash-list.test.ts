@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseStashList } from '../../../src/lib/git/parse-stash-list';
+import { parseStashList } from '../../../packages/client/src/lib/git/parse-stash-list';
 
 describe('parseStashList', () => {
   test('parses WIP and custom-message entries', () => {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { sourceFallbackMode } from '../../../src/lib/document/source-fallback-mode';
-import { assistantBridgeDir } from '../../../src/server/assistant-bridge-dir';
-import { resolveTool, toolCandidates, toolFileName } from '../../../src/server/tool-path';
+import { sourceFallbackMode } from '../../../packages/client/src/lib/document/source-fallback-mode';
+import { assistantBridgeDir } from '../../../packages/server/src/assistant-bridge-dir';
+import { resolveTool, toolCandidates, toolFileName } from '../../../packages/server/src/tool-path';
 
 describe('desktop paths (shallow Windows checkout)', () => {
   test('repo tools first, never C:\\Users\\tools for a shallow checkout', () => {

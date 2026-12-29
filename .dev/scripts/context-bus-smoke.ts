@@ -3,13 +3,13 @@ import {
   isSensitiveContextItem,
   makeContextItem,
   renderContextItems,
-} from '../../src/lib/context-bus-core';
-import { singleHunkPatch, splitFileDiff } from '../../src/lib/diff-hunks';
+} from '../../packages/client/src/lib/context-bus-core';
+import { singleHunkPatch, splitFileDiff } from '../../packages/client/src/lib/diff-hunks';
 import {
   issueBranchName,
   parseGithubRemote,
   pullRequestPrefill,
-} from '../../src/lib/github-remote';
+} from '../../packages/client/src/lib/github-remote';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {
@@ -21,7 +21,7 @@ const big = makeContextItem({
   kind: 'file',
   label: 'big.ts',
   source: { panelId: 'files', targetType: 'file' },
-  ref: { path: 'src/big.ts' },
+  ref: { path: 'packages/client/src/big.ts' },
   body: 'x'.repeat(200_000),
   language: 'typescript',
 });
@@ -30,7 +30,7 @@ check('item cap 64KiB', new TextEncoder().encode(capped!.body).length <= 64 * 10
 check('truncated set', Boolean(capped!.truncated));
 check(
   'render header+fence',
-  renderContextItems([capped!]).includes('### Context: big.ts (src/big.ts) [file]'),
+  renderContextItems([capped!]).includes('### Context: big.ts (packages/client/src/big.ts) [file]'),
 );
 const many = capContextItems(
   Array.from({ length: 8 }, (_, i) =>

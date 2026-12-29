@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { GitHubRoute } from '../../../src/lib/github-route';
+import type { GitHubRoute } from '../../../packages/client/src/lib/github-route';
 import {
   canMoveRouteHistory,
   extractGitHubRouteFromText,
@@ -12,7 +12,7 @@ import {
   renderGitHubThreadContext,
   routeLabel,
   routeRepo,
-} from '../../../src/lib/github-shell';
+} from '../../../packages/client/src/lib/github-shell';
 
 const home: GitHubRoute = { kind: 'home' };
 const repo: GitHubRoute = { kind: 'repo', repo: 'a/b', tab: 'issues' };
@@ -67,7 +67,7 @@ describe('persisted route', () => {
       home,
       repo,
       issue,
-      { kind: 'file', repo: 'a/b', path: 'src/x.ts', ref: 'main' } as GitHubRoute,
+      { kind: 'file', repo: 'a/b', path: 'packages/client/src/x.ts', ref: 'main' } as GitHubRoute,
       { kind: 'search', query: 'dockflow' } as GitHubRoute,
       { kind: 'project', owner: 'a', number: 2 } as GitHubRoute,
     ]) {

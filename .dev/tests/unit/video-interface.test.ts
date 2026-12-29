@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SETTING_DEFAULTS } from '../../../src/lib/settings-defaults';
+import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
 import {
   formatVideoStatus,
   moveId,
@@ -15,8 +15,8 @@ import {
   VIDEO_DOCKED_SECTIONS,
   VIDEO_TOOLBAR_CONTROLS,
   videoContextItems,
-} from '../../../src/lib/video-interface';
-import { VIDEO_PREFERENCES } from '../../../src/lib/video-preferences';
+} from '../../../packages/client/src/lib/video-interface';
+import { VIDEO_PREFERENCES } from '../../../packages/client/src/lib/video-preferences';
 
 describe('video interface (§26)', () => {
   test('toolbar spec order/hide/junk/new-control append', () => {

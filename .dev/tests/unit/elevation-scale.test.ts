@@ -6,7 +6,8 @@ const root = path.resolve(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 // Registered theme defaults live in the generated sheet (registry →
 // theme-defaults.generated.css); index.css holds derivations + rules.
-const css = read('src/index.css') + read('src/theme-defaults.generated.css');
+const css =
+  read('packages/client/src/index.css') + read('packages/client/src/theme-defaults.generated.css');
 
 /** Every `--shadow-<step>: 0 <y>px <blur>px oklch(0 0 0 / <alpha>%)` in file order. */
 function shadowSteps() {
@@ -56,15 +57,18 @@ describe('elevation scale (TODO row 41)', () => {
 
   test('floating surfaces consume their semantic elevation token', () => {
     const surfaces: Array<[string, string]> = [
-      ['src/components/CoachMarks.tsx', 'shadow-(--popover-shadow)'],
-      ['src/components/ConnectionBanner.tsx', 'shadow-(--dialog-shadow)'],
-      ['src/components/Omnibar.tsx', 'shadow-(--popover-shadow)'],
-      ['src/components/ShellLayout.tsx', 'data-drag-ghost'], // shadow via [data-drag-ghost] --drag-lift-shadow in ux-foundations.css
-      ['src/components/WindowModeIndicator.tsx', 'shadow-(--toast-shadow)'],
-      ['src/components/WindowOverview.tsx', 'shadow-(--dialog-shadow)'],
-      ['src/components/document/DocumentShapesBar.tsx', 'shadow-(--popover-shadow)'],
-      ['src/panels/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
-      ['src/panels/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
+      ['packages/client/src/components/CoachMarks.tsx', 'shadow-(--popover-shadow)'],
+      ['packages/client/src/components/ConnectionBanner.tsx', 'shadow-(--dialog-shadow)'],
+      ['packages/client/src/components/Omnibar.tsx', 'shadow-(--popover-shadow)'],
+      ['packages/client/src/components/ShellLayout.tsx', 'data-drag-ghost'], // shadow via [data-drag-ghost] --drag-lift-shadow in ux-foundations.css
+      ['packages/client/src/components/WindowModeIndicator.tsx', 'shadow-(--toast-shadow)'],
+      ['packages/client/src/components/WindowOverview.tsx', 'shadow-(--dialog-shadow)'],
+      [
+        'packages/client/src/components/document/DocumentShapesBar.tsx',
+        'shadow-(--popover-shadow)',
+      ],
+      ['packages/client/src/panels/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
+      ['packages/client/src/panels/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
     ];
     for (const [file, token] of surfaces) {
       expect(read(file)).toContain(token);

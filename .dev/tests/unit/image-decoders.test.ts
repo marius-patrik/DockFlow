@@ -9,8 +9,8 @@ import {
   decodeExternalImage,
   decoderPlan,
   needsExternalDecoder,
-} from '../../../src/server/image-decoders';
-import { decodeImportSource } from '../../../src/server/image-import';
+} from '../../../packages/server/src/image-decoders';
+import { decodeImportSource } from '../../../packages/server/src/image-import';
 
 const run = promisify(execFile);
 const has = async (bin: string) =>

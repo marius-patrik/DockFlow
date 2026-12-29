@@ -12,7 +12,7 @@ import {
   parseGridDensity,
   parseVisibleColumns,
   sortBrowsingTracks,
-} from '../../../src/lib/music-browsing-depth';
+} from '../../../packages/client/src/lib/music-browsing-depth';
 
 let nextId = 1;
 function track(patch: Partial<BrowsingTrack>): BrowsingTrack {

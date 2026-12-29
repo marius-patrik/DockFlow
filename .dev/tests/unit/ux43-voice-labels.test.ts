@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { a11yAudit } from '../../../src/lib/measurement/a11y-audit';
-import { normalizeLabelText } from '../../../src/lib/measurement/normalize-label-text';
+import { a11yAudit } from '../../../packages/client/src/lib/measurement/a11y-audit';
+import { normalizeLabelText } from '../../../packages/client/src/lib/measurement/normalize-label-text';
 
 const base = { widthPx: 32, heightPx: 32, contrastRatio: 7 };
 

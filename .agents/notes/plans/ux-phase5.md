@@ -12,12 +12,12 @@ systems (settings, theme vars) with no profile special cases.
 - `appearance.motion` (`system` | `full` | `reduced` | `off`, default
   `system`) plus the OS `prefers-reduced-motion` query resolve through
   one pure function, `resolveMotionPreference(setting, osReduced)` in
-  `src/lib/motion-preference.ts`, returning `full` | `reduced` |
+  `packages/client/src/lib/motion-preference.ts`, returning `full` | `reduced` |
   `off`: `full` overrides the OS, `reduced`/`off` always still motion,
   `system` (and any unknown value) follows the OS.
 - CSS motion already keys off the `html[data-motion]` stamp the
   settings applier writes, with the OS query winning unless the
-  setting is `full` (`src/index.css` motion block). JS-driven motion
+  setting is `full` (`packages/client/src/index.css` motion block). JS-driven motion
   uses the same resolver via `useMotionPreference()` /
   `useReducedMotion()`, so CSS and JS can never disagree.
 - The OS query is one shared `matchMedia` listener

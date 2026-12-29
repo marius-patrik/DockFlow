@@ -4,13 +4,13 @@ import {
   markAllNotificationsRead,
   type NotificationRecord,
   unreadNotificationCount,
-} from '../../../src/lib/notifications';
+} from '../../../packages/client/src/lib/notifications';
 import {
   isStatusItemVisible,
   parseHiddenStatusItems,
   toggleHiddenStatusItem,
   visibleStatusItems,
-} from '../../../src/lib/status-items';
+} from '../../../packages/client/src/lib/status-items';
 
 describe('status item visibility', () => {
   test('parse keeps unique bounded string ids, junk reads empty', () => {

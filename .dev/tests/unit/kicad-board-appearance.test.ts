@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard } from '../../../src/lib/kicad/board';
+import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
 import {
   addStackupCopperLayer,
   applyBoardTheme,
@@ -15,8 +15,8 @@ import {
   resolveLayerDisplay,
   saveLayerPreset,
   updateStackupEntry,
-} from '../../../src/lib/kicad/board-appearance';
-import { defaultBoardDesignSetup } from '../../../src/lib/kicad/board-setup';
+} from '../../../packages/client/src/lib/kicad/board-appearance';
+import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
 
 describe('kicad board appearance (slice 33)', () => {
   test('themes catalogue + export/import round-trip, junk refused', () => {

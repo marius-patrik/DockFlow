@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 // UX checklist §7 (TODO row 42): every icon-only control has an accessible
 // name. A Tip tooltip is not one — screen readers need aria-label/title or
-// sr-only text. This gate scans every icon-size Button in src/.
+// sr-only text. This gate scans every icon-size Button in packages/client/src/.
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
@@ -33,10 +33,10 @@ function openingTag(source: string, start: number): string {
 describe('icon-only buttons have accessible names', () => {
   test('no size="icon*" Button without aria-label, title or sr-only text', () => {
     const unnamed: string[] = [];
-    for (const file of tsxFiles('src')) {
+    for (const file of tsxFiles('packages/client/src')) {
       // Toast close puts aria-label on the ToastPrimitive.Close wrapper that
       // renders this Button; the name exists, just not on the Button tag.
-      if (file.endsWith('src/components/ui/toast.tsx')) continue;
+      if (file.endsWith('packages/client/src/components/ui/toast.tsx')) continue;
       const source = readFileSync(file, 'utf8');
       for (const match of source.matchAll(/<Button\b/g)) {
         const start = match.index;

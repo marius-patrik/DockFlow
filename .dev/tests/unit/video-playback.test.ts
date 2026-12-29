@@ -21,7 +21,7 @@ import {
   stepVolume,
   timeDisplayLabel,
   withFilePrefs,
-} from '../../../src/lib/video-playback';
+} from '../../../packages/client/src/lib/video-playback';
 
 const chapters = [
   { startSec: 0, endSec: 60, title: 'Intro' },

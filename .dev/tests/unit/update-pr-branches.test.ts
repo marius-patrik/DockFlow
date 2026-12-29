@@ -55,10 +55,17 @@ describe('decideUpdate', () => {
 
 describe('formattableFiles', () => {
   test('keeps present formattable files only', () => {
-    const changed = ['src/a.ts', 'src/b.tsx', 'src/c.md', 'src/gone.ts', 'data.json', 'x.css'];
-    expect(formattableFiles(changed, (path) => path !== 'src/gone.ts')).toEqual([
-      'src/a.ts',
-      'src/b.tsx',
+    const changed = [
+      'packages/client/src/a.ts',
+      'packages/client/src/b.tsx',
+      'packages/client/src/c.md',
+      'packages/client/src/gone.ts',
+      'data.json',
+      'x.css',
+    ];
+    expect(formattableFiles(changed, (path) => path !== 'packages/client/src/gone.ts')).toEqual([
+      'packages/client/src/a.ts',
+      'packages/client/src/b.tsx',
       'data.json',
       'x.css',
     ]);

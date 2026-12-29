@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMutablePath } from '../../../src/server/files/assert-mutable-path';
-import { fsError } from '../../../src/server/files/fs-error';
-import { isIgnoredName } from '../../../src/server/files/is-ignored-name';
-import { languageForFile } from '../../../src/server/files/language-for-file';
-import { ripgrepExclusions } from '../../../src/server/files/ripgrep-exclusions';
-import { ripgrepOptionArgs } from '../../../src/server/files/ripgrep-option-args';
-import { WORKSPACE_ROOT } from '../../../src/server/workspace-path';
+import { assertMutablePath } from '../../../packages/server/src/files/assert-mutable-path';
+import { fsError } from '../../../packages/server/src/files/fs-error';
+import { isIgnoredName } from '../../../packages/server/src/files/is-ignored-name';
+import { languageForFile } from '../../../packages/server/src/files/language-for-file';
+import { ripgrepExclusions } from '../../../packages/server/src/files/ripgrep-exclusions';
+import { ripgrepOptionArgs } from '../../../packages/server/src/files/ripgrep-option-args';
+import { WORKSPACE_ROOT } from '../../../packages/server/src/workspace-path';
 
 describe('files helpers', () => {
   test('ignored names', () => {
@@ -16,7 +16,7 @@ describe('files helpers', () => {
   });
 
   test('language detection', () => {
-    expect(languageForFile('src/app.tsx')).toBe('typescriptreact');
+    expect(languageForFile('packages/client/src/app.tsx')).toBe('typescriptreact');
     expect(languageForFile('Dockerfile')).toBe('dockerfile');
     expect(languageForFile('.gitignore')).toBe('ignore');
     expect(languageForFile('.env.example')).toBe('dotenv');
@@ -46,7 +46,7 @@ describe('files helpers', () => {
         wholeWord: true,
         useIgnoreFiles: false,
         followSymlinks: true,
-        include: 'src/**',
+        include: 'packages/client/src/**',
         exclude: '**/*.md',
       }),
     ).toEqual([
@@ -55,14 +55,14 @@ describe('files helpers', () => {
       '--no-ignore',
       '--follow',
       '-g',
-      'src/**',
+      'packages/client/src/**',
       '-g',
       '!**/*.md',
     ]);
   });
 
   test('mutable guard refuses root, env and internal paths', () => {
-    expect(() => assertMutablePath('src/a.ts', '/repo')).not.toThrow();
+    expect(() => assertMutablePath('packages/client/src/a.ts', '/repo')).not.toThrow();
     for (const bad of ['', '.env', '.env.local', '.git/config']) {
       expect(() => assertMutablePath(bad, '/repo')).toThrow();
     }

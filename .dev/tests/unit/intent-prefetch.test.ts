@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createIntentPrefetch } from '../../../src/lib/perf/create-intent-prefetch';
+import { createIntentPrefetch } from '../../../packages/client/src/lib/perf/create-intent-prefetch';
 
 /** Manual timers: dwell time only passes when the test fires it. */
 function harness() {

@@ -10,7 +10,7 @@ import {
   queueDurationMs,
   removeQueueItem,
   shuffleQueue,
-} from '../../src/lib/music-queue';
+} from '../../packages/client/src/lib/music-queue';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

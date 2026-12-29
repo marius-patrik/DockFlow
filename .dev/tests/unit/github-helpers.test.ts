@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { githubProcedures } from '../../../src/server/github';
-import { bodyInput, ownerRepoInput } from '../../../src/server/github/github-inputs';
+import { githubProcedures } from '../../../packages/server/src/github';
+import { bodyInput, ownerRepoInput } from '../../../packages/server/src/github/github-inputs';
 import {
   compact,
   mapLabels,
   mapUser,
   settledValue,
-} from '../../../src/server/github/github-mappers';
+} from '../../../packages/server/src/github/github-mappers';
 
 describe('github split helpers', () => {
   test('procedure names and order unchanged (61)', () => {

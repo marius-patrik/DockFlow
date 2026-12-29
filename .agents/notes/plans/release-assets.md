@@ -65,7 +65,7 @@ directory, `dist/`
 (web client — the server serves it same-origin, see below), the
 runtime files the server spawns (`cad/kernel.py`,
 `acp/mock-agent.ts` — `RUNTIME_FILES` in
-`.dev/scripts/package-server.ts`, sources under `src/server/`),
+`.dev/scripts/package-server.ts`, sources under `packages/server/src/`),
 `settings.json`, `.env.example`, `README.md`, this plan
 as `RELEASE.md`, and the native/binary sidecars Bun cannot embed in
 a compiled executable, copied from the platform's installed
@@ -89,7 +89,7 @@ are not bundled; features using them degrade until installed.
 ### Same-origin web serving
 
 The client calls relative `/api/...`, so a standalone server must
-serve the web client itself: `src/server/serve-web-client.ts`
+serve the web client itself: `packages/server/src/serve-web-client.ts`
 serves `dist/` (path-traversal guarded, SPA fallback for non-asset
 GETs) when it exists beside the working directory. In dev, Rsbuild
 still serves the client and proxies `/api`; `dist/` absent = API-only

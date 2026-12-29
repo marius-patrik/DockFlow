@@ -6,15 +6,15 @@ import {
   RAW_PANELS,
   rawPanelSummary,
   searchRawPanels,
-} from '../../../src/lib/image-raw-panels';
-import { developLayer, developRaw, rawMaskAlpha } from '../../../src/server/image-raw';
+} from '../../../packages/client/src/lib/image-raw-panels';
+import { developLayer, developRaw, rawMaskAlpha } from '../../../packages/server/src/image-raw';
 import {
   RAW_PANEL_PROBES,
   rawHistogram,
   referencePhoto,
   verifyRawPanel,
   verifyRawPanels,
-} from '../../../src/server/image-raw-verification';
+} from '../../../packages/server/src/image-raw-verification';
 
 describe('camera raw panel catalogue (§36)', () => {
   test('14 panels, unique ids, controls mapped to settings', () => {
@@ -125,7 +125,7 @@ describe('camera raw engine gaps (§36)', () => {
   });
 
   test('crop changes developed dimensions, flip mirrors', async () => {
-    const { encodePng } = await import('../../../src/server/image-raw');
+    const { encodePng } = await import('../../../packages/server/src/image-raw');
     const layer = {
       id: 'l1',
       name: 'photo',

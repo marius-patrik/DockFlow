@@ -5,7 +5,7 @@ import {
   alignObjects,
   distributeObjects,
   snapToPixelGrid,
-} from '../../../src/lib/illustrator/align-system';
+} from '../../../packages/client/src/lib/illustrator/align-system';
 import {
   createDocument,
   fillItem,
@@ -13,7 +13,7 @@ import {
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 
 const shape = (id: string, x: number, y: number, w = 40, h = 20): VectorNode => ({
   kind: 'shape',

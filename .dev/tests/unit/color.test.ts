@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { clampToByte } from '../../../src/lib/color/clamp-to-byte';
-import { cssColorToHex } from '../../../src/lib/color/css-color-to-hex';
-import { normalizeCssColor } from '../../../src/lib/color/normalize-css-color';
-import { parseCssColor } from '../../../src/lib/color/parse-css-color';
-import { rgbaToHex } from '../../../src/lib/color/rgba-to-hex';
+import { clampToByte } from '../../../packages/client/src/lib/color/clamp-to-byte';
+import { cssColorToHex } from '../../../packages/client/src/lib/color/css-color-to-hex';
+import { normalizeCssColor } from '../../../packages/client/src/lib/color/normalize-css-color';
+import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
+import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
 
 describe('clampToByte', () => {
   test('clamps and rounds into 0-255', () => {

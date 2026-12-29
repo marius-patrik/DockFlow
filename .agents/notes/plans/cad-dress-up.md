@@ -1,12 +1,12 @@
 # CAD dress-up depth: fillet + chamfer (parity §4, slice 29)
 
 Contract for the Fusion 360 §4 dress-up boxes. No new dependencies;
-the OCCT kernel (`src/server/cad/kernel.py`) stays the geometry authority and
-`src/lib/cad/dress-up.ts` is the pure catalogue/resolution engine
+the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry authority and
+`packages/client/src/lib/cad/dress-up.ts` is the pure catalogue/resolution engine
 shared by panel, server procedures (auto-MCP) and tests. Stacked on
 slice 28 (hole/thread); merging the tip lands 26+27+28+29.
 
-## Model (`src/lib/cad-types.ts`, all optional — old saves valid)
+## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid)
 
 `CadFilletFeature` gains:
 
@@ -39,7 +39,7 @@ slice 28 (hole/thread); merging the tip lands 26+27+28+29.
   `d2 = d·tan(angle)` by the engine; `flip` swaps the two distances.
 - `tangentChain`: as fillet.
 
-## Engine (`src/lib/cad/dress-up.ts`)
+## Engine (`packages/client/src/lib/cad/dress-up.ts`)
 
 - `dressUpCatalogue()`: fillet/chamfer modes, edge selectors, face
   sets, continuity options as data for panel/MCP.
@@ -52,7 +52,7 @@ slice 28 (hole/thread); merging the tip lands 26+27+28+29.
 - `radiusAtStation(law, at)`: interpolated radius for readouts/tests.
 - Junk-tolerant throughout: non-finite numbers fall back, never throw.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 - Edge selection gains tangent-chain expansion: adjacency through
   shared vertices where end tangents are parallel (smooth chain),

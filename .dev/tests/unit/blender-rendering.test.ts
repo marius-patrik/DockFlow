@@ -8,8 +8,8 @@ import {
   normalizeRender,
   renderOutputPath,
   renderPlan,
-} from '../../../src/lib/blender/rendering';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/rendering';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 
 describe('blender rendering & compositor', () => {
   test('normalize repairs junk and defaults compositor', () => {

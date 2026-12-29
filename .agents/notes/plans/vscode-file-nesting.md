@@ -37,7 +37,7 @@ string is also accepted verbatim):
 Default pattern set mirrors VS Code's shipped
 `explorer.fileNesting.patterns` (ts/js, package.json, .env, etc.).
 
-## Engine (`src/lib/workbench-options/nest-explorer-entries.ts`)
+## Engine (`packages/client/src/lib/workbench-options/nest-explorer-entries.ts`)
 
 Pure, one function per file convention:
 

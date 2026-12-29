@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard, type Track } from '../../../src/lib/kicad/board';
-import { defaultBoardDesignSetup } from '../../../src/lib/kicad/board-setup';
+import { type Board, emptyBoard, type Track } from '../../../packages/client/src/lib/kicad/board';
+import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
 import {
   arcTrack,
   breakTrack,
@@ -40,7 +40,7 @@ import {
   viaStitching,
   walkAroundPath,
   widthChoices,
-} from '../../../src/lib/kicad/routing';
+} from '../../../packages/client/src/lib/kicad/routing';
 
 const track = (uuid: string, start: [number, number], end: [number, number], netId = 1): Track => ({
   uuid,

@@ -12,7 +12,7 @@ inside one unlock epoch of one vault.
 
 ## Contract
 
-### 1. Revisioned save queue (`src/lib/save-queue/`)
+### 1. Revisioned save queue (`packages/client/src/lib/save-queue/`)
 
 One function per file, file named after the function:
 
@@ -67,7 +67,7 @@ Consumers:
   queue (pending save dropped, in-flight completion ignored, the
   diagram stays deleted); create/rename read the latest list from refs.
 - **Settings** (`SettingsPanel` + shell account sync in `App`): one
-  shared queue (`src/lib/settings-save-queue.ts`) sequences every
+  shared queue (`packages/client/src/lib/settings-save-queue.ts`) sequences every
   server settings write, so writes land in the order they were made.
 - **Layout** (`App` layout sync): one queue sequences account layout
   writes; the debounce only decides when to enqueue.
@@ -81,7 +81,7 @@ previous last-write-wins behaviour for older clients.
 
 ### 2. Account guards on mirrors
 
-`src/lib/account-epoch.ts` is the single source of account identity for
+`packages/client/src/lib/account-epoch.ts` is the single source of account identity for
 async work:
 
 ```ts
@@ -110,7 +110,7 @@ export function isCurrentAccount(epoch: number): boolean;
 - Clipboard: server merge and sync completions check the epoch; items
   recorded under one account sync only to that account.
 
-### 3. Vault lock epoch (`src/lib/keychain-vault.ts`)
+### 3. Vault lock epoch (`packages/client/src/lib/keychain-vault.ts`)
 
 - The vault store carries `epoch`, incremented on every lock, unlock,
   and vault identity change.
@@ -126,7 +126,7 @@ export function isCurrentAccount(epoch: number): boolean;
   awaiting the server and their completion is a no-op after a lock.
 - `lock()` zeroes key bytes, drops plaintext, bumps the epoch.
 
-### 4. Shell identity stability (`src/lib/shell-layout.ts`)
+### 4. Shell identity stability (`packages/client/src/lib/shell-layout.ts`)
 
 - `defaultShellLayout(seed)` is deterministic: instance ids derive from
   element id + region (`<elementId>@<region>`, multi elements get an

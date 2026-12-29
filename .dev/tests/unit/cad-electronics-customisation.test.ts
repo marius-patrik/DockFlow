@@ -9,7 +9,7 @@ import {
   parseAddInManifest,
   resolveViewportColours,
   runCadScript,
-} from '../../../src/lib/cad/customisation';
+} from '../../../packages/client/src/lib/cad/customisation';
 import {
   coolingStudy,
   ecadExchange,
@@ -21,9 +21,9 @@ import {
   outlineFromSketch,
   polygonArea,
   pullOutlineToBoard,
-} from '../../../src/lib/cad/electronics';
-import { defaultCadDesign } from '../../../src/lib/cad-types';
-import { emptyBoard } from '../../../src/lib/kicad/board';
+} from '../../../packages/client/src/lib/cad/electronics';
+import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
 
 function sampleBoard() {
   const board = emptyBoard();

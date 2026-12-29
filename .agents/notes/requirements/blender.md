@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.18). Panel id `blender`, component
-`src/panels/BlenderPanel.tsx`. Blender parity checklist
+`packages/client/src/panels/BlenderPanel.tsx`. Blender parity checklist
 [`blender.md`](blender.md) carries 731
 compound boxes, flipping only when every clause in a box verifies;
 parity work is deferred behind the client-working freeze.
@@ -35,12 +35,12 @@ controls.
 
 ### API / data
 
-- tRPC router `blender` (`src/server/blender.ts` plus the
-  `src/server/blender-*.ts` procedure modules), session-gated and
+- tRPC router `blender` (`packages/server/src/blender.ts` plus the
+  `packages/server/src/blender-*.ts` procedure modules), session-gated and
   owner-scoped; every procedure is auto-projected as an MCP tool, so
   agents drive the same operations as the UI.
 - Scenes persist per account in Postgres (`blender_scenes`,
-  `src/db/tables/blender-scenes.ts`) with a localStorage mirror; the
+  `packages/client/src/db/tables/blender-scenes.ts`) with a localStorage mirror; the
   newer copy wins on sign-in.
 - Mesh, modifier, physics and render evaluation runs server-side;
   the client sends edits and renders results.

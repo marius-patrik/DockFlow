@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { parseBrowserBookmarks } from '../../../src/lib/import-migrate/parse-browser-bookmarks';
-import { parseVscodeSettings } from '../../../src/lib/import-migrate/parse-vscode-settings';
-import { planBookmarkImport } from '../../../src/lib/import-migrate/plan-bookmark-import';
+import { parseBrowserBookmarks } from '../../../packages/client/src/lib/import-migrate/parse-browser-bookmarks';
+import { parseVscodeSettings } from '../../../packages/client/src/lib/import-migrate/parse-vscode-settings';
+import { planBookmarkImport } from '../../../packages/client/src/lib/import-migrate/plan-bookmark-import';
 
 describe('parseVscodeSettings', () => {
   test('maps known keys, renames nested keys, reports the rest', () => {

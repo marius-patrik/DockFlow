@@ -4,14 +4,14 @@ Form follows function.
 
 ## Model
 
-One registry (`src/lib/document/file-formats.ts`) is the truth for every
+One registry (`packages/client/src/lib/document/file-formats.ts`) is the truth for every
 format Word opens/saves: extensions, MIME, honest read/write status
 (full / partial / none), the real engine behind it (pandoc / Typst /
 native / none), macro/template/binary flags and a status note. The
 Formats bar (View menu) renders the registry verbatim — documented gaps
 (.doc legacy binary, .mhtml, .xps, .wpd, .wps) are shown as gaps, never
 faked as support. Conversion itself stays server-side
-(`src/server/document-tools.ts`: pandoc docx/odt/html/md/tex/typ/txt,
+(`packages/server/src/document-tools.ts`: pandoc docx/odt/html/md/tex/typ/txt,
 Typst PDF compile).
 
 - **Content sniffing beats the file name**: magic bytes (%PDF, OLE,

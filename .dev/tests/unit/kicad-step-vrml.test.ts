@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, type FootprintInstance } from '../../../src/lib/kicad/board';
-import { boxMesh, meshBounds } from '../../../src/lib/kicad/model-mesh';
-import { exportStepMeshes, parseStepModel } from '../../../src/lib/kicad/step-model';
+import { emptyBoard, type FootprintInstance } from '../../../packages/client/src/lib/kicad/board';
+import { boxMesh, meshBounds } from '../../../packages/client/src/lib/kicad/model-mesh';
+import {
+  exportStepMeshes,
+  parseStepModel,
+} from '../../../packages/client/src/lib/kicad/step-model';
 import {
   buildBoardScene,
   crossProbeTarget,
   exportBoardStep,
   exportVrml,
   normalizePresentation,
-} from '../../../src/lib/kicad/view3d';
-import { parseVrmlModel } from '../../../src/lib/kicad/vrml-model';
+} from '../../../packages/client/src/lib/kicad/view3d';
+import { parseVrmlModel } from '../../../packages/client/src/lib/kicad/vrml-model';
 
 const fp = (reference: string, x: number, y: number, layer = 'F.Cu'): FootprintInstance => ({
   uuid: `u-${reference}`,

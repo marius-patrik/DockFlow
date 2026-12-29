@@ -4,7 +4,7 @@ import {
   resolveHolePlan,
   resolveThread,
   threadCallout,
-} from '../../../src/lib/cad/hole-thread';
+} from '../../../packages/client/src/lib/cad/hole-thread';
 
 describe('cad hole-thread engine (slice 28)', () => {
   test('ISO metric resolution: M6 tap drill, minor, clearance', () => {

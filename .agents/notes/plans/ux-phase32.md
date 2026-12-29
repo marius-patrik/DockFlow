@@ -21,7 +21,7 @@ no grouping, and units exist only inside some labels ("(px)",
   annotates numeric/slider fields whose value carries a unit
   (`px`, `ms`, `s`, `min`, `h`, `%`, `MB`, `×`). Defaults are
   unchanged, so `settings-defaults.ts` does not move.
-- **Pure engine** `src/lib/numeric-input/` (one function per file,
+- **Pure engine** `packages/client/src/lib/numeric-input/` (one function per file,
   unit-tested):
   - `parseNumericInput(text, unit)` → `number | null`. Accepts
     grouping spaces (incl. NBSP/narrow NBSP), decimal comma or dot

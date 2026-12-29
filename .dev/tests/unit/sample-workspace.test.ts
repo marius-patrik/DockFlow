@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildSampleFiles,
   SAMPLE_WORKSPACE_DIR,
-} from '../../../src/lib/sample-workspace/build-sample-files';
+} from '../../../packages/client/src/lib/sample-workspace/build-sample-files';
 
 describe('sample workspace files', () => {
   test('every file lives under the one deletable folder and labels itself sample', () => {
@@ -27,9 +27,9 @@ import {
   SAMPLE_CHAT_TITLE,
   SAMPLE_TABLE,
   SAMPLE_TABLE_ROWS,
-} from '../../../src/lib/sample-workspace/build-sample-files';
-import { parseSampleMarker } from '../../../src/lib/sample-workspace/parse-sample-marker';
-import { serializeSampleMarker } from '../../../src/lib/sample-workspace/serialize-sample-marker';
+} from '../../../packages/client/src/lib/sample-workspace/build-sample-files';
+import { parseSampleMarker } from '../../../packages/client/src/lib/sample-workspace/parse-sample-marker';
+import { serializeSampleMarker } from '../../../packages/client/src/lib/sample-workspace/serialize-sample-marker';
 
 describe('sample marker (chat + database table)', () => {
   test('round-trips what delete must remove', () => {

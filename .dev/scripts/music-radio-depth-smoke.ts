@@ -1,5 +1,8 @@
-import { buildRadioQueue, planStreamRecording } from '../../src/lib/music-radio-depth';
-import { musicRadioDepthProcedures } from '../../src/server/music-radio-depth';
+import {
+  buildRadioQueue,
+  planStreamRecording,
+} from '../../packages/client/src/lib/music-radio-depth';
+import { musicRadioDepthProcedures } from '../../packages/server/src/music-radio-depth';
 
 const picks = buildRadioQueue(
   [

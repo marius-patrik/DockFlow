@@ -24,7 +24,7 @@ are annotated with what this slice lands.
 - Effect (shader FX): type (blur/flip/glow/pixelate/rim/shadow/
   swirl/wave), mute, params.
 
-## Engine (`src/lib/blender/grease-pencil.ts`, pure, shared)
+## Engine (`packages/client/src/lib/blender/grease-pencil.ts`, pure, shared)
 
 - `normalizeGreasePencils(document)`: junk repair, unique ids,
   sorted/deduped keyframes, clamped values.

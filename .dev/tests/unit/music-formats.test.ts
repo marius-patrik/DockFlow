@@ -9,7 +9,7 @@ import {
   qualityBadge,
   TRANSCODE_PROFILES,
   transcodePlan,
-} from '../../../src/lib/music-formats';
+} from '../../../packages/client/src/lib/music-formats';
 
 describe('music formats catalogue', () => {
   test('covers the parity formats with routes', () => {

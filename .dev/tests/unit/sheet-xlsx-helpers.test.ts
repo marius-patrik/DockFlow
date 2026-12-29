@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../../src/lib/sheet-model';
-import { workbookToXlsx, xlsxToWorkbook } from '../../../src/server/sheet-xlsx';
-import { argbToHex } from '../../../src/server/sheet-xlsx/argb-to-hex';
-import { cellRangeRef } from '../../../src/server/sheet-xlsx/cell-range-ref';
-import { parseCellRange } from '../../../src/server/sheet-xlsx/parse-cell-range';
+import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { workbookToXlsx, xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx';
+import { argbToHex } from '../../../packages/server/src/sheet-xlsx/argb-to-hex';
+import { cellRangeRef } from '../../../packages/server/src/sheet-xlsx/cell-range-ref';
+import { parseCellRange } from '../../../packages/server/src/sheet-xlsx/parse-cell-range';
 
 describe('sheet-xlsx helpers', () => {
   test('parseCellRange handles absolute, lowercase and single-cell refs', () => {

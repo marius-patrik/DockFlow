@@ -14,7 +14,7 @@ for perspective-attached artwork.
 
 ## Contract
 
-- Engine `src/lib/illustrator/view-system.ts`, pure functions over the
+- Engine `packages/client/src/lib/illustrator/view-system.ts`, pure functions over the
   document model; junk-tolerant numeric inputs (clamped, never NaN out).
 - Model: `viewPrefs` gains `gridColor`, `gridInFront`, `guideStyle`,
   `pixelPreview`, `alignNewObjectsToPixelGrid`, `presentationMode`,
@@ -22,7 +22,7 @@ for perspective-attached artwork.
   document gains optional `perspectivePresets` (name + grid snapshot).
   All defaulted in `createDocument`; old documents normalize unchanged
   (viewPrefs spread-merge already in `normalizeDocument`).
-- Procedures (auto-MCP, `src/server/illustrator-view.ts`, spread into the
+- Procedures (auto-MCP, `packages/server/src/illustrator-view.ts`, spread into the
   illustrator router): `viewCatalogue`, `viewOp` (guides make/release/
   clear, pixel-align selection, perspective preset save/apply/delete,
   vanishing-point/horizon move, in-plane move/scale), `viewInfo`

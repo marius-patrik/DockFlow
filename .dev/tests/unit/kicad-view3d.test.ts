@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, type FootprintInstance } from '../../../src/lib/kicad/board';
+import { emptyBoard, type FootprintInstance } from '../../../packages/client/src/lib/kicad/board';
 import {
   boardOutline,
   buildBoardScene,
@@ -8,7 +8,7 @@ import {
   exportGltf,
   exportVrml,
   measure3d,
-} from '../../../src/lib/kicad/view3d';
+} from '../../../packages/client/src/lib/kicad/view3d';
 
 const fp = (reference: string, x: number, y: number, layer = 'F.Cu'): FootprintInstance => ({
   uuid: `u-${reference}`,

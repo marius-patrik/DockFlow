@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { browserFrameName } from '../../../src/lib/browser-engine/browser-frame-name';
-import { ASSET_FILES } from '../../../src/server/browser/browser-assets';
-import { fetchErrorStatus } from '../../../src/server/browser/fetch-error-status';
-import { frameFetchResult } from '../../../src/server/browser/frame-fetch-result';
-import { handleBrowserRequest } from '../../../src/server/browser/handle-browser-request';
-import { upstreamFetch } from '../../../src/server/browser/upstream-fetch';
-import { PayloadTooLargeError } from '../../../src/server/read-body-with-cap';
+import { browserFrameName } from '../../../packages/client/src/lib/browser-engine/browser-frame-name';
+import { ASSET_FILES } from '../../../packages/server/src/browser/browser-assets';
+import { fetchErrorStatus } from '../../../packages/server/src/browser/fetch-error-status';
+import { frameFetchResult } from '../../../packages/server/src/browser/frame-fetch-result';
+import { handleBrowserRequest } from '../../../packages/server/src/browser/handle-browser-request';
+import { upstreamFetch } from '../../../packages/server/src/browser/upstream-fetch';
+import { PayloadTooLargeError } from '../../../packages/server/src/read-body-with-cap';
+import rsbuildConfig from '../../../rsbuild.config';
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -24,12 +25,26 @@ describe('scramjet frame wiring', () => {
   });
 
   test('panel iframe is named', () => {
-    const source = read('src/components/browser/BrowserFrameContent.tsx');
+    const source = read('packages/client/src/components/browser/BrowserFrameContent.tsx');
     expect(source).toContain('name={browserFrameName(tabId)}');
   });
 });
 
 describe('scramjet asset serving', () => {
+  test('build copies client-package assets to the served root', () => {
+    // Source lives with the client package; the SW still serves from
+    // /scramjet/sw.js because Rsbuild copies the assets dir verbatim
+    // to the dist root (and serves it in dev).
+    expect(rsbuildConfig.server?.publicDir).toEqual({
+      name: 'packages/client/assets',
+      copyOnBuild: true,
+      watch: true,
+    });
+    for (const file of ['sw.js', 'inject.js', 'transport.js']) {
+      expect(existsSync(path.join(root, 'packages/client/assets/scramjet', file))).toBe(true);
+    }
+  });
+
   test('served scramjet.js is the bundled build with embedded wasm', () => {
     // The plain build needs a manual setWasm() in every context; the
     // proxied page never got one ("rewriter wasm not found"). The
@@ -55,8 +70,8 @@ describe('scramjet asset serving', () => {
   });
 
   test('SW and inject reference the versioned bundled asset', () => {
-    const sw = read('public/scramjet/sw.js');
-    const inject = read('public/scramjet/inject.js');
+    const sw = read('packages/client/assets/scramjet/sw.js');
+    const inject = read('packages/client/assets/scramjet/inject.js');
     expect(sw).toContain('/api/browser/assets/scramjet.js?v=bundled-1');
     expect(inject).toContain('/api/browser/assets/scramjet.js?v=bundled-1');
   });
@@ -64,12 +79,12 @@ describe('scramjet asset serving', () => {
   test('SW only rebuilds profile handlers when config actually changes', () => {
     // Keepalive re-sends config every 15s; rebuilding each time wipes
     // trackedClients/history mid-load.
-    const sw = read('public/scramjet/sw.js');
+    const sw = read('packages/client/assets/scramjet/sw.js');
     expect(sw).toContain('JSON.stringify(nextConfig) !== JSON.stringify(config)');
   });
 
   test('SW subresource errors are plain text, not an HTML page', () => {
-    const sw = read('public/scramjet/sw.js');
+    const sw = read('packages/client/assets/scramjet/sw.js');
     expect(sw).toContain("event.request.destination !== 'document'");
     expect(sw).toContain('Dockflow browser proxy error:');
   });
@@ -148,17 +163,17 @@ describe('browser fetch transport framing', () => {
   });
 
   test('server sends no metadata headers; transport parses the frame', () => {
-    const handler = read('src/server/browser/handle-browser-request.ts');
+    const handler = read('packages/server/src/browser/handle-browser-request.ts');
     expect(handler).not.toContain('x-dockflow-headers');
     expect(handler).toContain("'x-dockflow-frame': '1'");
-    const transport = read('public/scramjet/transport.js');
+    const transport = read('packages/client/assets/scramjet/transport.js');
     expect(transport).toContain("response.headers.get('x-dockflow-frame') === '1'");
     expect(transport).toContain('getUint32(0, false)');
   });
 
   test('transport asset version stays in sync between SW and inject', () => {
-    const sw = read('public/scramjet/sw.js');
-    const inject = read('public/scramjet/inject.js');
+    const sw = read('packages/client/assets/scramjet/sw.js');
+    const inject = read('packages/client/assets/scramjet/inject.js');
     const version = sw.match(/transport\.js\?v=(\d+)/)?.[1];
     expect(version).toBeDefined();
     expect(inject).toContain(`transport.js?v=${version}`);

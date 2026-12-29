@@ -14,7 +14,7 @@ the answer lives.
 
 ## Contract
 
-- **Topic registry, data only** (`src/lib/help/contextual-help.ts`):
+- **Topic registry, data only** (`packages/client/src/lib/help/contextual-help.ts`):
   one topic per complex surface, keyed by the panel id that owns it —
   `keychain`, `data` (Database), `flow` (Diagram), `settings`
   (profiles). A topic is `{ panelId, pointCount }`; all copy lives in

@@ -26,7 +26,7 @@ guarantees, and how new tests join it.
 
 ## Contracts
 
-- Unit tests import from `src/` by relative path and assert behaviour,
+- Unit tests import from `packages/client/src/` by relative path and assert behaviour,
   never implementation details that a refactor may rename.
 - The e2e account is `e2e-test@example.com` (created on first run,
   reused after; never a real user's credentials). The flow is

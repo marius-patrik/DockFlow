@@ -12,7 +12,7 @@ import {
   runMerge,
   sortRecipients,
   validateRecipients,
-} from '../../../src/lib/document/mailings';
+} from '../../../packages/client/src/lib/document/mailings';
 
 const csv =
   'FirstName,LastName,City,Email\n"Ján","Novák, Jr.",Bratislava,jan@example.sk\nEva,Horváthová,Košice,bad-email\nJán,"Novák, Jr.",Bratislava,jan@example.sk';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { schematicHierarchyFormErrors } from '../../../src/lib/kicad/schematic-hierarchy-form-errors';
+import { schematicHierarchyFormErrors } from '../../../packages/client/src/lib/kicad/schematic-hierarchy-form-errors';
 
 const messages = {
   required: 'Enter a value.',

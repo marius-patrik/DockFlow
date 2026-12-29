@@ -20,18 +20,18 @@ const TIER3: [RegExp, string][] = [
   [/^(ratchets|knip)-baseline\.json$/, 'quality baseline'],
   [/^\.dev\/ops\/systemd\//, 'service definitions'],
   [/(^|\/)AGENTS\.md$/, 'agent instructions'],
-  [/^(\.agents\/notes|docs)\/adr\//, 'architecture decision record'],
+  [/^\.agents\/notes\/decisions\//, 'architecture decision record'],
 ];
 
 const TIER2: [RegExp, string][] = [
-  [/^src\/db\//, 'database schema'],
-  [/^src\/server\/db\/migrations\//, 'migration'],
+  [/^packages\/client\/src\/db\//, 'database schema'],
+  [/^packages\/server\/src\/db\/migrations\//, 'migration'],
   [/auth/i, 'auth surface'],
   [/keychain/i, 'keychain/crypto'],
   [/^(package\.json|bun\.lock)$/, 'dependency change'],
-  [/^src\/server\/mcp\//, 'MCP gate surface'],
+  [/^packages\/server\/src\/mcp\//, 'MCP gate surface'],
   [/host-access/, 'host-access gate'],
-  [/^src\/lib\/layout\.ts$/, 'shared shell kernel'],
+  [/^packages\/client\/src\/lib\/layout\.ts$/, 'shared shell kernel'],
   [
     /^\.dev\/scripts\/(heavy-gate|agent-slot|risk-tier|ci-classify|ratchets|docs-drift)\.ts$/,
     'autonomy gate tooling',

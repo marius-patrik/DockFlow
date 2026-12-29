@@ -1,6 +1,6 @@
 # Document §8 Mailings — contract
 
-Engine `src/lib/document/mailings.ts` (pure, junk-tolerant):
+Engine `packages/client/src/lib/document/mailings.ts` (pure, junk-tolerant):
 recipient tables (fields + records + included flags), CSV/TSV parse
 (quoted cells), sort/filter (field/operator/value, AND/OR),
 duplicates, validation (missing name/address/email shape), match-fields

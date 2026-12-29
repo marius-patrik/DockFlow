@@ -11,8 +11,8 @@ import {
   parseMusicBrainzRelease,
   parseWishlist,
   wishlistStatus,
-} from '../../src/lib/music-catalogue-depth';
-import { musicCatalogueDepthProcedures } from '../../src/server/music-catalogue-depth';
+} from '../../packages/client/src/lib/music-catalogue-depth';
+import { musicCatalogueDepthProcedures } from '../../packages/server/src/music-catalogue-depth';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

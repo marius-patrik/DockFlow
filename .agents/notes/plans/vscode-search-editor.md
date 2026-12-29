@@ -7,7 +7,7 @@ keymap, settings defaults).
 ## Search editor
 
 - Dynamic panel id `search:<id>`, component `search-editor`, opened by
-  `openSearchEditor(spec?)` (`src/lib/layout.ts`), the Search view
+  `openSearchEditor(spec?)` (`packages/client/src/lib/layout.ts`), the Search view
   "Open in search editor" action, and the `search.open-editor` command
   (VS Code alias `search.action.openNewEditor`).
 - Spec (`SearchEditorSpec`, pure `lib/workspace-search/`): query,

@@ -7,10 +7,10 @@ Status: Home Styles cell styles implemented 2026-12-28 (.agents/notes/plans/shee
 - Client: Univer (`@univerjs/presets` + `@univerjs/preset-sheets-core`,
   maintainer-approved stack) renders the grid in the `sheet` panel; tools via
   the global toolbar; workbook list sidebar; localStorage mirror.
-- Server: all processing. Formula calculation (`src/server/sheet-calc.ts`),
-  `.xlsx` parsing/export via ExcelJS (`src/server/sheet-xlsx.ts`),
+- Server: all processing. Formula calculation (`packages/server/src/sheet-calc.ts`),
+  `.xlsx` parsing/export via ExcelJS (`packages/server/src/sheet-xlsx.ts`),
   persistence in Postgres `sheet_workbooks` (per account, jsonb snapshot).
-- Model: `src/lib/sheet-model.ts` — the Univer snapshot subset Dockflow
+- Model: `packages/client/src/lib/sheet-model.ts` — the Univer snapshot subset Dockflow
   persists (sheets, cellData with value/formula/style, merges, row/column
   dimensions, freeze panes), zod-validated at every boundary.
 - API: `sheet.*` tRPC (list/get/create/update/delete, calculate,

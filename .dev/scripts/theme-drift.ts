@@ -1,10 +1,10 @@
 /**
  * Registry <-> CSS drift gate (.agents/notes/requirements/customization.md F8/F10).
  *
- * Theme defaults live once: `src/lib/theme-registry.ts` (dark/light per
- * var, drives the ThemeEditor) generates `src/theme-defaults.generated.css`
+ * Theme defaults live once: `packages/client/src/lib/theme-registry.ts` (dark/light per
+ * var, drives the ThemeEditor) generates `packages/client/src/theme-defaults.generated.css`
  * (:root = dark palette, .light overrides) via
- * `.dev/scripts/generate-theme-css.ts`, imported by `src/index.css`, which
+ * `.dev/scripts/generate-theme-css.ts`, imported by `packages/client/src/index.css`, which
  * keeps only derived/unregistered vars and conditional mode bundles
  * (density, material, tab style, colour vision, …) on top.
  *
@@ -20,17 +20,17 @@
  *  - a profile layer setting a `--*` var absent from the registry,
  *  - a registered var nothing consumes (dead editor knob): consumption
  *    is `var(--x)`, Tailwind `-(--x)` / `-(length:--x)`, or a quoted
- *    '--x' read in src/ (registry + generated usage index excluded).
+ *    '--x' read in packages/client/src/ (registry + generated usage index excluded).
  *    Tailwind @theme namespaces (--text-, --font-weight-, --tracking-,
  *    --leading- prefixes) are consumed by generated utilities; the explicit
  *    allowlist below is the remaining known debt, each with its reason.
- *  - a `var(--*)` consumed in src/ that is neither registered nor
- *    defined anywhere in src/ (styling §: no unregistered `--*`
+ *  - a `var(--*)` consumed in packages/client/src/ that is neither registered nor
+ *    defined anywhere in packages/client/src/ (styling §: no unregistered `--*`
  *    consumed in shell CSS; runtime/vendor vars exempted below).
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../../src/lib/theme-registry';
+import { THEME_VARIABLES } from '../../packages/client/src/lib/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from './generate-theme-css';
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -68,7 +68,7 @@ export function measureThemeDrift(): string[] {
   const drift: string[] = [];
   // Strip comments: prose mentioning `--var: value` is not a declaration.
   const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
-  const css = stripComments(readFileSync(path.join(root, 'src/index.css'), 'utf8'));
+  const css = stripComments(readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8'));
   let generatedRaw = '';
   try {
     generatedRaw = readFileSync(path.join(root, GENERATED_THEME_CSS_PATH), 'utf8');
@@ -151,7 +151,7 @@ export function measureThemeDrift(): string[] {
   ]);
   const tailwindThemeNamespace = /^--(text|font|tracking|leading)-/;
   let consumedText = '';
-  for (const file of globSync('src/**/*.{ts,tsx,css}', { cwd: root })) {
+  for (const file of globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root })) {
     if (file.includes('theme-registry') || file.includes('theme-var-usage-data')) continue;
     consumedText += readFileSync(path.join(root, file), 'utf8');
   }
@@ -176,18 +176,19 @@ export function measureThemeDrift(): string[] {
       if (!registered.has(match[1]!)) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
     }
   }
-  // Consumed-but-unregistered: every var(--*) read in src/ must be
-  // registered (themeable) or defined in src/ (runtime-set inline
+  // Consumed-but-unregistered: every var(--*) read in packages/client/src/ must be
+  // registered (themeable) or defined in packages/client/src/ (runtime-set inline
   // style / CSS declaration). Vendor dirs excluded; Base UI
   // (--available-*) and sonner (--toast-*) set theirs at runtime.
   const defined = new Set<string>(registered);
   const consumedVars = new Set<string>();
-  for (const file of globSync('src/**/*.{ts,tsx,css}', { cwd: root }).sort()) {
+  for (const file of globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).sort()) {
     // Vendor consumption is not gated, but vendor definitions count:
     // index.css keyframes read --ui-from/--ui-ring that hairline
     // components set inline.
     const vendor =
-      file.includes('src/components/hairline/') || file.includes('src/components/react-bits/');
+      file.includes('packages/client/src/components/hairline/') ||
+      file.includes('packages/client/src/components/react-bits/');
     const text = readFileSync(path.join(root, file), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '');

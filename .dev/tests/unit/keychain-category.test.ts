@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { countKeychainCategory } from '../../../src/components/keychain/count-keychain-category';
-import type { VaultItemRecord } from '../../../src/lib/keychain-types';
+import { countKeychainCategory } from '../../../packages/client/src/components/keychain/count-keychain-category';
+import type { VaultItemRecord } from '../../../packages/client/src/lib/keychain-types';
 
 function record(partial: Partial<VaultItemRecord>): VaultItemRecord {
   return {

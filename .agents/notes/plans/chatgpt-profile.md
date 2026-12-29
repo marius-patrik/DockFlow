@@ -39,8 +39,8 @@ express becomes a general customisation capability usable by all profiles.
    layout edit mode), so the chat conversations sidebar is the one
    sidebar, exactly like ChatGPT. Elements stay placed and reappear
    when unhidden.
-2. Chat theme variables (group `Chat` in `src/lib/theme.ts`, defaults
-   in `src/index.css` reproducing the previous look): column width,
+2. Chat theme variables (group `Chat` in `packages/client/src/lib/theme.ts`, defaults
+   in `packages/client/src/index.css` reproducing the previous look): column width,
    message font size/line height, user-bubble background/radius/
    padding/max-width, composer background/border/radius/shadow,
    conversations-sidebar width/background, conversation row

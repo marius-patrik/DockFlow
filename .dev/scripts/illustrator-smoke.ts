@@ -5,10 +5,10 @@ import {
   makeBlend,
   makeEnvelope,
   makeRepeat,
-} from '../../src/lib/illustrator/containers';
-import { defaultEffect } from '../../src/lib/illustrator/effect-catalog';
-import { applyEffectToSelection } from '../../src/lib/illustrator/effects';
-import { expandAppearance } from '../../src/lib/illustrator/evaluate';
+} from '../../packages/client/src/lib/illustrator/containers';
+import { defaultEffect } from '../../packages/client/src/lib/illustrator/effect-catalog';
+import { applyEffectToSelection } from '../../packages/client/src/lib/illustrator/effects';
+import { expandAppearance } from '../../packages/client/src/lib/illustrator/evaluate';
 import {
   createDocument,
   defaultAppearance,
@@ -16,8 +16,8 @@ import {
   newId,
   nodeBounds,
   solidPaint,
-} from '../../src/lib/illustrator/model';
-import { exportSvg, importSvg, parsePathData } from '../../src/lib/illustrator/svg';
+} from '../../packages/client/src/lib/illustrator/model';
+import { exportSvg, importSvg, parsePathData } from '../../packages/client/src/lib/illustrator/svg';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {
@@ -39,7 +39,7 @@ check('path parse relative', parsePathData('m10 10 l20 0 v20 h-20 z')[0]!.anchor
 
 // Clipper2 boolean through the same WASM the server router uses.
 // clipper2-wasm ships no types; type the slice this smoke uses (mirrors
-// the ClipperModule interface in src/server/illustrator.ts).
+// the ClipperModule interface in packages/server/src/illustrator.ts).
 interface ClipperPaths {
   push_back(value: unknown): void;
   size(): number;
@@ -150,9 +150,9 @@ fresh.nodes.push({
 check('export shape as exact rect element', exportSvg(fresh).includes('<rect x="0" y="0"'));
 
 // Slice 21: colour system depth (§8).
-const colour21 = await import('../../src/lib/illustrator/colour-system');
+const colour21 = await import('../../packages/client/src/lib/illustrator/colour-system');
 const { illustratorColourProcedures: colourProcs21 } = await import(
-  '../../src/server/illustrator-colour'
+  '../../packages/server/src/illustrator-colour'
 );
 check(
   'slice21 procedures present (auto-MCP)',
@@ -191,9 +191,9 @@ check(
 );
 
 // Slice 24: patterns (§8).
-const patterns24 = await import('../../src/lib/illustrator/patterns');
+const patterns24 = await import('../../packages/client/src/lib/illustrator/patterns');
 const { illustratorPatternProcedures: patternProcs24 } = await import(
-  '../../src/server/illustrator-patterns'
+  '../../packages/server/src/illustrator-patterns'
 );
 check(
   'slice24 procedures present (auto-MCP)',
@@ -218,7 +218,10 @@ check(
 
 console.log('illustrator smoke: all ok');
 
-import { dashPolyline, strokePolygons } from '../../src/components/illustrator/webgpu-renderer';
+import {
+  dashPolyline,
+  strokePolygons,
+} from '../../packages/client/src/components/illustrator/webgpu-renderer';
 // --- Slice 2: appearance stack, colour, gradients/patterns, stroke ------
 import {
   addAppearanceItem,
@@ -232,15 +235,15 @@ import {
   remapDocumentColors,
   setProxyPaint,
   usedColors,
-} from '../../src/lib/illustrator/appearance';
+} from '../../packages/client/src/lib/illustrator/appearance';
 import {
   contrastRatio,
   harmonyColors,
   hexToCmyk,
   hexToHsb,
   hsbToHex,
-} from '../../src/lib/illustrator/colour';
-import { normalizeDocument, strokeItem } from '../../src/lib/illustrator/model';
+} from '../../packages/client/src/lib/illustrator/colour';
+import { normalizeDocument, strokeItem } from '../../packages/client/src/lib/illustrator/model';
 
 const legacy = normalizeDocument({
   version: 1,
@@ -464,9 +467,9 @@ check(
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
 
 // Slice 31: i18n depth (§25).
-const i18n31 = await import('../../src/lib/illustrator/i18n');
+const i18n31 = await import('../../packages/client/src/lib/illustrator/i18n');
 const { illustratorI18nProcedures: i18nProcs31 } = await import(
-  '../../src/server/illustrator-i18n'
+  '../../packages/server/src/illustrator-i18n'
 );
 check(
   'slice31 procedures present (auto-MCP)',
@@ -487,7 +490,7 @@ if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
 // --- Slice 3: path operations + transforms -------------------------------
-import { triangulateRings } from '../../src/components/illustrator/webgpu-renderer';
+import { triangulateRings } from '../../packages/client/src/components/illustrator/webgpu-renderer';
 import {
   addAnchorPoints,
   alignNodes,
@@ -504,7 +507,7 @@ import {
   simplifySubpaths,
   transformEach,
   transformNode,
-} from '../../src/lib/illustrator/path-ops';
+} from '../../packages/client/src/lib/illustrator/path-ops';
 
 const rectNode = (id: string, x: number, y: number, w = 40, h = 40) => ({
   kind: 'shape' as const,
@@ -670,7 +673,7 @@ if (failures) process.exit(1);
 console.log('illustrator slice 3 smoke: all ok');
 
 // Pathfinder full set through the server implementation + Clipper2.
-import { pathfinder } from '../../src/lib/illustrator/pathfinder';
+import { pathfinder } from '../../packages/client/src/lib/illustrator/pathfinder';
 
 const sq = (x: number, y: number, s: number): [number, number][][] => [
   [
@@ -739,8 +742,10 @@ const {
   threadChain,
   findReplaceInDocument,
   resolveTextAttrs,
-} = await import('../../src/lib/illustrator/text');
-const { layoutTextNode, listFonts, listGlyphs } = await import('../../src/server/illustrator-text');
+} = await import('../../packages/client/src/lib/illustrator/text');
+const { layoutTextNode, listFonts, listGlyphs } = await import(
+  '../../packages/server/src/illustrator-text'
+);
 check('change case title', changeCase('hello brave WORLD', 'title') === 'Hello Brave World');
 check(
   'change case sentence',
@@ -827,10 +832,13 @@ check(
 );
 
 // Slice 5: brushes, symbols, masks, transparency.
-import { applyBrush, expandStrokeItem } from '../../src/lib/illustrator/brushes';
-import { evaluateDocument } from '../../src/lib/illustrator/evaluate';
-import { makeClippingMask, makeOpacityMask } from '../../src/lib/illustrator/masks';
-import { applySymbolismTool, placeSymbolInstance } from '../../src/lib/illustrator/symbols';
+import { applyBrush, expandStrokeItem } from '../../packages/client/src/lib/illustrator/brushes';
+import { evaluateDocument } from '../../packages/client/src/lib/illustrator/evaluate';
+import { makeClippingMask, makeOpacityMask } from '../../packages/client/src/lib/illustrator/masks';
+import {
+  applySymbolismTool,
+  placeSymbolInstance,
+} from '../../packages/client/src/lib/illustrator/symbols';
 
 const slice5Doc = createDocument();
 slice5Doc.nodes = [
@@ -959,7 +967,9 @@ check(
   'svg exports evaluated blend/effects',
   (exportSvg(blendDoc).match(/<path/g) ?? []).length >= 6,
 );
-const { illustratorEffectsProcedures } = await import('../../src/server/illustrator-effects');
+const { illustratorEffectsProcedures } = await import(
+  '../../packages/server/src/illustrator-effects'
+);
 check(
   'slice-6 procedures present for MCP projection',
   'applyEffect' in illustratorEffectsProcedures &&
@@ -971,10 +981,10 @@ check(
 
 // Slice 7: formats + prepress.
 const { exportDxf, exportEps, importDxf, importEps } = await import(
-  '../../src/lib/illustrator/formats'
+  '../../packages/client/src/lib/illustrator/formats'
 );
 const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
-  '../../src/lib/illustrator/prepress'
+  '../../packages/client/src/lib/illustrator/prepress'
 );
 const slice7Doc = createDocument('Slice 7');
 slice7Doc.colorMode = 'cmyk';
@@ -1013,7 +1023,7 @@ check('eps import round-trip', importEps(eps).document.nodes.length >= 1);
 check('dxf round-trip', importDxf(exportDxf(slice7Doc)).report.objects === 1);
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
 const { illustratorFormatsProcedures, renderPdf, importPdf } = await import(
-  '../../src/server/illustrator-formats'
+  '../../packages/server/src/illustrator-formats'
 );
 check(
   'slice-7 procedures present for MCP projection',
@@ -1047,8 +1057,8 @@ const {
   flattenerRegions,
   readAttributes,
   setAttributes,
-} = await import('../../src/lib/illustrator/print-system');
-const { illustratorPrintProcedures } = await import('../../src/server/illustrator-print');
+} = await import('../../packages/client/src/lib/illustrator/print-system');
+const { illustratorPrintProcedures } = await import('../../packages/server/src/illustrator-print');
 check(
   'slice-35 procedures present for MCP projection',
   'printCatalogue' in illustratorPrintProcedures && 'printOp' in illustratorPrintProcedures,
@@ -1099,11 +1109,15 @@ check(
 );
 
 // Slice 8: trace, perspective, variables, graphs, actions, script.
-const { tracePixels, defaultTraceOptions } = await import('../../src/lib/illustrator/trace');
-const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
-  '../../src/lib/illustrator/automation'
+const { tracePixels, defaultTraceOptions } = await import(
+  '../../packages/client/src/lib/illustrator/trace'
 );
-const { illustratorAutomationProcedures } = await import('../../src/server/illustrator-automation');
+const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
+  '../../packages/client/src/lib/illustrator/automation'
+);
+const { illustratorAutomationProcedures } = await import(
+  '../../packages/server/src/illustrator-automation'
+);
 check(
   'slice-8 procedures present for MCP projection',
   'placeImage' in illustratorAutomationProcedures &&
@@ -1172,12 +1186,14 @@ check(
 );
 
 // Slice 9: 3D effects, web/export, workspaces, accessibility.
-const { evaluateThreeD } = await import('../../src/lib/illustrator/three-d');
-const { defaultEffect: defaultEffect9 } = await import('../../src/lib/illustrator/effect-catalog');
-const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
-  '../../src/lib/illustrator/web-export'
+const { evaluateThreeD } = await import('../../packages/client/src/lib/illustrator/three-d');
+const { defaultEffect: defaultEffect9 } = await import(
+  '../../packages/client/src/lib/illustrator/effect-catalog'
 );
-const { illustratorWebProcedures } = await import('../../src/server/illustrator-web');
+const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
+  '../../packages/client/src/lib/illustrator/web-export'
+);
+const { illustratorWebProcedures } = await import('../../packages/server/src/illustrator-web');
 check(
   'slice-9 procedures present for MCP projection',
   'exportForScreens' in illustratorWebProcedures &&
@@ -1219,8 +1235,10 @@ check(
 check('slices from guides', slicesFromGuides(slice7Doc).length >= 1);
 
 // Slice 10: artboards + layers structure.
-const structure = await import('../../src/lib/illustrator/structure');
-const { illustratorStructureProcedures } = await import('../../src/server/illustrator-structure');
+const structure = await import('../../packages/client/src/lib/illustrator/structure');
+const { illustratorStructureProcedures } = await import(
+  '../../packages/server/src/illustrator-structure'
+);
 check(
   'slice-10 procedures present for MCP projection',
   'artboards' in illustratorStructureProcedures &&
@@ -1251,9 +1269,13 @@ check(
 );
 
 // Slice 11: selection & path editing.
-const selection11 = await import('../../src/lib/illustrator/selection');
-const selectionTransform11 = await import('../../src/lib/illustrator/selection-transform');
-const { illustratorSelectionProcedures } = await import('../../src/server/illustrator-selection');
+const selection11 = await import('../../packages/client/src/lib/illustrator/selection');
+const selectionTransform11 = await import(
+  '../../packages/client/src/lib/illustrator/selection-transform'
+);
+const { illustratorSelectionProcedures } = await import(
+  '../../packages/server/src/illustrator-selection'
+);
 check(
   'slice-11 procedures present for MCP projection',
   'selectMenu' in illustratorSelectionProcedures &&
@@ -1305,8 +1327,10 @@ check(
 );
 
 // Slice 12: file / home lifecycle.
-const lifecycle12 = await import('../../src/lib/illustrator/lifecycle');
-const { illustratorLifecycleProcedures } = await import('../../src/server/illustrator-lifecycle');
+const lifecycle12 = await import('../../packages/client/src/lib/illustrator/lifecycle');
+const { illustratorLifecycleProcedures } = await import(
+  '../../packages/server/src/illustrator-lifecycle'
+);
 check(
   'slice-12 procedures present for MCP projection',
   'lifecycleCatalogue' in illustratorLifecycleProcedures &&
@@ -1350,8 +1374,8 @@ check(
 );
 
 // Slice 13: live shapes + primitives.
-const shapes13 = await import('../../src/lib/illustrator/shapes');
-const { illustratorShapeProcedures } = await import('../../src/server/illustrator-shapes');
+const shapes13 = await import('../../packages/client/src/lib/illustrator/shapes');
+const { illustratorShapeProcedures } = await import('../../packages/server/src/illustrator-shapes');
 check(
   'slice-13 procedures present for MCP projection',
   'createShape' in illustratorShapeProcedures &&
@@ -1386,8 +1410,10 @@ const grid13 = shapes13.createShapeNode(
 check('grid grouped', grid13.kind === 'group');
 
 // Slice 14: drawing tools.
-const drawing14 = await import('../../src/lib/illustrator/drawing');
-const { illustratorDrawingProcedures } = await import('../../src/server/illustrator-drawing');
+const drawing14 = await import('../../packages/client/src/lib/illustrator/drawing');
+const { illustratorDrawingProcedures } = await import(
+  '../../packages/server/src/illustrator-drawing'
+);
 check(
   'slice-14 procedures present for MCP projection',
   'drawingOptions' in illustratorDrawingProcedures &&
@@ -1459,8 +1485,10 @@ check(
 );
 
 // Slice 15: Shape Builder / Live Paint / Shaper.
-const livePaint15 = await import('../../src/lib/illustrator/live-paint');
-const { illustratorLivePaintProcedures } = await import('../../src/server/illustrator-live-paint');
+const livePaint15 = await import('../../packages/client/src/lib/illustrator/live-paint');
+const { illustratorLivePaintProcedures } = await import(
+  '../../packages/server/src/illustrator-live-paint'
+);
 check(
   'slice-15 procedures present for MCP projection',
   'shapeBuilder' in illustratorLivePaintProcedures &&
@@ -1476,7 +1504,7 @@ check(
     'shaperScribble' in illustratorLivePaintProcedures &&
     'shaperEdit' in illustratorLivePaintProcedures,
 );
-const model15 = await import('../../src/lib/illustrator/model');
+const model15 = await import('../../packages/client/src/lib/illustrator/model');
 const rect15 = (id: string, x: number, y: number, fill: string) => ({
   kind: 'path' as const,
   id,
@@ -1551,9 +1579,9 @@ const scribbled15 = livePaint15.shaperScribble(
 check('shaper scribble combine', scribbled15.action === 'combine');
 
 // Slice 16: intersection/tangent guides, snap, stylus width, preview, free transform.
-const finish16 = await import('../../src/lib/illustrator/drawing-finish');
+const finish16 = await import('../../packages/client/src/lib/illustrator/drawing-finish');
 const { illustratorDrawingProcedures: drawing16 } = await import(
-  '../../src/server/illustrator-drawing'
+  '../../packages/server/src/illustrator-drawing'
 );
 check(
   'slice16 procedures present (auto-MCP)',
@@ -1602,10 +1630,10 @@ check(
 );
 
 // Slice 17: canvas Live Shape widgets + preview bounds.
-const widgets17 = await import('../../src/lib/illustrator/shape-widgets');
-const shapes17 = await import('../../src/lib/illustrator/shapes');
+const widgets17 = await import('../../packages/client/src/lib/illustrator/shape-widgets');
+const shapes17 = await import('../../packages/client/src/lib/illustrator/shapes');
 const { illustratorShapeProcedures: shapeProcs17 } = await import(
-  '../../src/server/illustrator-shapes'
+  '../../packages/server/src/illustrator-shapes'
 );
 check(
   'slice17 procedures present (auto-MCP)',
@@ -1652,9 +1680,9 @@ check(
 );
 
 // Slice 18: direct selection + bounding box canvas completion.
-const direct18 = await import('../../src/lib/illustrator/direct-selection');
+const direct18 = await import('../../packages/client/src/lib/illustrator/direct-selection');
 const { illustratorSelectionProcedures: selectionProcs18 } = await import(
-  '../../src/server/illustrator-selection'
+  '../../packages/server/src/illustrator-selection'
 );
 check(
   'slice18 procedures present (auto-MCP)',
@@ -1749,9 +1777,9 @@ check(
 );
 
 // Slice 19: path operations completion (§6).
-const pathOps19 = await import('../../src/lib/illustrator/path-operations');
+const pathOps19 = await import('../../packages/client/src/lib/illustrator/path-operations');
 const { illustratorPathOperationsProcedures: pathProcs19 } = await import(
-  '../../src/server/illustrator-path-operations'
+  '../../packages/server/src/illustrator-path-operations'
 );
 check(
   'slice19 procedures present (auto-MCP)',
@@ -1850,9 +1878,9 @@ check(
 );
 
 // Slice 20: appearance panel stack + graphic styles (§7).
-const appearance20 = await import('../../src/lib/illustrator/appearance-stack');
+const appearance20 = await import('../../packages/client/src/lib/illustrator/appearance-stack');
 const { illustratorAppearanceProcedures: appearanceProcs20 } = await import(
-  '../../src/server/illustrator-appearance'
+  '../../packages/server/src/illustrator-appearance'
 );
 check(
   'slice20 procedures present (auto-MCP)',
@@ -1945,9 +1973,9 @@ check(
 );
 
 // Slice 22: gradients depth (§8).
-const gradients22 = await import('../../src/lib/illustrator/gradients');
+const gradients22 = await import('../../packages/client/src/lib/illustrator/gradients');
 const { illustratorGradientProcedures: gradientProcs22 } = await import(
-  '../../src/server/illustrator-gradients'
+  '../../packages/server/src/illustrator-gradients'
 );
 check(
   'slice22 procedures present (auto-MCP)',
@@ -1989,9 +2017,9 @@ const mesh22 = gradients22.createGradientMesh(paint22, 2, 2, { appearance: 'to-c
 check('slice22 mesh create/sample', mesh22.mesh?.points.length === 9);
 
 // Slice 25: type depth (§10).
-const type25 = await import('../../src/lib/illustrator/type-system');
+const type25 = await import('../../packages/client/src/lib/illustrator/type-system');
 const { illustratorTypeProcedures: typeProcs25 } = await import(
-  '../../src/server/illustrator-type'
+  '../../packages/server/src/illustrator-type'
 );
 check(
   'slice25 procedures present (auto-MCP)',
@@ -2021,9 +2049,9 @@ check(
 );
 
 // Slice 26: transforms (§14).
-const transform26 = await import('../../src/lib/illustrator/transform-system');
+const transform26 = await import('../../packages/client/src/lib/illustrator/transform-system');
 const { illustratorTransformProcedures: transformProcs26 } = await import(
-  '../../src/server/illustrator-transforms'
+  '../../packages/server/src/illustrator-transforms'
 );
 check(
   'slice26 procedures present (auto-MCP)',
@@ -2040,7 +2068,7 @@ check(
 );
 
 // Slice 27: align panel depth (§13).
-const align27 = await import('../../src/lib/illustrator/align-system');
+const align27 = await import('../../packages/client/src/lib/illustrator/align-system');
 check(
   'slice27 procedures present (auto-MCP)',
   'alignOp' in transformProcs26 && 'alignCatalogue' in transformProcs26,
@@ -2075,9 +2103,9 @@ check(
 }
 
 // Slice 28: view system (§18).
-const view28 = await import('../../src/lib/illustrator/view-system');
+const view28 = await import('../../packages/client/src/lib/illustrator/view-system');
 const { illustratorViewProcedures: viewProcs28 } = await import(
-  '../../src/server/illustrator-view'
+  '../../packages/server/src/illustrator-view'
 );
 check(
   'slice28 procedures present (auto-MCP)',
@@ -2093,9 +2121,9 @@ check(
 );
 
 // Slice 29: preferences depth (§23).
-const prefs29 = await import('../../src/lib/illustrator/preferences');
+const prefs29 = await import('../../packages/client/src/lib/illustrator/preferences');
 const { illustratorPreferencesProcedures: prefProcs29 } = await import(
-  '../../src/server/illustrator-preferences'
+  '../../packages/server/src/illustrator-preferences'
 );
 check(
   'slice29 procedures present (auto-MCP)',
@@ -2113,9 +2141,9 @@ check(
 );
 
 // Slice 30: accessibility depth (§24).
-const a11y30 = await import('../../src/lib/illustrator/accessibility');
+const a11y30 = await import('../../packages/client/src/lib/illustrator/accessibility');
 const { illustratorAccessibilityProcedures: a11yProcs30 } = await import(
-  '../../src/server/illustrator-accessibility'
+  '../../packages/server/src/illustrator-accessibility'
 );
 check(
   'slice30 procedures present (auto-MCP)',
@@ -2134,9 +2162,9 @@ check(
 );
 
 // Slice 32: formats depth (§26).
-const fmt32 = await import('../../src/lib/illustrator/format-fidelity');
+const fmt32 = await import('../../packages/client/src/lib/illustrator/format-fidelity');
 const { illustratorFormatFidelityProcedures: fmtProcs32 } = await import(
-  '../../src/server/illustrator-format-fidelity'
+  '../../packages/server/src/illustrator-format-fidelity'
 );
 check(
   'slice32 procedures present (auto-MCP)',
@@ -2157,9 +2185,9 @@ check(
 );
 
 // Slice 33: core engine (§27).
-const core33 = await import('../../src/lib/illustrator/core-engine');
+const core33 = await import('../../packages/client/src/lib/illustrator/core-engine');
 const { illustratorCoreProcedures: coreProcs33 } = await import(
-  '../../src/server/illustrator-core'
+  '../../packages/server/src/illustrator-core'
 );
 check(
   'slice33 procedures present (auto-MCP)',
@@ -2177,9 +2205,9 @@ check(
 );
 
 // Slice 34: verification harness (§28).
-const ver34 = await import('../../src/lib/illustrator/verification');
+const ver34 = await import('../../packages/client/src/lib/illustrator/verification');
 const { illustratorVerificationProcedures: verProcs34 } = await import(
-  '../../src/server/illustrator-verification'
+  '../../packages/server/src/illustrator-verification'
 );
 check(
   'slice34 procedures present (auto-MCP)',
@@ -2198,7 +2226,7 @@ check(
 // Slice 36: §22 web/export remainder (slice tool, colour table, PDF
 // link annotations, batch progress). Lib-level: server procedure
 // presence is covered by the same import pattern as earlier slices.
-const web36 = await import('../../src/lib/illustrator/web-export');
+const web36 = await import('../../packages/client/src/lib/illustrator/web-export');
 const slice36Doc = createDocument('Slice36');
 check(
   'slice36 slice-tool drag + options',
