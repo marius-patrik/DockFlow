@@ -129,6 +129,7 @@ export {
   moveActivePanelToAdjacentDisplayZone,
   movePanelToAdjacentWorkspace,
   movePanelToWorkspace,
+  recoverFloatingWindows,
   removePanelFromScratchpad,
   renameLayoutPresetById,
   renameWorkspace,

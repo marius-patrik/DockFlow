@@ -152,10 +152,14 @@ export default {
     restoreBackup: 'Obnoviť zálohu',
     backupRestoreInvalid: 'Tento súbor nie je záloha Dockflow — nič nebolo obnovené',
     backupRestoreConfirmTitle: 'Obnoviť túto zálohu?',
-    backupRestoreConfirmBody_one: '{{count}} miestna položka z {{date}} nahradí súčasné a Dockflow sa znova načíta, aby ju použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
-    backupRestoreConfirmBody_few: '{{count}} miestne položky z {{date}} nahradia súčasné a Dockflow sa znova načíta, aby ich použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
-    backupRestoreConfirmBody_many: '{{count}} miestnych položiek z {{date}} nahradí súčasné a Dockflow sa znova načíta, aby ich použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
-    backupRestoreConfirmBody_other: '{{count}} miestnych položiek z {{date}} nahradí súčasné a Dockflow sa znova načíta, aby ich použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
+    backupRestoreConfirmBody_one:
+      '{{count}} miestna položka z {{date}} nahradí súčasné a Dockflow sa znova načíta, aby ju použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
+    backupRestoreConfirmBody_few:
+      '{{count}} miestne položky z {{date}} nahradia súčasné a Dockflow sa znova načíta, aby ich použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
+    backupRestoreConfirmBody_many:
+      '{{count}} miestnych položiek z {{date}} nahradí súčasné a Dockflow sa znova načíta, aby ich použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
+    backupRestoreConfirmBody_other:
+      '{{count}} miestnych položiek z {{date}} nahradí súčasné a Dockflow sa znova načíta, aby ich použil. Tajné a cudzie kľúče v súbore sú odmietnuté.',
     backupRestored_one: 'Záloha obnovená — {{count}} miestna položka',
     backupRestored_few: 'Záloha obnovená — {{count}} miestne položky',
     backupRestored_many: 'Záloha obnovená — {{count}} miestnych položiek',

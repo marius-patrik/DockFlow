@@ -4,10 +4,14 @@ export default {
     autofill: {
       confirmAction: 'Vyplniť prihlásenie',
       confirmDescription: 'Vyplniť {{title}} ({{username}}) na {{host}}?',
-      confirmDescriptionMore_one: 'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedá ešte {{count}} prihlásenie.',
-      confirmDescriptionMore_few: 'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedajú ešte {{count}} prihlásenia.',
-      confirmDescriptionMore_many: 'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedá ešte {{count}} prihlásení.',
-      confirmDescriptionMore_other: 'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedá ešte {{count}} prihlásení.',
+      confirmDescriptionMore_one:
+        'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedá ešte {{count}} prihlásenie.',
+      confirmDescriptionMore_few:
+        'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedajú ešte {{count}} prihlásenia.',
+      confirmDescriptionMore_many:
+        'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedá ešte {{count}} prihlásení.',
+      confirmDescriptionMore_other:
+        'Vyplniť {{title}} ({{username}}) na {{host}}? Pre tento web zodpovedá ešte {{count}} prihlásení.',
       confirmTitle: 'Vyplniť prihlásenie?',
       notNow: 'Teraz nie',
       save: 'Uložiť prihlásenie',
@@ -203,10 +207,14 @@ export default {
       check: 'Skontrolovať únik',
       checkAll: 'Skontrolovať heslá na úniky',
       checking: 'Kontrolujem úniky…',
-      warning_one: 'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
-      warning_few: 'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
-      warning_many: 'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
-      warning_other: 'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
+      warning_one:
+        'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
+      warning_few:
+        'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
+      warning_many:
+        'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
+      warning_other:
+        'Toto heslo sa objavuje v únikoch {{count}}× — vygenerujte namiesto neho jedinečné.',
       clean: 'Žiadne prelomené heslá',
       notBreached: 'Nie je v únikoch',
     },
@@ -386,12 +394,16 @@ export default {
       'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
     a11yAuditClean_one: 'Audit prístupnosti bez nálezov — skontrolovaný {{count}} ovládací prvok',
     a11yAuditClean_few: 'Audit prístupnosti bez nálezov — skontrolované {{count}} ovládacie prvky',
-    a11yAuditClean_many: 'Audit prístupnosti bez nálezov — skontrolovaných {{count}} ovládacích prvkov',
-    a11yAuditClean_other: 'Audit prístupnosti bez nálezov — skontrolovaných {{count}} ovládacích prvkov',
+    a11yAuditClean_many:
+      'Audit prístupnosti bez nálezov — skontrolovaných {{count}} ovládacích prvkov',
+    a11yAuditClean_other:
+      'Audit prístupnosti bez nálezov — skontrolovaných {{count}} ovládacích prvkov',
     a11yAuditFindings_one: 'Audit prístupnosti: {{count}} nález v {{controls}} ovládacích prvkoch',
     a11yAuditFindings_few: 'Audit prístupnosti: {{count}} nálezy v {{controls}} ovládacích prvkoch',
-    a11yAuditFindings_many: 'Audit prístupnosti: {{count}} nálezov v {{controls}} ovládacích prvkoch',
-    a11yAuditFindings_other: 'Audit prístupnosti: {{count}} nálezov v {{controls}} ovládacích prvkoch',
+    a11yAuditFindings_many:
+      'Audit prístupnosti: {{count}} nálezov v {{controls}} ovládacích prvkoch',
+    a11yAuditFindings_other:
+      'Audit prístupnosti: {{count}} nálezov v {{controls}} ovládacích prvkoch',
     a11yAuditCopied: 'Nálezy boli skopírované do schránky ako správa.',
   },
   greasePencil: {

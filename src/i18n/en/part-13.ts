@@ -134,10 +134,14 @@ export default {
     restoreBackup: 'Restore backup',
     backupRestoreInvalid: 'That file is not a Dockflow backup — nothing was restored',
     backupRestoreConfirmTitle: 'Restore this backup?',
-    backupRestoreConfirmBody_one: '{{count}} local entry from {{date}} replaces the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
-    backupRestoreConfirmBody_few: '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
-    backupRestoreConfirmBody_many: '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
-    backupRestoreConfirmBody_other: '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
+    backupRestoreConfirmBody_one:
+      '{{count}} local entry from {{date}} replaces the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
+    backupRestoreConfirmBody_few:
+      '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
+    backupRestoreConfirmBody_many:
+      '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
+    backupRestoreConfirmBody_other:
+      '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
     backupRestored_one: 'Backup restored — {{count}} local entry',
     backupRestored_few: 'Backup restored — {{count}} local entries',
     backupRestored_many: 'Backup restored — {{count}} local entries',

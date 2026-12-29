@@ -428,10 +428,14 @@ export default {
     automixSaved: 'Automix playlist uložen',
     automixEmpty:
       'Zatím žádné skladby — importujte hudbu a spusťte Analýzu pro harmonické mixování.',
-    automixSummary_one: '{{count}} skladba · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
-    automixSummary_few: '{{count}} skladby · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
-    automixSummary_many: '{{count}} skladeb · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
-    automixSummary_other: '{{count}} skladeb · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
+    automixSummary_one:
+      '{{count}} skladba · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
+    automixSummary_few:
+      '{{count}} skladby · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
+    automixSummary_many:
+      '{{count}} skladeb · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
+    automixSummary_other:
+      '{{count}} skladeb · průměrný přechod {{score}}/100 · analyzováno {{analysed}} z {{total}} skladeb',
     automixTempoAdjust: 'tempo {{pct}} %',
     automixCrossfade: 'crossfade {{sec}} s {{curve}}',
     keyRelation_same: 'stejná tónina',
@@ -529,10 +533,14 @@ export default {
     playlistToolsEmpty:
       'Zatím žádné playlisty — importujte jeden výše nebo vytvořte v postranním panelu.',
     playlistExport: 'Exportovat',
-    playlistStatsSummary_one: '{{count}} skladba · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
-    playlistStatsSummary_few: '{{count}} skladby · {{duration}} · {{size}} · {{lossless}} bezztrátové · {{duplicates}} duplicity',
-    playlistStatsSummary_many: '{{count}} skladeb · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
-    playlistStatsSummary_other: '{{count}} skladeb · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
+    playlistStatsSummary_one:
+      '{{count}} skladba · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
+    playlistStatsSummary_few:
+      '{{count}} skladby · {{duration}} · {{size}} · {{lossless}} bezztrátové · {{duplicates}} duplicity',
+    playlistStatsSummary_many:
+      '{{count}} skladeb · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
+    playlistStatsSummary_other:
+      '{{count}} skladeb · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
     playlistDedupe: 'Odstranit duplicity',
     playlistDeduped_one: 'Odstraněna {{count}} duplicita',
     playlistDeduped_few: 'Odstraněny {{count}} duplicity',

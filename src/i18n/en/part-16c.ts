@@ -4,10 +4,14 @@ export default {
     autofill: {
       confirmAction: 'Fill login',
       confirmDescription: 'Fill {{title}} ({{username}}) on {{host}}?',
-      confirmDescriptionMore_one: 'Fill {{title}} ({{username}}) on {{host}}? {{count}} more login matches this site.',
-      confirmDescriptionMore_few: 'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
-      confirmDescriptionMore_many: 'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
-      confirmDescriptionMore_other: 'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
+      confirmDescriptionMore_one:
+        'Fill {{title}} ({{username}}) on {{host}}? {{count}} more login matches this site.',
+      confirmDescriptionMore_few:
+        'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
+      confirmDescriptionMore_many:
+        'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
+      confirmDescriptionMore_other:
+        'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
       confirmTitle: 'Fill login?',
       notNow: 'Not now',
       save: 'Save login',
@@ -204,7 +208,8 @@ export default {
       warning_one: 'This password appears in breaches {{count}}× — generate a unique one instead.',
       warning_few: 'This password appears in breaches {{count}}× — generate a unique one instead.',
       warning_many: 'This password appears in breaches {{count}}× — generate a unique one instead.',
-      warning_other: 'This password appears in breaches {{count}}× — generate a unique one instead.',
+      warning_other:
+        'This password appears in breaches {{count}}× — generate a unique one instead.',
       clean: 'No breached passwords found',
       notBreached: 'Not in breaches',
     },

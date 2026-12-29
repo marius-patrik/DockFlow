@@ -210,10 +210,14 @@ export default {
     category: 'Kategorie',
     allCategories: 'Všechny kategorie',
     scanUserTemplates: 'Načíst uživatelské šablony…',
-    scanReport_one: 'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
-    scanReport_few: 'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
-    scanReport_many: 'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
-    scanReport_other: 'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
+    scanReport_one:
+      'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
+    scanReport_few:
+      'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
+    scanReport_many:
+      'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
+    scanReport_other:
+      'Skenování dokončeno — nalezených uživatelských šablon: {{count}}, chyb: {{errors}}',
     userTemplate: 'uživatelská',
     titleBlock: 'Razítko / nastavení stránky',
     paper: 'Papír',
