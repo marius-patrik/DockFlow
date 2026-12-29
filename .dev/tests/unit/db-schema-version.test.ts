@@ -11,6 +11,13 @@ import {
   sheetWorkbooks,
   userSettings,
 } from '../../../packages/client/src/db/schema';
+import {
+  assertReadableSchemaVersion,
+  CURRENT_PAYLOAD_SCHEMA_VERSION,
+  PayloadSchemaVersionError,
+  readVersionedObjectPayload,
+  readVersionedPayload,
+} from '../../../packages/client/src/db/schema-version';
 
 /**
  * Issue #295 (database-design D4): every jsonb document/payload table
@@ -101,5 +108,60 @@ describe('inside-JSONB queries on the node-postgres path (#295)', () => {
     expect(query.sql).toContain(`#>> '{doc,attrs,title}'`);
     expect(query.sql).toContain('"document_states"."settings" @> $1::jsonb');
     expect(query.params).toEqual([{ pageSetup: { size: 'A4' } }]);
+  });
+});
+
+describe('migrate-on-read payload contract (#295)', () => {
+  test('current version payload reads back unchanged', () => {
+    const payload = { theme: 'dark', nested: { density: 2 } };
+    expect(
+      readVersionedObjectPayload('user_settings', CURRENT_PAYLOAD_SCHEMA_VERSION, payload),
+    ).toEqual(payload);
+  });
+
+  test('old versions migrate forward step by step', () => {
+    const migrated = readVersionedPayload<{ name: string; tags: string[] }>(
+      'layouts',
+      1,
+      { name: 'main' },
+      {
+        1: (payload) => ({ ...(payload as object), tags: [] }),
+        2: (payload) => ({ ...(payload as object), name: 'renamed' }),
+      },
+      3,
+    );
+    expect(migrated).toEqual({ name: 'renamed', tags: [] });
+  });
+
+  test('a newer-build payload is refused with table and version named', () => {
+    let caught: unknown;
+    try {
+      readVersionedObjectPayload('layouts', CURRENT_PAYLOAD_SCHEMA_VERSION + 1, { v: 2 });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(PayloadSchemaVersionError);
+    expect((caught as PayloadSchemaVersionError).table).toBe('layouts');
+    expect((caught as PayloadSchemaVersionError).storedVersion).toBe(
+      CURRENT_PAYLOAD_SCHEMA_VERSION + 1,
+    );
+  });
+
+  test('missing migrator step and invalid versions fail closed', () => {
+    expect(() => readVersionedPayload('layouts', 1, {}, {}, 2)).toThrow(
+      'no migrate-on-read step from version 1 to 2',
+    );
+    expect(() => assertReadableSchemaVersion('layouts', 0)).toThrow('integer >= 1');
+    expect(() => assertReadableSchemaVersion('layouts', 1.5)).toThrow('integer >= 1');
+  });
+
+  test('non-object stored payloads are corruption, not an empty reset', () => {
+    expect(() => readVersionedObjectPayload('user_settings', 1, '{"theme":"dark"}')).toThrow(
+      'not a JSON object',
+    );
+    expect(() => readVersionedObjectPayload('user_settings', 1, ['theme'])).toThrow(
+      'not a JSON object',
+    );
+    expect(readVersionedObjectPayload('user_settings', 1, {})).toEqual({});
   });
 });

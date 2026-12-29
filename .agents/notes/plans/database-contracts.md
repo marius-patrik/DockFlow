@@ -328,7 +328,12 @@ for sparse, evolving, app-owned payloads. Always `jsonb`, never
   the payload, or `v` field inside where the payload is the row's
   whole point, e.g. layouts) and is Zod-validated on write and on
   read; old versions migrate on read, and the migrated form is what
-  the next save persists. Size cap per payload:
+  the next save persists. The read contract is
+  `packages/client/src/db/schema-version.ts`
+  (`CURRENT_PAYLOAD_SCHEMA_VERSION`, `readVersionedObjectPayload`
+  step migrators, newer-build payloads refused on read and on
+  overwrite), wired for `user_settings`/`layouts` reads, saves and
+  backup restore; writers stamp the current version explicitly. Size cap per payload:
   `CHECK (pg_column_size(data) < $cap)` with the cap named in the
   payload registry below.
 - Hot fields promote to real columns (or generated columns

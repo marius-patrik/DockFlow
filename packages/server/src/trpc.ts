@@ -1,5 +1,9 @@
 import { checkDatabase } from '@dockflow/client/db/index';
 import { layouts } from '@dockflow/client/db/schema';
+import {
+  CURRENT_PAYLOAD_SCHEMA_VERSION,
+  readVersionedObjectPayload,
+} from '@dockflow/client/db/schema-version';
 import { canonicalJson } from '@dockflow/client/lib/save-queue/canonical-json';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -136,7 +140,10 @@ export const appRouter = t.router({
       if (!row) {
         return { data: null, updatedAt: null };
       }
-      return { data: row.data as unknown, updatedAt: row.updatedAt.toISOString() };
+      return {
+        data: readVersionedObjectPayload('layouts', row.schemaVersion, row.data) as unknown,
+        updatedAt: row.updatedAt.toISOString(),
+      };
     }),
     save: protectedProcedure
       .input(
@@ -148,16 +155,25 @@ export const appRouter = t.router({
       .mutation(async ({ ctx, input }) => {
         const db = requireDb();
         const [row] = await db
-          .select({ data: layouts.data, updatedAt: layouts.updatedAt })
+          .select({
+            data: layouts.data,
+            schemaVersion: layouts.schemaVersion,
+            updatedAt: layouts.updatedAt,
+          })
           .from(layouts)
           .where(eq(layouts.userId, ctx.session.user.id))
           .limit(1);
+        // A layout written by a newer build is never overwritten by
+        // this one (schema_version read contract, #295).
+        const stored = row
+          ? readVersionedObjectPayload('layouts', row.schemaVersion, row.data)
+          : null;
         // Idempotent re-save: the stored layout already is this exact
         // blob (echo save, another tab/device saved it first). Return
         // the existing version without writing — no 409 for a stale
         // base, and no `updatedAt` bump staling every other client's
         // base into its own 409/retry cycle.
-        if (row && canonicalJson(row.data) === canonicalJson(input.data)) {
+        if (row && canonicalJson(stored) === canonicalJson(input.data)) {
           return { updatedAt: row.updatedAt.toISOString(), conflict: null };
         }
         // A stale base is an expected sync outcome the client turns
@@ -171,16 +187,21 @@ export const appRouter = t.router({
         ) {
           return {
             updatedAt: row.updatedAt.toISOString(),
-            conflict: { data: row.data as unknown, updatedAt: row.updatedAt.toISOString() },
+            conflict: { data: stored as unknown, updatedAt: row.updatedAt.toISOString() },
           };
         }
         const updatedAt = new Date();
         await db
           .insert(layouts)
-          .values({ userId: ctx.session.user.id, data: input.data, updatedAt })
+          .values({
+            userId: ctx.session.user.id,
+            data: input.data,
+            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+            updatedAt,
+          })
           .onConflictDoUpdate({
             target: layouts.userId,
-            set: { data: input.data, updatedAt },
+            set: { data: input.data, schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION, updatedAt },
           });
         return { updatedAt: updatedAt.toISOString(), conflict: null };
       }),

@@ -1,4 +1,9 @@
 import { userSettings } from '@dockflow/client/db/schema';
+import {
+  assertReadableSchemaVersion,
+  CURRENT_PAYLOAD_SCHEMA_VERSION,
+  readVersionedObjectPayload,
+} from '@dockflow/client/db/schema-version';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -28,7 +33,10 @@ export const settingsRouter = t.router({
         .where(eq(userSettings.userId, ctx.session.user.id))
         .limit(1);
       if (!row) return { data: null, updatedAt: null };
-      return { data: row.data as Record<string, unknown>, updatedAt: row.updatedAt.toISOString() };
+      return {
+        data: readVersionedObjectPayload('user_settings', row.schemaVersion, row.data),
+        updatedAt: row.updatedAt.toISOString(),
+      };
     });
   }),
   save: protectedProcedure
@@ -46,14 +54,17 @@ export const settingsRouter = t.router({
         });
       }
       const db = requireDb();
+      const [stored] = await db
+        .select({ schemaVersion: userSettings.schemaVersion, updatedAt: userSettings.updatedAt })
+        .from(userSettings)
+        .where(eq(userSettings.userId, ctx.session.user.id))
+        .limit(1);
       if (input.baseUpdatedAt) {
-        const [row] = await db
-          .select({ updatedAt: userSettings.updatedAt })
-          .from(userSettings)
-          .where(eq(userSettings.userId, ctx.session.user.id))
-          .limit(1);
-        assertWriteBaseCurrent(input.baseUpdatedAt, row?.updatedAt);
+        assertWriteBaseCurrent(input.baseUpdatedAt, stored?.updatedAt);
       }
+      // Settings written by a newer build are never overwritten by
+      // this one (schema_version read contract, #295).
+      if (stored) assertReadableSchemaVersion('user_settings', stored.schemaVersion);
       // Server-protected key: revealing app-internal DB tables is an
       // owner-only capability (see database.ts). Non-owner saves have
       // the key stripped so the stored value can never claim otherwise.
@@ -67,10 +78,15 @@ export const settingsRouter = t.router({
       const updatedAt = new Date();
       await db
         .insert(userSettings)
-        .values({ userId: ctx.session.user.id, data, updatedAt })
+        .values({
+          userId: ctx.session.user.id,
+          data,
+          schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+          updatedAt,
+        })
         .onConflictDoUpdate({
           target: userSettings.userId,
-          set: { data, updatedAt },
+          set: { data, schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION, updatedAt },
         });
       const key = settingsCacheKey(ctx.session.user.id);
       settingsCache.invalidate(key);
