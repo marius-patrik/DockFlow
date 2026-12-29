@@ -302,7 +302,10 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                     ? parseWhenClause(whenDraft.trim())
                     : null;
                 return (
-                  <div key={command.id} className="min-w-0 rounded-md border border-border px-2 py-1.5">
+                  <div
+                    key={command.id}
+                    className="min-w-0 rounded-md border border-border px-2 py-1.5"
+                  >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="min-w-0 flex-1 basis-48 truncate text-left text-sm">
                         {command.label}

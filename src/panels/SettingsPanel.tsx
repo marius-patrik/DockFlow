@@ -145,10 +145,10 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
           </Alert>
         ) : null}
 
+        {/* Find bar (content, stays in-panel): left-anchored at the
+            content column's px-6 edge, capped measure like other app
+            search inputs; visibility follows general.appSearchInputs. */}
         {tab === 'form' && (showSearchInput || search) ? (
-          {/* Find bar (content, stays in-panel): left-anchored at the
-              content column's px-6 edge, capped measure like other app
-              search inputs; visibility follows general.appSearchInputs. */}
           <div className="flex items-center justify-start gap-2 border-b border-border px-6 py-2">
             <div className="relative w-full min-w-0 max-w-md">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
