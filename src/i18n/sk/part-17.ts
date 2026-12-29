@@ -120,7 +120,7 @@ export default {
     clearNetColour: 'Zrušiť farbu',
     isolatedNet: 'Izolovaný pohľad na sieť',
     readout: '{{net}}: {{length}} mm · {{delay}} ps · {{vias}} prekovov',
-    skew: '{{positive}}/{{negative}} skew {{skew}} mm ({{ps}} ps)',
+    skew: '{{positive}}/{{negative}} oneskorenie {{skew}} mm ({{ps}} ps)',
     tuneSkew: 'Dorovnať skew',
     skewTuned: '{{net}} dorovnaná: skew {{before}} → {{after}} mm',
     tuneTarget: 'Cieľová dĺžka (mm)',

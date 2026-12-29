@@ -43,3 +43,11 @@ html {
     overflow-x: hidden;
   }
 }
+
+/* Bidi-safe text (UX §19): user prose in chat/document and any
+   [data-bidi] surface resolves its own direction per paragraph, so
+   mixed RTL/LTR text renders in logical order inside either chrome. */
+[data-bidi],
+[data-prose] {
+  unicode-bidi: plaintext;
+}

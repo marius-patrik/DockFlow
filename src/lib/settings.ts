@@ -14,6 +14,7 @@ import {
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
 import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
+import { resolveTextDirection } from '@/lib/i18n-direction/resolve-text-direction';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
@@ -227,6 +228,15 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
     void ensureLanguage(language);
+  }
+
+  // Chrome direction (UX §19): auto follows the locale script, an
+  // explicit setting mirrors the chrome; html lang sync lives in i18n.
+  if (typeof document !== 'undefined') {
+    document.documentElement.dir = resolveTextDirection(
+      merged['general.textDirection'],
+      typeof language === 'string' && language ? language : i18n.language,
+    );
   }
 
   // Theme: dark / light / system (resolved into the store + document class).

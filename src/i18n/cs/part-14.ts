@@ -139,7 +139,7 @@ export default {
     viewReadColumns: 'Sloupce pro čtení',
     viewTextSize: 'Velikost textu %',
     viewManyPages: 'Stránky',
-    viewCtrlWheel: 'Ctrl+wheel / pinch zooms',
+    viewCtrlWheel: 'Ctrl+kolečko / štípnutí přibližuje',
     viewPage: 'Page',
     viewSplitPane: 'Rozdělené zobrazení (stejný dokument)',
     viewMode: {
@@ -209,7 +209,7 @@ export default {
     },
     navSearch: 'Hledat v navigaci…',
     navLevels: 'Úrovně nadpisů',
-    navEmpty: 'No headings or results',
+    navEmpty: 'Žádné nadpisy ani výsledky',
     statusBarItems: 'Stavový řádek',
     statusItem: {
       page: 'Page',
