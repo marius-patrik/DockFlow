@@ -4,8 +4,9 @@
  * surfaces — every audited background must actually be light, every
  * foreground/background pair must clear a contrast floor, and the
  * core editor surface must match Light Modern's exact hex. Pure,
- * shared client/server; the side-by-side screenshot diff against a
- * reference VS Code remains.
+ * shared client/server; `diffScreenshots` below is the pixel-diff
+ * half of the side-by-side suite — capturing the reference VS Code
+ * frame at the same window size remains the harness's job.
  *
  * Input is the resolved colour layer (theme var name -> CSS colour),
  * the same values the shell paints with, keyed through
@@ -246,4 +247,147 @@ export function auditLightModernSurfaces(
   const failures: LightModernFailure[] = [];
   const report = surfaces.map((surface) => auditSurface(surface, resolvedVars, failures));
   return { ok: failures.length === 0, checked: surfaces.length, failures, surfaces: report };
+}
+
+/** One RGBA screenshot frame, row-major, 4 bytes per pixel — the
+ * shape canvas ImageData and the visual-suite captures both use. */
+export interface ScreenshotFrame {
+  width: number;
+  height: number;
+  data: ArrayLike<number>;
+}
+
+export interface ScreenshotDiffOptions {
+  /** Per-channel delta (0..255) at or below which a pixel counts as
+   * unchanged; absorbs antialiasing/compression noise. Default 8. */
+  channelTolerance?: number;
+  /** Changed-pixel ratio the diff may reach and still pass. Default 0.001. */
+  maxChangedRatio?: number;
+  /** Tile grid for the regional summary. Default 4x4. */
+  tileColumns?: number;
+  tileRows?: number;
+}
+
+export interface ScreenshotDiff {
+  ok: boolean;
+  /** Named refusal when the frames cannot be compared at all. */
+  error: 'dimension-mismatch' | 'truncated-frame' | 'empty-frame' | null;
+  width: number;
+  height: number;
+  totalPixels: number;
+  changedPixels: number;
+  changedRatio: number;
+  /** Mean and max per-pixel channel delta over changed pixels. */
+  meanDelta: number;
+  maxDelta: number;
+  /** Bounding box of changed pixels, null when nothing changed. */
+  bounds: { minX: number; minY: number; maxX: number; maxY: number } | null;
+  /** Per-tile changed ratios, row-major; worst tile named for triage. */
+  tiles: number[];
+  worstTile: { column: number; row: number; changedRatio: number } | null;
+}
+
+/**
+ * Pixel-diff half of the side-by-side screenshot suite (PLAN 82):
+ * compare a Dockflow capture against the reference VS Code capture
+ * at the same window size. Fail-closed — mismatched or truncated
+ * frames are named errors, never a silent pass; thresholds are
+ * caller parameters so the suite stays configurable per surface.
+ * Capturing the reference frame remains the harness's job.
+ */
+export function diffScreenshots(
+  reference: ScreenshotFrame,
+  actual: ScreenshotFrame,
+  options: ScreenshotDiffOptions = {},
+): ScreenshotDiff {
+  const tolerance = Math.min(255, Math.max(0, options.channelTolerance ?? 8));
+  const maxChangedRatio = Math.min(1, Math.max(0, options.maxChangedRatio ?? 0.001));
+  const tileColumns = Math.max(1, Math.floor(options.tileColumns ?? 4));
+  const tileRows = Math.max(1, Math.floor(options.tileRows ?? 4));
+  const base: ScreenshotDiff = {
+    ok: false,
+    error: null,
+    width: reference.width,
+    height: reference.height,
+    totalPixels: 0,
+    changedPixels: 0,
+    changedRatio: 0,
+    meanDelta: 0,
+    maxDelta: 0,
+    bounds: null,
+    tiles: [],
+    worstTile: null,
+  };
+  if (reference.width !== actual.width || reference.height !== actual.height) {
+    return { ...base, error: 'dimension-mismatch' };
+  }
+  const { width, height } = reference;
+  if (width <= 0 || height <= 0) return { ...base, error: 'empty-frame' };
+  const totalPixels = width * height;
+  if (reference.data.length < totalPixels * 4 || actual.data.length < totalPixels * 4) {
+    return { ...base, error: 'truncated-frame', totalPixels };
+  }
+  const tileChanged = new Array<number>(tileColumns * tileRows).fill(0);
+  const tileTotals = new Array<number>(tileColumns * tileRows).fill(0);
+  let changedPixels = 0;
+  let deltaSum = 0;
+  let maxDelta = 0;
+  let bounds: ScreenshotDiff['bounds'] = null;
+  for (let y = 0; y < height; y += 1) {
+    const tileRow = Math.min(tileRows - 1, Math.floor((y / height) * tileRows));
+    for (let x = 0; x < width; x += 1) {
+      const tileColumn = Math.min(tileColumns - 1, Math.floor((x / width) * tileColumns));
+      const tile = tileRow * tileColumns + tileColumn;
+      tileTotals[tile] = (tileTotals[tile] ?? 0) + 1;
+      const offset = (y * width + x) * 4;
+      let delta = 0;
+      for (let channel = 0; channel < 4; channel += 1) {
+        delta = Math.max(
+          delta,
+          Math.abs((reference.data[offset + channel] ?? 0) - (actual.data[offset + channel] ?? 0)),
+        );
+      }
+      if (delta <= tolerance) continue;
+      changedPixels += 1;
+      deltaSum += delta;
+      maxDelta = Math.max(maxDelta, delta);
+      tileChanged[tile] = (tileChanged[tile] ?? 0) + 1;
+      bounds = bounds
+        ? {
+            minX: Math.min(bounds.minX, x),
+            minY: Math.min(bounds.minY, y),
+            maxX: Math.max(bounds.maxX, x),
+            maxY: Math.max(bounds.maxY, y),
+          }
+        : { minX: x, minY: y, maxX: x, maxY: y };
+    }
+  }
+  const tiles = tileChanged.map((changed, index) =>
+    (tileTotals[index] ?? 0) > 0 ? changed / (tileTotals[index] as number) : 0,
+  );
+  let worstTile: ScreenshotDiff['worstTile'] = null;
+  tiles.forEach((changedRatio, index) => {
+    if (changedRatio > 0 && (!worstTile || changedRatio > worstTile.changedRatio)) {
+      worstTile = {
+        column: index % tileColumns,
+        row: Math.floor(index / tileColumns),
+        changedRatio,
+      };
+    }
+  });
+  const changedRatio = changedPixels / totalPixels;
+  return {
+    ok: changedRatio <= maxChangedRatio,
+    error: null,
+    width,
+    height,
+    totalPixels,
+    changedPixels,
+    changedRatio,
+    meanDelta: changedPixels > 0 ? deltaSum / changedPixels : 0,
+    maxDelta,
+    bounds,
+    tiles,
+    worstTile,
+  };
 }
