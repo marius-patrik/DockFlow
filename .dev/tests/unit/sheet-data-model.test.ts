@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   type DataModel,
   daxReferences,
+  evaluateDax,
   normalizeDataModel,
+  parseCubeCall,
   relationshipPath,
   validateDataModel,
 } from '../../../packages/client/src/lib/sheet-data-model';
@@ -154,5 +156,97 @@ describe('sheet data model', () => {
       relationships: model.relationships.map((rel) => ({ ...rel, active: false })),
     };
     expect(relationshipPath(inactive, 'Product', 'Sales')).toBeNull();
+  });
+});
+
+describe('DAX evaluation (PLAN 86)', () => {
+  const data = {
+    Sales: [
+      { OrderId: 1, ProductId: 10, RegionId: 100, Amount: 50 },
+      { OrderId: 2, ProductId: 10, RegionId: 200, Amount: 70 },
+      { OrderId: 3, ProductId: 20, RegionId: 100, Amount: 30 },
+      { OrderId: 4, ProductId: 20, RegionId: 100, Amount: null },
+    ],
+    Product: [
+      { ProductId: 10, Name: 'Widget' },
+      { ProductId: 20, Name: 'Gadget' },
+    ],
+    Region: [
+      { RegionId: 100, Name: 'North' },
+      { RegionId: 200, Name: 'South' },
+    ],
+  };
+
+  test('aggregations, arithmetic and measure references', () => {
+    expect(evaluateDax('SUM(Sales[Amount])', model, data)).toEqual({ value: 150, error: null });
+    expect(evaluateDax('[Total Sales] / COUNTROWS(Sales)', model, data).value).toBe(37.5);
+    expect(evaluateDax('AVERAGE(Sales[Amount])', model, data).value).toBe(50);
+    expect(evaluateDax('DISTINCTCOUNT(Sales[ProductId])', model, data).value).toBe(2);
+    expect(evaluateDax('COUNT(Sales[Amount])', model, data).value).toBe(3);
+    expect(evaluateDax("SUM('Sales'[Amount]) + 1", model, data).value).toBe(151);
+  });
+
+  test('filter context propagates one-to-many, CALCULATE and ALL override', () => {
+    const north = [{ table: 'Region', column: 'Name', op: '=' as const, value: 'North' }];
+    expect(evaluateDax('SUM(Sales[Amount])', model, data, north).value).toBe(80);
+    expect(
+      evaluateDax('CALCULATE(SUM(Sales[Amount]), Product[Name] = "Widget")', model, data).value,
+    ).toBe(120);
+    expect(
+      evaluateDax('CALCULATE(SUM(Sales[Amount]), ALL(Region))', model, data, north).value,
+    ).toBe(150);
+    expect(
+      evaluateDax('CALCULATE(SUM(Sales[Amount]), Sales[Amount] > 40)', model, data).value,
+    ).toBe(120);
+  });
+
+  test('DIVIDE and IF are blank-safe', () => {
+    expect(evaluateDax('DIVIDE(1, 0)', model, data).value).toBeNull();
+    expect(evaluateDax('DIVIDE(1, 0, -1)', model, data).value).toBe(-1);
+    expect(evaluateDax('IF(SUM(Sales[Amount]) > 100, "big", "small")', model, data).value).toBe(
+      'big',
+    );
+  });
+
+  test('unknowns, cycles and bare columns refuse by name', () => {
+    expect(evaluateDax('SUM(Sales[Nope])', model, data).error).toBe('unknown-column:Sales[Nope]');
+    expect(evaluateDax('SUM(Nope[Amount])', model, data).error).toBe('unknown-table:Nope');
+    expect(evaluateDax('[Missing]', model, data).error).toBe('unknown-measure:Missing');
+    expect(evaluateDax('Sales[Amount]', model, data).error).toBe(
+      'column-outside-aggregation:Sales[Amount]',
+    );
+    expect(evaluateDax('WAT(Sales[Amount])', model, data).error).toBe('unknown-function:WAT');
+    const cyclic: DataModel = {
+      ...model,
+      measures: [
+        { name: 'A', table: 'Sales', expression: '[B] + 1' },
+        { name: 'B', table: 'Sales', expression: '[A] + 1' },
+      ],
+    };
+    expect(evaluateDax('[A]', cyclic, data).error).toBe('measure-cycle:A');
+    expect(evaluateDax('SUM(', model, data).error).toStartWith('dax-parse:');
+  });
+
+  test('CUBE calls parse into connection and members', () => {
+    expect(parseCubeCall('CUBEMEMBER("Sales", "[Product].[Widget]", "Widget")')).toEqual({
+      function: 'CUBEMEMBER',
+      connection: 'Sales',
+      arguments: ['"[Product].[Widget]"'],
+      caption: 'Widget',
+      error: null,
+    });
+    expect(parseCubeCall('CUBEVALUE("Sales", A1, "[Measures].[Amount]")')).toMatchObject({
+      function: 'CUBEVALUE',
+      connection: 'Sales',
+      arguments: ['A1', '"[Measures].[Amount]"'],
+      error: null,
+    });
+    expect(parseCubeCall('CUBESETCOUNT(A1)')).toMatchObject({
+      function: 'CUBESETCOUNT',
+      error: null,
+    });
+    expect(parseCubeCall('SUM(A1:A2)')).toBeNull();
+    expect(parseCubeCall('CUBEMEMBER("Sales")')?.error).toBe('cube-argument-count:CUBEMEMBER:1');
+    expect(parseCubeCall('CUBEWAT("Sales", "x")')?.error).toBe('unknown-cube-function:CUBEWAT');
   });
 });

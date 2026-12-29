@@ -3,8 +3,10 @@ import { VSCODE_COLOR_MAP } from '../../../packages/client/src/lib/vscode-color-
 import {
   auditLightModernSurfaces,
   contrastRatio,
+  diffScreenshots,
   parseCssColor,
   relativeLuminance,
+  type ScreenshotFrame,
 } from '../../../packages/client/src/lib/vscode-light-modern-suite';
 
 const varsFor = (values: Record<string, string>): Record<string, string> =>
@@ -96,5 +98,61 @@ describe('Light Modern visual suite (PLAN 82)', () => {
     expect(empty.ok).toBe(false);
     expect(empty.failures).toHaveLength(8);
     expect(empty.failures.every((failure) => failure.code === 'missing-var')).toBe(true);
+  });
+});
+
+describe('screenshot diff (PLAN 82)', () => {
+  const frame = (width: number, height: number, fill: number): ScreenshotFrame => ({
+    width,
+    height,
+    data: new Array(width * height * 4).fill(fill),
+  });
+
+  test('identical frames pass with no bounds or worst tile', () => {
+    const diff = diffScreenshots(frame(8, 8, 255), frame(8, 8, 255));
+    expect(diff).toMatchObject({
+      ok: true,
+      error: null,
+      changedPixels: 0,
+      bounds: null,
+      worstTile: null,
+    });
+  });
+
+  test('changed region is measured, bounded and tiled', () => {
+    const actual = frame(8, 8, 255);
+    const data = [...actual.data];
+    // One black pixel at (7,7): bottom-right tile of a 4x4 grid.
+    const offset = (7 * 8 + 7) * 4;
+    data[offset] = 0;
+    data[offset + 1] = 0;
+    data[offset + 2] = 0;
+    const diff = diffScreenshots(frame(8, 8, 255), { width: 8, height: 8, data });
+    expect(diff.changedPixels).toBe(1);
+    expect(diff.changedRatio).toBeCloseTo(1 / 64, 6);
+    expect(diff.maxDelta).toBe(255);
+    expect(diff.bounds).toEqual({ minX: 7, minY: 7, maxX: 7, maxY: 7 });
+    expect(diff.worstTile).toMatchObject({ column: 3, row: 3 });
+    expect(diff.ok).toBe(false);
+    expect(
+      diffScreenshots(frame(8, 8, 255), { width: 8, height: 8, data }, { maxChangedRatio: 0.1 }).ok,
+    ).toBe(true);
+  });
+
+  test('tolerance absorbs antialiasing noise, thresholds are parameters', () => {
+    const diff = diffScreenshots(frame(4, 4, 250), frame(4, 4, 255));
+    expect(diff.changedPixels).toBe(0);
+    expect(
+      diffScreenshots(frame(4, 4, 250), frame(4, 4, 255), { channelTolerance: 0 }).changedPixels,
+    ).toBe(16);
+  });
+
+  test('mismatched, truncated and empty frames refuse by name', () => {
+    expect(diffScreenshots(frame(8, 8, 0), frame(4, 8, 0)).error).toBe('dimension-mismatch');
+    expect(diffScreenshots({ width: 8, height: 8, data: [0, 0, 0] }, frame(8, 8, 0)).error).toBe(
+      'truncated-frame',
+    );
+    expect(diffScreenshots(frame(0, 0, 0), frame(0, 0, 0)).error).toBe('empty-frame');
+    expect(diffScreenshots(frame(8, 8, 0), frame(4, 8, 0)).ok).toBe(false);
   });
 });
