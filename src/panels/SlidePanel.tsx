@@ -8,6 +8,7 @@ import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
@@ -541,8 +542,8 @@ export function SlidePanel() {
         />
       )}
       <aside className="flex w-44 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
-        <input
-          className="w-full rounded-md border bg-transparent px-2 py-1 text-sm"
+        <Input
+          className="h-7 w-full text-sm"
           value={deck.title}
           disabled={deck.final}
           onChange={(e) => mutate({ ...deck, title: e.target.value }, false)}
@@ -554,7 +555,7 @@ export function SlidePanel() {
             variant="outline"
             size="sm"
             type="button"
-            className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
+            className="flex-1"
             onClick={() => {
               mutate({
                 ...deck,
@@ -573,7 +574,7 @@ export function SlidePanel() {
             variant="outline"
             size="sm"
             type="button"
-            className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
+            className="flex-1"
             disabled={deck.slides.length <= 1}
             onClick={() => {
               mutate({ ...deck, slides: deck.slides.filter((_, i) => i !== slideIndex) });
@@ -583,9 +584,17 @@ export function SlidePanel() {
             Delete
           </Button>
         </div>
-        <label className="mt-auto flex cursor-pointer items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm">
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className="mt-auto"
+          onClick={() => document.getElementById('slide-insert-image')?.click()}
+        >
           <ImagePlus className="h-4 w-4" /> Insert image
-          <input
+        </Button>
+        <input
+            id="slide-insert-image"
             type="file"
             accept="image/*"
             className="hidden"
@@ -608,7 +617,6 @@ export function SlidePanel() {
               reader.readAsDataURL(f);
             }}
           />
-        </label>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
         <SlidePanelBanners
