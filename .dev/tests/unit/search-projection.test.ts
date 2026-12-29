@@ -16,7 +16,7 @@ describe('search projection schema', () => {
     const indexNames = config.indexes.map((index) => index.config.name);
     expect(indexNames).toContain('search_chunks_vector_gin_idx');
     expect(indexNames).toContain('search_chunks_title_trgm_gin_idx');
-    expect(indexNames).toContain('search_chunks_workspace_node_idx');
+    expect(indexNames).toContain('search_chunks_node_idx');
     expect(indexNames).toContain('search_chunks_entity_chunk_idx');
     const nodeColumn = config.columns.find((column) => column.name === 'node_id');
     expect(nodeColumn).toBeDefined();

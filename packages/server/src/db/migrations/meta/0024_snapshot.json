@@ -1,5 +1,5 @@
 {
-  "id": "615207e8-8ecc-450c-a25c-0c1ba9fa5c6f",
+  "id": "18ab36ff-86ba-426c-878d-1a488fb62f2e",
   "prevId": "9428856c-65a4-4475-8f05-e7e01c355afb",
   "version": "7",
   "dialect": "postgresql",
@@ -3412,15 +3412,9 @@
           "method": "gin",
           "with": {}
         },
-        "search_chunks_workspace_node_idx": {
-          "name": "search_chunks_workspace_node_idx",
+        "search_chunks_node_idx": {
+          "name": "search_chunks_node_idx",
           "columns": [
-            {
-              "expression": "workspace_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
             {
               "expression": "node_id",
               "isExpression": false,
