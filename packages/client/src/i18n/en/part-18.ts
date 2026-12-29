@@ -138,4 +138,43 @@ export default {
     verifyTailnetOnly: 'Tailnet only (no funnel)',
     verifyHealth: 'No health warnings or expired key',
   },
+  nodeTrash: {
+    title: 'Trash',
+    description:
+      'Trashed items are kept for {{days}} days, then deleted forever with their history and search index.',
+    loading: 'Loading trash…',
+    empty: 'Trash is empty.',
+    retry: 'Retry',
+    close: 'Close',
+    untitled: 'Untitled',
+    trashedOn: 'Trashed {{date}}',
+    restore: 'Restore',
+    restored: 'Restored “{{name}}”',
+    restoreConflictTitle: 'Cannot restore',
+    restoreConflict:
+      'A live item named “{{name}}” already exists in the same place. Rename or remove it first — the trashed item stays in Trash.',
+    notTrashed: 'That item is no longer in Trash.',
+    purgeAction: 'Delete forever',
+    purgeTitle: 'Delete “{{name}}” forever?',
+    purgeDescription:
+      'The item, its children, version history and search index are deleted permanently. This cannot be undone.',
+    purged: 'Deleted forever',
+    emptyAction: 'Empty trash',
+    emptyTitle: 'Empty trash?',
+    emptyDescription:
+      '{{count}} trashed item(s) and everything under them are deleted permanently. This cannot be undone.',
+    emptied: 'Trash emptied ({{count}} item(s))',
+    failed: 'Trash operation failed',
+    kind: {
+      document: 'Document',
+      diagram: 'Diagram',
+      slide: 'Slides',
+      sheet: 'Sheet',
+      vector: 'Vector',
+      cad: 'CAD',
+      blender: '3D scene',
+      file: 'File',
+      folder: 'Folder',
+    },
+  },
 };

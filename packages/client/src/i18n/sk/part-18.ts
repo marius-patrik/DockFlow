@@ -138,4 +138,43 @@ export default {
     verifyTailnetOnly: 'Iba tailnet (bez funnelu)',
     verifyHealth: 'Žiadne zdravotné varovania ani expirovaný kľúč',
   },
+  nodeTrash: {
+    title: 'Kôš',
+    description:
+      'Položky v koši sa uchovávajú {{days}} dní a potom sa navždy zmažú vrátane histórie a vyhľadávacieho indexu.',
+    loading: 'Načítavam kôš…',
+    empty: 'Kôš je prázdny.',
+    retry: 'Skúsiť znova',
+    close: 'Zavrieť',
+    untitled: 'Bez názvu',
+    trashedOn: 'Presunuté do koša {{date}}',
+    restore: 'Obnoviť',
+    restored: 'Obnovené „{{name}}“',
+    restoreConflictTitle: 'Nedá sa obnoviť',
+    restoreConflict:
+      'Živá položka s názvom „{{name}}“ už na rovnakom mieste existuje. Najprv ju premenujte alebo odstráňte — položka zostáva v koši.',
+    notTrashed: 'Táto položka už v koši nie je.',
+    purgeAction: 'Zmazať navždy',
+    purgeTitle: 'Zmazať „{{name}}“ navždy?',
+    purgeDescription:
+      'Položka, jej podriadené položky, história verzií a vyhľadávací index sa trvalo zmažú. Túto akciu nemožno vrátiť.',
+    purged: 'Zmazané navždy',
+    emptyAction: 'Vysypať kôš',
+    emptyTitle: 'Vysypať kôš?',
+    emptyDescription:
+      '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptied: 'Kôš vysypaný ({{count}} položiek)',
+    failed: 'Operácia s košom zlyhala',
+    kind: {
+      document: 'Dokument',
+      diagram: 'Diagram',
+      slide: 'Prezentácia',
+      sheet: 'Tabuľka',
+      vector: 'Vektor',
+      cad: 'CAD',
+      blender: '3D scéna',
+      file: 'Súbor',
+      folder: 'Priečinok',
+    },
+  },
 };
