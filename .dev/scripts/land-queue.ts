@@ -596,6 +596,16 @@ async function checkCi(dir: string): Promise<void> {
 
 async function cycle(dir: string): Promise<void> {
   await updateState(dir, (s) => requeueStaleClaims(s, pidAlive));
+  // Holds caused by a missing local ref (remote-only branch) are
+  // transient tooling failures, not conflicts: retry them.
+  await updateState(dir, (s) => ({
+    ...s,
+    entries: s.entries.map((e) =>
+      e.status === 'held' && e.reason?.includes('not something we can merge')
+        ? { ...e, status: 'queued' as QueueStatus, reason: undefined }
+        : e,
+    ),
+  }));
   await cleanupMerged();
   const discovered = await discover();
   if (discovered.length > 0) {
