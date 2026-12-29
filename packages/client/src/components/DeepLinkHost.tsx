@@ -4,6 +4,7 @@ import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDeepLink } from '@/lib/deep-links/classify-deep-link';
 import { parseDockflowLink } from '@/lib/deep-links/parse-dockflow-link';
+import { registerWebProtocolHandler } from '@/lib/deep-links/register-web-protocol-handler';
 import { resolveDeepLinkConfirmation } from '@/lib/deep-links/resolve-deep-link-confirmation';
 import { openPanel } from '@/lib/layout';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
@@ -16,7 +17,11 @@ import { useTRPCClient } from '@/lib/trpc';
  * current host resolve here. Read actions run immediately; write actions
  * confirm first when `general.deepLinkWriteConfirmation` is on (default),
  * showing the decoded input; gated actions always confirm. The link is
- * stripped from the address bar so inputs never linger in history.
+ * stripped from the address bar so inputs never linger in history. On
+ * mount the host also registers the `web+dockflow:` protocol handler
+ * where the browser allows it (PLAN row 50), so scheme links open this
+ * client on the current host; the handler lands here as `?deepLink=…`
+ * and unwraps through the same flow.
  */
 export function DeepLinkHost() {
   const { t } = useTranslation();
@@ -70,7 +75,14 @@ export function DeepLinkHost() {
       if (typeof detail === 'string') void run(detail);
     };
     window.addEventListener('dockflow:deep-link', onEvent);
-    if (window.location.pathname.startsWith('/link/')) {
+    // Browser-owned prompt/permission: a refused or unsupported
+    // registration leaves the HTTPS /link/… spelling as the fallback.
+    registerWebProtocolHandler(window.navigator, window.location.origin);
+    const handlerLink = new URLSearchParams(window.location.search).get('deepLink');
+    if (handlerLink) {
+      window.history.replaceState(null, '', '/');
+      void run(handlerLink);
+    } else if (window.location.pathname.startsWith('/link/')) {
       const raw = `${window.location.pathname}${window.location.search}`;
       window.history.replaceState(null, '', '/');
       void run(raw);

@@ -57,6 +57,7 @@ import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-r
 import { type GridCellPosition, gridCellTarget } from '@/lib/panel-ux/grid-cell-target';
 import { parseExportSchedules } from '@/lib/panel-ux/parse-export-schedules';
 import { removeExportSchedule } from '@/lib/panel-ux/remove-export-schedule';
+import { resolveScheduledExportRun } from '@/lib/panel-ux/resolve-scheduled-export-run';
 import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
 import { upsertExportSchedule } from '@/lib/panel-ux/upsert-export-schedule';
@@ -465,18 +466,30 @@ export function RowsTab({
   const exportWholeRef = useRef(exportWholeTable);
   exportWholeRef.current = exportWholeTable;
   const scheduleAttemptRef = useRef(0);
+  const scheduleRunningRef = useRef(false);
   useEffect(() => {
     if (!currentSchedule) return;
     let cancelled = false;
     const check = async () => {
-      const nextRun = exportScheduleNextRun(currentSchedule);
-      if (cancelled || Date.now() < nextRun || scheduleAttemptRef.current === nextRun) return;
-      scheduleAttemptRef.current = nextRun;
+      const decision = resolveScheduledExportRun({
+        schedule: currentSchedule,
+        now: Date.now(),
+        attemptedNextRun: scheduleAttemptRef.current,
+        running: scheduleRunningRef.current,
+      });
+      if (cancelled || decision !== 'run') return;
+      scheduleAttemptRef.current = exportScheduleNextRun(currentSchedule);
+      scheduleRunningRef.current = true;
       const ok = await exportWholeRef.current('csv', true);
+      scheduleRunningRef.current = false;
       if (ok && !cancelled) {
         persistSchedules(
           upsertExportSchedule(schedules, { ...currentSchedule, lastRunAt: Date.now() }),
         );
+      } else if (!ok) {
+        // A failed scheduled export retries on the next check instead
+        // of being skipped until the table is reopened.
+        scheduleAttemptRef.current = 0;
       }
     };
     void check();

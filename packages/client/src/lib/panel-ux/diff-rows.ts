@@ -2,7 +2,9 @@
  * Row-level data diff between two environments (§20 Database): rows are
  * matched by their key columns (the primary key when the table has
  * one, otherwise every column, which turns edits into add/remove
- * pairs). Values compare by a stable serialisation so 1 and "1", null
+ * pairs). Duplicate keys match in order and any surplus row on either
+ * side is reported added/removed, never silently dropped. Values
+ * compare by a stable serialisation so 1 and "1", null
  * and missing, and object key order never produce phantom changes.
  */
 export interface RowChange {
@@ -44,21 +46,21 @@ export function diffRows(
 ): RowsDiff {
   const keyOf = (row: Record<string, unknown>) =>
     keyColumns.map((column) => stableValue(row[column])).join('\u0000');
-  const rightByKey = new Map<string, Record<string, unknown>>();
+  const rightByKey = new Map<string, Record<string, unknown>[]>();
   for (const row of right) {
     const key = keyOf(row);
-    if (!rightByKey.has(key)) rightByKey.set(key, row);
+    const queue = rightByKey.get(key);
+    if (queue) queue.push(row);
+    else rightByKey.set(key, [row]);
   }
   const diff: RowsDiff = { added: [], removed: [], changed: [], unchangedCount: 0 };
-  const matched = new Set<string>();
   for (const row of left) {
     const key = keyOf(row);
-    const counterpart = rightByKey.get(key);
+    const counterpart = rightByKey.get(key)?.shift();
     if (!counterpart) {
       diff.removed.push(row);
       continue;
     }
-    matched.add(key);
     const changes: RowChange[] = [];
     for (const column of columns) {
       if (stableValue(row[column]) !== stableValue(counterpart[column])) {
@@ -72,8 +74,6 @@ export function diffRows(
         changes,
       });
   }
-  for (const row of right) {
-    if (!matched.has(keyOf(row))) diff.added.push(row);
-  }
+  for (const queue of rightByKey.values()) diff.added.push(...queue);
   return diff;
 }
