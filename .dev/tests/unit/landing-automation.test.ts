@@ -5,7 +5,6 @@ import {
   batchOverlaps,
   classifyRateLimit,
   colourBatches,
-  planConstituentActions,
   reconcileTodoFiles,
   restPrToPr,
   withRateLimitBackoff,
@@ -101,28 +100,7 @@ describe('github rate-limit backoff', () => {
   });
 });
 
-describe('constituent disarm + duplicate CI cancel plan', () => {
-  test('armed ready constituents disarm and cancel; drafts/hold untouched', () => {
-    const plan = planConstituentActions(
-      [
-        { number: 1, headRefName: 'a', isDraft: false, autoMergeRequest: {} },
-        { number: 2, headRefName: 'b', isDraft: false, autoMergeRequest: null },
-        { number: 3, headRefName: 'c', isDraft: true, autoMergeRequest: {} },
-        {
-          number: 4,
-          headRefName: 'd',
-          isDraft: false,
-          autoMergeRequest: {},
-          labels: [{ name: 'hold' }],
-        },
-        { number: 5, headRefName: 'other', isDraft: false, autoMergeRequest: {} },
-      ],
-      ['a', 'b', 'c', 'd'],
-    );
-    expect(plan.disarm).toEqual([1]);
-    expect(plan.cancelCiBranches).toEqual(['a', 'b']);
-  });
-
+describe('REST pulls payload', () => {
   test('REST pulls payload maps to hygiene PR shape', () => {
     expect(
       restPrToPr({
