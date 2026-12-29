@@ -4,8 +4,8 @@ import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
- * GitHub account settings (parity slice 10, .agents/requirements/github.md §1;
- * contract .agents/plans/github-client.md): SSH authentication + signing
+ * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1;
+ * contract .agents/notes/plans/github-client.md): SSH authentication + signing
  * keys, GPG keys, email addresses (+ primary-email privacy), blocked
  * users, social accounts, and Sponsors state. Personal access tokens
  * and sessions/security-log have no user-token API and stay annotated

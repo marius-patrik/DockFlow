@@ -5,7 +5,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * PR detail completion procedures (Repository parity slice 20,
- * .agents/requirements/github.md §5/§6): viewed-file state through the same
+ * .agents/notes/requirements/github.md §5/§6): viewed-file state through the same
  * GraphQL mutations github.com uses (markFileAsViewed /
  * unmarkFileAsViewed, viewerViewedState on the files connection),
  * assignable actors including Copilot (suggestedActors +

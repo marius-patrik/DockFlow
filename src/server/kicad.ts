@@ -1,6 +1,6 @@
 /**
- * KiCad server API (.agents/plans/kicad-editor.md §5). Every procedure is
- * automatically an MCP tool (.agents/plans/mcp-app-api.md), so agents get
+ * KiCad server API (.agents/notes/plans/kicad-editor.md §5). Every procedure is
+ * automatically an MCP tool (.agents/notes/plans/mcp-app-api.md), so agents get
  * the same schematic control as the panel.
  */
 import JSZip from 'jszip';

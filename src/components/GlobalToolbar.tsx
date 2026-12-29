@@ -31,7 +31,7 @@ import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-se
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The global toolbar (.agents/plans/global-toolbar.md): the single toolbar
+ * The global toolbar (.agents/notes/plans/global-toolbar.md): the single toolbar
  * surface for every tab, placed in the titlebar by default as the
  * `toolbar-actions` shell-layout element (movable in edit mode). It
  * renders the focused target's chip + actions first, then the active

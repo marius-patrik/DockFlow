@@ -8,7 +8,7 @@ import {
 /**
  * Slide §6 Transitions engine (slice 16). Pure: catalogue, option
  * pruning, CSS plan, sound catalogue, deck ops, Morph pairing,
- * PPTX element mapping. Contract: .agents/plans/slide-transitions.md.
+ * PPTX element mapping. Contract: .agents/notes/plans/slide-transitions.md.
  */
 
 export type TransitionCategory = 'none' | 'subtle' | 'exciting';

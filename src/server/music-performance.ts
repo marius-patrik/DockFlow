@@ -1,6 +1,6 @@
 /**
  * Music slice 25: performance & scale server procedures
- * (.agents/plans/music-performance.md). Server-paged library search with
+ * (.agents/notes/plans/music-performance.md). Server-paged library search with
  * a bounded TTL cache, sharp artwork thumbnails in a bounded disk
  * cache, and chunked resumable host-folder scans. Every procedure
  * auto-projects as an MCP tool.

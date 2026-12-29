@@ -24,7 +24,7 @@ import { protectedProcedure, requireDb } from './procedure';
 
 /**
  * Music library health (slice 30, contract
- * .agents/plans/music-library-health.md): duplicate groups with a
+ * .agents/notes/plans/music-library-health.md): duplicate groups with a
  * keep-best resolve, missing-server-object detection with relink
  * suggestions from orphan objects, corrupt quarantine, per-source
  * usage against a quota, and backup/restore of tracks + playlists.

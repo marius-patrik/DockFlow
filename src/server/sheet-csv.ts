@@ -1,7 +1,7 @@
 import { blankWorkbook, type SheetWorkbook } from '../lib/sheet-model';
 import { withComputedValues } from './sheet-calc';
 
-/** Server CSV/TSV import/export (.agents/plans/sheet-app.md slice 2). */
+/** Server CSV/TSV import/export (.agents/notes/plans/sheet-app.md slice 2). */
 export function parseDelimited(text: string, delimiter: ',' | '\t'): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];

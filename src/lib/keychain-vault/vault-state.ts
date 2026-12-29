@@ -12,7 +12,7 @@ export interface VaultState {
    * Unlock epoch: increments on every lock, unlock, and vault identity
    * change. Async work captures it before awaiting and passes it back;
    * completions from an older epoch are dropped
-   * (.agents/plans/async-ownership.md).
+   * (.agents/notes/plans/async-ownership.md).
    */
   epoch: number;
   setVault: (vault: VaultRecord | null) => void;

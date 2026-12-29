@@ -122,7 +122,7 @@ export function useDocumentLoading({
           setActiveStyleSetId(saved.activeStyleSetId ?? null);
         } else if (source.kind === 'untitled') {
           // Design > Set as default: new documents seed from the
-          // stored template design (.agents/plans/document-design.md).
+          // stored template design (.agents/notes/plans/document-design.md).
           const defaultDesign = loadDefaultDesign();
           if (defaultDesign) {
             setPageSetup({
@@ -159,7 +159,7 @@ export function useDocumentLoading({
             seedEditor(structuredClone(template.doc));
             setMode('wysiwyg');
             // Design > Set as default: new documents seed from the
-            // stored template design (.agents/plans/document-design.md).
+            // stored template design (.agents/notes/plans/document-design.md).
             const defaultDesign = loadDefaultDesign();
             if (defaultDesign) {
               setPageSetup({

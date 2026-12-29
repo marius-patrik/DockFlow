@@ -6,8 +6,8 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub repository settings / admin (parity slice 7,
- * .agents/requirements/github.md §16 + §7 secrets/variables/environments;
- * contract .agents/plans/github-client.md). General settings, collaborators
+ * .agents/notes/requirements/github.md §16 + §7 secrets/variables/environments;
+ * contract .agents/notes/plans/github-client.md). General settings, collaborators
  * and invitations, rulesets, webhooks, deploy keys, Actions permissions,
  * secrets (sealed-box encrypted server-side; values never returned),
  * variables, environments with protection rules, Pages, interaction

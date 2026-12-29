@@ -1,5 +1,5 @@
 # Release assets for all platforms, server + client
-# (.agents/plans/release-assets.md). Version = commit count, never
+# (.agents/notes/plans/release-assets.md). Version = commit count, never
 # resets: tag v<count>, bundle version 0.0.<count>.
 # Dispatch from main for a real release, or push a v<count> tag.
 name: Release
@@ -203,7 +203,7 @@ jobs:
       - name: Stamp version 0.0.<count>
         run: bun .dev/scripts/release-version.ts --stamp
       # Signing is opt-in via secrets; absent secrets = unsigned build
-      # (honest gaps in .agents/plans/release-assets.md).
+      # (honest gaps in .agents/notes/plans/release-assets.md).
       - name: Import Apple signing certificate (when configured)
         if: runner.os == 'macOS'
         shell: bash

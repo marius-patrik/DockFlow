@@ -13,18 +13,18 @@ export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
       ? `(top: ${setup.marginCm + gutter.topCm}cm, bottom: ${setup.marginCm}cm, left: ${setup.marginCm + gutter.leftCm}cm, right: ${setup.marginCm}cm)`
       : `${setup.marginCm}cm`;
   const paperClause = setup.customPaperCm ? '' : `paper: "${setup.paper}", `;
-  // Design tab (.agents/plans/document-design.md): theme colours/fonts,
+  // Design tab (.agents/notes/plans/document-design.md): theme colours/fonts,
   // spacing and print background/watermark/border. Absent design
   // emits nothing, keeping stock preambles byte-identical.
   const _designLines = setup.design
     ? designTypst(normalizeDocumentDesign(setup.design), escapeTypst)
     : [];
   const layoutClause = pageClauses.length ? `${pageClauses.join(', ')}, ` : '';
-  // Insert > Header & Footer config (.agents/plans/document-header-footer.md):
+  // Insert > Header & Footer config (.agents/notes/plans/document-header-footer.md):
   // three-zone grids, variant selection and page-number formats via the
   // shared engine. Without a config the legacy centred strings emit
   // exactly as before.
-  // Design tab (.agents/plans/document-design.md): theme colours/fonts,
+  // Design tab (.agents/notes/plans/document-design.md): theme colours/fonts,
   // spacing and print background/watermark/border. Absent design
   // emits nothing, keeping stock preambles byte-identical.
   const designLines = setup.design

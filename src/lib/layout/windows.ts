@@ -56,7 +56,7 @@ import { activatePanelById, floatGeometry, floatGroup } from './panels';
 import { saveLayout, schedulePersist, syncStore } from './sync';
 
 // --- desktop window manager -------------------------------------------------
-// Tiled and floating windows are peers (.agents/plans/desktop-tiling.md):
+// Tiled and floating windows are peers (.agents/notes/plans/desktop-tiling.md):
 // a window is a Dockview group; mode is grid (tiled), floating, edge
 // area, or minimized. Pure geometry lives in src/lib/window-manager/.
 

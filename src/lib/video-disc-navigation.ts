@@ -1,5 +1,5 @@
 /**
- * Video slice 22 pure logic (.agents/plans/video-disc-navigation.md):
+ * Video slice 22 pure logic (.agents/notes/plans/video-disc-navigation.md):
  * Blu-ray MPLS playlist parsing (PlayItems in authored order,
  * multi-angle clips, SubPaths, chapter marks) and DVD IFO parsing
  * (VMG region mask + TT_SRPT titles; VTS stream attributes,

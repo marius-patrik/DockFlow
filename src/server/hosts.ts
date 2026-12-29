@@ -54,7 +54,7 @@ const credentialFor = (userId: string, host: HostInfo) =>
 
 const hostIdInput = z.union([z.literal('local'), z.number().int().positive()]).optional();
 
-/** SSH host registry + transport (.agents/plans/ssh-hosts.md). */
+/** SSH host registry + transport (.agents/notes/plans/ssh-hosts.md). */
 export const hostsRouter = t.router({
   list: hostProcedure.query(async ({ ctx }) => {
     const db = requireDb();

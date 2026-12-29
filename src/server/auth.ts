@@ -132,7 +132,7 @@ function createAuth() {
       // (2026-12-28). 5 min revocation lag is the trade-off.
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
-    // TOTP + backup codes (.agents/plans/login-2fa.md). Email OTP stays
+    // TOTP + backup codes (.agents/notes/plans/login-2fa.md). Email OTP stays
     // off: no mail sender is configured, so it would fake a channel.
     plugins: [
       twoFactor({ issuer: 'Dockflow' }),
@@ -190,7 +190,7 @@ function createAuth() {
     user: {
       additionalFields: {
         // Read-only on the session user; clients cannot set it at
-        // sign-up or profile update (.agents/plans/host-access.md).
+        // sign-up or profile update (.agents/notes/plans/host-access.md).
         hostAccess: {
           type: 'boolean',
           required: false,

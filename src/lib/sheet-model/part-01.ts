@@ -95,7 +95,7 @@ export function isValidDefinedName(name: string): boolean {
     !/^(TRUE|FALSE)$/i.test(name)
   );
 }
-/** Bound Excel Table object (slice 13, .agents/plans/sheet-tables.md). */
+/** Bound Excel Table object (slice 13, .agents/notes/plans/sheet-tables.md). */
 export const sheetTableColumnSchema = z.object({
   name: z.string().min(1).max(255),
   totalFunction: z
@@ -136,7 +136,7 @@ export const sheetTableSchema = z.object({
 });
 export type SheetTable = z.infer<typeof sheetTableSchema>;
 
-/** Outline/grouping state (slice 14, .agents/plans/sheet-outline.md). */
+/** Outline/grouping state (slice 14, .agents/notes/plans/sheet-outline.md). */
 export const sheetOutlineSchema = z.object({
   summaryBelow: z.boolean().default(true),
   summaryRight: z.boolean().default(true),
@@ -162,7 +162,7 @@ export const blankOutline = (): SheetOutline => ({
   rowBreaks: [],
 });
 
-/** Inserted hyperlink (slice 15, .agents/plans/sheet-links-symbols.md). */
+/** Inserted hyperlink (slice 15, .agents/notes/plans/sheet-links-symbols.md). */
 export const sheetHyperlinkSchema = z.object({
   range: sheetRangeSchema,
   kind: z.enum(['web', 'email', 'file', 'place', 'newDocument']),
@@ -196,7 +196,7 @@ export const sheetPaperSizeSchema = z.enum([
 ]);
 export type SheetPaperSize = z.infer<typeof sheetPaperSizeSchema>;
 
-/** Page setup + scale to fit (slice 16, .agents/plans/sheet-page-setup.md). */
+/** Page setup + scale to fit (slice 16, .agents/notes/plans/sheet-page-setup.md). */
 export const sheetPageSetupSchema = z.object({
   orientation: z.enum(['portrait', 'landscape']).default('portrait'),
   paperSize: sheetPaperSizeSchema.default('letter'),
@@ -279,7 +279,7 @@ export const sheetPageSetupSchema = z.object({
 export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
 export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
 
-/** Chart types (slice 18, .agents/plans/sheet-charts.md). */
+/** Chart types (slice 18, .agents/notes/plans/sheet-charts.md). */
 export const sheetChartTypeSchema = z.enum([
   'column',
   'columnStacked',
@@ -511,7 +511,7 @@ export type SheetWorksheet = z.infer<typeof sheetWorksheetSchema>;
 
 /**
  * Serialisable subset of slice 11's SheetFormatPatch stored on a named
- * cell style (.agents/plans/sheet-cell-styles.md): absolute values only,
+ * cell style (.agents/notes/plans/sheet-cell-styles.md): absolute values only,
  * no deltas and no clearFormats.
  */
 export const sheetCellStyleFormatSchema = z.object({
@@ -703,7 +703,7 @@ export const sheetFormatPatchSchema = z.object({
 
 /**
  * Named cell style definition (slices 12 + 15,
- * .agents/plans/sheet-cell-styles.md): custom styles and built-in
+ * .agents/notes/plans/sheet-cell-styles.md): custom styles and built-in
  * overrides. Two engines share this definition: slice 12
  * (sheet-styles) writes `patch` (a SheetFormatPatch, kept as a
  * record here to avoid a model/format import cycle; procedures
@@ -739,7 +739,7 @@ export const sheetTableStyleSchema = z.object({
 });
 export type SheetTableStyle = z.infer<typeof sheetTableStyleSchema>;
 
-/** Workbook theme (slice 17, .agents/plans/sheet-themes.md). */
+/** Workbook theme (slice 17, .agents/notes/plans/sheet-themes.md). */
 export const sheetThemeColorSlotSchema = z.enum([
   'lt1',
   'dk1',

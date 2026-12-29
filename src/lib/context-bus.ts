@@ -13,7 +13,7 @@ export type { ContextItem } from '@/lib/context-bus-core';
 export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
 
 /**
- * Context bus client registry (.agents/plans/context-bus.md §2–3): panels
+ * Context bus client registry (.agents/notes/plans/context-bus.md §2–3): panels
  * register producers for context-target types; "Send to" captures items
  * and opens the Agent composer with chips attached. Destination defaults
  * to the last used and persists per browser.

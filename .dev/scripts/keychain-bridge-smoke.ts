@@ -1,6 +1,6 @@
 /**
  * Smoke: keychain bridge trust-boundary validation.
- * Contract: .agents/plans/browser-keychain-trust-boundary.md
+ * Contract: .agents/notes/plans/browser-keychain-trust-boundary.md
  */
 
 import { matchHost } from '../../src/lib/keychain-autofill';

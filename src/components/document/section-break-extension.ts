@@ -5,7 +5,7 @@ import { normalizeSectionProperties, normalizeStartType } from '@/lib/document/s
  * Section break node (Word parity §12): block atom ending a section
  * and carrying its properties (Word sectPr semantics). HTML
  * round-trips as `<div data-section-break data-properties>`.
- * Contract: .agents/plans/document-sections.md.
+ * Contract: .agents/notes/plans/document-sections.md.
  */
 export const SectionBreakNode = Node.create({
   name: 'sectionBreak',

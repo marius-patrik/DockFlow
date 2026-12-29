@@ -1,6 +1,6 @@
 /**
- * Parity checkbox counter (.agents/requirements/styling-engine.md §Y): every
- * .agents/requirements/*.md discovered by directory listing, including
+ * Parity checkbox counter (.agents/notes/requirements/styling-engine.md §Y): every
+ * .agents/notes/requirements/*.md discovered by directory listing, including
  * the styling and UX checklists. A new requirements file is counted
  * with no code change. Counts are informational — parity volume is
  * not a pass/fail gate.
@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export interface ParityCount {
-  /** Repo-relative path, e.g. .agents/requirements/vscode.md */
+  /** Repo-relative path, e.g. .agents/notes/requirements/vscode.md */
   file: string;
   done: number;
   open: number;
@@ -25,12 +25,12 @@ export function countCheckboxes(text: string): { done: number; open: number } {
 }
 
 export function collectParityCounts(root: string): ParityCount[] {
-  const parityDir = path.join(root, '.agents/requirements');
+  const parityDir = path.join(root, '.agents/notes/requirements');
   const parityFiles = existsSync(parityDir)
     ? readdirSync(parityDir)
         .filter((f) => f.endsWith('.md') && f !== 'README.md')
         .sort()
-        .map((f) => `.agents/requirements/${f}`)
+        .map((f) => `.agents/notes/requirements/${f}`)
     : [];
   const files = parityFiles;
   return files.map((file) => {

@@ -1,5 +1,5 @@
 /**
- * Path operations + transforms (.agents/plans/illustrator-editor.md slice 3,
+ * Path operations + transforms (.agents/notes/plans/illustrator-editor.md slice 3,
  * parity §3/§6/§14). Pure shared client/server: the panel uses these for
  * latency, the server router wraps them as MCP tools, and Clipper2 (server)
  * owns boolean/offset geometry. Coordinates are points, y-down.

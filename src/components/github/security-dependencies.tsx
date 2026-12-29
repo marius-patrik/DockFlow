@@ -34,7 +34,7 @@ import {
 
 /**
  * Security tab dependency/CodeQL/bypass sections (parity slice 12,
- * .agents/requirements/github.md §15). Policy + advisories live in
+ * .agents/notes/requirements/github.md §15). Policy + advisories live in
  * security-sections.tsx; shared section chrome comes from there.
  */
 

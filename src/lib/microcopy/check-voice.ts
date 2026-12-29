@@ -1,6 +1,6 @@
 /**
  * Voice-guide lint wordlist (UX §4): the mechanical half of the guide
- * in `.agents/requirements/ux.md`. Flags copy that blames the
+ * in `.agents/notes/requirements/ux.md`. Flags copy that blames the
  * user, hides behind jargon, or offers Yes/No as outcomes, and
  * suggests the plain replacement. Judgement (tone, nouns, sentence
  * case in context) stays with the writer; this catches the words.

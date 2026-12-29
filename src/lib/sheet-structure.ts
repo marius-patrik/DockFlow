@@ -15,7 +15,7 @@ import {
 } from './sheet-reference-rewrite';
 
 /**
- * Home Cells structural operations engine (.agents/plans/sheet-structure.md).
+ * Home Cells structural operations engine (.agents/notes/plans/sheet-structure.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  * Structural edits rewrite references with Excel semantics.
  */

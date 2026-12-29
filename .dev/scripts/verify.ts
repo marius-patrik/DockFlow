@@ -15,7 +15,7 @@
  * code/dead-code sections run as CI's named required-check jobs).
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See .agents/plans/test-floor.md.
+ * screenshot. See .agents/notes/plans/test-floor.md.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
@@ -102,16 +102,16 @@ const docFiles = [
   '.agents/PRD.md',
   '.agents/PLAN.md',
   'PLAN.md',
-  '.agents/decisions/README.md',
+  '.agents/notes/decisions/README.md',
 ];
 for (const f of inSection('docs') ? docFiles : []) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }
-const adrCount = globSync('.agents/decisions/[0-9]*.md', { cwd: root }).length;
+const adrCount = globSync('.agents/notes/decisions/[0-9]*.md', { cwd: root }).length;
 if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 
 // --- Parity counts (informational; parity itself is not a gate yet) -----
-// Every .agents/requirements/*.md discovered by listing, plus the styling/UX
+// Every .agents/notes/requirements/*.md discovered by listing, plus the styling/UX
 // checklists (.dev/scripts/parity-count.ts, §Y).
 if (inSection('docs')) {
   const counts = collectParityCounts(root);
@@ -138,7 +138,7 @@ if (inSection('code')) {
 if (inSection('tests'))
   await run('unit tests (bun test)', ['bun', 'test', './.dev/tests/unit'], { timeoutMs: 300_000 });
 
-// --- Frozen acceptance tests (.agents/plans/autonomy.md): spec-derived,
+// --- Frozen acceptance tests (.agents/notes/plans/autonomy.md): spec-derived,
 // hash-pinned in .dev/tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
 if (inSection('tests')) {

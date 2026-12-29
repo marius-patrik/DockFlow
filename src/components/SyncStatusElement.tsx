@@ -1,5 +1,5 @@
 /**
- * sync-status shell element (.agents/plans/setup-state.md): saved /
+ * sync-status shell element (.agents/notes/plans/setup-state.md): saved /
  * syncing / offline / conflict for account sync (layout + settings).
  * A pending settings conflict turns the element into a button opening
  * the diff/choice dialog: every disagreeing key with its local and

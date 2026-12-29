@@ -14,7 +14,7 @@ import { uuidv7PrimaryKey } from './uuidv7';
 
 /**
  * Unified node identity (DB slice 6, issue #298, TODO row 119;
- * `.agents/plans/database-design.md` D3).
+ * `.agents/notes/plans/database-design.md` D3).
  *
  * New document-like types register a row here first, so sharing,
  * trash, search and provenance attach to `nodes.id` with real foreign

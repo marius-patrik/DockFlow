@@ -1,5 +1,5 @@
 /**
- * Document Design tab engine (Word §5, .agents/plans/document-design.md):
+ * Document Design tab engine (Word §5, .agents/notes/plans/document-design.md):
  * theme / colour / font / effects / style-set / spacing catalogues as
  * data, junk-repair normalisation, apply operations, derived style
  * overrides, .thmx (OOXML theme) XML round-trip, saved-theme library

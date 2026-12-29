@@ -4,7 +4,7 @@ import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
 
 /**
  * Home Font / Alignment / Number formatting engine (slice 11,
- * .agents/plans/sheet-format.md). Pure over SheetWorkbook; styles are
+ * .agents/notes/plans/sheet-format.md). Pure over SheetWorkbook; styles are
  * Univer IStyleData objects (flat ht/vt/tb), style ids resolve
  * through workbook.styles and patches write inline objects.
  */

@@ -8,10 +8,10 @@ function, and everything is configurable through general mechanisms.
 Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as
 `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS work list; root `PLAN.md`
-symlink), `.agents/decisions/` (decisions), `.agents/requirements/`
+symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
 (implemented panel/system requirements and feature checklists),
-`.agents/plans/` (detailed future plan per system),
-`.agents/templates/` (task brief template), `.agents/skills/` (skills),
+`.agents/notes/plans/` (detailed future plan per system),
+`.agents/notes/requests/` (verbatim asks), `.agents/templates/` (task brief template), `.agents/skills/` (skills),
 `.agents/agents/` (agent definitions).
 
 ## Stack
@@ -36,7 +36,7 @@ symlink), `.agents/decisions/` (decisions), `.agents/requirements/`
 - **Animation:** Motion (`motion/react`)
 - **i18n:** i18next + react-i18next (EN / CS / SK in `src/i18n/`;
   runtime-editable language packs are approved BACKLOG work per
-  `.agents/plans/language-pack-format.md`)
+  `.agents/notes/plans/language-pack-format.md`)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
 - **Icons:** Lucide, Lucide Animated, Simple Icons, Codicons (CC-BY-4.0, Microsoft), Seti-UI icons (MIT)

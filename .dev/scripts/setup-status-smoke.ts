@@ -1,4 +1,4 @@
-/** Smoke: setup.status item builder (.agents/plans/setup-state.md). */
+/** Smoke: setup.status item builder (.agents/notes/plans/setup-state.md). */
 import { buildSetupItems, type SetupFacts } from '../../src/server/setup';
 
 let failures = 0;

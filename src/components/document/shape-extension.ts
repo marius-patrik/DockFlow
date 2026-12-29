@@ -12,7 +12,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * the normalised DocumentShape model; the node view renders the pure
  * engine's SVG at real cm size with rotation/flips, and HTML carries
  * `data-document-shape` JSON so export agrees with the editor.
- * Contract: .agents/plans/document-shapes-icons.md.
+ * Contract: .agents/notes/plans/document-shapes-icons.md.
  */
 export const DocumentShapeNode = Node.create({
   name: 'documentShape',

@@ -10,7 +10,7 @@ import { checkAccessibility } from '../lib/sheet-workbook-file';
 
 /**
  * Review > Comments / Notes / Statistics / Accessibility (slice 22,
- * .agents/plans/sheet-review.md). Pure workbook transforms; procedures in
+ * .agents/notes/plans/sheet-review.md). Pure workbook transforms; procedures in
  * sheet-review-procedures.ts auto-project as MCP tools.
  */
 const now = () => new Date().toISOString();

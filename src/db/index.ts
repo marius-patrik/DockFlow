@@ -20,7 +20,7 @@ export function getDb(): NodePgDatabase<typeof schema> | null {
     pool = new Pool({
       connectionString,
       // Bounded pool + fail-fast acquisition + server-side timeouts so one
-      // stuck query cannot pin a connection (.agents/plans/database-design.md).
+      // stuck query cannot pin a connection (.agents/notes/plans/database-design.md).
       // Env-tunable; behind PgBouncer (transaction mode) keep max small.
       max: envInt('DATABASE_POOL_MAX', 10),
       idleTimeoutMillis: envInt('DATABASE_POOL_IDLE_MS', 30_000),

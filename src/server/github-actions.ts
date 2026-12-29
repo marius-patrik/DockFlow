@@ -7,7 +7,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub Actions + Releases procedures (parity slice 3,
- * .agents/requirements/github.md §7-8; contract .agents/plans/github-client.md).
+ * .agents/notes/requirements/github.md §7-8; contract .agents/notes/plans/github-client.md).
  * Same rules as src/server/github.ts: Octokit server-side with the
  * signed-in user's token, zod-validated inputs, capped payloads.
  * Binary downloads (artifacts, release assets) return base64 with a

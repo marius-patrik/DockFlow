@@ -1,7 +1,7 @@
 /**
  * Sketch hosts, lifecycle, entity roles, sketch text, projection
  * and section curves (Fusion parity §3, slice 26; contract
- * .agents/plans/cad-sketch-planes.md). Pure: design/entities in, new
+ * .agents/notes/plans/cad-sketch-planes.md). Pure: design/entities in, new
  * values out, inputs never mutated. Text explodes through a
  * built-in single-stroke vector font — profile geometry for
  * extrude/engrave, stated plainly, not a TrueType outline.

@@ -5,7 +5,7 @@ import { arrangeCssStyle, isDefaultArrange, normalizeObjectArrange } from '@/lib
  * Table node with the shared Arrange state (Word parity §6): wrap,
  * align and z-order apply to tables through the same engine as every
  * other object; column geometry stays with the Table bar.
- * Contract: .agents/plans/document-arrange.md.
+ * Contract: .agents/notes/plans/document-arrange.md.
  */
 export const ArrangeTable = Table.extend({
   addAttributes() {

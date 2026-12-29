@@ -20,7 +20,7 @@ import { protectedProcedure, requireDb } from './procedure';
 import { assertUpstreamUrlAllowed } from './upstream-url';
 
 /**
- * Music slice 8: internet radio (.agents/plans/music-app.md). Radio Browser
+ * Music slice 8: internet radio (.agents/notes/plans/music-app.md). Radio Browser
  * directory search/browse (name/country/genre/language), custom station
  * URLs (PLS/M3U playlists resolved server-side), favourites + recently
  * played, ICY now-playing metadata, and a same-origin stream proxy so

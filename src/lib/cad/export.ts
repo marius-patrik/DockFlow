@@ -1,6 +1,6 @@
 /**
  * CAD export engine (Fusion parity §1, slice 23; contract
- * .agents/plans/cad-export.md): format catalogue with honest writer
+ * .agents/notes/plans/cad-export.md): format catalogue with honest writer
  * status, pure mesh/2D/data writers over tessellated bodies from the
  * OCCT kernel, refinement (max-edge subdivision), BOM + parameters
  * tables. STEP/IGES solids and ZIP/XLSX packaging live server-side

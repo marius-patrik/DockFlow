@@ -4,7 +4,7 @@ import { parseJsonc } from './parse-jsonc';
 
 /**
  * VS Code `settings.json` → Dockflow settings patch (UX §1 import,
- * contract .agents/plans/import-migrate.md). Pure: the caller
+ * contract .agents/notes/plans/import-migrate.md). Pure: the caller
  * previews `mapped`/`skipped`, applies `patch`, and undoes by
  * restoring the prior values of the patch keys.
  */

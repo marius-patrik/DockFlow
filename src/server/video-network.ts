@@ -23,7 +23,7 @@ import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './ups
 import { resolveWorkspacePath } from './workspace-path';
 
 /**
- * Video slice 5 (.agents/plans/video-player.md §9.5): network breadth.
+ * Video slice 5 (.agents/notes/plans/video-player.md §9.5): network breadth.
  * HLS/DASH/progressive HTTP play direct in Shaka; everything the browser
  * cannot speak (RTSP cameras, RTMP, SRT, RTP/UDP, FTP, WebDAV, radio
  * mounts) relays through a server ffmpeg into a live HLS playlist —

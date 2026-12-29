@@ -21,7 +21,7 @@ import type { DocumentDesign, PageSetup, ThemeColours } from '@/lib/document-typ
  * watermark gallery + custom text/picture, page colour and page
  * borders, print-background toggle, set-as-default and reset.
  * Engine: src/lib/document/design.ts; contract
- * .agents/plans/document-design.md. Applying writes pageSetup.design
+ * .agents/notes/plans/document-design.md. Applying writes pageSetup.design
  * (plus synced default font/size) through onPageSetup.
  */
 

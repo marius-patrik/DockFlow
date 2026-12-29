@@ -3,7 +3,7 @@ import { applyCellFormat, type SheetFormatPatch } from './sheet-format';
 import type { SheetCellStyle, SheetTableStyle, SheetWorkbook } from './sheet-model';
 
 /**
- * Home Styles engine (slice 12, .agents/plans/sheet-styles.md): Excel
+ * Home Styles engine (slice 12, .agents/notes/plans/sheet-styles.md): Excel
  * built-in cell styles, custom styles / built-in overrides on the
  * workbook, merge-from-workbook, and the Format-as-Table gallery
  * (Light/Medium/Dark) + custom table styles. Pure over SheetWorkbook;

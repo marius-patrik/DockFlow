@@ -8,7 +8,7 @@ import type {
 } from '@/lib/document-types';
 
 /**
- * Insert > Header & Footer engine (.agents/plans/document-header-footer.md):
+ * Insert > Header & Footer engine (.agents/notes/plans/document-header-footer.md):
  * gallery presets, junk-repair normalisation, page-number formatting,
  * per-page variant resolution with field tokens, and Typst clause
  * generation. Pure — the panel, the server procedures (auto-MCP) and

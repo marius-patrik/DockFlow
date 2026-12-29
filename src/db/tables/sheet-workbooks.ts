@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
 /** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
- * (.agents/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
+ * (.agents/notes/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
 export const sheetWorkbooks = pgTable(
   'sheet_workbooks',
   {

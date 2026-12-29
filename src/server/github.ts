@@ -1,5 +1,5 @@
 /**
- * GitHub client procedures (contract: .agents/plans/github-client.md).
+ * GitHub client procedures (contract: .agents/notes/plans/github-client.md).
  * Migration barrel: implementation split one function/group per file
  * into src/server/github/ (client, inputs, mappers, procedure groups
  * in original order); public API unchanged for importers.

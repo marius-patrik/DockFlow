@@ -11,7 +11,7 @@ import type {
 import { omitUndefined } from '../omit-undefined';
 
 /**
- * Sections, Headers & Footers engine (.agents/plans/document-sections.md,
+ * Sections, Headers & Footers engine (.agents/notes/plans/document-sections.md,
  * Word parity §12): section model with Word sectPr semantics (the
  * break carries the ending section's properties; the final section
  * uses the document PageSetup), insert/delete/start-type/link ops

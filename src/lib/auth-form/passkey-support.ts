@@ -1,6 +1,6 @@
 /**
  * Passkey (WebAuthn) capability detection for the sign-in UI
- * (.agents/plans/passkeys.md slice 0). Pure over an injected
+ * (.agents/notes/plans/passkeys.md slice 0). Pure over an injected
  * environment so it is unit-testable without a browser; the
  * dialog passes the real `window` facts. Server enablement
  * (RP ID/origin configured) is a separate gate — both must pass

@@ -78,7 +78,7 @@ for (const item of fixtures) {
 }
 
 const checklist = await readFile(
-  new URL('../../.agents/requirements/document.md', import.meta.url),
+  new URL('../../.agents/notes/requirements/document.md', import.meta.url),
   'utf8',
 );
 const audit = auditParityChecklist(checklist);

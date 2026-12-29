@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub commit operations (Repository parity
- * slice 24, .agents/requirements/github.md §4): revert-commit-creates-PR and
+ * slice 24, .agents/notes/requirements/github.md §4): revert-commit-creates-PR and
  * cherry-pick-onto-branch. Branch naming, PR title/body, manual
  * cherry-pick guidance, and conflict reporting. Server + client
  * share these; unit-tested in .dev/tests/unit/github-commit-ops.test.ts.

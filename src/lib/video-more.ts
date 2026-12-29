@@ -1,5 +1,5 @@
 /**
- * Video slice 7 (.agents/plans/video-player.md §9.7, parity §32 "and
+ * Video slice 7 (.agents/notes/plans/video-player.md §9.7, parity §32 "and
  * more"): pure logic for transcript/search, dual subtitles, scene
  * chapters, skip intro/credits, loudness/dialogue, clip export,
  * storage pruning, duplicate detection and playback analytics.

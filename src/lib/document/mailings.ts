@@ -1,5 +1,5 @@
 /**
- * Document §8 Mailings engine (.agents/plans/document-mailings.md).
+ * Document §8 Mailings engine (.agents/notes/plans/document-mailings.md).
  * Pure and junk-tolerant: recipient tables, CSV/TSV parsing,
  * sort/filter/dedupe/validation, match fields, address block and
  * greeting line, merge rendering with rules, envelopes and labels.

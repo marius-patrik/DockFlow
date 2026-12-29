@@ -14,7 +14,7 @@ export type { PdfFormField, RedactRect };
 
 /**
  * Server-side PDF manipulation with pdf-lib, behind the
- * `document.pdf.*` tRPC procedures (.agents/plans/server-processing-phase-1.md).
+ * `document.pdf.*` tRPC procedures (.agents/notes/plans/server-processing-phase-1.md).
  * The client sends bytes + edits and receives result bytes.
  *
  * Redaction, honestly: pdf-lib cannot delete glyphs from a content

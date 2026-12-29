@@ -33,7 +33,7 @@ import type { TiptapNode } from '@/lib/document-types';
  * display text, ScreenTip tooltip, target frame), bookmarks
  * (add/go-to/delete, hidden, sort), and cross-references.
  * Engine: src/lib/document/links.ts; contract
- * .agents/plans/document-links.md.
+ * .agents/notes/plans/document-links.md.
  */
 
 export type DocumentLinksTab = 'hyperlink' | 'bookmark' | 'cross-reference';

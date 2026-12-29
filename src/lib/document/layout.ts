@@ -1,5 +1,5 @@
 /**
- * Layout tab engine (.agents/plans/document-layout.md): page setup depth,
+ * Layout tab engine (.agents/notes/plans/document-layout.md): page setup depth,
  * columns, line numbers, hyphenation. Pure functions shared by the
  * editor, the Typst exporter and the server/MCP surface.
  */

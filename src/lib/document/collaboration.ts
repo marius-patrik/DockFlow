@@ -7,7 +7,7 @@
  * feed, exclusive check-out and own-changes-only undo. The transport
  * (websocket diffs between live clients) plugs into these pure functions;
  * conflict semantics live here so client and server resolve identically.
- * Contract: .agents/plans/document-collaboration.md.
+ * Contract: .agents/notes/plans/document-collaboration.md.
  * Form follows function.
  */
 

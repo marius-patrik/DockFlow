@@ -24,7 +24,7 @@ import { schedulePersist, syncStore } from './sync';
 // independent of the primary shell sidebar: its own
 // `general.secondarySidebarSide/Width`, so primary-right +
 // secondary-left shows both at once — see
-// .agents/plans/one-shell-sidebar.md). Same Dockview instance as the
+// .agents/notes/plans/one-shell-sidebar.md). Same Dockview instance as the
 // main grid, so tab drag between
 // either area and main (and between the two areas), the group header
 // actions (+ / layout controls) and sash resizing are all native.

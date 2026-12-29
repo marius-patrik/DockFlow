@@ -453,7 +453,7 @@ export function resolveStyleSetInput(input: {
   throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown style set' });
 }
 
-/** Styles & style sets (§13, .agents/plans/document-style-sets.md). */
+/** Styles & style sets (§13, .agents/notes/plans/document-style-sets.md). */
 export const stylesProcedures = t.router({
   catalogue: protectedProcedure.query(() => ({
     styles: DOCUMENT_STYLES,

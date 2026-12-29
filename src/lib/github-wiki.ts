@@ -1,6 +1,6 @@
 /**
  * GitHub wiki pure engine (Repository parity slice 22,
- * .agents/requirements/github.md §14). GitHub exposes no wiki REST/GraphQL
+ * .agents/notes/requirements/github.md §14). GitHub exposes no wiki REST/GraphQL
  * API: a wiki is a separate git repository
  * (https://github.com/<owner>/<repo>.wiki.git) whose root holds one
  * file per page. This module owns the page model — filename/title

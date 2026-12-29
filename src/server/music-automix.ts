@@ -6,7 +6,7 @@ import { type AutomixTrack, harmonicNext, planAutomix } from '../lib/music-autom
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
- * Music slice 12: automix / harmonic mixing (.agents/plans/music-app.md).
+ * Music slice 12: automix / harmonic mixing (.agents/notes/plans/music-app.md).
  * Orders analysed library tracks into a DJ-style set (Camelot key,
  * folded BPM, energy arc, loudness) with a crossfade plan per
  * transition, ranks harmonic next-track candidates, and saves a plan

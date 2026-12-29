@@ -507,7 +507,7 @@ export function MenubarElement() {
 }
 
 /** The global toolbar element: one toolbar for every tab, driven by the
- * focused target + active panel (.agents/plans/global-toolbar.md). */
+ * focused target + active panel (.agents/notes/plans/global-toolbar.md). */
 export function ToolbarActionsElement({ region }: ShellElementProps) {
   return <GlobalToolbar region={region} />;
 }

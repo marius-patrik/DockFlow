@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { compressPlan, validatePictureInsert } from '../lib/document/picture-format';
 
 /**
- * Insert > Pictures server side (.agents/plans/document-insert-pictures.md):
+ * Insert > Pictures server side (.agents/notes/plans/document-insert-pictures.md):
  * file parsing/conversion stays on the server — sharp reads metadata,
  * converts TIFF to PNG, and applies Compress Pictures resizes. Browser-
  * native formats pass through byte-identical.
