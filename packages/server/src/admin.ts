@@ -1,7 +1,13 @@
+import { rm } from 'node:fs/promises';
 import { user } from '@dockflow/client/db/auth-schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import {
+  type AccountErasureWorkspace,
+  eraseAccountData,
+  planAccountErasure,
+} from './account-erasure';
 import {
   canAdministerAccounts,
   effectiveAccountRole,
@@ -13,8 +19,11 @@ import { accountRoleFor, accountsOldestFirst, configuredOwnerEmail } from './ass
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './host-access';
 import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
+import { nodePermissionCache } from './node-permissions';
 import { type AccountTransferPlan, planAccountOwnershipTransfer } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { userWorkspaceRoot } from './user-workspace-data';
+import { setRlsUserId } from './workspace-rls';
 
 /**
  * Account administration (anyone programme, TODO 102): stored roles
@@ -23,6 +32,69 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * owners and admins manage host access. Bootstrap fallback in
  * account-role.ts keeps existing installs owned until a role is stored.
  */
+type AdminDb = ReturnType<typeof requireDb>;
+type AdminTx = Parameters<Parameters<AdminDb['transaction']>[0]>[0];
+
+/**
+ * Everything account erasure planning needs, read inside the erasure
+ * transaction under the account's RLS principal: effective role,
+ * other-account count, and every workspace the account owns or
+ * belongs to with the member list of the owned ones (transfer
+ * candidates). Neighbours' member lists are never read.
+ */
+async function loadAccountErasureContext(tx: AdminTx, userId: string) {
+  const accounts = await tx.execute(sql`
+    select id, email, role from "user" order by created_at asc, email asc
+  `);
+  const self = accounts.rows.find((row) => row.id === userId);
+  if (!self) throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
+  const email = String(self.email);
+  const effectiveRole = effectiveAccountRole(
+    { id: userId, email, role: self.role },
+    accounts.rows.map((row) => ({
+      id: String(row.id),
+      email: String(row.email),
+      role: row.role,
+    })),
+    configuredOwnerEmail(),
+  );
+  const workspaceRows = await tx.execute(sql`
+    select distinct w.id, w.slug, w.kind, w.owner_id
+    from workspaces w
+    left join workspace_members m on m.workspace_id = w.id
+    where (w.owner_id = ${userId} or m.user_id = ${userId}) and w.deleted_at is null
+    order by w.slug asc
+  `);
+  const memberRows = await tx.execute(sql`
+    select m.workspace_id, m.user_id, m.role, u.email
+    from workspace_members m
+    join workspaces w on w.id = m.workspace_id
+    join "user" u on u.id = m.user_id
+    where w.owner_id = ${userId}
+    order by u.email asc
+  `);
+  const membersByWorkspace = new Map<string, { userId: string; email: string; role: string }[]>();
+  for (const row of memberRows.rows) {
+    const list = membersByWorkspace.get(String(row.workspace_id)) ?? [];
+    list.push({ userId: String(row.user_id), email: String(row.email), role: String(row.role) });
+    membersByWorkspace.set(String(row.workspace_id), list);
+  }
+  const workspaces: AccountErasureWorkspace[] = workspaceRows.rows.map((row) => ({
+    id: String(row.id),
+    slug: String(row.slug),
+    kind: String(row.kind),
+    ownerId: String(row.owner_id),
+    memberIds: (membersByWorkspace.get(String(row.id)) ?? []).map((member) => member.userId),
+  }));
+  return {
+    email,
+    effectiveRole,
+    otherAccountCount: accounts.rows.length - 1,
+    workspaces,
+    membersByWorkspace,
+  };
+}
+
 async function requireAdmin(candidate: { id: string; email: string }) {
   const role = await accountRoleFor(candidate);
   if (!canAdministerAccounts(role)) {
@@ -287,5 +359,138 @@ export const adminRouter = t.router({
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Capability grant not found' });
       }
       return { revoked: true };
+    }),
+
+  /**
+   * Account erasure preview (database.md §2): what erasing this
+   * account would do — personal/sole-member workspaces erased,
+   * shared workspaces needing a transfer target, memberships left,
+   * and the fail-closed blockers (install owner, shared owner).
+   */
+  accountErasurePreview: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    return db.transaction(async (tx) => {
+      await setRlsUserId(tx, ctx.session.user.id);
+      const context = await loadAccountErasureContext(tx, ctx.session.user.id);
+      const planned = planAccountErasure({
+        userId: ctx.session.user.id,
+        email: context.email,
+        confirmEmail: context.email,
+        effectiveRole: context.effectiveRole,
+        otherAccountCount: context.otherAccountCount,
+        workspaces: context.workspaces,
+      });
+      return {
+        email: context.email,
+        effectiveRole: context.effectiveRole,
+        otherAccountCount: context.otherAccountCount,
+        sharedOwnedWorkspaces: context.workspaces
+          .filter(
+            (workspace) =>
+              workspace.ownerId === ctx.session.user.id &&
+              workspace.kind !== 'personal' &&
+              workspace.memberIds.some((memberId) => memberId !== ctx.session.user.id),
+          )
+          .map((workspace) => ({
+            id: workspace.id,
+            slug: workspace.slug,
+            members: (context.membersByWorkspace.get(workspace.id) ?? []).filter(
+              (member) => member.userId !== ctx.session.user.id,
+            ),
+          })),
+        refusals: 'refusals' in planned ? planned.refusals : [],
+      };
+    });
+  }),
+
+  /**
+   * Erase my account (database.md §2): self-only hard delete of the
+   * account, its personal workspace and every account-owned row,
+   * confirmed by re-typing the account email. Shared workspaces the
+   * account owns transfer to a named existing member in the same
+   * transaction or the whole erasure refuses — neighbours are never
+   * erased. Sessions, MCP tokens and Keychain secrets cascade with
+   * the user row; the audit trail survives set-null. MCP exposes
+   * this gated (two-step confirmation, classify-tool).
+   */
+  eraseMyAccount: protectedProcedure
+    .input(
+      z.object({
+        confirmEmail: z.string().min(3).max(320),
+        transfers: z
+          .array(z.object({ workspaceId: z.string().uuid(), toUserId: z.string().min(1).max(200) }))
+          .max(100)
+          .default([]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const userId = ctx.session.user.id;
+      const erased = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, userId);
+        const context = await loadAccountErasureContext(tx, userId);
+        const planned = planAccountErasure({
+          userId,
+          email: context.email,
+          confirmEmail: input.confirmEmail,
+          effectiveRole: context.effectiveRole,
+          otherAccountCount: context.otherAccountCount,
+          workspaces: context.workspaces,
+          transfers: input.transfers,
+        });
+        if ('refusals' in planned) {
+          throw new TRPCError({
+            code: planned.refusals.some((refusal) => refusal.code === 'email-mismatch')
+              ? 'BAD_REQUEST'
+              : 'FORBIDDEN',
+            message: `Account erasure refused: ${planned.refusals
+              .map((refusal) =>
+                'slug' in refusal ? `${refusal.code} (${refusal.slug})` : refusal.code,
+              )
+              .join(', ')}`,
+          });
+        }
+        const result = await eraseAccountData(tx, {
+          userId,
+          email: context.email,
+          plan: planned.plan,
+        });
+        // Trail after the delete, keyed by entity id with no user FK
+        // and no email: the audit row survives the erasure it
+        // describes without retaining the erased identity.
+        await writeAuditAndOutbox(tx, {
+          actorType: 'system',
+          action: 'account.erased',
+          entityType: 'user',
+          entityId: userId,
+          metadata: {
+            erasedWorkspaces: result.erasedWorkspaceIds.length,
+            transferredWorkspaces: result.transferredWorkspaceIds.length,
+            leftWorkspaces: result.leftWorkspaceIds.length,
+            reparentedNeighbourNodes: result.reparentedNeighbourNodes,
+            counts: result.counts,
+          },
+          topic: 'account.erased',
+          payload: { userId },
+        });
+        for (const workspaceId of [
+          ...result.erasedWorkspaceIds,
+          ...result.transferredWorkspaceIds,
+          ...result.leftWorkspaceIds,
+        ]) {
+          nodePermissionCache.invalidateWorkspace(workspaceId);
+        }
+        return result;
+      });
+      // Per-account filesystem root goes after the DB commit; a
+      // failure here is reported in the result, never hidden and
+      // never rolls back an erasure that already happened.
+      let filesRemoved = true;
+      try {
+        await rm(userWorkspaceRoot(userId).root, { recursive: true, force: true });
+      } catch {
+        filesRemoved = false;
+      }
+      return { ...erased, filesRemoved };
     }),
 });
