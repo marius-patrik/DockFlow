@@ -1321,7 +1321,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 18. Forms & input craft
 
-- [ ] **P0** Labels always visible; required/optional marked; errors
+- [x] **P0** Labels always visible; required/optional marked; errors
   inline at the field + summary on submit; focus moves to first error.
   (Phase 30, .agents/notes/plans/ux-phase30.md: pure `src/lib/form-errors/`
   engine + shared `FormErrorSummary`/`RequiredMark` components —
@@ -1362,7 +1362,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   shared host-draft validator — visible labels + required marks,
   inline + summary errors, focus-to-first-error, invalid port and
   missing keychain credential explained instead of a silently
-  disabled Add / silent port-22 fallback.)
+  disabled Add / silent port-22 fallback. Close-out 2026-12-29
+  (TODO row 21, .agents/notes/plans/ux-forms-craft-close.md): the
+  remaining silent-disabled form submits adopt the shared pattern —
+  GitHub gist create/edit (visible labels, description optional,
+  filename/content required, duplicate filenames explained,
+  summary + inline + focus-first-error, pure
+  `src/lib/github-gist-draft-errors.ts`), GitHub block-user,
+  Blender material preset Add and CAD sketch explode-text; submit
+  disabled only while pending. Screenshot specimen
+  `~/workspace/screenshots/todo21-forms/`.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   .agents/notes/plans/ux-phase29.md: pure `src/lib/input-attributes/`
@@ -1375,7 +1384,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (invite-email, workspace-name) do not; explicit caller attributes
   always win; paste audit found no field paste-blocking — unit
   tests 10/10.)
-- [ ] **P1** Smart defaults from context (branch name, file name, table
+- [x] **P1** Smart defaults from context (branch name, file name, table
   name); format-on-blur with undo; unit-aware numeric inputs.
   (Phase 32, .agents/notes/plans/ux-phase32.md: settings numeric fields are
   draft-until-commit — clearing no longer writes 0 — with Esc undo,
@@ -1549,8 +1558,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   debounce and indent render the shared control with existing
   bounds; typed cm converts to mm, typed s converts to ms,
   clearing no longer commits 0, NaN or a fallback mid-edit.
-  Remaining: 0 raw number fields.
-- [ ] **P1** Multi-step flows show progress, allow back without loss,
+  Remaining: 0 raw number fields. Close-out 2026-12-29 (TODO
+  row 21): measured 0 raw `type="number"` in `src/` (pinned by
+  `tests/unit/forms-craft-close.test.ts`), gist Add-file filename
+  smart-defaults from sibling extensions uniquified
+  (`suggestFileName`), format-on-blur/Esc-undo/unit conversion in
+  the shared control test-pinned; screenshot specimen
+  `~/workspace/screenshots/todo21-forms/`.
+- [x] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit. (TODO row 53: shared
   `src/lib/multi-step-flow/` progress/back/summary engine +
   `MultiStepProgress`/`MultiStepSummary` components, adopted in the
@@ -1559,10 +1574,23 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   without regenerating the secret, summary of sign-in + backup-code
   consequences before Verify, regenerate warns existing codes stop
   working, backup codes reachable again after Back; EN/CS/SK;
-  unit tests 5/5. Remaining: adopt in the other multi-step flows
-  and screenshot evidence, so the box stays open.)
-- [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
-  accept/reject.
+  unit tests 5/5. Close-out 2026-12-29 (TODO row 21): Document
+  mail-merge wizard adopts the shared progress/summary — named
+  steps EN/CS/SK with Step n of m, Back/Next keeping every field,
+  summary (merge type, included recipients, issues) before
+  Finish & merge; screenshot specimen
+  `~/workspace/screenshots/todo21-forms/`.)
+- [x] **P2** Inline AI assist in long text fields (opt-in) with diff
+  accept/reject. (Close-out 2026-12-29, TODO row 21: setting
+  `agent.inlineAssist` default off; `agent.inlineAssist` server
+  mutation through the same LiteLLM gateway/model resolution as
+  chat, no tools, fail-closed named errors; pure
+  `src/lib/inline-ai-assist/` prompt + word diff; shared
+  `InlineAiAssist` component — Improve/Shorten/Expand, suggestion
+  as redline diff, only Accept changes the field — adopted in the
+  Source Control commit-message field, EN/CS/SK; unit tests in
+  `tests/unit/inline-ai-assist.test.ts`; screenshot specimen
+  `~/workspace/screenshots/todo21-forms/`.)
 
 ## 19. i18n & localisation polish
 
