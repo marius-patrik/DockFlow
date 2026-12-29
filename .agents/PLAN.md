@@ -132,7 +132,7 @@ updated: 2026-12-29
 | 89. Repository PATs parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
 | 90. Repository sessions parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
 | 91. Repository pin unpin parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
-| 92. Repository social preview upload parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
+| 92. Repository social preview upload parity | P3 | no | `agent/annie-even-92` | `.agents/notes/requirements/github.md`, `packages/client/src/lib/github-discovery.ts`, `packages/server/src/github-discovery.ts`, `packages/client/src/components/github/explore.tsx` | Slice on branch: no GitHub upload API exists (REST/GraphQL read-only), so GraphQL custom-vs-generated state + magic-byte/limit validation + prepared web-settings handoff, fail-closed · Editor parity checklist — BACKLOG · Issue #304 |
 | 93. Repository convert to discussion parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
 | 94. Video privacy safety parity | P3 | no | — | `.agents/notes/requirements/video.md` | 383 checked 93 open · Editor parity checklist — BACKLOG · Issue #289 |
 | 95. Image canvas surfaces parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | 1 checked 749 open compound · Editor parity checklist — BACKLOG · Issue #282 |

@@ -122,7 +122,7 @@ only with end-to-end verification.
 - [x] Archive/unarchive, delete repository (typed confirmation) — slice 7
 - [x] Rename, change visibility, default branch setting — slice 7
 - [x] Topics edit — slice 4
-- [ ] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; GitHub has no upload API for a custom image (annotated in UI)
+- [x] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; PLAN row 92: GraphQL `openGraphImageUrl`/`usesCustomOpenGraphImage` canonical custom-vs-generated state, magic-byte format sniff + documented-limit validation (PNG/JPG/GIF under 1 MB, ≥640x320, 1280x640 recommended) and prepared web-settings upload handoff — GitHub has no REST/GraphQL upload API, so no fake upload is claimed (annotated in UI)
 - [x] Explore/trending, marketplace, topics browse — slice 23 (Explore route + nav/toolbar: trending approximation stated plainly — created-in-window ranked by stars, no trending API — featured topics, topics search/browse into repository search, Marketplace Actions/apps categories via topic search, no Marketplace API; /explore, /trending, /topics, /marketplace URLs route in-app)
 
 ## 3. Repository home / code browsing

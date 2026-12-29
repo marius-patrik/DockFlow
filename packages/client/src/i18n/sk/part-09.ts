@@ -146,6 +146,15 @@ export default {
       socialPreviewAlt: 'Náhľad pre sociálne siete pre {{repo}}',
       downloadPreview: 'Stiahnuť náhľad',
       noPreviewImage: 'Zatiaľ sa neposkytuje žiadny obrázok náhľadu.',
+      customPreview: 'Je nahraný vlastný obrázok náhľadu pre sociálne siete.',
+      generatedPreview: 'Generovaný náhľad pre sociálne siete (vlastný obrázok nie je nahraný).',
+      customPreviewUnknown: 'Stav vlastného obrázka nie je známy.',
+      uploadPreview: 'Skontrolovať obrázok na nahranie',
+      uploadPreviewHint:
+        'GitHub nemá API na nahranie: súbor overte tu a potom ho nahrajte v nastaveniach GitHubu v časti Social preview.',
+      openGitHubSettings: 'Otvoriť nastavenia GitHubu',
+      previewFileValid: 'pripravené na nahranie',
+      previewFileInvalid: 'nie je pripravené na nahranie',
       pinnedSummary:
         '{{pinned}} pripnutých · zostáva {{remaining}} miest · {{pinnable}} možno pripnúť.',
     },

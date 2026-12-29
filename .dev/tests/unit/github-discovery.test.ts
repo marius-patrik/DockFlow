@@ -4,7 +4,11 @@ import {
   marketplaceQuery,
   normaliseTopic,
   parseImportSource,
+  sniffSocialPreviewFormat,
+  socialPreviewSettingsUrl,
+  socialPreviewUploadPlan,
   socialPreviewUrl,
+  validateSocialPreviewImage,
   topicSearchQuery,
   trendingQuery,
   validatePinnedSelection,
@@ -37,6 +41,65 @@ describe('github discovery', () => {
     expect(socialPreviewUrl('octo', 'hello world')).toBe(
       'https://opengraph.githubassets.com/1/octo/hello%20world',
     );
+  });
+
+  test('social preview format sniffed from magic bytes, not extension', () => {
+    expect(
+      sniffSocialPreviewFormat(
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]),
+      ),
+    ).toBe('png');
+    expect(sniffSocialPreviewFormat(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('jpeg');
+    expect(sniffSocialPreviewFormat(new TextEncoder().encode('GIF89a....'))).toBe('gif');
+    expect(sniffSocialPreviewFormat(new TextEncoder().encode('GIF87a....'))).toBe('gif');
+    expect(sniffSocialPreviewFormat(new TextEncoder().encode('RIFF....WEBP'))).toBeNull();
+    expect(sniffSocialPreviewFormat(new Uint8Array([]))).toBeNull();
+  });
+
+  test('social preview validation accepts a documented-good image', () => {
+    const verdict = validateSocialPreviewImage({
+      format: 'png',
+      byteLength: 240_000,
+      width: 1280,
+      height: 640,
+    });
+    expect(verdict.ok).toBe(true);
+    expect(verdict.errors).toEqual([]);
+    expect(verdict.warnings).toEqual([]);
+  });
+
+  test('social preview validation refuses bad format, size and dimensions by name', () => {
+    const verdict = validateSocialPreviewImage({
+      format: null,
+      byteLength: 1_000_000,
+      width: 320,
+      height: 320,
+    });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.errors.length).toBe(3);
+    expect(verdict.warnings.some((warning) => warning.includes('2:1'))).toBe(true);
+    expect(
+      validateSocialPreviewImage({ format: 'gif', byteLength: 0, width: 1280, height: 640 }).ok,
+    ).toBe(false);
+  });
+
+  test('social preview upload plan is a fail-closed web handoff', () => {
+    expect(socialPreviewSettingsUrl('octo', 'hello world')).toBe(
+      'https://github.com/octo/hello%20world/settings',
+    );
+    const plan = socialPreviewUploadPlan('octo', 'hello', {
+      format: 'jpeg',
+      byteLength: 900_000,
+      width: 640,
+      height: 320,
+    });
+    expect(plan.uploadSupportedViaApi).toBe(false);
+    expect(plan.settingsUrl).toBe('https://github.com/octo/hello/settings');
+    expect(plan.validation?.ok).toBe(true);
+    expect(plan.validation?.warnings.length).toBe(1);
+    expect(plan.steps[0]).toContain('https://github.com/octo/hello/settings');
+    expect(plan.steps.some((step) => step.includes('Upload an image'))).toBe(true);
+    expect(socialPreviewUploadPlan('octo', 'hello').validation).toBeNull();
   });
 
   test('private hostnames refused', () => {
