@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { decideSignupAllowed } from '../../../src/server/decide-signup-allowed';
-import { resolveServerConfig } from '../../../src/server/resolve-server-config';
+import { decideSignupAllowed } from '../../../packages/server/src/decide-signup-allowed';
+import { resolveServerConfig } from '../../../packages/server/src/resolve-server-config';
 
 const SECRET = 'x'.repeat(64);
 

@@ -10,7 +10,7 @@
  * (.cache/typecheck/<shard>.tsbuildinfo): peak memory is one shard's
  * program, repeat runs only recheck what changed. Coverage is the
  * union of the shards = tsconfig.json's include, unit-tested
- * (.dev/tests/unit/typecheck.test.ts) so a new src/ area cannot silently
+ * (.dev/tests/unit/typecheck.test.ts) so a new packages/client/src/ area cannot silently
  * fall out of typechecking.
  *
  *   bun run typecheck              # local: sharded + incremental
@@ -30,18 +30,18 @@ const root = path.resolve(import.meta.dir, '../..');
 
 /** Root-file partition of tsconfig.json's include (pure, tested). */
 export const SHARDS: Record<string, string[]> = {
-  components: ['src/components'],
-  lib: ['src/lib'],
-  server: ['src/server', 'src/db'],
+  components: ['packages/client/src/components'],
+  lib: ['packages/client/src/lib'],
+  server: ['packages/server/src', 'packages/client/src/db'],
   app: [
-    'src/panels',
-    'src/i18n',
-    'src/hooks',
-    'src/store',
-    'src/App.tsx',
-    'src/index.tsx',
-    'src/rsbuild-env.d.ts',
-    'src/untyped-packages.d.ts',
+    'packages/client/src/panels',
+    'packages/client/src/i18n',
+    'packages/client/src/hooks',
+    'packages/client/src/store',
+    'packages/client/src/App.tsx',
+    'packages/client/src/index.tsx',
+    'packages/client/src/rsbuild-env.d.ts',
+    'packages/client/src/untyped-packages.d.ts',
   ],
   scripts: ['.dev/scripts'],
   tests: ['.dev/tests', 'rsbuild.config.ts', 'drizzle.config.ts'],
@@ -49,7 +49,7 @@ export const SHARDS: Record<string, string[]> = {
 
 /** tsconfig.json include roots the shards must jointly cover. */
 export const FULL_INCLUDE = [
-  'src',
+  'packages',
   '.dev/scripts',
   '.dev/tests',
   'rsbuild.config.ts',
@@ -59,7 +59,10 @@ export const FULL_INCLUDE = [
 /** Ambient declarations every shard program needs (full include
  * pulls them in as roots; a shard that imports the untyped packages
  * without them fails TS7016 — measured). */
-export const AMBIENT = ['src/rsbuild-env.d.ts', 'src/untyped-packages.d.ts'];
+export const AMBIENT = [
+  'packages/client/src/rsbuild-env.d.ts',
+  'packages/client/src/untyped-packages.d.ts',
+];
 
 /** Generated per-shard tsconfig body (pure, tested). */
 export function shardConfig(name: string): object {

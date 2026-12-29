@@ -3,7 +3,7 @@ import {
   resolveTabHeight,
   resolveTabSizing,
   shouldCloseOnMiddleClick,
-} from '../../../src/lib/tab-sizing';
+} from '../../../packages/client/src/lib/tab-sizing';
 
 describe('resolveTabSizing', () => {
   test('known values pass through', () => {

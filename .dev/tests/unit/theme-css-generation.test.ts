@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { ThemeVariable } from '../../../src/lib/theme';
-import { THEME_VARIABLES } from '../../../src/lib/theme-registry';
+import type { ThemeVariable } from '../../../packages/client/src/lib/theme';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from '../../scripts/generate-theme-css';
 
 const read = (file: string) => readFileSync(path.join(import.meta.dir, '../../..', file), 'utf8');
@@ -44,8 +44,8 @@ describe('CSS defaults generated from the registry (styling engine)', () => {
   });
 
   test('the app consumes the generated defaults through index.css', () => {
-    expect(read('src/index.tsx')).toContain("import './index.css';");
-    const indexCss = read('src/index.css');
+    expect(read('packages/client/src/index.tsx')).toContain("import './index.css';");
+    const indexCss = read('packages/client/src/index.css');
     expect(indexCss).toContain('@import "./theme-defaults.generated.css";');
     // Imported before any rule that consumes the vars, so conditional
     // mode bundles in index.css layer on top of the defaults.
@@ -57,7 +57,7 @@ describe('CSS defaults generated from the registry (styling engine)', () => {
   test('index.css holds no hand-written registered default; @theme mirrors the registry', () => {
     // .dev/scripts/theme-drift.ts enforces the same rules in verify; this is
     // the fast unit-level pin on the two files this mechanism owns.
-    const indexCss = read('src/index.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const indexCss = read('packages/client/src/index.css').replace(/\/\*[\s\S]*?\*\//g, '');
     const registered = new Set(THEME_VARIABLES.map((variable) => variable.name));
     for (const selector of [':root', '.dark', '.light', 'html']) {
       let from = 0;

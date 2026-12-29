@@ -8,8 +8,8 @@ describe('teaching empty states (UX §3)', () => {
   test('every PanelEmpty site carries an action, never a bare message', () => {
     const offenders: string[] = [];
     let sites = 0;
-    for (const file of globSync('src/**/*.tsx', { cwd: root })) {
-      if (file === 'src/components/PanelStates.tsx') continue;
+    for (const file of globSync('packages/client/src/**/*.tsx', { cwd: root })) {
+      if (file === 'packages/client/src/components/PanelStates.tsx') continue;
       const text = readFileSync(path.join(root, file), 'utf8');
       for (const match of text.matchAll(/<PanelEmpty\b[\s\S]*?(\/?)>/g)) {
         sites += 1;

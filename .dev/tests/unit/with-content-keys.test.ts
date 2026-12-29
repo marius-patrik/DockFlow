@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { withContentKeys } from '../../../src/lib/with-content-keys';
+import { withContentKeys } from '../../../packages/client/src/lib/with-content-keys';
 
 describe('withContentKeys', () => {
   test('distinct content keys are the content itself', () => {

@@ -1,5 +1,5 @@
 import { Client } from 'pg';
-import { migratorUrl } from '../../src/db/migrator-url';
+import { migratorUrl } from '../../packages/client/src/db/migrator-url';
 
 /**
  * `bun run db:migrate` — reviewed migrations under a session advisory

@@ -7,10 +7,10 @@ interface SettingsSchemaDoc {
 }
 const settingsSchema = parseYaml<SettingsSchemaDoc>(settingsSchemaYaml);
 
-import { resolveWhatsNewTarget } from '../../../src/lib/help/resolve-whats-new-target';
-import { WHATS_NEW } from '../../../src/lib/help/whats-new';
+import { resolveWhatsNewTarget } from '../../../packages/client/src/lib/help/resolve-whats-new-target';
+import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
 
-// Mirrors PANEL_IDS in src/lib/layout/panel-registry.ts (importing the
+// Mirrors PANEL_IDS in packages/client/src/lib/layout/panel-registry.ts (importing the
 // registry would pull every lazy panel component into the unit run).
 const PANEL_IDS = [
   'files',

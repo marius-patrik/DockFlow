@@ -1,14 +1,14 @@
 /**
  * Static database-design audit (.agents/notes/plans/database-design.md).
- * Checks every Drizzle table in src/db/*-schema.ts + schema.ts +
- * src/db/tables/*.ts (one-table files, TODO 28) for:
+ * Checks every Drizzle table in packages/client/src/db/*-schema.ts + schema.ts +
+ * packages/client/src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
  *  - an index whose first column covers each FK / owner column
  *  - timestamptz (withTimezone) on app tables
  *  - UUIDv7 PKs on new user-visible tables (issue #305): serial-family
  *    PKs are allowed only on the legacy allowlist below — a ratchet
  *    that only shrinks. New tables use `uuidv7PrimaryKey()` from
- *    `src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
+ *    `packages/client/src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
  *    which is UUIDv4) is rejected. Existing serial tables migrate
  *    only when touched for another reason — when one does, remove it
  *    from the allowlist in the same change (stale entries fail).
@@ -87,7 +87,7 @@ function checkIdColumn(
     if (!legacy.has(table)) {
       errors.push(
         `${table}: new serial PK forbidden — new user-visible tables use ` +
-          `uuidv7PrimaryKey() from src/db/uuidv7.ts (legacy serial ratchet ` +
+          `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts (legacy serial ratchet ` +
           `${legacy.size}, only shrinks; do not add to the allowlist)`,
       );
     }
@@ -95,7 +95,7 @@ function checkIdColumn(
   if (/\buuid\('id'\)/.test(block) && !block.includes('uuidv7')) {
     errors.push(
       `${table}: uuid('id') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
-        `from src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
+        `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
     );
   }
 }
@@ -171,7 +171,7 @@ export function auditDbSources(
 }
 
 if (import.meta.main) {
-  const dir = join(import.meta.dir, '..', '..', 'src', 'db');
+  const dir = join(import.meta.dir, '..', '..', 'packages', 'client', 'src', 'db');
   const sources = [
     ...readdirSync(dir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))

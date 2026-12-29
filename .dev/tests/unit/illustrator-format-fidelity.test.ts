@@ -11,9 +11,9 @@ import {
   placedFileMatrix,
   roundTripDiff,
   summariseImportReport,
-} from '../../../src/lib/illustrator/format-fidelity';
-import { createDocument } from '../../../src/lib/illustrator/model';
-import { exportSvg, importSvg } from '../../../src/lib/illustrator/svg';
+} from '../../../packages/client/src/lib/illustrator/format-fidelity';
+import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
+import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
 
 describe('vector formats §26', () => {
   test('matrix covers every §26 format with honest status', () => {

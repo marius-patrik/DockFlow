@@ -40,7 +40,7 @@ general-format auto-detection on entry, stored-as-text warnings.
 
 ## Contract
 
-Pure engine `src/lib/sheet-format.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-format.ts` over `SheetWorkbook`
 (server-side processing rule: procedures run it; the panel renders
 controls and applies the returned workbook). Styles resolve through
 `workbook.styles` ids; patches write inline style objects.

@@ -13,7 +13,7 @@ import {
   normalizeField,
   parseFieldInstruction,
   updateAllFields,
-} from '../../../src/lib/document/fields';
+} from '../../../packages/client/src/lib/document/fields';
 
 const ctx = (): FieldContext => ({
   now: '2026-12-27T22:17:05Z',

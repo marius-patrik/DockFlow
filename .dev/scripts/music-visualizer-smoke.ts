@@ -11,8 +11,8 @@ import {
   VISUALIZER_PRESETS,
   waveformPeaks,
   withLyricsOffset,
-} from '../../src/lib/music-visualizer';
-import { musicRouter } from '../../src/server/music';
+} from '../../packages/client/src/lib/music-visualizer';
+import { musicRouter } from '../../packages/server/src/music';
 
 // Prefs parse/clamp.
 assert.equal(parseVisualizerPrefs(null).mode, 'spectrum');

@@ -10,9 +10,9 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { frameTraceStats } from '../../src/lib/perf/frame-trace-stats';
-import { latencyMedian } from '../../src/lib/perf/latency-median';
-import type { LayoutShiftEntry } from '../../src/lib/perf/sum-layout-shift';
+import { frameTraceStats } from '../../packages/client/src/lib/perf/frame-trace-stats';
+import { latencyMedian } from '../../packages/client/src/lib/perf/latency-median';
+import type { LayoutShiftEntry } from '../../packages/client/src/lib/perf/sum-layout-shift';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';

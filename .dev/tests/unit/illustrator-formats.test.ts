@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { exportDxf, exportEps, importDxf, importEps } from '../../../src/lib/illustrator/formats';
+import {
+  exportDxf,
+  exportEps,
+  importDxf,
+  importEps,
+} from '../../../packages/client/src/lib/illustrator/formats';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   strokeItem,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   buildXmp,
   convertColorMode,
@@ -19,7 +24,7 @@ import {
   preflight,
   printerMarks,
   separations,
-} from '../../../src/lib/illustrator/prepress';
+} from '../../../packages/client/src/lib/illustrator/prepress';
 
 function fixture() {
   const doc = createDocument('Fixture');

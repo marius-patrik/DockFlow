@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { applyOptimisticStage } from '../../../src/lib/git-status/apply-optimistic-stage';
+import { applyOptimisticStage } from '../../../packages/client/src/lib/git-status/apply-optimistic-stage';
 
 const base = {
   branch: 'dev',

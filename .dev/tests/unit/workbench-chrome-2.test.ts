@@ -7,9 +7,9 @@ import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-se
 import { resolveShowTabs as resolveEditorShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+import type { SettingField } from '../../../packages/client/src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import schemaJsonYaml from '../../../settings.yaml';
-import type { SettingField } from '../../../src/lib/settings';
-import { SETTINGS_SCHEMA } from '../../../src/lib/settings-schema';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);
 
@@ -79,15 +79,15 @@ describe('workbench chrome 2 settings contract', () => {
   test('consumers read the settings, no profile branches', () => {
     const read = (path: string) =>
       readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(read('src/components/TitleBar.tsx')).toContain('window.titleBarStyle');
-    expect(read('src/lib/settings.ts')).toContain('workbench.editor.showTabs');
-    expect(read('src/index.css')).toContain('data-show-tabs="single"');
-    expect(read('src/index.css')).toContain('data-show-tabs="none"');
-    expect(read('src/components/GlobalToolbar.tsx')).toContain(
+    expect(read('packages/client/src/components/TitleBar.tsx')).toContain('window.titleBarStyle');
+    expect(read('packages/client/src/lib/settings.ts')).toContain('workbench.editor.showTabs');
+    expect(read('packages/client/src/index.css')).toContain('data-show-tabs="single"');
+    expect(read('packages/client/src/index.css')).toContain('data-show-tabs="none"');
+    expect(read('packages/client/src/components/GlobalToolbar.tsx')).toContain(
       'workbench.editor.editorActionsLocation',
     );
-    expect(read('src/lib/icon-theme.ts')).toContain('appearance.uiIconPack');
-    expect(read('src/components/EmptyWorkspace.tsx')).toContain(
+    expect(read('packages/client/src/lib/icon-theme.ts')).toContain('appearance.uiIconPack');
+    expect(read('packages/client/src/components/EmptyWorkspace.tsx')).toContain(
       'workbench.welcomePage.walkthroughs.openOnInstall',
     );
   });

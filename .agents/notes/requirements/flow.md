@@ -2,7 +2,7 @@
 
 Status: partial (PRD §5.7); open gap: full Mermaid grammar
 round-trip beyond flowcharts. Panel id `flow` in the `PANEL_IDS`
-registry (`src/lib/layout/panel-ids.ts`).
+registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 

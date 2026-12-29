@@ -13,8 +13,8 @@ import {
   spatialIndex,
   undoableFor,
   virtualisationPlan,
-} from '../../../src/lib/illustrator/core-engine';
-import { createDocument } from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/core-engine';
+import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
 
 const shape = (id: string, x: number, y: number) => ({
   kind: 'shape',

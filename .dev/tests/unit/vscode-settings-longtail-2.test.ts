@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { associatedLanguage } from '../../../src/lib/workbench-options/associated-language';
-import { nestFileEntries } from '../../../src/lib/workbench-options/nest-file-entries';
-import { parseFileAssociations } from '../../../src/lib/workbench-options/parse-file-associations';
+import { associatedLanguage } from '../../../packages/client/src/lib/workbench-options/associated-language';
+import { nestFileEntries } from '../../../packages/client/src/lib/workbench-options/nest-file-entries';
+import { parseFileAssociations } from '../../../packages/client/src/lib/workbench-options/parse-file-associations';
 import {
   DEFAULT_FILE_NESTING_PATTERNS,
   parseFileNestingPatterns,
-} from '../../../src/lib/workbench-options/parse-file-nesting-patterns';
-import { WORKSPACE_SETTING_KEYS } from '../../../src/lib/workbench-options/workspace-setting-keys';
+} from '../../../packages/client/src/lib/workbench-options/parse-file-nesting-patterns';
+import { WORKSPACE_SETTING_KEYS } from '../../../packages/client/src/lib/workbench-options/workspace-setting-keys';
 
 const file = (name: string) => ({ name, type: 'file' as const });
 const dir = (name: string) => ({ name, type: 'directory' as const });
@@ -25,7 +25,7 @@ describe('files.associations', () => {
     const associations = parseFileAssociations('*.tpl=html, **/mail/*.tpl=plaintext');
     expect(associatedLanguage('views/page.tpl', associations)).toBe('html');
     expect(associatedLanguage('mail/welcome.tpl', associations)).toBe('plaintext');
-    expect(associatedLanguage('src/main.ts', associations)).toBeNull();
+    expect(associatedLanguage('packages/client/src/main.ts', associations)).toBeNull();
   });
 });
 

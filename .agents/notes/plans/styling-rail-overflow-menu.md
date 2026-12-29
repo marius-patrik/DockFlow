@@ -9,7 +9,7 @@ scroll and shrink landed earlier; this slice adds the menu mode.
 - `general.railOverflow` gains `menu` (theme-managed setting, stock
   default stays `scroll`; profiles ship any mode as layout data — no
   profile special cases). Settings select gains "Overflow menu".
-- Pure engine `src/lib/dock-rail/partition-rail-overflow.ts`:
+- Pure engine `packages/client/src/lib/dock-rail/partition-rail-overflow.ts`:
   `partitionRailOverflow({ ids, activeId, available, itemExtent, gap,
   reserved }) -> { visible, overflow }`.
   - Everything fits: all visible, no overflow button, no slot reserved.

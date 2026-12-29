@@ -20,7 +20,7 @@ bypassing the phase-19 engine.
 
 ## Contract
 
-- **Pure engine** `src/lib/number-format/` (one function per file,
+- **Pure engine** `packages/client/src/lib/number-format/` (one function per file,
   locale is a parameter, never read from a singleton):
   - `formatCount(value, locale)` — `Intl.NumberFormat` grouping in
     the app locale; fractional counts round to whole units;
@@ -57,7 +57,7 @@ bypassing the phase-19 engine.
   percent decimal separator + pre-`%` space in cs/sk, fraction
   digit control, negative/zero handling.
 - Grep gate: no non-vendor `toLocaleString()` without a locale
-  remains in `src/`.
+  remains in `packages/client/src/`.
 - i18n parity untouched (no keys added); Biome clean on touched
   files; bun build syntax check on migrated components.
 - Headless screenshot pending (same caveat as phases 3–19); the

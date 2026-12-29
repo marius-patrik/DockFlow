@@ -4,7 +4,7 @@ import {
   blankPageSetup,
   blankWorkbook,
   type SheetWorkbook,
-} from '../../../src/lib/sheet-model';
+} from '../../../packages/client/src/lib/sheet-model';
 import {
   clearRange,
   copySheet,
@@ -23,7 +23,7 @@ import {
   setRowHeight,
   setSheetHidden,
   setSheetTabColor,
-} from '../../../src/lib/sheet-structure';
+} from '../../../packages/client/src/lib/sheet-structure';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Structure');

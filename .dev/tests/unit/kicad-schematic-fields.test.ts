@@ -5,7 +5,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   applyVariant,
   bomRows,
@@ -17,7 +17,7 @@ import {
   supplierLinks,
   variantBomFile,
   variantSummary,
-} from '../../../src/lib/kicad/schematic-fields';
+} from '../../../packages/client/src/lib/kicad/schematic-fields';
 
 function board(): Schematic {
   const schematic = emptySchematic();

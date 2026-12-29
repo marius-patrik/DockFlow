@@ -10,7 +10,7 @@ new dependencies.
 
 ## Inline validation
 
-- Validation is pure logic in `src/lib/auth-form/` (one function per
+- Validation is pure logic in `packages/client/src/lib/auth-form/` (one function per
   file): `validateAuthEmail`, `validateAuthPassword`,
   `estimatePasswordStrength`, `authErrorMessage`. The dialog renders
   what the pure functions return; agents and tests exercise the same

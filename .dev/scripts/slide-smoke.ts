@@ -7,7 +7,7 @@ import {
   effectiveAnimations,
   paintAnimations,
   shapePlayback,
-} from '../../src/lib/slide-animations';
+} from '../../packages/client/src/lib/slide-animations';
 import {
   applyFormat,
   captureFormat,
@@ -17,7 +17,7 @@ import {
   serializeClipboardPayload,
   shapesPayload,
   slidesPayload,
-} from '../../src/lib/slide-clipboard';
+} from '../../packages/client/src/lib/slide-clipboard';
 import {
   addComment,
   commentCounts,
@@ -27,7 +27,7 @@ import {
   replyToComment,
   resolveHeaderFooter,
   setCommentResolved,
-} from '../../src/lib/slide-comments-text';
+} from '../../packages/client/src/lib/slide-comments-text';
 import {
   applyDesignIdea,
   backgroundCss,
@@ -38,7 +38,7 @@ import {
   resizeDeck,
   themeColors,
   themeToXml,
-} from '../../src/lib/slide-design';
+} from '../../packages/client/src/lib/slide-design';
 import {
   alignShapes,
   distributeShapes,
@@ -46,15 +46,20 @@ import {
   makeGalleryShape,
   quickStylePatch,
   SHAPE_GALLERY,
-} from '../../src/lib/slide-drawing';
+} from '../../packages/client/src/lib/slide-drawing';
 import {
   autoCorrectText,
   autoFormatLine,
   findSlideText,
   replaceSlideMatches,
-} from '../../src/lib/slide-editing';
-import { inspectSlideDeck, slideDeckInfo } from '../../src/lib/slide-file';
-import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../../src/lib/slide-font';
+} from '../../packages/client/src/lib/slide-editing';
+import { inspectSlideDeck, slideDeckInfo } from '../../packages/client/src/lib/slide-file';
+import {
+  changeCase,
+  clearFormatting,
+  missingFonts,
+  stepFontSize,
+} from '../../packages/client/src/lib/slide-font';
 import {
   chartToGrid,
   gridToChart,
@@ -65,7 +70,7 @@ import {
   makeZoomShape,
   resolveLink,
   searchIcons,
-} from '../../src/lib/slide-illustrations';
+} from '../../packages/client/src/lib/slide-illustrations';
 import {
   inkToShape,
   lassoSelectIds,
@@ -77,7 +82,7 @@ import {
   rulerSnap,
   simplifyInk,
   strokeEraseIds,
-} from '../../src/lib/slide-ink';
+} from '../../packages/client/src/lib/slide-ink';
 import {
   buildPhotoAlbumDeck,
   drawnTableShape,
@@ -87,33 +92,33 @@ import {
   makePicturePlaceholder,
   replacePicture,
   searchStockImages,
-} from '../../src/lib/slide-insert';
+} from '../../packages/client/src/lib/slide-insert';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
   resetSlideToLayout,
   SLIDE_THEMES,
-} from '../../src/lib/slide-layouts';
+} from '../../packages/client/src/lib/slide-layouts';
 import {
   applyMaster,
   createSlideFromLayoutDef,
   ensureMasters,
   insertLayout,
   mastersSummary,
-} from '../../src/lib/slide-masters';
+} from '../../packages/client/src/lib/slide-masters';
 import {
   classifyMediaSource,
   makeMediaShape,
   mediaInventory,
   parseWebVtt,
-} from '../../src/lib/slide-media';
+} from '../../packages/client/src/lib/slide-media';
 import {
   blankDeck,
   makeSlideShape,
   makeSlideTransition,
   slideDeckSchema,
-} from '../../src/lib/slide-model';
+} from '../../packages/client/src/lib/slide-model';
 import {
   alignShapeToSlide,
   arrangeShape,
@@ -124,8 +129,8 @@ import {
   replaceSlideText,
   slideStatistics,
   visibleSlideIndexes,
-} from '../../src/lib/slide-operations';
-import { formatListNumber, paragraphLines } from '../../src/lib/slide-paragraph';
+} from '../../packages/client/src/lib/slide-operations';
+import { formatListNumber, paragraphLines } from '../../packages/client/src/lib/slide-paragraph';
 import {
   captionsFromTranscript,
   clearNarration,
@@ -133,7 +138,7 @@ import {
   recordSummary,
   setCaptions,
   setNarration,
-} from '../../src/lib/slide-record';
+} from '../../packages/client/src/lib/slide-record';
 import {
   createCustomShow,
   jumpToSlideNumber,
@@ -142,8 +147,11 @@ import {
   rehearseKeep,
   showKeyAction,
   showSequence,
-} from '../../src/lib/slide-show';
-import { createDeckFromTemplate, searchSlideTemplates } from '../../src/lib/slide-templates';
+} from '../../packages/client/src/lib/slide-show';
+import {
+  createDeckFromTemplate,
+  searchSlideTemplates,
+} from '../../packages/client/src/lib/slide-templates';
 import {
   applyTransition,
   blankTransition,
@@ -151,9 +159,9 @@ import {
   paintTransition,
   transitionPlan,
   transitionsCatalogue,
-} from '../../src/lib/slide-transitions';
-import { exportDeckToPdf } from '../../src/server/slide-pdf';
-import { exportDeckToPptx, importPptxToDeck } from '../../src/server/slide-pptx';
+} from '../../packages/client/src/lib/slide-transitions';
+import { exportDeckToPdf } from '../../packages/server/src/slide-pdf';
+import { exportDeckToPptx, importPptxToDeck } from '../../packages/server/src/slide-pptx';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);

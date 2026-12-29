@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { authErrorMessage } from '../../../src/lib/auth-form/auth-error-message';
-import { estimatePasswordStrength } from '../../../src/lib/auth-form/estimate-password-strength';
-import { passwordStrengthLabel } from '../../../src/lib/auth-form/password-strength-label';
-import { validateAuthConfirmPassword } from '../../../src/lib/auth-form/validate-auth-confirm-password';
-import { validateAuthEmail } from '../../../src/lib/auth-form/validate-auth-email';
-import { validateAuthPassword } from '../../../src/lib/auth-form/validate-auth-password';
+import { authErrorMessage } from '../../../packages/client/src/lib/auth-form/auth-error-message';
+import { estimatePasswordStrength } from '../../../packages/client/src/lib/auth-form/estimate-password-strength';
+import { passwordStrengthLabel } from '../../../packages/client/src/lib/auth-form/password-strength-label';
+import { validateAuthConfirmPassword } from '../../../packages/client/src/lib/auth-form/validate-auth-confirm-password';
+import { validateAuthEmail } from '../../../packages/client/src/lib/auth-form/validate-auth-email';
+import { validateAuthPassword } from '../../../packages/client/src/lib/auth-form/validate-auth-password';
 
 describe('auth form validation', () => {
   test('email: required, shape, whitespace', () => {
@@ -72,7 +72,7 @@ describe('auth form validation', () => {
   });
 });
 
-import { passkeySupport } from '../../../src/lib/auth-form/passkey-support';
+import { passkeySupport } from '../../../packages/client/src/lib/auth-form/passkey-support';
 
 describe('passkey support detection', () => {
   test('secure context + PublicKeyCredential enables ceremonies', () => {

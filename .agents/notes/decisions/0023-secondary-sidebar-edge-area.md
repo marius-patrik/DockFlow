@@ -14,7 +14,7 @@ sash resizing are native, and the uniform-gap card CSS is generic over
 
 ## Decision
 
-Generalise the secondary-panel machinery in `src/lib/layout.ts` to two
+Generalise the secondary-panel machinery in `packages/client/src/lib/layout.ts` to two
 parameterised edge areas (`EdgeArea`: panel + sidebar) instead of
 duplicating it. The secondary sidebar is a left/right edge group
 (`general.secondarySidebarSide`, default left; width

@@ -4,7 +4,7 @@ Status: implemented 2026-12-27. Parity §3 Charts boxes.
 
 ## Contract
 
-- Pure engine `src/lib/document/chart.ts`, shared by the editor bar,
+- Pure engine `packages/client/src/lib/document/chart.ts`, shared by the editor bar,
   the node view and server `document.insert.chart*` (auto-MCP, so
   agents build/edit charts through the identical model).
 - Type catalogue as data: column/bar (clustered, stacked, 100%),

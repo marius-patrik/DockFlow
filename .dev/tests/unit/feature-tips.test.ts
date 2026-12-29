@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { EMPTY_FEATURE_TIP_STATE, FEATURE_TIPS } from '../../../src/lib/feature-tips/feature-tip';
-import { parseFeatureTipState } from '../../../src/lib/feature-tips/parse-feature-tip-state';
-import { pickFeatureTip } from '../../../src/lib/feature-tips/pick-feature-tip';
+import {
+  EMPTY_FEATURE_TIP_STATE,
+  FEATURE_TIPS,
+} from '../../../packages/client/src/lib/feature-tips/feature-tip';
+import { parseFeatureTipState } from '../../../packages/client/src/lib/feature-tips/parse-feature-tip-state';
+import { pickFeatureTip } from '../../../packages/client/src/lib/feature-tips/pick-feature-tip';
 import {
   dismissFeatureTip,
   markFeatureTipShown,
   optOutFeatureTips,
-} from '../../../src/lib/feature-tips/update-feature-tip-state';
+} from '../../../packages/client/src/lib/feature-tips/update-feature-tip-state';
 
 describe('feature tip rotation', () => {
   test('first pick is the first tip, stable all day', () => {

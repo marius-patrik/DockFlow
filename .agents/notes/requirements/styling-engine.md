@@ -23,7 +23,7 @@ Rules that govern this document:
   registered (theme editor or settings.yaml), is consumed by the
   shared component, and a profile or test exercises it.
 
-Current state: theme-var registry (`src/lib/theme-registry/`), `settings.yaml` schema, 8 built-in profiles (`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt,zed}/`, each a folder of layer JSONs), shell-layout regions with hidden-region support, settings scoped per profile. Appearance owns all appearance settings; Preferences holds the rest. Everything configurable; defect counts zero in CI, no budgets/baselines.
+Current state: theme-var registry (`packages/client/src/lib/theme-registry/`), `settings.yaml` schema, 8 built-in profiles (`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt,zed}/`, each a folder of layer JSONs), shell-layout regions with hidden-region support, settings scoped per profile. Appearance owns all appearance settings; Preferences holds the rest. Everything configurable; defect counts zero in CI, no budgets/baselines.
 
 ---
 
@@ -231,14 +231,14 @@ parameter values. Every row must be a Dockflow parameter:
 
 ## A. Token foundations
 
-- [x] Colour tokens are CSS vars registered in `src/lib/theme.ts`
+- [x] Colour tokens are CSS vars registered in `packages/client/src/lib/theme.ts`
   (235 vars) and editable in the theme editor
 - [x] Every var has dark + light values
 - [x] Vars chain (`--dock-background: var(--popover)`) so palette
   changes propagate
 - [x] Length vars carry min/max/step for editor sliders
 - [x] Text vars get structured editors instead of free text
-  (`ThemeVarStructuredEditor` over pure `src/lib/theme-var-editor/`:
+  (`ThemeVarStructuredEditor` over pure `packages/client/src/lib/theme-var-editor/`:
   shadow layers, font-stack list with preview, keyword enums
   (transform/border-style/align/display/weight), easing presets +
   control points, filter amount, OpenType feature toggles, length
@@ -251,7 +251,7 @@ parameter values. Every row must be a Dockflow parameter:
   profile-layer vars must be registered; drift count is zero
 - [x] CSS defaults generated from the registry
   (`.dev/scripts/generate-theme-css.ts`, `bun run theme:css` →
-  `src/theme-defaults.generated.css`: `:root` = every dark default,
+  `packages/client/src/theme-defaults.generated.css`: `:root` = every dark default,
   `.light` = light diffs; imported by `index.css`, which keeps only
   derived/unregistered vars and conditional mode bundles — density,
   material, tab style, colour vision — on top; freshness +
@@ -262,12 +262,12 @@ parameter values. Every row must be a Dockflow parameter:
   undefined vars fail, runtime/vendor `--available-*`/`--toast-*` exempt,
   `--omnibar-backdrop(-filter)` + `--window-overview-minimap-*` registered
   with CSS defaults, `--tree-depth` set per tree row; registered var with
-  no `var()`/Tailwind/quoted consumption in src/ fails, reasoned allowlist
+  no `var()`/Tailwind/quoted consumption in packages/client/src/ fails, reasoned allowlist
   for density-tab/material-noise/diff-import/titlebar+statusbar-height/
   density-pad; dead account-menu-width, setup-checklist-gap,
   window-control cluster padding and diff gutter vars wired)
 - [x] Token aliases/deprecation path for renamed vars in saved
-  profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
+  profiles: `THEME_VAR_ALIASES` (`packages/client/src/lib/theme-var-aliases.ts`) +
   `migrateThemeVars` on read (saved overrides in
   `parseThemeOverrides`, profile layers in stack merge; current name
   wins, alias dropped, `var(--old)` references rewritten, storage
@@ -276,7 +276,7 @@ parameter values. Every row must be a Dockflow parameter:
   `--window-control-{glyph-foreground,button-hover-background,disc-size}`,
   legacy registry/CSS/profile entries removed
 - [x] Contrast pairs declared per token pair; editor warns below
-  WCAG AA (`src/lib/contrast/`, §K)
+  WCAG AA (`packages/client/src/lib/contrast/`, §K)
 - [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/color()/
   named colours/color-mix (recursive, 7 mix spaces) accepted everywhere
   a colour var is consumed — `parseCssColor` resolves them for canvas
@@ -286,7 +286,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Alpha is part of the colour value, never a separate opacity
   hack in components (hex alpha digits, `/ alpha`, mix alpha scaling;
   picker emits #rrggbbaa, `withAlpha` rewrites the value itself)
-- [x] Contrast pairs declared per token pair (`src/lib/contrast/`:
+- [x] Contrast pairs declared per token pair (`packages/client/src/lib/contrast/`:
   every `*-foreground` on its surface, AA 4.5:1, soft tiers + ring
   3:1); theme editor warns below WCAG AA (see §K)
 - [x] Colour format freedom: hex/oklch/lab/color-mix accepted
@@ -431,7 +431,7 @@ parameter values. Every row must be a Dockflow parameter:
   extensions/names/folder names/generic) and product icon themes
   (Codicons shape: panel aliases as data) import with their SVG files
   selected alongside, font-glyph definitions reported skipped;
-  `src/lib/icon-pack/`, contract `.agents/notes/plans/styling-icon-pack.md`,
+  `packages/client/src/lib/icon-pack/`, contract `.agents/notes/plans/styling-icon-pack.md`,
   Settings → Profiles → Icons import/export)
 - [x] Icon container shape var (squircle/circle/square, macOS
   app-icon mask) for dock buttons
@@ -555,7 +555,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Reduced motion (setting + OS)
 - [x] Contrast checker over registered colour pairs in theme
   editor (summary + per-row badge, click-to-search) + verify report
-  (`.dev/scripts/contrast-audit.ts` on the same `src/lib/contrast/`
+  (`.dev/scripts/contrast-audit.ts` on the same `packages/client/src/lib/contrast/`
   engine, output unchanged by the refactor)
 - [x] Reduce transparency / increase contrast switches (§D)
 - [x] Colour-blind safe accent presets (`appearance.accentPreset`:
@@ -863,7 +863,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] No `if (profile === …)` in shell code (grep gate in
   vscode plan)
 - [x] Layer diff view: Settings → Profiles “What it changes”
-  (`ProfileDiffView` over pure `src/lib/profile-diff/`): active stack
+  (`ProfileDiffView` over pure `packages/client/src/lib/profile-diff/`): active stack
   or any profile vs schema/extra defaults, per setting with winning
   layer + overridden layers; theme vars/icon mappings/context menu
   diff per subkey, filterable
@@ -886,7 +886,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Shell-layout edit mode (drag elements, hide regions)
 - [x] Settings panel schema-driven, per-profile banner
 - [x] Live geometry probe overlay in edit mode (toggle in the shell
-  edit panel; pure engine `src/lib/geometry-probe/` measures sibling
+  edit panel; pure engine `packages/client/src/lib/geometry-probe/` measures sibling
   gaps, region insets, main-card half-gap insets, dock offset and rail
   pitch against the live tokens, draws each junction with its px and
   pass/flex/warn/fail status, fractional origins warn)
@@ -902,7 +902,7 @@ parameter values. Every row must be a Dockflow parameter:
   (VS Code colour-theme JSON, Windows `.theme` INI + colorization
   accent, Windows Terminal schemes, iTerm2 `.itermcolors` plist —
   all recognised by content in `profileFromFiles`, landing as
-  colour-only user profiles; `src/lib/theme-import/`)
+  colour-only user profiles; `packages/client/src/lib/theme-import/`)
 - [x] Dock/rail preview in settings (miniature surface):
   Appearance/Preferences → Pinned panels renders a live scaled stage from the same
   settings snapshot + `--dock-*`/`--activitybar-*` vars as the shell
@@ -935,7 +935,7 @@ parameter values. Every row must be a Dockflow parameter:
   owner), not the inner region container; a profile with no
   junction/offset/pitch measurement, or measuring nothing, fails)
 - [x] Grep gate: no hardcoded colour/size literals in shell components outside var defaults (`shellHardcodedColours` and `shellArbitraryPx` at zero in verify; comment/placeholder example copy exempt)
-- [x] Grep gate: no profile-name branches anywhere in `src/`
+- [x] Grep gate: no profile-name branches anywhere in `packages/client/src/`
   (`profileIdentityBranches` zero, all comparison
   forms + membership tests; window-controls style enum exempt)
 

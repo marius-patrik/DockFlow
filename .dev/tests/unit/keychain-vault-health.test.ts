@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { vaultHealth } from '../../../src/lib/keychain-guidance/vault-health';
+import { vaultHealth } from '../../../packages/client/src/lib/keychain-guidance/vault-health';
 
 const login = (id: string, password: string, hasTotp = true, trashed = false) => ({
   id,

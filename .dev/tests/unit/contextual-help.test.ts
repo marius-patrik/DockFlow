@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { CONTEXTUAL_HELP_TOPICS, contextualHelpTopic } from '../../../src/lib/help/contextual-help';
-import { PANEL_IDS } from '../../../src/lib/layout/panel-ids';
+import {
+  CONTEXTUAL_HELP_TOPICS,
+  contextualHelpTopic,
+} from '../../../packages/client/src/lib/help/contextual-help';
+import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 
 describe('contextual help topics', () => {
   test('every registered panel resolves to a topic', () => {
@@ -10,7 +13,7 @@ describe('contextual help topics', () => {
   });
 
   test('topic-less and per-instance panels resolve to null', () => {
-    expect(contextualHelpTopic('editor:src/App.tsx')).toBeNull();
+    expect(contextualHelpTopic('editor:packages/client/src/App.tsx')).toBeNull();
     expect(contextualHelpTopic('browser:abc')).toBeNull();
     expect(contextualHelpTopic('document:notes.md')).toBeNull();
     expect(contextualHelpTopic(null)).toBeNull();

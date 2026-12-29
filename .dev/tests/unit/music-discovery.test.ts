@@ -9,7 +9,7 @@ import {
   recommendTracks,
   searchMusicLibrary,
   similarArtists,
-} from '../../../src/lib/music-discovery';
+} from '../../../packages/client/src/lib/music-discovery';
 
 const NOW = Date.UTC(2026, 11, 27);
 function track(partial: Partial<DiscoveryTrack> & { id: number }): DiscoveryTrack {

@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createRateLimiter } from '../../../src/server/create-rate-limiter';
-import { mcpActor } from '../../../src/server/mcp/mcp-actor';
-import { NOTIFY_PAYLOAD_MAX_BYTES, notifyPayload } from '../../../src/server/notify-payload';
+import { createRateLimiter } from '../../../packages/server/src/create-rate-limiter';
+import { mcpActor } from '../../../packages/server/src/mcp/mcp-actor';
+import {
+  NOTIFY_PAYLOAD_MAX_BYTES,
+  notifyPayload,
+} from '../../../packages/server/src/notify-payload';
 
 /**
  * database.md §22: rate-limit counters outside the main tables, MCP

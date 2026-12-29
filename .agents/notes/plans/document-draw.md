@@ -3,7 +3,7 @@
 Status: built (2026-12-27); §4 Draw 17/18 boxes checked, docx-package InkML embedding remains. Parity: `.agents/notes/requirements/document.md` §4 Draw
 (18 boxes). No new dependencies; no profile special cases.
 
-## Model (`src/lib/document/draw.ts`, pure engine)
+## Model (`packages/client/src/lib/document/draw.ts`, pure engine)
 
 - `InkPoint { x, y, pressure, t }` — coordinates in mm from the canvas
   top-left; pressure 0..1 (mouse/touch default 0.5, stylus real);

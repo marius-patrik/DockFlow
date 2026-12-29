@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { trpcErrorLogLine } from '../../../src/server/trpc-error-log';
+import { trpcErrorLogLine } from '../../../packages/server/src/trpc-error-log';
 
 describe('trpcErrorLogLine', () => {
   test('names the procedure, type and cause for internal errors', () => {

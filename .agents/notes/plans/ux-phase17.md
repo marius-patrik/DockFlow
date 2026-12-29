@@ -26,7 +26,7 @@ placement — one at a time, dismiss forever, respect reduced motion."
 - **Reduced motion**: no enter animation when
   `useReducedMotion()` (OS setting or `appearance.motion` off);
   otherwise a short fade using the motion tokens.
-- **Pure logic** in `src/lib/coach-marks/` (one function per file):
+- **Pure logic** in `packages/client/src/lib/coach-marks/` (one function per file):
   registry, `parseSeenCoachMarks` (junk/unknown tolerant),
   `markCoachMarkSeen` (immutable, deduped, canonical order),
   `nextCoachMark` (first unseen with an available anchor),

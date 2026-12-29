@@ -10,7 +10,7 @@ with deterministic seeded emission + Newtonian integration, and
 hair systems with groomable strands, children and kink — evaluated
 server-side from the scene document, echoed in the viewport with
 the same pure engine. No new dependencies; the engine is pure
-TypeScript in `src/lib/blender/particles.ts`, shared by server
+TypeScript in `packages/client/src/lib/blender/particles.ts`, shared by server
 evaluation (authoritative) and the client viewport/panel echo,
 exactly like the modifier stack and geometry nodes.
 

@@ -104,17 +104,17 @@ describe('vscode commands batch 4', () => {
 
   test('parseWorkspaceSymbolResults: definitions only, deduped, capped', () => {
     const symbols = parseWorkspaceSymbolResults([
-      { path: 'src/a.ts', line: 3, preview: 'export function alpha() {}' },
-      { path: 'src/a.ts', line: 3, preview: 'export function alpha() {}' },
-      { path: 'src/b.ts', line: 1, preview: 'const beta = 1;' },
-      { path: 'src/c.ts', line: null, preview: 'src/c.ts' },
-      { path: 'src/d.ts', line: 9, preview: '  return alpha();' },
-      { path: 'src/e.ts', line: 2, preview: 'export interface Gamma {}' },
+      { path: 'packages/client/src/a.ts', line: 3, preview: 'export function alpha() {}' },
+      { path: 'packages/client/src/a.ts', line: 3, preview: 'export function alpha() {}' },
+      { path: 'packages/client/src/b.ts', line: 1, preview: 'const beta = 1;' },
+      { path: 'packages/client/src/c.ts', line: null, preview: 'packages/client/src/c.ts' },
+      { path: 'packages/client/src/d.ts', line: 9, preview: '  return alpha();' },
+      { path: 'packages/client/src/e.ts', line: 2, preview: 'export interface Gamma {}' },
     ]);
     expect(symbols).toEqual([
-      { name: 'alpha', kind: 'function', path: 'src/a.ts', line: 3 },
-      { name: 'beta', kind: 'const', path: 'src/b.ts', line: 1 },
-      { name: 'Gamma', kind: 'interface', path: 'src/e.ts', line: 2 },
+      { name: 'alpha', kind: 'function', path: 'packages/client/src/a.ts', line: 3 },
+      { name: 'beta', kind: 'const', path: 'packages/client/src/b.ts', line: 1 },
+      { name: 'Gamma', kind: 'interface', path: 'packages/client/src/e.ts', line: 2 },
     ]);
     expect(WORKSPACE_SYMBOL_QUERY).toContain('function');
   });

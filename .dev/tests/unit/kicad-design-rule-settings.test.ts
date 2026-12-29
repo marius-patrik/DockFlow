@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, netIdFor } from '../../../src/lib/kicad/board';
+import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
 import {
   type BoardDesignSetup,
   defaultBoardDesignSetup,
   defaultNetClass,
-} from '../../../src/lib/kicad/board-setup';
+} from '../../../packages/client/src/lib/kicad/board-setup';
 import {
   defaultDesignRuleSettings,
   designRuleSettingsReport,
@@ -16,7 +16,7 @@ import {
   resolveViaProtection,
   teardropPlan,
   validateDesignRuleSettings,
-} from '../../../src/lib/kicad/design-rule-settings';
+} from '../../../packages/client/src/lib/kicad/design-rule-settings';
 
 function setupWith(): BoardDesignSetup {
   const setup = defaultBoardDesignSetup();

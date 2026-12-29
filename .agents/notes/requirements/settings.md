@@ -1,7 +1,7 @@
 # Preferences (settings) — panel requirements
 
 Status: done (PRD §5.23, §4). Panel id `settings`, user-visible name
-Preferences, component `src/panels/SettingsPanel.tsx`. Appearance
+Preferences, component `packages/client/src/panels/SettingsPanel.tsx`. Appearance
 owns every appearance setting; Preferences owns everything else.
 
 ## Purpose
@@ -31,7 +31,7 @@ through general mechanisms, identical for every profile and user.
 
 ## API / data
 
-- tRPC router `settings` (`src/server/settings.ts`): `get`/`save`
+- tRPC router `settings` (`packages/server/src/settings.ts`): `get`/`save`
   over the per-account `user_settings` record, session-gated,
   256 KB bound, optimistic concurrency via `baseUpdatedAt`.
 - The client stores flat dotted key/value JSON; the server treats it
@@ -56,7 +56,7 @@ through general mechanisms, identical for every profile and user.
 ## Invariants
 
 - The Appearance/Preferences partition is total and disjoint
-  (`src/lib/settings-surface.ts`, gate-tested): no setting appears
+  (`packages/client/src/lib/settings-surface.ts`, gate-tested): no setting appears
   in both panels.
 - Every schema key has a live consumer; a setting that changes
   nothing is a bug, and one token applies identically on every

@@ -16,10 +16,10 @@ const tip = (branch: string, size: number, files: string[]) => ({ branch, size, 
 describe('graph-colour batching by file overlap', () => {
   test('shared-file tips land in different batches', () => {
     const tips = [
-      tip('a', 5, ['src/x.ts']),
-      tip('b', 5, ['src/x.ts']),
-      tip('c', 5, ['src/y.ts']),
-      tip('d', 5, ['src/y.ts']),
+      tip('a', 5, ['packages/client/src/x.ts']),
+      tip('b', 5, ['packages/client/src/x.ts']),
+      tip('c', 5, ['packages/client/src/y.ts']),
+      tip('d', 5, ['packages/client/src/y.ts']),
     ];
     const groups = colourBatches(tips, 2);
     expect(groups).toHaveLength(2);
@@ -29,14 +29,16 @@ describe('graph-colour batching by file overlap', () => {
 
   test('bookkeeping files do not make the graph a clique', () => {
     const tips = [
-      tip('a', 1, ['.agents/TODO.md', 'src/a.ts']),
-      tip('b', 1, ['.agents/TODO.md', 'src/b.ts']),
+      tip('a', 1, ['.agents/TODO.md', 'packages/client/src/a.ts']),
+      tip('b', 1, ['.agents/TODO.md', 'packages/client/src/b.ts']),
     ];
     expect(batchOverlaps(colourBatches(tips, 1))).toBe(0);
   });
 
   test('unavoidable overlap minimised, sizes balanced', () => {
-    const tips = Array.from({ length: 6 }, (_, i) => tip(`t${i}`, 10, ['src/hot.ts']));
+    const tips = Array.from({ length: 6 }, (_, i) =>
+      tip(`t${i}`, 10, ['packages/client/src/hot.ts']),
+    );
     const groups = colourBatches(tips, 3);
     expect(groups.map((g) => g.length).sort()).toEqual([2, 2, 2]);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { configuredProviders, getAuth, getServerConfig } from '../../../src/server/auth';
+import { configuredProviders, getAuth, getServerConfig } from '../../../packages/server/src/auth';
 
 // Regression: CI has no DATABASE_URL/.env, and smoke tests import the
 // tRPC router (which imports auth) just to enumerate procedures.
@@ -41,7 +41,7 @@ describe('lazy auth construction', () => {
     const env: Record<string, string | undefined> = { ...process.env, NODE_ENV: 'production' };
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
-    const authPath = `${import.meta.dir}/../../../src/server/auth.ts`;
+    const authPath = `${import.meta.dir}/../../../packages/server/src/auth.ts`;
     const proc = Bun.spawnSync(
       [
         process.execPath,
@@ -66,7 +66,7 @@ describe('lazy auth construction', () => {
     const env: Record<string, string | undefined> = { ...process.env, NODE_ENV: 'production' };
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
-    const routerPath = `${import.meta.dir}/../../../src/server/trpc.ts`;
+    const routerPath = `${import.meta.dir}/../../../packages/server/src/trpc.ts`;
     const proc = Bun.spawnSync(
       [
         process.execPath,

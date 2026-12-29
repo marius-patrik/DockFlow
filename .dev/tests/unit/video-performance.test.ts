@@ -9,7 +9,7 @@ import {
   sessionHealth,
   transcodeCost,
   VIDEO_PERFORMANCE_CATALOGUE,
-} from '../../../src/lib/video-performance';
+} from '../../../packages/client/src/lib/video-performance';
 
 describe('video performance (§29)', () => {
   test('budget verdicts use p95, junk dropped, empty honest', () => {

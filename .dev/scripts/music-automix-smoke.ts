@@ -14,7 +14,7 @@ import {
   planAutomix,
   scoreTransition,
   smartShuffle,
-} from '../../src/lib/music-automix';
+} from '../../packages/client/src/lib/music-automix';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -145,7 +145,7 @@ for (let i = 0; i < shuffled.length; i++)
 check('smart shuffle spaces artists', spacingOk);
 
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );

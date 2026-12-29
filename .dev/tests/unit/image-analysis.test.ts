@@ -11,7 +11,7 @@ import {
   stackMoments,
   toLogical,
   unitsPerPixel,
-} from '../../../src/lib/image-analysis';
+} from '../../../packages/client/src/lib/image-analysis';
 
 describe('image analysis geometry', () => {
   test('distance, angle, area, perimeter', () => {

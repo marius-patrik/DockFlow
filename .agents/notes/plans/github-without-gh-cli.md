@@ -15,13 +15,13 @@ convenience for a human on their own machine, never a dependency.
 ## Audit: where gh is load-bearing today (2026-12-28, dev)
 
 Product API is already clean: every Forge/GitHub panel procedure uses
-Octokit (`octokit` ^5, `src/server/github/github-client.ts`) with the
+Octokit (`octokit` ^5, `packages/server/src/github/github-client.ts`) with the
 per-user token from `github_connections`. No `gh` in panel code paths.
 Three dependency surfaces remain:
 
 ### 1. Product auth — the big one
 
-`src/server/github-auth.ts` spawns `gh auth login --web` (GH_BIN env,
+`packages/server/src/github-auth.ts` spawns `gh auth login --web` (GH_BIN env,
 default `/usr/bin/gh`, wired through `.dev/ops/defaults.sh`,
 `.dev/ops/ensure-stack.sh`, `.dev/ops/systemd/dockflow-api.service`) with a
 per-user `GH_CONFIG_DIR`, parses the device code from stdout, polls via
@@ -57,7 +57,7 @@ covers; the only real service gh provides here is credential storage
   `curl`/`actions/github-script` with `GITHUB_TOKEN`).
 
 Not dependencies: secret-scan token regex, smoke-test fixtures,
-`gh repo clone` shown as copyable text in `src/lib/github-code.ts`
+`gh repo clone` shown as copyable text in `packages/client/src/lib/github-code.ts`
 (keep as user-facing suggestion, or switch to plain `git clone`).
 
 ## Replacement design
@@ -130,7 +130,7 @@ where release upload needs it.
    GH_BIN ops plumbing, i18n strings. Existing connections untouched
    (token format identical).
 5. Gate: verify/ratchet fails if `gh` is spawned anywhere in
-   src/.dev/scripts/.dev/ops/workflows (allowlist: docs, copyable clone text,
+   packages/client/src/.dev/scripts/.dev/ops/workflows (allowlist: docs, copyable clone text,
    secret-scan regex). Update AGENTS/PRD/ops README same change.
 
 ## Risks

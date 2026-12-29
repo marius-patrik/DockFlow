@@ -41,7 +41,7 @@ style table; applied formatting round-trips).
 
 ## Contract
 
-Pure engine `src/lib/sheet-styles.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-styles.ts` over `SheetWorkbook`
 (server-side processing rule). A cell style definition is
 `{ name, category?, patch, protection? }` where `patch` is the
 slice-11 `SheetFormatPatch`; a table style definition is

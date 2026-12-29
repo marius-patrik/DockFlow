@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { musicSocialProcedures } from '../../../src/server/music-social';
-import { publicShare } from '../../../src/server/music-social/public-share';
-import { shareTracks } from '../../../src/server/music-social/share-tracks';
-import { snapshotTrack } from '../../../src/server/music-social/snapshot-track';
+import { musicSocialProcedures } from '../../../packages/server/src/music-social';
+import { publicShare } from '../../../packages/server/src/music-social/public-share';
+import { shareTracks } from '../../../packages/server/src/music-social/share-tracks';
+import { snapshotTrack } from '../../../packages/server/src/music-social/snapshot-track';
 
 describe('music-social split helpers', () => {
   test('procedure names and order unchanged', () => {

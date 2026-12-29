@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { firstFormErrorFieldId } from '../../../src/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
+import { firstFormErrorFieldId } from '../../../packages/client/src/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
 
 /**
  * KiCad / illustrator / slide required-text forms (silent-disabled

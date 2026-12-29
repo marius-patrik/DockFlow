@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { commitNumericInput } from '../../../src/lib/numeric-input/commit-numeric-input';
-import { formatNumericInput } from '../../../src/lib/numeric-input/format-numeric-input';
-import { parseNumericInput } from '../../../src/lib/numeric-input/parse-numeric-input';
+import { commitNumericInput } from '../../../packages/client/src/lib/numeric-input/commit-numeric-input';
+import { formatNumericInput } from '../../../packages/client/src/lib/numeric-input/format-numeric-input';
+import { parseNumericInput } from '../../../packages/client/src/lib/numeric-input/parse-numeric-input';
 
 describe('parseNumericInput', () => {
   test('plain, signed and grouped values', () => {

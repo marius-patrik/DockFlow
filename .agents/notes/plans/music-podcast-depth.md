@@ -5,7 +5,7 @@ Contract for the Podcasts & audiobooks section of
 RSS/Atom or Apple directory, episode sync, resume/played state,
 bookmarks, OPML, captions fetch (slice 9 + accessibility).
 
-## Engine — `src/lib/music-podcast-depth.ts` (pure)
+## Engine — `packages/client/src/lib/music-podcast-depth.ts` (pure)
 
 - `parsePodcastChapters(input)`: Podcasting 2.0 chapters JSON
   (`{version, chapters:[{startTime,title,img,url,toc,endTime}]}`),
@@ -36,7 +36,7 @@ bookmarks, OPML, captions fetch (slice 9 + accessibility).
   shape or plain), bookmark validation, progress percent,
   remaining time at speed, current chapter.
 
-## Server — `src/server/music-podcast-depth.ts` (auto-MCP)
+## Server — `packages/server/src/music-podcast-depth.ts` (auto-MCP)
 
 - `music.podcastChapters`, `music.podcastTranscript`,
   `music.transcriptSearch`, `music.podcastRetention`,

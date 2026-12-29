@@ -7,7 +7,7 @@ full contract every schema change builds against. Source: deep research
 2026-12-27 (PostgreSQL + Drizzle + Bun/TypeScript for a multi-user
 desktop-style app: documents, sheets, music, video, CAD, git, chat,
 settings/layouts, files, realtime collaboration, MCP/API), cross-checked
-against the current schema in `src/db/`.
+against the current schema in `packages/client/src/db/`.
 
 ## Decisions
 
@@ -151,7 +151,7 @@ SQL looks inside). An integration test that queries inside JSONB
   map to API errors.
 - Naming: `snake_case` plural tables/columns, `_id` FKs, `_at`
   timestamps, `is_`/`has_` booleans. Schema files per domain under
-  `src/db/` (`identity`, `workspace`, `nodes`, `docs`, `chat`, `media`,
+  `packages/client/src/db/` (`identity`, `workspace`, `nodes`, `docs`, `chat`, `media`,
   `git`, `system`), re-exported from the index, relations next to tables.
   A few Postgres schemas (`app`, maybe `auth`/`system`) for privilege
   boundaries; tenant and domain sprawl stay in table names.
@@ -320,7 +320,7 @@ filtering errors instead of silently updating zero rows.
 
 ## Current state and migration path
 
-Today (`src/db/`): Better Auth tables plus per-user tables keyed by
+Today (`packages/client/src/db/`): Better Auth tables plus per-user tables keyed by
 `user_id` text, several `serial` ids, document-shaped JSONB payloads
 (layouts, settings, diagrams, sheets, presentations, scenes), no
 workspace, no `nodes`, no RLS. That shape serves the single-user dev
@@ -390,7 +390,7 @@ drizzle-orm 0.45.4, pg 8.23). This doc is the contract: audit of the
 current schema against the research, decisions, and sliced migration.
 Plain PostgreSQL + Drizzle stays (never Supabase).
 ## Audit (2026-12-28, `.dev/scripts/db-audit.ts`)
-46 tables across `src/db/schema.ts` + per-domain `*-schema.ts` modules.
+46 tables across `packages/client/src/db/schema.ts` + per-domain `*-schema.ts` modules.
 **Already aligned**
 - Shared schema, every app table owner-scoped by `user_id` FK
   `onDelete: cascade` (personal-tenant model); app-level authz in tRPC.
@@ -439,7 +439,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
   fail-closed policy, composite FKs since FK checks bypass RLS).
   Until then `user_id` is the tenant key and db-audit enforces it.
 - D2 IDs: UUIDv7 for every new user-visible table via
-  `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`); existing serial
+  `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`); existing serial
   tables migrate only when touched for another reason (no big-bang).
   Enforced by `.dev/scripts/db-audit.ts` in verify: the 33 legacy serial
   tables are an allowlist ratchet that only shrinks (issue #305).

@@ -100,7 +100,7 @@ jobs:
           # (.dev/scripts/package-server.ts). A compiled executable cannot
           # resolve externals at runtime, so the archive ships the
           # platform Bun binary + server.js bundle + sidecar closure.
-          bun build src/server/index.ts --target=bun \
+          bun build packages/server/src/index.ts --target=bun \
             --external @parcel/watcher \
             --external sharp \
             --external dugite \

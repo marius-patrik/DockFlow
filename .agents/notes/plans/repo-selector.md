@@ -25,7 +25,7 @@ Source Control, GitHub and new Terminal sessions operate on.
 - `fullName` (`owner/repo`) is derived from the git remote for local/clone
   repos when it points at GitHub, and is the GitHub-panel selection.
 
-## Server contract (`repos` tRPC router, `src/server/repos.ts`)
+## Server contract (`repos` tRPC router, `packages/server/src/repos.ts`)
 
 - `repos.active` → `{ active: ActiveRepo, recent: ActiveRepo[] }`.
   `ActiveRepo = { id, label, fullName: string | null }`. Default is
@@ -49,7 +49,7 @@ Source Control, GitHub and new Terminal sessions operate on.
 
 ## Active-root resolution
 
-`src/server/active-repo.ts` is the single resolver:
+`packages/server/src/active-repo.ts` is the single resolver:
 `activeRepoRoot(userId)` → absolute root for that account (falls back to
 the Dockflow root). Consumers:
 

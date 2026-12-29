@@ -3,10 +3,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName, is } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
-import * as authSchema from '../../../src/db/auth-schema';
-import { migratorUrl } from '../../../src/db/migrator-url';
-import * as schema from '../../../src/db/schema';
-import { UPDATED_AT_TABLES, updatedAtTriggerSql } from '../../../src/db/updated-at-trigger-sql';
+import * as authSchema from '../../../packages/client/src/db/auth-schema';
+import { migratorUrl } from '../../../packages/client/src/db/migrator-url';
+import * as schema from '../../../packages/client/src/db/schema';
+import {
+  UPDATED_AT_TABLES,
+  updatedAtTriggerSql,
+} from '../../../packages/client/src/db/updated-at-trigger-sql';
 import { migratorLockSql } from '../../scripts/db-migrate';
 
 /**
@@ -83,7 +86,7 @@ describe('updated_at trigger (database.md §13)', () => {
     const migration = readFileSync(
       path.join(
         import.meta.dir,
-        '../../../src/server/db/migrations/0007_auth_timestamptz_updated_at_trigger.sql',
+        '../../../packages/server/src/db/migrations/0009_auth_timestamptz_updated_at_trigger.sql',
       ),
       'utf8',
     );

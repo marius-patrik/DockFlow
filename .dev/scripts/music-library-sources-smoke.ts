@@ -11,8 +11,8 @@ import {
   planChunkedUpload,
   planIncrementalScan,
   validateRemoteSource,
-} from '../../src/lib/music-library-sources';
-import { musicLibrarySourceProcedures } from '../../src/server/music-library-sources';
+} from '../../packages/client/src/lib/music-library-sources';
+import { musicLibrarySourceProcedures } from '../../packages/server/src/music-library-sources';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

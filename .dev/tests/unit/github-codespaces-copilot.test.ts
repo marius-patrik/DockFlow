@@ -11,7 +11,7 @@ import {
   validateCodespaceSecretName,
   validateCopilotUsernames,
   validateCreateCodespace,
-} from '../../../src/lib/github-codespaces-copilot';
+} from '../../../packages/client/src/lib/github-codespaces-copilot';
 
 describe('github codespaces + copilot engine', () => {
   test('state labels and eligibility', () => {

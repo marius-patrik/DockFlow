@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../../../src/lib/cad/drawing-export';
+import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '../../../packages/client/src/lib/cad/drawing-export';
 import {
   createDefaultDrawing,
   drawingModelHash,
@@ -11,12 +15,12 @@ import {
   scaleLabel,
   validateDrawing,
   verifyPrintScale,
-} from '../../../src/lib/cad/drawings';
+} from '../../../packages/client/src/lib/cad/drawings';
 import {
   type CadDesign,
   type CadRecomputeResult,
   defaultCadDesign,
-} from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad-types';
 
 /** Box mesh 50×30×10 with a through hole feature in the design. */
 function boxResult(): CadRecomputeResult {

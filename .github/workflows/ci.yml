@@ -251,7 +251,7 @@ jobs:
       # never use. (Install-before-update was measured worse: the
       # runner image's package lists are stale enough to 404.)
       # fonts-noto-core: the server type engine's default family is
-      # Noto Sans (src/server/illustrator-text.ts); without it CI
+      # Noto Sans (packages/server/src/illustrator-text.ts); without it CI
       # falls back to DejaVu, whose diacritic contours extrude to a
       # non-manifold mesh in blender-smoke.
       - name: Install media smoke-test tools and fonts

@@ -12,7 +12,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('document panel split', () => {
   test('panel is under 800 lines and delegates to the extracted hooks', () => {
-    const panel = read('src/panels/DocumentPanel.tsx');
+    const panel = read('packages/client/src/panels/DocumentPanel.tsx');
     expect(panel.split('\n').length).toBeLessThan(800);
     for (const hook of [
       'useDocumentLoading',
@@ -25,10 +25,16 @@ describe('document panel split', () => {
   });
 
   test('each extracted hook file exports its hook', () => {
-    expect(read('src/panels/document-loading.ts')).toContain('export function useDocumentLoading');
-    expect(read('src/panels/document-save.ts')).toContain('export function useDocumentSave');
-    expect(read('src/panels/document-export.ts')).toContain('export function useDocumentExport');
-    expect(read('src/panels/document-commands.ts')).toContain(
+    expect(read('packages/client/src/panels/document-loading.ts')).toContain(
+      'export function useDocumentLoading',
+    );
+    expect(read('packages/client/src/panels/document-save.ts')).toContain(
+      'export function useDocumentSave',
+    );
+    expect(read('packages/client/src/panels/document-export.ts')).toContain(
+      'export function useDocumentExport',
+    );
+    expect(read('packages/client/src/panels/document-commands.ts')).toContain(
       'export function useDocumentCommands',
     );
   });

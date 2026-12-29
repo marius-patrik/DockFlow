@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveAuthEntryOrder } from '../../../src/lib/auth-form/resolve-auth-entry-order';
+import { resolveAuthEntryOrder } from '../../../packages/client/src/lib/auth-form/resolve-auth-entry-order';
 
 describe('resolveAuthEntryOrder (UX §17 passkey-first)', () => {
   test('passkey leads sign-in when enabled and preferred, email stays as fallback', () => {

@@ -26,7 +26,7 @@ import {
   upsertMacro,
   validateMacroName,
   validateMacroStep,
-} from '../../../src/lib/document/macros';
+} from '../../../packages/client/src/lib/document/macros';
 
 describe('document macros §20', () => {
   test('Word macro naming rules', () => {

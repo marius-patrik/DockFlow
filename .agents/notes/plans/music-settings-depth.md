@@ -19,7 +19,7 @@ new procedure auto-projects as MCP.
   unseen columns appended visible; defaults reproduce the stock
   secondary line exactly.
 
-## Pure engine `src/lib/music-settings-depth.ts`
+## Pure engine `packages/client/src/lib/music-settings-depth.ts`
 
 - `parseLibraryRoots(value)` / `addLibraryRoot` / `removeLibraryRoot`
   / `toggleLibraryRoot` — junk-tolerant, validation reasons plain.
@@ -34,7 +34,7 @@ new procedure auto-projects as MCP.
   audio-feature closeness, explained, deterministic tie-break.
 - `scanDue({ lastScanMs, intervalHours, nowMs, enabledRoots })`.
 
-## Server `src/server/music-settings-depth.ts` (auto-MCP)
+## Server `packages/server/src/music-settings-depth.ts` (auto-MCP)
 
 - `music.libraryRootStatus({ path })` — host-gated; shared workspace
   guard; exists/isDirectory/audio file count (bounded walk).

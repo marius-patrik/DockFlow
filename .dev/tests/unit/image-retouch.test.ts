@@ -29,7 +29,7 @@ import {
   smudgeStep,
   sponge,
   unsharpGrid,
-} from '../../../src/lib/image-retouch';
+} from '../../../packages/client/src/lib/image-retouch';
 
 const ring = [
   { r: 180, g: 140, b: 110 },

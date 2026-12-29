@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildProfileDiff } from '../../../src/lib/profile-diff/build-profile-diff';
+import { buildProfileDiff } from '../../../packages/client/src/lib/profile-diff/build-profile-diff';
 import {
   EMPTY_PROFILE_STATE,
   expandedProfileStack,
@@ -13,7 +13,7 @@ import {
   profileFromFiles,
   resolveStack,
   userOverrides,
-} from '../../../src/lib/theme-stack';
+} from '../../../packages/client/src/lib/theme-stack';
 
 function profile(id: string, settings: Record<string, unknown>, parent?: string): ProfileFolder {
   return {

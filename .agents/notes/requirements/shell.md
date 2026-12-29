@@ -22,7 +22,7 @@ movable, removable, and configurable through general mechanisms.
 ## Behaviour and interfaces
 
 - The registered panel set is the `PANEL_IDS` registry
-  (`src/lib/layout/panel-ids.ts`); the tab-group `+` menu, command
+  (`packages/client/src/lib/layout/panel-ids.ts`); the tab-group `+` menu, command
   palette, and context-menu View → Panels all enumerate the same
   catalogue. Dynamic tabs add per-file editor, per-page browser,
   search-editor, extra terminal, and per-file document tabs.

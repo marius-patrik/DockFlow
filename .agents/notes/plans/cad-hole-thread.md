@@ -1,11 +1,11 @@
 # CAD hole + thread depth (parity §4, slice 28)
 
 Contract for the Fusion 360 §4 hole/thread boxes. No new dependencies;
-the OCCT kernel (`src/server/cad/kernel.py`) stays the geometry authority and
-`src/lib/cad/hole-thread.ts` is the pure catalogue/resolution engine
+the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry authority and
+`packages/client/src/lib/cad/hole-thread.ts` is the pure catalogue/resolution engine
 shared by panel, server procedures (auto-MCP) and tests.
 
-## Model (`src/lib/cad-types.ts`, all optional — old saves valid)
+## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid)
 
 `CadHoleFeature` gains:
 
@@ -31,7 +31,7 @@ modelled`, `internal: boolean`, `thread` spec as above,
 Cosmetic records the callout and leaves geometry untouched; modelled
 sweeps a triangular helical profile (cut internal, fuse external).
 
-## Engine (`src/lib/cad/hole-thread.ts`)
+## Engine (`packages/client/src/lib/cad/hole-thread.ts`)
 
 - `THREAD_CATALOGUE`: per standard, sizes with nominal diameter,
   pitch (mm), tap-drill, clearance close/normal/free, minor diameter.
@@ -47,7 +47,7 @@ sweeps a triangular helical profile (cut internal, fuse external).
 - `holeThreadCatalogue()`: standards, fits, depth types, placements
   as data for panel/MCP.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 - `hole_tool` → one tool per resolved centre; fit diameters resolved
   in TS before recompute (server stamps `resolvedDiameter` +

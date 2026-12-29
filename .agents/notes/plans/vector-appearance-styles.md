@@ -8,7 +8,7 @@ thumbnails already landed in slice 2).
 
 ## Contract
 
-### Model (`src/lib/illustrator/model.ts`)
+### Model (`packages/client/src/lib/illustrator/model.ts`)
 
 - `AppearanceItem.brushId?: string` — declaration restored (brush
   expansion already reads it; the field comment existed without it).
@@ -37,7 +37,7 @@ thumbnails already landed in slice 2).
   apply basic black-fill/no-stroke… stock `defaultAppearance()` —
   unchanged.
 
-### Engine (`src/lib/illustrator/appearance-stack.ts`, pure)
+### Engine (`packages/client/src/lib/illustrator/appearance-stack.ts`, pure)
 
 - `appearanceRows(appearance)` → unified rows top-first:
   `{ type: 'opacity' | 'item' | 'effect', id, label, visible }`;
@@ -77,7 +77,7 @@ thumbnails already landed in slice 2).
   `documentDefaultAppearance(doc)`.
 - `filterGraphicStyles(styles, query)` for panel search.
 
-### Evaluation (`src/lib/illustrator/evaluate.ts`)
+### Evaluation (`packages/client/src/lib/illustrator/evaluate.ts`)
 
 - Group appearance applies to contained artwork: group fill/stroke
   items paint over the union of contained subpaths (above children,
@@ -90,7 +90,7 @@ thumbnails already landed in slice 2).
   rows changes it, and SVG/print export share `evaluateDocument`, so
   render/export/print agree.
 
-### Server (`src/server/illustrator-appearance.ts`, auto-MCP)
+### Server (`packages/server/src/illustrator-appearance.ts`, auto-MCP)
 
 `appearanceRows`, `appearanceRowOp` (reorder/move/duplicate/remove),
 `appearanceCopy` (row or whole, node → node), `appearanceTarget`

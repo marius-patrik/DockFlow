@@ -42,15 +42,15 @@ export const SERVER_EXTERNAL_PACKAGES = [
 ] as const;
 
 /** Runtime files beside the bundled server.js: spawned processes
- *  (cad kernel, mock ACP agent — resolvers in src/server/cad-kernel.ts
- *  and src/server/acp/mock-agent-path.ts probe these archive paths)
+ *  (cad kernel, mock ACP agent — resolvers in packages/server/src/cad-kernel.ts
+ *  and packages/server/src/acp/mock-agent-path.ts probe these archive paths)
  *  and the checked-in DB migrations a packaged host applies. They
- *  live under src/server/ (runtime, never .dev/scripts/ or .dev/ops/).
+ *  live under packages/server/src/ (runtime, never .dev/scripts/ or .dev/ops/).
  *  [repo-relative source, archive-relative destination] */
 export const RUNTIME_FILES = [
-  ['src/server/cad/kernel.py', 'cad/kernel.py'],
-  ['src/server/acp/mock-agent.ts', 'acp/mock-agent.ts'],
-  ['src/server/db/migrations', 'db/migrations'],
+  ['packages/server/src/cad/kernel.py', 'cad/kernel.py'],
+  ['packages/server/src/acp/mock-agent.ts', 'acp/mock-agent.ts'],
+  ['packages/server/src/db/migrations', 'db/migrations'],
 ] as const;
 
 export interface SidecarClosure {

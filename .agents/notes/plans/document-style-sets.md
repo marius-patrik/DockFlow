@@ -5,7 +5,7 @@ style galleries stay with §14/§15).
 
 ## Model
 
-- `DocumentStyle` (existing, `src/lib/document/styles.ts`) gains
+- `DocumentStyle` (existing, `packages/client/src/lib/document/styles.ts`) gains
   optional `linkedId` (paragraph↔character pair), `latent`
   (semi-hidden until used) and `unhideWhenUsed`. Normalisation fills
   defaults; old saves stay valid.
@@ -25,7 +25,7 @@ style galleries stay with §14/§15).
 
 ## Style sets
 
-- A set is data (`src/lib/document/style-sets/`): id, name,
+- A set is data (`packages/client/src/lib/document/style-sets/`): id, name,
   description, `docDefaults` (font family/size, line spacing, space
   after, colour) and built-in style overrides. Built-in sets:
   Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint,

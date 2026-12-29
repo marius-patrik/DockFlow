@@ -20,14 +20,14 @@ import {
   passwordStrength,
   unlockVault,
   unlockVaultWithRecoveryKey,
-} from '../../src/lib/keychain-crypto';
-import { otpCode, parseOtpAuthUri } from '../../src/lib/keychain-otp';
+} from '../../packages/client/src/lib/keychain-crypto';
+import { otpCode, parseOtpAuthUri } from '../../packages/client/src/lib/keychain-otp';
 import {
   createPasskeyCredential,
   getPasskeyAssertion,
   parseAuthenticatorData,
-} from '../../src/lib/keychain-passkey';
-import type { KdfParams, LoginPayload } from '../../src/lib/keychain-types';
+} from '../../packages/client/src/lib/keychain-passkey';
+import type { KdfParams, LoginPayload } from '../../packages/client/src/lib/keychain-types';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

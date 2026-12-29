@@ -3,15 +3,15 @@ import {
   currentAccountEpoch,
   isCurrentAccount,
   setCurrentAccount,
-} from '../../src/lib/account-epoch';
-import type { VaultRecord } from '../../src/lib/keychain-types';
-import { useVaultStore } from '../../src/lib/keychain-vault';
-import { createRevisionedSaveQueue } from '../../src/lib/save-queue/create-revisioned-save-queue';
+} from '../../packages/client/src/lib/account-epoch';
+import type { VaultRecord } from '../../packages/client/src/lib/keychain-types';
+import { useVaultStore } from '../../packages/client/src/lib/keychain-vault';
+import { createRevisionedSaveQueue } from '../../packages/client/src/lib/save-queue/create-revisioned-save-queue';
 import {
   defaultShellLayout,
   isShellElementVisible,
   parseShellLayout,
-} from '../../src/lib/shell-layout';
+} from '../../packages/client/src/lib/shell-layout';
 
 let passed = 0;
 let failed = 0;

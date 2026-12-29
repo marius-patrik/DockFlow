@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableColumns } from 'drizzle-orm';
-import { agentMessages, conversations } from '../../../src/db/schema';
-import { agentPage, clampReadSeq, unreadCount } from '../../../src/server/agent/agent-seq';
+import { agentMessages, conversations } from '../../../packages/client/src/db/schema';
+import { agentPage, clampReadSeq, unreadCount } from '../../../packages/server/src/agent/agent-seq';
 
 const rows = (...seqs: number[]) => seqs.map((seq) => ({ seq }));
 

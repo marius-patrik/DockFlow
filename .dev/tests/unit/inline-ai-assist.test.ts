@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { cleanInlineAssistReply } from '../../../src/lib/inline-ai-assist/clean-inline-assist-reply';
-import { inlineAssistPrompt } from '../../../src/lib/inline-ai-assist/inline-assist-prompt';
-import { wordDiff } from '../../../src/lib/inline-ai-assist/word-diff';
+import { cleanInlineAssistReply } from '../../../packages/client/src/lib/inline-ai-assist/clean-inline-assist-reply';
+import { inlineAssistPrompt } from '../../../packages/client/src/lib/inline-ai-assist/inline-assist-prompt';
+import { wordDiff } from '../../../packages/client/src/lib/inline-ai-assist/word-diff';
 
 describe('inline AI assist word diff', () => {
   test('marks changed words added and removed, keeps the rest same', () => {

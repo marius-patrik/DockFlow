@@ -22,7 +22,7 @@ import {
   saveThemeToLibrary,
   themeToThmxXml,
   WATERMARK_GALLERY,
-} from '../../../src/lib/document/design';
+} from '../../../packages/client/src/lib/document/design';
 
 describe('document design catalogues', () => {
   test('themes, colour sets, font pairs, effects, style and spacing sets', () => {

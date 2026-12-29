@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { createDocument, nodeBounds, type VectorNode } from '../../../src/lib/illustrator/model';
+import {
+  createDocument,
+  nodeBounds,
+  type VectorNode,
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   applyDialogTransform,
   applyTransformEach,
@@ -15,7 +19,7 @@ import {
   transformFillsOnly,
   transformPaintOnly,
   transformSnapHints,
-} from '../../../src/lib/illustrator/transform-system';
+} from '../../../packages/client/src/lib/illustrator/transform-system';
 
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({

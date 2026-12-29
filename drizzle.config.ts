@@ -1,10 +1,10 @@
 import { defineConfig } from 'drizzle-kit';
-import { migratorUrl } from './src/db/migrator-url';
+import { migratorUrl } from './packages/client/src/db/migrator-url';
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: ['./src/db/schema.ts', './src/db/auth-schema.ts'],
-  out: './src/server/db/migrations',
+  schema: ['./packages/client/src/db/schema.ts', './packages/client/src/db/auth-schema.ts'],
+  out: './packages/server/src/db/migrations',
   dbCredentials: {
     // Migrations run as the migrator role (table owner) when configured;
     // the app pool keeps using DATABASE_URL as the non-owner app role

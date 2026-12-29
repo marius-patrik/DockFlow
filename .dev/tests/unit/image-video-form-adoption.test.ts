@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
-import { subtitleProviderErrors } from '../../../src/lib/subtitle-provider-errors';
-import { subtitleSearchErrors } from '../../../src/lib/subtitle-search-errors';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
+import { subtitleProviderErrors } from '../../../packages/client/src/lib/subtitle-provider-errors';
+import { subtitleSearchErrors } from '../../../packages/client/src/lib/subtitle-search-errors';
 
 describe('image + video form adoption', () => {
   test('image required fields submit with values', () => {

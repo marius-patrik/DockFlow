@@ -7,7 +7,7 @@ like VS Code's `when` field. No profile special cases.
 
 ## Expression language
 
-`src/lib/keybinding-when/` (one function per file) parses and
+`packages/client/src/lib/keybinding-when/` (one function per file) parses and
 evaluates the VS Code when-clause subset Dockflow supports:
 
 - bare context key: `editorTextFocus`

@@ -5,7 +5,7 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
 
 describe('truncation + hyphenation (UX §5)', () => {
   test('TruncatedText tooltips only when clipped, via Tip never title=', () => {
-    const src = read('src/components/TruncatedText.tsx');
+    const src = read('packages/client/src/components/TruncatedText.tsx');
     expect(src).toContain('ResizeObserver');
     expect(src).toContain('scrollWidth > el.clientWidth');
     expect(src).toContain('<Tip content={text}');
@@ -15,18 +15,20 @@ describe('truncation + hyphenation (UX §5)', () => {
   });
 
   test('prose hyphenates, headings balance, css wired in entry', () => {
-    const css = read('src/text-flow.css');
+    const css = read('packages/client/src/text-flow.css');
     expect(css).toContain('hyphens: auto');
     expect(css).toContain('overflow-wrap: break-word');
     expect(css).toContain('text-wrap: balance');
-    expect(read('src/index.tsx')).toContain("import './text-flow.css';");
+    expect(read('packages/client/src/index.tsx')).toContain("import './text-flow.css';");
   });
 
   test('adopted on tab labels and MRU switcher rows', () => {
-    expect(read('src/components/DockviewTab.tsx')).toContain('<TruncatedText text={label}');
+    expect(read('packages/client/src/components/DockviewTab.tsx')).toContain(
+      '<TruncatedText text={label}',
+    );
     // Switcher rows label panels and closed entities through the same
     // TruncatedText (entry-conditional text since recents joined).
-    expect(read('src/components/MruSwitcher.tsx')).toContain(
+    expect(read('packages/client/src/components/MruSwitcher.tsx')).toContain(
       "text={entry.type === 'panel' ? panelTitle(id) : entry.entity.label}",
     );
   });

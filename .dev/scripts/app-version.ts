@@ -14,7 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { versionForCommitCount } from '../../src/lib/help/version-for-commit-count';
+import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
 
 const root = path.resolve(import.meta.dir, '../..');
 

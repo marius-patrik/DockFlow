@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolvePasskeyConfig } from '../../../src/server/resolve-passkey-config';
+import { resolvePasskeyConfig } from '../../../packages/server/src/resolve-passkey-config';
 
 const desktop = {
   publicUrl: 'http://127.0.0.1:5173',

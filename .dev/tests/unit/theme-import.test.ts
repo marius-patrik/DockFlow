@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { isLightHex } from '../../../src/lib/theme-import/is-light-hex';
-import { parseItermColors } from '../../../src/lib/theme-import/parse-iterm-colors';
-import { parseWindowsTerminalScheme } from '../../../src/lib/theme-import/parse-windows-terminal-scheme';
-import { parseWindowsTheme } from '../../../src/lib/theme-import/parse-windows-theme';
-import { parseZedTheme } from '../../../src/lib/theme-import/parse-zed-theme';
-import { rgbToHex } from '../../../src/lib/theme-import/rgb-to-hex';
-import { THEME_VARIABLES } from '../../../src/lib/theme-registry';
-import { profileFromFiles } from '../../../src/lib/theme-stack';
+import { isLightHex } from '../../../packages/client/src/lib/theme-import/is-light-hex';
+import { parseItermColors } from '../../../packages/client/src/lib/theme-import/parse-iterm-colors';
+import { parseWindowsTerminalScheme } from '../../../packages/client/src/lib/theme-import/parse-windows-terminal-scheme';
+import { parseWindowsTheme } from '../../../packages/client/src/lib/theme-import/parse-windows-theme';
+import { parseZedTheme } from '../../../packages/client/src/lib/theme-import/parse-zed-theme';
+import { rgbToHex } from '../../../packages/client/src/lib/theme-import/rgb-to-hex';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { profileFromFiles } from '../../../packages/client/src/lib/theme-stack';
 
 const REGISTERED = new Set(THEME_VARIABLES.map((entry) => entry.name));
 

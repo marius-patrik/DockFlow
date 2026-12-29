@@ -1,6 +1,6 @@
 /**
  * Every implemented panel the signed-in e2e flow opens and probes.
- * Ids mirror PANEL_IDS in src/lib/layout/panel-ids.ts (unit test
+ * Ids mirror PANEL_IDS in packages/client/src/lib/layout/panel-ids.ts (unit test
  * enforces the two lists match, so a new panel cannot skip signed-in
  * verification); titles are the English panel/button names a user
  * clicks. `probe` is body text proving the panel rendered.

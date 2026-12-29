@@ -27,7 +27,7 @@ import {
   tilesForRect,
   validateCanvasSize,
   validateShortcutSet,
-} from '../../../src/lib/image-engine';
+} from '../../../packages/client/src/lib/image-engine';
 
 describe('tile model + mip pyramid (§27)', () => {
   test('tile grid, rects and dirty tiles', () => {

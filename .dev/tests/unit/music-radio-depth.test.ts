@@ -4,7 +4,7 @@ import {
   matchNowPlayingArtwork,
   planStreamRecording,
   type RadioCandidate,
-} from '../../../src/lib/music-radio-depth';
+} from '../../../packages/client/src/lib/music-radio-depth';
 
 const t = (
   id: number,

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { poolBudget } from '../../../src/db/pool-budget';
-import { resolveDirectClientConfig } from '../../../src/db/resolve-direct-client-config';
-import { resolvePoolConfig } from '../../../src/db/resolve-pool-config';
-import { resolveReadTarget } from '../../../src/db/resolve-read-target';
-import { cacheKey } from '../../../src/server/cache-key';
-import { createCacheAside } from '../../../src/server/create-cache-aside';
-import { collectDbObservability } from '../../../src/server/database/collect-db-observability';
-import { evaluateDbAlerts } from '../../../src/server/database/evaluate-db-alerts';
+import { poolBudget } from '../../../packages/client/src/db/pool-budget';
+import { resolveDirectClientConfig } from '../../../packages/client/src/db/resolve-direct-client-config';
+import { resolvePoolConfig } from '../../../packages/client/src/db/resolve-pool-config';
+import { resolveReadTarget } from '../../../packages/client/src/db/resolve-read-target';
+import { cacheKey } from '../../../packages/server/src/cache-key';
+import { createCacheAside } from '../../../packages/server/src/create-cache-aside';
+import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
+import { evaluateDbAlerts } from '../../../packages/server/src/database/evaluate-db-alerts';
 
 /**
  * DB checklist rows 15/17/19/21/23 (database.md §13/§16/§17/§19/§21):

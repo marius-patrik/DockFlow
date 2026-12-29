@@ -14,8 +14,8 @@ import {
   totalInkPct,
   trapPlan,
   validatePressPdf,
-} from '../../../src/lib/image-prepress';
-import { verifyPrepress } from '../../../src/server/image-prepress';
+} from '../../../packages/client/src/lib/image-prepress';
+import { verifyPrepress } from '../../../packages/server/src/image-prepress';
 
 describe('image prepress catalogue', () => {
   test('covers §40 with search', () => {

@@ -11,6 +11,7 @@
 #                                          (merged-branch cleanup runs
 #                                          even when the stack is off,
 #                                          e.g. served from elsewhere)
+#   .dev/ops/ensure-stack.sh --check            name missing setup items, exit
 #   .dev/ops/ensure-stack.sh --render-only DIR  render units into DIR, exit
 #                                          (no systemctl, no downloads)
 #
@@ -66,6 +67,9 @@ render_unit() {
     -e "s|@DOCKFLOW_TUNNEL_CONNECT_TIMEOUT@|$(sed_escape "$DOCKFLOW_TUNNEL_CONNECT_TIMEOUT")|g" \
     -e "s|@DOCKFLOW_BRANCH_HYGIENE_RUNNER@|$(sed_escape "$DOCKFLOW_BRANCH_HYGIENE_RUNNER")|g" \
     -e "s|@DOCKFLOW_BACKUP_DIR@|$(sed_escape "$DOCKFLOW_BACKUP_DIR")|g" \
+    -e "s|@DOCKFLOW_PUBLIC_URL@|$(sed_escape "$DOCKFLOW_PUBLIC_URL")|g" \
+    -e "s|@DOCKFLOW_PITR_DIR@|$(sed_escape "$DOCKFLOW_PITR_DIR")|g" \
+    -e "s|@DOCKFLOW_PITR_RETENTION_DAYS@|$(sed_escape "$DOCKFLOW_PITR_RETENTION_DAYS")|g" \
     "$1"
 }
 
@@ -122,6 +126,46 @@ install_branch_timers() {
   "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-hygiene.timer >/dev/null 2>&1 || true
 }
 
+
+# Setup check (anyone programme): name everything missing or invalid
+# for this deployment instead of failing later inside a unit.
+setup_check() {
+  missing=0
+  for pair in "DOCKFLOW_HOME:$DOCKFLOW_HOME" "DOCKFLOW_PROJECT_DIR:$PROJECT"; do
+    name=${pair%%:*}; value=${pair#*:}
+    if [ ! -d "$value" ]; then echo "missing: $name directory $value"; missing=1; fi
+  done
+  if [ "$DOCKFLOW_HOME" = "/root" ]; then
+    echo "missing: DOCKFLOW_HOME must name the checkout owner, not /root (set it explicitly when running as root)"
+    missing=1
+  fi
+  if [ ! -x "$DOCKFLOW_BUN_BIN" ]; then
+    echo "missing: bun executable $DOCKFLOW_BUN_BIN (install bun or set DOCKFLOW_BUN_BIN)"
+    missing=1
+  fi
+  if [ ! -f "$DOCKFLOW_ENV_FILE" ]; then
+    echo "missing: env file $DOCKFLOW_ENV_FILE (copy .env.example and fill it in)"
+    missing=1
+  fi
+  case "$DOCKFLOW_PUBLIC_URL" in
+    ""|http://*|https://*) ;;
+    *) echo "invalid: DOCKFLOW_PUBLIC_URL must be an http(s) origin, got $DOCKFLOW_PUBLIC_URL"; missing=1 ;;
+  esac
+  case "$DOCKFLOW_PITR_RETENTION_DAYS" in
+    ''|*[!0-9]*) echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
+  esac
+  if [ "$missing" -ne 0 ]; then
+    echo "setup check FAILED: fix the items above, then re-run"
+    return 1
+  fi
+  echo "setup check ok: home=$DOCKFLOW_HOME project=$PROJECT bun=$DOCKFLOW_BUN_BIN origin=${DOCKFLOW_PUBLIC_URL:-derived}"
+}
+
+if [ "${1:-}" = "--check" ]; then
+  setup_check
+  exit $?
+fi
+
 if [ "${1:-}" = "--hygiene-only" ]; then
   install_branch_timers
   echo "branch sync/hygiene timers installed + enabled (stack untouched)"
@@ -139,7 +183,7 @@ if [ "${1:-}" = "--render-only" ]; then
     dockflow-capacity.service dockflow-capacity.timer; do
     render_unit "$OPS_DIR/systemd/$unit" > "$out/$unit"
   done
-  for unit in dockflow-backup.service dockflow-backup.timer; do
+  for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
     render_unit "$OPS_DIR/backup/$unit" > "$out/$unit"
   done
   echo "rendered units to $out (project=$PROJECT home=$DOCKFLOW_HOME tunnel=$DOCKFLOW_TUNNEL_HOST)"
@@ -188,9 +232,9 @@ install_branch_timers
 # create the destination, and enable the timer. The service pins
 # DOCKFLOW_BACKUP_DIR from defaults.sh and takes DATABASE_URL from the
 # project .env; .dev/scripts/backup.ts still refuses a missing source.
-mkdir -p "$DOCKFLOW_BACKUP_DIR"
+mkdir -p "$DOCKFLOW_BACKUP_DIR" "$DOCKFLOW_PITR_DIR/wal"
 backup_changed=0
-for unit in dockflow-backup.service dockflow-backup.timer; do
+for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
   tmp=$(mktemp)
   render_unit "$OPS_DIR/backup/$unit" > "$tmp"
   if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
@@ -200,7 +244,7 @@ for unit in dockflow-backup.service dockflow-backup.timer; do
   rm -f "$tmp"
 done
 if [ "$backup_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
-"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer >/dev/null 2>&1 || true
+"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer dockflow-pitr.timer >/dev/null 2>&1 || true
 
 # Document panel binaries: typst + pandoc (versions/arch in defaults.sh).
 TOOLS=$DOCKFLOW_TOOLS_DIR
@@ -223,9 +267,9 @@ if [ ! -x "$DOCKFLOW_NGSPICE_BIN" ]; then
 fi
 
 # Music acquisition tools (TODO row 64): yt-dlp standalone binary at
-# $YT_DLP_BIN (the path src/server/music/yt-dlp-path.ts resolves) and
+# $YT_DLP_BIN (the path packages/server/src/music/yt-dlp-path.ts resolves) and
 # aria2 .debs extracted under $TOOLS/aria2 with a wrapper at $ARIA2_BIN
-# (src/server/music/aria2-path.ts prefers it over a PATH aria2c).
+# (packages/server/src/music/aria2-path.ts prefers it over a PATH aria2c).
 # Fail-soft like typst/pandoc/ngspice: the stack runs without them.
 if [ ! -x "$YT_DLP_BIN" ]; then
   mkdir -p "$(dirname "$YT_DLP_BIN")"
@@ -256,8 +300,8 @@ WRAPPER
   rm -rf "$aria2_tmp"
 fi
 
-# CAD kernel venv (TODO row 64): src/server/cad/kernel.py runs in
-# $DOCKFLOW_CAD_VENV_DIR (src/server/cad-kernel.ts). Rebuild only when
+# CAD kernel venv (TODO row 64): packages/server/src/cad/kernel.py runs in
+# $DOCKFLOW_CAD_VENV_DIR (packages/server/src/cad-kernel.ts). Rebuild only when
 # the interpreter is missing or OCP no longer imports (VM replacement,
 # python upgrade); the pip install is large, so this is the one
 # ensure-stack step that can take minutes — and only when broken.

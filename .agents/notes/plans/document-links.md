@@ -5,7 +5,7 @@ Status: implemented 2026-12-27. Contract for the Links section of
 No new dependencies: the link mark is `@tiptap/extension-link`
 (already a direct dependency, previously reached through StarterKit).
 
-## Engine — `src/lib/document/links.ts` (pure, no tiptap imports)
+## Engine — `packages/client/src/lib/document/links.ts` (pure, no tiptap imports)
 
 Shared by the editor Links bar and the server `document.insert.*`
 procedures (auto-MCP), same pattern as `insert-pages.ts`. Document
@@ -48,14 +48,14 @@ extraction operates on the Tiptap JSON shape (`TiptapNode`).
 ## Document model
 
 - Link mark: custom `DocumentLink` extension
-  (`src/components/document/link-extension.ts`) extending
+  (`packages/client/src/components/document/link-extension.ts`) extending
   `@tiptap/extension-link` with a `title` attribute (ScreenTip
   tooltip); `href` / `target` / `rel` keep the stock attributes.
   StarterKit's built-in link is disabled in favour of it.
   `openOnClick: false` (Ctrl+click follows, Word behaviour),
   `autolink: true`, `linkOnPaste: true`.
 - Bookmark: inline atom node `bookmark`
-  (`src/components/document/bookmark-extension.ts`), `name`
+  (`packages/client/src/components/document/bookmark-extension.ts`), `name`
   attribute, `data-bookmark` in HTML, a visible marker in the editor
   (hidden bookmarks render without the marker). Go To > Bookmark
   finds explicit bookmarks as well as headings.
@@ -75,7 +75,7 @@ extraction operates on the Tiptap JSON shape (`TiptapNode`).
 - `crossReferences` — targets extracted from a supplied Tiptap
   document JSON, with display text per mode.
 
-## UI — `src/components/document/DocumentLinksBar.tsx`
+## UI — `packages/client/src/components/document/DocumentLinksBar.tsx`
 
 Transient bar (find/insert-bar pattern, no in-panel toolbar),
 replacing the previous one-field link popover. Opened by the Link

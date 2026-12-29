@@ -16,7 +16,7 @@ production commercial polish.
 ## Contract: customisation layers, not hardcoding
 
 Every painted dimension/colour is a theme var with a stock default in
-`src/index.css`, registered in `src/lib/theme-registry.ts` (groups
+`packages/client/src/index.css`, registered in `packages/client/src/lib/theme-registry.ts` (groups
 `Setup` and `Panel menu`) so the theme editor exposes it and profile
 layers can pin it as data. No profile special-case components or
 branches. Defaults chain into the palette (`--card`, `--primary`,

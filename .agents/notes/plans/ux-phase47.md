@@ -2,7 +2,7 @@
 
 Contract for the §18 Forms P0 remainder in `.agents/notes/requirements/ux.md`
 ("Remaining: the long tail of smaller forms"), after phase 30 built
-the shared `FormErrorSummary`/`RequiredMark` + `src/lib/form-errors/`
+the shared `FormErrorSummary`/`RequiredMark` + `packages/client/src/lib/form-errors/`
 engine, phase 31 adopted it in database/SSH forms, phase 45
 (merge-pending) in rename-conversation/branch-from-issue/create-PR,
 and phase 46 in OTP paste-URI/create-style/new-comment. This wave

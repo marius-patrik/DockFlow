@@ -17,7 +17,7 @@ opened a panel and navigated back to it.
 ## Contract
 
 - **One surface, two states.** `EmptyWorkspace`
-  (`src/components/EmptyWorkspace.tsx`, extracted from `App.tsx`)
+  (`packages/client/src/components/EmptyWorkspace.tsx`, extracted from `App.tsx`)
   keeps the welcome + setup checklist for a user with nothing to
   resume, and becomes a launchpad the moment recent files or
   conversations exist: heading "Continue where you left off", the
@@ -37,7 +37,7 @@ opened a panel and navigated back to it.
     filtered to real panel ids, icon + title cards opening the panel.
 - **New actions stay**: Open Files, Start a chat, New document,
   Search… (with live palette binding), plus the shortcut watermark.
-- **Pure section logic** in `src/lib/launchpad/build-launchpad.ts`
+- **Pure section logic** in `packages/client/src/lib/launchpad/build-launchpad.ts`
   (one function per file): dedupe/cap/order/filter decisions are
   unit-tested; the component only renders and wires clicks.
 - **Copy** is i18n (`launchpad.*`, EN/CS/SK), including the watermark

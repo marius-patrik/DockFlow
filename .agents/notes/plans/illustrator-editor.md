@@ -2,7 +2,7 @@
 
 Status: slices 1-10 landed 2026-12-27 (the maintainer picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
-scene model `src/lib/illustrator/` (document version 2: appearance stacks
+scene model `packages/client/src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
 opacity/blend/visibility, full stroke style, global/spot swatches with
 tints, graphic styles, recent colours; version-1 documents migrate on
@@ -16,7 +16,7 @@ tools, smoke `.dev/scripts/illustrator-smoke.ts`. Slice-2 partials: appearance
 effects rows, drag reorder, gradient midpoint/annotator, pattern tilde
 transform, eyedropper options, swatch list view, colour-panel sliders.
 Slice 3 (path operations + transforms, parity 42/716): pure
-`src/lib/illustrator/path-ops.ts` (affine transforms, align/distribute,
+`packages/client/src/lib/illustrator/path-ops.ts` (affine transforms, align/distribute,
 transform-each, add-anchor subdivision, join/average, reverse, simplify
 RDP+Catmull-Rom refit, clean-up, compound make/release, scissors,
 shaper recognition, split-into-grid) + `pathfinder.ts` (full Pathfinder
@@ -30,9 +30,9 @@ arrow-key move. Slice-3 partials: Live Paint/Shape Builder, compound
 shapes (live operands), offset as live effect, outline dashes/variable
 width, simplify dialog, transform tools drag/pivot, knife. Slice 4
 (Type, parity 53/714): character/paragraph attrs + styles in the model,
-pure `src/lib/illustrator/text.ts` (case, smart punctuation,
+pure `packages/client/src/lib/illustrator/text.ts` (case, smart punctuation,
 hyphenation, wrap, type-on-path placement with all five effects,
-create-outlines, threading), server `src/server/illustrator-text.ts`
+create-outlines, threading), server `packages/server/src/illustrator-text.ts`
 (font registry over system fonts, HarfBuzz shaping with OpenType
 features + variable axes, paragraph layout wrap/justify/align/indents/
 lists/overflow, glyph browser) behind `illustrator.fonts`/`glyphs`/
@@ -51,7 +51,7 @@ symbol definitions/instances (static/dynamic overrides, registration,
 9-slice, symbolism tools, isolation editing), group nodes with
 clipping groups and opacity masks, full 16 blend modes, transparency
 panel + grid, expand appearance and vector flatten transparency.
-One evaluated form (`src/lib/illustrator/evaluate.ts`) feeds the
+One evaluated form (`packages/client/src/lib/illustrator/evaluate.ts`) feeds the
 WebGPU renderer (fragment-shader clip/mask test), Canvas2D fallback
 and SVG export (`<symbol>`/`<use>`, `<clipPath>`, luminance `<mask>`,
 brush strokes expanded); server `illustrator.createBrush`/`applyBrush`/
@@ -90,14 +90,14 @@ and Photoshop-style raster effects, SVG filter library/XML, 3D and
 Pathfinder effects, per-fill/stroke effect targeting.
 Slice 7 (Formats + prepress, parity 112/714): document colour mode,
 bleed and Document Info/XMP metadata in the model; pure prepress
-engine `src/lib/illustrator/prepress.ts` (content format detection,
+engine `packages/client/src/lib/illustrator/prepress.ts` (content format detection,
 separations plates + ink readout, preflight, print range/tiling/marks
 geometry, colour-mode conversion with gamut-shift report, statistics,
 XMP build/parse, package report) and EPS/DXF codecs
-`src/lib/illustrator/formats.ts` (DSC EPS write with CMYK/spot/marks,
+`packages/client/src/lib/illustrator/formats.ts` (DSC EPS write with CMYK/spot/marks,
 operator-subset EPS read incl. legacy AI, R2000 DXF write/read, every
 import returns an itemised conversion report); server
-`src/server/illustrator-formats.ts` renders PDF with pdf-lib (already
+`packages/server/src/illustrator-formats.ts` renders PDF with pdf-lib (already
 in the stack — no new dependency): seven presets incl. PDF/X-1a/X-3/X-4
 with declared FOGRA39 output intent, trim/bleed boxes, printer's
 marks, overprint/transparency ExtGStates, XMP stream; .ai/.ait write
@@ -160,7 +160,7 @@ document model gains layers/sublayers (nodes carry `layerId`, template/
 print/dim/preview/outline/colour, layer comps, paste-remembers-layers),
 active artboard/layer, user artboard presets and per-board centre/cross/
 video-safe/fade/bleed/slug options (older documents migrate in
-`normalizeDocument`); pure engine `src/lib/illustrator/structure.ts`
+`normalizeDocument`); pure engine `packages/client/src/lib/illustrator/structure.ts`
 (presets, create/duplicate/delete/reorder/rearrange/fit/convert/release,
 range syntax, paste-on-all, snap, navigation, zoom-to-fit, guide rects,
 layer tree/effective state, merge/flatten, isolate, release-to-layers
@@ -183,7 +183,7 @@ resize handles, modal options/rearrange dialogs, per-board rulers,
 disclosure collapse, selection-square drag, canvas selection colour,
 clipboard paste wiring, layer fills/effects/knockout. Slice 11
 (Selection & path editing, parity 226/714): pure engines
-`src/lib/illustrator/selection.ts` + `selection-transform.ts` (Select
+`packages/client/src/lib/illustrator/selection.ts` + `selection-transform.ts` (Select
 menu all/artboard/inverse/reselect, Same 12 criteria, Object 7 criteria,
 Magic Wand tolerance options, marquee/lasso objects+anchors, group
 ascent, saved selections in the document, lock/hide, delete
@@ -203,7 +203,7 @@ auto-MCP. Slice-11 partials: canvas anchor/handle dragging, renderer
 anchor highlight + hover states, snap wiring into drags, named history
 in the panel stacks, history as saved versions. Slice 12
 (File/Home lifecycle, parity 253/714): pure engines
-`src/lib/illustrator/lifecycle.ts` + `lifecycle-templates.ts`
+`packages/client/src/lib/illustrator/lifecycle.ts` + `lifecycle-templates.ts`
 (intent presets Print/Web/Mobile/Film/Art, unit conversion incl.
 ft/in + pica, new-document spec with artboard grid/orientation/
 colour mode/raster/preview/linked bleed, template gallery with
@@ -227,7 +227,7 @@ thumbnails, missing-font activation service. Slice 13
 (Live Shapes + primitives, parity 273/714): shape nodes gain
 `live` parameters (per-corner radii/types with link toggle, ellipse
 pie start/end, star inner ratio, rotation; junk-repaired in
-`normalizeDocument`); pure engine `src/lib/illustrator/shapes.ts`
+`normalizeDocument`); pure engine `packages/client/src/lib/illustrator/shapes.ts`
 (rounded/inverted/chamfer corners, pie wedge, polygon/star vertex
 rounding, arc/spiral/rectangular+polar grid/flare generators,
 drag bounds Alt-centre/Shift-constrain, 45° line constrain,
@@ -245,7 +245,7 @@ updateShape/transformShape/expandShape/shapeProperties` auto-MCP.
 Slice-13 partials: canvas corner/pie/side/transform widget dragging,
 star Ctrl-drag inner radius, shell-wide preview-bounds consumers.
 Slice 14 (Drawing Tools, parity 296/714): pure engine
-`src/lib/illustrator/drawing.ts` (pen click-corner/drag-smooth/
+`packages/client/src/lib/illustrator/drawing.ts` (pen click-corner/drag-smooth/
 Alt-break anchors, continue-from-endpoint + close-on-start,
 add/delete/convert anchor preserving curve shape, curvature fit
 with corner marks + move/add/remove editing, pencil
@@ -266,7 +266,7 @@ eraserTool/drawingSnap` auto-MCP. Slice-14 partials: Shaper
 scribble/edit, Shape Builder and Live Paint (§3 remainder),
 intersection/tangent smart guides, exact brush preview, pencil
 stylus width. Slice 15 (Shape Builder / Live Paint / Shaper,
-parity 306/714): planar face engine `src/lib/illustrator/
+parity 306/714): planar face engine `packages/client/src/lib/illustrator/
 live-paint.ts` — Clipper2 divide of gap-bridged closed rings into
 faces (hole rings reattached), source edges split at crossings
 with stroke inheritance, group model `livePaint`/`shaper` specs
@@ -290,7 +290,7 @@ painted output), Live Paint groups do not reflow when source
 paths are edited in isolation (re-make or change gap to
 recompute), no per-face pattern/gradient paint UI (paint value
 supports it). Slice 16 (Drawing-tools completion, parity
-311/714, §3 complete): engine `src/lib/illustrator/
+311/714, §3 complete): engine `packages/client/src/lib/illustrator/
 drawing-finish.ts` — path intersections (flattened Bézier
 crossings, same-chain vertex meetings excluded), tangent hints
 (handle + per-segment corner tangents), complete Smart Guides
@@ -315,7 +315,7 @@ projective warp of interior points); freehand stroke interiors
 do not snap point-by-point (discrete points and stroke
 endpoints' tools do). Slice 17 (§4 Shapes completion):
 canvas Live Shape widgets as a pure engine
-(`src/lib/illustrator/shape-widgets.ts`) — widget descriptors
+(`packages/client/src/lib/illustrator/shape-widgets.ts`) — widget descriptors
 + hit-test + drag application shared client/server: rectangle
 corner widgets (drag sets per-corner radius, click cycles
 round/inverted/chamfer, linked radii follow), ellipse pie
@@ -335,7 +335,7 @@ bounds + free-transform handles honour it. Server
 `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP.
 Slice 18 (§5 Selection canvas completion, parity 323/714,
 contract `.agents/notes/plans/vector-selection-canvas.md`): engine
-`src/lib/illustrator/direct-selection.ts` — anchor/handle/segment
+`packages/client/src/lib/illustrator/direct-selection.ts` — anchor/handle/segment
 hit testing (anchors win over segments, curved segments hit where
 drawn), hover anchor per preference, Shift anchor toggling,
 direction-handle dragging with smooth mirroring (Alt breaks),
@@ -352,7 +352,7 @@ named undo/redo steps for commits and drag transactions. Server
 Edit Colors/Edit Original entry points, history as document
 versions (§1). Slice 19 (§6 Path Operations, parity 334/714,
 contract `.agents/notes/plans/vector-path-operations.md`): engine
-`src/lib/illustrator/path-operations.ts` — Pathfinder options
+`packages/client/src/lib/illustrator/path-operations.ts` — Pathfinder options
 (precision snap, redundant-point removal, divide/outline unpainted
 removal) applied in the server `pathfinder` procedure, ring
 sanitising for boolean robustness (bowtie/coincident/sliver/hole),
@@ -414,7 +414,7 @@ raster export set, in EN/CS/SK, fully keyboard-operable.
 
 ### Identity and routing
 
-- Panel id: `illustrator`. Component: `src/panels/IllustratorPanel.tsx`,
+- Panel id: `illustrator`. Component: `packages/client/src/panels/IllustratorPanel.tsx`,
   lazy-loaded + idle-prefetched like every panel; its chunk carries the
   canvas renderer and panel CSS, the shell carries none of it.
 - Tab params: `{ path?: string, documentId?: string }`. `path` is a
@@ -458,7 +458,7 @@ raster export set, in EN/CS/SK, fully keyboard-operable.
     "open recent artwork" and export presets. Commands run by action id,
     shared with toolbar/palette/keybinding dispatch.
   - Keybindings: every tool and command registers in
-    `src/lib/keybindings.ts` under namespace `illustrator.*`, rebindable,
+    `packages/client/src/lib/keybindings.ts` under namespace `illustrator.*`, rebindable,
     with the Illustrator default set (V/A/Y/Q/M/L/T/Shift+T/B/G/K/Shift+L/
     I/H/Z/R/O/S/E/W/Shift+M/Shift+W/Shift+B/Shift+E/Shift+P/U/C, Cmd/Ctrl
     command set, F-keys for panels). Single-key tools are suppressed

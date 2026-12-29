@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   groupShortcuts,
   type ShortcutEntry,
-} from '../../../src/lib/shortcut-sheet/group-shortcuts';
+} from '../../../packages/client/src/lib/shortcut-sheet/group-shortcuts';
 
 const entry = (partial: Partial<ShortcutEntry>): ShortcutEntry => ({
   id: 'x',
