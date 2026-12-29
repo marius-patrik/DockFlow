@@ -437,6 +437,10 @@ export class PostgresDriver implements Driver {
     if (hideInternal) await this.ensurePanelRole(hideInternal);
     const client = await this.poolInstance.connect();
     try {
+      // Panel queries name themselves in pg_stat_activity (§21):
+      // application_name per surface, reset before the client returns
+      // to the pool so no other surface inherits the label.
+      await client.query(`select set_config('application_name', 'dockflow-panel', false)`);
       await client.query(`set statement_timeout = ${STATEMENT_TIMEOUT_MS}`);
       let result: QueryResult | QueryResult[];
       if (readOnly || hideInternal) {
@@ -478,6 +482,7 @@ export class PostgresDriver implements Driver {
       throw engineError(error);
     } finally {
       await client.query('reset statement_timeout').catch(() => undefined);
+      await client.query('reset application_name').catch(() => undefined);
       client.release();
     }
   }

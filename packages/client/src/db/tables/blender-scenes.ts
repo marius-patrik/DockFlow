@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
@@ -12,6 +13,7 @@ export const blenderScenes = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -19,6 +21,7 @@ export const blenderScenes = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('blender_scenes_workspace_idx').on(table.workspaceId, table.userId),
     index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('blender_scenes', table.schemaVersion),
     jsonbSizeCheck('blender_scenes', table.document, 'document'),

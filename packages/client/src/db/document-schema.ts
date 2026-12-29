@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'dri
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * Document-panel state, per user + file. One row per (user, file_key):
@@ -25,6 +26,7 @@ export const documentStates = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     fileKey: text('file_key').notNull(),
     title: text('title').notNull().default(''),
     /** 'wysiwyg' | 'typst' | 'latex' | 'markdown' | 'pdf' */
@@ -40,6 +42,7 @@ export const documentStates = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('document_states_workspace_idx').on(table.workspaceId, table.userId),
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
     index('document_states_user_idx').on(table.userId),
     schemaVersionCheck('document_states', table.schemaVersion),

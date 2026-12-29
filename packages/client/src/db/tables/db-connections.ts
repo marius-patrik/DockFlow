@@ -1,5 +1,6 @@
 import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Saved external database connections (Postgres/MySQL/SQLite), per user.
  *  Passwords are AES-256-GCM encrypted server-side, never sent to clients. */
@@ -10,6 +11,7 @@ export const dbConnections = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     engine: text('engine').notNull(),
     host: text('host'),
@@ -22,7 +24,10 @@ export const dbConnections = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('db_connections_user_idx').on(table.userId)],
+  (table) => [
+    index('db_connections_workspace_idx').on(table.workspaceId, table.userId),
+    index('db_connections_user_idx').on(table.userId),
+  ],
 );
 
 export type DbConnection = typeof dbConnections.$inferSelect;

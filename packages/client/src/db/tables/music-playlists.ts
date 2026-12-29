@@ -3,6 +3,7 @@ import { user } from '../auth-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 export const musicPlaylists = pgTable(
   'music_playlists',
@@ -11,6 +12,7 @@ export const musicPlaylists = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     trackIds: jsonb('track_ids').notNull().default([]),
     /** manual = stored trackIds; smart = rules evaluated live (slice 5). */
@@ -25,6 +27,7 @@ export const musicPlaylists = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('music_playlists_workspace_idx').on(table.workspaceId, table.userId),
     index('music_playlists_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('music_playlists', table.schemaVersion),
     jsonbSizeCheck('music_playlists', table.trackIds, 'list'),

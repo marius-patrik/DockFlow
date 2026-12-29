@@ -10,7 +10,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { user } from '../../packages/client/src/db/auth-schema';
 import { getDb } from '../../packages/client/src/db/index';
 import {
@@ -284,9 +284,13 @@ try {
     .delete(idempotencyKeys)
     .where(eq(idempotencyKeys.actorId, userId))
     .catch(() => undefined);
+  // audit_events is append-only (trigger): cleanup is an audited
+  // purge, so it sets the purge GUC transaction-locally.
   await db
-    .delete(auditEvents)
-    .where(eq(auditEvents.userId, userId))
+    .transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
+      await tx.delete(auditEvents).where(eq(auditEvents.userId, userId));
+    })
     .catch(() => undefined);
   await db
     .delete(outboxEvents)

@@ -18,9 +18,9 @@ import { uuidv7PrimaryKey } from './uuidv7';
  * DB slice 5 foundation (TODO row 118 / issue #322, approved by the maintainer
  * 2026-12-28): workspaces + membership + row-level security.
  *
- * `user_id` stays the tenant key on existing tables until the
- * workspace_id backfill slice; these tables are the identity a future
- * `workspace_id` column will reference. RLS is defense-in-depth: the
+ * `user_id` stays the tenant key on existing tables through the
+ * workspace_id backfill expand phase (row 27: nullable column +
+ * personal-workspace fill, contract `NOT NULL` after dual-write). RLS is defense-in-depth: the
  * app still filters by owner/member in every query, and Postgres
  * additionally refuses rows outside the transaction-local
  * `app.user_id` setting (see `packages/server/src/workspace-rls.ts`). A
@@ -52,9 +52,12 @@ export const workspaces = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     slug: text('slug').notNull(),
-    /** 'personal' (one per user) | 'shared' (database.md §23). */
+    // 'personal' = the auto-created tenant unit every account owns
+    // (database-contracts §2); 'shared' = user-created. Existing rows
+    // default to 'shared'; the backfill creates the personal row.
     kind: text('kind').notNull().default('shared'),
-    /** Logical bytes charged to the workspace; reconciled by job (§9/§23). */
+    // Logical storage counter (contracts §10 D9: counted, reconciled
+    // from file_versions/media_derivatives; limit unset until product call).
     storageBytes: bigint('storage_bytes', { mode: 'number' }).notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -62,11 +65,16 @@ export const workspaces = pgTable(
   },
   (table) => [
     uniqueIndex('workspaces_owner_slug_idx').on(table.ownerId, table.slug),
+    // One live personal workspace per account — the backfill and the
+    // runtime ensure both rely on this to stay idempotent under races.
+    uniqueIndex('workspaces_personal_owner_idx')
+      .on(table.ownerId)
+      .where(sql`${table.kind} = 'personal' and ${table.deletedAt} is null`),
+    check('workspaces_kind', sql`${table.kind} in ('personal', 'shared')`),
+    check('workspaces_storage_bytes_nonnegative', sql`${table.storageBytes} >= 0`),
     index('workspaces_owner_idx').on(table.ownerId),
     check('workspaces_name_nonempty', sql`length(btrim(${table.name})) > 0`),
     check('workspaces_slug_kebab', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
-    check('workspaces_kind', sql`${table.kind} in ('personal', 'shared')`),
-    check('workspaces_storage_bytes_nonnegative', sql`${table.storageBytes} >= 0`),
     pgPolicy('workspaces_owner_all', {
       as: 'permissive',
       for: 'all',

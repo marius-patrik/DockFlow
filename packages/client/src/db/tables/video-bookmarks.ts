@@ -1,6 +1,7 @@
 import { index, integer, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { uuidv7ExpandColumn } from '../uuidv7';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /**
  * Video bookmarks. Serial PK is legacy (PLAN row 67): `uuid_id` is
@@ -17,6 +18,7 @@ export const videoBookmarks = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     path: text('path').notNull(),
     positionSec: integer('position_sec').notNull(),
     name: text('name').notNull().default(''),
@@ -25,5 +27,6 @@ export const videoBookmarks = pgTable(
   (table) => [
     index('video_bookmarks_user_path_idx').on(table.userId, table.path),
     uniqueIndex('video_bookmarks_uuid_id_idx').on(table.uuidId),
+    index('video_bookmarks_workspace_idx').on(table.workspaceId, table.userId),
   ],
 );

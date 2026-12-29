@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { bigint, check, index, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /**
  * Agent conversations for the Agent panel. `kind` is 'chat' (LiteLLM gateway),
@@ -16,6 +17,7 @@ export const conversations = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     title: text('title').notNull().default(''),
     model: text('model'),
     kind: text('kind').notNull().default('chat'),
@@ -50,6 +52,7 @@ export const conversations = pgTable(
       'conversations_kind',
       sql`${table.kind} in ('agent', 'acp', 'assistant', 'chat', 'percy')`,
     ),
+    index('conversations_workspace_idx').on(table.workspaceId, table.userId),
     check(
       'conversations_seq_cursor_range',
       sql`${table.lastSeq} >= 0 and ${table.lastReadSeq} >= 0 and ${table.lastReadSeq} <= ${table.lastSeq}`,

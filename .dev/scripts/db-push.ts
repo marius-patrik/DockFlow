@@ -63,6 +63,17 @@ if (import.meta.main) {
       const { configuredRoleNames } = await import(
         '../../packages/server/src/database/configured-role-names'
       );
+      // Workspace_id backfill + append-only history guards converge
+      // on the push path too (rows 25/27): the checked-in migration
+      // carries the same SQL for production migrate; a push-only host
+      // must not skip personal-workspace creation, null filling or
+      // the history triggers. Both are idempotent.
+      const { WORKSPACE_BACKFILL_SQL } = await import(
+        '../../packages/server/src/db/workspace-backfill-sql'
+      );
+      const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
+      await pool.query(WORKSPACE_BACKFILL_SQL);
+      await pool.query(APPEND_ONLY_SQL);
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

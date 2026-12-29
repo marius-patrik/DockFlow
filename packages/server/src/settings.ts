@@ -6,6 +6,7 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { isMachineOwner } from './assistant';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { notifyPayload } from './notify-payload';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
@@ -20,8 +21,11 @@ export const settingsRouter = t.router({
   get: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     // Cache-aside (database.md §17): delete-on-write in save below,
-    // TTL backstop, tenant-scoped key.
-    return settingsCache.get(settingsCacheKey(ctx.session.user.id), async () => {
+    // TTL backstop, key carries tenant + personal workspace segment
+    // (workspace_id backfill, row 27) so a workspace prefix
+    // invalidation reaches it and no key crosses a workspace boundary.
+    const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+    return settingsCache.get(settingsCacheKey(ctx.session.user.id, workspaceId), async () => {
       const [row] = await db
         .select()
         .from(userSettings)
@@ -72,7 +76,8 @@ export const settingsRouter = t.router({
           target: userSettings.userId,
           set: { data, updatedAt },
         });
-      const key = settingsCacheKey(ctx.session.user.id);
+      const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+      const key = settingsCacheKey(ctx.session.user.id, workspaceId);
       settingsCache.invalidate(key);
       // Cross-instance invalidation poke (§17/§22); TTL bounds
       // staleness if the poke is missed.

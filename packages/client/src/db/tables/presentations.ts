@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
 export const presentations = pgTable(
@@ -11,6 +12,7 @@ export const presentations = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     deck: jsonb('deck').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -18,6 +20,7 @@ export const presentations = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('presentations_workspace_idx').on(table.workspaceId, table.userId),
     index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('presentations', table.schemaVersion),
     jsonbSizeCheck('presentations', table.deck, 'document'),
