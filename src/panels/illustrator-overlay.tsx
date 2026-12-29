@@ -123,7 +123,13 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                         key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
                       >
                         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--ring)" />
-                        <circle cx={b.x} cy={b.y} r={3.5} fill="var(--background)" stroke="var(--ring)" />
+                        <circle
+                          cx={b.x}
+                          cy={b.y}
+                          r={3.5}
+                          fill="var(--background)"
+                          stroke="var(--ring)"
+                        />
                       </g>
                     );
                   })}
@@ -267,7 +273,15 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               {annotator.focal &&
                 (() => {
                   const c = px(annotator.focal);
-                  return <circle cx={c.x} cy={c.y} r={3} fill="var(--warning)" stroke="var(--background)" />;
+                  return (
+                    <circle
+                      cx={c.x}
+                      cy={c.y}
+                      r={3}
+                      fill="var(--warning)"
+                      stroke="var(--background)"
+                    />
+                  );
                 })()}
             </g>
           );

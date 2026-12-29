@@ -1,5 +1,5 @@
-import { rgbaToHex } from '../color/rgba-to-hex';
 import type { Rgba } from '../color/rgba';
+import { rgbaToHex } from '../color/rgba-to-hex';
 import { contrastRatio } from './contrast-ratio';
 import { resolveVarColor } from './resolve-var-color';
 
