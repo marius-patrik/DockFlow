@@ -5,10 +5,9 @@ import { buildProfilePicker } from '@/lib/profile-picker/build-profile-picker';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
-  ensureBuiltinProfile,
+  ensureAllBuiltinProfiles,
   parseProfileState,
   profileActivationPatch,
-  profileChain,
 } from '@/lib/theme-stack';
 
 /**
@@ -34,9 +33,7 @@ export function OnboardingProfilePicker() {
     // whole inheritance chain first, exactly like Settings → Profiles,
     // or the activation patch resolves an empty stack and the card
     // only flips the active id without applying the look.
-    await Promise.all(
-      profileChain(state, profileId).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
-    );
+    await ensureAllBuiltinProfiles();
     // Re-read live values/state after the await so a concurrent
     // settings change during the load is not clobbered.
     const values = getSettingsValues();

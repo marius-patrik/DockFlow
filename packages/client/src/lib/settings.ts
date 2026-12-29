@@ -62,7 +62,11 @@ import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-ms';
 import { resolveScheduledTheme } from '@/lib/theme-schedule/resolve-scheduled-theme';
-import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/lib/theme-stack';
+import {
+  ensureAllBuiltinProfiles,
+  parseProfileState,
+  resolveThemedValues,
+} from '@/lib/theme-stack';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
@@ -236,7 +240,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const profileState = parseProfileState(rawValues['appearance.profileState']);
   // Lazy built-in profile layers: stored live values carry the resolved
   // look until they arrive, then re-resolve against the real documents.
-  void ensureStackProfiles(profileState).then((loaded) => {
+  void ensureAllBuiltinProfiles().then((loaded) => {
     if (loaded) applySettings(rawValues);
   });
   const values = resolveThemedValues(rawValues, profileState);

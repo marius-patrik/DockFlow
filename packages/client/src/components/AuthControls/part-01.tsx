@@ -59,10 +59,9 @@ import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useSyncState } from '@/lib/sync-status';
 import {
   allProfiles,
-  ensureBuiltinProfile,
+  ensureAllBuiltinProfiles,
   parseProfileState,
   profileActivationPatch,
-  profileChain,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -324,11 +323,7 @@ export function AccountMenu({
             <DropdownMenuItem
               key={profile.manifest.id}
               onClick={async () => {
-                await Promise.all(
-                  profileChain(profileState, profile.manifest.id).map((entry) =>
-                    ensureBuiltinProfile(entry.manifest.id),
-                  ),
-                );
+                await ensureAllBuiltinProfiles();
                 const previous = getSettingsValues();
                 const patch = profileActivationPatch(previous, profileState, profile.manifest.id);
                 if (patch) applyProfilePatchWithUndo(previous, patch, profile.manifest.label);

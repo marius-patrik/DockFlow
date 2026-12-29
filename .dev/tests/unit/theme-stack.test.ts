@@ -282,6 +282,47 @@ describe('settings per profile', () => {
     expect(buckets.dockflow?.['appearance.sidebarPosition']).toBeUndefined();
   });
 
+  test('poisoned bucket renders its own profile and is repaired in place', () => {
+    // Bucket captured from the macOS live look before the
+    // incomplete-base guard: most managed keys are macOS resolved
+    // values verbatim. Switching to Dockflow must render Dockflow,
+    // keep the non-managed preference, and persist a clean bucket.
+    const macos = activate({}, 'macos');
+    const macosState = parseProfileState(macos['appearance.profileState']);
+    const poisonedBucket = {
+      ...macosState.base,
+      'explorer.favourites': ['notes'],
+    };
+    const stored: Record<string, unknown> = {
+      ...macos,
+      'appearance.profileState': {
+        ...macosState,
+        settingsByProfile: { dockflow: poisonedBucket },
+      },
+    };
+    // Already sitting in the poisoned profile: load-time resolution
+    // renders Dockflow without needing a switch first.
+    const sittingState = parseProfileState(activate(stored, 'dockflow')['appearance.profileState']);
+    const sitting = { ...macos, 'appearance.profileState': sittingState };
+    expect(resolveThemedValues(sitting, sittingState)['general.pinnedPlacement']).toBe('sidebar');
+    const dockflow = activate(stored, 'dockflow');
+    const dockflowState = parseProfileState(dockflow['appearance.profileState']);
+    const effective = resolveThemedValues(dockflow, dockflowState);
+    expect(effective['appearance.material']).not.toBe(macos['appearance.material']);
+    expect(effective['general.pinnedPlacement']).toBe('sidebar');
+    expect(effective['appearance.sidebarPosition']).toBe('right');
+    expect(effective['explorer.favourites']).toEqual(['notes']);
+    expect(dockflowState.settingsByProfile.dockflow).toEqual({
+      'explorer.favourites': ['notes'],
+    });
+    // Leaving and returning keeps rendering Dockflow: the capture on
+    // the way out stores no macOS look either.
+    const back = activate(activate(dockflow, 'windows'), 'dockflow');
+    const backState = parseProfileState(back['appearance.profileState']);
+    expect(resolveThemedValues(back, backState)['general.pinnedPlacement']).toBe('sidebar');
+    expect(backState.settingsByProfile.dockflow?.['appearance.material']).toBeUndefined();
+  });
+
   test('non-managed settings and extras are scoped per profile', () => {
     let values = activate({ 'general.language': 'en' }, 'vscode');
     values = {
