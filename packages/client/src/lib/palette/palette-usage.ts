@@ -16,6 +16,7 @@ export function loadPaletteUsage(): PaletteUsage {
     const parsed = JSON.parse(raw) as PaletteUsage;
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
+    // Storage unavailable or corrupt (private mode): frecency is best-effort.
     return {};
   }
 }

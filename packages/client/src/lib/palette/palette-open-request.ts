@@ -24,6 +24,7 @@ export function consumePendingPaletteQuery(): string | null {
     sessionStorage.removeItem(STORAGE_KEY);
     return query;
   } catch {
+    // sessionStorage unavailable (private mode): no pending request to consume.
     return null;
   }
 }

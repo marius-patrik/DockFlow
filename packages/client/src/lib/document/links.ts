@@ -76,6 +76,7 @@ function normalizeFileHref(address: string): string | null {
     try {
       return new URL(value).href;
     } catch {
+      // Malformed file: URL typed by the user: not a link.
       return null;
     }
   }
@@ -108,6 +109,7 @@ function normalizeWebHref(address: string): string | null {
     if (!['http:', 'https:', 'ftp:'].includes(url.protocol)) return null;
     return url.href;
   } catch {
+    // Malformed URL typed by the user: not a link.
     return null;
   }
 }

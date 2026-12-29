@@ -179,6 +179,11 @@ if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/st
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
 if (inSection('static'))
   await run('settings dead keys', ['bun', '.dev/scripts/settings-dead-keys.ts']);
+// Silent-catch gate (PLAN row 41): triaged scopes stay at zero silent
+// catch / fire-and-forget; each tranche adds its scope in
+// silent-catch.ts GATED_SCOPES. Bare scanner run measures the remainder.
+if (inSection('static'))
+  await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in .dev/scripts/dead-code.ts so the CI "Dead code" job and this

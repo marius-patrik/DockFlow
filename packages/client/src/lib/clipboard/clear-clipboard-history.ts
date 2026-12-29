@@ -1,3 +1,4 @@
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { clipboardHistoryState } from './clipboard-history-state';
 import { emitClipboardHistoryChange } from './emit-clipboard-history-change';
 import { reconcileClipboardSync } from './reconcile-clipboard-sync';
@@ -14,24 +15,27 @@ export function clearClipboardHistory(keepPinned = true) {
   saveLocalClipboardHistory();
   emitClipboardHistoryChange();
   if (clipboardHistoryState.syncHandler) {
-    void reconcileClipboardSync(
-      clipboardHistoryState.syncHandler.clear(keepPinned),
-      () => {
-        const present = new Set(clipboardHistoryState.items.map((item) => item.localId));
-        const restore = removed.filter(({ item }) => !present.has(item.localId));
-        if (restore.length === 0) return false;
-        for (const { item, index } of restore) {
-          clipboardHistoryState.items.splice(
-            Math.min(index, clipboardHistoryState.items.length),
-            0,
-            item,
-          );
-        }
-        saveLocalClipboardHistory();
-        emitClipboardHistoryChange();
-        return true;
-      },
-      () => syncFailedToast('clear clipboard history'),
+    fireAndForget(
+      'clear clipboard history sync',
+      reconcileClipboardSync(
+        clipboardHistoryState.syncHandler.clear(keepPinned),
+        () => {
+          const present = new Set(clipboardHistoryState.items.map((item) => item.localId));
+          const restore = removed.filter(({ item }) => !present.has(item.localId));
+          if (restore.length === 0) return false;
+          for (const { item, index } of restore) {
+            clipboardHistoryState.items.splice(
+              Math.min(index, clipboardHistoryState.items.length),
+              0,
+              item,
+            );
+          }
+          saveLocalClipboardHistory();
+          emitClipboardHistoryChange();
+          return true;
+        },
+        () => syncFailedToast('clear clipboard history'),
+      ),
     );
   }
 }

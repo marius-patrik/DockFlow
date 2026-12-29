@@ -30,6 +30,7 @@ export function consumePendingSettingsField(): SettingsFieldRequest | null {
     const parsed = JSON.parse(raw) as SettingsFieldRequest;
     return parsed.fieldKey ? parsed : null;
   } catch {
+    // sessionStorage unavailable (private mode): no pending request to consume.
     return null;
   }
 }

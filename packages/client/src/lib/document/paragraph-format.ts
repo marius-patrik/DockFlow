@@ -40,6 +40,7 @@ export function normalizeTabStops(value: unknown): TabStop[] | null {
     try {
       raw = JSON.parse(raw);
     } catch {
+      // Invalid tab-stop JSON from an attribute: no stops to apply.
       return null;
     }
   }

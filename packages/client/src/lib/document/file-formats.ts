@@ -643,6 +643,7 @@ export function detectTextEncoding(bytes: Uint8Array): TextEncoding {
     new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     return 'utf-8';
   } catch {
+    // Fatal UTF-8 decode failed: that failure is the encoding probe's answer.
     return 'windows-1252';
   }
 }

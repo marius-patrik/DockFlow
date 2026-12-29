@@ -426,7 +426,11 @@ human only for irreversible risk.
   (`.dev/scripts/ratchets.ts` any/as/suppressions, silent-disabled submits, raw
   number inputs, profile-identity branches, shell hardcoded
   colours/arbitrary-px; styling literals and WCAG contrast failures
-  likewise zero). A nonzero count is a TODO item to fix, never a baseline
+  likewise zero). Silent catch/fire-and-forget is zero in the triaged
+  scopes of `.dev/scripts/silent-catch.ts`: a recovered failure is
+  surfaced via `reportCaughtError`/`fireAndForget` or carries a reason
+  comment at the site, and each triage tranche adds its scope to the
+  gate. A nonzero count is a TODO item to fix, never a baseline
   to pin. Arbitrary-number gates (file-size, coverage %, bundle/latency
   budgets) do not exist — measure and report, do the best. Size/complexity
   limits warn only; one function per file is the convention (gate is a PLAN TODO row). Docs update in the

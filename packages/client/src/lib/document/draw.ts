@@ -679,6 +679,7 @@ export function parseInkMl(xml: string): DocumentDrawing {
     try {
       base = JSON.parse(unesc(drawingMeta[1] ?? '')) as Record<string, unknown>;
     } catch {
+      // Foreign/corrupt drawing metadata: strokes below still import as ink.
       base = {};
     }
   }
@@ -691,6 +692,7 @@ export function parseInkMl(xml: string): DocumentDrawing {
       try {
         meta = JSON.parse(unesc(metaMatch[1] ?? '')) as Record<string, unknown>;
       } catch {
+        // Foreign/corrupt trace metadata: the trace points still import.
         meta = {};
       }
     }

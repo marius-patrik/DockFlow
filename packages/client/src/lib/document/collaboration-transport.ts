@@ -41,6 +41,7 @@ export function parseCollaborationClientMessage(raw: string): CollaborationClien
   try {
     parsed = JSON.parse(raw) as unknown;
   } catch {
+    // Junk frame from a peer: drop it (null is the parse contract).
     return null;
   }
   if (typeof parsed !== 'object' || parsed === null) return null;

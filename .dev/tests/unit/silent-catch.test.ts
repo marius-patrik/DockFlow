@@ -1,0 +1,84 @@
+import { describe, expect, test } from 'bun:test';
+import { isGated, scanSource, summarize } from '../../scripts/silent-catch';
+
+/**
+ * PLAN row 41: the silent-catch scanner finds failures that vanish —
+ * empty catch, constant-fallback catch, `.catch(() => undefined)`,
+ * unhandled `void` fire-and-forget — and accepts the triaged forms:
+ * surfaced via report/log/throw, `ignoreCaughtError` with its reason,
+ * cleanup-only handling, and reason comments at the site.
+ */
+describe('silent-catch scanner (row 41)', () => {
+  test('finds each silent shape with its kind and line', () => {
+    const findings = scanSource(
+      'packages/client/src/lib/example.ts',
+      [
+        'export function a() { try { f(); } catch {} }',
+        'export function b() { try { return g(); } catch { return null; } }',
+        'export function c() { return h().catch(() => undefined); }',
+        'export function d() { void i(); }',
+      ].join('\n'),
+    );
+    expect(findings.map((f) => [f.line, f.kind])).toEqual([
+      [1, 'empty-catch'],
+      [2, 'catch-fallback'],
+      [3, 'promise-catch-empty'],
+      [4, 'void-fire-and-forget'],
+    ]);
+    expect(summarize(findings)).toEqual({
+      'empty-catch': 1,
+      'catch-fallback': 1,
+      'promise-catch-empty': 1,
+      'void-fire-and-forget': 1,
+    });
+  });
+
+  test('accepts surfaced, reasoned and cleanup handling', () => {
+    const findings = scanSource(
+      'packages/client/src/lib/example.ts',
+      [
+        'export function a() { try { f(); } catch (e) { reportCaughtError("a", e); } }',
+        'export function b() { try { f(); } catch (e) { ignoreCaughtError("b", e, "expected denial"); } }',
+        'export function c() { try { return g(); } catch { return null; } }',
+        // c above is silent; the forms below are the triaged ones.
+        'export function d() { try { f(); } catch { /* private mode: in-memory only */ } }',
+        'export function e() {',
+        '  // Best-effort mirror; the server copy stays authoritative.',
+        '  try { f(); } catch { return false; }',
+        '}',
+        'export function f2() { try { f(); } catch { clearTimeout(timer); pending.delete(id); } }',
+        'export function g2() { return h().catch((e) => { reportCaughtError("g", e); return null; }); }',
+        'export function h2() { void i().catch((e) => reportCaughtError("h", e)); }',
+        'export function i2() { fireAndForget("sync", i()); }',
+        'export function j() {',
+        '  // Fire-and-forget: the poll loop retries on its next tick.',
+        '  void i();',
+        '}',
+        'export function k() { try { f(); } catch (e) { throw new Error("wrapped", { cause: e }); } }',
+        'export const l = { send(data: string): void { f(data); } };',
+      ].join('\n'),
+    );
+    expect(findings.map((f) => [f.line, f.kind])).toEqual([[3, 'catch-fallback']]);
+  });
+
+  test('then rejection handler and object/array fallbacks are findings', () => {
+    const findings = scanSource(
+      'packages/server/src/example.ts',
+      [
+        'export const a = p.then((v) => v, () => []);',
+        'export function b() { try { return g(); } catch { return { ok: false }; } }',
+        'export const c = p.catch(() => { /* offline: empty list is the UI state */ return []; });',
+      ].join('\n'),
+    );
+    expect(findings.map((f) => [f.line, f.kind])).toEqual([
+      [1, 'promise-catch-empty'],
+      [2, 'catch-fallback'],
+    ]);
+  });
+
+  test('gated scopes match by path prefix', () => {
+    expect(isGated('packages/client/src/lib/clipboard/sync-clipboard-add.ts')).toBe(true);
+    expect(isGated('packages/client/src/lib/document/links.ts')).toBe(true);
+    expect(isGated('packages/server/src/index.ts')).toBe(false);
+  });
+});
