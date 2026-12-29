@@ -46,7 +46,7 @@ function localDiagrams(): LocalDiagram[] {
  * puts the omnibar in panel context; picking Workspace puts it in Workspace
  * (global search) context. Searchable, grouped, current context as value.
  */
-export function LocationSwitcher() {
+export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const { data: session } = useSession();
@@ -148,7 +148,15 @@ export function LocationSwitcher() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="ghost" size="sm" className="h-7 max-w-56 gap-1.5 px-2 font-normal" />
+          <Button
+            variant="ghost"
+            size="sm"
+            className={
+              embedded
+                ? 'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] max-w-40 gap-1.5 rounded-(--omnibar-chip-radius) px-1.5 font-normal'
+                : 'h-7 max-w-56 gap-1.5 px-2 font-normal'
+            }
+          />
         }
       >
         {iconPosition === 'left' ? selectionIcon : null}

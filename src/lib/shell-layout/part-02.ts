@@ -185,7 +185,45 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // Migration (v7 -> v8): layout controls (Customize Layout menu) in
   // the status bar by default; removing/moving it afterwards sticks.
   appendOnce('layout-controls', 8);
-  return { version: 8, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
+  // Migration (v8 -> v9, Dockflow layout 2026-12-29): host selector
+  // moves into the account menu, location selector + chevron into the
+  // omnibar, omnibar into the titlebar after a separator and before
+  // the global toolbar, repo selector into the titlebar. Applied once;
+  // every element can be moved back in shell layout edit mode.
+  if (!(typeof raw.version === 'number' && raw.version >= 9)) {
+    const take = (elementId: string) => {
+      for (const { id } of SHELL_REGIONS) {
+        const index = regions[id].findIndex((entry) => entry.elementId === elementId);
+        if (index >= 0) return regions[id].splice(index, 1)[0];
+      }
+      return undefined;
+    };
+    take('host-switcher');
+    take('location-switcher');
+    // Decorative chevrons that separated host/repo/location in the bar.
+    regions.statusbar = regions.statusbar.filter(
+      (entry) => !entry.elementId.startsWith('chevron-'),
+    );
+    const repo = take('repo-selector');
+    if (repo) {
+      const menubarIndex = regions.titlebar.findIndex((entry) => entry.elementId === 'menubar');
+      regions.titlebar.splice(menubarIndex + 1, 0, repo);
+    }
+    const omnibar = take('omnibar');
+    if (omnibar) {
+      const toolbarIndex = regions.titlebar.findIndex(
+        (entry) => entry.elementId === 'toolbar-actions',
+      );
+      const at = toolbarIndex >= 0 ? toolbarIndex : regions.titlebar.length;
+      regions.titlebar.splice(
+        at,
+        0,
+        createShellInstance('separator', 'titlebar', { instanceId: 'separator@titlebar' }),
+        { ...omnibar, flexGrow: 1 },
+      );
+    }
+  }
+  return { version: 9, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {
