@@ -41,10 +41,7 @@ describe('production bar', () => {
   });
 
   test('a fully checked performance section meets the latency criterion', () => {
-    const markdown = COMPLETE.replace(
-      '## 3. States\n- [x] a',
-      '## 3. States\n- [x] a\n- [ ] b',
-    );
+    const markdown = COMPLETE.replace('## 3. States\n- [x] a', '## 3. States\n- [x] a\n- [ ] b');
     const latency = productionBarVerdict(parseChecklistSections(markdown)).find((result) =>
       result.name.includes('latency'),
     );
