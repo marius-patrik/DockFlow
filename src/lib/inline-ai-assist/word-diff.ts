@@ -22,10 +22,13 @@ export function wordDiff(original: string, suggestion: string): WordDiffSegment[
   );
   for (let i = a.length - 1; i >= 0; i -= 1) {
     for (let j = b.length - 1; j >= 0; j -= 1) {
-      lengths[i][j] =
-        a[i] === b[j]
-          ? (lengths[i + 1]?.[j + 1] ?? 0) + 1
-          : Math.max(lengths[i + 1]?.[j] ?? 0, lengths[i]?.[j + 1] ?? 0);
+      const row = lengths[i];
+      if (row) {
+        row[j] =
+          a[i] === b[j]
+            ? (lengths[i + 1]?.[j + 1] ?? 0) + 1
+            : Math.max(lengths[i + 1]?.[j] ?? 0, lengths[i]?.[j + 1] ?? 0);
+      }
     }
   }
   const segments: WordDiffSegment[] = [];

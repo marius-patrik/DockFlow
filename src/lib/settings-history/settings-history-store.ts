@@ -10,17 +10,17 @@ const STORAGE_KEY = 'dockflow-settings-history-v1';
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
-function defaultStorage(): StorageLike | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    return null;
+export function loadSettingsHistory(storage?: StorageLike | null): SettingsChange[] {
+  // An injected storage is the whole store (tests, alternate hosts);
+  // the default path reads the account-scoped mirror so one account's
+  // history never surfaces under another.
+  if (storage !== undefined) {
+    try {
+      return parseSettingsHistory(storage?.getItem(STORAGE_KEY) ?? null);
+    } catch {
+      return [];
+    }
   }
-}
-
-export function loadSettingsHistory(
-  storage: StorageLike | null = defaultStorage(),
-): SettingsChange[] {
   return parseSettingsHistory(readScopedMirror(STORAGE_KEY));
 }
 
@@ -29,7 +29,7 @@ export function recordSettingsHistory(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
   source: SettingsChange['source'],
-  storage: StorageLike | null = defaultStorage(),
+  storage?: StorageLike | null,
   at: string = new Date().toISOString(),
 ): SettingsChange[] {
   // Layer attribution reads the stack base the change lands on: the
@@ -42,7 +42,8 @@ export function recordSettingsHistory(
     profileBase,
   });
   try {
-    writeScopedMirror(STORAGE_KEY, JSON.stringify(next));
+    if (storage !== undefined) storage?.setItem(STORAGE_KEY, JSON.stringify(next));
+    else writeScopedMirror(STORAGE_KEY, JSON.stringify(next));
   } catch {
     // History is best-effort; a full/blocked store never blocks saving.
   }

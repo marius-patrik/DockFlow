@@ -328,7 +328,11 @@ export function FileTree({
         setInlineEdit({ kind: 'rename', entry: state.entry, value: state.entry.name });
         return;
       }
-      const kind = state.kind === 'create-file' ? 'file' : 'folder';
+      // Const alias: narrowing a captured parameter resets inside the
+      // fetch closure below, so bind the create variant once.
+      const createState = state;
+      if (createState.kind !== 'create-file' && createState.kind !== 'create-folder') return;
+      const kind = createState.kind === 'create-file' ? 'file' : 'folder';
       const activeFileName = selectedFile?.split('/').pop();
       const generic =
         incrementalNaming === 'disabled'
@@ -338,11 +342,13 @@ export function FileTree({
             : kind === 'file'
               ? suggestFileName({ activeFileName })
               : suggestFolderName();
-      setInlineEdit({ kind: state.kind, parentPath: state.parentPath, value: generic });
+      setInlineEdit({ kind: createState.kind, parentPath: createState.parentPath, value: generic });
       if (incrementalNaming !== 'disabled') {
         void queryClient
           .fetchQuery(
-            trpc.files.list.queryOptions(state.parentPath ? { path: state.parentPath } : {}),
+            trpc.files.list.queryOptions(
+              createState.parentPath ? { path: createState.parentPath } : {},
+            ),
           )
           .then((data) => {
             const suggestion =
@@ -353,9 +359,9 @@ export function FileTree({
                   : suggestFolderName(data.entries);
             setInlineEdit((current) =>
               current &&
-              current.kind === state.kind &&
+              current.kind === createState.kind &&
               'parentPath' in current &&
-              current.parentPath === state.parentPath &&
+              current.parentPath === createState.parentPath &&
               current.value === generic
                 ? { ...current, value: suggestion }
                 : current,

@@ -73,7 +73,6 @@ export {
   openPanel,
   openPanelInGroup,
   openSearchEditor,
-  openTerminalSession,
   reopenClosedEditor,
   splitPanel,
   splitPanelById,

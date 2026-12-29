@@ -255,7 +255,7 @@ export function MaterialProperties({
             onClick={() => {
               if (!libraryName) {
                 setLibraryError(t('materialPresetRequired'));
-                document.getElementById(libraryId)?.focus();
+                globalThis.document.getElementById(libraryId)?.focus();
                 return;
               }
               onCreate(libraryName);

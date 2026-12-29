@@ -47,10 +47,12 @@ describe('optical icon stroke (UX §14)', () => {
 describe('profile Easter eggs (UX §14)', () => {
   test('every built-in profile resolves to the egg its manifest ships', () => {
     for (const profile of BUILTIN_PROFILES) {
-      expect(profile.manifest.eggKey).toBeTruthy();
+      const eggKey = profile.manifest.eggKey;
+      expect(eggKey).toBeTruthy();
+      if (!eggKey) throw new Error(`built-in profile ${profile.manifest.id} ships no eggKey`);
       expect(resolveProfileEgg(profile.manifest.id, BUILTIN_PROFILES)).toEqual({
         id: profile.manifest.id,
-        eggKey: profile.manifest.eggKey,
+        eggKey,
       });
     }
   });

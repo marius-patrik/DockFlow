@@ -183,23 +183,23 @@ function PanelIconWithTheme({ panelId, ...props }: IconProps & { panelId: PanelI
   const { animateOnHover, ...iconProps } = props;
   const sizedByClass =
     props.className !== undefined && /(?:^|[\s:])(?:size-|[hw]-)/.test(props.className);
+  // Animated pack optical-adjusts inside AnimatedIcon; the static
+  // glyph gets the same factor here so packs match (UX §14). An
+  // unresolvable width omits the prop entirely (exactOptionalPropertyTypes).
+  const effectiveStrokeWidth = isStatic
+    ? opticalIconStrokeWidth({
+        strokeWidth: props.strokeWidth ?? theme.strokeWidth,
+        size,
+        className: props.className,
+      })
+    : (props.strokeWidth ?? theme.strokeWidth);
   return (
     <Icon
       {...iconProps}
-      {...(isStatic ? {} : { animateOnHover })}
+      {...(!isStatic && animateOnHover !== undefined ? { animateOnHover } : {})}
       size={size}
       className={cn(!sizedByClass && iconSizeTokenClass(size), props.className)}
-      strokeWidth={
-        // Animated pack optical-adjusts inside AnimatedIcon; the static
-        // glyph gets the same factor here so packs match (UX §14).
-        isStatic
-          ? opticalIconStrokeWidth({
-              strokeWidth: props.strokeWidth ?? theme.strokeWidth,
-              size,
-              className: props.className,
-            })
-          : (props.strokeWidth ?? theme.strokeWidth)
-      }
+      {...(effectiveStrokeWidth !== undefined ? { strokeWidth: effectiveStrokeWidth } : {})}
       style={{ ...colorStyle, ...props.style }}
     />
   );

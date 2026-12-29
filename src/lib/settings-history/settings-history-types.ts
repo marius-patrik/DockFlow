@@ -8,8 +8,9 @@ export type SettingsLayer = 'default' | 'profile' | 'user';
  * layer attribution existed simply lack it. */
 export interface SettingsChange {
   key: string;
-  before: unknown;
-  after: unknown;
+  /** Absent on entries recorded before before/after snapshots existed. */
+  before?: unknown;
+  after?: unknown;
   at: string;
   source: 'preferences' | 'app';
   layer?: SettingsLayer;

@@ -5,7 +5,8 @@ import { PanelError, PanelLoading } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
-import { buildErDiagram } from '@/lib/panel-ux/build-er-diagram';
+import { buildErDiagram, ER_HEADER_HEIGHT, ER_ROW_HEIGHT } from '@/lib/panel-ux/build-er-diagram';
+import { ER_DIAGRAM_EDGE_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -49,7 +50,7 @@ export function ErDiagramTab({
     const node = nodeByName.get(table);
     if (!node) return 0;
     const index = node.columns.findIndex((entry) => entry.name === column);
-    return node.y + 28 + Math.max(0, index) * 18 + 9;
+    return node.y + ER_HEADER_HEIGHT + Math.max(0, index) * ER_ROW_HEIGHT + ER_ROW_HEIGHT / 2;
   };
 
   return (
@@ -108,7 +109,7 @@ export function ErDiagramTab({
                   d={`M ${x1} ${y1} C ${x1 - mid} ${y1}, ${x2 + mid} ${y2}, ${x2} ${y2}`}
                   fill="none"
                   stroke="var(--border)"
-                  strokeWidth={1.5}
+                  strokeWidth={ER_DIAGRAM_EDGE_STROKE_WIDTH}
                 />
               );
             })}
@@ -133,7 +134,8 @@ export function ErDiagramTab({
               {node.columns.map((column) => (
                 <div
                   key={column.name}
-                  className="flex h-[18px] items-center gap-1 px-2 font-mono text-[11px] leading-[18px]"
+                  className="flex items-center gap-1 px-2 font-mono text-caption leading-flat"
+                  style={{ height: ER_ROW_HEIGHT }}
                 >
                   {column.primaryKey ? <KeyRound className="size-3 shrink-0" /> : null}
                   {column.foreignKey ? <Link2 className="size-3 shrink-0" /> : null}
