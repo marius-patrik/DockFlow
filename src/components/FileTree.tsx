@@ -47,6 +47,7 @@ import {
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { ChunkedRows } from './ChunkedRows';
 import { FileTreeDialog } from './FileTreeDialog';
 import { useFileTreeMutations } from './FileTreeMutations';
 import { DirectoryNode, NestedFileNode } from './FileTreeNodes';
@@ -757,10 +758,12 @@ export function FileTree({
               }}
             />
           ) : (
-            groupNestedEntries(
-              sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
-              nestingPatterns,
-            ).map(({ entry, nested }) => renderEntry(entry, 0, nested))
+            <ChunkedRows
+              rows={groupNestedEntries(
+                sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
+                nestingPatterns,
+              ).map(({ entry, nested }) => renderEntry(entry, 0, nested))}
+            />
           )}
         </div>
       </ScrollArea>
