@@ -80,6 +80,7 @@ export function useDiagramVisualEditor({
   const directionRef = useRef(direction);
   directionRef.current = direction;
   const extraLinesRef = useRef(initialModel.extraLines);
+  const commentsRef = useRef(initialModel.comments);
   const lastCommittedRef = useRef<VisualModel>(initialModel);
   const pastRef = useRef<VisualModel[]>([]);
   const futureRef = useRef<VisualModel[]>([]);
@@ -92,7 +93,8 @@ export function useDiagramVisualEditor({
       nextNodes = nodesRef.current,
       nextEdges = edgesRef.current,
       nextDirection = directionRef.current,
-    ) => fromRf(nextNodes, nextEdges, nextDirection, extraLinesRef.current),
+    ) =>
+      fromRf(nextNodes, nextEdges, nextDirection, extraLinesRef.current, commentsRef.current),
     [],
   );
 
@@ -161,6 +163,8 @@ export function useDiagramVisualEditor({
       setNodes(toRfNodes(model, selectedNodes));
       setEdges(toRfEdges(model, selectedEdges));
       setDirection(model.direction);
+      commentsRef.current = model.comments;
+      extraLinesRef.current = model.extraLines;
       lastCommittedRef.current = model;
       setHistoryVersion((version) => version + 1);
       onModelChange(model);

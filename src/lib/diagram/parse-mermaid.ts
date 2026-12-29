@@ -344,7 +344,10 @@ export function parseMermaid(code: string): ParseResult {
 
   if (!headerSeen) {
     // Empty / comment-only code opens as a blank visual canvas.
-    if (detectDiagramType(code) === '') return { kind: 'flowchart', model, warnings };
+    if (detectDiagramType(code) === '') {
+      applyMetadata(model, metadata);
+      return { kind: 'flowchart', model, warnings };
+    }
     return { kind: 'other', diagramType: detectDiagramType(code) };
   }
 
@@ -426,6 +429,27 @@ function parseNodeEdgeStatement(
 function applyMetadata(model: VisualModel, metadata: VisualMetadata | null): Set<string> {
   const positioned = new Set<string>();
   if (!metadata) return positioned;
+  if (Array.isArray(metadata.c)) {
+    const comments = metadata.c
+      .filter(
+        (comment) =>
+          comment !== null &&
+          typeof comment === 'object' &&
+          typeof comment.id === 'string' &&
+          typeof comment.text === 'string' &&
+          comment.text.trim() !== '',
+      )
+      .slice(0, 200)
+      .map((comment) => ({
+        id: comment.id,
+        text: comment.text.slice(0, 2000),
+        nodeId: typeof comment.nodeId === 'string' ? comment.nodeId : undefined,
+        createdAt:
+          typeof comment.createdAt === 'string' ? comment.createdAt : new Date(0).toISOString(),
+        resolved: comment.resolved === true ? true : undefined,
+      }));
+    if (comments.length > 0) model.comments = comments;
+  }
   for (const node of model.nodes) {
     const saved = metadata.n?.[node.id];
     if (saved) {

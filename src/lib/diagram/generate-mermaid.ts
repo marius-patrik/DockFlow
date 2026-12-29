@@ -148,6 +148,7 @@ export function generateMermaid(model: VisualModel): string {
     edge.sourceHandle ?? null,
     edge.targetHandle ?? null,
   ]);
+  if (model.comments && model.comments.length > 0) metadata.c = model.comments;
   lines.push(`${METADATA_PREFIX}${JSON.stringify(metadata)}`);
   return `${lines.join('\n')}\n`;
 }

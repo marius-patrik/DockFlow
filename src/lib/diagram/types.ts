@@ -79,12 +79,26 @@ export interface DiagramEdge {
   targetHandle?: string | undefined;
 }
 
+/** A review comment on the diagram, optionally anchored to one node.
+ * Rides in the visual-metadata comment, so it persists with the code
+ * string locally and in Postgres with no schema change. */
+export interface DiagramComment {
+  id: string;
+  text: string;
+  /** Node the comment is anchored to; absent = whole diagram. */
+  nodeId?: string | undefined;
+  /** ISO timestamp the comment was added. */
+  createdAt: string;
+  resolved?: boolean | undefined;
+}
+
 export interface VisualModel {
   direction: Direction;
   nodes: DiagramNode[];
   edges: DiagramEdge[];
   /** Unparsed lines preserved verbatim (frontmatter, click, comments, …). */
   extraLines: string[];
+  comments?: DiagramComment[] | undefined;
 }
 
 export type ParseResult =

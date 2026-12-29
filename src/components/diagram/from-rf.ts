@@ -1,14 +1,16 @@
-import type { Direction, VisualModel } from '@/lib/diagram-model';
+import type { DiagramComment, Direction, VisualModel } from '@/lib/diagram-model';
 import type { DEdge, DNode } from './diagram-types';
 export function fromRf(
   nodes: DNode[],
   edges: DEdge[],
   direction: Direction,
   extraLines: string[],
+  comments?: DiagramComment[],
 ): VisualModel {
   return {
     direction,
     extraLines,
+    comments,
     nodes: nodes.map((node) => ({
       id: node.id,
       label: node.data.label,

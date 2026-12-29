@@ -1,4 +1,4 @@
-import type { EdgeLine, EdgeRouting, ShapeKind } from './types';
+import type { DiagramComment, EdgeLine, EdgeRouting, ShapeKind } from './types';
 
 export const METADATA_PREFIX = '%% dockflow:visual ';
 
@@ -12,4 +12,6 @@ export interface VisualMetadata {
   f?: Record<string, number>;
   /** Per-edge (by index) [routing, line, sourceHandle, targetHandle] */
   e?: Array<[EdgeRouting, EdgeLine, string | null, string | null]>;
+  /** Review comments (whole-diagram or node-anchored). */
+  c?: DiagramComment[];
 }
