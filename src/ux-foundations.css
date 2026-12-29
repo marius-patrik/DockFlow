@@ -192,16 +192,93 @@ html {
 ) {
   scale: var(--pressed-scale);
 }
-/* §9: drag ghost never intercepts the pointer; the drop indicator
-   eases between targets instead of snapping. Reduced-motion collapse
-   in index.css already zeroes these durations. */
+/* §9 drag feedback: the ghost lifts (scale + shadow + opacity, all
+   theme tokens) and never intercepts the pointer; drop targets ease
+   between states on the move tokens; validity is colour + style
+   (invalid = dashed destructive + not-allowed cursor, never colour
+   alone); insertion placement draws the line on the landing edge;
+   snap guides mark the edge a dragged panel/window will snap to.
+   Reduced-motion collapse in index.css zeroes these durations. */
 [data-drag-ghost] {
   pointer-events: none;
+  opacity: var(--drag-ghost-opacity);
+  scale: var(--drag-lift-scale);
+  box-shadow: var(--drag-lift-shadow);
+  transition:
+    scale var(--motion-duration-move) var(--motion-ease-move),
+    opacity var(--motion-duration-move) var(--motion-ease-move);
 }
 [data-drop-indicator] {
   transition:
-    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
-    background-color var(--motion-duration-fast) var(--motion-ease-standard);
+    box-shadow var(--motion-duration-move) var(--motion-ease-move),
+    background-color var(--motion-duration-move) var(--motion-ease-move);
+}
+[data-drop-indicator][data-drop-validity="invalid"] {
+  box-shadow: inset 0 0 0 var(--drop-indicator-width) var(--drop-invalid-color);
+  background-color: color-mix(in oklch, var(--drop-invalid-color) 12%, transparent);
+  outline: var(--drop-indicator-width) dashed var(--drop-invalid-color);
+  outline-offset: calc(-1 * var(--drop-indicator-width));
+  cursor: not-allowed;
+}
+[data-drop-indicator][data-drop-placement="before"] {
+  box-shadow: inset 0 var(--drag-insertion-width) 0 0 var(--drop-indicator-color);
+}
+[data-drop-indicator][data-drop-placement="after"] {
+  box-shadow: inset 0 calc(-1 * var(--drag-insertion-width)) 0 0 var(--drop-indicator-color);
+}
+[data-drop-indicator][data-drop-placement="before-inline"] {
+  box-shadow: inset var(--drag-insertion-width) 0 0 0 var(--drop-indicator-color);
+}
+[data-drop-indicator][data-drop-placement="after-inline"] {
+  box-shadow: inset calc(-1 * var(--drag-insertion-width)) 0 0 0 var(--drop-indicator-color);
+}
+[data-snap-guide] {
+  position: absolute;
+  z-index: 60;
+  pointer-events: none;
+  background-color: var(--snap-guide-color);
+  opacity: 0.9;
+}
+[data-snap-guide="top"],
+[data-snap-guide="bottom"] {
+  left: 0;
+  right: 0;
+  height: var(--snap-guide-width);
+}
+[data-snap-guide="top"] {
+  top: 0;
+}
+[data-snap-guide="bottom"] {
+  bottom: 0;
+}
+[data-snap-guide="left"],
+[data-snap-guide="right"] {
+  top: 0;
+  bottom: 0;
+  width: var(--snap-guide-width);
+}
+[data-snap-guide="left"] {
+  left: 0;
+}
+[data-snap-guide="right"] {
+  right: 0;
+}
+/* Dockview tab drag: ghost lifts like every other drag ghost, the
+   source tab dims, and the dropzone selection (the snap zone a panel
+   lands in) eases on opacity with a snap-guide edge instead of
+   transitioning layout properties. */
+.dv-tab-ghost-drag {
+  opacity: var(--drag-ghost-opacity);
+  scale: var(--drag-lift-scale);
+  box-shadow: var(--drag-lift-shadow);
+  pointer-events: none;
+}
+.dv-tab--dragging {
+  opacity: var(--drag-ghost-opacity);
+}
+.dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection {
+  transition: opacity var(--motion-duration-move) var(--motion-ease-move);
+  border: var(--snap-guide-width) solid var(--snap-guide-color);
 }
 
 /* §6 elevation/divider completion (TODO row 41): every floating

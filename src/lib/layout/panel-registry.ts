@@ -17,6 +17,8 @@ import {
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
+import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
+import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
 import {
   isTerminalPanelId,
@@ -335,7 +337,18 @@ function RegistryPanel(props: IDockviewPanelProps) {
   const resolved = panelSourceForId(props.api.id);
   return createElement(
     'div',
-    { className: 'flex h-full min-h-0 flex-col', 'data-panel-id': props.api.id },
+    {
+      className: 'flex h-full min-h-0 flex-col',
+      'data-panel-id': props.api.id,
+      // Spatial continuity (UX §9): a panel opened from a dock icon,
+      // tab or button grows from that control. Layout restores and
+      // programmatic opens have no fresh origin and mount still.
+      ref: (element: HTMLDivElement | null) => {
+        if (!element) return;
+        const origin = takeMotionOrigin(props.api.id);
+        if (origin) animatePanelOrigin({ element, origin, direction: 'enter' });
+      },
+    },
     createElement(PanelToolbar, { panelId: props.api.id }),
     createElement(
       'div',

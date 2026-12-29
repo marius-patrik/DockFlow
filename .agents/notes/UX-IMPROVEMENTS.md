@@ -722,11 +722,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 9. Motion & micro-interactions
 
-- [ ] **P0** Motion system: named durations/easings (enter/exit/move),
+- [x] **P0** Motion system: named durations/easings (enter/exit/move),
   transform/opacity only, 60 fps on panel/tab/menu transitions —
-  accept: frame-time trace in verify. (Named
-  `--motion-duration-{fast,base,slow}` + ease tokens drive shell
-  transitions, gate-tested 2026-12-28; frame-time trace remains.)
+  accept: frame-time trace in verify. (Done 2026-12-29: semantic
+  `--motion-duration-{enter,exit,move}` + `--motion-ease-{enter,exit,move}`
+  role tokens in the theme registry, chaining to the fast/base/slow
+  scale until a profile pins them; menu/dialog transient layers read
+  enter/exit, drag/drop reads move; panel keyframes are
+  transform/opacity only, unit-tested. `scripts/latency-check.ts`
+  segments its rAF trace per panel-open/tab-switch/menu-open
+  transition and reports median/p95/max/fps/60fps-share in verify's
+  headless shard (`frameTraceStats`, unit-tested).)
 - [x] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
   (icons, dock magnification, panel transitions, chat streaming) —
   verified 2026-12-27 (UX phase 5, `.agents/notes/plans/ux-phase5.md`): one
@@ -735,11 +741,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   CSS motion collapses via the `html[data-motion]` block in
   index.css; resolver truth table unit-tested (5/5). Headless
   screenshot pending a quieter VM.
-- [ ] **P1** Spatial continuity: panels/menus/dialogs animate from their
-  origin (tab, button, dock icon); closing reverses. (Menus, popovers,
-  selects and tooltips animate from their anchor origin
-  (`origin-(--transform-origin)` + side-aware slide/zoom, closing
-  reverses); panel/dock-icon origin remains.)
+- [x] **P1** Spatial continuity: panels/menus/dialogs animate from their
+  origin (tab, button, dock icon); closing reverses. (Done 2026-12-29:
+  menus/popovers/selects/tooltips animate from their anchor origin;
+  a capture-phase origin recorder (`src/lib/motion-origin/`) remembers
+  the dock icon/tab/button pressed, panels grow from it on open and
+  shrink back into their tab on close, dialogs pivot on the opening
+  button for both enter and exit. Style is the `appearance.panelMotion`
+  setting (fade-zoom/fade/slide/none), duration/easing/scale/offset are
+  Motion theme vars, reduced motion is instant. Unit-tested origin
+  math, keyframe reversal and store freshness; specimen screenshot
+  `~/workspace/screenshots/todo19-motion/specimen.png`.)
 - [x] **P1** Hover/pressed/selected states on every control within one
   frame; optimistic pressed feedback before async work. (Done
   2026-12-28: `--pressed-scale` defaulted to 1 — no pressed feedback
@@ -747,12 +759,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   tab/menuitem/option, `touch-action: manipulation` + no tap flash
   so touch feedback lands in-frame, profiles may restyle inline.
   Gate-tested.)
-- [ ] **P1** Drag feedback: lift, shadow, insertion line, snap guides,
+- [x] **P1** Drag feedback: lift, shadow, insertion line, snap guides,
   cancel returns smoothly; drop targets highlight by validity.
-  (Ghost opacity + drop-indicator outline/fill/dashed styles exist;
-  ghost no longer intercepts the pointer and the indicator eases
-  between targets, 2026-12-28. Lift/shadow/snap-guide/cancel audit
-  remains.)
+  (Done 2026-12-29: drag ghosts lift via `--drag-lift-scale` +
+  `--drag-lift-shadow` + ghost opacity on shell DragOverlay, pinned
+  reorder, file-tree row and Dockview tab ghost; insertion line on
+  the landing edge for pinned reorder; snap guides on shell-region
+  drag-over and the Dockview dropzone selection edge (opacity/move
+  tokens, no layout-property transition); shell drag cancel/drop
+  returns on the move tokens via DragOverlay dropAnimation; invalid
+  file-drop targets highlight dashed destructive with not-allowed
+  cursor, distinct from valid. All values are theme tokens;
+  unit-tested attrs + CSS wiring; specimen screenshot above.)
 - [x] **P2** Subtle ambient motion only where it signals state (streaming
   caret, recording, sync) — nothing loops decoratively. (Done
   2026-12-28 audit: looping animations are spin/pulse/ping progress

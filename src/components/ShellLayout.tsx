@@ -39,6 +39,8 @@ import {
 } from '@/lib/shell-layout';
 import { addShellElement } from '@/lib/shell-layout-actions';
 import { isStatusItemVisible, parseHiddenStatusItems } from '@/lib/status-items';
+import { computedThemeVar } from '@/lib/theme';
+import { parseMotionDurationMs } from '@/lib/window-minimize/parse-motion-duration-ms';
 import { useAppStore } from '@/store/app-store';
 
 export { removeShellElementInstance } from '@/lib/shell-layout-actions';
@@ -290,6 +292,14 @@ export function ShellRegion({
         region === 'sidebar' ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'
       } ${editMode && isOver ? 'bg-primary/5' : ''} ${className}`}
     >
+      {editMode && isOver ? (
+        <>
+          <span data-snap-guide="top" aria-hidden />
+          <span data-snap-guide="bottom" aria-hidden />
+          <span data-snap-guide="left" aria-hidden />
+          <span data-snap-guide="right" aria-hidden />
+        </>
+      ) : null}
       {editMode ? (
         <span className="pointer-events-none absolute top-0 left-1 z-30 -translate-y-1/2 rounded bg-primary px-1 text-micro font-medium tracking-wide text-primary-foreground uppercase">
           {label}
@@ -494,9 +504,24 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       onDragCancel={onDragCancel}
     >
       {children}
-      <DragOverlay>
+      <DragOverlay
+        dropAnimation={{
+          // Cancel/drop returns smoothly to the origin on the move
+          // tokens (UX §9); reduced motion collapses the duration via
+          // the same html[data-motion] stamp the CSS uses.
+          duration:
+            document.documentElement.dataset.motion === 'reduced' ||
+            document.documentElement.dataset.motion === 'off'
+              ? 0
+              : parseMotionDurationMs(computedThemeVar('--motion-duration-move'), 180),
+          easing: computedThemeVar('--motion-ease-move') || 'cubic-bezier(0.4, 0, 0.2, 1)',
+        }}
+      >
         {activeDrag ? (
-          <div className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-(--menu-shadow)">
+          <div
+            data-drag-ghost
+            className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground"
+          >
             {activeDrag.label}
           </div>
         ) : null}

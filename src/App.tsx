@@ -36,6 +36,7 @@ import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
 import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 
@@ -195,6 +196,9 @@ function DockflowShell() {
 
   // Clipboard history capture (copy/cut/paste anywhere in the app).
   useEffect(() => installClipboardCapture(), []);
+  // Spatial continuity (UX §9): remember the dock/tab/button a panel
+  // or dialog opens from so it can animate from that control.
+  useEffect(() => installMotionOriginCapture(), []);
 
   // Warm panel chunks on idle so first panel opens are instant;
   // general.prefetchStrategy picks pinned (default) / recents / all / off.

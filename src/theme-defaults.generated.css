@@ -761,6 +761,12 @@
   --link-underline-offset: 2px;
   --pressed-scale: 1;
   --drag-ghost-opacity: 0.6;
+  --drag-lift-scale: 1.03;
+  --drag-lift-shadow: var(--shadow-lg);
+  --drop-invalid-color: var(--destructive);
+  --drag-insertion-width: 2px;
+  --snap-guide-color: var(--ring);
+  --snap-guide-width: 2px;
   --drop-indicator-color: var(--ring);
   --drop-indicator-width: 2px;
   /* States */
@@ -817,6 +823,9 @@
   --motion-duration-fast: 120ms;
   --motion-duration-base: 180ms;
   --motion-duration-slow: 260ms;
+  --motion-duration-enter: var(--motion-duration-base);
+  --motion-duration-exit: var(--motion-duration-fast);
+  --motion-duration-move: var(--motion-duration-base);
   --motion-duration-sidebar: var(--motion-duration-base);
   --motion-duration-dock: var(--motion-duration-base);
   --motion-duration-minimize: 320ms;
@@ -826,6 +835,9 @@
   --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-ease-dock: var(--motion-ease-spring);
+  --motion-ease-enter: var(--motion-ease-emphasized);
+  --motion-ease-exit: var(--motion-ease-standard);
+  --motion-ease-move: var(--motion-ease-standard);
   --motion-skeleton-duration: 2s;
   /* Agent */
   --agent-column-width: 48rem;

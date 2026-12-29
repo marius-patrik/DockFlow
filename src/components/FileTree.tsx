@@ -179,6 +179,7 @@ export function FileTree({
     : null;
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
+  const [invalidDropTargetPath, setInvalidDropTargetPath] = useState<string | null>(null);
   const workbench = resolveWorkbenchOptions({
     'workbench.treeIndent': useSetting('workbench.treeIndent'),
     'workbench.treeRenderIndentGuides': useSetting('workbench.treeRenderIndentGuides'),
@@ -281,6 +282,8 @@ export function FileTree({
 
   const treeDragAndDrop: TreeDragAndDrop = {
     dropTargetPath,
+    invalidDropTargetPath,
+    dragPath,
     onDragStartEntry: (event, entry) => {
       setDragPath(entry.path);
       event.dataTransfer.setData('application/x-dockflow-file', entry.path);
@@ -292,14 +295,17 @@ export function FileTree({
       if (!canDropFileEntry(dragPath, path).ok) {
         event.dataTransfer.dropEffect = 'none';
         setDropTargetPath((current) => (current === path ? null : current));
+        setInvalidDropTargetPath(path);
         return;
       }
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
+      setInvalidDropTargetPath(null);
       setDropTargetPath(path);
     },
     onDragLeaveFolder: (path) => {
       setDropTargetPath((current) => (current === path ? null : current));
+      setInvalidDropTargetPath((current) => (current === path ? null : current));
     },
     onDropOnFolder: (event, path) => {
       event.preventDefault();
@@ -307,6 +313,7 @@ export function FileTree({
       const from = event.dataTransfer.getData('application/x-dockflow-file') || dragPath;
       setDragPath(null);
       setDropTargetPath(null);
+      setInvalidDropTargetPath(null);
       if (from) moveEntryTo(from, path);
     },
   };
@@ -739,6 +746,7 @@ export function FileTree({
           onDragEnd={() => {
             setDragPath(null);
             setDropTargetPath(null);
+            setInvalidDropTargetPath(null);
           }}
           aria-expanded={nested.length > 0 ? nestedOpen : undefined}
           onMouseEnter={() => prefetchFile(entry)}
@@ -927,6 +935,7 @@ export function FileTree({
         const from = event.dataTransfer.getData('application/x-dockflow-file') || dragPath;
         setDragPath(null);
         setDropTargetPath(null);
+        setInvalidDropTargetPath(null);
         if (from) moveEntryTo(from, '');
       }}
       onPaste={(event) => {

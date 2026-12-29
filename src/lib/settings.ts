@@ -495,6 +495,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   for (const [key, dataset, fallback] of [
     ['appearance.menuMotion', 'menuMotion', 'fade-zoom'],
     ['appearance.dialogMotion', 'dialogMotion', 'fade-zoom'],
+    ['appearance.panelMotion', 'panelMotion', 'fade-zoom'],
     ['appearance.toastMotion', 'toastMotion', 'slide'],
   ] as const) {
     const raw = key in values ? merged[key] : previousValues[key];

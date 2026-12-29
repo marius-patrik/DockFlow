@@ -439,8 +439,30 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--drag-ghost-opacity': [
     {
+      area: 'ux-foundations.css',
+      count: 3,
+    },
+    {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--drag-insertion-width': [
+    {
+      area: 'ux-foundations.css',
+      count: 4,
+    },
+  ],
+  '--drag-lift-scale': [
+    {
+      area: 'ux-foundations.css',
+      count: 2,
+    },
+  ],
+  '--drag-lift-shadow': [
+    {
+      area: 'ux-foundations.css',
+      count: 2,
     },
   ],
   '--drop-indicator-background': [
@@ -451,6 +473,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--drop-indicator-color': [
     {
+      area: 'ux-foundations.css',
+      count: 4,
+    },
+    {
       area: 'index.css',
       count: 3,
     },
@@ -460,47 +486,21 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'index.css',
       count: 3,
     },
+    {
+      area: 'ux-foundations.css',
+      count: 3,
+    },
+  ],
+  '--drop-invalid-color': [
+    {
+      area: 'ux-foundations.css',
+      count: 3,
+    },
   ],
   '--editor-background': [
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--editor-group-header-tabs-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--editor-group-header-tabs-border': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--editor-widget-border': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--empty-state-opacity': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--error-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--floating-radius': [
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
 };

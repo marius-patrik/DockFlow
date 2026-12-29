@@ -154,6 +154,7 @@ export function DirectoryNode({
   const label = labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name;
   const decoration = decorationForPath?.(entry.path);
   const isDropTarget = dragAndDrop.dropTargetPath === entry.path;
+  const isInvalidDropTarget = dragAndDrop.invalidDropTargetPath === entry.path;
   const doubleClickExpand = expandMode === 'doubleClick';
 
   const row =
@@ -168,7 +169,9 @@ export function DirectoryNode({
         data-explorer-name={entry.name}
         {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
         data-tree-row
-        data-drop-indicator={isDropTarget || undefined}
+        data-drop-indicator={isDropTarget || isInvalidDropTarget || undefined}
+        data-drop-validity={isInvalidDropTarget ? 'invalid' : isDropTarget ? 'valid' : undefined}
+        data-drag-ghost={dragAndDrop.dragPath === entry.path || undefined}
         data-compact={compact || undefined}
         draggable
         onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}

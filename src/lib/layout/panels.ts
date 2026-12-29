@@ -21,6 +21,9 @@ import {
   SEARCH_EDITOR_PREFIX,
   TERMINAL_SESSION_COMPONENT,
 } from '@/lib/layout/panel-registry';
+import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
+import { findPanelMotionTarget } from '@/lib/motion-origin/find-panel-motion-target';
+import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
 import {
   closableTabIds,
   popClosedFile,
@@ -62,10 +65,28 @@ function recordClosedEditor(panel: { id: string } | undefined) {
   store.setClosedFiles(pushClosedFile(store.closedFiles, path));
 }
 
+const closingPanels = new Set<string>();
+
 export function closePanelById(id: string) {
-  recordClosedEditor(api?.getPanel(id));
-  api?.getPanel(id)?.api.close();
-  syncStore();
+  if (closingPanels.has(id)) return;
+  const panel = api?.getPanel(id);
+  if (!panel) return;
+  recordClosedEditor(panel);
+  const finish = () => {
+    closingPanels.delete(id);
+    panel.api.close();
+    syncStore();
+  };
+  // Closing reverses the opening path (UX §9): the panel shrinks back
+  // into its tab (or pinned button). Inactive/hidden panels and
+  // reduced motion close instantly inside animatePanelOrigin.
+  const { element, returnRect } = findPanelMotionTarget(id);
+  if (!element || !panel.api.isActive) {
+    finish();
+    return;
+  }
+  closingPanels.add(id);
+  animatePanelOrigin({ element, origin: returnRect, direction: 'exit', onDone: finish });
 }
 
 /** Pin/unpin a tab (own state: Dockview PinnedTabs is enterprise-only;
@@ -101,6 +122,18 @@ export function activatePanelById(id: string) {
   if (!panel) return;
   revealPanel(panel);
   syncStore();
+  animatePanelEnterFromOrigin(id);
+}
+
+/** An already-mounted panel revealed from its dock icon/tab grows
+ * from that control (UX §9); no fresh origin, no animation. */
+function animatePanelEnterFromOrigin(id: string) {
+  const origin = takeMotionOrigin(id);
+  if (!origin) return;
+  requestAnimationFrame(() => {
+    const { element } = findPanelMotionTarget(id);
+    if (element) animatePanelOrigin({ element, origin, direction: 'enter' });
+  });
 }
 
 /** Focus an editor group by 1-based number or 'last': activate its
@@ -281,6 +314,7 @@ export function openPanel(id: PanelId) {
     if (!isTerminalPanelId(id)) existing.api.setTitle(panelTitle(id));
     revealPanel(existing);
     syncStore();
+    animatePanelEnterFromOrigin(id);
     return;
   }
   const target = openTargetGroup();

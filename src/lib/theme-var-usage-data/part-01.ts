@@ -323,6 +323,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--background': [
     {
+      area: 'panels',
+      count: 13,
+    },
+    {
       area: 'components',
       count: 5,
     },
@@ -332,10 +336,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'lib',
-      count: 2,
-    },
-    {
-      area: 'panels',
       count: 2,
     },
   ],
@@ -372,7 +372,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border': [
     {
       area: 'components',
-      count: 10,
+      count: 11,
     },
     {
       area: 'index.css',
@@ -393,6 +393,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 16,
+    },
+    {
+      area: 'ux-foundations.css',
+      count: 11,
     },
     {
       area: 'components',

@@ -1431,6 +1431,20 @@ sections:
             value: slide
           - label: None
             value: none
+      - key: appearance.panelMotion
+        label: Panel motion
+        description: Entrance and exit animation for panels. Panels grow from the dock icon, tab or button that opened them and shrink back into their tab on close. Duration, easing, scale and offset come from the Motion theme variables; reduced motion always wins.
+        type: select
+        default: fade-zoom
+        options:
+          - label: Fade + zoom
+            value: fade-zoom
+          - label: Fade
+            value: fade
+          - label: Slide
+            value: slide
+          - label: None
+            value: none
       - key: appearance.toastMotion
         label: Toast motion
         description: "Entrance and exit animation for toasts: slide in from the edge (stock), fade, zoom, or none."

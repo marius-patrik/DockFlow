@@ -83,6 +83,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.densityTitlebar': 'inherit',
   'appearance.dialogMotion': 'fade-zoom',
   'appearance.menuMotion': 'fade-zoom',
+  'appearance.panelMotion': 'fade-zoom',
   'appearance.toastDuration': 6,
   'appearance.toastMotion': 'slide',
   'appearance.toastPosition': 'bottom-right',
