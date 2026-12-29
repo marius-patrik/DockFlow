@@ -54,7 +54,6 @@ import {
   type QueueEntry,
   type QueueState,
   type QueueStatus,
-  queuePriority,
   requeueStaleClaims,
   settleEntries,
   sortQueue,
@@ -667,6 +666,55 @@ async function ensureDaemon(dir: string): Promise<void> {
   log(`daemon spawned pid ${child.pid}, log ${path.join(dir, 'daemon.log')}`);
 }
 
+async function pruneCommand(dir: string): Promise<number> {
+  // Operator-verified superseded: judgement the daemon cannot
+  // prove from git (equivalent work landed in different form).
+  // Still guarded: only held entries whose remote branch is gone.
+  const branches = args.filter((a) => !a.startsWith('--') && a !== 'prune');
+  await git(
+    ['fetch', '--prune', remote, 'dev', '+refs/heads/agent/*:refs/remotes/origin/agent/*'],
+    root,
+  );
+  const state = readState(dir);
+  const verdicts = new Map<string, HeldVerdict>();
+  for (const branch of branches) {
+    const entry = state.entries.find((e) => e.branch === branch);
+    const remoteSha = (
+      await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+    ).out.trim();
+    if (entry?.status === 'held' && !remoteSha) verdicts.set(branch, 'superseded');
+    else
+      log(
+        `prune kept ${branch}: ${entry ? `status ${entry.status}` : 'not in queue'}${remoteSha ? ', remote branch exists' : ''}`,
+      );
+  }
+  const { pruned } = await withStateLock(dir, () => {
+    const result = pruneStaleHeld(readState(dir), verdicts);
+    writeState(dir, result.state);
+    return result;
+  });
+  log(`pruned ${pruned.map((p) => p.branch).join(', ') || 'nothing'}`);
+  return 0;
+}
+
+async function enqueueCommand(dir: string): Promise<number> {
+  const branches = args.filter((a) => !a.startsWith('--') && a !== 'enqueue');
+  const incoming: { branch: string; sha: string; explicit: boolean }[] = [];
+  for (const branch of branches) {
+    if (!isCandidate(branch)) continue;
+    const sha =
+      (await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)).out.trim() ||
+      (
+        await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
+      ).out.trim();
+    if (sha) incoming.push({ branch, sha, explicit: true });
+  }
+  if (incoming.length > 0) await updateState(dir, (s) => enqueueEntries(s, incoming));
+  log(`enqueued ${incoming.map((i) => i.branch).join(', ') || 'nothing'}`);
+  if (args.includes('--ensure')) await ensureDaemon(dir);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const dir = await stateDir();
   if (command === 'daemon') return daemon(dir);
@@ -681,55 +729,8 @@ async function main(): Promise<number> {
     log(info?.alive ? `daemon pid ${info.pid} stopped` : 'daemon not running');
     return 0;
   }
-  if (command === 'prune') {
-    // Operator-verified superseded: judgement the daemon cannot
-    // prove from git (equivalent work landed in different form).
-    // Still guarded: only held entries whose remote branch is gone.
-    const branches = args.filter((a) => !a.startsWith('--') && a !== 'prune');
-    await git(
-      ['fetch', '--prune', remote, 'dev', '+refs/heads/agent/*:refs/remotes/origin/agent/*'],
-      root,
-    );
-    const state = readState(dir);
-    const verdicts = new Map<string, HeldVerdict>();
-    for (const branch of branches) {
-      const entry = state.entries.find((e) => e.branch === branch);
-      const remoteSha = (
-        await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
-      ).out.trim();
-      if (entry?.status === 'held' && !remoteSha) verdicts.set(branch, 'superseded');
-      else
-        log(
-          `prune kept ${branch}: ${entry ? `status ${entry.status}` : 'not in queue'}${remoteSha ? ', remote branch exists' : ''}`,
-        );
-    }
-    const { pruned } = await withStateLock(dir, () => {
-      const result = pruneStaleHeld(readState(dir), verdicts);
-      writeState(dir, result.state);
-      return result;
-    });
-    log(`pruned ${pruned.map((p) => p.branch).join(', ') || 'nothing'}`);
-    return 0;
-  }
-  if (command === 'enqueue') {
-    const branches = args.filter((a) => !a.startsWith('--') && a !== 'enqueue');
-    const incoming: { branch: string; sha: string; explicit: boolean }[] = [];
-    for (const branch of branches) {
-      if (!isCandidate(branch)) continue;
-      const sha =
-        (
-          await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], root)
-        ).out.trim() ||
-        (
-          await git(['rev-parse', '--verify', '--quiet', `refs/remotes/${remote}/${branch}`], root)
-        ).out.trim();
-      if (sha) incoming.push({ branch, sha, explicit: true });
-    }
-    if (incoming.length > 0) await updateState(dir, (s) => enqueueEntries(s, incoming));
-    log(`enqueued ${incoming.map((i) => i.branch).join(', ') || 'nothing'}`);
-    if (args.includes('--ensure')) await ensureDaemon(dir);
-    return 0;
-  }
+  if (command === 'prune') return pruneCommand(dir);
+  if (command === 'enqueue') return enqueueCommand(dir);
   const state = readState(dir);
   const info = daemonInfo(dir);
   console.log(
