@@ -128,10 +128,8 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
   });
 
   test('connection test is fail-closed: 429/5xx never claim search ready (PLAN 60)', async () => {
-    const respond =
-      (status: number): typeof fetch =>
-      async () =>
-        new Response(null, { status });
+    const respond = (status: number): typeof fetch =>
+      Object.assign(async () => new Response(null, { status }), { preconnect: () => {} });
     const full = { apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' };
     const rateLimited = await testOpenSubtitlesConnection(full, respond(429));
     expect(rateLimited).toEqual({
@@ -151,14 +149,22 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
     expect(rejected.message).toBe(
       'OpenSubtitles rejected the API key check (401): check the saved API key.',
     );
-    const unreachable = await testOpenSubtitlesConnection(full, async () => {
-      throw new Error('offline');
-    });
+    const unreachable = await testOpenSubtitlesConnection(
+      full,
+      Object.assign(
+        async (): Promise<Response> => {
+          throw new Error('offline');
+        },
+        { preconnect: () => {} },
+      ),
+    );
     expect(unreachable.message).toBe('Could not reach OpenSubtitles to test the saved key.');
   });
 
   test('connection test proves readiness live and names the missing download piece (PLAN 60)', async () => {
-    const okFetch: typeof fetch = async () => new Response(null, { status: 200 });
+    const okFetch: typeof fetch = Object.assign(async () => new Response(null, { status: 200 }), {
+      preconnect: () => {},
+    });
     const login = await testOpenSubtitlesConnection(
       { apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' },
       okFetch,

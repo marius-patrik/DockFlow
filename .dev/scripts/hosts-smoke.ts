@@ -55,7 +55,7 @@ check('manual args', manualArgs.join(' ').includes('-p 2222 user@example.com'));
 check(
   'per-account ssh config + known_hosts',
   aliasArgs[0] === '-F' &&
-    aliasArgs[1]?.includes('data/home/.ssh/config') &&
+    (aliasArgs[1]?.includes('data/home/.ssh/config') ?? false) &&
     aliasArgs.some(
       (arg) => arg.startsWith('UserKnownHostsFile=') && arg.includes('data/home/.ssh/known_hosts'),
     ),

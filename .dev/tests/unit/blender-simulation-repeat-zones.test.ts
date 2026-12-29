@@ -71,7 +71,8 @@ describe('runRepeatZone', () => {
       iterations: 5,
       step: (iteration, state) =>
         iteration === 1
-          ? { count: 'two', offset: [0, 0, 0], done: false }
+          ? // Deliberately mistyped at runtime: the zone must refuse it by name.
+            { count: 'two' as unknown as number, offset: [0, 0, 0], done: false }
           : { count: (state.count as number) + 1, offset: [0, 0, 0], done: false },
     });
     expect(result.ok).toBe(false);

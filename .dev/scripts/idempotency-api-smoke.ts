@@ -33,6 +33,9 @@ if (!db) {
   console.error('FAIL  getDb() returned null with DATABASE_URL set');
   process.exit(1);
 }
+// Non-null alias: control-flow narrowing does not reach the
+// expireKey closure below.
+const database = db;
 
 const suffix = `${process.pid}-${Date.now().toString(36)}`;
 const userId = `idem-api-${suffix}`;
@@ -70,7 +73,7 @@ const commandIdOf = (call: McpResult): string | undefined =>
 
 async function expireKey(key: string) {
   const now = Date.now();
-  await db
+  await database
     .update(idempotencyKeys)
     .set({
       createdAt: new Date(now - 48 * 60 * 60 * 1000),
