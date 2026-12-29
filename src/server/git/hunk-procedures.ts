@@ -66,7 +66,7 @@ export const gitHunkProcedures = {
         path: repoPathInput,
         staged: z.boolean().default(false),
         hunkIndex: z.number().int().min(0).max(1000),
-        action: z.enum(['accept', 'reject']),
+        action: z.enum(['accept', 'reject', 'unstage']),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -82,6 +82,10 @@ export const gitHunkProcedures = {
           await remoteGit(remote, ['apply', '--cached', '--unidiff-zero'], { stdin: patch });
         else if (input.action === 'reject' && !input.staged)
           await remoteGit(remote, ['apply', '--reverse', '--unidiff-zero'], { stdin: patch });
+        else if (input.action === 'unstage' && input.staged)
+          await remoteGit(remote, ['apply', '--cached', '--reverse', '--unidiff-zero'], {
+            stdin: patch,
+          });
         else if (input.action === 'reject' && input.staged) {
           await remoteGit(remote, ['apply', '--cached', '--reverse', '--unidiff-zero'], {
             stdin: patch,
@@ -123,6 +127,9 @@ export const gitHunkProcedures = {
           await applyPatch(['--cached', '--unidiff-zero']);
         } else if (input.action === 'reject' && !input.staged) {
           await applyPatch(['--reverse', '--unidiff-zero']);
+        } else if (input.action === 'unstage' && input.staged) {
+          // Unstage only: index loses the hunk, working tree keeps it.
+          await applyPatch(['--cached', '--reverse', '--unidiff-zero']);
         } else if (input.action === 'reject' && input.staged) {
           await applyPatch(['--cached', '--reverse', '--unidiff-zero']);
           await applyPatch(['--reverse', '--unidiff-zero']).catch(() => undefined);

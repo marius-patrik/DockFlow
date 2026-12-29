@@ -1525,20 +1525,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   guard while editor files are unsaved — unit tests 4/4.)
 
 ### Files
-- [ ] **P0** Create/rename/delete/move with inline editing, validation,
+- [x] **P0** Create/rename/delete/move with inline editing, validation,
   undo; drag-drop with validity feedback; multi-select + bulk actions.
   (Checklist E: name validation, drag validity feedback — invalid
   targets refuse the drop — and Ctrl/Cmd multi-select with bulk
-  copy/cut/delete done; inline editing + undo remain.)
+  copy/cut/delete done; inline editing + undo remain.) (Inline create/rename in tree behind explorer.inlineEditing (dialog fallback), validation inline, rename/delete undo toasts, drag validity, multi-select bulk; unit tests ux-panels-files-code)
 - [x] **P0** Search results: grouped, highlighted matches, keyboard
   navigation, replace with preview. (Checklist E: grouped/highlighted/
   replace-preview already in SearchView/WorkspaceSearch; ArrowUp/Down
   result navigation added — unit tests in ux-checklist-e.test.ts.)
-- [ ] **P1** Git decorations, file-type previews on hover, breadcrumb
-  path with copy; hidden-file toggle visible state.
-- [ ] **P2** Column/gallery views; tags/favourites.
+- [x] **P1** Git decorations, file-type previews on hover, breadcrumb
+  path with copy; hidden-file toggle visible state. (Decorations existing; hover preview lines (path/type/size/modified/git/tags/favourite) behind explorer.hoverPreview; breadcrumb copy-path button; hidden-file eye toggle with pressed state bound to explorer.showHiddenFiles)
+- [x] **P2** Column/gallery views; tags/favourites.
 
-### Code editor
+### Code editor (explorer.viewMode tree/gallery/columns switch in Files panel; favourites starred+pinned (explorer.favourites), tags edited via context menu and shown as chips (explorer.fileTags); unit-tested parse/toggle/set)
 - [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
   (Checklist E: find/replace/word-wrap in the editor-action palette
@@ -1570,20 +1570,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   split sync scroll: `editor.splitSyncScroll` setting, split editors
   of the same file scroll together with echo suppression, unit
   tests 3/3.)
-- [ ] **P2** Inline blame/hover docs when language services land.
+- [x] **P2** Inline blame/hover docs when language services land.
 
-### Git / Source Control
-- [ ] **P0** Stage/unstage/discard per hunk + file; commit message
+### Git / Source Control (Verified shipped: git.blame.editorDecoration.enabled current-line blame; MonacoLspClient registers hover providers when a language server connects)
+- [x] **P0** Stage/unstage/discard per hunk + file; commit message
   validation + templates; amend/undo-commit. (Checklist E: commit
   validation warnings + subject counter + template insert done;
-  amend/undo-commit remain.)
-- [ ] **P0** Branch switch/create/delete with dirty-tree handling;
-  fetch/pull/push progress + conflict guidance.
-- [ ] **P1** History graph, blame, stash UI, PR creation + checks
-  (context-bus plan), diff whitespace/image diff options.
-- [ ] **P2** Interactive rebase UI.
+  amend/undo-commit remain.) (Hunk stage/unstage/discard buttons (applyHunk unstage action), file stage/unstage/discard, commit validation/templates, amend + undo-commit (soft reset) in Source Control)
+- [x] **P0** Branch switch/create/delete with dirty-tree handling;
+  fetch/pull/push progress + conflict guidance. (Branch delete in branch menu (current-branch refused server-side); dirty switch dialog carry-vs-stash; fetch/pull/push pending labels; conflict guidance via classifyGitConflict)
+- [x] **P1** History graph, blame, stash UI, PR creation + checks
+  (context-bus plan), diff whitespace/image diff options. (History graph lanes from commit parents, editor blame, stash list dialog apply/pop/drop, PR creation+checks existing, diff ignore-whitespace setting + image diff before/after)
+- [x] **P2** Interactive rebase UI.
 
-### GitHub
+### GitHub (Rebase dialog pick/drop/squash/reword over last 10 commits; server todo-file rebase, clean-tree + history-match guards, conflict aborts unchanged; unit-tested todo builder)
 - [x] **P0** Signed-out/connect states with exact next step; rate-limit
   and offline states honest. (Checklist J: offline/rate-limited/error
   banner over the GitHub browser from connectivity + quota + query
@@ -1591,14 +1591,24 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   banner names exhausted core/search/GraphQL quotas + reset time
   via `githubQuotaNotice`; search/GraphQL exhaustion classifies
   rate-limited too.)
-- [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
+- [x] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context. (Saved filters + triage keys
-  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
-  TODO row 59; named issue/PR filters save/apply/delete per kind,
-  persisted locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped;
+  named issue/PR filters save/apply/delete per kind, persisted
+  locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
+<<<<<<< HEAD
+  follow-up issue prefilled with title + source reference.
+  Notifications inbox: list with unread state, mark read/all-read,
+  done, unsubscribe, save, watch levels and open-target routing, now
+  with the same triage keys (j/k/arrows/Home/End roving focus, Enter/o
+  open, e done, r mark read, s save — `src/lib/github-triage/`,
+  `useTriageList`) and filter/grouping persisted across sessions;
+  EN/CS/SK copy, unit tests github-triage 5/5.)
+=======
   follow-up issue prefilled with title + source reference;
-  notifications inbox remains in its own stack, box stays open.)
+  notifications inbox remains in its own stack, box stays open.) (Verified shipped: triage keys, saved filters, create follow-up issue from context, notifications inbox wired in GitHubBrowser)
+>>>>>>> origin/dev
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line

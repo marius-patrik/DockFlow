@@ -2550,6 +2550,48 @@ sections:
         description: Nested files start expanded under their parent file.
         type: boolean
         default: true
+      - key: explorer.inlineEditing
+        label: Explorer inline editing
+        description: Create and rename files and folders inline in the Explorer tree (off uses dialogs).
+        type: boolean
+        default: true
+      - key: explorer.showHiddenFiles
+        label: Explorer show hidden files
+        description: Show dotfiles and dot-folders in Explorer; the eye toggle in the Files panel flips this.
+        type: boolean
+        default: true
+      - key: explorer.hoverPreview
+        label: Explorer hover preview
+        description: Hovering an Explorer row previews its path, type, size, modified time, git state and tags.
+        type: boolean
+        default: true
+      - key: explorer.viewMode
+        label: Explorer view mode
+        description: Files panel layout — tree, gallery cards, or Miller columns.
+        type: select
+        default: tree
+        options:
+          - value: tree
+            label: Tree
+          - value: gallery
+            label: Gallery
+          - value: columns
+            label: Columns
+      - key: explorer.favourites
+        label: Explorer favourites
+        description: Favourite file and folder paths (JSON array), starred from Explorer.
+        type: text
+        default: ""
+      - key: explorer.fileTags
+        label: Explorer file tags
+        description: Tags per file or folder path (JSON object of path to tag list), edited from Explorer.
+        type: text
+        default: ""
+      - key: git.diff.ignoreWhitespace
+        label: Git diff ignore whitespace
+        description: Source Control diffs ignore whitespace-only changes.
+        type: boolean
+        default: false
   - id: terminal
     title: Terminal
     description: Terminal preferences.
