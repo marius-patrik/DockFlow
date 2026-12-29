@@ -2,8 +2,14 @@ import { user } from '@dockflow/client/db/auth-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
-import { canAdministerAccounts, effectiveAccountRole, roleChangeAllowed } from './account-role';
-import { accountRoleFor, configuredOwnerEmail } from './assistant';
+import {
+  canAdministerAccounts,
+  effectiveAccountRole,
+  hostAccessChangeAllowed,
+  roleAssignmentEffects,
+  roleChangeAllowed,
+} from './account-role';
+import { accountRoleFor, accountsOldestFirst, configuredOwnerEmail } from './assistant';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './host-access';
 import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
@@ -34,6 +40,7 @@ export const adminRouter = t.router({
     return {
       isOwner: role === 'owner',
       role,
+      userId: ctx.session.user.id,
       hostAccess: await hasHostAccess(ctx.session.user.id),
     };
   }),
@@ -61,7 +68,26 @@ export const adminRouter = t.router({
   setHostAccess: protectedProcedure
     .input(z.object({ userId: z.string().min(1).max(200), hostAccess: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
-      await requireAdmin(ctx.session.user);
+      const actorRole = await requireAdmin(ctx.session.user);
+      const accounts = await accountsOldestFirst();
+      const target = accounts.find((account) => account.id === input.userId);
+      if (!target) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
+      }
+      if (
+        !hostAccessChangeAllowed({
+          actorRole,
+          actorId: ctx.session.user.id,
+          targetId: input.userId,
+          targetRole: effectiveAccountRole(target, accounts, configuredOwnerEmail()),
+        })
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message:
+            "Admins manage host access for other accounts; the owner manages their own and admins'",
+        });
+      }
       const db = requireDb();
       return db.transaction(async (tx) => {
         const [row] = await tx
@@ -109,32 +135,40 @@ export const adminRouter = t.router({
           message: 'Only the owner changes roles; transfer ownership by promoting another account',
         });
       }
+      const accounts = await accountsOldestFirst();
+      const actor = accounts.find((account) => account.id === ctx.session.user.id);
+      const effects = roleAssignmentEffects({
+        actorId: ctx.session.user.id,
+        actorStoredRole: actor?.role,
+        targetId: input.userId,
+        nextRole: input.role,
+      });
       const db = requireDb();
       // Atomic: a role change (ownership transfer included) lands whole
       // or not at all — exactly one stored owner exists afterwards.
       return db.transaction(async (tx) => {
         const [row] = await tx
           .update(user)
-          .set({ role: input.role, updatedAt: new Date() })
+          .set({ role: effects.targetRole, updatedAt: new Date() })
           .where(eq(user.id, input.userId))
           .returning({ id: user.id, role: user.role });
         if (!row) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
         }
-        if (input.role === 'owner') {
+        if (effects.demoteOtherOwners) {
           // Single stored owner: everyone else who held it becomes admin.
           await tx
             .update(user)
             .set({ role: 'admin', updatedAt: new Date() })
             .where(and(ne(user.id, input.userId), eq(user.role, 'owner')));
-          // Bootstrap owner had no stored role: persist them as admin so
-          // the fallback cannot resurrect a second owner.
-          if (ctx.session.user.id !== input.userId) {
-            await tx
-              .update(user)
-              .set({ role: 'admin', updatedAt: new Date() })
-              .where(eq(user.id, ctx.session.user.id));
-          }
+        }
+        if (effects.persistActorAs) {
+          // Bootstrap owner had no stored role: persist them so the
+          // fallback stops and exactly one stored owner exists.
+          await tx
+            .update(user)
+            .set({ role: effects.persistActorAs, updatedAt: new Date() })
+            .where(eq(user.id, ctx.session.user.id));
         }
         await writeAuditAndOutbox(tx, {
           userId: ctx.session.user.id,

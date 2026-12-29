@@ -35,6 +35,7 @@ import {
   useClipboardHistory,
   useClipboardManagerOpen,
 } from '@/lib/clipboard';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 
 /**
@@ -55,8 +56,16 @@ function timeLabel(iso: string): string {
   const today = new Date();
   const sameDay = date.toDateString() === today.toDateString();
   return sameDay
-    ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    ? date.toLocaleTimeString(getAccountLocale().locale, {
+        timeZone: getAccountLocale().timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : date.toLocaleDateString(getAccountLocale().locale, {
+        timeZone: getAccountLocale().timeZone,
+        month: 'short',
+        day: 'numeric',
+      });
 }
 
 export function ClipboardManagerDialog() {

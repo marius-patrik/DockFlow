@@ -42,6 +42,7 @@ import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/l
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
@@ -240,8 +241,8 @@ export const presentationsProceduresPart01 = {
     .query(({ input }) => slideStatistics(input.deck)),
   exportPptx: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
-    .mutation(async ({ input }) => {
-      const bytes = await exportDeckToPptx(input.deck);
+    .mutation(async ({ ctx, input }) => {
+      const bytes = await exportDeckToPptx(input.deck, await accountLocaleFor(ctx.session.user.id));
       return {
         filename: `${input.deck.title.replace(/[^\w -]+/g, '').trim() || 'presentation'}.pptx`,
         dataBase64: bytes.toString('base64'),
@@ -380,7 +381,7 @@ export const presentationsProceduresPart01 = {
       const deck = { ...input.deck, title: input.name };
       const safe = input.name.replace(/[^\w -]+/g, '').trim() || 'presentation';
       if (input.format === 'pptx') {
-        const bytes = await exportDeckToPptx(deck);
+        const bytes = await exportDeckToPptx(deck, await accountLocaleFor(ctx.session.user.id));
         return {
           format: input.format,
           filename: `${safe}.pptx`,

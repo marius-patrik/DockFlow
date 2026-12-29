@@ -10,6 +10,7 @@ import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
   autoCorrectText,
@@ -369,8 +370,11 @@ export function SlidePanel() {
             {showSettings.presenterView && (
               <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto rounded bg-foreground p-3 text-background">
                 <div className="text-sm">
-                  {formatShowClock(showElapsed)} · {new Date().toLocaleTimeString()} ·{' '}
-                  {presenter.position}/{presenter.total}
+                  {formatShowClock(showElapsed)} ·{' '}
+                  {new Date().toLocaleTimeString(getAccountLocale().locale, {
+                    timeZone: getAccountLocale().timeZone,
+                  })}{' '}
+                  · {presenter.position}/{presenter.total}
                 </div>
                 {presenter.nextIndex !== null && (
                   <div>

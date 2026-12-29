@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   CORE_CATALOGUE,
   deterministicExport,
@@ -536,8 +537,10 @@ export function FilePanel({
           <div key={version.id} className="text-xs">
             <span className="font-medium">{version.label}</span>{' '}
             <span className="text-muted-foreground">
-              {new Date(version.savedAt).toLocaleString()} · {diff.objectsBefore} →{' '}
-              {diff.objectsAfter} objects
+              {new Date(version.savedAt).toLocaleString(getAccountLocale().locale, {
+                timeZone: getAccountLocale().timeZone,
+              })}{' '}
+              · {diff.objectsBefore} → {diff.objectsAfter} objects
               {diff.addedNames.length ? ` · +${diff.addedNames.join(', ')}` : ''}
               {diff.removedNames.length ? ` · −${diff.removedNames.join(', ')}` : ''}
             </span>

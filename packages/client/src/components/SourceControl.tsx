@@ -40,6 +40,7 @@ import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -798,7 +799,10 @@ export function SourceControl({
                             <span className="block truncate text-sm">{item.message}</span>
                             <span className="block text-xs text-muted-foreground">
                               <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                              {new Date(item.date ?? '').toLocaleDateString()}
+                              {new Date(item.date ?? '').toLocaleDateString(
+                                getAccountLocale().locale,
+                                { timeZone: getAccountLocale().timeZone },
+                              )}
                               {item.parents.length > 1 ? ' · merge' : ''}
                             </span>
                           </span>

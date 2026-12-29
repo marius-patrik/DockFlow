@@ -8,6 +8,7 @@
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.language': 'en',
+  'general.region': '',
   'general.layoutDirection': 'auto',
   'general.languagePackSourceUrl': '',
   'general.languagePackAutoUpdate': false,
@@ -241,6 +242,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'music.autoplaySimilar': false,
   'music.explicitFilter': false,
   'music.notifications': false,
+  'music.scrobble': true,
   'music.visualizerDefault': 'bars',
   'music.density': 'comfortable',
   'music.artworkSize': 'medium',

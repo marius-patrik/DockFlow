@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { formatAbsoluteDateTime } from '../../../packages/client/src/lib/date-time/format-absolute-date-time';
 import { formatFileSize } from '../../../packages/client/src/lib/date-time/format-file-size';
 import { formatRelativeTime } from '../../../packages/client/src/lib/date-time/format-relative-time';
+import { resolveAccountLocale } from '../../../packages/client/src/lib/date-time/resolve-account-locale';
 import { resolveTimeZone } from '../../../packages/client/src/lib/date-time/resolve-time-zone';
+import { seedAccountLocaleSettings } from '../../../packages/client/src/lib/date-time/seed-account-locale-settings';
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
 const ago = (ms: number) => NOW - ms;
@@ -74,5 +76,60 @@ describe('formatFileSize', () => {
   test('negative/non-finite clamps to zero', () => {
     expect(formatFileSize(-5, 'cs')).toBe('0 B');
     expect(formatFileSize(Number.NaN, 'cs')).toBe('0 B');
+  });
+});
+
+describe('account locale/region/timezone (anyone row 39)', () => {
+  test('language + explicit region form the formatting locale', () => {
+    expect(resolveAccountLocale('en', 'gb')).toBe('en-GB');
+    expect(resolveAccountLocale('cs', 'CZ')).toBe('cs-CZ');
+    expect(resolveAccountLocale('en', '419')).toBe('en-419');
+    const gb = new Intl.DateTimeFormat(resolveAccountLocale('en', 'GB'), {
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date('2026-12-27T12:00:00Z'));
+    const us = new Intl.DateTimeFormat(resolveAccountLocale('en', 'US'), {
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date('2026-12-27T12:00:00Z'));
+    expect(gb).toBe('27/12/2026');
+    expect(us).toBe('12/27/2026');
+  });
+  test('blank region takes the browser region for that language', () => {
+    expect(resolveAccountLocale('en', '', ['fr-FR', 'en-AU'])).toBe('en-AU');
+    expect(resolveAccountLocale('sk', undefined, ['sk-SK'])).toBe('sk-SK');
+    expect(resolveAccountLocale('cs', 'not-a-region', [])).toBe('cs');
+    expect(resolveAccountLocale(undefined, undefined)).toBe('en');
+  });
+  test('first run seeds language, region and timezone from the browser', () => {
+    expect(
+      seedAccountLocaleSettings({}, { languages: ['cs-CZ', 'en-GB'], timeZone: 'Europe/Prague' }),
+    ).toEqual({
+      'general.language': 'cs',
+      'general.region': 'CZ',
+      'general.timeZone': 'Europe/Prague',
+    });
+  });
+  test('explicit account choices win over browser seeding', () => {
+    expect(
+      seedAccountLocaleSettings(
+        {
+          'general.language': 'en',
+          'general.region': 'US',
+          'general.timeZone': 'America/New_York',
+        },
+        { languages: ['cs-CZ'], timeZone: 'Europe/Prague' },
+      ),
+    ).toEqual({});
+    expect(
+      seedAccountLocaleSettings(
+        { 'general.language': 'en', 'general.region': '', 'general.timeZone': '' },
+        { languages: ['en-GB'], timeZone: 'Europe/London' },
+      ),
+    ).toEqual({ 'general.region': 'GB', 'general.timeZone': 'Europe/London' });
   });
 });

@@ -4,6 +4,7 @@ import { ProjectHomeSection } from '@/components/kicad/ProjectHomeSection';
 import { ProjectSettingsSection } from '@/components/kicad/ProjectSettingsSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
 import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';
 import { type Schematic, serializeSchematic } from '@/lib/kicad/schematic';
@@ -117,7 +118,7 @@ export function ProjectPanel({
         KICAD9_3DMODEL_DIR: '/usr/share/kicad/3dmodels',
         KICAD9_SYMBOL_DIR: '/usr/share/kicad/symbols',
       },
-      project: { KICAD9_3DMODEL_DIR: '${KIPRJMOD}/models' },
+      project: { KICAD9_3DMODEL_DIR: '$' + '{KIPRJMOD}/models' },
     });
     setReport(
       merged.variables
@@ -236,8 +237,11 @@ export function ProjectPanel({
           <ul className="list-disc pl-5">
             {snapshots.map((snap) => (
               <li key={`${snap.id}-${snap.createdAt}`}>
-                {snap.label} — {new Date(snap.createdAt).toLocaleString()} ({snap.files} files,{' '}
-                {snap.id})
+                {snap.label} —{' '}
+                {new Date(snap.createdAt).toLocaleString(getAccountLocale().locale, {
+                  timeZone: getAccountLocale().timeZone,
+                })}{' '}
+                ({snap.files} files, {snap.id})
               </li>
             ))}
           </ul>

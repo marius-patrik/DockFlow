@@ -29,8 +29,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { vaultHealth } from '@/lib/keychain-guidance/vault-health';
 import type { LoginPayload, VaultItemRecord } from '@/lib/keychain-types';
@@ -436,7 +436,11 @@ export function KeychainPanel() {
                       <span className="min-w-0 flex-1 truncate text-muted-foreground">
                         {t('keychain.shareExpires', {
                           defaultValue: 'Expires {{expiry}} · {{views}} views',
-                          expiry: formatAbsoluteDateTime(share.expiresAt, i18n.language),
+                          expiry: formatAbsoluteDateTime(
+                            share.expiresAt,
+                            getAccountLocale().locale,
+                            getAccountLocale().timeZone,
+                          ),
                           views: share.viewCount,
                         })}
                       </span>
@@ -456,7 +460,11 @@ export function KeychainPanel() {
             <p className="text-caption text-muted-foreground">
               {t('keychain.updatedAt', {
                 defaultValue: 'Updated {{date}}',
-                date: formatAbsoluteDateTime(selectedRecord.updatedAt, i18n.language),
+                date: formatAbsoluteDateTime(
+                  selectedRecord.updatedAt,
+                  getAccountLocale().locale,
+                  getAccountLocale().timeZone,
+                ),
               })}
               {selectedRecord.folder ? (
                 <>

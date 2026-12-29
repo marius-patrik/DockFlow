@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import i18n from '@/i18n';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
@@ -367,7 +367,11 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
             {limits.data.expiresAt ? (
               <span className="block text-xs text-muted-foreground">
                 {t('repository.settingsPage.expiresAt', {
-                  date: formatAbsoluteDateTime(limits.data.expiresAt, i18n.language),
+                  date: formatAbsoluteDateTime(
+                    limits.data.expiresAt,
+                    getAccountLocale().locale,
+                    getAccountLocale().timeZone,
+                  ),
                 })}
               </span>
             ) : null}

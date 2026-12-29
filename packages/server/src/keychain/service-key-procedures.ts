@@ -2,6 +2,16 @@ import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
 import { aiProviderConfigRecord } from '@dockflow/client/lib/service-keys/ai-provider-config-record';
 import { normalizeServiceKeyValue } from '@dockflow/client/lib/service-keys/normalize-service-key-value';
 import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
+import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
+import { scrobbleConfigRecord } from '@dockflow/client/lib/service-keys/scrobble-config-record';
+import {
+  decodeScrobbleCredential,
+  encodeScrobbleCredential,
+} from '@dockflow/client/lib/service-keys/scrobble-credential';
+import {
+  isScrobbleService,
+  SCROBBLE_SERVICE_INFO,
+} from '@dockflow/client/lib/service-keys/scrobble-service';
 import { serviceKeyHint } from '@dockflow/client/lib/service-keys/service-key-hint';
 import {
   SERVICE_KEY_SERVICES,
@@ -10,8 +20,10 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { encryptPassword } from '../db-drivers';
+import { decryptPassword, encryptPassword } from '../db-drivers';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { audioscrobblerAuthFinish, audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth';
+import { getServiceKey } from './get-service-key';
 
 /**
  * Per-user service keys (.agents/notes/plans/service-keys.md), under
@@ -27,9 +39,25 @@ async function listStatus(userId: string) {
   const rows = await db.select().from(serviceKeys).where(eq(serviceKeys.userId, userId));
   return SERVICE_KEY_SERVICES.map((service) => {
     const row = rows.find((entry) => entry.service === service);
+    // Scrobble readiness: token saved (ListenBrainz) or session key
+    // authorised (Last.fm/Libre.fm). Decrypted only to check shape;
+    // the value itself never leaves the server.
+    let connected = Boolean(row);
+    if (row && isScrobbleService(service)) {
+      try {
+        const credential = decodeScrobbleCredential(decryptPassword(row.valueEncrypted));
+        connected =
+          SCROBBLE_SERVICE_INFO[service].kind === 'listenbrainz'
+            ? Boolean(credential.token)
+            : Boolean(credential.sessionKey);
+      } catch {
+        connected = false;
+      }
+    }
     return {
       service,
       configured: Boolean(row),
+      connected,
       hint: row?.hint ?? null,
       config: (row?.config ?? {}) as Record<string, unknown>,
       updatedAt: row?.updatedAt.toISOString() ?? null,
@@ -48,7 +76,46 @@ function validatedConfig(service: ServiceKeyService, config: unknown): Record<st
       });
     }
   }
+  if (isScrobbleService(service)) {
+    try {
+      return scrobbleConfigRecord(resolveScrobbleConfig(service, config));
+    } catch (error) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: error instanceof Error ? error.message : 'Invalid scrobble config',
+      });
+    }
+  }
   return {};
+}
+
+/**
+ * Validate the encrypted-value payload per service. Scrobble values
+ * are the encoded credential: ListenBrainz needs its token,
+ * Last.fm/Libre.fm their shared secret (the session key arrives via
+ * the auth flow and is preserved across secret replacement by the
+ * caller merging before save). The hint masks the secret part.
+ */
+function validatedValue(service: ServiceKeyService, raw: string): { value: string; hint: string } {
+  if (isScrobbleService(service)) {
+    const credential = decodeScrobbleCredential(raw.trim());
+    if (SCROBBLE_SERVICE_INFO[service].kind === 'listenbrainz') {
+      const token = normalizeServiceKeyValue(credential.token ?? '');
+      return { value: encodeScrobbleCredential({ token }), hint: serviceKeyHint(token) };
+    }
+    const sharedSecret = normalizeServiceKeyValue(credential.sharedSecret ?? '');
+    const sessionKey = credential.sessionKey
+      ? normalizeServiceKeyValue(credential.sessionKey)
+      : undefined;
+    return {
+      value: encodeScrobbleCredential(
+        sessionKey ? { sharedSecret, sessionKey } : { sharedSecret },
+      ),
+      hint: serviceKeyHint(sessionKey ?? sharedSecret),
+    };
+  }
+  const value = normalizeServiceKeyValue(raw);
+  return { value, hint: serviceKeyHint(value) };
 }
 
 export const serviceKeyProcedures = t.router({
@@ -63,14 +130,29 @@ export const serviceKeyProcedures = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      let value: string;
+      let validated: { value: string; hint: string };
       try {
-        value = normalizeServiceKeyValue(input.value);
+        validated = validatedValue(input.service, input.value);
       } catch (error) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: error instanceof Error ? error.message : 'Invalid key',
         });
+      }
+      // Replacing an audioscrobbler shared secret keeps the authorised
+      // session key unless the save carries a new one.
+      if (isScrobbleService(input.service)) {
+        const credential = decodeScrobbleCredential(validated.value);
+        if (credential.sharedSecret && !credential.sessionKey) {
+          const existing = await getServiceKey(ctx.session.user.id, input.service);
+          const previous = existing ? decodeScrobbleCredential(existing.value) : {};
+          if (previous.sessionKey) {
+            validated = {
+              value: encodeScrobbleCredential({ ...credential, sessionKey: previous.sessionKey }),
+              hint: serviceKeyHint(previous.sessionKey),
+            };
+          }
+        }
       }
       const config = validatedConfig(input.service, input.config ?? {});
       const db = requireDb();
@@ -78,8 +160,8 @@ export const serviceKeyProcedures = t.router({
       const values = {
         userId: ctx.session.user.id,
         service: input.service,
-        valueEncrypted: encryptPassword(value),
-        hint: serviceKeyHint(value),
+        valueEncrypted: encryptPassword(validated.value),
+        hint: validated.hint,
         config,
         updatedAt: now,
       };
@@ -91,6 +173,60 @@ export const serviceKeyProcedures = t.router({
           set: values,
         });
       return listStatus(ctx.session.user.id);
+    }),
+
+  /** Audioscrobbler token flow start: authorisation URL + token. */
+  scrobbleAuthStart: protectedProcedure
+    .input(z.object({ service: serviceInput }))
+    .mutation(async ({ ctx, input }) => {
+      if (!isScrobbleService(input.service) || input.service === 'listenbrainz') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Only Last.fm and Libre.fm use the authorisation token flow',
+        });
+      }
+      return audioscrobblerAuthStart(input.service, ctx.session.user.id);
+    }),
+
+  /** Token flow finish: store the session key + username from getSession. */
+  scrobbleAuthFinish: protectedProcedure
+    .input(z.object({ service: serviceInput, token: z.string().min(1).max(512) }))
+    .mutation(async ({ ctx, input }) => {
+      if (!isScrobbleService(input.service) || input.service === 'listenbrainz') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Only Last.fm and Libre.fm use the authorisation token flow',
+        });
+      }
+      const userId = ctx.session.user.id;
+      const { sessionKey, username } = await audioscrobblerAuthFinish(
+        input.service,
+        userId,
+        input.token.trim(),
+      );
+      const existing = await getServiceKey(userId, input.service);
+      const credential = existing ? decodeScrobbleCredential(existing.value) : {};
+      const config = scrobbleConfigRecord(
+        resolveScrobbleConfig(input.service, {
+          ...((existing?.config ?? {}) as Record<string, unknown>),
+          username: username || undefined,
+        }),
+      );
+      const db = requireDb();
+      const now = new Date();
+      const values = {
+        userId,
+        service: input.service,
+        valueEncrypted: encryptPassword(encodeScrobbleCredential({ ...credential, sessionKey })),
+        hint: serviceKeyHint(sessionKey),
+        config,
+        updatedAt: now,
+      };
+      await db
+        .insert(serviceKeys)
+        .values({ ...values, createdAt: now })
+        .onConflictDoUpdate({ target: [serviceKeys.userId, serviceKeys.service], set: values });
+      return listStatus(userId);
     }),
 
   remove: protectedProcedure

@@ -1,6 +1,6 @@
 # Per-user service keys in Keychain — contract
 
-Status: implemented (AI provider + AcoustID); the catalogue is the
+Status: implemented (AI provider, AcoustID, Last.fm/ListenBrainz/Libre.fm scrobbling); the catalogue is the
 general mechanism other services join by adding one entry.
 
 ## Mechanism
@@ -47,6 +47,19 @@ general mechanism other services join by adding one entry.
   named errors with the fix, never silent empty results. The Music
   metadata view surfaces matches with scores; applying one stays the
   existing auto-tag flow.
+
+- Scrobbling (`lastfm`, `listenbrainz`, `librefm`): config carries
+  username, API key (audioscrobbler), optional instance base URL and
+  per-service enable; the encrypted value carries the ListenBrainz
+  token or the audioscrobbler shared secret + session key. Last.fm/
+  Libre.fm connect through the web-auth token flow
+  (`keychain.serviceKeys.scrobbleAuthStart|Finish`: signed
+  auth.getToken → authorise → auth.getSession stores the session key
+  and username). `music.recordPlay` submits each recorded play via
+  `submitScrobbles` (`packages/server/src/scrobble/`) unless
+  `music.scrobble` is off; per-service submitted/skipped/failed
+  results ride the response, private listening never scrobbles, and
+  `.env` holds no scrobble keys.
 
 ## GitHub PAT sign-in
 

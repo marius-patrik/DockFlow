@@ -29,6 +29,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
@@ -705,7 +706,7 @@ export function CommandPalette({
                   <Database />
                   <span className="min-w-0 flex-1 truncate">public.{table.name}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">
-                    ~{table.rowEstimate.toLocaleString()}
+                    ~{table.rowEstimate.toLocaleString(getAccountLocale().locale)}
                   </span>
                 </CommandItem>
               ))}

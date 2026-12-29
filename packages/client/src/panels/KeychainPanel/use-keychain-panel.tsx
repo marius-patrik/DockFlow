@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   createVault,
   decryptItemPayload,
@@ -600,7 +601,9 @@ export function useKeychainPanel() {
         toast.success(
           t('keychain.shareCreated', {
             defaultValue: 'Share link copied — expires {{expiry}}',
-            expiry: new Date(share.expiresAt).toLocaleString(),
+            expiry: new Date(share.expiresAt).toLocaleString(getAccountLocale().locale, {
+              timeZone: getAccountLocale().timeZone,
+            }),
           }),
         );
       } else {

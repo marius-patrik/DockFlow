@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   canAdministerAccounts,
   effectiveAccountRole,
+  hostAccessChangeAllowed,
+  roleAssignmentEffects,
   roleChangeAllowed,
   storedAccountRole,
 } from '../../../packages/server/src/account-role';
@@ -49,5 +51,111 @@ describe('account roles (anyone programme)', () => {
     expect(
       roleChangeAllowed({ actorRole: 'owner', actorId: 'a', targetId: 'b', nextRole: 'owner' }),
     ).toBe(true);
+  });
+});
+
+describe('host access administration (anyone row 37)', () => {
+  test('owner administers anyone, including self and admins', () => {
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'owner',
+        actorId: 'a',
+        targetId: 'a',
+        targetRole: 'owner',
+      }),
+    ).toBe(true);
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'owner',
+        actorId: 'a',
+        targetId: 'b',
+        targetRole: 'admin',
+      }),
+    ).toBe(true);
+  });
+  test('admin administers other members and admins', () => {
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'admin',
+        actorId: 'a',
+        targetId: 'b',
+        targetRole: 'member',
+      }),
+    ).toBe(true);
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'admin',
+        actorId: 'a',
+        targetId: 'b',
+        targetRole: 'admin',
+      }),
+    ).toBe(true);
+  });
+  test('admin keeps hands off own and owner host access; member administers nobody', () => {
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'admin',
+        actorId: 'a',
+        targetId: 'a',
+        targetRole: 'admin',
+      }),
+    ).toBe(false);
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'admin',
+        actorId: 'a',
+        targetId: 'b',
+        targetRole: 'owner',
+      }),
+    ).toBe(false);
+    expect(
+      hostAccessChangeAllowed({
+        actorRole: 'member',
+        actorId: 'a',
+        targetId: 'b',
+        targetRole: 'member',
+      }),
+    ).toBe(false);
+  });
+});
+
+describe('role assignment effects (anyone row 37)', () => {
+  test('bootstrap owner assigning admin is persisted as the stored owner', () => {
+    expect(
+      roleAssignmentEffects({
+        actorId: 'a',
+        actorStoredRole: 'member',
+        targetId: 'b',
+        nextRole: 'admin',
+      }),
+    ).toEqual({ targetRole: 'admin', demoteOtherOwners: false, persistActorAs: 'owner' });
+  });
+  test('bootstrap owner handing over ownership persists as admin, others demote', () => {
+    expect(
+      roleAssignmentEffects({
+        actorId: 'a',
+        actorStoredRole: 'member',
+        targetId: 'b',
+        nextRole: 'owner',
+      }),
+    ).toEqual({ targetRole: 'owner', demoteOtherOwners: true, persistActorAs: 'admin' });
+  });
+  test('stored owner assigning roles leaves own stored role untouched', () => {
+    expect(
+      roleAssignmentEffects({
+        actorId: 'a',
+        actorStoredRole: 'owner',
+        targetId: 'b',
+        nextRole: 'member',
+      }),
+    ).toEqual({ targetRole: 'member', demoteOtherOwners: false, persistActorAs: null });
+    expect(
+      roleAssignmentEffects({
+        actorId: 'a',
+        actorStoredRole: 'owner',
+        targetId: 'b',
+        nextRole: 'owner',
+      }),
+    ).toEqual({ targetRole: 'owner', demoteOtherOwners: true, persistActorAs: null });
   });
 });

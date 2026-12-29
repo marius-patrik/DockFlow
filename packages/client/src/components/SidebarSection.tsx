@@ -51,6 +51,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -586,7 +587,10 @@ function TimelineView() {
             <Clock className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{commit.message}</span>
             <span className="shrink-0 text-mini text-muted-foreground">
-              {commit.shortHash} · {new Date(commit.date ?? '').toLocaleDateString()}
+              {commit.shortHash} ·{' '}
+              {new Date(commit.date ?? '').toLocaleDateString(getAccountLocale().locale, {
+                timeZone: getAccountLocale().timeZone,
+              })}
             </span>
           </div>
         ))}

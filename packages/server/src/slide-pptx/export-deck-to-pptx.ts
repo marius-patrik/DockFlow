@@ -99,7 +99,10 @@ function shapeHyperlink(deck: SlideDeck, shape: SlideShape) {
   return shape.hyperlink ? { url: shape.hyperlink, tooltip } : undefined;
 }
 
-export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
+export async function exportDeckToPptx(
+  deck: SlideDeck,
+  accountLocale: { locale: string; timeZone: string } = { locale: 'en', timeZone: 'UTC' },
+): Promise<Buffer> {
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: 'DOCKFLOW', width: deck.widthIn, height: deck.heightIn });
   pptx.layout = 'DOCKFLOW';
@@ -384,15 +387,18 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
       });
     }
     if (deck.showDate) {
-      s.addText(new Date().toLocaleDateString('en-GB'), {
-        x: deck.widthIn / 2,
-        y: deck.heightIn - 0.45,
-        w: deck.widthIn / 2 - 1,
-        h: 0.3,
-        fontSize: SLIDE_FONT_SIZE.footnote,
-        align: 'right',
-        color: hexColor(deck.theme.text),
-      });
+      s.addText(
+        new Date().toLocaleDateString(accountLocale.locale, { timeZone: accountLocale.timeZone }),
+        {
+          x: deck.widthIn / 2,
+          y: deck.heightIn - 0.45,
+          w: deck.widthIn / 2 - 1,
+          h: 0.3,
+          fontSize: SLIDE_FONT_SIZE.footnote,
+          align: 'right',
+          color: hexColor(deck.theme.text),
+        },
+      );
     }
     if (deck.showSlideNumber) {
       s.slideNumber = {

@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   LOCATION_KINDS,
   type LocationKind,
@@ -462,7 +463,9 @@ export function MusicResidencyView({
                 <span className="text-muted-foreground">
                   {t('music.residencyFolderTracks', { count: folder.trackCount })} ·{' '}
                   {folder.lastScanAt
-                    ? new Date(folder.lastScanAt).toLocaleString()
+                    ? new Date(folder.lastScanAt).toLocaleString(getAccountLocale().locale, {
+                        timeZone: getAccountLocale().timeZone,
+                      })
                     : t('music.residencyNeverScanned')}{' '}
                   · {t(`music.residencyPermission_${folder.permission}`)}
                 </span>

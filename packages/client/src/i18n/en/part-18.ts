@@ -108,4 +108,19 @@ export default {
     noComments: 'No comments yet. Add the first one below.',
     commentRequired: 'Write a comment first.',
   },
+  hostAccessAdmin: {
+    title: 'Host access',
+    description:
+      'Host access lets an account touch this machine: terminal, files, git, database writes, ACP agents and destructive MCP tools. Registration is open; new accounts start as members without it. The owner assigns roles explicitly; promoting another account to Owner transfers ownership. Admins manage host access for other accounts, never their own or the owner’s.',
+    loading: 'Loading accounts…',
+    loadError: 'Could not load accounts',
+    roleFor: 'Role for {{email}}',
+    hostAccessFor: 'Host access for {{email}}',
+    roles: { owner: 'Owner', admin: 'Admin', member: 'Member' },
+    transferTitle: 'Transfer ownership to {{email}}?',
+    transferDescription:
+      'They become the owner who assigns roles and manages host access; you become an admin. Exactly one owner exists afterwards.',
+    transferAction: 'Transfer ownership',
+    transferCancel: 'Keep ownership',
+  },
 };

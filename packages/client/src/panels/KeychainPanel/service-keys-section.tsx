@@ -12,15 +12,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { normalizeServiceKeyValue } from '@/lib/service-keys/normalize-service-key-value';
 import { resolveAiProviderConfig } from '@/lib/service-keys/resolve-ai-provider-config';
+import { resolveScrobbleConfig } from '@/lib/service-keys/resolve-scrobble-config';
+import { encodeScrobbleCredential } from '@/lib/service-keys/scrobble-credential';
+import { isScrobbleService, SCROBBLE_SERVICE_INFO } from '@/lib/service-keys/scrobble-service';
 import { AI_PROVIDER_PRESETS, type ServiceKeyService } from '@/lib/service-keys/service-key-types';
 import { useTRPC } from '@/lib/trpc';
 
 interface ServiceKeyStatus {
   service: ServiceKeyService;
   configured: boolean;
+  connected: boolean;
   hint: string | null;
   config: Record<string, unknown>;
   updatedAt: string | null;
@@ -67,17 +72,34 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
   const [provider, setProvider] = useState('openai');
   const [baseUrl, setBaseUrl] = useState('');
   const [defaultModel, setDefaultModel] = useState('');
+  const [username, setUsername] = useState('');
+  const [apiKey, setApiKey] = useState('');
+  const [scrobbleBaseUrl, setScrobbleBaseUrl] = useState('');
+  const [scrobbleEnabled, setScrobbleEnabled] = useState(true);
+  const [authToken, setAuthToken] = useState('');
+  const [connecting, setConnecting] = useState(false);
   const isAi = status.service === 'ai-provider';
+  const scrobbleService = isScrobbleService(status.service) ? status.service : null;
+  const isScrobble = scrobbleService !== null;
+  const isAudioscrobbler =
+    scrobbleService !== null && SCROBBLE_SERVICE_INFO[scrobbleService].kind === 'audioscrobbler';
   const fieldId = `service-key-${status.service}`;
 
   useEffect(() => {
-    if (!isAi) return;
-    if (typeof status.config.provider === 'string') setProvider(status.config.provider);
-    if (typeof status.config.baseUrl === 'string') setBaseUrl(status.config.baseUrl);
-    if (typeof status.config.defaultModel === 'string') {
-      setDefaultModel(status.config.defaultModel);
+    if (isAi) {
+      if (typeof status.config.provider === 'string') setProvider(status.config.provider);
+      if (typeof status.config.baseUrl === 'string') setBaseUrl(status.config.baseUrl);
+      if (typeof status.config.defaultModel === 'string') {
+        setDefaultModel(status.config.defaultModel);
+      }
     }
-  }, [isAi, status.config]);
+    if (isScrobble) {
+      if (typeof status.config.username === 'string') setUsername(status.config.username);
+      if (typeof status.config.apiKey === 'string') setApiKey(status.config.apiKey);
+      if (typeof status.config.baseUrl === 'string') setScrobbleBaseUrl(status.config.baseUrl);
+      setScrobbleEnabled(status.config.enabled !== false);
+    }
+  }, [isAi, isScrobble, status.config]);
 
   const invalidate = () =>
     void queryClient.invalidateQueries(trpc.keychain.serviceKeys.pathFilter());
@@ -102,11 +124,57 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
     }),
   );
 
+  const authStart = useMutation(
+    trpc.keychain.serviceKeys.scrobbleAuthStart.mutationOptions({
+      onSuccess: (result) => {
+        setConnecting(true);
+        setAuthToken(result.token);
+        window.open(result.authUrl, '_blank', 'noopener');
+        toast.add({ title: t('keychain.serviceKeys.scrobble.connectStarted') });
+      },
+      onError: (mutationError) => setError(mutationError.message),
+    }),
+  );
+  const authFinish = useMutation(
+    trpc.keychain.serviceKeys.scrobbleAuthFinish.mutationOptions({
+      onSuccess: () => {
+        setConnecting(false);
+        setAuthToken('');
+        setError(null);
+        invalidate();
+        toast.add({ title: t('keychain.serviceKeys.scrobble.connected') });
+      },
+      onError: (mutationError) => setError(mutationError.message),
+    }),
+  );
+
   const submit = () => {
     let normalized: string;
+    let config: Record<string, unknown> = {};
     try {
-      normalized = normalizeServiceKeyValue(value);
-      if (isAi) resolveAiProviderConfig({ provider, baseUrl, defaultModel });
+      if (isAi) {
+        normalized = normalizeServiceKeyValue(value);
+        resolveAiProviderConfig({ provider, baseUrl, defaultModel });
+        config = { provider, baseUrl, defaultModel };
+      } else if (isScrobble) {
+        const resolved = resolveScrobbleConfig(scrobbleService ?? 'listenbrainz', {
+          username,
+          apiKey,
+          baseUrl: scrobbleBaseUrl,
+          enabled: scrobbleEnabled,
+        });
+        config = {
+          username: resolved.username,
+          apiKey: resolved.apiKey,
+          baseUrl: resolved.baseUrl,
+          enabled: resolved.enabled,
+        };
+        normalized = isAudioscrobbler
+          ? encodeScrobbleCredential({ sharedSecret: normalizeServiceKeyValue(value) })
+          : encodeScrobbleCredential({ token: normalizeServiceKeyValue(value) });
+      } else {
+        normalized = normalizeServiceKeyValue(value);
+      }
     } catch (validationError) {
       setError(
         validationError instanceof Error ? validationError.message : String(validationError),
@@ -114,11 +182,7 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
       document.getElementById(fieldId)?.focus();
       return;
     }
-    save.mutate({
-      service: status.service,
-      value: normalized,
-      config: isAi ? { provider, baseUrl, defaultModel } : {},
-    });
+    save.mutate({ service: status.service, value: normalized, config });
   };
 
   return (
@@ -129,7 +193,9 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
           {status.configured ? (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Check className="size-3.5 text-[var(--success)]" />
-              {t('keychain.serviceKeys.configured', { hint: status.hint ?? '' })}
+              {isScrobble && status.connected
+                ? `${t('keychain.serviceKeys.scrobble.connected')} · ${t('keychain.serviceKeys.configured', { hint: status.hint ?? '' })}`
+                : t('keychain.serviceKeys.configured', { hint: status.hint ?? '' })}
             </span>
           ) : null}
         </h3>
@@ -189,9 +255,69 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
           ) : null}
         </div>
       ) : null}
+      {isScrobble ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${fieldId}-username`}>
+              {t('keychain.serviceKeys.scrobble.username')}
+            </Label>
+            <Input
+              id={`${fieldId}-username`}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          {isAudioscrobbler ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${fieldId}-api-key`}>
+                {t('keychain.serviceKeys.scrobble.apiKey')}
+                <span aria-hidden="true" className="text-destructive">
+                  {' *'}
+                </span>
+              </Label>
+              <Input
+                id={`${fieldId}-api-key`}
+                value={apiKey}
+                onChange={(event) => setApiKey(event.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </div>
+          ) : null}
+          <div className="grid gap-1.5 sm:col-span-2">
+            <Label htmlFor={`${fieldId}-base-url`}>
+              {t('keychain.serviceKeys.scrobble.baseUrl')}
+            </Label>
+            <Input
+              id={`${fieldId}-base-url`}
+              value={scrobbleBaseUrl}
+              onChange={(event) => setScrobbleBaseUrl(event.target.value)}
+              placeholder={t('keychain.serviceKeys.scrobble.baseUrlPlaceholder')}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <div className="flex items-center gap-2 text-sm sm:col-span-2">
+            <Switch
+              id={`${fieldId}-enabled`}
+              checked={scrobbleEnabled}
+              onCheckedChange={setScrobbleEnabled}
+            />
+            <Label htmlFor={`${fieldId}-enabled`}>
+              {t('keychain.serviceKeys.scrobble.enabled')}
+            </Label>
+          </div>
+        </div>
+      ) : null}
       <div className="grid gap-1.5">
         <Label htmlFor={fieldId}>
-          {t('keychain.serviceKeys.keyLabel')}
+          {isAudioscrobbler
+            ? t('keychain.serviceKeys.scrobble.sharedSecret')
+            : isScrobble
+              ? t('keychain.serviceKeys.scrobble.token')
+              : t('keychain.serviceKeys.keyLabel')}
           <span aria-hidden="true" className="text-destructive">
             {' *'}
           </span>
@@ -237,7 +363,45 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
             {t('keychain.serviceKeys.remove')}
           </Button>
         ) : null}
+        {isAudioscrobbler && status.configured && !status.connected ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={authStart.isPending}
+            onClick={() => authStart.mutate({ service: status.service })}
+          >
+            {t('keychain.serviceKeys.scrobble.connect')}
+          </Button>
+        ) : null}
       </div>
+      {isAudioscrobbler && connecting ? (
+        <div className="grid gap-1.5">
+          <p className="text-xs text-muted-foreground">
+            {t('keychain.serviceKeys.scrobble.connectHint')}
+          </p>
+          <Label htmlFor={`${fieldId}-auth-token`}>
+            {t('keychain.serviceKeys.scrobble.authToken')}
+          </Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id={`${fieldId}-auth-token`}
+              value={authToken}
+              onChange={(event) => setAuthToken(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <Button
+              size="sm"
+              disabled={authFinish.isPending || !authToken.trim()}
+              onClick={() =>
+                authFinish.mutate({ service: status.service, token: authToken.trim() })
+              }
+            >
+              {t('keychain.serviceKeys.scrobble.finishConnect')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

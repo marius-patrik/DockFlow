@@ -25,6 +25,37 @@ export default {
         description:
           'Identifikuje skladby podle akustického otisku v Hudbě. Klíč zdarma z acoustid.org.',
       },
+      lastfm: {
+        title: 'Scrobblování Last.fm',
+        description:
+          'Scrobbluje zaznamenaná přehrání na Last.fm. Vytvořte API účet na last.fm/api, uložte jeho API klíč a sdílené tajemství a připojte se pro autorizaci Dockflow.',
+      },
+      listenbrainz: {
+        title: 'Scrobblování ListenBrainz',
+        description:
+          'Odesílá zaznamenaná přehrání do ListenBrainz vaším uživatelským tokenem (listenbrainz.org → Nastavení → Uživatelský token).',
+      },
+      librefm: {
+        title: 'Scrobblování Libre.fm',
+        description:
+          'Scrobbluje zaznamenaná přehrání na Libre.fm (nebo vlastní GNU FM instanci přes základní URL). Uložte API klíč a sdílené tajemství a připojte se pro autorizaci Dockflow.',
+      },
+      scrobble: {
+        username: 'Uživatelské jméno',
+        apiKey: 'API klíč',
+        sharedSecret: 'Sdílené tajemství',
+        token: 'Uživatelský token',
+        baseUrl: 'Základní URL instance (volitelné)',
+        baseUrlPlaceholder: 'Prázdné pro výchozí službu',
+        enabled: 'Scrobblovat do této služby',
+        connected: 'Připojeno',
+        connect: 'Připojit…',
+        connectHint:
+          'Autorizujte Dockflow na stránce služby, která se otevře, poté vložte token z adresy, na kterou vás přesměruje, a dokončete.',
+        authToken: 'Autorizační token',
+        finishConnect: 'Dokončit připojení',
+        connectStarted: 'Autorizační stránka otevřena',
+      },
       aiProvider: {
         provider: 'Poskytovatel',
         baseUrl: 'Základní URL',

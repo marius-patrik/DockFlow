@@ -15,6 +15,12 @@ sections:
             value: cs
           - label: Slovenčina
             value: sk
+      - key: general.region
+        label: Region
+        description: Region for date, number and currency formatting (ISO country code, for example GB, CZ or US). Blank uses this device's region. The interface language is set separately above.
+        type: text
+        default: ""
+        placeholder: GB
       - key: general.layoutDirection
         label: Layout direction
         description: Mirrored (right-to-left) chrome. Auto follows the interface language; force RTL to proof layouts for right-to-left locales.
@@ -3463,6 +3469,11 @@ sections:
         description: Show a system notification on track change while Dockflow is in the background (browser permission required).
         type: boolean
         default: false
+      - key: music.scrobble
+        label: Scrobble plays
+        description: Send each recorded play to the scrobble services connected in Keychain → Service keys (Last.fm, ListenBrainz, Libre.fm). Private listening mode never scrobbles.
+        type: boolean
+        default: true
       - key: music.visualizerDefault
         label: Visualizer default
         description: Visualizer shown by default in Now Playing.

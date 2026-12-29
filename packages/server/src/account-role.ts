@@ -68,3 +68,58 @@ export function roleChangeAllowed(input: {
   if (input.actorId === input.targetId && input.nextRole !== 'owner') return false;
   return true;
 }
+
+/**
+ * Host-access guard: owners administer anyone's host access; admins
+ * administer members' and other admins' — never the owner's (an
+ * admin must not lock the owner out of their own machine) and never
+ * their own (host access is granted explicitly by someone else, so
+ * an admin cannot self-grant). Members administer nobody.
+ */
+export function hostAccessChangeAllowed(input: {
+  actorRole: AccountRole;
+  actorId: string;
+  targetId: string;
+  targetRole: AccountRole;
+}): boolean {
+  if (input.actorRole === 'owner') return true;
+  if (input.actorRole !== 'admin') return false;
+  if (input.actorId === input.targetId) return false;
+  return input.targetRole !== 'owner';
+}
+
+export interface RoleAssignmentEffects {
+  /** Role stored on the target account. */
+  targetRole: AccountRole;
+  /** Other stored owners become admin (single-owner invariant). */
+  demoteOtherOwners: boolean;
+  /**
+   * Role to persist on the actor, or null to leave it: a bootstrap
+   * owner (effective owner, stored member) is persisted on their
+   * first assignment — as admin when they hand ownership over, as
+   * owner otherwise — so the bootstrap fallback stops and exactly
+   * one stored owner exists from then on.
+   */
+  persistActorAs: AccountRole | null;
+}
+
+/** Effects of an allowed role assignment (see roleChangeAllowed). */
+export function roleAssignmentEffects(input: {
+  actorId: string;
+  actorStoredRole: unknown;
+  targetId: string;
+  nextRole: AccountRole;
+}): RoleAssignmentEffects {
+  const actorStored = storedAccountRole(input.actorStoredRole);
+  const handingOver = input.nextRole === 'owner' && input.actorId !== input.targetId;
+  return {
+    targetRole: input.nextRole,
+    demoteOtherOwners: input.nextRole === 'owner',
+    persistActorAs:
+      actorStored !== 'member' || input.actorId === input.targetId
+        ? null
+        : handingOver
+          ? 'admin'
+          : 'owner',
+  };
+}

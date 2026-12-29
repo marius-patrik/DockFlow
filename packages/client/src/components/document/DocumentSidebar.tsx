@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import type { DocumentComment, PageSetup } from '@/lib/document';
 import { headerFooterConfig, withHeaderFooter } from '@/lib/document/header-footer';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
@@ -276,7 +277,10 @@ export function DocumentSidebar({
                 <p className="text-xs">{comment.text}</p>
                 <div className="flex items-center gap-1 text-mini opacity-60">
                   <span className="truncate">
-                    {comment.author || author} · {new Date(comment.createdAt).toLocaleDateString()}
+                    {comment.author || author} ·{' '}
+                    {new Date(comment.createdAt).toLocaleDateString(getAccountLocale().locale, {
+                      timeZone: getAccountLocale().timeZone,
+                    })}
                   </span>
                   <span className="flex-1" />
                   <Button

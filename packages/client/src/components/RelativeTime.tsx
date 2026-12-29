@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
-import { resolveTimeZone } from '@/lib/date-time/resolve-time-zone';
 import { useSetting } from '@/lib/settings';
 
 /**
  * Localised relative time with the absolute instant (with
  * timezone) in the shared custom tooltip (UX phase 19, §19).
  * Renders a semantic <time> element; invalid input renders
- * nothing. Locale follows the active i18n language.
+ * nothing. Formatting follows the account locale/region/timezone.
  */
 export function RelativeTime({
   value,
@@ -19,10 +19,14 @@ export function RelativeTime({
   className?: string;
 }) {
   const { i18n } = useTranslation();
-  const timeZone = resolveTimeZone(useSetting<string>('general.timeZone'));
+  // Subscribe so a locale/region/timezone change re-renders live;
+  // the resolved values come from the account-locale registry.
+  useSetting<string>('general.region');
+  useSetting<string>('general.timeZone');
+  const accountLocale = getAccountLocale();
   const label = formatRelativeTime(value, i18n.language);
   if (!label) return null;
-  const absolute = formatAbsoluteDateTime(value, i18n.language, timeZone);
+  const absolute = formatAbsoluteDateTime(value, accountLocale.locale, accountLocale.timeZone);
   const dateTime =
     value instanceof Date ? value.toISOString() : typeof value === 'string' ? value : undefined;
   return (

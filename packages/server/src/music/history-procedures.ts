@@ -1,4 +1,4 @@
-import { musicHistory } from '@dockflow/client/db/schema';
+import { musicHistory, userSettings } from '@dockflow/client/db/schema';
 import {
   exportMusicHistory,
   filterMusicHistory,
@@ -9,6 +9,7 @@ import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure, requireDb } from '../procedure';
+import { submitScrobbles } from '../scrobble/submit-scrobbles';
 
 /** Play recording, history listing/export/deletion procedures. */
 export const musicHistoryProcedures = {
@@ -38,7 +39,26 @@ export const musicHistoryProcedures = {
           contextLabel: row.contextLabel,
         });
       }
-      return row;
+      // Scrobble to connected services (Keychain service keys) unless
+      // the account turned it off (music.scrobble, default on).
+      // Private listening never reaches recordPlay. Results ride the
+      // response; a failed scrobble never fails history recording.
+      const [settingsRow] = await db
+        .select({ data: userSettings.data })
+        .from(userSettings)
+        .where(eq(userSettings.userId, ctx.session.user.id))
+        .limit(1);
+      const settings = (settingsRow?.data ?? {}) as Record<string, unknown>;
+      const scrobble =
+        settings['music.scrobble'] === false
+          ? []
+          : await submitScrobbles(ctx.session.user.id, {
+              title: input.title,
+              artist: input.artist,
+              album: input.album,
+              timestampSec: Math.floor((row?.playedAt.getTime() ?? Date.now()) / 1000),
+            });
+      return row ? { ...row, scrobble } : row;
     }),
   history: protectedProcedure
     .input(

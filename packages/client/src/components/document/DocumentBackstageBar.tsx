@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   addDocumentVersion,
   BACKSTAGE_TEMPLATES,
@@ -236,7 +237,9 @@ export function DocumentBackstageBar({
   const saveVersion = () => {
     const next = addDocumentVersion(versions, {
       id: `v${Date.now()}`,
-      label: new Date().toLocaleString(),
+      label: new Date().toLocaleString(getAccountLocale().locale, {
+        timeZone: getAccountLocale().timeZone,
+      }),
       createdAt: Date.now(),
       content: editor.getHTML(),
     });
@@ -483,7 +486,10 @@ export function DocumentBackstageBar({
             recovery.map((item) => (
               <span key={item.id} className="flex items-center gap-1 text-xs">
                 <span className="max-w-40 truncate">
-                  {item.title} · {new Date(item.savedAt).toLocaleTimeString()}
+                  {item.title} ·{' '}
+                  {new Date(item.savedAt).toLocaleTimeString(getAccountLocale().locale, {
+                    timeZone: getAccountLocale().timeZone,
+                  })}
                 </span>
                 <Button
                   variant="outline"

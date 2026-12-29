@@ -2,12 +2,24 @@ import { describe, expect, test } from 'bun:test';
 import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
 import { normalizeGithubPat } from '../../../packages/client/src/lib/github-pat/normalize-github-pat';
 import { aiProviderConfigRecord } from '../../../packages/client/src/lib/service-keys/ai-provider-config-record';
+import {
+  buildAudioscrobblerParams,
+  buildListenBrainzPayload,
+} from '../../../packages/client/src/lib/service-keys/build-scrobble-payload';
 import { normalizeServiceKeyValue } from '../../../packages/client/src/lib/service-keys/normalize-service-key-value';
 import { parseAcoustIdResponse } from '../../../packages/client/src/lib/service-keys/parse-acoustid-response';
 import { parseFpcalcOutput } from '../../../packages/client/src/lib/service-keys/parse-fpcalc-output';
 import { resolveAiProviderConfig } from '../../../packages/client/src/lib/service-keys/resolve-ai-provider-config';
+import { resolveScrobbleConfig } from '../../../packages/client/src/lib/service-keys/resolve-scrobble-config';
+import { scrobbleConfigRecord } from '../../../packages/client/src/lib/service-keys/scrobble-config-record';
+import {
+  decodeScrobbleCredential,
+  encodeScrobbleCredential,
+} from '../../../packages/client/src/lib/service-keys/scrobble-credential';
+import { isScrobbleService } from '../../../packages/client/src/lib/service-keys/scrobble-service';
 import { serviceKeyHint } from '../../../packages/client/src/lib/service-keys/service-key-hint';
 import { isServiceKeyService } from '../../../packages/client/src/lib/service-keys/service-key-types';
+import { signAudioscrobblerParams } from '../../../packages/server/src/scrobble/sign-audioscrobbler-params';
 
 describe('service key catalogue', () => {
   test('known services resolve, unknown names are refused', () => {
@@ -142,5 +154,97 @@ describe('GitHub PAT shape', () => {
     const url = githubPatCreateUrl('github.example.com');
     expect(url.startsWith('https://github.example.com/settings/tokens/new?')).toBe(true);
     expect(decodeURIComponent(url)).toContain('repo,read:org,gist,workflow');
+  });
+});
+
+describe('scrobble service keys (row 11)', () => {
+  test('catalogue carries the three scrobble services', () => {
+    expect(isServiceKeyService('lastfm')).toBe(true);
+    expect(isServiceKeyService('listenbrainz')).toBe(true);
+    expect(isServiceKeyService('librefm')).toBe(true);
+    expect(isScrobbleService('lastfm')).toBe(true);
+    expect(isScrobbleService('acoustid')).toBe(false);
+  });
+  test('config resolves defaults and keeps explicit instance + opt-out', () => {
+    expect(resolveScrobbleConfig('listenbrainz', { username: ' listener ' })).toEqual({
+      username: 'listener',
+      apiKey: '',
+      baseUrl: '',
+      enabled: true,
+    });
+    expect(
+      resolveScrobbleConfig('librefm', {
+        apiKey: 'key12345',
+        baseUrl: 'https://gnufm.example.com/2.0/',
+        enabled: false,
+      }),
+    ).toEqual({
+      username: '',
+      apiKey: 'key12345',
+      baseUrl: 'https://gnufm.example.com/2.0/',
+      enabled: false,
+    });
+    expect(scrobbleConfigRecord(resolveScrobbleConfig('lastfm', { apiKey: 'k1234567' }))).toEqual({
+      apiKey: 'k1234567',
+    });
+  });
+  test('audioscrobbler config requires an api key; base URL must be https or loopback', () => {
+    expect(() => resolveScrobbleConfig('lastfm', {})).toThrow('needs its API key');
+    expect(() =>
+      resolveScrobbleConfig('listenbrainz', { baseUrl: 'http://lb.example.com' }),
+    ).toThrow('must be https');
+    expect(
+      resolveScrobbleConfig('listenbrainz', { baseUrl: 'http://127.0.0.1:8100' }).baseUrl,
+    ).toBe('http://127.0.0.1:8100');
+  });
+  test('credential codec round-trips and reads plain tokens', () => {
+    const encoded = encodeScrobbleCredential({ sharedSecret: 'secret123', sessionKey: 'sess456' });
+    expect(decodeScrobbleCredential(encoded)).toEqual({
+      sharedSecret: 'secret123',
+      sessionKey: 'sess456',
+    });
+    expect(decodeScrobbleCredential('plain-token-123')).toEqual({ token: 'plain-token-123' });
+    expect(decodeScrobbleCredential('')).toEqual({});
+  });
+  test('listenbrainz payload carries the listen; blank album is omitted', () => {
+    expect(
+      buildListenBrainzPayload({ title: 'Song', artist: 'Artist', album: '', timestampSec: 42 }),
+    ).toEqual({
+      listen_type: 'single',
+      payload: [
+        {
+          listened_at: 42,
+          track_metadata: {
+            artist_name: 'Artist',
+            track_name: 'Song',
+            additional_info: { submission_client: 'Dockflow' },
+          },
+        },
+      ],
+    });
+  });
+  test('audioscrobbler params sign with the documented md5 rule', () => {
+    const params = buildAudioscrobblerParams(
+      { title: 'Song', artist: 'Artist', album: 'Album', timestampSec: 42 },
+      'api-key',
+      'session-key',
+    );
+    expect(params).toEqual({
+      method: 'track.scrobble',
+      api_key: 'api-key',
+      sk: 'session-key',
+      artist: 'Artist',
+      track: 'Song',
+      timestamp: '42',
+      album: 'Album',
+    });
+    // md5("albumAlbumapi_keyapi-keyartistArtistmethodtrack.scrobblesksession-keytimestamp42trackSong" + secret)
+    const { createHash } = require('node:crypto') as typeof import('node:crypto');
+    const expected = createHash('md5')
+      .update(
+        'albumAlbumapi_keyapi-keyartistArtistmethodtrack.scrobblesksession-keytimestamp42trackSongshared-secret',
+      )
+      .digest('hex');
+    expect(signAudioscrobblerParams({ ...params, format: 'json' }, 'shared-secret')).toBe(expected);
   });
 });
