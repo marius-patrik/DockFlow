@@ -3,6 +3,7 @@ import { Clapperboard, Download, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { HonestProgress } from '@/components/ui/progress';
 import { cadMotionDecision, normalizeCadAccessibility } from '@/lib/cad/accessibility';
 import { sampleStoryboard } from '@/lib/cad/animation';
 import {
@@ -452,7 +453,11 @@ export function RenderSection({
           </div>
           {jobState && (
             <div className="text-xs text-muted-foreground">
-              Queue {jobState.status} — {Math.round(jobState.progress * 100)}%
+              <HonestProgress
+                fraction={jobState.progress}
+                status={jobState.status}
+                stage={`Queue ${jobState.status}`}
+              />
               {jobState.status === 'running' && (
                 <Button
                   size="sm"

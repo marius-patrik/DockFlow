@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { HonestProgress } from '@/components/ui/progress';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -146,8 +147,12 @@ export function EngineSection({ doc }: { doc: Doc }) {
           <div className="flex flex-col gap-1">
             {jobs.data.jobs.map((job) => (
               <div key={job.id} className={rowCls}>
-                <span>
-                  {job.label} — {job.status} {Math.round(job.progress * 100)}%
+                <span className="min-w-40 flex-1">
+                  <HonestProgress
+                    fraction={job.progress}
+                    status={job.status}
+                    stage={`${job.label} — ${job.status}`}
+                  />
                   {job.resultBytes ? ` · ${job.resultBytes} B` : ''}
                   {job.error ? ` · ${job.error}` : ''}
                 </span>

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Pause, Play, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
@@ -94,7 +95,6 @@ export function MusicAnalysisView() {
   const data = overview.data;
   const job = queue.data;
   const running = job?.state === 'running' || job?.state === 'paused';
-  const percent = job && job.total > 0 ? Math.round((job.done / job.total) * 100) : 0;
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -169,11 +169,13 @@ export function MusicAnalysisView() {
         )}
       </div>
       <p className="text-sm text-muted-foreground">{t('music.analysisHint')}</p>
-      {job && (running || job.state === 'finished') && job.total > 0 ? (
+      {job && (running || job.state === 'finished') ? (
         <div className="flex flex-col gap-1">
-          <div className="h-2 overflow-hidden rounded bg-muted">
-            <div className="h-full bg-primary transition-all" style={{ width: `${percent}%` }} />
-          </div>
+          <HonestProgress
+            done={job.done}
+            total={job.total > 0 ? job.total : undefined}
+            stage={job.currentTitle ?? t('music.analysis')}
+          />
           <p className="text-xs text-muted-foreground">
             {job.done}/{job.total}
             {job.failed ? ` · ${t('music.analysisFailed', { count: job.failed })}` : ''}
