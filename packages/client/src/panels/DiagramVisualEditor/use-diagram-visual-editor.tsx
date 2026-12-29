@@ -50,6 +50,9 @@ export interface DiagramVisualEditorProps {
   /** FlowPanel registers a flush so export/mode-switch never use stale code. */
   registerFlush: (flush: (() => void) | null) => void;
   onOpenCode: () => void;
+  /** Real-time cursor room (row 79): same diagram = same key. */
+  documentKey?: string;
+  peerName?: string;
 }
 
 export function useDiagramVisualEditor({
