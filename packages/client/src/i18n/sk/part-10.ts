@@ -462,7 +462,7 @@ export default {
     connectDialog: {
       title: 'Pripojiť GitHub',
       description:
-        'Autorizujte Dockflow jednorazovým kódom zariadenia — žiadna OAuth aplikácia ani callback URL nie je potrebná. Token je na serveri uložený šifrovane.',
+        'Autorizujte Dockflow vlastnou OAuth aplikáciou tejto inštalácie, jednorazovým kódom zariadenia alebo osobným prístupovým tokenom. Token je na serveri uložený šifrovane.',
       disconnected: 'GitHub odpojený',
       disconnectFailed: 'GitHub sa nepodarilo odpojiť',
       connectedAs: 'GitHub pripojený ako @{{login}}',
@@ -485,8 +485,7 @@ export default {
       hostnameHint: 'github.com, alebo názov hostiteľa vášho GitHub Enterprise Servera.',
       ghMissing:
         'GitHub CLI (gh) nie je na serveri k dispozícii. Nainštalujte ho alebo nastavte GH_BIN na jeho cestu a skúste to znova.',
-      notConnectedYet:
-        'Zatiaľ nepripojené. Vyberte hostiteľa a spustite tok zariadenia pre jednorazový kód.',
+      notConnectedYet: 'Zatiaľ nepripojené. Vyberte hostiteľa a spôsob prihlásenia.',
       cancel: 'Zrušiť',
       disconnect: 'Odpojiť účet',
       done: 'Hotovo',
@@ -510,6 +509,13 @@ export default {
       patCreate: 'Vytvoriť token s rozsahmi, ktoré Dockflow potrebuje',
       patInvalid: 'Tento token nie je platný.',
       connectWithPat: 'Pripojiť tokenom',
+      connectWithOauth: 'Pripojiť OAuth aplikáciou',
+      oauthHint:
+        'Použije OAuth aplikáciu zaregistrovanú pre túto inštaláciu Dockflow (len verejné client ID, žiadny secret). Dostanete jednorazový kód na zadanie na GitHube.',
+      oauthNotConfiguredTitle: 'OAuth aplikácia nie je na tejto inštalácii nastavená',
+      oauthNotConfigured:
+        'Zaregistrujte OAuth aplikáciu na {{hostname}}, povoľte na nej tok zariadenia, nastavte jej verejné client ID v prostredí servera nižšie a reštartujte Dockflow. Žiadny client secret nie je potrebný. Dovtedy použite kód zariadenia alebo osobný prístupový token.',
+      oauthRegisterApp: 'Zaregistrovať OAuth aplikáciu',
     },
     relations: {
       subIssueAdded: 'Podúloha pridaná',
