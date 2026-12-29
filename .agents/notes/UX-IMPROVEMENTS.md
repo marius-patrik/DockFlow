@@ -1951,13 +1951,23 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   Tab+Enter connects, Enter/F2 labels, alignment snap guides while
   dragging, align/distribute status feedback; zoom/fit controls
   already shipped.)
-- [ ] **P1** Template gallery with previews, style presets, export
-  options (scale/background), comments. (Export options shipped:
+- [x] **P1** Template gallery with previews, style presets, export
+  options (scale/background), comments. (Export options:
   `diagram.exportScale` 1–4× PNG and `diagram.exportBackground`
-  theme/transparent/white/black for SVG+PNG in Preferences → Diagram;
-  template menu entries describe node/edge counts and direction.
-  Remaining: gallery previews, style presets, comments.)
+  theme/transparent/white/black for SVG+PNG in Preferences → Diagram.
+  Template gallery dialog previews every visual template from its real
+  model geometry and code templates as source, blank first, from the
+  global toolbar and Diagram menu; style presets (theme default, Ocean,
+  Forest, Sunset, Mono, Blueprint) recolour nodes/groups/edges from the
+  Diagram menu; comments are whole-diagram or node-anchored with
+  resolve/reopen/delete, persisted in the diagram code's visual
+  metadata so they save locally and per account with the diagram.
+  EN/CS/SK; `tests/unit/diagram-gallery-comments.test.ts`; screenshots
+  `~/workspace/screenshots/todo-final-c/`.)
 - [ ] **P2** Real-time cursors when collaboration lands.
+  (New implementation — BACKLOG until TODO fixes clear: cursors need
+  the collaboration presence transport, which does not exist yet; the
+  box flips with that transport, not before.)
 
 ### Chat / agents
 - [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token
@@ -2035,8 +2045,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   browser.png + browser-palette.png; signed-in surfaces need the API.)
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
   (Vertical tab bars via `appearance.tabBarPosition` left/right and panel
-  picture-in-picture via the window command already live; named/coloured
-  browser tab groups remain.)
+  picture-in-picture via the window command already live.
+  New implementation — BACKLOG until TODO fixes clear: named/coloured
+  tab groups are shell-level grouping of Dockview browser tabs —
+  group state, tab-strip rendering, collapse and persistence are new
+  implementation, not a completion of an existing surface.)
 
 ### Keychain
 - [x] **P0** Lock/unlock states unmistakable; auto-lock countdown;
@@ -2073,10 +2086,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (TODO row 65: health strip above the vault list — local score from
   weak/reused/without-TOTP counts plus opt-in breach results, exact
   counts beside the score, EN/CS/SK; `vaultHealth` unit-tested.
-  Sharing with expiry remains open: no server-mediated revocable
-  share or recipient-key infrastructure exists in the zero-knowledge
-  vault, and an encrypted file export cannot enforce expiry or
-  revocation — that is new implementation, held by the TODO freeze.)
+  New implementation — BACKLOG until TODO fixes clear: sharing with
+  expiry needs server-mediated revocable share / recipient-key
+  infrastructure in the zero-knowledge vault; an encrypted file export
+  cannot enforce expiry or revocation.)
 
 ### Document (+ Sheet/Slide when built)
 - [x] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
@@ -2099,8 +2112,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   document-palette.png; signed-in surfaces need the API.)
 - [ ] **P2** Collaboration presence; citation/reference manager.
   (Citation/reference manager live in the References bar — sources, styles,
-  bibliography; collaboration presence is local-only until the transport
-  lands, so the box stays open.)
+  bibliography. New implementation — BACKLOG until TODO fixes clear:
+  collaboration presence needs the realtime transport, which does not
+  exist yet; presence is local-only until it lands.)
 
 ### Settings / profiles / themes
 - [x] Covered in §7/§15; **P0** profile switch is instant, reversible,
