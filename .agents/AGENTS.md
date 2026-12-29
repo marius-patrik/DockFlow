@@ -425,8 +425,17 @@ human only for irreversible risk.
 - **No ratchets, no baselines, no budgets:** defect counts are zero in CI
   (`.dev/scripts/ratchets.ts` any/as/suppressions, silent-disabled submits, raw
   number inputs, profile-identity branches, shell hardcoded
-  colours/arbitrary-px; styling literals and WCAG contrast failures
-  likewise zero). Silent catch/fire-and-forget is zero in the triaged
+  colours/arbitrary-px; styling literals, WCAG contrast failures,
+  panel density bypasses (`.dev/scripts/density-audit.ts --strict` in
+  verify static) and duplicate requirements-checklist items
+  (`.dev/scripts/checklist-duplicate-titles.ts` in verify docs)
+  likewise zero). Visual drift is measure-and-report in verify's
+  headless section (`.dev/scripts/visual-regression.ts`, exact
+  changed-pixel counts per profile surface, no pixel budget; missing
+  baselines/blank frames fail, baselines update only via
+  `--update --reviewed`). Test weakening (added skip/retry/
+  tautology in test/smoke files) fails preflight; a skip registered
+  in `flaky-quarantine.yaml` in the same change is the legal path. Silent catch/fire-and-forget is zero in the triaged
   scopes of `.dev/scripts/silent-catch.ts`: a recovered failure is
   surfaced via `reportCaughtError`/`fireAndForget` or carries a reason
   comment at the site, and each triage tranche adds its scope to the

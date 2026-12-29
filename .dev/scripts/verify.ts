@@ -253,6 +253,15 @@ if (inSection('static'))
 // silent-catch.ts GATED_SCOPES. Bare scanner run measures the remainder.
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
+// Checklist duplicates: one item per title in every requirements
+// checklist; duplicate copies inflate parity counts and hide or
+// overclaim remaining work. Zero duplicates, dependency-free.
+if (inSection('docs'))
+  await run('checklist duplicates', ['bun', '.dev/scripts/checklist-duplicate-titles.ts']);
+// Panel density: fixed-height bypasses density CSS cannot reach must
+// be zero (--strict is the zero condition, not a threshold).
+if (inSection('static'))
+  await run('density audit', ['bun', '.dev/scripts/density-audit.ts', '--strict']);
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in .dev/scripts/dead-code.ts so the CI "Dead code" job and this
@@ -430,6 +439,14 @@ if (inSection('headless') && noHeadless) {
         timeoutMs: 300_000,
       },
     );
+    // Visual regression measurement (report only, no pixel budget:
+    // drift numbers per profile surface echo into the log; missing
+    // baselines, blank frames and capture failures still fail).
+    // Baselines change only via --update --reviewed.
+    await run('headless visual regression', ['bun', 'run', '.dev/scripts/visual-regression.ts'], {
+      timeoutMs: 600_000,
+      echo: /^visual-regression:/,
+    });
   }
 }
 

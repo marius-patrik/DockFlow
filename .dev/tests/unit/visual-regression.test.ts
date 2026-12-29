@@ -7,7 +7,6 @@ import {
   diffPng,
   dominantColourRatio,
   encodePng,
-  evaluateVisual,
   type PngImage,
   profileSeedSettings,
   switchTourSeedSettings,
@@ -16,6 +15,7 @@ import {
   VISUAL_LAYER_KINDS,
   VISUAL_PROFILE_IDS,
   VISUAL_SURFACES,
+  visualReport,
 } from '../../scripts/visual-regression';
 
 function image(width: number, height: number, fill: [number, number, number, number]): PngImage {
@@ -45,13 +45,15 @@ describe('visual regression diff', () => {
     const diff = diffPng(frame, frame);
     expect(diff.changedPixels).toBe(0);
     expect(diff.bounds).toBeNull();
-    expect(evaluateVisual(diff).ok).toBe(true);
+    expect(visualReport(diff)).toContain('0/16 pixels changed (0.000%)');
   });
 
-  test('channel tolerance absorbs anti-aliasing noise', () => {
+  test('exact diff counts every changed pixel, however small the delta', () => {
     const a = image(2, 1, [100, 100, 100, 255]);
     const b = image(2, 1, [105, 100, 100, 255]);
-    expect(diffPng(a, b).changedPixels).toBe(0);
+    const diff = diffPng(a, b);
+    expect(diff.changedPixels).toBe(2);
+    expect(diff.maxChannelDelta).toBe(5);
   });
 
   test('changed pixels report ratio, delta and bounds', () => {
@@ -63,7 +65,7 @@ describe('visual regression diff', () => {
     expect(diff.changedRatio).toBeCloseTo(1 / 16);
     expect(diff.maxChannelDelta).toBe(255);
     expect(diff.bounds).toEqual({ x: 2, y: 1, width: 1, height: 1 });
-    expect(evaluateVisual(diff).ok).toBe(false);
+    expect(visualReport(diff)).toContain('1/16 pixels changed (6.250%)');
   });
 
   test('size mismatch fails plainly', () => {

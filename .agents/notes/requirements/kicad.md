@@ -549,7 +549,7 @@ with simulation and output generation on the server.
 - [x] Selection: click cycling through overlapping items, drag box — slice 44 canvas wiring: click cycles smallest-first via `cycleAtPoint`, drag empty/Shift-drag box-selects (left→right contain, right→left intersect, live overlay, kind filter shared with Navigate & inspect, Shift adds)
 - [x] Selection filter by item type and layer — slice 40: junk-tolerant filter, kind toggles with counts in Navigate & inspect, layer filter in engine/procedures
 - [x] Find footprint/net/text; jump and highlight — slice 40: diacritics-folded ranked find (exact>prefix>substring), click selects footprint / highlights net and jumps view
-- [ ] Undo/redo with named history steps
+- [ ] Undo/redo with named history steps (PCB canvas)
 - [ ] Copy/paste items, paste special (keep nets / new nets)
 - [ ] Properties panel for selection with multi-edit
 - [x] Layer switch hotkeys, layer pair switching for routing — slice 44 PageUp/PageDown cycle copper layers, Shift+PageUp swaps routing layer pair (status shows active/secondary), verified .dev/tests/unit/kicad-board-canvas.test.ts

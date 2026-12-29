@@ -1,7 +1,8 @@
 /**
  * Local gate before push (2026-12-28 efficiency): catch the
  * failures CI would reject — format, lint, import order, conflict
- * markers, invalid JSON/YAML — on changed files only, in seconds,
+ * markers, invalid JSON/YAML, test weakening (added skip/retry/
+ * tautology in test/smoke files) — on changed files only, in seconds,
  * instead of a full CI run (median 5.7m measured) plus a bot
  * format/rebase cycle that invalidates every other open PR.
  *
@@ -21,6 +22,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { findTestWeakening } from './ci-classify';
 
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);
@@ -116,6 +118,21 @@ async function main() {
       }
     }
   }
+  // Test-weakening gate: added skip/retry/tautology in test or smoke
+  // files fails before push. A skip registered in the same change in
+  // flaky-quarantine.yaml is the legal path (verify's flaky gate
+  // validates the entry); everything else is weakening.
+  const testPaths = ['.dev/tests', ':(glob).dev/scripts/*-smoke.ts'];
+  const testDiffs = stagedOnly
+    ? [await run(['git', 'diff', '--cached', '--', ...testPaths])]
+    : [
+        await run(['git', 'diff', `${base}...HEAD`, '--', ...testPaths]),
+        await run(['git', 'diff', 'HEAD', '--', ...testPaths]),
+      ];
+  const weakening = findTestWeakening(testDiffs.map((d) => d.out).join('\n'), {
+    allowSkip: changed.includes('flaky-quarantine.yaml'),
+  });
+  for (const finding of weakening) failures.push(`test weakening: ${finding}`);
   const checkable = checkableFiles(changed);
   if (checkable.length > 0) {
     const common = await run(['git', 'rev-parse', '--git-common-dir']);

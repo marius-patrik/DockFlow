@@ -5,10 +5,15 @@
  * shell under every built-in profile (profileState seeded into the
  * anonymous settings mirror before load) at a fixed viewport with
  * chrome-headless-shell and pixel-diffs each against its reviewed
- * baseline in .dev/tests/visual/. Baselines change only through an
- * explicit reviewed update — never auto-accepted:
+ * baseline in .dev/tests/visual/. Measure-and-report, wired into
+ * verify's headless section: exact changed-pixel counts per surface
+ * are reported with no pixel budget (a ratio threshold is an arbitrary
+ * number, and every UI change legitimately moves pixels); missing
+ * baselines, blank frames and capture failures are the failures.
+ * Baselines change only through an explicit reviewed update — never
+ * auto-accepted:
  *
- *   bun .dev/scripts/visual-regression.ts              compare (exit 1 on drift)
+ *   bun .dev/scripts/visual-regression.ts              compare + report drift
  *   bun .dev/scripts/visual-regression.ts --surface shell-macos
  *   bun .dev/scripts/visual-regression.ts --update --reviewed
  *   bun .dev/scripts/visual-regression.ts --out-dir <dir>
@@ -25,6 +30,7 @@
  * (grey, RGB, grey+alpha, RGBA); anything else fails plainly.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
 
@@ -46,17 +52,9 @@ export interface VisualDiff {
   bounds: { x: number; y: number; width: number; height: number } | null;
 }
 
-export interface VisualThresholds {
-  /** Per-channel delta at or below this counts as unchanged (AA noise). */
-  channelTolerance: number;
-  /** Fraction of changed pixels allowed before the check fails. */
-  maxChangedRatio: number;
-}
-
-export const DEFAULT_THRESHOLDS: VisualThresholds = {
-  channelTolerance: 8,
-  maxChangedRatio: 0.02,
-};
+/** A frame whose dominant colour covers this fraction is blank:
+ * the shell rendered nothing visible. Defect definition, not a budget. */
+export const BLANK_FRAME_RATIO = 0.995;
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 4: 2, 6: 4 };
@@ -194,11 +192,7 @@ export function encodePng(image: PngImage): Uint8Array {
   ]);
 }
 
-export function diffPng(
-  baseline: PngImage,
-  current: PngImage,
-  thresholds: VisualThresholds = DEFAULT_THRESHOLDS,
-): VisualDiff {
+export function diffPng(baseline: PngImage, current: PngImage): VisualDiff {
   if (baseline.width !== current.width || baseline.height !== current.height)
     throw new Error(
       `size mismatch: baseline ${baseline.width}x${baseline.height}, current ${current.width}x${current.height}`,
@@ -216,7 +210,7 @@ export function diffPng(
       for (let c = 0; c < 4; c++)
         delta = Math.max(delta, Math.abs((baseline.data[i + c] ?? 0) - (current.data[i + c] ?? 0)));
       if (delta > maxDelta) maxDelta = delta;
-      if (delta > thresholds.channelTolerance) {
+      if (delta > 0) {
         changed++;
         if (x < minX) minX = x;
         if (y < minY) minY = y;
@@ -238,31 +232,20 @@ export function diffPng(
   };
 }
 
-export function evaluateVisual(
-  diff: VisualDiff,
-  thresholds: VisualThresholds = DEFAULT_THRESHOLDS,
-): { ok: boolean; detail: string } {
+/** Drift measurement for one surface: exact counts, no budget. */
+export function visualReport(diff: VisualDiff): string {
   const pct = (diff.changedRatio * 100).toFixed(3);
-  const allowed = (thresholds.maxChangedRatio * 100).toFixed(3);
-  const ok = diff.changedRatio <= thresholds.maxChangedRatio;
-  return {
-    ok,
-    detail: `${diff.changedPixels}/${diff.totalPixels} pixels changed (${pct}%, allowed ${allowed}%), max channel delta ${diff.maxChannelDelta}${diff.bounds ? `, bounds ${diff.bounds.x},${diff.bounds.y} ${diff.bounds.width}x${diff.bounds.height}` : ''}`,
-  };
+  return `${diff.changedPixels}/${diff.totalPixels} pixels changed (${pct}%), max channel delta ${diff.maxChannelDelta}${diff.bounds ? `, bounds ${diff.bounds.x},${diff.bounds.y} ${diff.bounds.width}x${diff.bounds.height}` : ''}`;
 }
 
 /** Diff visualisation: changed pixels red over a dimmed current frame. */
-export function diffImage(
-  baseline: PngImage,
-  current: PngImage,
-  thresholds: VisualThresholds = DEFAULT_THRESHOLDS,
-): PngImage {
+export function diffImage(baseline: PngImage, current: PngImage): PngImage {
   const data = new Uint8Array(current.data.length);
   for (let i = 0; i < current.data.length; i += 4) {
     let delta = 0;
     for (let c = 0; c < 4; c++)
       delta = Math.max(delta, Math.abs((baseline.data[i + c] ?? 0) - (current.data[i + c] ?? 0)));
-    if (delta > thresholds.channelTolerance) {
+    if (delta > 0) {
       data[i] = 255;
       data[i + 3] = 255;
     } else {
@@ -437,7 +420,7 @@ export function switchTourVerdict(
         ok: false,
         detail: `${step.lap} ${step.profileId}: editor.fontSize ${seen.editorFontSize ?? 'missing'} != seeded tweak ${step.editorFontSize}`,
       };
-    if (seen.dominantRatio > 0.995)
+    if (seen.dominantRatio > BLANK_FRAME_RATIO)
       return { ok: false, detail: `${step.lap} ${step.profileId}: screenshot frame is blank` };
   }
   return {
@@ -473,7 +456,8 @@ export const VISUAL_SURFACES: VisualSurface[] = [
   })),
 ];
 
-async function capture(surface: VisualSurface, out: string): Promise<void> {
+// biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+async function launchBrowser(): Promise<any> {
   const { pwtestDir, resolveChromeBin } = await import('./chrome-bin');
   const { pathToFileURL } = await import('node:url');
   const chrome = resolveChromeBin();
@@ -482,13 +466,19 @@ async function capture(surface: VisualSurface, out: string): Promise<void> {
     throw new Error(`playwright-core/chrome not found under ${pwtestDir()}`);
   // biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
   const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
+  return chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+async function capture(browser: any, surface: VisualSurface, out: string): Promise<void> {
   const base = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173';
-  const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
-  try {
-    const page = await browser.newPage({
+  const page = await (async () => {
+    return browser.newPage({
       viewport: { width: surface.width, height: surface.height },
       reducedMotion: 'reduce',
     });
+  })();
+  try {
     page.setDefaultTimeout(60_000);
     const seed = surface.profileId ? profileSeedSettings(surface.profileId) : null;
     await page.addInitScript((value: string | null) => {
@@ -515,7 +505,7 @@ async function capture(surface: VisualSurface, out: string): Promise<void> {
     await page.waitForTimeout(2000);
     await page.screenshot({ path: out });
   } finally {
-    await browser.close();
+    await page.close();
   }
   if (!existsSync(out)) throw new Error(`screenshot failed: ${out} not written`);
 }
@@ -636,47 +626,55 @@ if (import.meta.main) {
   }
   const outDirArg = process.argv.indexOf('--out-dir');
   const outDir =
-    outDirArg >= 0 ? (process.argv[outDirArg + 1] ?? '.dev/tests/visual') : '.dev/tests/visual';
+    outDirArg >= 0
+      ? (process.argv[outDirArg + 1] ?? path.join(tmpdir(), 'dockflow-visual'))
+      : path.join(tmpdir(), 'dockflow-visual');
+  mkdirSync(outDir, { recursive: true });
   let failures = 0;
-  for (const surface of surfaces) {
-    const currentPath = path.join(outDir, `${surface.id}.current.png`);
-    mkdirSync(path.dirname(currentPath), { recursive: true });
-    await capture(surface, currentPath);
-    const current = decodePng(readFileSync(currentPath));
-    if (update) {
-      if (dominantColourRatio(current) > 0.995) {
+  const browser = await launchBrowser();
+  try {
+    for (const surface of surfaces) {
+      const currentPath = path.join(outDir, `${surface.id}.current.png`);
+      await capture(browser, surface, currentPath);
+      const current = decodePng(readFileSync(currentPath));
+      if (update) {
+        if (dominantColourRatio(current) > BLANK_FRAME_RATIO) {
+          console.error(
+            `visual-regression: refusing blank baseline for ${surface.id} — frame is near-uniform (client down or still loading); fix the client, inspect ${currentPath}, retry`,
+          );
+          failures++;
+          continue;
+        }
+        writeFileSync(surface.baseline, encodePng(current));
+        console.log(
+          `visual-regression: baseline updated (reviewed) ${surface.baseline} ${current.width}x${current.height}`,
+        );
+        continue;
+      }
+      if (!existsSync(surface.baseline)) {
         console.error(
-          `visual-regression: refusing blank baseline for ${surface.id} — frame is near-uniform (client down or still loading); fix the client, inspect ${currentPath}, retry`,
+          `visual-regression: FAIL ${surface.id} — no baseline at ${surface.baseline}; capture, inspect ${currentPath}, then --update --reviewed`,
         );
         failures++;
         continue;
       }
-      writeFileSync(surface.baseline, encodePng(current));
-      console.log(
-        `visual-regression: baseline updated (reviewed) ${surface.baseline} ${current.width}x${current.height}`,
-      );
-      continue;
-    }
-    if (!existsSync(surface.baseline)) {
-      console.error(
-        `visual-regression: FAIL ${surface.id} — no baseline at ${surface.baseline}; capture, inspect ${currentPath}, then --update --reviewed`,
-      );
-      failures++;
-      continue;
-    }
-    const baseline = decodePng(readFileSync(surface.baseline));
-    const diff = diffPng(baseline, current);
-    const verdict = evaluateVisual(diff);
-    if (!verdict.ok) {
+      if (dominantColourRatio(current) > BLANK_FRAME_RATIO) {
+        console.error(
+          `visual-regression: FAIL ${surface.id} — blank frame (client down or still loading); inspect ${currentPath}`,
+        );
+        failures++;
+        continue;
+      }
+      const baseline = decodePng(readFileSync(surface.baseline));
+      const diff = diffPng(baseline, current);
       const diffPath = path.join(outDir, `${surface.id}.diff.png`);
-      writeFileSync(diffPath, encodePng(diffImage(baseline, current)));
-      console.error(
-        `visual-regression: FAIL ${surface.id} — ${verdict.detail}; see ${currentPath} and ${diffPath}`,
+      if (diff.changedPixels > 0) writeFileSync(diffPath, encodePng(diffImage(baseline, current)));
+      console.log(
+        `visual-regression: ${surface.id} — ${visualReport(diff)}${diff.changedPixels > 0 ? `; see ${currentPath} and ${diffPath}` : ''}`,
       );
-      failures++;
-    } else {
-      console.log(`visual-regression: ok ${surface.id} — ${verdict.detail}`);
     }
+  } finally {
+    await browser.close();
   }
   process.exit(failures ? 1 : 0);
 }
