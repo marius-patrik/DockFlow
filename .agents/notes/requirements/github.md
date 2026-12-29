@@ -41,9 +41,10 @@ and written inside the tab. Local git work belongs to Source Control.
 ### Configuration
 
 Connection options: the `gh` CLI device flow (live, including GitHub
-Enterprise hostname), an own OAuth app enabled by host configuration,
-and a personal access token as backlog direction (PRD §7). Interface
-language follows `general.language`.
+Enterprise hostname; host-configurable enable/disable, binary, extra
+scopes and default hostname — see auth.md), a personal access token
+(live), and an own OAuth app enabled by host configuration (separate
+TODO) (PRD §7). Interface language follows `general.language`.
 
 ### Invariants and security
 

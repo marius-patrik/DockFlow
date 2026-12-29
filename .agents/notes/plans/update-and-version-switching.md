@@ -1,6 +1,6 @@
 # Host update + version switching — plan
 
-Status: **D1 approved 2026-12-29, D2 auto-update defaults pending in DECISIONS**. Interim host scaffold:
+Status: **D1 implemented (host manifest signing reuses the shipped client updater key), D2 auto-update defaults pending in DECISIONS**. Interim host scaffold:
 `.dev/ops/host/` (Windows Scheduled Task / macOS LaunchAgent /
 systemd user unit running `supervise` + 5-minute ff-only
 `dev` update with restart-only-what-changed classification).
@@ -44,8 +44,19 @@ host, OS scheduler, or serving origin.
   `dev` push. Signature verified before download,
   checksums before apply; no unsigned apply path. The
   client half of this contract is the shipped `latest.json`
-  flow; the server manifest reuses the same signing
-  custody (decision D1).
+  flow; the host manifest (`host-manifest.json`, server + web
+  assets with SHA-256/size) reuses the same signing custody
+  (decision D1): the release workflow builds it
+  (`.dev/scripts/host-update-manifest.ts`), signs it with the
+  Tauri signer under the `TAURI_SIGNING_PRIVATE_KEY` CI secret,
+  verifies it against the shipped `plugins.updater.pubkey`
+  before publishing, and mirrors it with its `.sig` to the
+  rolling `updater` release. Hosts verify with
+  `.dev/scripts/verify-host-update-manifest.ts` (minisign
+  `ED`/`Ed`, trusted comment, schema, expected channel/version;
+  `--pubkey`/`DOCKFLOW_UPDATE_PUBKEY` for self-hosters with
+  their own key). No signing secret means no host manifest is
+  published — never an unsigned one.
 - Server update: download to a staging dir beside the
   current install, verify, run migrations expand-only,
   swap symlink/dir atomically, health-check
@@ -106,7 +117,7 @@ lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Manifest signing custody | Same CI-secret key as shipped client updater / separate offline key | **Reuse the shipped client updater key for host update manifests** | TODO |
+| D1 | Manifest signing custody | Same CI-secret key as shipped client updater / separate offline key | **Reuse the shipped client updater key for host update manifests** | Implemented: release workflow signs + verifies `host-manifest.json` with that key |
 | D2 | Auto-update defaults | Dev on/stable opt-in / both off / both on | Recommendation: dev on, stable opt-in, `update.channel: none` wins | **Pending maintainer decision** |
 
 Sequencing: independent of Cordis/multipackage and deep

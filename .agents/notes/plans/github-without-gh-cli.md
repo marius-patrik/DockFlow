@@ -1,8 +1,13 @@
 # GitHub without the gh CLI — plan
 
 Status: plan; decided 2026-12-28 that GitHub sign-in supports all
-options (own OAuth public client_id, PAT, gh device flow).
-Implementation is PLAN BACKLOG rows 107-109.
+options (own OAuth public client_id, PAT, gh device flow). The
+`gh` device flow is a kept, supported option — host-configurable
+(`DOCKFLOW_GITHUB_DEVICE_FLOW`, `GH_BIN`, `GITHUB_DEVICE_SCOPES`,
+`GITHUB_DEFAULT_HOSTNAME`) with status reporting
+`deviceFlowEnabled` — alongside the live PAT option; the own
+OAuth app option is its own PLAN TODO row. Removing `gh` from
+repo tooling/CI remains the rest of this plan.
 
 ## Goal
 
