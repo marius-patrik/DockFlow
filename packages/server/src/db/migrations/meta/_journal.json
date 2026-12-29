@@ -134,6 +134,13 @@
       "when": 1798574356075,
       "tag": "0018_plugin_scope_state",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798574486967,
+      "tag": "0019_workspace-stamp-contract",
+      "breakpoints": true
     }
   ]
 }

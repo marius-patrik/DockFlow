@@ -15,6 +15,7 @@
     "db:check-migrations": "bun run .dev/scripts/db-migration-safety.ts",
     "db:push": "bun run .dev/scripts/db-push.ts",
     "db:roles": "bun run .dev/scripts/db-roles.ts",
+    "db:backfill-workspaces": "bun run .dev/scripts/db-workspace-backfill.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "bun --filter @dockflow/client dev",
     "format": "biome check --write .",

@@ -45,6 +45,30 @@ if (import.meta.main) {
       // checked-in migration.
       const { RLS_HELPERS_SQL } = await import('../../packages/server/src/db/rls-helpers');
       await pool.query(RLS_HELPERS_SQL);
+      // Workspace_id contract convergence runs BEFORE the push too
+      // (row 21): the schema carries validated
+      // `workspace_id is not null` CHECKs, and drizzle-kit adding one
+      // over existing null rows would fail the push. Stamp trigger
+      // first (no fresh nulls), then backfill (no old nulls), then
+      // the push adds the CHECKs cleanly. Guarded to databases that
+      // already have the expand-phase shape; a fresh database gets
+      // everything from the push + post-push convergence below.
+      const { rows } = await pool.query(
+        `select to_regclass('public.workspaces') is not null as has_workspaces, ` +
+          `exists (select 1 from information_schema.columns ` +
+          `where table_schema = 'public' and table_name = 'diagrams' ` +
+          `and column_name = 'workspace_id') as has_workspace_id`,
+      );
+      if (rows[0]?.has_workspaces && rows[0]?.has_workspace_id) {
+        const { WORKSPACE_STAMP_SQL } = await import(
+          '../../packages/server/src/db/workspace-stamp-sql'
+        );
+        const { WORKSPACE_BACKFILL_SQL } = await import(
+          '../../packages/server/src/db/workspace-backfill-sql'
+        );
+        await pool.query(WORKSPACE_STAMP_SQL);
+        await pool.query(WORKSPACE_BACKFILL_SQL);
+      }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
       stdin: 'inherit',
@@ -63,15 +87,20 @@ if (import.meta.main) {
       const { configuredRoleNames } = await import(
         '../../packages/server/src/database/configured-role-names'
       );
-      // Workspace_id backfill + append-only history guards converge
-      // on the push path too (rows 25/27): the checked-in migration
-      // carries the same SQL for production migrate; a push-only host
-      // must not skip personal-workspace creation, null filling or
-      // the history triggers. Both are idempotent.
+      // Workspace_id stamp + backfill and append-only history guards
+      // converge on the push path too (rows 21/25): the checked-in
+      // migration carries the same SQL for production migrate; a
+      // push-only host must not skip personal-workspace creation,
+      // null filling, the stamp triggers or the history triggers.
+      // All idempotent.
+      const { WORKSPACE_STAMP_SQL } = await import(
+        '../../packages/server/src/db/workspace-stamp-sql'
+      );
       const { WORKSPACE_BACKFILL_SQL } = await import(
         '../../packages/server/src/db/workspace-backfill-sql'
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
+      await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
       await pool.query(
