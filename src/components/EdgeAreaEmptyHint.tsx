@@ -1,16 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
-import { PANEL_ICONS } from '@/components/panel-icons';
+import { PanelPickerItems } from '@/components/PanelPickerItems';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import type { PANEL_IDS } from '@/lib/layout';
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 
 /**
@@ -76,18 +73,7 @@ export function EdgeAreaEmptyHint({
           }
         />
         <DropdownMenuContent align="center" className="w-52">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{t('edgeArea.openIn', { name })}</DropdownMenuLabel>
-            {PANEL_IDS.map((id) => {
-              const Icon = PANEL_ICONS[id];
-              return (
-                <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
-                  <Icon className="size-4" animateOnHover />
-                  {panelTitle(id)}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuGroup>
+          <PanelPickerItems label={t('edgeArea.openIn', { name })} onOpenPanel={onOpenPanel} />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

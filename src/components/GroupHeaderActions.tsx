@@ -2,7 +2,8 @@ import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
+import { Check, Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
+import { PanelPickerItems } from '@/components/PanelPickerItems';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -15,20 +16,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
+import { FileTypeIcon } from '@/lib/file-icons';
 import {
   closeSecondaryPanel,
   closeSecondarySidebar,
   edgeAreaOfGroup,
   floatGroup,
   openPanelInGroup,
-  panelTitle,
   pathFromPanelId,
 } from '@/lib/layout';
 import { filterTabsByQuery } from '@/lib/panel-ux/filter-tabs-by-query';
+import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
@@ -81,31 +83,20 @@ function NewTabMenu({
           <DropdownMenuItem onClick={() => openPanelInGroup('document', group)}>
             {(() => {
               const Icon = PANEL_ICONS.document;
-              return <Icon className="size-4" animateOnHover />;
+              return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
             })()}
             New document / code file
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
             {(() => {
               const Icon = PANEL_ICONS.flow;
-              return <Icon className="size-4" animateOnHover />;
+              return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
             })()}
             New diagram
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Panels</DropdownMenuLabel>
-          {panelCatalogueIds().map((id) => {
-            const Icon = PANEL_ICONS[id];
-            return (
-              <DropdownMenuItem key={id} onClick={() => openPanelInGroup(id, group)}>
-                <Icon className="size-4" animateOnHover />
-                {panelTitle(id)}
-              </DropdownMenuItem>
-            );
-          })}
-        </DropdownMenuGroup>
+        <PanelPickerItems label="Panels" onOpenPanel={(id) => openPanelInGroup(id, group)} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -145,13 +136,13 @@ function TabOverflowMenu({ panels }: { panels: IDockviewHeaderActionsProps['pane
       </Tip>
       <DropdownMenuContent align="end" className="w-64">
         <div className="p-1">
-          <input
+          <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
             placeholder={t('panelUx.searchTabs')}
             aria-label={t('panelUx.searchTabs')}
-            className="h-7 w-full rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
+            className="h-7 text-xs"
           />
         </div>
         <DropdownMenuGroup>
@@ -159,12 +150,30 @@ function TabOverflowMenu({ panels }: { panels: IDockviewHeaderActionsProps['pane
           {visible.length === 0 ? (
             <DropdownMenuItem disabled>{t('panelUx.noTabsMatch')}</DropdownMenuItem>
           ) : (
-            visible.map(({ id, title, panel }) => (
-              <DropdownMenuItem key={id} onClick={() => panel.api.setActive()}>
-                <span className="min-w-0 flex-1 truncate">{title}</span>
-                {panel.api.isActive ? <span aria-hidden="true">●</span> : null}
-              </DropdownMenuItem>
-            ))
+            visible.map(({ id, title, panel }) => {
+              const filePath = pathFromPanelId(id);
+              const Icon = PANEL_ICONS[panelIconId(id) as keyof typeof PANEL_ICONS];
+              return (
+                <DropdownMenuItem
+                  key={id}
+                  aria-current={panel.api.isActive || undefined}
+                  onClick={() => panel.api.setActive()}
+                >
+                  {filePath ? (
+                    <FileTypeIcon
+                      name={filePath.split('/').pop() ?? title}
+                      className="size-(--icon-size) shrink-0"
+                    />
+                  ) : Icon ? (
+                    <Icon className="size-(--icon-size) shrink-0" animateOnHover />
+                  ) : null}
+                  <span className="min-w-0 flex-1 truncate">{title}</span>
+                  {panel.api.isActive ? (
+                    <Check className="size-(--icon-size-sm) shrink-0" aria-hidden="true" />
+                  ) : null}
+                </DropdownMenuItem>
+              );
+            })
           )}
         </DropdownMenuGroup>
       </DropdownMenuContent>

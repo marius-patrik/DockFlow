@@ -150,6 +150,16 @@ describe('panel UX helpers (§20)', () => {
     ).toBe('');
   });
 
+  test('panel icon id maps dynamic panels to their panel glyph', () => {
+    expect(panelIconId('terminal:2')).toBe('terminal');
+    expect(panelIconId('browser:abc')).toBe('browser');
+    expect(panelIconId('document:notes.md')).toBe('document');
+    expect(panelIconId('pdf:paper.pdf')).toBe('document');
+    expect(panelIconId('editor')).toBe('document');
+    expect(panelIconId('files')).toBe('files');
+    expect(panelIconId('agent')).toBe('agent');
+  });
+
   test('tab overflow search is diacritics-insensitive', () => {
     const tabs = [
       { id: 'editor:src/příliš.ts', title: 'příliš.ts' },

@@ -12,6 +12,7 @@ import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
+import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
 import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
@@ -45,16 +46,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const readonly = useAppStore((state) =>
     filePath ? state.readonlyFiles.includes(filePath) : false,
   );
-  const iconId = props.api.id.startsWith('terminal:')
-    ? 'terminal'
-    : props.api.id.startsWith('browser:')
-      ? 'browser'
-      : props.api.id.startsWith('document:') ||
-          props.api.id.startsWith('pdf:') ||
-          props.api.id === 'editor' ||
-          props.api.id === 'pdf'
-        ? 'document'
-        : props.api.id;
+  const iconId = panelIconId(props.api.id);
   const PanelIcon = PANEL_ICONS[iconId as PanelId];
   const showIcon = tabDisplay !== 'text';
   const showText = tabDisplay !== 'icon';
