@@ -48,7 +48,7 @@ describe('workspace schema', () => {
       'workspaces_kind',
       'workspaces_name_nonempty',
       'workspaces_slug_kebab',
-      'workspaces_storage_nonnegative',
+      'workspaces_storage_bytes_nonnegative',
     ]);
     expect(getTableConfig(workspaceMembers).checks.map((c) => c.name)).toEqual([
       'workspace_members_role',
