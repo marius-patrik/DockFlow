@@ -20,7 +20,7 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/server": {
-      "entry": ["src/index.ts", "src/acp/mock-agent.ts"],
+      "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
       "project": ["src/**/*.{ts,tsx}"]
     }
   },
