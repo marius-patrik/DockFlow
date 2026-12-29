@@ -77,13 +77,11 @@ export function exportLanguagePack(
   // its direction instead of leaving importers to derive it.
   if (!manifest.dockflow?.localization?.direction) {
     const derived = new Set(localizations.map((entry) => localeDirection(entry.languageId)));
-    if (derived.size === 1) {
+    const [direction] = derived;
+    if (derived.size === 1 && direction) {
       manifest.dockflow = {
         ...manifest.dockflow,
-        localization: {
-          ...manifest.dockflow?.localization,
-          direction: [...derived][0],
-        },
+        localization: { ...manifest.dockflow?.localization, direction },
       };
     }
   }
