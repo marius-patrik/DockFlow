@@ -89,15 +89,15 @@ describe('vector core engine §27', () => {
 
   test('undo coalescing + per-user undo', () => {
     const entries = [
-      { name: 'Move', coalesceKey: 'drag-1', userId: 'patrik' },
-      { name: 'Move', coalesceKey: 'drag-1', userId: 'patrik' },
-      { name: 'Move', coalesceKey: 'drag-1', userId: 'patrik' },
-      { name: 'Recolour', userId: 'annie' },
+      { name: 'Move', coalesceKey: 'drag-1', userId: 'alex' },
+      { name: 'Move', coalesceKey: 'drag-1', userId: 'alex' },
+      { name: 'Move', coalesceKey: 'drag-1', userId: 'alex' },
+      { name: 'Recolour', userId: 'sam' },
     ];
     const history = coalesceHistory(entries);
     expect(history.stepCount).toBe(2);
     expect(history.steps[0]!.count).toBe(3);
-    expect(undoableFor(entries, 'patrik').steps.length).toBe(1);
+    expect(undoableFor(entries, 'alex').steps.length).toBe(1);
   });
 
   test('co-editing conflicts: last writer + tombstones', () => {

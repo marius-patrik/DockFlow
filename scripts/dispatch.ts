@@ -9,7 +9,7 @@
  * Usage: bun scripts/dispatch.ts <task-slug> [--stack-on <branch>]
  *        bun scripts/dispatch.ts --check --running <n>  (capacity watchdog)
  *
- * Dependent work stacks (Patrik 2026-12-28, native GitHub PR stacks):
+ * Dependent work stacks (2026-12-28, native GitHub PR stacks):
  * --stack-on <parent-branch> branches off the parent tip and the PR
  * bases on the parent, not dev — stacks on stacks, branches off stack
  * branches, independent streams landing bottom-up. Default for any
@@ -22,7 +22,7 @@ import { admissionDecision as pileAdmissionDecision, WIP_LIMIT } from './landing
 import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '..');
-// Capacity check (Patrik 2026-12-28 21:23): --check delegates to the
+// Capacity check (2026-12-28 21:23): --check delegates to the
 // watchdog — exit 1 with refill assignments while running < cap.
 if (process.argv[2] === '--check') {
   const proc = Bun.spawnSync(
@@ -40,7 +40,7 @@ if (!task || (task.startsWith('-') && task !== '--check') || (stackAt >= 0 && !s
 }
 const prBase = stackOn ?? 'dev';
 
-// Admission (Patrik 2026-12-28 16:57): production starts while
+// Admission (2026-12-28 16:57): production starts while
 // batches land; waiting for drain is not a mechanism. Pile size is
 // informational. Cap only by load headroom + CI queue depth; every
 // slice is auto-assigned to the next land batch. --check prints the

@@ -1,7 +1,7 @@
 /**
  * Install the repo git hooks (.githooks/pre-commit worktree-guard,
  * .githooks/post-commit push-to-origin: local=remote enforcement,
- * Patrik 2026-12-28). Runs via package.json prepare, once per clone.
+ * 2026-12-28). Runs via package.json prepare, once per clone.
  *
  * Hooks are copied into the shared git-common-dir/hooks and
  * core.hooksPath is pointed at .githooks. Measured 2026-12-28: the

@@ -100,7 +100,7 @@ describe('autotext', () => {
     expect(expandAutoText('best regards', {})).toContain('Best regards');
     expect(expandAutoText('Lorem', {})).toContain('Lorem ipsum');
     expect(expandAutoText('Yours', {})).toBeNull();
-    expect(expandAutoText('sig', { sig: '— Patrik' })).toBe('— Patrik');
+    expect(expandAutoText('sig', { sig: '— Alex' })).toBe('— Alex');
     expect(expandAutoText('nope', {})).toBeNull();
   });
 });

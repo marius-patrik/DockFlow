@@ -14,8 +14,8 @@ import {
 } from '../../src/lib/github-commit-ops';
 
 const target: CommitOpTarget = {
-  owner: 'marius-patrik',
-  repo: 'dockflow',
+  owner: 'example-org',
+  repo: 'example-repo',
   sha: '1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d',
   subject: 'Fix login redirect',
   baseBranch: 'main',

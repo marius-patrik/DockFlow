@@ -95,7 +95,7 @@ async function run(
   }
 }
 
-// --- Docs presence (no freshness gate: arbitrary commit count, Patrik 2026-12-29) -------------------------------------------
+// --- Docs presence (no freshness gate: arbitrary commit count, 2026-12-29) -------------------------------------------
 // Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
 const docFiles = [
   '.agents/AGENTS.md',
@@ -170,7 +170,7 @@ if (inSection('tests')) {
 }
 
 // --- Quality zero gates + docs drift -------------------------------------
-// Defect counts must be zero; no ratchet baselines (Patrik 2026-12-29).
+// Defect counts must be zero; no ratchet baselines (2026-12-29).
 if (inSection('docs')) await run('quality zero gates', ['bun', 'scripts/ratchets.ts']);
 if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
@@ -205,13 +205,13 @@ if (inSection('static')) await run('settings dead keys', ['bun', 'scripts/settin
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
-// gate run the identical check (Patrik 2026-12-27).
+// gate run the identical check (2026-12-27).
 if (inSection('dead-code')) await run('dead code (knip)', ['bun', 'scripts/dead-code.ts']);
 
 if (inSection('build') && quick) record('build', 'skip', '--quick');
 else if (inSection('build')) await run('build', ['bun', 'run', 'build']);
 
-// --- Initial bundle measurement (report only, no budget: Patrik
+// --- Initial bundle measurement (report only, no budget:
 // 2026-12-29, budgets are arbitrary numbers; do the best and report
 // the real sizes). Heavy editors staying in async chunks is an
 // architectural zero, still gated. -------------------------------
@@ -340,8 +340,8 @@ if (inSection('headless') && noHeadless) {
       timeoutMs: 600_000,
     });
     // Automated client smoke: every menu, every panel, safe-click
-    // every labelled button; console/network blockers fail. Patrik
-    // hand-tests only what needs his judgement.
+    // every labelled button; console/network blockers fail. The owner
+    // hand-tests only what needs their judgement.
     await run(
       'headless client smoke (menus/panels/buttons)',
       ['bun', 'run', 'scripts/client-smoke.ts'],

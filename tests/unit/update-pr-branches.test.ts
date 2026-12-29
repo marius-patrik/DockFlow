@@ -6,7 +6,7 @@ import {
   parseBranchCommand,
 } from '../../scripts/update-pr-branches';
 
-const repo = 'marius-patrik/DockFlow';
+const repo = 'example-org/example-repo';
 const pr: PullRequestSummary = {
   number: 1,
   draft: false,
@@ -34,7 +34,7 @@ describe('decideUpdate', () => {
   test('skips up-to-date, draft, fork, protected-head and opted-out PRs', () => {
     expect(decideUpdate(pr, repo, 0).action).toBe('skip');
     expect(decideUpdate({ ...pr, draft: true }, repo, 3).action).toBe('skip');
-    expect(decideUpdate({ ...pr, headRepo: 'fork/DockFlow' }, repo, 3).action).toBe('skip');
+    expect(decideUpdate({ ...pr, headRepo: 'fork/example-repo' }, repo, 3).action).toBe('skip');
     expect(decideUpdate({ ...pr, headRef: 'dev', baseRef: 'main' }, repo, 3).action).toBe('skip');
     expect(decideUpdate({ ...pr, labels: ['no-auto-update'] }, repo, 3).action).toBe('skip');
   });
@@ -44,7 +44,9 @@ describe('decideUpdate', () => {
     expect(decideUpdate({ ...pr, labels: ['no-auto-update'] }, repo, 3, true)).toEqual({
       action: 'update',
     });
-    expect(decideUpdate({ ...pr, headRepo: 'fork/DockFlow' }, repo, 3, true).action).toBe('skip');
+    expect(decideUpdate({ ...pr, headRepo: 'fork/example-repo' }, repo, 3, true).action).toBe(
+      'skip',
+    );
     expect(decideUpdate({ ...pr, headRef: 'dev', baseRef: 'main' }, repo, 3, true).action).toBe(
       'skip',
     );

@@ -3,7 +3,7 @@
  * STYLING-ENGINE §A/§K). Checks every built-in profile, light + dark,
  * over the declared contrast pairs in src/lib/contrast/ — the same
  * engine behind the theme-editor warnings. Zero failures required
- * in CI (Patrik 2026-12-29: drop ratchets, CI requires zero) — no
+ * in CI (2026-12-29: drop ratchets, CI requires zero) — no
  * pinned baseline; every failure is a TODO item to fix.
  * Usage: bun scripts/contrast-audit.ts
  */

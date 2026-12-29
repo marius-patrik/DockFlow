@@ -1,5 +1,5 @@
 /**
- * Native GitHub PR stacks (Patrik 2026-12-28): dependent work is a
+ * Native GitHub PR stacks (2026-12-28): dependent work is a
  * chain of PRs where each PR's base is its parent branch, not dev —
  * stacks on stacks, branches off stack branches, several independent
  * streams landing bottom-up. GitHub renders the stack, scopes each
@@ -159,7 +159,7 @@ export function renderStackGraph(graph: StackGraph): string {
 
 // ---------- CLI ----------
 
-const repoSlug = 'marius-patrik/DockFlow';
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 
 async function openPrs(): Promise<StackPr[]> {
   const proc = Bun.spawn(

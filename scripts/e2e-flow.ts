@@ -643,7 +643,7 @@ try {
   // --- Sheet close/reopen: unmount + render-read warnings ------------------
   // Opening alone never unmounts Univer's React root or re-renders the
   // sidebar sections against a failing snapshot; closing and reopening
-  // the tab exercises both (Patrik 2026-12-28 21:59: synchronous
+  // the tab exercises both (2026-12-28 21:59: synchronous
   // unmount + ToastList update while rendering). Console errors are
   // React warnings here, so the clean check below is the gate.
   {

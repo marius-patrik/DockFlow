@@ -6,13 +6,13 @@
  * human/integration decision, never silent. Refuses to run with a
  * dirty integration checkout (that is how slices got swept into
  * each other's commits) or from anywhere but the dev worktree.
- * Branch model (Patrik 2026-12-27): worktrees branch off dev and
+ * Branch model (2026-12-27): worktrees branch off dev and
  * merge into dev; main is the release/promotion branch, updated
  * only by promoting dev (PR dev -> main), never by slice merges.
  * Landing: the integrator batch-merges locally 3-way and pushes
  * dev directly; PRs serve dev->main promotion, external
  * contributions and risky changes (external PRs merge only with
- * Patrik's approval). Main is PR-protected, promotion on demand.
+ * the owner's approval). Main is PR-protected, promotion on demand.
  *
  * Usage:
  *   bun scripts/merge-queue.ts <branch> [--dry-run] [--skip-gates]
@@ -29,6 +29,7 @@ import { withRateLimitBackoff } from './landing-automation';
 import { landingDecision } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 const branch = process.argv[2];
 const dryRun = process.argv.includes('--dry-run');
 const skipGates = process.argv.includes('--skip-gates');
@@ -147,7 +148,7 @@ try {
   }
   // Gates green on the merged tree. The local merge is verification
   // only: undo it, push the branch, merge via PR into dev on GitHub
-  // (all merges through PRs, Patrik 2026-12-27 23:03), then
+  // (all merges through PRs, 2026-12-27 23:03), then
   // fast-forward local dev to the GitHub result.
   await git(['reset', '--hard', preMerge]);
   const push = Bun.spawn(['bun', 'scripts/github-push.ts', branch], {
@@ -181,14 +182,14 @@ try {
     );
   const existing = await gh([
     'api',
-    `repos/marius-patrik/DockFlow/pulls?state=open&head=marius-patrik:${branch}`,
+    `repos/${repoSlug}/pulls?state=open&head=${repoSlug.split('/')[0]}:${branch}`,
   ]);
   if (existing.code !== 0 || existing.out.trim() === '[]') {
     const created = await gh([
       'pr',
       'create',
       '--repo',
-      'marius-patrik/DockFlow',
+      repoSlug,
       '--base',
       'dev',
       '--head',
@@ -203,15 +204,7 @@ try {
       process.exit(1);
     }
   }
-  const armed = await gh([
-    'pr',
-    'merge',
-    branch,
-    '--repo',
-    'marius-patrik/DockFlow',
-    '--auto',
-    '--merge',
-  ]);
+  const armed = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--auto', '--merge']);
   if (armed.code !== 0 && !/already|merged/i.test(armed.out)) {
     console.error(
       `merge-queue: auto-merge arm FAILED — branch is pushed, PR open: ${armed.out.trim().slice(-300)}`,

@@ -8,13 +8,13 @@ import {
 } from '../../src/lib/github-account';
 
 const ED25519 =
-  'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl patrik@mac';
+  'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl user@host';
 
 describe('github account helpers', () => {
   test('parses an ed25519 public key with comment', () => {
     const parsed = parseSshPublicKey(ED25519);
     expect(parsed?.type).toBe('ssh-ed25519');
-    expect(parsed?.comment).toBe('patrik@mac');
+    expect(parsed?.comment).toBe('user@host');
     expect(parsed?.bits).toBe(256);
   });
 
@@ -26,7 +26,7 @@ describe('github account helpers', () => {
   });
 
   test('validates emails', () => {
-    expect(isValidEmail('patrik@marius.eu')).toBe(true);
+    expect(isValidEmail('owner@dockflow.app')).toBe(true);
     expect(isValidEmail('not-an-email')).toBe(false);
     expect(isValidEmail('a@b')).toBe(false);
     expect(isValidEmail('a b@c.eu')).toBe(false);

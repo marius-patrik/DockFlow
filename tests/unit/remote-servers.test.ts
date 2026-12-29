@@ -25,19 +25,19 @@ import { resolveRemoteServerEndpoints } from '../../src/lib/remote-servers/resol
 const entry = {
   id: 'mac',
   name: 'Mac',
-  origin: 'https://mac.example.ts.net:8443/some/path?x=1',
+  origin: 'https://host.example.ts.net:8443/some/path?x=1',
   authMethod: 'ssh-key',
   transport: 'tailscale',
-  ssh: { hostname: 'mac.example.ts.net', username: 'patrik', port: 22 },
+  ssh: { hostname: 'host.example.ts.net', username: 'user', port: 22 },
 };
 
 describe('remote server registry', () => {
   test('normalises an entry and strips origin to scheme/host/port', () => {
     const parsed = normalizeRemoteServerEntry(entry);
-    expect(parsed?.origin).toBe('https://mac.example.ts.net:8443');
+    expect(parsed?.origin).toBe('https://host.example.ts.net:8443');
     expect(parsed?.authMethod).toBe('ssh-key');
     expect(parsed?.transport).toBe('tailscale');
-    expect(parsed && buildSshLoginTarget(parsed)).toBe('patrik@mac.example.ts.net');
+    expect(parsed && buildSshLoginTarget(parsed)).toBe('user@host.example.ts.net');
   });
 
   test('rejects credential-bearing and non-http origins', () => {
@@ -49,12 +49,12 @@ describe('remote server registry', () => {
   test('rejects shell metacharacters in ssh targets', () => {
     const parsed = normalizeRemoteServerEntry({
       ...entry,
-      ssh: { hostname: 'host; rm -rf /', username: 'patrik' },
+      ssh: { hostname: 'host; rm -rf /', username: 'user' },
     });
     expect(parsed?.ssh).toBeNull();
     const optionInjection = normalizeRemoteServerEntry({
       ...entry,
-      ssh: { hostname: '-oProxyCommand=evil', username: 'patrik' },
+      ssh: { hostname: '-oProxyCommand=evil', username: 'user' },
     });
     expect(optionInjection?.ssh).toBeNull();
   });
@@ -78,11 +78,11 @@ describe('remote server registry', () => {
     const parsed = normalizeRemoteServerEntry(entry);
     if (!parsed) throw new Error('entry should parse');
     const endpoints = resolveRemoteServerEndpoints(parsed);
-    expect(endpoints.authUrl).toBe('https://mac.example.ts.net:8443/api/auth');
-    expect(endpoints.trpcUrl).toBe('https://mac.example.ts.net:8443/api/trpc');
-    expect(endpoints.healthUrl).toBe('https://mac.example.ts.net:8443/api/health');
-    expect(endpoints.terminalWsUrl).toBe('wss://mac.example.ts.net:8443/api/terminal');
-    expect(endpoints.watchWsUrl).toBe('wss://mac.example.ts.net:8443/api/watch');
+    expect(endpoints.authUrl).toBe('https://host.example.ts.net:8443/api/auth');
+    expect(endpoints.trpcUrl).toBe('https://host.example.ts.net:8443/api/trpc');
+    expect(endpoints.healthUrl).toBe('https://host.example.ts.net:8443/api/health');
+    expect(endpoints.terminalWsUrl).toBe('wss://host.example.ts.net:8443/api/terminal');
+    expect(endpoints.watchWsUrl).toBe('wss://host.example.ts.net:8443/api/watch');
   });
 
   test('multiple servers coexist with one active selection', () => {
@@ -142,9 +142,9 @@ describe('remote server registry ops + session', () => {
       ),
       'connected',
       4,
-      { verifiedUsername: 'patrik' },
+      { verifiedUsername: 'user' },
     );
-    expect(connected.verifiedUsername).toBe('patrik');
+    expect(connected.verifiedUsername).toBe('user');
     const out = transitionRemoteServerSession(connected, 'disconnected', 5);
     expect(out.verifiedUsername).toBeNull();
     expect(out.error).toBeNull();
@@ -155,7 +155,7 @@ describe('remote server registry ops + session', () => {
     if (!direct) throw new Error('entry should parse');
     expect(planRemoteServerLogin(direct)).toEqual({
       kind: 'direct-origin',
-      origin: 'https://mac.example.ts.net:8443',
+      origin: 'https://host.example.ts.net:8443',
       sshArgv: null,
       interactive: false,
     });
@@ -164,14 +164,14 @@ describe('remote server registry ops + session', () => {
     expect(keyPlan?.origin).toBe('http://127.0.0.1:16000');
     expect(keyPlan?.sshArgv).toContain('BatchMode=yes');
     expect(keyPlan?.sshArgv).toContain('16000:127.0.0.1:8443');
-    expect(keyPlan?.sshArgv?.at(-1)).toBe('patrik@mac.example.ts.net');
+    expect(keyPlan?.sshArgv?.at(-1)).toBe('user@host.example.ts.net');
     expect(keyPlan?.interactive).toBe(false);
     const systemPlan = planRemoteServerLogin({ ...forwarded, authMethod: 'system-login' });
     expect(systemPlan?.sshArgv).not.toContain('BatchMode=yes');
     expect(systemPlan?.interactive).toBe(true);
     expect(planRemoteServerLogin({ ...forwarded, ssh: null })).toBeNull();
     expect(planRemoteServerLogin(forwarded, { localForwardPort: 70000 })).toBeNull();
-    const noPort = planRemoteServerLogin({ ...forwarded, origin: 'https://mac.example.ts.net' });
+    const noPort = planRemoteServerLogin({ ...forwarded, origin: 'https://host.example.ts.net' });
     expect(noPort?.sshArgv).toContain('15173:127.0.0.1:443');
   });
 

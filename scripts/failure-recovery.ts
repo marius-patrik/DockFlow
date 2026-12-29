@@ -62,7 +62,7 @@ const PERMANENT: [RegExp, string][] = [
   [/\b(401|403)\b|unauthorized|forbidden|permission denied|EACCES/i, 'auth/permission'],
   [/spec(ification)? (conflict|contradiction)|conflicts? with (the )?spec/i, 'spec conflict'],
   [
-    /dependency (approval|decision)|needs? (patrik|human) (approval|decision|pick)/i,
+    /dependency (approval|decision)|needs? (patrik|owner|human) (approval|decision|pick)/i,
     'human decision',
   ],
   [/no such (file|directory).*\.env|missing (api key|credential|secret)/i, 'missing credential'],

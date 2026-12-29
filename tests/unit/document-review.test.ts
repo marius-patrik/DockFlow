@@ -44,7 +44,7 @@ describe('document review', () => {
   test('comment ops: add reply resolve like delete', () => {
     let comments = applyCommentOp([], {
       kind: 'add',
-      comment: { id: 'c1', author: 'A', body: 'hi @patrik', createdAt: 1 },
+      comment: { id: 'c1', author: 'A', body: 'hi @username', createdAt: 1 },
     });
     comments = applyCommentOp(comments, {
       kind: 'reply',
@@ -56,7 +56,7 @@ describe('document review', () => {
     expect(comments[0]!.replies).toHaveLength(1);
     expect(comments[0]!.resolved).toBe(true);
     expect(comments[0]!.likedBy).toEqual(['B']);
-    expect(extractMentions(comments[0]!.body)).toEqual(['patrik']);
+    expect(extractMentions(comments[0]!.body)).toEqual(['username']);
     expect(applyCommentOp(comments, { kind: 'delete-resolved' })).toHaveLength(0);
     expect(normalizeComment({}).author).toBe('Anonymous');
     expect(adjacentCommentIndex(comments, -1, 1)).toBe(0);
@@ -118,11 +118,11 @@ describe('document review', () => {
     const settings = normalizeProtect({
       mode: 'comments',
       allowedStyles: ['Heading1'],
-      editableRanges: [{ from: 10, to: 20, who: 'Patrik' }],
+      editableRanges: [{ from: 10, to: 20, who: 'Alex' }],
     });
     expect(canEdit(settings, 'edit').allowed).toBe(false);
     expect(canEdit(settings, 'comment').allowed).toBe(true);
-    expect(canEdit(settings, 'edit', { pos: 15, author: 'Patrik' }).allowed).toBe(true);
+    expect(canEdit(settings, 'edit', { pos: 15, author: 'Alex' }).allowed).toBe(true);
     expect(canEdit(settings, 'edit', { pos: 15, author: 'Other' }).allowed).toBe(false);
     expect(canEdit(settings, 'format', { styleId: 'Heading1' }).allowed).toBe(true);
     expect(canEdit(normalizeProtect({}), 'edit').allowed).toBe(true);

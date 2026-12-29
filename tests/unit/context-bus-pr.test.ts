@@ -9,9 +9,9 @@ import {
 
 describe('parseGithubRemote', () => {
   test('https, ssh and scp forms', () => {
-    expect(parseGithubRemote('https://github.com/marius-patrik/dockflow.git')).toEqual({
-      owner: 'marius-patrik',
-      name: 'dockflow',
+    expect(parseGithubRemote('https://github.com/example-org/example-repo.git')).toEqual({
+      owner: 'example-org',
+      name: 'example-repo',
     });
     expect(parseGithubRemote('git@github.com:owner/repo.git')).toEqual({
       owner: 'owner',

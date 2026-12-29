@@ -42,7 +42,7 @@ describe('resolveShellSidebar', () => {
     ).toBe(false);
   });
 
-  // Regression (Patrik 2026-12-28): secondary set to left, primary to
+  // Regression (2026-12-28): secondary set to left, primary to
   // right — opening the secondary opened it on the right and closed
   // the primary. The secondary is independent: own side/width, and
   // the primary stays open with its shell content.

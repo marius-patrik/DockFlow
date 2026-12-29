@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { CAD_IMPORT_FORMATS } from '@/lib/cad/import/part-01';
 
 /**
- * TODO row 58, decided by Patrik 2026-12-28: CAD import is open
+ * TODO row 58, decided 2026-12-28: CAD import is open
  * formats (STEP/IGES/STL + LibreDWG for DWG); proprietary native
  * formats are status-only, no licensed SDKs, no pending decisions.
  */

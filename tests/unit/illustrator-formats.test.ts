@@ -28,10 +28,10 @@ function fixture() {
   doc.metadata = {
     ...doc.metadata,
     title: 'Hello & <World>',
-    author: 'Patrik',
+    author: 'Alex',
     keywords: ['vector', 'print'],
     copyrightStatus: 'copyrighted',
-    copyrightNotice: '© Patrik',
+    copyrightNotice: '© Alex',
   };
   doc.swatches.push({
     id: 'spot-1',
@@ -143,7 +143,7 @@ describe('illustrator formats + prepress (slice 7)', () => {
   test('XMP round-trip', () => {
     const parsed = parseXmp(buildXmp(fixture()));
     expect(parsed.title).toBe('Hello & <World>');
-    expect(parsed.author).toBe('Patrik');
+    expect(parsed.author).toBe('Alex');
     expect(parsed.keywords).toEqual(['vector', 'print']);
     expect(parsed.copyrightStatus).toBe('copyrighted');
   });

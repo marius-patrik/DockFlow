@@ -28,7 +28,7 @@ This file adds only script-local gotchas; keep it short.
   matching smoke in the same change.
 - Client handoff is mechanical: `bun run client:ready <base-url>`
   with signed-in panel/console/latency evidence exits 1 naming every
-  blocker until the client is ready for Patrik testing.
+  blocker until the client is ready for owner testing.
 
 ## Classification: dev tooling, with host-admin exceptions
 

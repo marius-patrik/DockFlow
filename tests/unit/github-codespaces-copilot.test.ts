@@ -48,7 +48,7 @@ describe('github codespaces + copilot engine', () => {
   });
 
   test('create validation bounds', () => {
-    expect(validateCreateCodespace({ owner: 'marius-patrik', repo: 'dockflow' })).toEqual([]);
+    expect(validateCreateCodespace({ owner: 'example-org', repo: 'example-repo' })).toEqual([]);
     expect(
       validateCreateCodespace({ owner: 'bad owner', repo: 'x', idleTimeoutMinutes: 3 }),
     ).toHaveLength(2);
@@ -64,9 +64,9 @@ describe('github codespaces + copilot engine', () => {
   });
 
   test('owner/repo parsing', () => {
-    expect(parseOwnerRepo(' marius-patrik/dockflow ')).toEqual({
-      owner: 'marius-patrik',
-      repo: 'dockflow',
+    expect(parseOwnerRepo(' example-org/example-repo ')).toEqual({
+      owner: 'example-org',
+      repo: 'example-repo',
     });
     expect(parseOwnerRepo('just-a-name')).toBeNull();
     expect(parseOwnerRepo('a/b/c')).toBeNull();
@@ -87,7 +87,7 @@ describe('github codespaces + copilot engine', () => {
   });
 
   test('username validation', () => {
-    expect(validateCopilotUsernames(['patrik', 'some-one'])).toBeNull();
+    expect(validateCopilotUsernames(['username', 'some-one'])).toBeNull();
     expect(validateCopilotUsernames([])).not.toBeNull();
     expect(validateCopilotUsernames(['bad name'])).toContain('not a valid GitHub login');
   });

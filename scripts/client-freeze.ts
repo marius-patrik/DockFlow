@@ -1,5 +1,5 @@
 /**
- * Client-working freeze (Patrik 2026-12-28 17:06 CET: "the app
+ * Client-working freeze (2026-12-28 17:06 CET: "the app
  * with what is implemented to be fully working before we start
  * implementing more, I cant use the client rn").
  *

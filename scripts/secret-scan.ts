@@ -10,7 +10,7 @@
  *
  * Findings print rule + path + line + a short hash fingerprint of the
  * matched value — never the value itself. Zero findings required,
- * no baseline/allowlist (Patrik 2026-12-29). Verify runs the
+ * no baseline/allowlist (2026-12-29). Verify runs the
  * tracked-files mode; --history is the pre-push sweep.
  */
 import { createHash } from 'node:crypto';

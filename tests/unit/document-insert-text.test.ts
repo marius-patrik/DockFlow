@@ -69,12 +69,12 @@ describe('text object normalisation + galleries', () => {
     });
     expect(textObjectSvg(art)).toContain('textPath');
     const signature = signSignatureLine(
-      { ...defaultSignatureLine(), signerName: 'Patrik' },
-      'Patrik M',
+      { ...defaultSignatureLine(), signerName: 'Alex' },
+      'Alex M',
       new Date('2026-12-27T12:00:00Z'),
     );
     expect(signature.signedAt).toBe('2026-12-27T12:00:00.000Z');
-    expect(textObjectSvg(signature)).toContain('Patrik M');
+    expect(textObjectSvg(signature)).toContain('Alex M');
     const object = {
       ...defaultEmbeddedObject('spreadsheet'),
       displayAsIcon: true,

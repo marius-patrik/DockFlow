@@ -49,7 +49,7 @@ describe('playlist details model', () => {
       pinned: true,
       visibility: 'public',
       collaborators: [
-        { userId: 'u1', name: 'Annie', role: 'viewer' },
+        { userId: 'u1', name: 'Sam', role: 'viewer' },
         { userId: 'u1', name: 'Dupe' },
         { name: 'No id' },
       ],

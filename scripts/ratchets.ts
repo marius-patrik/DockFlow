@@ -1,6 +1,5 @@
 /**
- * Quality zero gates: defect counts must be zero in CI (Patrik
- * 2026-12-29: drop ratchets, CI requires zero). No baselines — a
+ * Quality zero gates: defect counts must be zero in CI (2026-12-29: drop ratchets, CI requires zero). No baselines — a
  * nonzero count is a TODO item to fix, not a number to pin. Scope:
  * src/ minus vendored hairline/react-bits.
  *

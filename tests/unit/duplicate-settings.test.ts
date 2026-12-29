@@ -13,7 +13,7 @@ const REMOVED = [
   'workbench.statusBarVisible',
 ];
 
-describe('duplicate settings removed (Patrik 2026-12-28)', () => {
+describe('duplicate settings removed (2026-12-28)', () => {
   test('schema has one field per key and per label in Layout/Appearance', () => {
     const fields = SETTINGS_SCHEMA.sections.flatMap((section) => section.fields);
     const keys = fields.map((field) => field.key);

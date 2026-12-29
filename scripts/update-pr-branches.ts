@@ -1,6 +1,6 @@
 /**
  * Auto-rebase open PR branches onto their base + bot formatting
- * (Patrik 2026-12-28 01:40: "make it so ci automatically rebases dev
+ * (2026-12-28 01:40: "make it so ci automatically rebases dev
  * based branches if no conflicts", "via bot push", "and formatting
  * should also bot push").
  *

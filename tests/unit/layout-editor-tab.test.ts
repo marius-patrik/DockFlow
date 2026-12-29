@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { readSourceWithParts } from './read-source-with-parts';
 
 /**
- * Patrik 2026-12-28: the layout editor is an actual tab, opening as a
+ * 2026-12-28: the layout editor is an actual tab, opening as a
  * floating window by default when layout edit mode is entered — not a
  * fixed portal overlay rendered by the shell.
  */

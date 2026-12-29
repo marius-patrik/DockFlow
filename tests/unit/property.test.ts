@@ -2,7 +2,7 @@
  * Property tests (docs/plans/autonomy.md): invariants over seeded-random
  * inputs, no new dependency. Seed is fixed; a failure prints the case so
  * it replays deterministically. (fast-check adoption is a dependency
- * decision for Patrik — see autonomy plan.)
+ * decision for the owner — see autonomy plan.)
  */
 import { describe, expect, test } from 'bun:test';
 import { fingerprint } from '../../scripts/ci-classify';

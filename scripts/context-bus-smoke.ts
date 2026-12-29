@@ -68,7 +68,7 @@ check(
 // Slices 3-4: create-PR helpers + per-hunk patch against a scratch repo.
 check(
   'github remote parse',
-  parseGithubRemote('git@github.com:marius-patrik/dockflow.git')?.name === 'dockflow' &&
+  parseGithubRemote('git@github.com:example-org/example-repo.git')?.name === 'example-repo' &&
     parseGithubRemote('https://example.com/a/b.git') === null,
 );
 check('issue branch name', issueBranchName(7, 'Fix login!') === 'issue-7-fix-login');

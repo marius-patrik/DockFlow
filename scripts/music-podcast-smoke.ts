@@ -26,7 +26,7 @@ const rss = `<?xml version="1.0"?>
   <title><![CDATA[Dev &amp; Design]]></title>
   <link>https://example.com/show</link>
   <language>sk</language>
-  <itunes:author>Patrik &amp; Co</itunes:author>
+  <itunes:author>Alex &amp; Co</itunes:author>
   <itunes:summary>&lt;p&gt;A show about building.&lt;/p&gt;</itunes:summary>
   <itunes:image href="https://example.com/cover.jpg"/>
   <item>
@@ -57,7 +57,7 @@ const rss = `<?xml version="1.0"?>
 const feed = parsePodcastFeed(rss);
 assert.ok(feed);
 assert.equal(feed.title, 'Dev & Design');
-assert.equal(feed.author, 'Patrik & Co');
+assert.equal(feed.author, 'Alex & Co');
 assert.equal(feed.description, 'A show about building.');
 assert.equal(feed.artworkUrl, 'https://example.com/cover.jpg');
 assert.equal(feed.language, 'sk');
@@ -79,7 +79,7 @@ assert.equal(atomFeed?.episodes[0]?.audioUrl, 'https://cdn.example.com/a.mp3');
 
 const directory = parsePodcastDirectoryResult({
   collectionName: 'Dev & Design',
-  artistName: 'Patrik',
+  artistName: 'Alex',
   feedUrl: 'https://example.com/feed.xml',
   artworkUrl600: 'https://example.com/600.jpg',
   primaryGenreName: 'Technology',

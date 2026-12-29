@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dir, '../..');
 const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 
-// Patrik 2026-12-28: local branches always match remote, every commit
+// 2026-12-28: local branches always match remote, every commit
 // straight to GitHub, enforced — not by convention.
 describe('local=remote enforcement', () => {
   test('post-commit hook pushes the branch and is executable', () => {

@@ -7,8 +7,8 @@ import { resolveTool, toolCandidates, toolFileName } from '../../src/server/tool
 describe('desktop paths (shallow Windows checkout)', () => {
   test('repo tools first, never C:\\Users\\tools for a shallow checkout', () => {
     const candidates = toolCandidates(['pandoc-3.8.2.1', 'pandoc'], {
-      repoDir: 'C:\\Users\\patrik\\dockflow',
-      home: 'C:\\Users\\patrik',
+      repoDir: 'C:\\Users\\user\\dockflow',
+      home: 'C:\\Users\\user',
       platform: 'win32',
     });
     expect(candidates[0]).toContain(path.join('dockflow', 'tools'));

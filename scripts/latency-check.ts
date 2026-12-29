@@ -2,7 +2,7 @@
  * Interaction latency + load measurement: headless medians for
  * palette keystroke, tab switch, panel open, shell load, rAF frame
  * gaps and Cumulative Layout Shift. Report only — no latency budget
- * (Patrik 2026-12-29: budgets are arbitrary numbers; do the best and
+ * (2026-12-29: budgets are arbitrary numbers; do the best and
  * report the real numbers). A missing measurement target or an
  * unobserved client is a failure, never a fast sample: targets are
  * default pinned panels by panel id (`data-ctx-panel-id`).

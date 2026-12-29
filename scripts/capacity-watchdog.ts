@@ -1,7 +1,6 @@
 /**
- * Capacity watchdog (Patrik 2026-12-28 21:23: "bring it to max and
- * enforce it will be all the time from now"): capacity kept draining
- * until Patrik prodded, on both coordinators. This is the mechanism:
+ * Capacity watchdog (2026-12-28): capacity kept draining until
+ * the owner prodded, on both coordinators. This is the mechanism:
  * one reconciled count, a load-aware cap, and concrete refill
  * assignments from TODO whenever running < cap.
  *
@@ -16,7 +15,8 @@
  * assignments — spawning agents is the coordinator's job, this
  * script makes the shortfall impossible to miss or miscount.
  *
- * Partition: Percy owns odd TODO rows + integration/landing, Annie
+ * Partition: the integrator (owner id `percy`) owns odd TODO rows
+ * + integration/landing, the second coordinator (owner id `annie`)
  * even TODO rows (deterministic, no negotiation). Dependent rows
  * (files overlap an active branch's row) stack on that branch;
  * independent rows are new stack roots into dev.
@@ -92,7 +92,9 @@ export function slugify(title: string, row: number): string {
   return `todo-${row}-${slug || 'task'}`;
 }
 
-const BLOCKED = /needs patrik approval|do not implement|pending patrik|frozen/i;
+// Marker text is gate-coupled (scripts/todo-table.ts); `owner` alternative
+// keeps this working when the marker is renamed.
+const BLOCKED = /needs (patrik|owner) approval|do not implement|pending (patrik|owner)|frozen/i;
 
 export function planCapacity(input: {
   rows: TodoRow[];

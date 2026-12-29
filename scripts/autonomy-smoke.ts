@@ -312,7 +312,7 @@ check(
   const entry = {
     file: 'tests/unit/x.test.ts',
     test: 'flaky',
-    owner: 'percy',
+    owner: 'maintainer',
     reason: 'smoke',
     added: '2026-12-01',
     expires: '2026-12-20',

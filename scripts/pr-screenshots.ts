@@ -1,8 +1,8 @@
 /**
- * PR screenshots (Patrik 2026-12-28: "setup something so prs can get
+ * PR screenshots (2026-12-28: "setup something so prs can get
  * screenshots"): CI captures the client surfaces a PR actually
  * changed and posts them inline on the PR, so visual review never
- * depends on an agent remembering to attach evidence — and Patrik
+ * depends on an agent remembering to attach evidence — and the owner
  * reviews judgement calls, not click-through error hunting.
  *
  * Mechanism (.github/workflows/pr-screenshots.yml, non-required so
@@ -11,7 +11,7 @@
  *      (pure, unit-tested below). No UI surface => job skips the
  *      expensive client setup entirely. Behind-base heads skip too:
  *      screenshots of a stale tree would mislead.
- *   2. Capture signs in with the e2e test account (never Patrik's
+ *   2. Capture signs in with the e2e test account (never a real user's
  *      credentials) against the CI client, opens each surface as a
  *      user would, screenshots it, and records per-surface console
  *      errors into manifest.json.

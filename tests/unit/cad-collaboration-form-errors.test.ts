@@ -24,11 +24,11 @@ describe('cadCollaborationFormErrors', () => {
     expect(cadCollaborationFormErrors('share', blank, messages)).toEqual([
       { fieldId: 'cad-collab-email', label: 'Invite by email', message: messages.required },
     ]);
-    expect(cadCollaborationFormErrors('share', { ...blank, email: 'patrik' }, messages)).toEqual([
+    expect(cadCollaborationFormErrors('share', { ...blank, email: 'user' }, messages)).toEqual([
       { fieldId: 'cad-collab-email', label: 'Invite by email', message: messages.emailInvalid },
     ]);
     expect(
-      cadCollaborationFormErrors('share', { ...blank, email: 'patrik@example.com' }, messages),
+      cadCollaborationFormErrors('share', { ...blank, email: 'user@example.com' }, messages),
     ).toEqual([]);
   });
 
