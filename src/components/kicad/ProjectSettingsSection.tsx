@@ -147,7 +147,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                 variant="outline"
                 onClick={() => apply(removeNetClass(settings, cls.name))}
               >
-                {t('kicadProjectSettings.remove')}
+                {t('kicadProjectSettings.removeNetClass')}
               </Button>
             ) : null}
           </div>
@@ -282,7 +282,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                     variant="outline"
                     onClick={() => apply(removeFieldTemplate(settings, template.name))}
                   >
-                    {t('kicadProjectSettings.remove')}
+                    {t('kicadProjectSettings.removeFieldTemplate')}
                   </Button>
                 </>
               )}

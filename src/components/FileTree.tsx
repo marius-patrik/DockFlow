@@ -53,6 +53,7 @@ import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
@@ -125,6 +126,7 @@ export function FileTree({
   const [dialogValue, setDialogValue] = useState('');
   const dialogToken = useRef(0);
   const [searchInput, setSearchInput] = useState('');
+  const showSearchInput = useAppSearchInputVisible() || searchInput.length > 0;
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
   const [selectedPaths, setSelectedPaths] = useState<ReadonlySet<string>>(new Set());
@@ -473,7 +475,8 @@ export function FileTree({
                 void requestConfirm({
                   title: `Delete ${paths.length} items?`,
                   description: paths.join(', '),
-                  actionLabel: 'Delete',
+                  actionLabel: 'Delete items',
+                  cancelLabel: 'Keep items',
                   destructive: true,
                 }).then((confirmed) => {
                   if (!confirmed) return;
@@ -941,15 +944,17 @@ export function FileTree({
     >
       {!compact ? (
         <div className="flex items-center gap-1 p-2 pb-1">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search files…"
-              className="h-8 pl-7"
-            />
-          </div>
+          {showSearchInput ? (
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search files…"
+                className="h-8 pl-7"
+              />
+            </div>
+          ) : null}
           <Tip
             content={t(showHidden ? 'panelStates.hideHiddenFiles' : 'panelStates.showHiddenFiles')}
           >

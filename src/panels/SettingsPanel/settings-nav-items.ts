@@ -1,4 +1,5 @@
 import type { SettingsNavItem } from '@/components/settings/SettingsNav';
+import { settingsIntentGroup, settingsIntentRank } from '@/lib/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
   type SettingsSurface,
@@ -21,7 +22,6 @@ import {
  */
 export function settingsNavItems({
   surface,
-  title,
   tab,
   query,
   activeSectionId,
@@ -32,7 +32,6 @@ export function settingsNavItems({
   setTab,
 }: {
   surface: SettingsSurface;
-  title: string;
   tab: string;
   query: string;
   activeSectionId: string | undefined;
@@ -45,10 +44,14 @@ export function settingsNavItems({
   return [
     ...SETTINGS_SCHEMA.sections
       .filter((section) => sectionBelongsToSurface(section.id, surface))
+      // Grouped by user intent (UX §15): stable sort into intent-group
+      // order so each group header renders once, sections keep schema
+      // order inside their group.
+      .sort((a, b) => settingsIntentRank(a.id) - settingsIntentRank(b.id))
       .map((section) => ({
         id: `section-${section.id}`,
         label: section.title,
-        group: title,
+        group: settingsIntentGroup(section.id),
         modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
         active: tab === 'form' && !query && activeSectionId === section.id,
         onSelect: () => {

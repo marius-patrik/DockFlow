@@ -58,6 +58,7 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
           value={sources}
           onChange={(e) => setSources(e.target.value)}
           placeholder={t('video.more.multiViewHint')}
+          aria-label={t('video.more.multiViewHint')}
         />
       </label>
       {grid.ok ? (

@@ -177,6 +177,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.designCustomThemeName', { defaultValue: 'Custom theme name' })}
+          aria-label={t('slide.designCustomThemeName', { defaultValue: 'Custom theme name' })}
           value={customName}
           onChange={(e) => setCustomName(e.target.value)}
         />

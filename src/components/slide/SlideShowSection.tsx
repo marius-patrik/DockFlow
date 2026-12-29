@@ -313,6 +313,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           className={inputClass}
           value={customName}
           placeholder="New custom show name"
+          aria-label="New custom show name"
           onChange={(e) => setCustomName(e.target.value)}
         />
         <Button

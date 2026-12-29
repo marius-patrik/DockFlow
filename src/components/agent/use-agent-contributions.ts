@@ -214,7 +214,7 @@ export function useAgentContributions(params: AgentContributionsParams) {
           },
           {
             id: 'agent.delete',
-            label: t('delete'),
+            label: t('panelUx.deleteConversation'),
             icon: Trash2,
             destructive: true,
             disabled: !selected || selected.kind === 'assistant',
@@ -321,7 +321,7 @@ export function useAgentContributions(params: AgentContributionsParams) {
             },
             {
               id: 'agent.delete',
-              label: t('delete'),
+              label: t('panelUx.deleteConversation'),
               icon: Trash2,
               destructive: true,
               separatorBefore: true,
