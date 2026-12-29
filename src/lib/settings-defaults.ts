@@ -42,7 +42,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.explorerOutline': false,
   'general.explorerTimeline': false,
   'appearance.sidebarPosition': 'right',
-  'appearance.sidebarCollapsed': true,
+  'appearance.sidebarCollapsed': false,
   'appearance.sidebarCollapseMode': 'hidden',
   'appearance.sidebarWidth': 256,
   'appearance.sidebarVisible': true,

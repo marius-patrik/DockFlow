@@ -26,7 +26,6 @@ describe('roving tabindex resolution (UX §8)', () => {
       'src/components/ShellEditPanel.tsx',
       'src/components/document/DocumentSidebar.tsx',
       'src/components/pdf/PdfSidebar.tsx',
-      'src/panels/KicadPanelSections.tsx',
       'src/components/document/DocumentShapesBar.tsx',
       'src/components/document/DocumentTextBar.tsx',
       'src/components/PinnedApps/part-01.tsx',
@@ -35,6 +34,14 @@ describe('roving tabindex resolution (UX §8)', () => {
       expect(source).toContain('handleRovingKeyDown');
       expect(source).toContain('tabIndex={');
     }
+    // KiCad's sub-editor switcher is a global-toolbar submenu rendered
+    // through the DropdownMenu primitive (built-in menu keyboard
+    // handling), not a custom tablist in the panel.
+    const kicad = read('src/panels/KicadPanelSections.tsx');
+    expect(kicad).toContain('useToolbarContributions');
+    expect(kicad).toContain('submenu:');
+    expect(read('src/components/toolbar-items.tsx')).toContain('DropdownMenuSubContent');
+    expect(read('src/components/GlobalToolbar.tsx')).toContain('DropdownMenuContent');
   });
 });
 

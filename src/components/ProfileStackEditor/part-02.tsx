@@ -502,12 +502,9 @@ export function ProfileStackEditor() {
                         .join(', ')}`}
                     >
                       {swatches.map((swatch) => (
-                        <span
-                          key={swatch.label}
-                          title={`${swatch.label}: ${swatch.value}`}
-                          className="h-5 flex-1"
-                          style={{ background: swatch.value }}
-                        />
+                        <Tip key={swatch.label} content={`${swatch.label}: ${swatch.value}`}>
+                          <span className="h-5 flex-1" style={{ background: swatch.value }} />
+                        </Tip>
                       ))}
                     </div>
                   ) : null;

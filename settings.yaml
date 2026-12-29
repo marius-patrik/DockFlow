@@ -388,7 +388,7 @@ sections:
         label: Collapse sidebar by default
         description: Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).
         type: boolean
-        default: true
+        default: false
       - key: appearance.sidebarCollapseMode
         label: Sidebar collapse mode
         description: What a collapsed sidebar shows — nothing at all (no leftover icons), or the icon column. Applies immediately.

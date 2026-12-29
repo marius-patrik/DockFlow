@@ -133,8 +133,11 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
   check(
     'missing ids derive deterministically',
     JSON.stringify(p1) === JSON.stringify(p2) &&
-      p1?.regions.titlebar.length === 3 &&
-      new Set(p1.regions.titlebar.map((i) => i.instanceId)).size === 3,
+      // v3 -> v9 migrations place the repo selector after the menubar;
+      // every instance (stored or migrated) carries a unique derived id.
+      p1?.regions.titlebar.map((i) => i.elementId).join(',') ===
+        'menubar,repo-selector,spacer,spacer' &&
+      new Set(p1.regions.titlebar.map((i) => i.instanceId)).size === p1.regions.titlebar.length,
   );
 }
 
