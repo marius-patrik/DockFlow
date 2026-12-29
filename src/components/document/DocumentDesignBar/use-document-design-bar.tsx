@@ -174,7 +174,7 @@ export function useDocumentDesignBar({
   ) => (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="none"
       key={key}
       type="button"
       aria-label={label}

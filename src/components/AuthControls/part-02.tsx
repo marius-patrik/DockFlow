@@ -265,14 +265,17 @@ export function AuthDialog() {
         {!twoFactorStep && entryOrder === 'passkey-first' ? (
           <div className="grid gap-2">
             <Button type="button" disabled={busy} onClick={() => void signInWithPasskey()}>
-              Sign in with a passkey
+              {t('accountSecurity.passkeyFirst')}
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              {t('accountSecurity.passkeyFallback')}
+            </p>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span
                 className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
                 aria-hidden
               />
-              or with email
+              {t('accountSecurity.orWithEmail')}
               <span
                 className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
                 aria-hidden
@@ -507,14 +510,14 @@ export function AuthDialog() {
             </Button>
             {passkeyUi.enabled &&
             mode === 'sign-in' &&
-            (entryOrder !== 'passkey-first' || twoFactorStep) ? (
+            (twoFactorStep || entryOrder === 'email-first') ? (
               <Button
                 type="button"
                 variant="outline"
                 disabled={busy}
                 onClick={() => void signInWithPasskey()}
               >
-                {twoFactorStep ? 'Use a passkey instead' : 'Sign in with a passkey'}
+                Use a passkey instead
               </Button>
             ) : null}
             {twoFactorStep ? (

@@ -39,7 +39,7 @@ export interface EditorSettingsOptions {
   stickyScroll: { enabled: boolean };
   inlayHints: { enabled: 'on' | 'off' | 'onUnlessPressed' | 'offUnlessPressed' };
   codeLens: boolean;
-  hover: { delay: number };
+  hover: { enabled: 'on' | 'off'; delay: number };
   parameterHints: { enabled: boolean };
   quickSuggestions: boolean;
   suggest: { showSnippets: boolean };
@@ -183,6 +183,7 @@ export function resolveEditorSettingsOptions(
     },
     codeLens: bool(values, 'editor.codeLens', true),
     hover: {
+      enabled: bool(values, 'editor.hover.enabled', true) ? 'on' : 'off',
       delay:
         typeof hoverDelay === 'number' && Number.isFinite(hoverDelay)
           ? Math.min(Math.max(Math.round(hoverDelay), 0), 2000)

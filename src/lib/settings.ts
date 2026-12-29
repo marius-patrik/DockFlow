@@ -14,8 +14,8 @@ import {
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
 import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
-import { resolveTextDirection } from '@/lib/i18n-direction/resolve-text-direction';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import {
@@ -229,12 +229,17 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (typeof language === 'string' && language && i18n.language !== language) {
     void ensureLanguage(language);
   }
-
-  // Chrome direction (UX §19): auto follows the locale script, an
-  // explicit setting mirrors the chrome; html lang sync lives in i18n.
+  // Mirrored chrome (UX §19): html dir follows the layout-direction
+  // setting, auto = the interface locale's script direction.
   if (typeof document !== 'undefined') {
-    document.documentElement.dir = resolveTextDirection(
-      merged['general.textDirection'],
+    const directionSetting = merged['general.layoutDirection'];
+    if (directionSetting === 'ltr' || directionSetting === 'rtl') {
+      document.documentElement.dataset.layoutDirectionOverride = directionSetting;
+    } else {
+      delete document.documentElement.dataset.layoutDirectionOverride;
+    }
+    document.documentElement.dir = resolveLayoutDirection(
+      directionSetting,
       typeof language === 'string' && language ? language : i18n.language,
     );
   }

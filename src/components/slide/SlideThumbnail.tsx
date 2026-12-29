@@ -35,11 +35,11 @@ export function SlideThumbnail(props: SlideThumbnailProps) {
   return (
     <Button
       variant="secondary"
-      size="icon-sm"
+      size="none"
+      aria-label={`Slide ${i + 1}`}
       key={s.id}
       type="button"
       draggable
-      aria-label={`Slide ${i + 1}`}
       aria-pressed={multiSelected ?? false}
       className={`rounded-md border p-1 text-left ${active || multiSelected ? 'border-[var(--ring)]' : ''} ${multiSelected ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
       onClick={(e) => onSelect(i, e)}

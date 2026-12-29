@@ -157,7 +157,7 @@ export function ViewPanel({
                 width={board.width * navigatorGeo.scale}
                 height={board.height * navigatorGeo.scale}
                 fill="none"
-                stroke="#868e96"
+                stroke="var(--muted-foreground)"
               />
             ))}
             <rect
@@ -166,7 +166,7 @@ export function ViewPanel({
               width={navigatorGeo.viewRect.width}
               height={navigatorGeo.viewRect.height}
               fill="none"
-              stroke="#e03131"
+              stroke="var(--ring)"
               strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
             />
           </svg>

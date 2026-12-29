@@ -24,7 +24,8 @@ export function buildSampleFiles(): SampleFile[] {
         '- `Welcome.md` — try the Document editor',
         '- `Flow.mmd` — try the Diagram panel',
         '- `Tasks.csv` — try the Sheet / Database panels',
-        '- Open the Agent panel and ask about any of these files',
+        '- `Sample chat — try me` in the Agent panel — ask about these files',
+        '- `sample_tasks` table in the Database panel — real rows to edit',
         '',
       ].join('\n'),
     },
@@ -66,3 +67,12 @@ export function buildSampleFiles(): SampleFile[] {
     },
   ];
 }
+
+/** Real database table seeded with the sample workspace (built-in connection). */
+export const SAMPLE_TABLE = { schema: 'public', name: 'sample_tasks' } as const;
+export const SAMPLE_CHAT_TITLE = 'Sample chat — try me';
+export const SAMPLE_TABLE_ROWS: Record<string, string>[] = [
+  { task: 'Sample task one', owner: 'You', status: 'todo' },
+  { task: 'Sample task two', owner: 'You', status: 'doing' },
+  { task: 'Sample task three', owner: 'You', status: 'done' },
+];

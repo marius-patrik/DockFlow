@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderGit2, Star } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronsUpDown, Clock, Download, Github, Lock } from '@/components/AnimatedIcon';
+import { LongWorkStatus } from '@/components/panel-states/LongWorkStatus';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -256,6 +257,9 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                 Back
               </Button>
             </div>
+            {clone.isPending ? (
+              <LongWorkStatus stage={`Cloning ${pendingGithub.fullName}…`} />
+            ) : null}
           </div>
         ) : (
           <Command shouldFilter={false}>

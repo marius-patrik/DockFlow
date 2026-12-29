@@ -451,4 +451,30 @@ export default {
       'Sign in again to keep syncing — your open panels and unsaved work stay as they are.',
     signInAgain: 'Sign in again',
   },
+  accountSecurity: {
+    passwordTitle: 'Account password',
+    passwordDescription:
+      'Changes the password for email sign-in. Passkeys and your authenticator app keep working; your vault password is separate.',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    confirmPassword: 'Confirm new password',
+    revokeOtherSessions: 'Sign out other devices',
+    revokeOtherSessionsHint:
+      'Other signed-in devices must sign in again with the new password. This device stays signed in.',
+    changePassword: 'Change account password',
+    passwordChanged: 'Account password changed.',
+    currentRequired: 'Enter your current password.',
+    newRequired: 'Enter a new password.',
+    newTooShort: 'Use at least {{count}} characters.',
+    newSameAsCurrent: 'The new password must differ from the current one.',
+    confirmRequired: 'Repeat the new password.',
+    confirmMismatch: 'Passwords do not match.',
+    wrongCurrent: 'That current password was not accepted. Check it and try again.',
+    noPassword:
+      'This account has no password yet — it signs in with a provider or passkey, so there is no password to change.',
+    changeFailed: 'The password was not changed. Try again.',
+    passkeyFirst: 'Sign in with a passkey',
+    passkeyFallback: 'No passkey on this device? Use email below.',
+    orWithEmail: 'or with email',
+  },
 };

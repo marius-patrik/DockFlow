@@ -313,7 +313,7 @@ export function FilePanel({
           .map((template) => (
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="none"
               key={template.id}
               type="button"
               aria-label={`${template.name} · ${template.category}`}

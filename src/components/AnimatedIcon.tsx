@@ -68,6 +68,7 @@ import { siGithub } from '@/lib/brand-icons';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { iconStrokeStyle } from '@/lib/icon-stroke-style';
 import { useReducedMotion } from '@/lib/motion-preference';
+import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
 import { useSetting } from '@/lib/settings';
 
 /**
@@ -96,7 +97,11 @@ import { useSetting } from '@/lib/settings';
  * `strokeWidth` rides a CSS variable onto the animated svg
  * (src/lib/icon-stroke-style.ts): lucide-animated hard-codes stroke
  * width 2, and without the override the icon changed weight when the
- * animated glyph swapped in for the static one.
+ * animated glyph swapped in for the static one. The base width is the
+ * caller's or the `appearance.iconStrokeWidth` setting, optically
+ * adjusted per size token (src/lib/optical-icon-stroke.ts, UX §14) —
+ * the same value on the static fallback, so the swap never changes
+ * weight at any size.
  */
 
 export interface AnimatedIconHandle {
@@ -130,6 +135,19 @@ export function useIconAnimationEnabled(): boolean {
   return animateIcons !== false && !reducedMotion;
 }
 
+/** Effective stroke: caller width or the icon-stroke setting, optically
+ * adjusted for the rendered size token (UX §14). */
+function useOpticalStrokeWidth(
+  strokeWidth: number | string | undefined,
+  size: number | undefined,
+  className: string | undefined,
+): number | undefined {
+  const setting = useSetting<number | undefined>('appearance.iconStrokeWidth');
+  const base =
+    strokeWidth ?? (typeof setting === 'number' && setting >= 0.5 && setting <= 4 ? setting : 2);
+  return opticalIconStrokeWidth({ strokeWidth: base, size, className });
+}
+
 // --- wrapper ------------------------------------------------------------------
 
 const TRIGGER_SELECTOR =
@@ -150,6 +168,7 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
     ...rest
   }: IconProps) {
     const enabled = useIconAnimationEnabled() && animateOnHover;
+    const effectiveStrokeWidth = useOpticalStrokeWidth(strokeWidth, size, className);
     const rootRef = useRef<HTMLSpanElement>(null);
     const iconRef = useRef<AnimatedIconHandle>(null);
 
@@ -177,7 +196,7 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
     }, [enabled]);
 
     const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
-    const strokeStyle = iconStrokeStyle(strokeWidth);
+    const strokeStyle = iconStrokeStyle(effectiveStrokeWidth);
     // Numeric sizes bucket into the three shared tokens
     // (docs/plans/icon-size-tokens.md); a size class already buckets
     // through the index.css [data-icon] rules.
@@ -236,6 +255,11 @@ export function lazyAnimatedIcon(
 ): ComponentType<IconProps> {
   function LazyAnimatedIcon(props: IconProps) {
     const enabled = useIconAnimationEnabled() && props.animateOnHover !== false;
+    const effectiveStrokeWidth = useOpticalStrokeWidth(
+      props.strokeWidth,
+      props.size,
+      props.className,
+    );
     const [, forceRender] = useReducer((n: number) => n + 1, 0);
     useEffect(() => {
       if (!enabled || loadedIconSet) return;
@@ -254,7 +278,7 @@ export function lazyAnimatedIcon(
       }
       return <Wrapped {...props} />;
     }
-    const { size, className, strokeWidth, style } = props;
+    const { size, className, style } = props;
     const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
     return (
       <span
@@ -267,7 +291,10 @@ export function lazyAnimatedIcon(
           className,
         )}
       >
-        <StaticIcon size={size ?? 24} {...(strokeWidth !== undefined ? { strokeWidth } : {})} />
+        <StaticIcon
+          size={size ?? 24}
+          {...(effectiveStrokeWidth !== undefined ? { strokeWidth: effectiveStrokeWidth } : {})}
+        />
       </span>
     );
   }

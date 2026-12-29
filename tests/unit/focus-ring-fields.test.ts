@@ -17,7 +17,7 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
     ])
       expect(css).toContain(field);
     expect(css).toContain(':focus-visible:not([class*="focus-visible:ring"])');
-    expect(css).toContain('outline: 2px solid var(--ring)');
+    expect(css).toContain('outline: var(--ring-width) solid var(--ring)');
   });
 
   test('own-focus surfaces stay excluded', () => {

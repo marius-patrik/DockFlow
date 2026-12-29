@@ -33,7 +33,7 @@ export function FormErrorSummary({ errors }: { errors: FormFieldError[] }) {
               variant="destructive"
               size="default"
               type="button"
-              className="text-left text-sm text-destructive underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              className="text-left text-sm text-destructive underline-offset-4 hover:underline focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
               onClick={() => focusFormField(error.fieldId)}
             >
               {error.label}: {error.message}

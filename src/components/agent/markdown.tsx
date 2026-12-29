@@ -1,10 +1,14 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CodeBlock } from '@/components/hairline/code-block';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { openFileInEditor } from '@/lib/layout';
+import { openPanel } from '@/lib/layout/panels';
 import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
+import { codeBlockRunCommand } from '@/lib/panel-ux/code-block-run-command';
 import { codeBlockScratchPaths } from '@/lib/panel-ux/code-block-scratch-paths';
+import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 
@@ -65,7 +69,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             key={key}
             src={imageUrl}
             alt={imageAlt ?? ''}
-            className="my-1 max-h-80 max-w-full rounded-md border border-border object-contain"
+            className="my-1 aspect-[4/3] max-h-80 w-full max-w-xl rounded-md border border-border object-contain"
           />
         ) : (
           (imageAlt ?? '')
@@ -223,28 +227,52 @@ function MarkdownBlock({
   // Open a code block in the editor as a scratch snippet: first free
   // candidate path wins, an identical existing snippet is reused, and
   // an earlier snippet is never overwritten (UX §20 Agent, row 63).
+  const [pendingRun, setPendingRun] = useState<string | null>(null);
+  // Write the snippet (reusing an identical one, never overwriting)
+  // and return its exact path.
+  const writeSnippet = async (code: string, language: string | undefined): Promise<string> => {
+    for (const path of codeBlockScratchPaths(language)) {
+      try {
+        const existing = await client.files.read.query({ path });
+        if (existing.content === code) return path;
+      } catch {
+        await client.files.write.mutate({ path, content: code });
+        return path;
+      }
+    }
+    throw new Error('no free snippet path');
+  };
   const openCodeInEditor = async (code: string, language: string | undefined) => {
     try {
-      for (const path of codeBlockScratchPaths(language)) {
-        try {
-          const existing = await client.files.read.query({ path });
-          if (existing.content === code) {
-            openFileInEditor(path, { permanent: true });
-            return;
-          }
-        } catch {
-          await client.files.write.mutate({ path, content: code });
-          openFileInEditor(path, { permanent: true });
-          return;
-        }
-      }
-      throw new Error('no free snippet path');
+      openFileInEditor(await writeSnippet(code, language), { permanent: true });
     } catch (error) {
       toast.add({
         title: t('panelUx.openCodeFailed'),
         description: error instanceof Error ? error.message : String(error),
       });
     }
+  };
+  // Run (UX §20 Agent panel): write the snippet first so the exact
+  // command can be confirmed, then run it in the terminal panel.
+  // The confirm step follows the confirm-destructive setting.
+  const runCode = async (code: string, language: string | undefined) => {
+    try {
+      const path = await writeSnippet(code, language);
+      const command = codeBlockRunCommand(language, path);
+      if (!command) return;
+      if (confirmDestructiveEnabled()) setPendingRun(command);
+      else dispatchRun(command);
+    } catch (error) {
+      toast.add({
+        title: t('panelUx.runCodeFailed'),
+        description: error instanceof Error ? error.message : String(error),
+      });
+    }
+  };
+  const dispatchRun = (command: string) => {
+    setPendingRun(null);
+    openPanel('terminal');
+    window.dispatchEvent(new CustomEvent('dockflow:terminal-run', { detail: { command } }));
   };
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const blocks: ReactNode[] = [];
@@ -270,18 +298,54 @@ function MarkdownBlock({
         index++;
       }
       index++; // closing fence (or past the end)
+      const code = codeLines.join('\n');
+      const language = fence[1] || undefined;
+      const runnable = !streaming && codeBlockRunCommand(language, 'snippet') !== null;
       blocks.push(
-        <CodeBlock
-          key={key()}
-          code={codeLines.join('\n')}
-          language={fence[1] || undefined}
-          streaming={streaming}
-          collapseAfter={24}
-          className="my-1"
-          data-agent-code-block=""
-          openLabel={t('panelUx.openCodeInEditor')}
-          onOpenInEditor={() => openCodeInEditor(codeLines.join('\n'), fence[1] || undefined)}
-        />,
+        <div key={key()} className="flex flex-col">
+          <CodeBlock
+            code={code}
+            language={language}
+            streaming={streaming}
+            collapseAfter={24}
+            className="my-1"
+            data-agent-code-block=""
+            openLabel={t('panelUx.openCodeInEditor')}
+            onOpenInEditor={() => openCodeInEditor(code, language)}
+          />
+          {runnable && pendingRun === null ? (
+            <span className="flex justify-end">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 px-1.5 text-xs"
+                onClick={() => void runCode(code, language)}
+              >
+                {t('panelUx.runCode')}
+              </Button>
+            </span>
+          ) : null}
+          {runnable && pendingRun !== null ? (
+            <span className="flex flex-wrap items-center justify-end gap-1.5 text-xs">
+              <code className="min-w-0 truncate font-mono text-muted-foreground">{pendingRun}</code>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-6 px-1.5 text-xs"
+                onClick={() => setPendingRun(null)}
+              >
+                {t('panelUx.permissionCancel')}
+              </Button>
+              <Button
+                size="sm"
+                className="h-6 px-1.5 text-xs"
+                onClick={() => dispatchRun(pendingRun)}
+              >
+                {t('panelUx.runCodeConfirm')}
+              </Button>
+            </span>
+          ) : null}
+        </div>,
       );
       continue;
     }
@@ -378,7 +442,7 @@ function MarkdownBlock({
       blocks.push(
         <blockquote
           key={key()}
-          className="border-l-2 border-border pl-3 text-muted-foreground italic"
+          className="border-s-2 border-border ps-3 text-muted-foreground italic"
         >
           {renderLines(quoteLines.join('\n'), key())}
         </blockquote>,
@@ -464,7 +528,7 @@ export function Markdown({
     return { key, block };
   });
   return (
-    <div className="flex min-w-0 flex-col gap-2.5 break-words">
+    <div dir="auto" className="bidi-plaintext flex min-w-0 flex-col gap-2.5 break-words">
       {keyedBlocks.map(({ key, block }, index) => (
         <MemoMarkdownBlock
           key={key}

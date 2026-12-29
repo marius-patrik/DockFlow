@@ -623,7 +623,7 @@ export function DocumentBackstageBar({
               return (
                 <Button
                   variant="outline"
-                  size="icon-sm"
+                  size="none"
                   key={item.id}
                   type="button"
                   aria-label={`${item.title} · ${item.category}`}

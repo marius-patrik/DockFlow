@@ -1,25 +1,4 @@
 export default {
-  security: {
-    changePassword: {
-      menu: 'Change password',
-      title: 'Change password',
-      description:
-        'Your passkeys, two-factor authentication and keychain vault keep working. This device stays signed in.',
-      current: 'Current password',
-      currentRequired: 'Enter your current password.',
-      next: 'New password',
-      sameAsCurrent: 'Choose a password different from your current one.',
-      revokeOthers: 'Sign out other devices',
-      revokeOthersHint:
-        'Recommended: every other session ends, so the old password stops working everywhere.',
-      cancel: 'Cancel',
-      submit: 'Change password',
-      working: 'Changing…',
-      failed: 'Could not change your password. Check your current password and try again.',
-      done: 'Password changed.',
-      doneRevoked: 'Password changed. Other devices were signed out.',
-    },
-  },
   trust: {
     permission: {
       clipboard: {
@@ -81,5 +60,10 @@ export default {
       agentRunning: 'Agent running',
       syncPaused: 'Sync paused',
     },
+  },
+  languageMenu: {
+    label: 'Language',
+    reportIssue: 'Report a translation issue',
+    contribute: 'Contribute translations',
   },
 };

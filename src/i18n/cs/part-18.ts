@@ -1,77 +1,56 @@
 export default {
-  security: {
-    changePassword: {
-      menu: 'Změnit heslo',
-      title: 'Změnit heslo',
-      description:
-        'Vaše přístupové klíče, dvoufázové ověření i trezor klíčenky budou dál fungovat. Toto zařízení zůstane přihlášené.',
-      current: 'Současné heslo',
-      currentRequired: 'Zadejte své současné heslo.',
-      next: 'Nové heslo',
-      sameAsCurrent: 'Zvolte heslo odlišné od současného.',
-      revokeOthers: 'Odhlásit ostatní zařízení',
-      revokeOthersHint:
-        'Doporučeno: všechna ostatní sezení skončí, takže staré heslo přestane fungovat všude.',
-      cancel: 'Zrušit',
-      submit: 'Změnit heslo',
-      working: 'Měním…',
-      failed: 'Heslo se nepodařilo změnit. Zkontrolujte současné heslo a zkuste to znovu.',
-      done: 'Heslo bylo změněno.',
-      doneRevoked: 'Heslo bylo změněno. Ostatní zařízení byla odhlášena.',
-    },
-  },
   trust: {
     permission: {
       clipboard: {
-        why: 'Vkládejte a kopírujte mezi Dockflow a ostatními aplikacemi.',
+        why: 'Vkládání a kopírování mezi Dockflow a ostatními aplikacemi.',
         scope: 'Pouze když kopírujete nebo vkládáte.',
         revoke: 'Odvoláte v nastavení webu v prohlížeči.',
       },
       notifications: {
-        why: 'Upozorní vás, když úloha skončí.',
+        why: 'Upozornění, když úloha skončí.',
         scope: 'Pouze oznámení, která povolíte.',
         revoke: 'Vypnete v Předvolbách nebo v nastavení webu v prohlížeči.',
       },
       camera: {
-        why: 'Zobrazí vaši kameru v této kartě.',
+        why: 'Zobrazení kamery v této kartě.',
         scope: 'Pouze tato karta, dokud je otevřená.',
-        revoke: 'Ukončete sdílení nebo odvoláte v nastavení webu v prohlížeči.',
+        revoke: 'Ukončete sdílení nebo odvolejte v nastavení webu v prohlížeči.',
       },
       microphone: {
-        why: 'Poslouchá vás pro hlasový vstup v této kartě.',
+        why: 'Poslech pro hlasové zadávání v této kartě.',
         scope: 'Pouze tato karta, během nahrávání.',
-        revoke: 'Zastavte nahrávání nebo odvoláte v nastavení webu v prohlížeči.',
+        revoke: 'Zastavte nahrávání nebo odvolejte v nastavení webu v prohlížeči.',
       },
       'agent-files': {
-        why: 'Umožní agentovi číst a upravovat soubory, které zvolíte.',
-        scope: 'Pouze složky, které udělíte.',
-        revoke: 'Udělění odvoláte v nastavení Agenta.',
+        why: 'Agent může číst a upravovat soubory, které vyberete.',
+        scope: 'Pouze složky, ke kterým udělíte přístup.',
+        revoke: 'Přístup odvoláte v nastavení agenta.',
       },
       'agent-terminal': {
-        why: 'Umožní agentovi spouštět příkazy, které schválíte.',
+        why: 'Agent může spouštět příkazy, které schválíte.',
         scope: 'Pouze schválené příkazy ve vašem pracovním prostoru.',
-        revoke: 'Udělění odvoláte v nastavení Agenta.',
+        revoke: 'Přístup odvoláte v nastavení agenta.',
       },
     },
     data: {
       account: {
-        label: 'Account data',
-        scope: 'Data vašeho účtu, nastavení a pracovního prostoru na tomto serveru.',
+        label: 'Data účtu',
+        scope: 'Váš účet, nastavení a data pracovního prostoru na tomto serveru.',
       },
       history: {
-        label: 'History',
+        label: 'Historie',
         scope: 'Nedávné soubory, hledání a historie panelů v tomto zařízení.',
       },
       clipboard: {
-        label: 'Clipboard',
+        label: 'Schránka',
         scope: 'Položky schránky, které Dockflow uložil v tomto zařízení.',
       },
       cache: {
-        label: 'Cache',
-        scope: 'Data panelů a náhledy v mezipaměti tohoto zařízení.',
+        label: 'Mezipaměť',
+        scope: 'Data panelů a náhledy v mezipaměti v tomto zařízení.',
       },
       settings: {
-        label: 'Settings',
+        label: 'Nastavení',
         scope: 'Předvolby, profily a klávesové zkratky vašeho účtu.',
       },
     },
@@ -81,5 +60,10 @@ export default {
       agentRunning: 'Agent běží',
       syncPaused: 'Synchronizace pozastavena',
     },
+  },
+  languageMenu: {
+    label: 'Jazyk',
+    reportIssue: 'Nahlásit chybu v překladu',
+    contribute: 'Přispět k překladům',
   },
 };

@@ -205,7 +205,7 @@ function SortableElement({
           type="button"
           aria-label={`Select ${def?.label ?? instance.elementId}`}
           aria-pressed={selected}
-          className="absolute inset-0 z-20 cursor-grab rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing"
+          className="absolute inset-0 z-20 cursor-grab rounded-md outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/60 active:cursor-grabbing"
           onClick={(event) => {
             event.stopPropagation();
             setSelected(instance.instanceId);
@@ -286,7 +286,7 @@ export function ShellRegion({
             }
           : undefined
       }
-      className={`relative flex min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+      className={`relative flex min-w-0 outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 ${
         region === 'sidebar' ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'
       } ${editMode && isOver ? 'bg-primary/5' : ''} ${className}`}
     >

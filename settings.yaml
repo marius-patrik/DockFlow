@@ -15,17 +15,17 @@ sections:
             value: cs
           - label: Slovenčina
             value: sk
-      - key: general.textDirection
-        label: Text direction
-        description: Chrome direction. Auto follows the interface language script; right-to-left mirrors the chrome. Applies immediately.
+      - key: general.layoutDirection
+        label: Layout direction
+        description: Mirrored (right-to-left) chrome. Auto follows the interface language; force RTL to proof layouts for right-to-left locales.
         type: select
         default: auto
         options:
           - label: Auto (follow language)
             value: auto
-          - label: Left-to-right
+          - label: Left to right
             value: ltr
-          - label: Right-to-left (mirrored chrome)
+          - label: Right to left (mirrored)
             value: rtl
       - key: auth.preferPasskey
         label: Passkey first at sign-in
@@ -1679,7 +1679,7 @@ sections:
         step: 1
       - key: appearance.iconStrokeWidth
         label: Icon stroke width
-        description: Stroke width for static lucide icons (animated icons are fixed at 2).
+        description: Base stroke width for every icon, animated and static; small and large icons adjust optically around it.
         type: slider
         default: 2
         min: 1
@@ -1956,6 +1956,11 @@ sections:
       - key: editor.codeLens
         label: Code lens
         description: Show reference counts and other code-lens annotations above symbols.
+        type: boolean
+        default: true
+      - key: editor.hover.enabled
+        label: Hover documentation
+        description: Show documentation and type information when hovering a symbol in the editor.
         type: boolean
         default: true
       - key: editor.hoverDelay
@@ -2560,6 +2565,16 @@ sections:
         description: Show author, age and commit summary for the current line at the end of the line in the editor.
         type: boolean
         default: false
+      - key: git.commitTemplate
+        label: Git commit template
+        description: Text inserted by Insert template in Source Control. Use \n for line breaks.
+        type: text
+        default: "type(scope): subject\n\nWhat changed and why.\n\nRefs: "
+      - key: git.historyGraph.enabled
+        label: Git history graph
+        description: Show branch/merge lanes beside recent commits in Source Control.
+        type: boolean
+        default: true
       - key: explorer.fileNesting.expand
         label: Explorer file nesting expanded
         description: Nested files start expanded under their parent file.
@@ -2915,6 +2930,38 @@ sections:
         description: Invert PDF page colours while the shell is in dark mode.
         type: boolean
         default: false
+  - id: diagram
+    title: Diagram
+    description: Diagram editor and export preferences.
+    fields:
+      - key: diagram.exportScale
+        label: PNG export scale
+        description: Resolution multiplier for exported PNG diagrams.
+        type: select
+        default: "2"
+        options:
+          - label: 1×
+            value: "1"
+          - label: 2×
+            value: "2"
+          - label: 3×
+            value: "3"
+          - label: 4×
+            value: "4"
+      - key: diagram.exportBackground
+        label: Export background
+        description: Background painted behind exported SVG and PNG diagrams.
+        type: select
+        default: theme
+        options:
+          - label: Theme background
+            value: theme
+          - label: Transparent
+            value: transparent
+          - label: White
+            value: white
+          - label: Black
+            value: black
   - id: database
     title: Database
     description: Database client preferences.

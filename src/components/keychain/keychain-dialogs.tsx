@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImportExportDialog } from '@/components/keychain/import-export';
 import { PasswordGeneratorDialog } from '@/components/keychain/password-generator';
@@ -22,6 +23,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  VAULT_PASSWORD_MIN_LENGTH,
+  validateVaultPasswordChange,
+} from '@/lib/auth-form/validate-vault-password-change';
 import type { DecryptedItem, VaultItemRecord } from '@/lib/keychain-types';
 import type { ImportedItem } from '@/lib/keychain-vault';
 
@@ -32,7 +37,8 @@ export interface KeychainDialogsProps {
   setImportExportOpen: (open: boolean) => void;
   vaultKey: Uint8Array | null;
   items: DecryptedItem[];
-  importItems: (imported: ImportedItem[]) => Promise<number>;
+  importItems: (imported: ImportedItem[]) => Promise<{ created: number; ids: string[] }>;
+  undoImport: (ids: string[]) => Promise<void>;
   clipboardClearSeconds: number;
   deleteTarget: VaultItemRecord | null;
   setDeleteTarget: (record: VaultItemRecord | null) => void;
@@ -59,6 +65,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
     vaultKey,
     items,
     importItems,
+    undoImport,
     clipboardClearSeconds,
     deleteTarget,
     setDeleteTarget,
@@ -74,6 +81,34 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
     rotatedRecoveryKey,
     setRotatedRecoveryKey,
   } = props;
+  const [changeAttempted, setChangeAttempted] = useState(false);
+  const vaultErrors = validateVaultPasswordChange({
+    newPassword,
+    confirmPassword: newPasswordConfirm,
+  });
+  const vaultErrorText = (code: string | undefined): string | null => {
+    switch (code) {
+      case 'next-required':
+        return t('keychain.recovery.passwordRequired', {
+          defaultValue: 'Enter a new vault password.',
+        });
+      case 'next-too-short':
+        return t('keychain.recovery.passwordTooShort', {
+          count: VAULT_PASSWORD_MIN_LENGTH,
+          defaultValue: 'Use at least {{count}} characters.',
+        });
+      case 'confirm-required':
+        return t('keychain.recovery.passwordConfirmRequired', {
+          defaultValue: 'Repeat the new vault password.',
+        });
+      case 'confirm-mismatch':
+        return t('keychain.recovery.passwordMismatch', {
+          defaultValue: 'Passwords do not match.',
+        });
+      default:
+        return null;
+    }
+  };
   return (
     <>
       <PasswordGeneratorDialog
@@ -87,6 +122,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
         vaultKey={vaultKey}
         items={items}
         onImport={importItems}
+        onUndoImport={undoImport}
       />
       <AlertDialog
         open={deleteTarget !== null}
@@ -114,7 +150,13 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Dialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen}>
+      <Dialog
+        open={changePasswordOpen}
+        onOpenChange={(open) => {
+          if (!open) setChangeAttempted(false);
+          setChangePasswordOpen(open);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
@@ -129,28 +171,48 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">
+              <Label className="text-xs" htmlFor="vault-new-password">
                 {t('keychain.newPassword', { defaultValue: 'New vault password' })}
               </Label>
               <Input
-                aria-label={t('keychain.newPassword')}
+                id="vault-new-password"
                 type="password"
                 autoComplete="new-password"
                 value={newPassword}
+                aria-invalid={changeAttempted && vaultErrors.next ? true : undefined}
+                aria-describedby={
+                  changeAttempted && vaultErrors.next ? 'vault-new-password-error' : undefined
+                }
                 onChange={(event) => setNewPassword(event.target.value)}
               />
+              {changeAttempted && vaultErrorText(vaultErrors.next) ? (
+                <p id="vault-new-password-error" className="text-xs text-destructive">
+                  {vaultErrorText(vaultErrors.next)}
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">
+              <Label className="text-xs" htmlFor="vault-confirm-password">
                 {t('keychain.create.confirm', { defaultValue: 'Confirm password' })}
               </Label>
               <Input
-                aria-label={t('keychain.create.confirm')}
+                id="vault-confirm-password"
                 type="password"
                 autoComplete="new-password"
                 value={newPasswordConfirm}
+                aria-invalid={changeAttempted && vaultErrors.confirm ? true : undefined}
+                aria-describedby={
+                  changeAttempted && vaultErrors.confirm
+                    ? 'vault-confirm-password-error'
+                    : undefined
+                }
                 onChange={(event) => setNewPasswordConfirm(event.target.value)}
               />
+              {changeAttempted && vaultErrorText(vaultErrors.confirm) ? (
+                <p id="vault-confirm-password-error" className="text-xs text-destructive">
+                  {vaultErrorText(vaultErrors.confirm)}
+                </p>
+              ) : null}
             </div>
           </div>
           <DialogFooter>
@@ -158,8 +220,11 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
               {t('keychain.keepItem', { defaultValue: 'Keep item' })}
             </Button>
             <Button
-              disabled={busy || newPassword.length < 10 || newPassword !== newPasswordConfirm}
-              onClick={() => void handleChangePassword()}
+              disabled={busy}
+              onClick={() => {
+                setChangeAttempted(true);
+                if (Object.keys(vaultErrors).length === 0) void handleChangePassword();
+              }}
             >
               {t('keychain.changePasswordSubmit', { defaultValue: 'Change password' })}
             </Button>

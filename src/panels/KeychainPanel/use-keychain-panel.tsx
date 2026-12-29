@@ -6,6 +6,7 @@ import { useKeychainContributions } from '@/components/keychain/use-keychain-con
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { clearClipboardHistory } from '@/lib/clipboard';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import {
   createVault,
   decryptItemPayload,
@@ -247,13 +248,38 @@ export function useKeychainPanel() {
 
   const handleRotateRecovery = async () => {
     if (!vaultKey) return;
-    const rotated = rotateRecoveryKey(vaultKey);
-    const record = await client.keychain.vault.updateWrapped.mutate({
-      recoverySalt: rotated.recoverySalt,
-      recoveryWrappedKey: rotated.recoveryWrappedKey,
+    // Consequence first (UX §17): rotation invalidates the current
+    // key immediately, so confirm before anything changes.
+    const confirmed = await requestConfirm({
+      title: t('keychain.recovery.rotateConfirmTitle', {
+        defaultValue: 'Replace your recovery key?',
+      }),
+      description: t('keychain.recovery.rotateConfirmBody', {
+        defaultValue:
+          'Your current recovery key stops working immediately. The new key is shown once — if you do not save it, it cannot be shown again.',
+      }),
+      actionLabel: t('keychain.recovery.rotateConfirmAction', {
+        defaultValue: 'Replace recovery key',
+      }),
+      destructive: true,
     });
-    store.setVault(record);
-    setRotatedRecoveryKey(rotated.recoveryKeyDisplay);
+    if (!confirmed) return;
+    try {
+      const rotated = rotateRecoveryKey(vaultKey);
+      const record = await client.keychain.vault.updateWrapped.mutate({
+        recoverySalt: rotated.recoverySalt,
+        recoveryWrappedKey: rotated.recoveryWrappedKey,
+      });
+      store.setVault(record);
+      setRotatedRecoveryKey(rotated.recoveryKeyDisplay);
+    } catch (error) {
+      toast.add({
+        title: t('keychain.recovery.rotateFailed', {
+          defaultValue: 'The recovery key was not replaced. Your current key still works.',
+        }),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
   };
 
   // --- item CRUD ---------------------------------------------------------------
@@ -375,7 +401,7 @@ export function useKeychainPanel() {
   };
 
   const importItems = useCallback(
-    async (imported: ImportedItem[]): Promise<number> => {
+    async (imported: ImportedItem[]): Promise<{ created: number; ids: string[] }> => {
       const { vaultKey: key, epoch } = useVaultStore.getState();
       if (!key) throw new Error('Vault is locked');
       const inputs = imported.map((item) => {
@@ -401,7 +427,23 @@ export function useKeychainPanel() {
       if (state.vaultKey) {
         state.unlock(state.vaultKey, decryptAll(state.vaultKey, state.records), epoch);
       }
-      return created;
+      return { created, ids: inputs.map((input) => input.id) };
+    },
+    [client, refresh, decryptAll],
+  );
+
+  /** Undo an import: delete exactly the items it created (UX §1). */
+  const undoImport = useCallback(
+    async (ids: string[]): Promise<void> => {
+      const { epoch } = useVaultStore.getState();
+      for (const id of ids) {
+        await client.keychain.items.deleteForever.mutate({ id });
+      }
+      await refresh();
+      const state = useVaultStore.getState();
+      if (state.vaultKey) {
+        state.unlock(state.vaultKey, decryptAll(state.vaultKey, state.records), epoch);
+      }
     },
     [client, refresh, decryptAll],
   );
@@ -530,6 +572,7 @@ export function useKeychainPanel() {
     trashOrRestore,
     deleteForever,
     importItems,
+    undoImport,
     checkBreaches,
     checkPasswordBreach,
   };

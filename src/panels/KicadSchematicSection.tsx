@@ -273,7 +273,7 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
           tabIndex={0}
           aria-label={`Schematic canvas. ${schematic.symbols.length} symbols, ${nets.length} nets. Tab cycles symbols, arrow keys nudge, R rotates, Delete removes.`}
           {...ctxAttrs('kicad-canvas', { label: 'Schematic canvas' })}
-          className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+          className="h-full w-full touch-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-[-2px]"
           style={{
             cursor: spaceHeld ? 'grab' : preferences.cursor === 'arrow' ? 'default' : 'none',
           }}
@@ -576,7 +576,16 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
               kind="nothing-yet"
               title="Schematic"
               description="Pick a symbol from the library, click to place it, then wire pins together. Import a .kicad_sch from the File menu."
-            />
+            >
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => setTool('wire')}>
+                  Draw a wire
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setTool('select')}>
+                  Select tool
+                </Button>
+              </div>
+            </PanelEmpty>
           </div>
         )}
         {inlineEdit && (

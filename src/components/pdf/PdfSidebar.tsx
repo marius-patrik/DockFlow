@@ -43,6 +43,7 @@ const Thumbnail = memo(function Thumbnail({
   active: boolean;
   onClick: () => void;
 }) {
+  const { t } = useTranslation();
   const rootRef = useRef<HTMLButtonElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [near, setNear] = useState(false);
@@ -93,10 +94,10 @@ const Thumbnail = memo(function Thumbnail({
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="none"
+      aria-label={t('a11y.pdfPage', { page: pageNumber })}
       ref={rootRef}
       type="button"
-      aria-label={`Page ${pageNumber}`}
       onClick={onClick}
       className={`flex w-full flex-col items-center gap-1 rounded-md p-1.5 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
         active ? 'bg-(--shell-accent) text-(--shell-accent-foreground)' : ''

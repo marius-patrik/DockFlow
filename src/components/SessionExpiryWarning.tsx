@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { effectiveSessionExpiry } from '@/lib/session-expiry/effective-session-expiry';
 import { resolveSessionExpiry } from '@/lib/session-expiry/resolve-session-expiry';
 import { useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
@@ -22,6 +23,9 @@ export function SessionExpiryWarning() {
     ? Math.min(120, Math.max(0, warnMinutesSetting))
     : 15;
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [lastKnownExpiresAt, setLastKnownExpiresAt] = useState<Date | string | number | undefined>(
+    undefined,
+  );
   const warnedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -29,7 +33,15 @@ export function SessionExpiryWarning() {
     return () => clearInterval(timer);
   }, []);
 
-  const expiresAt = session?.session?.expiresAt;
+  const currentExpiresAt = session?.session?.expiresAt;
+  // Remember the last live expiry: a tab asleep through the deadline
+  // refetches to no session, and that must still warn (UX §17).
+  useEffect(() => {
+    if (currentExpiresAt !== null && currentExpiresAt !== undefined) {
+      setLastKnownExpiresAt(currentExpiresAt);
+    }
+  }, [currentExpiresAt]);
+  const expiresAt = effectiveSessionExpiry(currentExpiresAt, lastKnownExpiresAt, nowMs);
   const expiry = resolveSessionExpiry(expiresAt, nowMs, warnMinutes * 60_000);
   const warnKey =
     expiry.state === 'expiring' || expiry.state === 'expired'

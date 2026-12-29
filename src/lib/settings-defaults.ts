@@ -8,7 +8,7 @@
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.language': 'en',
-  'general.textDirection': 'auto',
+  'general.layoutDirection': 'auto',
   'auth.preferPasskey': true,
   'auth.sessionExpiryWarnMinutes': 15,
   'general.timeZone': '',
@@ -258,6 +258,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'editor.stickyScroll': true,
   'editor.inlayHints': 'on',
   'editor.codeLens': true,
+  'editor.hover.enabled': true,
   'editor.hoverDelay': 300,
   'editor.parameterHints': true,
   'editor.quickSuggestions': true,
@@ -342,6 +343,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'git.autofetchPeriod': 180,
   'git.blame.editorDecoration.enabled': false,
   'git.diff.ignoreWhitespace': false,
+  'git.commitTemplate': 'type(scope): subject\n\nWhat changed and why.\n\nRefs: ',
+  'git.historyGraph.enabled': true,
   'terminal.fontFamily': '',
   'terminal.copyOnSelection': false,
   'terminal.profiles': '',

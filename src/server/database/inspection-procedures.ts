@@ -28,6 +28,28 @@ export const databaseInspectionProcedures = {
       return { tables: visible, hiddenInternal: tables.length - visible.length };
     }),
 
+  // ER diagram source (§20 Database): every visible table in the schema
+  // with its columns (primary/foreign keys included), capped so a huge
+  // schema cannot fan out into unbounded metadata queries. Internal
+  // tables follow the same reveal rule as the tables list.
+  erDiagram: protectedProcedure
+    .input(base.extend({ schema: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);
+      const all = await driver.tables(input.schema);
+      const revealed =
+        Boolean(input.connectionId) || (await internalTablesRevealed(ctx.session.user));
+      const visible = revealed ? all : all.filter((table) => !isInternalTable(table.name));
+      const capped = visible.slice(0, 100);
+      const tables = await Promise.all(
+        capped.map(async (entry) => {
+          const detail = await driver.table(input.schema, entry.name);
+          return { name: entry.name, type: entry.type, columns: detail.columns };
+        }),
+      );
+      return { tables, truncated: visible.length > capped.length, totalTables: visible.length };
+    }),
+
   table: protectedProcedure.input(schemaTable).query(async ({ ctx, input }) => {
     await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
     const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);

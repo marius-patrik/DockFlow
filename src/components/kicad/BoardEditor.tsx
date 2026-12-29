@@ -246,7 +246,7 @@ export function BoardEditor(props: BoardEditorProps) {
           tabIndex={0}
           aria-label={`PCB canvas. ${board.footprints.length} footprints, ${board.tracks.length} tracks. Tab cycles footprints, R rotates, F flips, Delete removes.`}
           {...ctxAttrs('kicad-board-canvas', { label: 'PCB canvas' })}
-          className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+          className="h-full w-full touch-none focus-visible:outline-(length:--ring-width) focus-visible:outline-offset-[-2px]"
           style={{
             cursor:
               preferences.cursor === 'arrow'
@@ -463,7 +463,16 @@ export function BoardEditor(props: BoardEditorProps) {
               kind="nothing-yet"
               title="PCB layout"
               description="Update PCB from schematic (File menu) to import footprints with nets, or place footprints from the library. Route tracks pad to pad; ratsnest and DRC update live."
-            />
+            >
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => setTool('outline')}>
+                  Draw board outline
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setTool('select')}>
+                  Select tool
+                </Button>
+              </div>
+            </PanelEmpty>
           </div>
         )}
         <div className="absolute right-2 bottom-2 flex items-center gap-1">
