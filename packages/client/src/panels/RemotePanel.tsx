@@ -147,11 +147,7 @@ export function RemotePanel() {
               </div>
               {ts.note ? <p className="text-xs text-muted-foreground">{ts.note}</p> : null}
               {verification ? (
-                <div
-                  className="rounded-lg border p-3"
-                  role="group"
-                  aria-label={t('remote.verifyTitle')}
-                >
+                <section className="rounded-lg border p-3" aria-label={t('remote.verifyTitle')}>
                   <p className="text-sm font-medium">
                     {t('remote.verifyTitle')}:{' '}
                     {verification.overall === 'verified'
@@ -187,7 +183,7 @@ export function RemotePanel() {
                   {verification.overall !== 'verified' ? (
                     <p className="mt-2 text-xs text-muted-foreground">{t('remote.verifyHint')}</p>
                   ) : null}
-                </div>
+                </section>
               ) : null}
               {ts.health.length ? (
                 <div className="rounded-lg border border-destructive/40 p-3">
