@@ -25,6 +25,14 @@ export interface Context {
    * twice for one call.
    */
   idempotencyKey?: string | null;
+  /**
+   * Correlation id for logs and audit/outbox rows (database.md
+   * §21): resolved once at the HTTP boundary by
+   * `resolveRequestId` (`request-id.ts`) — a valid caller
+   * `x-request-id` is kept, anything else is replaced with a
+   * minted id, so the value is always safe to log and store.
+   */
+  requestId?: string;
 }
 
 export const t = initTRPC.context<Context>().meta<{ hostAccess?: boolean }>().create();
@@ -52,7 +60,12 @@ export const protectedProcedure = t.procedure
       throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
     }
     return next({
-      ctx: { session: ctx.session, headers: ctx.headers, idempotencyKey: ctx.idempotencyKey },
+      ctx: {
+        session: ctx.session,
+        headers: ctx.headers,
+        idempotencyKey: ctx.idempotencyKey,
+        requestId: ctx.requestId,
+      },
     });
   })
   .use(async ({ ctx, next, path, type, meta, getRawInput }) => {

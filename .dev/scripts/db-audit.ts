@@ -11,7 +11,9 @@
  *    PKs are allowed only on the legacy allowlist below — a ratchet
  *    that only shrinks. New tables use `uuidv7PrimaryKey()` from
  *    `packages/client/src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
- *    which is UUIDv4) is rejected. Existing serial tables migrate
+ *    which is UUIDv4) is rejected, whatever the PK column is named,
+ *    as is an integer PK (bigint identity is the internal
+ *    append-only key). Existing serial tables migrate
  *    only when touched for another reason — when one does, remove it
  *    from the allowlist in the same change (stale entries fail).
  * Exit 1 on any violation.
@@ -86,21 +88,42 @@ function checkIdColumn(
   serialTables: Set<string>,
   errors: string[],
 ): void {
-  if (/\b(?:smallserial|serial|bigserial)\('id'\)/.test(block)) {
-    serialTables.add(table);
-    if (!legacy.has(table)) {
+  // A column definition ends at the next column (same bound as the FK
+  // scan in checkScoping), so .primaryKey() is attributed to the
+  // column that declares it, whatever the column is named: renaming
+  // the PK off 'id' (serial('widget_id'), uuid('widget_id')
+  // .defaultRandom(), integer identity) must not bypass the ratchet
+  // (database.md §12: no sequential ids in URLs/API/MCP surfaces).
+  const pkDefs = [
+    ...block.matchAll(
+      /(\w+): (smallserial|serial|bigserial|integer|uuid)\('([^']+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)/g,
+    ),
+  ];
+  for (const [, , kind, column] of pkDefs) {
+    if (kind === 'smallserial' || kind === 'serial' || kind === 'bigserial') {
+      serialTables.add(table);
+      if (!legacy.has(table)) {
+        errors.push(
+          `${table}: new serial PK forbidden — new user-visible tables use ` +
+            `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts (legacy serial ratchet ` +
+            `${legacy.size}, only shrinks; do not add to the allowlist)`,
+        );
+      }
+    } else if (kind === 'integer') {
+      // bigint GENERATED ALWAYS AS IDENTITY stays the sanctioned
+      // internal append-only key (§12); an int4 identity/serial PK
+      // on a new table is a sequential user-visible id.
       errors.push(
-        `${table}: new serial PK forbidden — new user-visible tables use ` +
-          `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts (legacy serial ratchet ` +
-          `${legacy.size}, only shrinks; do not add to the allowlist)`,
+        `${table}: integer PK '${column}' forbidden — new user-visible tables use ` +
+          `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts; internal ` +
+          `append-only tables use bigint identity`,
+      );
+    } else if (kind === 'uuid' && !block.includes('uuidv7')) {
+      errors.push(
+        `${table}: uuid('${column}') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
+          `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
       );
     }
-  }
-  if (/\buuid\('id'\)/.test(block) && !block.includes('uuidv7')) {
-    errors.push(
-      `${table}: uuid('id') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
-        `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
-    );
   }
 }
 

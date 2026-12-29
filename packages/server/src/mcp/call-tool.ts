@@ -9,6 +9,7 @@ import {
   runIdempotent,
 } from '../idempotency';
 import type { Context } from '../procedure';
+import { resolveRequestId } from '../request-id';
 import { confirmationGate } from './confirmation-gate';
 import { mcpActor } from './mcp-actor';
 import { findTool } from './registry';
@@ -155,13 +156,19 @@ export async function callDockflowTool(
               entityType: 'mcp_tool',
               entityId: tool.name,
               metadata: { toolClass: tool.toolClass },
-              requestId: ctx.headers.get('x-request-id'),
+              // Always present (database.md §21): the boundary
+              // resolves/mints it; the fallback covers contexts
+              // built outside the HTTP handler.
+              requestId: ctx.requestId ?? resolveRequestId(ctx.headers.get('x-request-id')),
               topic: 'mcp.write',
               payload: { tool: tool.name, actorId: actor.actorId },
             }),
           )
           .catch((error: unknown) => {
-            console.error('[mcp] write audit failed:', error);
+            console.error(
+              `[mcp] write audit failed request_id=${ctx.requestId ?? 'unknown'}:`,
+              error,
+            );
           });
       }
     }

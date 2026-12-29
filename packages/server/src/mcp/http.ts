@@ -1,6 +1,7 @@
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { getAuth } from '../auth';
 import type { Context } from '../procedure';
+import { resolveRequestId } from '../request-id';
 import { createDockflowMcpServer } from './create-mcp-server';
 import { ownerSessionForBearer } from './owner-session';
 
@@ -19,10 +20,13 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       { status: 401 },
     );
   }
-  const ctx: Context = { session, headers: request.headers };
+  // One correlation id per request (database.md §21): it rides the
+  // context into audit/outbox rows and names this request in logs.
+  const requestId = resolveRequestId(request.headers.get('x-request-id'));
+  const ctx: Context = { session, headers: request.headers, requestId };
   const handler = createMcpHandler(() => createDockflowMcpServer(ctx), {
     maxRequestBodySize: 64 * 1024 * 1024,
-    onerror: (error) => console.error('MCP error:', error),
+    onerror: (error) => console.error(`MCP error request_id=${requestId}:`, error),
   });
   try {
     return await handler.fetch(request);

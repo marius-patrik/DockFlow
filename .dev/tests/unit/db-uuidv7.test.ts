@@ -285,3 +285,56 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     }
   });
 });
+
+describe('db-audit PK-name bypasses (PLAN row 14, §12)', () => {
+  test('serial PK renamed off id still hits the ratchet', () => {
+    const result = auditDbSources(
+      [table('widgets', "widgetId: serial('widget_id').primaryKey(),")],
+      [],
+    );
+    expect(result.serialCount).toBe(1);
+    expect(result.errors.join('\n')).toContain('widgets: new serial PK forbidden');
+  });
+
+  test('legacy table keeps passing with a renamed serial PK column', () => {
+    const result = auditDbSources(
+      [table('diagrams', "diagramId: serial('diagram_id').primaryKey(),")],
+      ['diagrams'],
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.serialCount).toBe(1);
+  });
+
+  test('uuid PK renamed off id must still be UUIDv7', () => {
+    const result = auditDbSources(
+      [table('widgets', "widgetId: uuid('widget_id').primaryKey().defaultRandom(),")],
+      [],
+    );
+    expect(result.errors.join('\n')).toContain("widgets: uuid('widget_id') PK must be UUIDv7");
+  });
+
+  test('integer identity PK is a sequential id and fails', () => {
+    const result = auditDbSources(
+      [table('widgets', "id: integer('id').generatedAlwaysAsIdentity().primaryKey(),")],
+      [],
+    );
+    expect(result.errors.join('\n')).toContain("widgets: integer PK 'id' forbidden");
+  });
+
+  test('non-PK serial seq and uuid FK columns are not PK bypasses', () => {
+    const src = `
+export const widgets = pgTable(
+  'widgets',
+  {
+    id: uuidv7PrimaryKey(),
+    seq: serial('seq').notNull(),
+    parentId: uuid('parent_id'),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('widgets_user_idx').on(table.userId)],
+);
+`;
+    expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+  });
+});

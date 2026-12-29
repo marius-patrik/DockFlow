@@ -32,6 +32,7 @@ import { builtInOutboxConsumers } from './outbox-consumers';
 import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { resolveRequestId } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
@@ -389,6 +390,9 @@ const server = Bun.serve<SocketData>({
       // Largest legitimate payload: 48 MB base64 document/pdf upload.
       const capped = await capRequestBody(request, 64 * 1024 * 1024);
       if (capped instanceof Response) return cors(capped);
+      // One correlation id per request (database.md §21), shared by
+      // the error log line and the procedure context.
+      const requestId = resolveRequestId(capped.headers.get('x-request-id'));
       return cors(
         await fetchRequestHandler({
           endpoint: '/api/trpc',
@@ -403,6 +407,7 @@ const server = Bun.serve<SocketData>({
               message: error.message,
               path,
               type,
+              requestId,
             });
             if (line) console.error(line);
           },
@@ -412,6 +417,7 @@ const server = Bun.serve<SocketData>({
             // One key per mutation request (database contracts §8);
             // claimed generically in procedure.ts.
             idempotencyKey: req.headers.get('idempotency-key'),
+            requestId,
           }),
         }),
       );
