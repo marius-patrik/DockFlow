@@ -36,7 +36,7 @@ updated: 2026-12-29
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 1. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/requirements/ux.md` | 1 open box: first-success guided human run re-run after verdict fixes landed (account/settings/tabs/explorer/search/picker/vector/diagram/palette/tabbar/wallpaper/profile); headless timed, script 8/8 criteria met) · Issue #206 |
+| 1. Close UX checklist section: production-grade bar | P0 | yes | `agent/percy-odd-1-29` | `.agents/notes/requirements/ux.md` | 1 open box: first-success guided human run (maintainer, after verdict fixes); re-verified 2026-12-29 on dev 6f3cd9bde: `production-bar.ts --strict` 8/8 criteria met, exit 0 · Issue #206 |
 | 2. Audit gates against standing rules | P0 | no | — | `.dev/tests/`, `.agents/AGENTS.md` | Mechanism where mechanical, judgement where semantic; tests assert positive behaviour; rules audit in progress 2026-12-29 · Issue #577 |
 | 3. Runtime plugins from .data folder | P0 | no | — | `.data/`, `.agents/notes/plans/cordis-plugin-system.md` | User-editable drop-in plugins from start, no marketplace, sandbox or signing gate · Issue #570 |
 | 4. Plugin generated index composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Generated index plus persisted state, folder is source of truth · Issue #570 |
@@ -64,7 +64,7 @@ updated: 2026-12-29
 | 26. Remote live login serve verification | P1 | no | — | `packages/client/src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 |
 | 27. Declarative layout profiles as trees | P1 | no | — | `packages/client/src/lib/declarative-layout/` | — · Issue #277 |
 | 28. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | — · Issue #225 |
-| 29. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved direction · Issue #324 |
+| 29. VS Code format icons import export | P1 | yes | `agent/percy-odd-1-29` | `.agents/notes/plans/vscode-format-extended.md` | Lossless file/product icon theme import/export landed on branch (document preserved per account, zip bundle export, language/root/variant resolution); remaining: font-glyph rendering, SVG→WOFF export (D2), hidesExplorerArrows in tree · Issue #324 |
 | 30. Image HDR fidelity | P1 | no | — | `packages/server/src/image-decoders.ts` | — · Issue #329 |
 | 31. Verify DWG import with real file | P1 | no | — | `packages/server/src/dwg-convert.ts` | Blocked: dwg2dxf binary not provisioned on VM (provision row) and no real DWG fixture; harness test gated on DOCKFLOW_DWG_FIXTURE + binary · Issue #330 |
 | 32. Licensed colour books import only | P1 | no | — | `.agents/notes/requirements/illustrator.md` | Licensed books import-only; Pantone stays user-supplied · Issue #330 |

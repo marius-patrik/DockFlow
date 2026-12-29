@@ -30,7 +30,9 @@ import {
   siYaml,
   siYarn,
 } from '@/lib/brand-icons';
+import { monacoLanguageForPath } from '@/lib/github-code';
 import { legibleIconColour } from '@/lib/icon-pack/legible-icon-colour';
+import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
 import { setiColor, setiSvg } from '@/lib/icon-pack/seti-file-icon';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
@@ -191,7 +193,11 @@ export function FileTypeIcon({
   const seti = useSetiIcon(theme.filePack === 'seti' ? name : null);
   const lower = name.toLowerCase();
   const extension = lower.includes('.') ? (lower.split('.').pop() ?? '') : '';
-  const mapping = theme.fileMappings[lower] ?? theme.fileMappings[extension];
+  const mapping = resolveFileIconMapping(theme.fileMappings, name, {
+    languageId: monacoLanguageForPath(name),
+    variant: theme.variant,
+    includeGeneric: false,
+  });
   const mappingColor =
     mapping?.color ??
     (theme.fileColorMode === 'tint'
@@ -236,7 +242,9 @@ export function FileTypeIcon({
   }
   // Generic `file` mapping (VS Code file themes) is the fallback for
   // types nothing more specific claimed.
-  const generic = theme.fileMappings.file;
+  const generic =
+    (theme.variant ? theme.fileMappings[`${theme.variant}:file`] : undefined) ??
+    theme.fileMappings.file;
   if (generic?.icon.startsWith('custom:')) {
     const custom = theme.customIcons.find((entry) => entry.id === generic.icon.slice(7));
     if (custom) {

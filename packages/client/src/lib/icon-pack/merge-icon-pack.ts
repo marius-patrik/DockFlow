@@ -1,3 +1,7 @@
+import {
+  parseVsCodeIconThemeDocuments,
+  type VsCodeIconThemeDocuments,
+} from '@/lib/vscode-format/icon-theme-document';
 import type { IconPackMapping, ParsedIconPack } from './icon-pack-types';
 import { parseIconMappings } from './parse-icon-mappings';
 
@@ -5,6 +9,7 @@ export type IconSettingsPatch = {
   'appearance.customIcons': { id: string; name: string; svg: string }[];
   'appearance.panelIconMappings': Record<string, string | IconPackMapping>;
   'appearance.fileIconMappings': Record<string, string | IconPackMapping>;
+  'appearance.vscodeIconThemeDocuments': VsCodeIconThemeDocuments;
 };
 
 function mappingValues(
@@ -28,6 +33,7 @@ export function mergeIconPack(
     customIcons: unknown;
     panelIconMappings: unknown;
     fileIconMappings: unknown;
+    vscodeIconThemeDocuments?: unknown;
   },
   pack: ParsedIconPack,
 ): IconSettingsPatch {
@@ -46,6 +52,10 @@ export function mergeIconPack(
     }
   }
   for (const icon of pack.icons) icons.set(icon.id, icon);
+  const documents = parseVsCodeIconThemeDocuments(current.vscodeIconThemeDocuments);
+  if (pack.document && pack.source !== 'dockflow') {
+    documents[pack.source === 'vscode-file' ? 'file' : 'product'] = pack.document;
+  }
   return {
     'appearance.customIcons': [...icons.values()],
     'appearance.panelIconMappings': mappingValues({
@@ -56,5 +66,6 @@ export function mergeIconPack(
       ...parseIconMappings(current.fileIconMappings),
       ...pack.fileMappings,
     }),
+    'appearance.vscodeIconThemeDocuments': documents,
   };
 }

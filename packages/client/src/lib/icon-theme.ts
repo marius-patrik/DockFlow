@@ -38,6 +38,8 @@ export interface IconTheme {
   panelMappings: Record<string, IconMapping>;
   fileMappings: Record<string, IconMapping>;
   customIcons: CustomIcon[];
+  /** VS Code icon-theme variant tables to apply, from the colour mode. */
+  variant: 'light' | null;
 }
 
 export function parseCustomIcons(raw: unknown): CustomIcon[] {
@@ -68,6 +70,7 @@ export function useIconTheme(): IconTheme {
   const panelMappings = useSetting<unknown>('appearance.panelIconMappings');
   const fileMappings = useSetting<unknown>('appearance.fileIconMappings');
   const customIcons = useSetting<unknown>('appearance.customIcons');
+  const colourMode = useSetting<string>('appearance.theme');
   return {
     uiPack: uiPack === 'static' || uiPack === 'codicons' ? uiPack : 'animated',
     filePack: filePack === 'generic' || filePack === 'seti' ? filePack : 'brand',
@@ -82,6 +85,7 @@ export function useIconTheme(): IconTheme {
     panelMappings: parseIconMappings(panelMappings),
     fileMappings: parseIconMappings(fileMappings),
     customIcons: parseCustomIcons(customIcons),
+    variant: colourMode === 'light' ? 'light' : null,
   };
 }
 
