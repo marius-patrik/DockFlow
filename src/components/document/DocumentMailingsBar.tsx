@@ -2,6 +2,8 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MultiStepProgress } from '@/components/MultiStepProgress';
+import { MultiStepSummary } from '@/components/MultiStepSummary';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +46,15 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
   const issues = useMemo(() => validateRecipients(table), [table]);
   const insert = (text: string) => editor.chain().focus().insertContent(text).run();
   const includedCount = table.included.filter(Boolean).length;
+  const stepLabels: Record<(typeof WIZARD_STEPS)[number], string> = {
+    'document-type': t('document.mailStepDocumentType', 'Document type'),
+    'starting-document': t('document.mailStepStartingDocument', 'Starting document'),
+    recipients: t('document.mailStepRecipients', 'Recipients'),
+    'write-letter': t('document.mailStepWriteLetter', 'Write'),
+    preview: t('document.mailStepPreview', 'Preview'),
+    finish: t('document.mailStepFinish', 'Finish'),
+  };
+  const wizardSteps = WIZARD_STEPS.map((id) => ({ id, label: stepLabels[id] }));
   // Recipient records carry no id: key rows by their field values, with an
   // occurrence suffix so exact duplicate recipients stay distinct rows.
   const seenRecipients = new Map<string, number>();
@@ -107,7 +118,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             variant={i === step ? 'default' : 'ghost'}
             onClick={() => setStep(i)}
           >
-            {i + 1}. {s}
+            {i + 1}. {stepLabels[s]}
           </Button>
         ))}
         <span className="ml-auto" />
@@ -118,6 +129,32 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} />
+        </Button>
+      </div>
+      <MultiStepProgress
+        steps={wizardSteps}
+        currentId={WIZARD_STEPS[step] ?? WIZARD_STEPS[0]}
+        stepOfLabel={t('document.mailStepOf', 'Step {{current}} of {{total}}', {
+          current: step + 1,
+          total: WIZARD_STEPS.length,
+        })}
+      />
+      <div className="flex items-center gap-1">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={step === 0}
+          onClick={() => setStep(Math.max(0, step - 1))}
+        >
+          {t('document.mailBack', 'Back')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={step >= WIZARD_STEPS.length - 1}
+          onClick={() => setStep(Math.min(WIZARD_STEPS.length - 1, step + 1))}
+        >
+          {t('document.mailNext', 'Next')}
         </Button>
       </div>
       <div className="flex flex-wrap items-start gap-3">
@@ -221,6 +258,20 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             {'\n'}
             {greetingLine(record, mapping)}
           </pre>
+          <MultiStepSummary
+            title={t('document.mailSummary', 'Before you merge')}
+            rows={[
+              { label: t('document.mailSummaryKind', 'Merge type'), value: kind },
+              {
+                label: t('document.mailSummaryRecipients', 'Recipients included'),
+                value: `${includedCount}/${table.records.length}`,
+              },
+              {
+                label: t('document.mailSummaryIssues', 'Recipients with issues'),
+                value: String(issues.length),
+              },
+            ]}
+          />
           <Button size="sm" onClick={finish}>
             {t('document.mailFinish', 'Finish & merge (download)')}
           </Button>
