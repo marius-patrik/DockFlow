@@ -8,8 +8,8 @@ updated: 2026-12-29
 
 Status: implemented. The verify gate, CI sharding, landing rules, and
 zero-defect standards below are live (AGENTS.md § Verification,
-§ Landing, § Autonomy & gates); the current phase is a
-client-working freeze until TODO reaches zero.
+§ Landing, § Autonomy & gates); TODO holds everything except editor
+parity checklist work, which lives in BACKLOG.
 
 ## Purpose
 

@@ -571,18 +571,18 @@ memoized; server search is debounced.
 
 ## 10. Direction and scope boundaries
 
-Current phase: a client-working freeze until TODO reaches zero. The
-one remaining TODO is a human-run first-success check; new
-implementation waits until it clears and the maintainer/first user has tested the client
-on judgement and input. The work list itself lives in
-`.agents/PLAN.md`; this section records the product direction that
-list implements.
+TODO holds everything except editor parity checklist work, which
+lives in BACKLOG; approval-gated rows live in DECISIONS. The work
+list itself lives in `.agents/PLAN.md`; this section records the
+product direction that list implements.
 
-- **After TODO zero:** database-foundations wiring (workspace
-  tenancy, identity, search projection, and the contracts in
-  `.agents/notes/plans/database-contracts.md`), then backlog
-  programmes one at a time. Parity programmes are deferred until then;
-  the checklists in `.agents/notes/requirements/` remain the record.
+- **TODO sequence:** the human-run first-success check, auth/secrets
+  foundations, database-foundations wiring (workspace tenancy,
+  identity, search projection, and the contracts in
+  `.agents/notes/plans/database-contracts.md`) and the remaining
+  non-editor-parity programmes in PLAN order. Editor parity
+  checklists in `.agents/notes/requirements/` remain the record for
+  the BACKLOG parity rows.
 - **Under review, approval deferred:** the Cordis plugin system (each
   plugin package removable, disableable, and addable at runtime, one
   manifest projecting its surfaces, typed services and events, core

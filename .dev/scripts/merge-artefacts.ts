@@ -48,7 +48,7 @@ import {
   parseTodoRows,
   todoFileForRow,
   todoItemKey,
-  todoRowIsNewImplementation,
+  todoRowIsEditorParity,
   todoRowNeedsMaintainerApproval,
   todoRowNumber,
   todoSectionForRow,
@@ -819,8 +819,8 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
             // never TODO/BACKLOG (2026-12-28 16:58 CET).
             rule: todoRowNeedsMaintainerApproval(normalized)
               ? 'todo-approval-not-in-decisions'
-              : todoRowIsNewImplementation(normalized)
-                ? 'todo-new-implementation-not-in-backlog'
+              : todoRowIsEditorParity(normalized)
+                ? 'todo-editor-parity-not-in-backlog'
                 : 'todo-wrong-file',
             path: filePath,
             line,

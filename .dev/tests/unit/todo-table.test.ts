@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
+  EDITOR_PARITY_MARKER,
   mergeTodoTables,
   NEEDS_MAINTAINER_APPROVAL_MARKER,
-  NEW_IMPLEMENTATION_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
-  todoRowIsNewImplementation,
+  todoRowIsEditorParity,
   todoRowNeedsMaintainerApproval,
   todoRowNumber,
   todoSectionForRow,
@@ -55,19 +55,18 @@ describe('todo-table merge', () => {
     expect(rules).toContain('todo-duplicate-table');
   });
 
-  test('section rule: P2/P3 in BACKLOG, P0/P1 stay in their PLAN section', () => {
+  test('section rule: everything not editor parity or approval-gated is TODO', () => {
     const cells = (priority: string) => ['1. X', priority, 'no', '—', '—', 'open'];
-    expect(todoSectionForRow(cells('P2'))).toBe('BACKLOG');
-    expect(todoSectionForRow(cells('P3'), 'DECISIONS')).toBe('BACKLOG');
+    expect(todoSectionForRow(cells('P2'))).toBe('TODO');
+    expect(todoSectionForRow(cells('P3'), 'DECISIONS')).toBe('TODO');
     expect(todoSectionForRow(cells('P0'))).toBe('TODO');
-    expect(todoSectionForRow(cells('P1'), 'DECISIONS')).toBe('DECISIONS');
-    expect(todoSectionForRow(cells('P0'), 'BACKLOG')).toBe('TODO');
+    expect(todoSectionForRow(cells('P1'), 'BACKLOG')).toBe('TODO');
     expect(todoFileForRow(cells('P0'))).toBe('.agents/PLAN.md');
-    const misplaced = `${header}\n| 9. Later | P2 | no | — | — | open |\n`;
-    expect(scanTodoTable('.agents/TODO.md', misplaced).map((f) => f.rule)).toContain(
+    const later = `${header}\n| 9. Later | P2 | no | — | — | open |\n`;
+    expect(scanTodoTable('.agents/TODO.md', later)).toEqual([]);
+    expect(scanTodoTable('.agents/BACKLOG.md', later).map((f) => f.rule)).toContain(
       'todo-wrong-file',
     );
-    expect(scanTodoTable('.agents/BACKLOG.md', misplaced)).toEqual([]);
   });
 
   test('approval-marker rows live in DECISIONS, inactive, whatever the priority', () => {
@@ -116,9 +115,9 @@ describe('todo-table merge', () => {
     expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
   });
 
-  test('new-implementation marker rows live in BACKLOG, inactive, whatever the priority', () => {
-    const row = ['1. Build', 'P0', 'yes', '—', '—', `planned · ${NEW_IMPLEMENTATION_MARKER}`];
-    expect(todoRowIsNewImplementation(row)).toBe(true);
+  test('editor-parity marker rows live in BACKLOG, inactive, whatever the priority', () => {
+    const row = ['1. Build', 'P0', 'yes', '—', '—', `planned · ${EDITOR_PARITY_MARKER}`];
+    expect(todoRowIsEditorParity(row)).toBe(true);
     expect(todoSectionForRow(row, 'TODO')).toBe('BACKLOG');
     expect(todoSectionForRow(row, 'DECISIONS')).toBe('BACKLOG');
     const plan = [
@@ -126,7 +125,7 @@ describe('todo-table merge', () => {
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      `| 1. Build | P0 | yes | — | — | planned · ${NEW_IMPLEMENTATION_MARKER} · Issue #1 |`,
+      `| 1. Build | P0 | yes | — | — | planned · ${EDITOR_PARITY_MARKER} · Issue #1 |`,
       '',
       '## BACKLOG',
       '',
@@ -140,7 +139,7 @@ describe('todo-table merge', () => {
       '',
     ].join('\n');
     expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
-      'todo-new-implementation-not-in-backlog',
+      'todo-editor-parity-not-in-backlog',
     );
     const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
     expect(merged[0]?.section).toBe('BACKLOG');
@@ -181,13 +180,13 @@ describe('todo-table merge', () => {
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      '| 2. Beta | P2 | no | — | — | open · Issue #11 |',
+      `| 2. Beta | P2 | no | — | — | open · ${EDITOR_PARITY_MARKER} · Issue #11 |`,
       '',
       '## DECISIONS',
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      '| 3. Gamma | P1 | no | — | — | open · Issue #12 |',
+      `| 3. Gamma | P1 | no | — | — | open · ${NEEDS_MAINTAINER_APPROVAL_MARKER} · Issue #12 |`,
       '',
     ].join('\n');
     const out = mergeTodoTables(plan, '', plan);
@@ -212,7 +211,7 @@ describe('todo-table merge', () => {
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      '| 27. Gamma | P2 | no | — | — | open |',
+      `| 27. Gamma | P2 | no | — | — | open · ${EDITOR_PARITY_MARKER} |`,
       '',
       '## DECISIONS',
       '',
