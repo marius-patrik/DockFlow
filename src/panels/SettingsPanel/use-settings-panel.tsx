@@ -28,6 +28,7 @@ import {
   useSetting,
 } from '@/lib/settings';
 import { recordSettingsHistory } from '@/lib/settings-history/settings-history-store';
+import { resolveSettingsNavGrouping } from '@/lib/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
@@ -80,6 +81,13 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const [initial] = useState(loadLocalSettings);
   const [values, setValues] = useState<SettingsValues>(initial.values);
   const [savedValues, setSavedValues] = useState<SettingsValues>(initial.values);
+  // Last persisted snapshot: history diffs against this, not the live
+  // values (applyValue already applied the edit live, so diffing live
+  // would record nothing — verified headlessly, UX §15).
+  const savedValuesRef = useRef<SettingsValues>(initial.values);
+  useEffect(() => {
+    savedValuesRef.current = savedValues;
+  }, [savedValues]);
   const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(initial.updatedAt);
   const [sectionId, setSectionId] = useState(
     firstSectionIdForSurface(SETTINGS_SCHEMA.sections, surface),
@@ -163,8 +171,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const persist = useCallback(
     async (rawNext: SettingsValues, notify: boolean) => {
       const extras = getSettingsValues();
-      const next = {
-        ...rawNext,
+      const liveExtras = {
         'general.pinnedPanels': extras['general.pinnedPanels'],
         'keybindings.overrides': extras['keybindings.overrides'],
         'keybindings.whenClauses': extras['keybindings.whenClauses'],
@@ -178,7 +185,9 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         'general.contextMenu': extras['general.contextMenu'],
         'general.shellLayout': extras['general.shellLayout'] ?? null,
       };
-      recordSettingsHistory(extras, next, 'preferences');
+      const next = { ...rawNext, ...liveExtras };
+      recordSettingsHistory({ ...savedValuesRef.current, ...liveExtras }, next, 'preferences');
+      savedValuesRef.current = next;
       const updatedAt = new Date().toISOString();
       saveLocalSettings(next, updatedAt);
       setLocalUpdatedAt(updatedAt);
@@ -660,6 +669,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
 
   const navItems = settingsNavItems({
     surface,
+    grouping: resolveSettingsNavGrouping(values['general.settingsNavGrouping']),
     tab,
     query,
     activeSectionId: activeSection?.id,
