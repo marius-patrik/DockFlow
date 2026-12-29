@@ -3,8 +3,9 @@
 Root rules: [`../.agents/AGENTS.md`](../.agents/AGENTS.md) (binding).
 This file adds only test-local gotchas; keep it short.
 
-Form follows function.
-
+- Positive tests only (root § Verification): assert the exact
+  behaviour/outcome through the real API, never mere absence.
+  Screenshots for any UI change: root § Verification.
 - `tests/unit/*.test.ts` always run in verify (incl. `--quick`):
   pure libs get a unit test file in the same change; every bug fix
   lands with a regression test; property tests where an invariant
@@ -15,10 +16,10 @@ Form follows function.
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`scripts/ci-classify.ts` detects it in diffs). Flaky quarantine
   needs owner + expiry + issue, count trends to zero.
-- No coverage ratchet or target (Patrik 2026-12-29): tests exist to
+- No coverage target (root § Autonomy & gates): tests exist to
   prove behaviour, not to reach a number.
-- Visual baselines (`tests/visual/`) change only via
+- Visual snapshots (`tests/visual/`) change only via
   `--update --reviewed` after inspecting the frame; blank frames
-  are refused as baselines. Run on a quiet tree.
+  are refused. Run on a quiet tree.
 - Test accounts only (`e2e-test@example.com`); never Patrik's
   credentials, never his live data.
