@@ -1,8 +1,8 @@
 # Autonomy plan — agentic coding at maximum, self-maintaining long term
 
 Status: phases 1-2 implemented 2026-12-27. Remaining dependency
-work is in PLAN BACKLOG: fast-check (row 61, approved 2026-12-28)
-and Stryker mutation testing (row 62, later). Current gates require
+work is in PLAN BACKLOG: Stryker mutation testing (row 59, later);
+fast-check is installed and in use. Current gates require
 zero defects; ratchets and baselines are not the mechanism
 (Patrik 2026-12-29). Source: three-track deep research
 (orchestration / self-maintenance / context), report in Percy's

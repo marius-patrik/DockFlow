@@ -2,7 +2,7 @@
 
 Status: implemented; releases publish from `main` promotion
 (release v4121 published; unsigned releases are fine, signing
-secrets are PLAN DECISIONS rows 160-161, deferred).
+secrets are PLAN DECISIONS rows 157-158, deferred).
 Workflow: `.github/workflows/release.yml`. This file ships in the
 server package as `RELEASE.md` (`scripts/package-server.ts`).
 
@@ -146,7 +146,7 @@ in the release notes, not hidden.
 ## Follow-ups (queued in PLAN.md)
 
 1. Signing certs: Apple Developer ID + notarisation, Windows
-   Authenticode (PLAN DECISIONS rows 160-161, deferred; unsigned
+   Authenticode (PLAN DECISIONS rows 157-158, deferred; unsigned
    releases are fine).
 2. Production serving setup (PLAN BACKLOG row 21) and hosted
    instance as future work only (row 113); self-hosting is primary.

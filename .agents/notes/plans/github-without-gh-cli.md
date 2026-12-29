@@ -2,7 +2,7 @@
 
 Status: plan; decided 2026-12-28 that GitHub sign-in supports all
 options (own OAuth public client_id, PAT, gh device flow).
-Implementation is PLAN BACKLOG rows 110-112.
+Implementation is PLAN BACKLOG rows 107-109.
 
 ## Goal
 

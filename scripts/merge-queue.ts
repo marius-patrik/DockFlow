@@ -1,5 +1,5 @@
 /**
- * Serial integration queue (docs/plans/autonomy.md phase 2): merges
+ * Serial integration queue (.agents/notes/plans/autonomy.md phase 2): merges
  * one agent branch into dev at a time under an integration lock,
  * then runs the fast deterministic gates on the merged tree. A
  * failed gate leaves the merge in place and reports — reverting is a
@@ -9,17 +9,15 @@
  * Branch model (Patrik 2026-12-27): worktrees branch off dev and
  * merge into dev; main is the release/promotion branch, updated
  * only by promoting dev (PR dev -> main), never by slice merges.
- * ALL merges go through GitHub PRs (Patrik 2026-12-27 23:03):
- * main + dev are branch-protected (PR required, no direct/force
- * push, no deletion, admins included). The local merge here only
- * verifies the merged tree; the real merge is the PR into dev,
- * after which local dev fast-forwards to GitHub dev.
+ * Landing: the integrator batch-merges locally 3-way and pushes
+ * dev directly; PRs serve dev->main promotion, external
+ * contributions and risky changes (external PRs merge only with
+ * Patrik's approval). Main is PR-protected, promotion on demand.
  *
  * Usage:
  *   bun scripts/merge-queue.ts <branch> [--dry-run] [--skip-gates]
- * Landing policy (lever C, ADR-0036, scripts/landing-policy.ts):
- * serial only at <=4 ready PRs; 5-12 warns to batch, >=13 refuses
- * serial and names the mega-batch command. No coordinator call.
+ * Production is capped by landing rate: WIP stays within what
+ * the integrator lands, verified and cleaned.
  * Gates: quality zero gates + docs-drift + autonomy-smoke (fast, deterministic).
  * Full verify stays on the quiet tree / CI; typecheck via heavy-gate
  * is the caller's call when the slice touched types broadly.

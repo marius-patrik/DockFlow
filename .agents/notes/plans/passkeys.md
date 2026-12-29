@@ -1,7 +1,7 @@
 # Passkey support (WebAuthn) — plan
 
 Status: implemented 2026-12-28 — Patrik approved D1 (install
-`@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin). PLAN BACKLOG rows 114-115 (enrol/verify on desktop, optional): RP config also derives from the deployment's single https
+`@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin). PLAN BACKLOG rows 111-112 (enrol/verify on desktop, optional): RP config also derives from the deployment's single https
 trusted origin (desktop Tailscale Serve origin enables passkeys with
 zero extra env) or a localhost PUBLIC_URL, explicit env validated
 fail-closed (`src/server/resolve-passkey-config.ts`); the client

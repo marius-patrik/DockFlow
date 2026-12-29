@@ -397,7 +397,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
    no concurrent-index / NOT VALID pattern documented for production.
 9. Pool was unconfigured (pg defaults); no statement/idle timeouts,
    no PgBouncer story, no `pg_stat_statements`, no backup/PITR
-   (PLAN row 14), soft-delete only in keychain/playlist details.
+   (PLAN DB PITR row), soft-delete only in keychain/playlist details.
 10. Auth tables (Better Auth) use timestamp without timezone —
     upstream schema, leave; convert only if Better Auth allows.
 11. Search is per-panel; no `search_chunks` projection, tsvector/GIN,
@@ -439,7 +439,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
   small CRDT snapshots. Git stays bare repos, metadata in PG.
 - D10 Ops: `pg_stat_statements` on, slow-query log, pool bounded
   (slice 1), PgBouncer transaction mode at scale, PITR backups with
-  restore drills (PLAN row 14), Testcontainers/PGlite DB tests incl.
+  restore drills (PLAN DB PITR row), Testcontainers/PGlite DB tests incl.
   cross-tenant suite once RLS lands. Partitioning only for huge
   append tables (audit/messages/doc_updates), not day one.
 - D11 Tokens: MCP/API tokens stored SHA-256 hash + prefix, scopes,

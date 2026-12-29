@@ -1,7 +1,7 @@
 # Cordis plugin system — plan
 
 Status: **plan only, reviewed 2026-12-28, approval deferred**
-(PLAN DECISIONS rows 155-159; do not implement until approved)
+(PLAN DECISIONS rows 152-156; do not implement until approved)
 (Patrik 2026-12-28 15:50 CET: "plan cordis based plugin system
 so we eliminate as much boilerplate as possible new features
 are super easy to add and each package that is supposed to end
@@ -9,7 +9,7 @@ up in the plugins folder is an actually removable part of the
 app that can be disabled removed and added at runtime and code
 is as DRY as possible, plugins should be able to cooperate").
 Issue #570. Companion to the multipackage plan
-(`multipackage-workspace.md`, PLAN DECISIONS rows 138-142): that plan
+(`multipackage-workspace.md`, PLAN DECISIONS rows 135-139): that plan
 settles the tree; this plan settles what makes a `plugins/*`
 package a real plugin. Form follows function.
 

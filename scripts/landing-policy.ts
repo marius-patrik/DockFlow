@@ -1,4 +1,8 @@
 /**
+ * Current landing is integrator batch-merge + direct-push dev
+ * (see .agents/AGENTS.md § Landing); this module's PR-pile table
+ * governs only when PRs exist (promotion/external/risky).
+ *
  * Landing/admission policy: the merge-queue decision, encoded so no
  * coordinator judgement call is needed per pile (Patrik 2026-12-28,
  * lever C; ADR-0037). Research conclusion: GitHub native merge queue

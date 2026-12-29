@@ -4,7 +4,7 @@ Patrik, 2026-12-28 15:22 CET: "plan custom links for basically every api
 action -> pick a look in setup opens settings but not profiles and themes
 tab".
 
-Status: plan under review (PLAN DECISIONS row 164; do not implement
+Status: plan under review (PLAN DECISIONS row 161; do not implement
 until approved).
 
 Two parts: the setup bug is fixed in the same change as this plan (setup

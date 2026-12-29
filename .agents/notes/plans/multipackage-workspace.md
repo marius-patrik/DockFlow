@@ -1,12 +1,12 @@
 # Multipackage workspace — plan
 
 Status: **plan only, reviewed 2026-12-28, approval deferred**
-(PLAN DECISIONS rows 138-142; do not implement until approved)
+(PLAN DECISIONS rows 135-139; do not implement until approved)
 (rewritten 2026-12-28 to Patrik's shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
-`cordis-plugin-system.md` (PLAN DECISIONS rows 155-159, issue #570) — core boots
+`cordis-plugin-system.md` (PLAN DECISIONS rows 152-156, issue #570) — core boots
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 
@@ -88,10 +88,10 @@ Hard edges, each a manifest fact plus a boundary-gate rule:
   Cordis services/events/contribution points (`inject`,
   optional = degrade when absent); shared contracts live in
   `lib`. This keeps 24 plugins from becoming a second
-  monolith while letting them cooperate (row 197).
+  monolith while letting them cooperate.
 - `lib` never depends on plugins/client/server. The registry
   types live in `lib`; composition is the generated plugin
-  index (manifest projection, row 197) plus persisted enable
+  index (manifest projection) plus persisted enable
   state — core imports no plugin, any plugin can be absent.
   Third-party runtime install is decision D2 there.
 - Resourcepacks are data + translations only. No code imports

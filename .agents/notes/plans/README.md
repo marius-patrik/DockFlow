@@ -29,22 +29,22 @@ parity work lives in `.agents/notes/parity/`.
 
 | Plan | PLAN rows | Gate |
 | --- | --- | --- |
-| [autonomy.md](autonomy.md) | 61-62 | fast-check approved; Stryker later |
-| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 122 | companion extension later |
-| [cad-import.md](cad-import.md) | 67-69 | BACKLOG |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | 155-159 | reviewed, approval deferred |
-| [custom-links.md](custom-links.md) | 164 | deep links under review |
+| [autonomy.md](autonomy.md) | 59 | Stryker later (fast-check on dev) |
+| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 119 | companion extension later |
+| [cad-import.md](cad-import.md) | 64-66 | BACKLOG |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | 152-156 | reviewed, approval deferred |
+| [custom-links.md](custom-links.md) | 161 | deep links under review |
 | [database-design.md](database-design.md) | 2-53 | DB wiring after TODO clears |
 | [declarative-layout.md](declarative-layout.md) | 36-39 | BACKLOG |
 | [desktop-tiling.md](desktop-tiling.md) | 28 | BACKLOG |
-| [game-dev.md](game-dev.md) | 147-154 | deferred |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | 110-112 | all sign-in options decided |
-| [language-pack-format.md](language-pack-format.md) | 116-119 | approved, not implemented yet |
+| [game-dev.md](game-dev.md) | 144-151 | deferred |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | 107-109 | all sign-in options decided |
+| [language-pack-format.md](language-pack-format.md) | 113-116 | approved, not implemented yet |
 | [layout-edit-everything.md](layout-edit-everything.md) | 22-25 | BACKLOG |
-| [multipackage-workspace.md](multipackage-workspace.md) | 138-142 | reviewed, approval deferred |
-| [project-management.md](project-management.md) | 146 | deferred |
+| [multipackage-workspace.md](multipackage-workspace.md) | 135-139 | reviewed, approval deferred |
+| [project-management.md](project-management.md) | 143 | deferred |
 | [remote-tailscale.md](remote-tailscale.md) | 26-27 | BACKLOG |
-| [update-and-version-switching.md](update-and-version-switching.md) | 143-145 | host update under review |
+| [update-and-version-switching.md](update-and-version-switching.md) | 140-142 | host update under review |
 | [vscode-format-extended.md](vscode-format-extended.md) | 54-57 | approved, BACKLOG |
 | [vscode-theme-format.md](vscode-theme-format.md) | 54-57 programme | companion colour-theme plan |
 

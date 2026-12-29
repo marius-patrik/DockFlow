@@ -4,7 +4,7 @@ Contract: batch (`agent/land-*`/`agent/batch-*`) and promotion
 (`dev` -> `main`) PRs merge only when the head contains the current
 tip of the base. `dev` itself is direct-push by the integrator with
 no required-check gate; dev branch protection is deferred
-(PLAN DECISIONS row 162, Patrik 2026-12-28). Per-slice PRs skip CI
+(PLAN DECISIONS row 159, Patrik 2026-12-28). Per-slice PRs skip CI
 and up-to-date gating (local preflight + targeted tests prove the
 slice; its batch/dev push proves the tree).
 
