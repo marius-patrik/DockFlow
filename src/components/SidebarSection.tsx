@@ -296,8 +296,8 @@ export function SidebarSection() {
           <DropdownMenuTrigger
             render={
               <Button
-                variant="secondary"
-                size="default"
+                variant="row"
+                size="none"
                 type="button"
                 aria-label={t('sidebarSection.switch', {
                   defaultValue: 'Switch sidebar view',

@@ -205,8 +205,8 @@ export function WorkspaceSearchResults({
         className="group relative"
       >
         <Button
-          variant="secondary"
-          size="default"
+          variant="row"
+          size="none"
           type="button"
           {...ctxAttrs('search-result', {
             path: result.path,

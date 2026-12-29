@@ -180,8 +180,8 @@ export function RepoList({
               return (
                 <div key={repo.id} className="flex min-w-0 items-start">
                   <Button
-                    variant="secondary"
-                    size="default"
+                    variant="row"
+                    size="none"
                     type="button"
                     {...ctxAttrs('github-repo', {
                       'full-name': repo.fullName,

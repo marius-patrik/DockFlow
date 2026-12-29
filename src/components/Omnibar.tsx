@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
@@ -499,8 +500,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     </p>
                   ) : null}
                   <Button
-                    variant="secondary"
-                    size="default"
+                    variant="row"
+                    size="none"
                     id={`${listboxId}-${index}`}
                     type="button"
                     role="option"
@@ -639,7 +640,7 @@ export function FloatingOmnibar() {
     (state) => state.shellLayoutCustomized && isShellElementPlaced(state.shellLayout, 'omnibar'),
   );
   const [pos, setPos] = useState<FloatingPos>(loadFloatingPos);
-  const drag = useRef<{ startX: number; startY: number; origin: FloatingPos } | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   if (location !== 'floating' || omnibarPlaced) return null;
 
@@ -650,6 +651,7 @@ export function FloatingOmnibar() {
 
   return (
     <div
+      ref={rootRef}
       className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-(--popover-shadow)"
       style={{ left: pos.x, top: pos.y }}
     >
@@ -660,31 +662,35 @@ export function FloatingOmnibar() {
         aria-label="Drag omnibar"
         className="flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-(--omnibar-chip-radius) text-muted-foreground hover:bg-accent active:cursor-grabbing"
         onPointerDown={(event) => {
-          drag.current = { startX: event.clientX, startY: event.clientY, origin: pos };
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={(event) => {
-          if (!drag.current) return;
-          setPos(
-            clamp({
-              x: drag.current.origin.x + (event.clientX - drag.current.startX),
-              y: drag.current.origin.y + (event.clientY - drag.current.startY),
-            }),
-          );
-        }}
-        onPointerUp={(event) => {
-          if (!drag.current) return;
-          const next = clamp({
-            x: drag.current.origin.x + (event.clientX - drag.current.startX),
-            y: drag.current.origin.y + (event.clientY - drag.current.startY),
+          if (event.button !== 0) return;
+          const startX = event.clientX;
+          const startY = event.clientY;
+          const origin = pos;
+          const at = (clientX: number, clientY: number) =>
+            clamp({ x: origin.x + (clientX - startX), y: origin.y + (clientY - startY) });
+          // Per frame: compositor transform only; commit left/top
+          // state + persistence once on release.
+          beginPointerDrag(event.currentTarget, event.pointerId, {
+            onMove: (clientX, clientY) => {
+              const next = at(clientX, clientY);
+              if (rootRef.current) {
+                rootRef.current.style.transform = `translate3d(${next.x - origin.x}px, ${next.y - origin.y}px, 0)`;
+              }
+            },
+            onEnd: (clientX, clientY) => {
+              const next = at(clientX, clientY);
+              if (rootRef.current) rootRef.current.style.transform = '';
+              setPos(next);
+              try {
+                localStorage.setItem(FLOATING_POS_KEY, JSON.stringify(next));
+              } catch {
+                // position just won't persist
+              }
+            },
+            onCancel: () => {
+              if (rootRef.current) rootRef.current.style.transform = '';
+            },
           });
-          drag.current = null;
-          setPos(next);
-          try {
-            localStorage.setItem(FLOATING_POS_KEY, JSON.stringify(next));
-          } catch {
-            // position just won't persist
-          }
         }}
       >
         <GripVertical className="size-4" />

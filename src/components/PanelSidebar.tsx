@@ -1,5 +1,6 @@
 import { cn } from 'cn';
-import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useRef } from 'react';
+import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { resolvePanelSidebarWidths } from '@/lib/panel-sidebar/resolve-panel-sidebar-widths';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -73,9 +74,8 @@ export function PanelSidebar({
   );
   const widths = useSetting<Widths | undefined>(PANEL_SIDEBAR_WIDTHS_KEY);
   const persisted = storedWidth(widths, id);
-  const [dragWidth, setDragWidth] = useState<number | null>(null);
-  const width = clampPanelSidebarWidth(dragWidth ?? persisted ?? defaultWidth, minWidth, maxWidth);
-  const drag = useRef<{ startX: number; startWidth: number } | null>(null);
+  const width = clampPanelSidebarWidth(persisted ?? defaultWidth, minWidth, maxWidth);
+  const asideRef = useRef<HTMLElement | null>(null);
 
   const persist = useCallback(
     (next: number) => {
@@ -87,26 +87,30 @@ export function PanelSidebar({
   );
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
     event.preventDefault();
-    drag.current = { startX: event.clientX, startWidth: width };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    const delta = event.clientX - drag.current.startX;
-    setDragWidth(
+    const startX = event.clientX;
+    const startWidth = width;
+    const widthAt = (clientX: number) =>
       clampPanelSidebarWidth(
-        drag.current.startWidth + (side === 'left' ? delta : -delta),
+        startWidth + (side === 'left' ? clientX - startX : startX - clientX),
         minWidth,
         maxWidth,
-      ),
-    );
-  };
-  const onPointerUp = () => {
-    if (!drag.current) return;
-    drag.current = null;
-    if (dragWidth !== null) persist(dragWidth);
-    setDragWidth(null);
+      );
+    // Per frame: DOM width only — no React re-render of the sidebar
+    // subtree; persist once on release.
+    beginPointerDrag(event.currentTarget, event.pointerId, {
+      onMove: (clientX) => {
+        if (asideRef.current) asideRef.current.style.width = `${widthAt(clientX)}px`;
+      },
+      onEnd: (clientX) => {
+        persist(widthAt(clientX));
+        if (asideRef.current) asideRef.current.style.width = '';
+      },
+      onCancel: () => {
+        if (asideRef.current) asideRef.current.style.width = '';
+      },
+    });
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 16 : 4;
@@ -125,6 +129,7 @@ export function PanelSidebar({
 
   return (
     <aside
+      ref={asideRef}
       data-panel-sidebar={id}
       className={cn('relative flex shrink-0 flex-col', className)}
       style={{ width }}
@@ -147,9 +152,6 @@ export function PanelSidebar({
           side === 'left' ? 'right-0' : 'left-0',
         )}
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
         onDoubleClick={() => persist(defaultWidth)}
       />

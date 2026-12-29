@@ -163,7 +163,7 @@ export function DirectoryNode({
     ) : (
       <Button
         variant="row"
-        size="sm"
+        size="none"
         type="button"
         data-explorer-path={entry.path}
         data-explorer-name={entry.name}

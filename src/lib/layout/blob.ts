@@ -8,6 +8,7 @@ import {
   documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
+import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
@@ -431,10 +432,38 @@ export function initLayout(event: DockviewReadyEvent) {
     }
   }
 
-  const onChange = () => {
+  // Dockview fires layout-change continuously while a window, tab
+  // or splitter drags; syncing the store per event re-renders the
+  // shell against the pointer. Coalesce to one sync per frame.
+  const coalescedSync = rafCoalesce<null>(() => {
     syncStore();
     schedulePersist();
+  });
+  const onChange = () => coalescedSync.schedule(null);
+  // Stamp the shared drag state for Dockview's own drags (tab,
+  // floating header, sash) so CSS can drop transitions/blur.
+  const onDragPointerDown = (event: PointerEvent) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (
+      !target?.closest(
+        '.dv-tab, .dv-sash, .dv-floating-overlay-host .dv-tabs-and-actions-container',
+      )
+    )
+      return;
+    document.documentElement.dataset.dragging = 'true';
+    window.addEventListener('pointerup', () => delete document.documentElement.dataset.dragging, {
+      once: true,
+    });
+    window.addEventListener(
+      'pointercancel',
+      () => delete document.documentElement.dataset.dragging,
+      { once: true },
+    );
   };
+  window.addEventListener('pointerdown', onDragPointerDown, true);
+  disposables.push({
+    dispose: () => window.removeEventListener('pointerdown', onDragPointerDown, true),
+  });
   disposables.push(
     dockApi.onDidActivePanelChange(onChange),
     dockApi.onDidAddPanel(onChange),

@@ -56,6 +56,13 @@ function useWindowDragPreviews() {
   useEffect(() => {
     let floatingDrag = false;
     let zone: SnapZone | null = null;
+    let shownZone: SnapZone | null = null;
+    let shownSwapId: string | null = null;
+    const showZone = (next: SnapZone | null) => {
+      if (next === shownZone) return;
+      shownZone = next;
+      setSnapPreview(next ? snapRect(next, area()) : null);
+    };
     let tiledDrag: {
       sourcePanelId: string;
       startX: number;
@@ -100,7 +107,7 @@ function useWindowDragPreviews() {
     const onPointerMove = (event: PointerEvent) => {
       if (floatingDrag) {
         zone = snapZoneAtPoint(event.clientX, event.clientY, area());
-        setSnapPreview(zone ? snapRect(zone, area()) : null);
+        showZone(zone);
         return;
       }
       if (!tiledDrag) return;
@@ -108,10 +115,13 @@ function useWindowDragPreviews() {
         return;
       }
       zone = snapZoneAtPoint(event.clientX, event.clientY, area());
-      setSnapPreview(zone ? snapRect(zone, area()) : null);
+      showZone(zone);
       if (zone) {
         tiledDrag.targetPanelId = null;
-        setSwapPreview(null);
+        if (shownSwapId !== null) {
+          shownSwapId = null;
+          setSwapPreview(null);
+        }
         return;
       }
       const index = windowIndexAtPoint(
@@ -123,7 +133,10 @@ function useWindowDragPreviews() {
       const targetPanelId = target?.activePanelId ?? target?.panelIds[0];
       tiledDrag.targetPanelId =
         targetPanelId === tiledDrag.sourcePanelId ? null : (targetPanelId ?? null);
-      setSwapPreview(tiledDrag.targetPanelId ? (target?.rect ?? null) : null);
+      if (tiledDrag.targetPanelId !== shownSwapId) {
+        shownSwapId = tiledDrag.targetPanelId;
+        setSwapPreview(tiledDrag.targetPanelId ? (target?.rect ?? null) : null);
+      }
     };
     const onPointerUp = () => {
       if (floatingDrag && zone) snapActivePanel(zone);
@@ -134,6 +147,8 @@ function useWindowDragPreviews() {
       floatingDrag = false;
       tiledDrag = null;
       zone = null;
+      shownZone = null;
+      shownSwapId = null;
       setSnapPreview(null);
       setSwapPreview(null);
     };

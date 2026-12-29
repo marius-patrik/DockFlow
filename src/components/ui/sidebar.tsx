@@ -17,6 +17,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
@@ -304,34 +305,45 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
       }}
       onDoubleClick={() => updateSettingsValues({ 'appearance.sidebarWidth': 256 })}
       onPointerDown={(event) => {
-        if (state !== 'expanded') return;
-        dragRef.current = {
-          startX: event.clientX,
-          startWidth: typeof sidebarWidth === 'number' ? sidebarWidth : 256,
-          moved: false,
-        };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={(event) => {
-        const drag = dragRef.current;
-        if (!drag) return;
-        const side = event.currentTarget.closest('[data-side]')?.getAttribute('data-side');
-        const delta = (event.clientX - drag.startX) * (side === 'right' ? -1 : 1);
-        if (Math.abs(delta) > 3) drag.moved = true;
-        if (drag.moved) {
-          updateSettingsValues({
-            'appearance.sidebarWidth': Math.min(
-              480,
-              Math.max(180, Math.round(drag.startWidth + delta)),
+        if (state !== 'expanded' || event.button !== 0) return;
+        const handle = event.currentTarget;
+        const wrapper = handle.closest<HTMLElement>('[data-slot="sidebar-wrapper"]');
+        const side = handle.closest('[data-side]')?.getAttribute('data-side');
+        const startX = event.clientX;
+        const startWidth = typeof sidebarWidth === 'number' ? sidebarWidth : 256;
+        const widthAt = (clientX: number) =>
+          Math.min(
+            480,
+            Math.max(
+              180,
+              Math.round(startWidth + (clientX - startX) * (side === 'right' ? -1 : 1)),
             ),
-          });
-        }
-      }}
-      onPointerUp={() => {
-        // Keep `moved` until click fires so a drag does not toggle.
-        setTimeout(() => {
-          dragRef.current = null;
-        }, 0);
+          );
+        dragRef.current = { startX, startWidth, moved: false };
+        // Per frame: write the CSS var only. Settings apply (theme
+        // resolve + persist + notify) once, on release.
+        beginPointerDrag(handle, event.pointerId, {
+          onMove: (clientX) => {
+            if (Math.abs(clientX - startX) > 3 && dragRef.current) dragRef.current.moved = true;
+            if (dragRef.current?.moved) {
+              wrapper?.style.setProperty('--sidebar-width', `${widthAt(clientX)}px`);
+            }
+          },
+          onEnd: (clientX) => {
+            if (dragRef.current?.moved) {
+              updateSettingsValues({ 'appearance.sidebarWidth': widthAt(clientX) });
+            }
+            wrapper?.style.removeProperty('--sidebar-width');
+            // Keep `moved` until click fires so a drag does not toggle.
+            setTimeout(() => {
+              dragRef.current = null;
+            }, 0);
+          },
+          onCancel: () => {
+            wrapper?.style.removeProperty('--sidebar-width');
+            dragRef.current = null;
+          },
+        });
       }}
       className={cn(
         // after:-translate-x-1/2 centres the 2px hover line on the rail
