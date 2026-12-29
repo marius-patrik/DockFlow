@@ -1,10 +1,10 @@
-import { TRPCError } from '@trpc/server';
-import { and, asc, eq } from 'drizzle-orm';
 import { getDb } from '@dockflow/client/db/index';
 import {
   type HostCapabilityAccess,
   hostCapabilityGrants,
 } from '@dockflow/client/db/tables/host-capability-grants';
+import { TRPCError } from '@trpc/server';
+import { and, asc, eq } from 'drizzle-orm';
 import { hasHostAccess } from './host-access';
 import {
   type CapabilityGrant,
