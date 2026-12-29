@@ -1,12 +1,12 @@
 # Multipackage workspace — plan
 
-Status: **plan only, reviewed 2026-12-28, approval deferred**
+Status: **plan only, review complete 2026-12-29, approval deferred**
 (PLAN DECISIONS rows 135-139; do not implement until approved)
 (rewritten 2026-12-28 to Patrik's shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
-`cordis-plugin-system.md` (PLAN DECISIONS rows 152-156, issue #570) — core boots
+`cordis-plugin-system.md` (PLAN DECISIONS rows 151-155, issue #570) — core boots
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 
@@ -25,9 +25,9 @@ packages/
                      and functions
 plugins/
   document/ sheet/ slide/ image/ vector/ 3d/ cad/ pcb/
-  music/ video/ forge/ git/ explorer/ code/ browser/ chat/
-  database/ diagram/ keychain/ pdf/ remote/ search/
-  settings/ terminal/
+  music/ video/ forge/ git/ explorer/ code/ browser/ agent/
+  database/ diagram/ keychain/ remote/ preferences/
+  appearance/ layout/ terminal/
 resourcepacks/
   dockflow/ vscode/ macos/ windows/ windows-xp/ claude/
   chatgpt/ zed/      each pack its own package, each with its
@@ -40,8 +40,10 @@ Naming settled in the same pass: blender → `3d`, github →
 `forge`, editor (Monaco) → `code` with Problems folded in,
 kicad → `pcb`, flow → `diagram`, web → `packages/client`,
 server → `packages/server`. `database` plugin is the DB editor;
-the actual db is inside `packages/server`. `settings` plugin is
-the settings editor; the settings engine is in `lib`. Keychain
+the actual db is inside `packages/server`. `preferences` plugin is
+the Preferences editor (panel id `settings` stays frozen);
+the settings engine is in `lib`. `appearance` and `layout`
+plugins own the Appearance and layout-editor panels. Keychain
 exists once, as a plugin. No `core` package, no core- prefixes.
 
 Every package and plugin is:
@@ -118,7 +120,7 @@ crypto and UI state on the client.
 
 Exports maps expose subpaths (`./components/*`,
 `./functions/*`), never a mega-barrel `index.ts` re-exporting
-everything — barrels defeat tree-shaking and bundle budgets.
+everything — barrels defeat tree-shaking and bloat the bundle.
 Source-first in phase 1: exports point at TypeScript source,
 Rsbuild/Bun transpile workspace TS directly, no per-package
 build step, no stale dist. Per-package `tsconfig` extends one
@@ -157,7 +159,8 @@ version `0.0.0`. One lockfile. Biome stays one root config
 (vendor exemptions move with the vendor code into `lib`).
 Knip gains workspace entries; its ignore list should shrink
 as deps get owners. No task runner in phase 1: `bun run
---filter` plus existing verify/heavy-gate/merge-queue.
+--filter` plus existing verify/heavy-gate and the own
+batcher/integrator landing mechanism.
 Turborepo vs moon is a phase-2 spike against the real graph,
 only if affected/cached runs measurably matter.
 
@@ -173,11 +176,17 @@ only if affected/cached runs measurably matter.
 | `.data/resourcepacks/<pack>` + `src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) |
 | `scripts/`, `ops/`, `tests/acceptance`, `.agents/` | stay root |
 
-Plugin inventory (24) covers every current panel: document,
-sheet, slide, image, vector (Illustrator), 3d (Blender), cad,
-pcb (KiCad), music, video, forge (GitHub), git, explorer,
-code (Monaco + Problems), browser, chat, database, diagram
-(+ flow), keychain, pdf, remote, search, settings, terminal.
+Plugin inventory (24) covers every current panel
+(`PANEL_IDS` in `src/lib/layout/panel-ids.ts`): explorer
+(files), git, forge (github), diagram (flow), database
+(data), agent, browser, keychain, document, image, slide,
+sheet, vector (illustrator), terminal, code (Monaco +
+Problems), remote, 3d (blender), pcb (kicad), cad, music,
+video, preferences (settings), layout, appearance. Panel
+ids stay frozen; plugin folder names are the readable names.
+PDF viewing and search are capabilities inside document/
+explorer/omnibar surfaces, not panels, so they live in
+those plugins (or `lib` when shared), not as plugins.
 Anything not in a plugin, client, server, or lib does not
 exist: the phase-0 inventory script must account for 100% of
 `src/` files before the first move, and its unmapped count is
@@ -194,9 +203,10 @@ not merge; the previous state is always a working app.
 Temporary re-export shims at old paths are allowed inside a
 step only, with a shim-count gate that must reach zero before
 the next step starts — shims never become the architecture.
-No feature freeze except short announced windows for steps 1
-and 5. Parity/feature work keeps landing throughout; plugin
-extraction rides touch order.
+The programme starts after the current freeze lifts (TODO
+zero + client tested); inside the programme, short
+announced windows cover steps 1 and 5, other work keeps
+landing, and plugin extraction rides touch order.
 
 0. **Prep, no moves.** Inventory script mapping every `src/`
    file to its target package (unmapped = 0 required);
@@ -207,8 +217,10 @@ extraction rides touch order.
    (`lib → store/components/i18n` edges) given proper homes.
 1. **Workspace skeleton.** Root workspaces + catalog with the
    current single package still in place. Prove `bun
-   install`, CI, systemd units, ensure-stack, tunnel, and the
-   worktree flow survive workspaces before anything moves.
+   install`, CI, the desktop host scaffold (`ops/host/`),
+   and the worktree flow survive workspaces before anything
+   moves. The VM serving stack stays stopped; the desktop
+   serves the live client.
    Spike the worktree `node_modules` symlink first: workspace
    links are symlinks inside `node_modules`, a symlinked root
    may resolve packages back to the main checkout. Fallback is
@@ -227,7 +239,7 @@ extraction rides touch order.
    resolves by package exports, not relative paths. Pack ids
    and persisted keys unchanged.
 4. **`packages/server`.** `src/server` + `src/db` move;
-   entry point, drizzle config, systemd/ops paths updated;
+   entry point, drizzle config, ops/host paths updated;
    MCP tool count before = after; health + one procedure per
    domain verified. Native deps (pg, sharp, dugite,
    embedded-postgres, parcel watcher) get their honest
@@ -264,8 +276,8 @@ and agent slices that stop colliding in one manifest.
 
 - Package typecheck + full typecheck (heavy-gate), unit
   tests colocated with moved code, Biome, Knip, boundary
-  script, bundle budgets unchanged (JS ≤ 2.6 MB/700 kB gzip,
-  CSS ≤ 550/80 kB), verify, health green, headless root +
+  script, bundle size measured and reported (no arbitrary
+  budgets), verify, health green, headless root +
   the moved panel actually rendering (panels, not just
   shell), hard-reload note for Patrik.
 - Singleton check: react/zustand/i18next resolve to one path
@@ -275,7 +287,8 @@ and agent slices that stop colliding in one manifest.
 - Import scan proves the moved package's manifest: every
   imported dep declared, every declared dep imported.
 - Docs same-change: this plan's step status, AGENTS.md
-  architecture, TODO/DECISIONS row 60, ops/systemd/CI paths.
+  architecture, the PLAN DECISIONS rows for this plan,
+  ops/CI paths.
 
 ## Risks and mitigations
 
@@ -283,7 +296,7 @@ and agent slices that stop colliding in one manifest.
   linker giving two copies → broken hooks/context. Catalog
   pins + linker spike in step 1 + singleton gate.
 - **Worktree flow breaks** (symlinked `node_modules`, slot
-  allocator, merge-queue assumptions). Step-1 spike before
+  allocator, integrator assumptions). Step-1 spike before
   moves; per-worktree install fallback measured.
 - **Path-relative runtime lookups** (profiles, settings,
   pandoc/typst binaries, scramjet assets, data mirrors)
@@ -301,7 +314,7 @@ and agent slices that stop colliding in one manifest.
   order, vendor exemptions. Visual baseline + shell
   screenshot diff in steps 2, 3, 5.
 - **Bundle regressions** from barrels. Subpath exports, no
-  mega-barrels, perf-budget gate unchanged.
+  mega-barrels; bundle size measured per step.
 - **Translation drift** across packs. En-key parity gate
   against dockflow pack; fallback chain tested; missing key
   renders fallback, never the raw key, in any pack/language.
@@ -311,7 +324,8 @@ and agent slices that stop colliding in one manifest.
   effect of a file move.
 - **Agent contention**: parity slices landing in old paths
   mid-extraction. Touch-order extraction, rerunnable
-  codemod, merge-queue serialises, short windows for steps
+  codemod, the integrator serialises landing, short windows
+  for steps
   1 and 5. Pre-rewrite branches cherry-pick, never merge.
 - **Lockfile/catalog drift**: one lockfile, catalog for
   shared deps, Renovate updated to workspace paths.
@@ -323,9 +337,10 @@ and agent slices that stop colliding in one manifest.
 
 ## Rollback
 
-Every step is one PR on `dev` with no data migration, no
-persisted-key change, and no schema change, so rollback is
-`git revert` of that PR — the previous state is a working
+Every step is one direct-push batch on `dev` with no data
+migration, no persisted-key change, and no schema change,
+so rollback is `git revert` of that batch — the previous
+state is a working
 app by construction. Steps are ordered so a revert never
 strands later work: nothing outside a step depends on it
 until the next step merges. If a step goes red after merge
@@ -346,29 +361,41 @@ renames (3d/forge/code/pcb/diagram, Problems into code).
 
 Still open, needed before step 1:
 
-- **D1 Linker:** Bun isolated linker (strict, spike in
-  step 1, recommended) vs default hoisted.
-- **D2 Cadence:** strangler riding feature work (recommended)
-  vs dedicated push with short parity freeze.
-- **D3 Publishing:** private forever (assumed) vs design
-  plugins/packs publishable later (exports, licence headers,
-  Changesets). AGPL-3.0 already chosen for the repo.
-- **D4 Third-party plugins/packs:** in-tree only phase 1
-  (recommended) vs loading external plugins/packs from disk
-  in the same programme.
+Review verdict: the tree, contracts and strangler order
+are sound; the cost is honest (~40 merges) and every step
+reverts cleanly. The two real risks are the linker
+(singletons/worktree flow) and agent contention, both
+gated by spikes before moves. Nothing starts until the
+freeze lifts and Patrik approves.
+
+| # | Decision | Options | Recommendation | While deferred |
+|---|---|---|---|---|
+| D1 | Linker | Bun isolated linker / default hoisted | Isolated, proven in the step-1 spike (singletons + worktree `node_modules`) | Single package, hoisted, unchanged |
+| D2 | Cadence | Strangler riding other work / dedicated push with short freeze | Strangler; extraction rides touch order | No moves |
+| D3 | Publishing | Private forever / design plugins+packs publishable later (exports, licence headers, Changesets) | Private now, exports maps kept clean so publishable stays possible; AGPL-3.0 repo, dual licence later | All packages `private: true` when they exist |
+| D4 | Third-party plugins/packs | In-tree only phase 1 / load external plugins/packs from disk in the same programme | In-tree only phase 1 | Same decision as Cordis D2 — decide once, both rows close |
+| — | Whole plan | Approve the programme / defer / reject | Approve after freeze lifts, D1-D4 as recommended | PLAN rows 135-139 stay DECISIONS |
+
+Sequencing: Cordis spike/facade rides steps 0-2 and its
+pilot is step 6's pilot (one programme, two plans). Deep
+links (HTTPS form) and host update (manifest + server
+apply) are independent and can land before step 1; host
+update's staging layout must stay path-agnostic so the
+step-4 server move does not strand it.
 
 ## Acceptance criteria
 
 - Clean-checkout `bun install`; dev stack, health, headless
-  panels, e2e green; Mac live client loads; native build
-  verified on Mac/CI.
+  panels, e2e green; desktop live client loads; native
+  build verified on Mac/CI.
 - Tree exactly as decided; `src/` and `@/` gone; every file
   accounted for by the inventory gate.
 - Per-package affected typecheck works; full typecheck no
   longer OOMs under normal parallel load (measured).
 - Boundary gate enforces the DAG with zero baseline for
   client/server/keychain/plugin→plugin edges.
-- Bundle/latency budgets unchanged or better; MCP tool count
+- Bundle size and latency measured and reported, no
+  regression left unexplained; MCP tool count
   and panel list identical to pre-migration.
 - Every dependency has exactly one owning package (shared
   via catalog); Knip ignore list shrunk, not grown.

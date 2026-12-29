@@ -4,15 +4,19 @@ Patrik, 2026-12-28 15:22 CET: "plan custom links for basically every api
 action -> pick a look in setup opens settings but not profiles and themes
 tab".
 
-Status: plan under review (PLAN DECISIONS row 161; do not implement
-until approved).
+Status: **plan only, review complete 2026-12-29, approval
+deferred** (PLAN DECISIONS rows for deep links D1-D3; do
+not implement until approved).
 
-Two parts: the setup bug is fixed in the same change as this plan (setup
-"Pick a profile and theme" now deep-links to Settings → Profiles &
-themes via `requestSettingsTab('profiles')`, the same pending-request
-mechanism the palette already used). The rest is this plan: **every API
-action gets a link**, generated from the one API, never hand-registered
-per feature.
+The setup step "Pick a profile and theme" already deep-links
+in-app to Appearance → Profiles & themes via
+`requestSettingsTab('profiles')` (the pending-request
+mechanism the palette uses); that shipped slice is the
+in-app form of this plan. The rest is the plan: **every API
+action gets a link**, generated from the one API, never
+hand-registered per feature. User-visible names are
+Preferences and Appearance; panel ids (`settings`,
+`appearance`) and intent names stay frozen as link grammar.
 
 ## Principle
 
@@ -35,7 +39,7 @@ parser (`parseDockflowLink`) and executor:
 1. **Custom scheme** (native app + OS integration):
    `dockflow://action/<path>?<input>` — e.g.
    `dockflow://action/settings.get`,
-   `dockflow://action/ui.openPanel?panelId=settings&tab=profiles`.
+   `dockflow://action/ui.openPanel?panelId=appearance&tab=profiles`.
    Registered by the Tauri app (see dependency decision below); opening
    one focuses the app and runs the link flow.
 2. **HTTPS on the serving origin** (web client, shareable in chat/docs):
@@ -95,10 +99,13 @@ another app). It must never be a CSRF cannon:
   One gate implementation for agents and links.
 - **Unknown path / invalid input** → error sheet naming what failed;
   never fall through to a nearest-match action.
-- **Signed share links** (later slice, needs Patrik pick): server-minted
-  expiring tokens for sharing a read view with someone without an
-  account. Out of scope until the anyone programme's roles/invite land;
-  unsigned links always require the clicker's own session.
+- **Signed share links** (later slice, decision D3):
+  server-minted expiring tokens for sharing a read view
+  with someone without an account. Anyone-invites are not
+  approved (host login is the gate, mechanism under
+  rethink), so signed links wait for that rethink to
+  settle who a link may admit; unsigned links always
+  require the clicker's own session.
 
 ## Copy-link affordances (how links get created)
 
@@ -108,11 +115,12 @@ Generated, everywhere the action already is:
   registry already knows the entity; the link is its read action or
   `ui.openPanel` + target params).
 - Command palette: every command gets "Copy link" as its secondary
-  action; Settings tabs/fields likewise (the setup step is then just a
+  action; Preferences/Appearance tabs/fields likewise (the
+  setup step is then just a
   stored `ui.openSettingsTab?tab=profiles` link).
 - MCP tool results may include the equivalent link so an agent can hand
   the human a clickable version of what it did.
-- Settings → Links (later slice): link history, revoke for signed
+- Preferences → Links (later slice): link history, revoke for signed
   links, scheme-handler status.
 
 ## Native scheme registration (dependency decision for Patrik)
@@ -136,12 +144,22 @@ the scheme is a spelling, not a separate system.
    settings tab/field; setup checklist steps become stored links.
 3. **Native scheme:** `tauri-plugin-deep-link` (pending Patrik pick),
    single-instance focus + link queue when app was closed.
-4. **Signed share links:** after anyone roles/invite; expiry + revoke.
+4. **Signed share links:** after the invite/host-login
+   rethink settles; expiry + revoke.
 
-## Open decisions for Patrik
+## Decisions for Patrik
 
-- D1: native scheme dependency (`tauri-plugin-deep-link`) — approve?
-- D2: write-link confirmation always, or allow per-action "trusted"
-  opt-out for own-device links? (Recommendation: always confirm;
-  form follows function, a link is untrusted input.)
-- D3: signed share links scope/timing vs anyone programme.
+Review verdict: the projection design is right — one
+registry, three spellings, safety classes inherited from
+MCP classification, secrets unlinkable. The HTTPS form
+needs no new dependency and is independent of the
+Cordis/multipackage programme; when plugins land, the
+link registry becomes a manifest projection and link
+paths do not change. Nothing starts until the freeze
+lifts and Patrik approves.
+
+| # | Decision | Options | Recommendation | While deferred |
+|---|---|---|---|---|
+| D1 | Native scheme dependency | Approve `tauri-plugin-deep-link` for `dockflow://` / HTTPS form only | HTTPS first; approve the plugin when the native slice is scheduled, not before | No scheme handler; in-app intents keep working |
+| D2 | Write-link confirmation | Always confirm writes+gated / per-action trusted opt-out for own-device links | Always confirm — a link is untrusted input, form follows function | No write links exist |
+| D3 | Signed share links | Build after invite rethink / drop the slice | Defer until host-login-as-gate settles who a link admits | Links require the clicker's own session |
