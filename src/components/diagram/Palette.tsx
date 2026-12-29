@@ -8,7 +8,7 @@ import { ShapeSvg } from './ShapeSvg';
 
 export function PaletteGlyph({ shape }: { shape: ShapeKind }) {
   return (
-    <span className="relative block h-5 w-8">
+    <span className="relative mx-auto block h-5 w-8 shrink-0">
       <ShapeSvg
         shape={shape}
         fill="transparent"
@@ -31,7 +31,7 @@ export function Palette({
   onOpenCode: () => void;
 }) {
   return (
-    <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 py-2">
+    <div className="flex w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 p-1">
       {PALETTE_SHAPES.map((entry) => (
         <Tip key={entry.shape} content={`${entry.label} — click or drag onto canvas`} side="right">
           <Button
@@ -45,14 +45,16 @@ export function Palette({
               event.dataTransfer.effectAllowed = 'copy';
             }}
             onClick={() => onAdd(entry.shape)}
-            className="flex h-12 w-14 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+            className="flex h-12 w-14 shrink-0 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
           >
             <PaletteGlyph shape={entry.shape} />
-            <span className="max-w-full truncate text-micro leading-flat">{entry.label}</span>
+            <span className="w-full truncate text-center text-micro leading-flat">
+              {entry.label}
+            </span>
           </Button>
         </Tip>
       ))}
-      <div className="mt-auto flex flex-col items-center gap-1 pt-2">
+      <div className="mt-auto flex w-full shrink-0 flex-col items-center gap-1 pt-1">
         <Tip content={prefs.grid ? 'Hide grid' : 'Show grid'} side="right">
           <Button
             size="icon-sm"
