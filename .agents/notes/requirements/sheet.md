@@ -386,7 +386,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [ ] Radar: radar, radar with markers, filled radar
 - [ ] Treemap
 - [ ] Sunburst
-- [ ] Histogram, Pareto (sorted histogram + cumulative line)
+- [ ] Histogram, Pareto (sorted histogram + cumulative line) (slice: histogram/Pareto chart types with server-side Sturges bins, bin shares, Pareto cumulative share/line; bin-width/overflow settings + xlsx round-trip open)
 - [ ] Box and Whisker
 - [ ] Waterfall
 - [ ] Funnel
