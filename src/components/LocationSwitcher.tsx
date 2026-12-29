@@ -165,6 +165,7 @@ export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = 
         {/* Chevron is decorative only — it never collapses anything. */}
         <ChevronsUpDown
           aria-hidden="true"
+          data-decorative-chevron
           className="pointer-events-none size-3.5 shrink-0 text-muted-foreground"
         />
       </PopoverTrigger>

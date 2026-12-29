@@ -9,7 +9,7 @@
  * and see it apply + persist across reload, terminal echo round-trip.
  * See docs/plans/test-floor.md.
  */
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -42,8 +42,6 @@ function check(name: string, ok: boolean, detail = '') {
 
 const EMAIL = E2E_EMAIL;
 const PASSWORD = E2E_PASSWORD;
-const markerFile = path.join(tmpdir(), `dockflow-e2e-${process.pid}.txt`);
-rmSync(markerFile, { force: true });
 
 const browser = await chromium.launch({
   executablePath: chrome,
@@ -68,7 +66,13 @@ try {
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
   const consoleErrors: string[] = [];
   page.on('console', (message: { type: () => string; text: () => string }) => {
-    if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 200));
+    if (message.type() !== 'error') return;
+    // The sign-in probe against a not-yet-created test account logs a
+    // browser-level 401 resource error; that is the expected auth
+    // answer the flow then handles by creating the account, not an
+    // app console blocker.
+    if (/Failed to load resource.*\b401\b/.test(message.text())) return;
+    consoleErrors.push(message.text().slice(0, 200));
   });
   const authResponses: string[] = [];
   page.on('response', (response: { url: () => string; status: () => number }) => {
@@ -78,13 +82,45 @@ try {
 
   const firstSuccessStart = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
-  await page
-    .locator('button', { hasText: 'Sign in' })
+  // Exact text only: the statusbar's "sign in for git" also contains
+  // "Sign in" (case-insensitive substring) and opens no auth dialog —
+  // matching it made sign-in fail against the desktop client, whose
+  // default layout collapses the sidebar that carries the real
+  // account Sign in button.
+  const exactSignIn = () => page.locator('button', { hasText: /^Sign in$/ });
+  await exactSignIn()
     .first()
     .waitFor({ state: 'attached', timeout: 90_000 })
     .catch(() => undefined);
   check('shell renders', (await bodyText()).includes('Dockflow'));
   await dismissServerDialog();
+  // Expand the sidebar when the default layout collapsed it, as a user
+  // would to reach Sign in; restored after sign-in so the default
+  // layout snapshot below still measures the untouched default.
+  let sidebarWasCollapsed = false;
+  const visibleExactSignIn = async () => {
+    const buttons = exactSignIn();
+    for (let i = 0; i < (await buttons.count().catch(() => 0)); i++) {
+      if (
+        await buttons
+          .nth(i)
+          .isVisible()
+          .catch(() => false)
+      )
+        return true;
+    }
+    return false;
+  };
+  if (!(await visibleExactSignIn())) {
+    const showSidebarButton = page
+      .getByRole('button', { name: 'Show sidebar', exact: true })
+      .first();
+    if ((await showSidebarButton.count().catch(() => 0)) > 0) {
+      await domClick(showSidebarButton);
+      await page.waitForTimeout(1500);
+      sidebarWasCollapsed = await visibleExactSignIn();
+    }
+  }
 
   // --- Sign in (create the fixed test account on first run) --------------
   // Several account-control variants mount at once (sidebar/bar/activity)
@@ -96,7 +132,7 @@ try {
   // layout region this profile hides, so role queries (which exclude
   // accessibility-hidden elements) match nothing even though the
   // buttons exist. DOM click exercises the same handler.
-  const signInButtons = page.locator('button', { hasText: 'Sign in' });
+  const signInButtons = exactSignIn();
   let signInButton = signInButtons.first();
   for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
     if (
@@ -194,6 +230,17 @@ try {
   );
 
   await dismissServerDialog();
+  if (sidebarWasCollapsed) {
+    // DOM label search, not getByRole: the toggle can sit in a region
+    // role queries treat as hidden (same trap as Sign in above).
+    await page.evaluate(() => {
+      const button = [...document.querySelectorAll('button')].find(
+        (candidate) => candidate.getAttribute('aria-label') === 'Hide sidebar',
+      );
+      button?.click();
+    });
+    await page.waitForTimeout(1200);
+  }
 
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
@@ -225,57 +272,33 @@ try {
           .catch(() => undefined);
         await page.waitForTimeout(1200);
       } else {
-        // No direct button (e.g. Appearance with the sidebar collapsed
-        // completely / unpinned by the user): the account menu carries
-        // Preferences + Appearance in every placement, as a user would.
-        const account = page.getByRole('button', { name: 'Account', exact: true }).first();
-        if ((await account.count().catch(() => 0)) > 0) {
-          // Real clicks here: a DOM click on a Base UI menu item opens
-          // the panel but leaves the menu's inert overlay mounted,
-          // which then intercepts every later pointer event.
-          await account.click({ timeout: 10_000 }).catch(() => undefined);
+        // No direct button (unpinned panel, or Appearance/Preferences
+        // with the sidebar collapsed): open it through the command
+        // palette, as a user would — Ctrl+K, "Open <panel>", Enter.
+        // The View > Panels submenu does not open reliably headless
+        // (hover submenu), and the palette is the omnibar surface
+        // TODO row 8 verifies anyway. First palette open lazy-compiles
+        // its chunk on a dev server, so the input wait is generous.
+        await page.keyboard.press('Control+k').catch(() => undefined);
+        const paletteInput = page.locator('[data-slot="command-input"]').first();
+        const paletteReady = await paletteInput
+          .waitFor({ state: 'visible', timeout: 30_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (paletteReady) {
+          await paletteInput.fill(`Open ${name}`).catch(() => undefined);
+          await page.waitForTimeout(1200);
+          const option = page
+            .locator('[cmdk-item], [role="option"]', { hasText: `Open ${name}` })
+            .first();
+          if ((await option.count().catch(() => 0)) > 0)
+            await option.click({ timeout: 10_000 }).catch(() => undefined);
+          else await page.keyboard.press('Enter').catch(() => undefined);
           await page.waitForTimeout(800);
-          const item = page.getByRole('menuitem', { name, exact: true }).first();
-          if ((await item.count().catch(() => 0)) > 0)
-            await item.click({ timeout: 10_000 }).catch(() => undefined);
           await page.keyboard.press('Escape').catch(() => undefined);
-          await page
-            .locator('[data-base-ui-inert]')
-            .first()
-            .waitFor({ state: 'detached', timeout: 5_000 })
-            .catch(() => undefined);
-        }
-        // Unpinned panels have no sidebar button: the View menu lists
-        // every registered panel, as a user would open it.
-        if (
-          (await page
-            .getByRole('menuitem', { name, exact: true })
-            .count()
-            .catch(() => 0)) === 0
-        ) {
-          const view = page.getByRole('button', { name: 'View', exact: true }).first();
-          if ((await view.count().catch(() => 0)) > 0) {
-            await view.click({ timeout: 10_000 }).catch(() => undefined);
-            await page.waitForTimeout(800);
-            const panels = page.getByRole('menuitem', { name: 'Panels', exact: true }).first();
-            if ((await panels.count().catch(() => 0)) > 0) {
-              await panels.hover({ timeout: 10_000 }).catch(() => undefined);
-              await page.waitForTimeout(800);
-            }
-          }
-        }
-        const viewItem = page.getByRole('menuitem', { name, exact: true }).first();
-        if ((await viewItem.count().catch(() => 0)) > 0) {
-          await viewItem.click({ timeout: 10_000 }).catch(() => undefined);
-          await page.keyboard.press('Escape').catch(() => undefined);
-          await page
-            .locator('[data-base-ui-inert]')
-            .first()
-            .waitFor({ state: 'detached', timeout: 5_000 })
-            .catch(() => undefined);
         }
       }
-      for (let waited = 0; waited < 4000 && !opened; waited += 500) {
+      for (let waited = 0; waited < 10000 && !opened; waited += 500) {
         await page.waitForTimeout(500);
         opened = await probe();
       }
@@ -328,9 +351,18 @@ try {
         statusbarVisible: visible('[data-shell-region-chrome="statusbar"]'),
         omnibarVisible: visible('[data-shell-element="omnibar"]'),
         sidebarLabel: toggle?.getAttribute('aria-label') ?? '',
-        chevronPresent: [...document.querySelectorAll('button')].some((button) =>
-          (button.getAttribute('aria-label') ?? '').startsWith('Chevron '),
-        ),
+        // Decorative chevron: a placeable Chevron element, or the
+        // omnibar location switcher's chevrons-up-down (the default
+        // Dockflow layout since 2026-12-29 puts the chevron there).
+        chevronPresent:
+          [...document.querySelectorAll('button')].some((button) =>
+            (button.getAttribute('aria-label') ?? '').startsWith('Chevron '),
+          ) ||
+          Boolean(
+            document.querySelector(
+              '[data-shell-element="omnibar"] [data-decorative-chevron], [data-shell-element="omnibar"] svg path[d="m7 15 5 5 5-5"]',
+            ),
+          ),
       };
     });
   const clickShellButton = async (labels: string[]) => {
@@ -350,6 +382,18 @@ try {
   await clickShellButton(['Show sidebar', 'Hide sidebar']);
   const layoutAfterToggle = await shellSnapshot();
   await clickShellButton(['Chevron *']);
+  // Default layout's chevron lives in the omnibar location switcher:
+  // clicking it opens the location popover and must not touch the
+  // sidebar. Escape closes the popover before the snapshot.
+  await page.evaluate(() => {
+    const chevron = document.querySelector(
+      '[data-shell-element="omnibar"] [data-decorative-chevron], [data-shell-element="omnibar"] svg path[d="m7 15 5 5 5-5"]',
+    );
+    chevron?.closest('button')?.click();
+  });
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Escape').catch(() => undefined);
+  await page.waitForTimeout(400);
   const layoutAfterChevron = await shellSnapshot();
   const layoutVerdict = defaultLayoutVerdict({
     titlebarVisible: layoutBefore.titlebarVisible,
@@ -458,11 +502,22 @@ try {
     .focus()
     .catch(() => undefined);
   await page.waitForTimeout(1500);
-  await page.keyboard.type(`echo dockflow-e2e-ok > ${markerFile}\n`);
+  // Output-line probe, not a marker file: the PTY may run on another
+  // host (desktop client), where a local marker path never appears.
+  // The command line carries the prompt plus `echo ...`; only real
+  // PTY output is a row that is exactly the echoed text.
+  await page.keyboard.type('echo dockflow-e2e-ok\n');
   let echoed = '';
   for (let attempt = 0; attempt < 20 && !echoed; attempt++) {
     await page.waitForTimeout(500);
-    if (existsSync(markerFile)) echoed = readFileSync(markerFile, 'utf8').trim();
+    echoed = await page
+      .evaluate(() => {
+        const rows = [...document.querySelectorAll('.xterm-rows > div')].map((row) =>
+          (row.textContent ?? '').trim(),
+        );
+        return rows.includes('dockflow-e2e-ok') ? 'dockflow-e2e-ok' : '';
+      })
+      .catch(() => '');
   }
   check('terminal echo executes in PTY', echoed === 'dockflow-e2e-ok', echoed || 'no marker file');
 
@@ -511,7 +566,6 @@ try {
   }
 } finally {
   await browser.close();
-  rmSync(markerFile, { force: true });
 }
 
 console.log(`e2e-flow: ${failures === 0 ? 'all ok' : `${failures} failures`}`);

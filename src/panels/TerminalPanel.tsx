@@ -241,10 +241,12 @@ export function TerminalPanel(props?: TerminalPanelProps) {
 
   // cwd in the tab title (terminal.tabTitle); the panel owns its title
   // so layout retitling never clobbers the live folder.
-  const setPanelTitle = props?.api?.setTitle;
+  const panelApi = props?.api;
   useEffect(() => {
-    if (!setPanelTitle) return;
-    setPanelTitle(
+    if (!panelApi) return;
+    // Bound call: dockview's setTitle reads this.panel, so extracting
+    // the method first crashes the panel (desktop verify 2026-12-29).
+    panelApi.setTitle(
       terminalTabTitle({
         baseName: launch.profileName ?? t('terminal'),
         sessionNumber,
@@ -252,7 +254,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
         mode: tabTitleMode,
       }),
     );
-  }, [setPanelTitle, launch.profileName, sessionNumber, integrationState.cwd, tabTitleMode, t]);
+  }, [panelApi, launch.profileName, sessionNumber, integrationState.cwd, tabTitleMode, t]);
   const fontFamilySetting = useSetting<string>('terminal.fontFamily');
   const editorFontFamilySetting = useSetting<string>('editor.fontFamily');
   const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;

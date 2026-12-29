@@ -689,6 +689,7 @@ export function FileTree({
   const hoverWrap = (node: React.ReactNode, entry: FileEntry) =>
     hoverPreview ? (
       <Tip
+        key={entry.path}
         side="right"
         content={
           <span className="grid gap-0.5">
