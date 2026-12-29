@@ -1,5 +1,6 @@
 import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { workspaceIdColumn } from '../workspace-id-column';
 import { musicPodcasts } from './music-podcasts';
 
 /** Podcast episodes (music slice 9): feed snapshot + per-account resume
@@ -14,6 +15,7 @@ export const musicPodcastEpisodes = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     guid: text('guid').notNull(),
     title: text('title').notNull(),
     description: text('description').notNull().default(''),
@@ -30,6 +32,7 @@ export const musicPodcastEpisodes = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('music_podcast_episodes_workspace_idx').on(table.workspaceId, table.userId),
     index('music_podcast_episodes_podcast_idx').on(table.podcastId),
     index('music_podcast_episodes_user_idx').on(table.userId),
   ],

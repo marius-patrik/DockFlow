@@ -103,6 +103,7 @@ export const workspacesRouter = t.router({
           userId: ctx.session.user.id,
           actorType: 'user',
           actorId: ctx.session.user.id,
+          workspaceId: workspace.id,
           action: 'workspace.created',
           entityType: 'workspace',
           entityId: workspace.id,

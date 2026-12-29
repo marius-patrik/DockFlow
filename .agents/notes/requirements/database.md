@@ -94,7 +94,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] App-level owner scoping on every query (`user_id` filter from verified session; browser/clipboard/document/pdf schemas document the rule)
 - [x] Host-access gate separate from account existence (`user.host_access`, owner-granted)
 - [x] Internal tables hidden from the Database panel + raw SQL under restricted `dockflow_panel` role (`packages/server/src/database/internal-tables.ts`)
-- [ ] `workspace_id uuid NOT NULL` FK on every tenant-owned table, leading composite indexes `(workspace_id, …)`
+- [ ] `workspace_id uuid NOT NULL` FK on every tenant-owned table, leading composite indexes `(workspace_id, …)` — expand phase landed 2026-12-29 (row 27): nullable `workspace_id` FK + `(workspace_id, owner)` index on all 26 workspace-owned tables, `workspaces.kind`/`storage_bytes` + one-live-personal partial unique, personal-workspace creation + null backfill + storage reconcile in migration `0014` and the `db:push` convergence step (`packages/server/src/db/workspace-backfill-sql.ts`), runtime `ensurePersonalWorkspaceId`, document save dual-writes; contract `NOT NULL` + tenant RLS policies follow once every writer dual-writes
 - [ ] Per-tenant uniques `UNIQUE(workspace_id, slug)` style on natural keys
 - [ ] Composite tenant FKs `FOREIGN KEY (workspace_id, parent_id) REFERENCES nodes(workspace_id, id)` so referential checks can't cross tenants
 - [ ] Inherited permissions: effective role resolved by walking folder ancestors (recursive CTE) or materialized `node_acl` projection if measured hot
@@ -117,7 +117,7 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 4. Event sourcing vs CRUD
 
 - [x] CRUD current-state for settings/layouts/memberships/media metadata/conversations (no global event sourcing)
-- [ ] Append-only logs where history is the product: `doc_updates` (CRDT ops), `audit_events`, `outbox_events`, `file_versions`/`doc_versions`
+- [x] Append-only logs where history is the product: `doc_updates` (document-save appends, hash-deduped, per-node seq), `audit_events`, `outbox_events`, `file_versions`/`doc_versions` (throttled/named snapshots over the blob catalogue) — insert-only enforced by trigger (`packages/server/src/db/append-only-sql.ts`, actor-nulling + audited purge GUC exceptions), migration `0014`, gate `db-workspace-backfill-doc-log.test.ts`, 2026-12-29
 - [x] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path (`.agents/notes/plans/database-design.md` projection rebuild paths, per-workspace rebuild, 2026-12-29)
 - [x] CRDT choice recorded (Yjs default for Bun/TS) + presence kept ephemeral, never in the op log (database-design.md collaboration: Yjs snapshot + update log, presence on its own throttled channel, 2026-12-29)
 - [x] Chat messages append-only in practice (insert-only rows; edit/delete semantics not yet modelled — see §23)
@@ -247,7 +247,7 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] No Redis; PG-native mechanisms first (decision recorded in research §9 summary)
 - [x] Cache-aside with delete-on-write + TTL backstop + versioned keys for settings/layouts, permission resolution, node metadata, feature flags, token auth lookups — general mechanism `packages/server/src/create-cache-aside.ts` wired for settings reads (delete-on-write in save); other candidates adopt it as measured
-- [ ] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys (tenant id + version + `ws:` workspace segment in `packages/server/src/cache-key.ts` with per-workspace prefix invalidation, single-flight landed, no authorization decision cached; settings wiring passes the workspace id once the workspace_id backfill lands)
+- [x] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys (tenant id + version + `ws:` workspace segment in `packages/server/src/cache-key.ts` with per-workspace prefix invalidation, single-flight landed, no authorization decision cached; settings wiring passes the personal workspace id from `ensurePersonalWorkspaceId` since the workspace_id backfill expand, 2026-12-29)
 - [x] Event-driven invalidation via outbox/NOTIFY when multiple instances hold in-process caches — `dockflow_cache_invalidate` NOTIFY on settings save, LISTEN on a dedicated direct connection at server start, TTL backstop
 
 ## 18. Backup / DR
@@ -281,8 +281,8 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Health probe (`checkDatabase`: connected / not-configured / unreachable)
 - [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time (compose deployment preloads it + sampled `auto_explain`, extension migration `0012_pg_stat_statements`, `db.observability` ranks top statements; serving-host Postgres config remains)
 - [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII (app sessions set `log_min_duration_statement` via `DATABASE_SLOW_QUERY_LOG_MS`; compose preloads sampled `auto_explain` with parameter logging off; serving-host preload remains)
-- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio + replication lag, WAL archive failures, unused indexes/bytes, database size/workspace count; per-workspace storage growth and job queue depth remain)
-- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct/migrator connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose/`dockflow-migrator`); panel name + end-to-end `request_id` propagation remain (audit/outbox rows carry `request_id` when writers pass it, MCP writes pass `x-request-id`)
+- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio + replication lag, WAL archive failures, unused indexes/bytes, database size/workspace count; per-workspace storage landed 2026-12-29 (`workspaceStorage` top-10 + total logical bytes/versions in `db.observability`, `workspaces.storage_bytes` reconciled by backfill and incremented by doc-version writes); job queue depth remains (no `jobs` table yet — outbox depth/age is the queue signal today)
+- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct/migrator connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose/`dockflow-migrator`); panel name landed 2026-12-29 (`dockflow-panel` application_name on raw panel SQL, reset on pool return); audit and outbox rows both carry `request_id` when writers pass it (MCP writes pass `x-request-id`); log-line propagation remains
 
 ## 22. Realtime collaboration & MCP/API
 

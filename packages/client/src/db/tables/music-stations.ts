@@ -1,5 +1,6 @@
 import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Internet radio stations per account (music slice 8): custom URLs and
  *  Radio Browser directory picks, with favourites + recent plays. */
@@ -10,6 +11,7 @@ export const musicStations = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     streamUrl: text('stream_url').notNull(),
     homepage: text('homepage').notNull().default(''),
@@ -26,5 +28,8 @@ export const musicStations = pgTable(
     lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('music_stations_user_idx').on(table.userId)],
+  (table) => [
+    index('music_stations_workspace_idx').on(table.workspaceId, table.userId),
+    index('music_stations_user_idx').on(table.userId),
+  ],
 );

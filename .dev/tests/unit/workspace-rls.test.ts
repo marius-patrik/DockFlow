@@ -44,7 +44,12 @@ describe('workspace schema', () => {
       getTableConfig(workspaces)
         .checks.map((c) => c.name)
         .sort(),
-    ).toEqual(['workspaces_name_nonempty', 'workspaces_slug_kebab']);
+    ).toEqual([
+      'workspaces_kind',
+      'workspaces_name_nonempty',
+      'workspaces_slug_kebab',
+      'workspaces_storage_nonnegative',
+    ]);
     expect(getTableConfig(workspaceMembers).checks.map((c) => c.name)).toEqual([
       'workspace_members_role',
     ]);

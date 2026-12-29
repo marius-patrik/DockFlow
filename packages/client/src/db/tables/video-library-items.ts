@@ -15,6 +15,7 @@ import { user } from '../auth-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Video library (slice 3): scanned items + watch state per account. */
 export const videoLibraryItems = pgTable(
@@ -24,6 +25,7 @@ export const videoLibraryItems = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     path: text('path').notNull(),
     title: text('title').notNull(),
     kind: text('kind').notNull().default('other'),
@@ -49,6 +51,7 @@ export const videoLibraryItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('video_library_items_workspace_idx').on(table.workspaceId, table.userId),
     index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
     check(
       'video_library_items_size_bytes_nonneg',

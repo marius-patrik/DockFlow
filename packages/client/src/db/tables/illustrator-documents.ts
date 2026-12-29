@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Illustrator artwork documents, per user. `document` is the scene
  * model (.agents/notes/plans/illustrator-editor.md §2) as jsonb. */
@@ -12,6 +13,7 @@ export const illustratorDocuments = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -19,6 +21,7 @@ export const illustratorDocuments = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('illustrator_documents_workspace_idx').on(table.workspaceId, table.userId),
     index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('illustrator_documents', table.schemaVersion),
     jsonbSizeCheck('illustrator_documents', table.document, 'document'),

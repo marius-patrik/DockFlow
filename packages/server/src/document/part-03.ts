@@ -2,6 +2,7 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { documentStates } from '@dockflow/client/db/document-schema';
+import { nodes } from '@dockflow/client/db/nodes-schema';
 import {
   abstractNumXml,
   applyNumberingValue,
@@ -19,9 +20,10 @@ import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/nor
 import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { appendDocUpdate } from '../doc-log';
 import {
   convertToPdf,
   isBinaryPandocFormat,
@@ -33,6 +35,8 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
+import { legacyNodeId } from '../nodes-backfill';
+import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { withTypstPreamble } from '../tiptap-typst';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
@@ -195,8 +199,12 @@ export const documentProceduresPart03 = {
           assertWriteBaseCurrent(input.baseUpdatedAt, row?.updatedAt);
         }
         const updatedAt = new Date();
+        // Dual-write (row 27): stamp the personal workspace and append
+        // history (row 25) in the same transaction as the state save.
+        const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
         const values = {
           userId: ctx.session.user.id,
+          workspaceId,
           fileKey: input.fileKey,
           title: input.state.title,
           mode: input.state.mode,
@@ -211,20 +219,53 @@ export const documentProceduresPart03 = {
           },
           updatedAt,
         };
-        await db
-          .insert(documentStates)
-          .values(values)
-          .onConflictDoUpdate({
-            target: [documentStates.userId, documentStates.fileKey],
-            set: {
+        await db.transaction(async (tx) => {
+          const [row] = await tx
+            .insert(documentStates)
+            .values(values)
+            .onConflictDoUpdate({
+              target: [documentStates.userId, documentStates.fileKey],
+              set: {
+                workspaceId,
+                title: values.title,
+                mode: values.mode,
+                content: values.content,
+                sourceText: values.sourceText,
+                settings: values.settings,
+                updatedAt,
+              },
+            })
+            .returning({ id: documentStates.id });
+          if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+          const nodeId = legacyNodeId(ctx.session.user.id, 'document', row.id);
+          await tx
+            .insert(nodes)
+            .values({
+              id: nodeId,
+              ownerId: ctx.session.user.id,
+              workspaceId,
+              kind: 'document',
+              name: values.title,
+            })
+            .onConflictDoNothing();
+          await tx
+            .update(nodes)
+            .set({ workspaceId })
+            .where(and(eq(nodes.id, nodeId), isNull(nodes.workspaceId)));
+          await appendDocUpdate(tx, {
+            nodeId,
+            workspaceId,
+            actorId: ctx.session.user.id,
+            payload: JSON.stringify({
               title: values.title,
               mode: values.mode,
               content: values.content,
               sourceText: values.sourceText,
               settings: values.settings,
-              updatedAt,
-            },
+            }),
+            now: updatedAt,
           });
+        });
         return { updatedAt: updatedAt.toISOString() };
       }),
     delete: protectedProcedure

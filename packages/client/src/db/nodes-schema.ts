@@ -11,6 +11,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * Unified node identity (DB slice 6, issue #298, TODO row 119;
@@ -22,8 +23,8 @@ import { uuidv7PrimaryKey } from './uuidv7';
  * Existing types backfill opportunistically when touched; nothing is
  * migrated by this slice alone.
  *
- * `owner_id` is the tenant key until workspaces land (slice 5,
- * row 118), when `workspace_id` + composite parent FK replace it.
+ * `owner_id` is the tenant key through the workspace_id backfill
+ * expand phase (row 27); composite parent FK arrives with contract.
  * `parent_id` is a real self-FK: deleting a folder cascades its
  * subtree identity rows. `deleted_at` is the trash bin (soft delete
  * only here; hard delete stays an explicit purge). `version` is the
@@ -36,6 +37,7 @@ export const nodes = pgTable(
     ownerId: text('owner_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     parentId: uuid('parent_id').references((): AnyPgColumn => nodes.id, {
       onDelete: 'cascade',
     }),
@@ -48,6 +50,7 @@ export const nodes = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('nodes_workspace_idx').on(table.workspaceId, table.ownerId),
     index('nodes_parent_idx').on(table.parentId),
     index('nodes_owner_parent_idx').on(table.ownerId, table.parentId),
     index('nodes_owner_kind_idx').on(table.ownerId, table.kind),

@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** CAD designs, per user. `document` is the feature program
  * (.agents/notes/plans/fusion360-editor.md) as jsonb; geometry is derived by
@@ -13,6 +14,7 @@ export const cadDesigns = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -20,6 +22,7 @@ export const cadDesigns = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('cad_designs_workspace_idx').on(table.workspaceId, table.userId),
     index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('cad_designs', table.schemaVersion),
     jsonbSizeCheck('cad_designs', table.document, 'document'),

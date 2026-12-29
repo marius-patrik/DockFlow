@@ -11,6 +11,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * DB slice 7 foundation (PLAN row 120, issue #299): unified full-text
@@ -37,6 +38,7 @@ export const searchChunks = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     entityType: text('entity_type').notNull(),
     entityId: text('entity_id').notNull(),
     chunkIndex: integer('chunk_index').notNull(),
@@ -48,6 +50,7 @@ export const searchChunks = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('search_chunks_workspace_idx').on(table.workspaceId, table.userId),
     uniqueIndex('search_chunks_entity_chunk_idx').on(
       table.userId,
       table.entityType,

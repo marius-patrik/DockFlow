@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
  * (.agents/notes/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
@@ -12,6 +13,7 @@ export const sheetWorkbooks = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     name: text('name').notNull(),
     workbook: jsonb('workbook').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -19,6 +21,7 @@ export const sheetWorkbooks = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('sheet_workbooks_workspace_idx').on(table.workspaceId, table.userId),
     index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
     jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),

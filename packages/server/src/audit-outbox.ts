@@ -17,6 +17,7 @@ export type AuditActorType = 'user' | 'token' | 'system';
 
 export interface AuditOutboxInput {
   userId?: string | null;
+  workspaceId?: string | null;
   actorType: AuditActorType;
   actorId?: string | null;
   action: string;
@@ -62,6 +63,7 @@ export async function writeAuditAndOutbox(
   if (!input.topic.trim()) throw new Error('audit-outbox: topic must not be empty');
   await tx.insert(auditEvents).values({
     userId: input.userId ?? null,
+    workspaceId: input.workspaceId ?? null,
     actorType: input.actorType,
     actorId: input.actorId ?? null,
     action: input.action,
@@ -72,8 +74,10 @@ export async function writeAuditAndOutbox(
   });
   await tx.insert(outboxEvents).values({
     userId: input.userId ?? null,
+    workspaceId: input.workspaceId ?? null,
     topic: input.topic,
     payload: redactAuditValue(input.payload ?? {}) as Record<string, unknown>,
+    requestId: input.requestId ?? null,
   });
   await tx.execute(sql`select pg_notify('dockflow_outbox', ${input.topic})`);
 }

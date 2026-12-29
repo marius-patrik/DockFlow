@@ -1,5 +1,6 @@
 import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 export const musicAcquisitions = pgTable(
   'music_acquisitions',
@@ -8,6 +9,7 @@ export const musicAcquisitions = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     kind: text('kind').notNull(),
     input: text('input').notNull(),
     status: text('status').notNull().default('queued'),
@@ -16,5 +18,8 @@ export const musicAcquisitions = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('music_acquisitions_user_status_idx').on(table.userId, table.status)],
+  (table) => [
+    index('music_acquisitions_workspace_idx').on(table.workspaceId, table.userId),
+    index('music_acquisitions_user_status_idx').on(table.userId, table.status),
+  ],
 );

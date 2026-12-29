@@ -4,8 +4,8 @@ import { createCacheAside } from './create-cache-aside';
 /**
  * Settings read cache (database.md §17): per-account settings are
  * read on every shell load and written rarely. Delete-on-write in
- * the save mutation, TTL backstop, tenant (user id until the
- * workspace backfill) in every key, cross-instance invalidation via
+ * the save mutation, TTL backstop, tenant + personal workspace
+ * segment in every key (row 27 backfill), cross-instance invalidation via
  * `dockflow_cache_invalidate` NOTIFY (see
  * start-cache-invalidation-listener.ts).
  */

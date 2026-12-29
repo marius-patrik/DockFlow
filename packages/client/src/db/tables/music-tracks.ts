@@ -16,6 +16,7 @@ import { user } from '../auth-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Music library tracks (.agents/notes/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
@@ -26,6 +27,7 @@ export const musicTracks = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
     title: text('title').notNull(),
     artist: text('artist').notNull().default(''),
     album: text('album').notNull().default(''),
@@ -70,6 +72,7 @@ export const musicTracks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('music_tracks_workspace_idx').on(table.workspaceId, table.userId),
     index('music_tracks_user_created_idx').on(table.userId, table.createdAt),
     index('music_tracks_user_title_idx').on(table.userId, table.title),
     index('music_tracks_user_artist_idx').on(table.userId, table.artist),

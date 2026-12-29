@@ -5,7 +5,8 @@ import { evaluateDbAlerts } from './evaluate-db-alerts';
  * pool waiters, long transactions, lock waits, dead-tuple ratio,
  * buffer cache hit ratio, outbox oldest-pending age, replication
  * lag, WAL archive failures, unused-index count and bytes, database
- * size and workspace count, and `pg_stat_statements` presence with
+ * size, workspace count and per-workspace storage, and
+ * `pg_stat_statements` presence with
  * the top statements by total
  * exec time when the extension is enabled. Query text from
  * pg_stat_statements is normalized by Postgres (literals replaced),
@@ -74,6 +75,17 @@ export async function collectDbObservability(input: {
               (select count(*) from workspaces) as workspace_count`,
     )
     .catch(() => null);
+  const workspaceStorage = await input
+    .query(
+      `select w.id as workspace_id, w.kind, w.storage_bytes,
+              sum(w.storage_bytes) over () as total_bytes,
+              (select count(*) from file_versions fv where fv.workspace_id = w.id)
+              + (select count(*) from doc_versions dv where dv.workspace_id = w.id)
+                as versions
+         from workspaces w where w.deleted_at is null
+        order by w.storage_bytes desc limit 10`,
+    )
+    .catch(() => null);
   const statements = await input
     .query(
       `select query, calls, total_exec_time
@@ -111,6 +123,16 @@ export async function collectDbObservability(input: {
     indexBytes: num(indexes?.rows[0]?.index_bytes),
     databaseBytes: num(storage?.rows[0]?.database_bytes),
     workspaceCount: num(storage?.rows[0]?.workspace_count),
+    // Per-workspace storage growth (§21): logical bytes counter
+    // (reconciled by the backfill, incremented by version writers),
+    // largest workspaces first with their version-row count.
+    workspaceStorageBytes: num(workspaceStorage?.rows[0]?.total_bytes),
+    workspaceStorage: (workspaceStorage?.rows ?? []).map((row) => ({
+      workspaceId: String(row.workspace_id ?? ''),
+      kind: String(row.kind ?? ''),
+      storageBytes: num(row.storage_bytes),
+      versions: num(row.versions),
+    })),
     pgStatStatements: statements !== null,
     topStatements: (statements?.rows ?? []).map((row) => ({
       query: String(row.query ?? ''),
