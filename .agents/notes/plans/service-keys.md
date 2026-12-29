@@ -14,7 +14,8 @@ general mechanism other services join by adding one entry.
   model). Plaintext exists only in server memory at call time: no
   procedure returns it, it never reaches the client bundle, logs, or
   chat. `.env` keeps server secrets only; a server-wide env key stays
-  a fallback where a service already had one.
+  a fallback only where the service is a host-level lookup (AcoustID),
+  never for an account credential such as OpenSubtitles.
 - Catalogue + validation: `packages/client/src/lib/service-keys/` — service ids,
   value normalisation (trimmed, no whitespace, bounded length), hint
   masking, AI provider presets and base-URL validation (https, or
@@ -66,11 +67,14 @@ general mechanism other services join by adding one entry.
   password (search needs the key, download logs in with username +
   password). Replacing the key keeps the saved password unless a new
   one is saved. `video.subtitleSearch|subtitleDownload` resolve the
-  account key first with the `OPENSUBTITLES_*` env fallback, the
-  Video → Subtitles fields edit the same Keychain row, and a legacy
-  plaintext provider file migrates into the encrypted row on first
-  read and is deleted. `keychain.serviceKeys.test` live-checks the
-  saved key/account and reports status only.
+  account's own key only — there is no `OPENSUBTITLES_*` env credential,
+  so one account's key, quota and download allowance are never spent by
+  another — the Video → Subtitles fields edit the same Keychain row
+  through the same credential validation, and a legacy plaintext
+  provider file migrates into the encrypted row on first read and is
+  deleted (Keychain save/remove delete it too, so a removed key cannot
+  resurrect from plaintext). `keychain.serviceKeys.test` live-checks
+  the saved key/account and reports status only.
 
 ## GitHub PAT sign-in
 

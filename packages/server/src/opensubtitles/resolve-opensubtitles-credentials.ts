@@ -5,21 +5,16 @@ import {
 import { readOpenSubtitlesUserCredentials } from './read-opensubtitles-credentials';
 
 /**
- * Effective OpenSubtitles credentials: the account's Keychain service
- * key wins per field; OPENSUBTITLES_* in .env is a server-secret
- * fallback for deployments that pre-configure a shared key.
+ * Effective OpenSubtitles credentials for the account: its own Keychain
+ * service key, decrypted server-side only. `.env` holds server secrets
+ * only, so no OPENSUBTITLES_* credential is read — a shared host key or
+ * account login would spend one person's quota (and download allowance)
+ * on every account that has not saved its own.
  */
-export function openSubtitlesEnvCredentials(): ProviderCredentials {
-  return {
-    apiKey: process.env.OPENSUBTITLES_API_KEY ?? null,
-    username: process.env.OPENSUBTITLES_USERNAME ?? null,
-    password: process.env.OPENSUBTITLES_PASSWORD ?? null,
-  };
-}
-
-export async function resolveOpenSubtitlesCredentials(userId: string) {
-  return resolveProviderCredentials(
-    await readOpenSubtitlesUserCredentials(userId),
-    openSubtitlesEnvCredentials(),
-  );
+export async function resolveOpenSubtitlesCredentials(
+  userId: string,
+): Promise<
+  ProviderCredentials & { status: ReturnType<typeof resolveProviderCredentials>['status'] }
+> {
+  return resolveProviderCredentials(await readOpenSubtitlesUserCredentials(userId));
 }

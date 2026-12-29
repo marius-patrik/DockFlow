@@ -27,6 +27,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { decryptPassword, encryptPassword } from '../db-drivers';
+import { removeLegacyOpenSubtitlesFile } from '../opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';
 import { testOpenSubtitlesConnection } from '../opensubtitles/test-opensubtitles-connection';
 import { protectedProcedure, requireDb, t } from '../procedure';
@@ -233,6 +234,9 @@ export const serviceKeyProcedures = t.router({
           target: [serviceKeys.userId, serviceKeys.service],
           set: values,
         });
+      if (input.service === 'opensubtitles') {
+        await removeLegacyOpenSubtitlesFile(ctx.session.user.id);
+      }
       return listStatus(ctx.session.user.id);
     }),
 
@@ -313,6 +317,9 @@ export const serviceKeyProcedures = t.router({
         .where(
           and(eq(serviceKeys.userId, ctx.session.user.id), eq(serviceKeys.service, input.service)),
         );
+      if (input.service === 'opensubtitles') {
+        await removeLegacyOpenSubtitlesFile(ctx.session.user.id);
+      }
       return listStatus(ctx.session.user.id);
     }),
 });
