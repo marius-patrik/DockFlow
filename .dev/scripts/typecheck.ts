@@ -31,7 +31,8 @@ const root = path.resolve(import.meta.dir, '../..');
 /** Root-file partition of tsconfig.json's include (pure, tested). */
 export const SHARDS: Record<string, string[]> = {
   components: ['packages/client/src/components'],
-  lib: ['packages/client/src/lib'],
+  'client-lib': ['packages/client/src/lib'],
+  lib: ['packages/lib/src'],
   server: ['packages/server/src', 'packages/client/src/db'],
   app: [
     'packages/client/src/panels',
