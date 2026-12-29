@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
@@ -21,7 +22,12 @@ import { workspaceIdColumn } from './workspace-id-column';
  * `workspace_id` (row 27 backfill); both are nullable so system/token actors and
  * account erasure do not lose the audit trail (FK set-null, never cascade).
  * Writers must insert in the same transaction as the business write —
- * see packages/server/src/audit-outbox.ts. Relay/consumer wiring is a later slice.
+ * see packages/server/src/audit-outbox.ts. The relay
+ * (packages/server/src/outbox-relay.ts) claims pending rows under a
+ * lease, delivers at-least-once to registered consumers, retries with
+ * backoff, and dead-letters after the attempt budget; `status` is the
+ * honest delivery state and `outbox_deliveries` is the per-consumer
+ * dedupe ledger that makes consumer effects idempotent.
  */
 
 export const auditEvents = pgTable(
@@ -62,6 +68,18 @@ export const outboxEvents = pgTable(
     topic: text('topic').notNull(),
     payload: jsonb('payload').notNull().default({}),
     attempts: integer('attempts').notNull().default(0),
+    // Honest delivery state: pending -> claimed (leased) -> delivered,
+    // claimed -> pending on retryable failure (next_attempt_at gates
+    // the retry), claimed -> dead_letter once the attempt budget is
+    // spent. A topic with no registered consumer stays pending —
+    // never silently marked delivered.
+    status: text('status').notNull().default('pending'),
+    claimedBy: text('claimed_by'),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }),
+    leaseExpiresAt: timestamp('lease_expires_at', { withTimezone: true }),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    lastError: text('last_error'),
+    deadLetteredAt: timestamp('dead_lettered_at', { withTimezone: true }),
     requestId: text('request_id'),
     schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -71,7 +89,27 @@ export const outboxEvents = pgTable(
     index('outbox_events_workspace_idx').on(table.workspaceId, table.createdAt),
     index('outbox_events_user_idx').on(table.userId),
     index('outbox_events_pending_idx').on(table.createdAt).where(sql`${table.deliveredAt} is null`),
+    // Relay claim scan: due pending rows and expired leases, oldest first.
+    index('outbox_events_claim_idx')
+      .on(table.nextAttemptAt, table.createdAt)
+      .where(sql`${table.status} in ('pending', 'claimed')`),
     check('outbox_events_attempts_nonnegative', sql`${table.attempts} >= 0`),
+    check(
+      'outbox_events_status',
+      sql`${table.status} in ('pending', 'claimed', 'delivered', 'dead_letter')`,
+    ),
+    check(
+      'outbox_events_delivered_consistent',
+      sql`(${table.status} = 'delivered') = (${table.deliveredAt} is not null)`,
+    ),
+    check(
+      'outbox_events_dead_letter_consistent',
+      sql`(${table.status} = 'dead_letter') = (${table.deadLetteredAt} is not null)`,
+    ),
+    check(
+      'outbox_events_claim_consistent',
+      sql`(${table.status} = 'claimed') = (${table.claimedBy} is not null and ${table.leaseExpiresAt} is not null)`,
+    ),
     schemaVersionCheck('outbox_events', table.schemaVersion),
     jsonbSizeCheck('outbox_events', table.payload, 'auxiliary'),
   ],
@@ -79,3 +117,31 @@ export const outboxEvents = pgTable(
 
 export type OutboxEvent = typeof outboxEvents.$inferSelect;
 export type NewOutboxEvent = typeof outboxEvents.$inferInsert;
+export type OutboxStatus = 'pending' | 'claimed' | 'delivered' | 'dead_letter';
+
+/**
+ * Per-consumer delivery ledger: one row per (event, consumer) the
+ * relay has delivered. The relay inserts the row in the same
+ * transaction as the consumer's database effects, so a redelivery
+ * after a crash finds the row and skips the consumer — effects are
+ * exactly-once in the database, at-least-once for anything outside
+ * it. Scoped through the outbox_events FK (cascade with the event).
+ */
+export const outboxDeliveries = pgTable(
+  'outbox_deliveries',
+  {
+    eventId: bigint('event_id', { mode: 'number' })
+      .notNull()
+      .references(() => outboxEvents.id, { onDelete: 'cascade' }),
+    consumer: text('consumer').notNull(),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.consumer] }),
+    index('outbox_deliveries_consumer_idx').on(table.consumer, table.deliveredAt),
+    check('outbox_deliveries_consumer_nonempty', sql`length(trim(${table.consumer})) > 0`),
+  ],
+);
+
+export type OutboxDelivery = typeof outboxDeliveries.$inferSelect;
+export type NewOutboxDelivery = typeof outboxDeliveries.$inferInsert;

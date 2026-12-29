@@ -12,6 +12,7 @@ export interface DbAlertInput {
   longTransactions: number;
   lockWaits: number;
   outboxOldestPendingSeconds: number | null;
+  outboxDeadLettered?: number;
   deadTupleRatio: number;
   cacheHitRatio: number;
   pgStatStatements: boolean;
@@ -30,6 +31,9 @@ export function evaluateDbAlerts(input: DbAlertInput): string[] {
   if (input.lockWaits > 0) alerts.push('sessions waiting on locks');
   if (input.outboxOldestPendingSeconds !== null && input.outboxOldestPendingSeconds > 300) {
     alerts.push('oldest undelivered outbox event older than 5m');
+  }
+  if ((input.outboxDeadLettered ?? 0) > 0) {
+    alerts.push('outbox events dead-lettered (see outbox_events.last_error)');
   }
   if (input.deadTupleRatio > 0.2) alerts.push('dead tuples above 20% of live tuples');
   if (input.cacheHitRatio > 0 && input.cacheHitRatio < 0.9) {

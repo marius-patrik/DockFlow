@@ -28,6 +28,8 @@ import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
+import { builtInOutboxConsumers } from './outbox-consumers';
+import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
 import { resolveHealth } from './resolve-health';
@@ -159,6 +161,14 @@ startDbMaintenance();
 void startCacheInvalidationListener().catch((error: unknown) => {
   console.error('[cache] invalidation listener failed to start:', error);
 });
+// Transactional outbox relay (issue #296): NOTIFY wake-up + poll
+// fallback, leased claims, at-least-once delivery to the built-in
+// consumers. Invalid relay env is loud, never a silent guess.
+try {
+  startOutboxRelay(builtInOutboxConsumers);
+} catch (error) {
+  console.error('[outbox] relay failed to start:', error);
+}
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
