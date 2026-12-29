@@ -213,8 +213,8 @@ describe('libraries and groups', () => {
     const { document: grouped, group } = createColorGroup(doc, 'Brand', ids);
     const harmonised = setGroupHarmony(grouped, group.id, 'triad');
     const members = ids.map((id) => harmonised.swatches.find((s) => s.id === id));
-    expect(members[0]?.color).toBe(doc.swatches[0]!.color);
-    expect(members[1]?.color).not.toBe(doc.swatches[1]!.color);
+    expect(members[0]?.color).toBe(doc.swatches[0]?.color);
+    expect(members[1]?.color).not.toBe(doc.swatches[1]?.color);
     expect(harmonised.colorGroups![0]!.harmony).toBe('triad');
   });
   test('normalisation repairs junk swatches and groups', () => {
@@ -228,11 +228,11 @@ describe('libraries and groups', () => {
       colorGroups: [{ name: 'G', swatchIds: ['a', 'missing'] }],
     });
     expect(doc.swatches.length).toBe(2);
-    expect(doc.swatches[0]!.kind).toBe('process');
-    expect(doc.swatches[0]!.colorMode).toBeUndefined();
-    expect(doc.swatches[1]!.id).not.toBe('a');
-    expect(doc.swatches[1]!.tintOf).toBeUndefined();
-    expect(doc.colorGroups![0]!.swatchIds).toEqual(['a']);
+    expect(doc.swatches[0]?.kind).toBe('process');
+    expect(doc.swatches[0]?.colorMode).toBeUndefined();
+    expect(doc.swatches[1]?.id).not.toBe('a');
+    expect(doc.swatches[1]?.tintOf).toBeUndefined();
+    expect(doc.colorGroups?.[0]?.swatchIds).toEqual(['a']);
   });
 });
 

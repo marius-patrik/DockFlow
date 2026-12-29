@@ -9,7 +9,6 @@ import { buildErDiagram } from '@/lib/panel-ux/build-er-diagram';
 import { ER_DIAGRAM_EDGE_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import { useTRPC } from '@/lib/trpc';
 
-
 /**
  * ER diagram for the current schema (§20 Database): tables as cards in
  * dependency layers, foreign keys as labelled edges. Clicking a table
