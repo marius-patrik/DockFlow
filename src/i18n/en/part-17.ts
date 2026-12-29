@@ -507,6 +507,7 @@ export default {
     sqlConfirmTitle: 'Run destructive SQL?',
     sqlConfirmBody: '{{reasons}}. This cannot be undone from Dockflow.',
     sqlConfirmAction: 'Run SQL',
+    sqlEmpty: 'Write SQL above first, then run it.',
     sqlRowCountPreview_one: '{{table}} currently holds {{count, number}} row.',
     sqlRowCountPreview_few: '{{table}} currently holds {{count, number}} rows.',
     sqlRowCountPreview_many: '{{table}} currently holds {{count, number}} rows.',

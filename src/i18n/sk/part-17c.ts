@@ -80,6 +80,7 @@ export default {
     sqlConfirmTitle: 'Spustiť deštruktívne SQL?',
     sqlConfirmBody: '{{reasons}}. Z Dockflow sa to nedá vrátiť späť.',
     sqlConfirmAction: 'Spustiť SQL',
+    sqlEmpty: 'Najprv vyššie napíšte SQL a potom ho spustite.',
     sqlRowCountPreview_one: 'Tabuľka {{table}} má teraz {{count, number}} riadok.',
     sqlRowCountPreview_few: 'Tabuľka {{table}} má teraz {{count, number}} riadky.',
     sqlRowCountPreview_many: 'Tabuľka {{table}} má teraz {{count, number}} riadkov.',
