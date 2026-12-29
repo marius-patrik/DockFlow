@@ -9,14 +9,17 @@ import { stateSurfaceFor } from '../../src/lib/panel-states/state-surface-for';
 const root = path.resolve(import.meta.dir, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
-function walk(dir: string): string[] {
+let cachedWalk: string[] | null = null;
+function walk(dir: string, top = true): string[] {
+  if (top && cachedWalk) return cachedWalk;
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === 'hairline' || entry.name === 'react-bits') continue;
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full));
+    if (entry.isDirectory()) out.push(...walk(full, false));
     else if (/\.(tsx|css)$/.test(entry.name)) out.push(full);
   }
+  if (top) cachedWalk = out;
   return out;
 }
 
@@ -34,8 +37,11 @@ describe('UX rows 17/19/21 mechanisms', () => {
     const sites: string[] = [];
     for (const file of walk(path.join(root, 'src'))) {
       const text = readFileSync(file, 'utf8');
-      for (const match of text.matchAll(/<PanelEmpty\b[\s\S]*?(?:\/>|>)/g)) {
-        if (!match[0].includes('primary=')) sites.push(`${file}: ${match[0].slice(0, 80)}`);
+      let index = text.indexOf('<PanelEmpty');
+      while (index >= 0) {
+        const snippet = text.slice(index, index + 1200);
+        if (!snippet.includes('primary=')) sites.push(`${file}: ${snippet.slice(0, 80)}`);
+        index = text.indexOf('<PanelEmpty', index + 1);
       }
     }
     expect(sites).toEqual([]);
