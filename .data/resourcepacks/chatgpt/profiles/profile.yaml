@@ -1,6 +1,7 @@
 id: chatgpt
 label: ChatGPT
 description: "ChatGPT exact-match: conversations sidebar, centred composer, monochrome surfaces."
+egg: "One conversation at a time, centred and calm."
 stack:
   - layout
   - color

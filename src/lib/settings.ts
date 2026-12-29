@@ -608,6 +608,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (typeof iconSize === 'number' && iconSize >= 10 && iconSize <= 32) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
   }
+  // appearance.iconStrokeWidth drives every pack (UX §14): stamped as
+  // --icon-stroke-width, index.css applies it (with the per-token
+  // optical multiplier) to default-weight icons; explicit non-default
+  // strokeWidth props keep their deliberate weight.
+  const iconStrokeWidth = values['appearance.iconStrokeWidth'];
+  if (typeof iconStrokeWidth === 'number' && iconStrokeWidth >= 0.5 && iconStrokeWidth <= 4) {
+    document.documentElement.style.setProperty('--icon-stroke-width', String(iconStrokeWidth));
+  }
 
   const omnibar = values['general.omnibarLocation'];
   // 'sidebar' was replaced by 'activity-bar' (the omnibar lives in the

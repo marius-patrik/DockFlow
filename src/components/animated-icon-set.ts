@@ -26,7 +26,6 @@ import {
   FolderTreeIcon,
   GitBranchIcon,
   GitCommitHorizontalIcon,
-  GithubIcon,
   GitPullRequestIcon,
   GripVerticalIcon,
   KeyboardIcon,
@@ -38,7 +37,6 @@ import {
   MapPinIcon,
   Maximize2Icon,
   MaximizeIcon,
-  MessageSquareIcon,
   MinimizeIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
@@ -63,6 +61,13 @@ import {
 import type { RawAnimatedIcon } from './AnimatedIcon';
 
 /**
+ * Animation-meaning audit (UX §14): every icon here animates its own
+ * meaning — directional nudge, draw-on, rotation, blink, writing —
+ * catalogued in animated-icon-meanings.ts and gate-tested to cover
+ * this set exactly. Github (rotate wiggle, and an outline glyph that
+ * jumped against the filled brand mark) and MessageSquare (rotate
+ * wiggle) were removed by that audit; both render their static glyph.
+ *
  * The lucide-animated icon set used by the shell chrome, split into an
  * async chunk (perf budget): the barrel is ~1.66 MB of source and was
  * the largest single contributor to initial JS. AnimatedIcon renders
@@ -98,7 +103,6 @@ export const ANIMATED_ICON_SET: ReadonlyMap<string, RawAnimatedIcon> = new Map([
   ['GitBranch', GitBranchIcon],
   ['GitCommitHorizontal', GitCommitHorizontalIcon],
   ['GitPullRequest', GitPullRequestIcon],
-  ['Github', GithubIcon],
   ['GripVertical', GripVerticalIcon],
   ['Key', KeyIcon],
   ['Keyboard', KeyboardIcon],
@@ -109,7 +113,6 @@ export const ANIMATED_ICON_SET: ReadonlyMap<string, RawAnimatedIcon> = new Map([
   ['MapPin', MapPinIcon],
   ['Maximize', MaximizeIcon],
   ['Maximize2', Maximize2Icon],
-  ['MessageSquare', MessageSquareIcon],
   ['Minimize', MinimizeIcon],
   ['PanelLeftClose', PanelLeftCloseIcon],
   ['PanelLeftOpen', PanelLeftOpenIcon],

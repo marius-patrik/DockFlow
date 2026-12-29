@@ -56,6 +56,14 @@ export interface ProfileManifest {
   /** Parent profile id: its layers stack first, this profile overrides. */
   extends?: string | undefined;
   description?: string | undefined;
+  /**
+   * Optional one-line Easter egg (UX §14): shown as one quiet muted
+   * line on the empty workspace while this profile is active, behind
+   * `general.delightEggs`. Profile-authored data like `description` —
+   * any profile, built-in or user-imported, may declare one; the shell
+   * has no per-profile branches.
+   */
+  egg?: string | undefined;
   /** Layer file names in stack order, e.g. ['layout','color',…]. */
   stack: ThemeLayerKind[];
 }

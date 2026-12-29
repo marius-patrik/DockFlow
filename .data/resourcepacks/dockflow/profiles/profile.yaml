@@ -1,6 +1,7 @@
 id: dockflow
 label: Dockflow
 description: Dockflow default shell, colour and icons.
+egg: "Dockflow: every panel docked, every shortcut within reach."
 stack:
   - layout
   - color

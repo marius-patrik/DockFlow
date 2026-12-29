@@ -139,6 +139,9 @@ svg.lucide.size-3\.5,
 [data-icon].size-3\.5 {
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
+  /* Optical stroke (UX §14): small icons carry relatively heavier
+     stroke so rendered weight stays even across the three tokens. */
+  --icon-stroke-optical: 1.125;
 }
 svg.lucide.size-4,
 [data-icon].size-4 {
@@ -158,6 +161,17 @@ svg.lucide.size-4,
 ) {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
+  /* Optical stroke: large icons carry relatively lighter stroke. */
+  --icon-stroke-optical: 0.85;
+}
+
+/* Icon stroke everywhere (UX §14): appearance.iconStrokeWidth stamps
+   --icon-stroke-width (settings.ts); default-weight icons (the pack
+   default stroke-width="2") take it times the token's optical
+   multiplier, in the static, animated and panel packs alike.
+   Explicit non-default strokeWidth props keep their weight. */
+:where(svg.lucide, [data-icon] svg)[stroke-width="2"] {
+  stroke-width: calc(var(--icon-stroke-width, 2) * var(--icon-stroke-optical, 1));
 }
 
 @theme inline {

@@ -30,6 +30,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.soundError': true,
   'general.osNotificationsEnabled': false,
   'general.osNotificationsOnlyWhenAway': true,
+  'general.delightEggs': true,
   'general.sidebarSection': 'files',
   'general.explorerOpenEditors': false,
   'general.explorerOutline': false,

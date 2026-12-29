@@ -206,6 +206,11 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+      - key: general.delightEggs
+        label: Seasonal and profile Easter eggs
+        description: Show one quiet line on the empty workspace on seasonal days and from the active profile's own egg. Static text only; never animates or interrupts work.
+        type: boolean
+        default: true
   - id: labs
     title: Labs
     description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.
@@ -1702,7 +1707,7 @@ sections:
         step: 1
       - key: appearance.iconStrokeWidth
         label: Icon stroke width
-        description: Stroke width for static lucide icons (animated icons are fixed at 2).
+        description: Stroke width for every icon pack (static, animated and panel icons). Small icons render slightly heavier and large icons slightly lighter so weight stays optically even across sizes.
         type: slider
         default: 2
         min: 1

@@ -935,7 +935,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   so every profile's colours carry the art; wired into GitHub, Source
   Control, SQL, PCB, schematic, Git and Video empty states; unit test
   in panel-states.)
-- [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
+- [x] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px. (TODO row 49: animated glyph now honours the caller's
   strokeWidth via `--icon-stroke-width` instead of lucide-animated's
@@ -947,8 +947,21 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   visible on dark and pale marks (JavaScript, Drizzle) on light, hue
   preserved, explicit tints untouched —
   `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
-  `tests/unit/legible-icon-colour.test.ts`. Remaining: optical-size
-  screenshot evidence, animation-meaning audit.)
+  `tests/unit/legible-icon-colour.test.ts`. Optical sizes + stroke:
+  `appearance.iconStrokeWidth` now stamps `--icon-stroke-width` for
+  every pack (static, animated, panel; the setting copy no longer
+  claims animated icons are fixed at 2), and the three size tokens
+  carry optical stroke multipliers (small ×1.125, large ×0.85) so
+  rendered weight stays even; explicit non-default strokeWidth props
+  keep their weight. Animation-meaning audit: every animated icon's
+  motion catalogued in `src/components/animated-icon-meanings.ts`
+  (directional/draw-on/rotation/state/writing/blink/expand-contract/
+  pulse), gate-tested to cover the set exactly; Github and
+  MessageSquare rotate-wiggle removed from the animated set (Github
+  also jumped outline→filled brand mark), both render static. Unit
+  tests `tests/unit/icon-craft.test.ts`; headless screenshot
+  `~/workspace/screenshots/ux-delight/icon-craft-optical-stroke.png`
+  (computed strokes 2.25/2/1.7 across tokens, explicit 1.5 kept).)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   .agents/notes/plans/ux-phase24.md: `general.soundEnabled` off by default,
@@ -957,7 +970,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/sound-cues/` engine + WebAudio sine cues, announced only
   for toasts passing the phase-23 gate, quiet hours silence every
   category, bursts coalesce with error override — unit tests 7/7.)
-- [ ] **P2** Seasonal/profile Easter eggs that never impede work;
+- [x] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
   (Confetti half done: `celebrateMilestone` is the only firing site,
   behind the once-only milestone claim; deterministic seeded burst in
@@ -967,7 +980,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   new-year/equinox/midsummer/halloween/solstice local-calendar days
   to one static muted line on the empty workspace, EN/CS/SK, no
   animation — reduced-motion safe by construction, unit tests 3/3.
-  Remaining: profile-specific eggs, headless screenshot.)
+  Profile eggs: `egg` is profile-manifest data (any built-in or
+  user-imported profile may declare one, capped at 120 chars, no
+  per-profile shell branches); all eight built-ins declare their own
+  line. `resolveDelightLine` (lib/delight) gives the seasonal day
+  precedence over the profile egg, and `general.delightEggs`
+  (default on) turns both off. Unit tests
+  `tests/unit/delight-eggs.test.ts`; headless screenshots
+  `~/workspace/screenshots/ux-delight/profile-egg-windows-xp.png`
+  and `seasonal-egg-new-year.png` (clock-fixed 2026-12-31).)
 - [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
   every surface; custom cursors only in canvas editors. (TODO row 49:
   systemic base-layer rules in `src/index.css` — actionable controls

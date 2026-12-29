@@ -1,6 +1,7 @@
 id: claude
 label: Claude
 description: Claude-style warm layout and clay accent.
+egg: "Warm surfaces, clay accent — thinking room, not a dashboard."
 stack:
   - layout
   - color

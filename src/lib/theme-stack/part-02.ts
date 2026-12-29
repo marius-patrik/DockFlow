@@ -394,6 +394,10 @@ export function parseProfileFolder(raw: unknown): ProfileFolder | null {
       label: typeof raw.manifest.label === 'string' && raw.manifest.label ? raw.manifest.label : id,
       description:
         typeof raw.manifest.description === 'string' ? raw.manifest.description : undefined,
+      egg:
+        typeof raw.manifest.egg === 'string' && raw.manifest.egg.trim()
+          ? raw.manifest.egg.trim().slice(0, 120)
+          : undefined,
       extends: /^[a-z0-9][a-z0-9-_]*$/i.test(parent) && parent !== id ? parent : undefined,
       stack: stack.length > 0 ? stack : THEME_LAYER_KINDS.filter((kind) => layers[kind]),
     },

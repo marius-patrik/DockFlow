@@ -10,7 +10,7 @@ import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
-import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
+import { resolveDelightLine } from '@/lib/delight/resolve-delight-line';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
 import {
@@ -24,6 +24,7 @@ import {
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
+import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
@@ -102,17 +103,28 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     pinnedPanels,
     validPanelIds: PANEL_IDS,
   });
-  const seasonalEgg = resolveSeasonalEgg(new Date());
+  // Delight line (UX §14): seasonal day wins, else the active
+  // profile's manifest egg; general.delightEggs turns both off.
+  const profileState = parseProfileState(useSetting<unknown>('appearance.profileState'));
+  const activeProfile = profileState.activeProfileId
+    ? findProfile(profileState, profileState.activeProfileId)
+    : null;
+  const delightEggsEnabled = useSetting('general.delightEggs') !== false;
+  const delightLine = resolveDelightLine({
+    date: new Date(),
+    profileEgg: activeProfile?.manifest.egg,
+    enabled: delightEggsEnabled,
+  });
   const seasonalEggKey =
-    seasonalEgg === 'new-year'
-      ? 'launchpad.seasonalNewYear'
-      : seasonalEgg === 'spring-equinox'
-        ? 'launchpad.seasonalSpringEquinox'
-        : seasonalEgg === 'midsummer'
-          ? 'launchpad.seasonalMidsummer'
-          : seasonalEgg === 'halloween'
-            ? 'launchpad.seasonalHalloween'
-            : 'launchpad.seasonalWinterSolstice';
+    delightLine?.kind === 'seasonal'
+      ? {
+          'new-year': 'launchpad.seasonalNewYear',
+          'spring-equinox': 'launchpad.seasonalSpringEquinox',
+          midsummer: 'launchpad.seasonalMidsummer',
+          halloween: 'launchpad.seasonalHalloween',
+          'winter-solstice': 'launchpad.seasonalWinterSolstice',
+        }[delightLine.id]
+      : null;
   const dateFormat = new Intl.DateTimeFormat(i18n.language, {
     day: 'numeric',
     month: 'short',
@@ -150,9 +162,19 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
-        {seasonalEgg && (
-          <p className="text-sm text-muted-foreground" data-seasonal-egg={seasonalEgg}>
-            {t(seasonalEggKey)}
+        {delightLine && (
+          <p
+            className="text-sm text-muted-foreground"
+            data-delight-egg={delightLine.kind === 'seasonal' ? delightLine.id : 'profile'}
+            {...(delightLine.kind === 'seasonal'
+              ? { 'data-seasonal-egg': delightLine.id }
+              : { 'data-profile-egg': activeProfile?.manifest.id })}
+          >
+            {delightLine.kind === 'seasonal' && seasonalEggKey
+              ? t(seasonalEggKey)
+              : delightLine.kind === 'profile'
+                ? delightLine.text
+                : null}
           </p>
         )}
         {!launchpad.returning && (

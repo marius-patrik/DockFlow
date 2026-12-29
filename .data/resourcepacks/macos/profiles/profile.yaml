@@ -1,6 +1,7 @@
 id: macos
 label: macOS
 description: "macOS layout: traffic lights, menu bar titlebar, floating dock, no sidebar or status bar, SF font stack."
+egg: "It just works — traffic lights and all."
 stack:
   - layout
   - color
