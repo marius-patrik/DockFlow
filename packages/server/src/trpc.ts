@@ -60,6 +60,7 @@ import { kicadRouter } from './kicad';
 import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { musicRouter } from './music';
+import { nodesRouter } from './nodes';
 import { pdfRouter } from './pdf';
 import { pluginsRouter } from './plugin-scope';
 import { presentationsRouter } from './presentations';
@@ -131,6 +132,7 @@ export const appRouter = t.router({
   pdf: pdfRouter,
   video: videoRouter,
   music: musicRouter,
+  nodes: nodesRouter,
   layouts: t.router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const db = requireDb();
