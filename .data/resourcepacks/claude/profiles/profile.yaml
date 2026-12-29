@@ -1,6 +1,7 @@
 id: claude
 label: Claude
 description: Claude-style warm layout and clay accent.
+eggKey: launchpad.profileEggClaude
 stack:
   - layout
   - color

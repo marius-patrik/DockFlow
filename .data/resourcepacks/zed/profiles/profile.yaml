@@ -2,6 +2,7 @@ id: zed
 label: Zed
 description: "Zed exactly: One Dark / One Light colours, project panel, flat
   tabs, no activity bar, Zed Sans/Mono type."
+eggKey: launchpad.profileEggZed
 stack:
   - layout
   - color

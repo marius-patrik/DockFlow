@@ -68,6 +68,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<ExplainPlanNode[] | null>(null);
   const [store, setStore] = useState<QueryHistoryStore>(() => loadQueryHistoryStore());
+  const [emptySql, setEmptySql] = useState(false);
 
   const updateStore = (next: QueryHistoryStore) => {
     setStore(next);
@@ -106,7 +107,13 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
   const previewQuery = useMutation(trpc.db.query.mutationOptions());
 
   const run = async () => {
-    if (!sql.trim()) return;
+    // Forms never silently disable submit for blank input: Run
+    // stays enabled and a blank click explains itself inline.
+    if (!sql.trim()) {
+      setEmptySql(true);
+      return;
+    }
+    setEmptySql(false);
     // Destructive SQL with writes enabled asks first (UX §20 Database):
     // DROP/TRUNCATE, or DELETE/UPDATE without WHERE. Read-only mode is
     // already rejected server-side, so it never prompts.
@@ -172,7 +179,12 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
   // runs read-only, so a write can be planned safely (UX §20).
   const explainSql = explainPlanSql(sql, engine);
   const explain = () => {
-    if (explainSql) explainQuery.mutate({ connectionId, sql: explainSql, readOnly: true });
+    if (!explainSql) {
+      setEmptySql(true);
+      return;
+    }
+    setEmptySql(false);
+    explainQuery.mutate({ connectionId, sql: explainSql, readOnly: true });
   };
 
   useToolbarContributions('data', {
@@ -186,13 +198,13 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
             icon: Play,
             shortcut: '⌘↵',
             separatorBefore: true,
-            disabled: runQuery.isPending || !sql.trim(),
+            disabled: runQuery.isPending,
             onSelect: run,
           },
           {
             id: 'db.explain-plan',
             label: t('panelUx.explainPlanAction'),
-            disabled: explainQuery.isPending || !explainSql,
+            disabled: explainQuery.isPending,
             onSelect: explain,
           },
           {
@@ -259,13 +271,13 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
         label: 'Run SQL',
         icon: Play,
         shortcut: '⌘↵',
-        disabled: runQuery.isPending || !sql.trim(),
+        disabled: runQuery.isPending,
         onSelect: run,
       },
       {
         id: 'db.explain-plan',
         label: t('panelUx.explainPlanAction'),
-        disabled: explainQuery.isPending || !explainSql,
+        disabled: explainQuery.isPending,
         onSelect: explain,
       },
     ],
@@ -326,7 +338,10 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
           language="sql"
           theme={monacoTheme}
           value={sql}
-          onChange={(value) => setSql(value ?? '')}
+          onChange={(value) => {
+            setSql(value ?? '');
+            setEmptySql(false);
+          }}
           onMount={(editor) => {
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
@@ -335,6 +350,11 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
         />
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
+        {emptySql && (error || plan || result) ? (
+          <p role="alert" className="border-b border-border px-3 py-1.5 text-xs text-destructive">
+            {t('panelUx.sqlEmpty')}
+          </p>
+        ) : null}
         {error ? (
           <div className="p-3">
             <PanelError title="Query failed" error={new Error(error)} />
@@ -384,13 +404,14 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
             title="No results yet"
             description="Write SQL above and run it. Read-only mode rejects writes at the Postgres level."
           >
-            <Button
-              size="sm"
-              disabled={runQuery.isPending || !sql.trim()}
-              onClick={() => void run()}
-            >
+            <Button size="sm" disabled={runQuery.isPending} onClick={() => void run()}>
               <Play className="size-4" /> Run SQL
             </Button>
+            {emptySql ? (
+              <p role="alert" className="text-xs text-destructive">
+                {t('panelUx.sqlEmpty')}
+              </p>
+            ) : null}
           </PanelEmpty>
         )}
       </div>

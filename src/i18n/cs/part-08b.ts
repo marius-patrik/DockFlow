@@ -110,6 +110,7 @@ export default {
   inlineAssistNoModel: 'Nejdřív vyberte model v Předvolbách → Agent a zkuste to znovu.',
   inlineAssistGatewayDown: 'AI brána není dostupná — váš text zůstal beze změny.',
   inlineAssistFailed: 'Model nevrátil žádný návrh — váš text zůstal beze změny.',
+  inlineAssistEmpty: 'Nejprve napište nějaký text a pak požádejte o přepis.',
   materialPresetRequired: 'Nejdřív vyberte předvolbu.',
   sketchTextRequired: 'Nejdřív napište text náčrtu.',
   kicadSheetSelectSymbolsFirst: 'Nejprve vyberte symboly ve schématu.',

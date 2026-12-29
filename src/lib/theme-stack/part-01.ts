@@ -56,6 +56,8 @@ export interface ProfileManifest {
   /** Parent profile id: its layers stack first, this profile overrides. */
   extends?: string | undefined;
   description?: string | undefined;
+  /** i18n key of the empty-workspace delight line this profile ships (UX §14). */
+  eggKey?: string | undefined;
   /** Layer file names in stack order, e.g. ['layout','color',…]. */
   stack: ThemeLayerKind[];
 }

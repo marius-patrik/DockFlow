@@ -27,7 +27,7 @@ import {
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
-import { parseProfileState } from '@/lib/theme-stack';
+import { allProfiles, parseProfileState } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
@@ -110,28 +110,13 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const seasonalEgg = resolveDelightEggs(delightEggs, resolveSeasonalEgg(new Date()));
   // Profile egg shares the seasonal slot; the calendar wins (UX §14).
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
+  const profileState = parseProfileState(profileStateSetting);
   const profileEgg = seasonalEgg
     ? null
     : resolveDelightEggs(
         delightEggs,
-        resolveProfileEgg(parseProfileState(profileStateSetting).activeProfileId),
+        resolveProfileEgg(profileState.activeProfileId, allProfiles(profileState)),
       );
-  const profileEggKey =
-    profileEgg === 'vscode'
-      ? 'launchpad.profileEggVscode'
-      : profileEgg === 'claude'
-        ? 'launchpad.profileEggClaude'
-        : profileEgg === 'chatgpt'
-          ? 'launchpad.profileEggChatgpt'
-          : profileEgg === 'macos'
-            ? 'launchpad.profileEggMacos'
-            : profileEgg === 'windows'
-              ? 'launchpad.profileEggWindows'
-              : profileEgg === 'windows-xp'
-                ? 'launchpad.profileEggWindowsXp'
-                : profileEgg === 'zed'
-                  ? 'launchpad.profileEggZed'
-                  : 'launchpad.profileEggDockflow';
   const seasonalEggKey =
     seasonalEgg === 'new-year'
       ? 'launchpad.seasonalNewYear'
@@ -184,8 +169,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             {t(seasonalEggKey)}
           </p>
         ) : profileEgg ? (
-          <p className="text-sm text-muted-foreground" data-profile-egg={profileEgg}>
-            {t(profileEggKey)}
+          <p className="text-sm text-muted-foreground" data-profile-egg={profileEgg.id}>
+            {t(profileEgg.eggKey)}
           </p>
         ) : null}
         {!launchpad.returning && (

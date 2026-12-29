@@ -1,6 +1,7 @@
 id: macos
 label: macOS
 description: "macOS layout: traffic lights, menu bar titlebar, floating dock, no sidebar or status bar, SF font stack."
+eggKey: launchpad.profileEggMacos
 stack:
   - layout
   - color

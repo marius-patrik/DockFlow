@@ -6,7 +6,7 @@ import { formatCount } from '@/lib/number-format/format-count';
  * message metadata on stream finish and the client persists it as a
  * `data-usage` part, so the label survives reload. Cost appears only
  * when the gateway/provider actually reported one — never estimated.
- * Junk-tolerant: any other shape reads as no label.
+ * Junk-tolerant: every other shape reads as no label.
  */
 export function formatUsageLabel(metadata: unknown, locale: string): string | null {
   const record =

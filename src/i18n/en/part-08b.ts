@@ -111,6 +111,7 @@ export default {
   inlineAssistNoModel: 'Choose a model in Preferences → Agent first, then try again.',
   inlineAssistGatewayDown: 'The AI gateway is not reachable — your text is unchanged.',
   inlineAssistFailed: 'The model returned no suggestion — your text is unchanged.',
+  inlineAssistEmpty: 'Write some text first, then ask for a rewrite.',
   materialPresetRequired: 'Choose a preset first.',
   sketchTextRequired: 'Type the sketch text first.',
   kicadSheetSelectSymbolsFirst: 'Select symbols in the schematic first.',

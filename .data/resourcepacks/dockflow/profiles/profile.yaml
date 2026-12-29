@@ -1,6 +1,7 @@
 id: dockflow
 label: Dockflow
 description: Dockflow default shell, colour and icons.
+eggKey: launchpad.profileEggDockflow
 stack:
   - layout
   - color

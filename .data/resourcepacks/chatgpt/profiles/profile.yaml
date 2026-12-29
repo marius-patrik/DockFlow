@@ -1,6 +1,7 @@
 id: chatgpt
 label: ChatGPT
 description: "ChatGPT exact-match: conversations sidebar, centred composer, monochrome surfaces."
+eggKey: launchpad.profileEggChatgpt
 stack:
   - layout
   - color

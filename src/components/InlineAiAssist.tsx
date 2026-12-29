@@ -54,6 +54,13 @@ export function InlineAiAssist({
   );
   if (!enabled) return null;
   const run = (action: InlineAiAssistAction) => {
+    // Forms never silently disable submit for blank input: the
+    // buttons stay enabled and a blank click explains itself.
+    if (!value.trim()) {
+      setSuggestion(null);
+      setError(t('inlineAssistEmpty'));
+      return;
+    }
     setError(null);
     assist.mutate({
       action,
@@ -70,7 +77,7 @@ export function InlineAiAssist({
             type="button"
             size="sm"
             variant="ghost"
-            disabled={assist.isPending || !value.trim()}
+            disabled={assist.isPending}
             onClick={() => run(action)}
           >
             {t(labelKey)}

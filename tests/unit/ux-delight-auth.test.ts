@@ -6,6 +6,7 @@ import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { iconTokenForClass } from '@/lib/icon-token-for-class';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
 import { effectiveSessionExpiry } from '@/lib/session-expiry/effective-session-expiry';
+import { BUILTIN_PROFILES } from '@/lib/theme-stack';
 
 describe('optical icon stroke (UX §14)', () => {
   test('small token draws heavier, large lighter, base untouched', () => {
@@ -44,25 +45,29 @@ describe('optical icon stroke (UX §14)', () => {
 });
 
 describe('profile Easter eggs (UX §14)', () => {
-  test('every built-in profile resolves to its egg', () => {
-    for (const id of [
-      'dockflow',
-      'vscode',
-      'claude',
-      'chatgpt',
-      'macos',
-      'windows',
-      'windows-xp',
-      'zed',
-    ]) {
-      expect(resolveProfileEgg(id)).toBe(id as ReturnType<typeof resolveProfileEgg>);
+  test('every built-in profile resolves to the egg its manifest ships', () => {
+    for (const profile of BUILTIN_PROFILES) {
+      expect(profile.manifest.eggKey).toBeTruthy();
+      expect(resolveProfileEgg(profile.manifest.id, BUILTIN_PROFILES)).toEqual({
+        id: profile.manifest.id,
+        eggKey: profile.manifest.eggKey,
+      });
     }
   });
 
-  test('no profile and user profiles resolve to no egg', () => {
-    expect(resolveProfileEgg(null)).toBeNull();
-    expect(resolveProfileEgg(undefined)).toBeNull();
-    expect(resolveProfileEgg('my-custom-profile')).toBeNull();
+  test('a user profile shipping an eggKey resolves the same way', () => {
+    const mine = [{ manifest: { id: 'mine', eggKey: 'launchpad.profileEggDockflow' } }];
+    expect(resolveProfileEgg('mine', mine)).toEqual({
+      id: 'mine',
+      eggKey: 'launchpad.profileEggDockflow',
+    });
+  });
+
+  test('no profile and eggless profiles resolve to no egg', () => {
+    expect(resolveProfileEgg(null, BUILTIN_PROFILES)).toBeNull();
+    expect(resolveProfileEgg(undefined, BUILTIN_PROFILES)).toBeNull();
+    expect(resolveProfileEgg('my-custom-profile', BUILTIN_PROFILES)).toBeNull();
+    expect(resolveProfileEgg('mine', [{ manifest: { id: 'mine' } }])).toBeNull();
   });
 });
 

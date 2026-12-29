@@ -155,6 +155,17 @@ export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
     count: 4,
   },
   {
+    file: 'src/index.css',
+    rule: 'lint/complexity/noImportantStyles',
+    reason: 'drag state must beat material surfaces',
+  },
+  {
+    file: 'src/scrollbars.css',
+    rule: 'lint/complexity/noImportantStyles',
+    reason: 'beats reduced-motion duration collapse',
+    count: 2,
+  },
+  {
     file: 'src/theme-defaults.generated.css',
     rule: 'format',
     reason: 'generated file, one declaration per line',
