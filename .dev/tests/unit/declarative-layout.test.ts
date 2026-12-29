@@ -184,6 +184,18 @@ describe('whole-shell declarative tree (slice 2)', () => {
       expect(ids(parsed.detached)).toContain(instance.instanceId);
   });
 
+  test('activity bar seed records its window/content edge losslessly', () => {
+    const doc = wholeShellLayoutDocument(defaultShellLayout(), {
+      sidebarPosition: 'right',
+      pinnedPlacement: 'activity-bar',
+      activityBarSide: 'right',
+    });
+    const parsed = parseLayoutDocument(JSON.parse(JSON.stringify(doc)));
+    expect(collectLayoutDiagnostics(parsed, known())).toEqual([]);
+    expect(parsed.settings).toMatchObject({ 'general.activityBarSide': 'right' });
+    expect(ids(parsed)).toContain('"activityBarSide":"right"');
+  });
+
   test('floating dock joins overlay with its configured edge', () => {
     const doc = wholeShellLayoutDocument(defaultShellLayout(), {
       pinnedPlacement: 'floating-dock',
