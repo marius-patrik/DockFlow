@@ -99,14 +99,14 @@ try {
 
   const references = await session.positionRequest<unknown[]>(
     'textDocument/references',
-    'packages/client/src/greet.ts',
+    'src/greet.ts',
     0,
     17,
     { context: { includeDeclaration: true } },
   );
   check('references', Array.isArray(references) && references.length >= 2);
 
-  const doc = await session.openDocumentFromDisk('packages/client/src/greet.ts', 'agent');
+  const doc = await session.openDocumentFromDisk('src/greet.ts', 'agent');
   const symbols = await session.request<unknown[]>('textDocument/documentSymbol', {
     textDocument: { uri: doc.uri },
   });
@@ -125,7 +125,7 @@ try {
   // Slice 2: rename across files through the applyEdit broker.
   const renameEdit = await session.positionRequest<never>(
     'textDocument/rename',
-    'packages/client/src/greet.ts',
+    'src/greet.ts',
     0,
     17,
     { newName: 'salute' },
@@ -144,7 +144,7 @@ try {
 
   // Slice 2: formatting edits apply through the same broker.
   await writeFile(path.join(root, 'src', 'messy.ts'), 'export const x={a:1,b:2};\n');
-  const messyDoc = await session.openDocumentFromDisk('packages/client/src/messy.ts', 'agent');
+  const messyDoc = await session.openDocumentFromDisk('src/messy.ts', 'agent');
   const formatEdits = await session.request<unknown[]>('textDocument/formatting', {
     textDocument: { uri: messyDoc.uri },
     options: { tabSize: 2, insertSpaces: true },
@@ -204,7 +204,7 @@ try {
     const biomeSession = new LspSession('smoke-user', root, biome);
     await biomeSession.ensureStarted();
     check('biome initialize', biomeSession.running);
-    const biomeDiagnostics = await biomeSession.diagnosticsFor('packages/client/src/lint.ts');
+    const biomeDiagnostics = await biomeSession.diagnosticsFor('src/lint.ts');
     check(
       'biome diagnostics push',
       (biomeDiagnostics[0]?.items.length ?? 0) > 0,

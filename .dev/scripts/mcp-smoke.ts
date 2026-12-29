@@ -77,7 +77,10 @@ check(
 
 // Gated call without confirmation executes nothing.
 const ctx = {
-  session: { user: { id: 'smoke-user', email: 'smoke@example.com', name: 'Smoke' } },
+  session: {
+    user: { id: 'smoke-user', email: 'smoke@example.com', name: 'Smoke' },
+    session: { id: 'smoke-session' },
+  },
   headers: new Headers(),
 } as unknown as Context;
 const gated = await callDockflowTool(ctx, 'dockflow_clipboard_clear', { keepPinned: true });

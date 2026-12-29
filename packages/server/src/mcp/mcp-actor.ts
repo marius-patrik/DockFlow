@@ -5,14 +5,16 @@
  * `actor_type='token'` with the token id; interactive/operator
  * sessions audit as the user. The secret never appears here.
  */
-export function mcpActor(session: { user: { id: string }; session: { id: string } } | null): {
+export function mcpActor(
+  session: { user: { id: string }; session?: { id: string } | undefined } | null,
+): {
   actorType: 'user' | 'token';
   actorId: string;
   userId: string;
 } | null {
   if (!session) return null;
   const prefix = 'mcp-token:';
-  if (session.session.id.startsWith(prefix)) {
+  if (session.session?.id.startsWith(prefix)) {
     return {
       actorType: 'token',
       actorId: session.session.id.slice(prefix.length),
