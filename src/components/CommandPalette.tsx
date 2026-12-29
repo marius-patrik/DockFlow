@@ -332,7 +332,6 @@ export function CommandPalette({
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      overlayClassName="supports-backdrop-filter:backdrop-blur-none"
       overlayStyle={{
         background: 'var(--omnibar-backdrop, var(--overlay))',
         backdropFilter: 'var(--omnibar-backdrop-filter, none)',

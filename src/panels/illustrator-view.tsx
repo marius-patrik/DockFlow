@@ -261,7 +261,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
       }}
     >
       <div
-        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} shrink-0 flex-col items-center gap-1 border-r p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-r p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
         role="toolbar"
         aria-label="Tools"
       >
@@ -270,15 +270,16 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             <Button
               variant={tool === t.id ? 'default' : 'ghost'}
               size="sm"
-              className="w-10 text-xs"
+              className="w-10 shrink-0 text-xs leading-none"
               onClick={() => setTool(t.id)}
+              aria-label={t.label}
               aria-pressed={tool === t.id}
             >
               {t.label.slice(0, 2)}
             </Button>
           </Tip>
         ))}
-        <div className="relative mt-3 h-12 w-10">
+        <div className="relative mt-3 h-12 w-10 shrink-0">
           <Tip content="Stroke (Alt-click a swatch applies here)">
             <Button
               variant="plain"
@@ -313,7 +314,12 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           </Tip>
         </div>
         <Tip content="Swap fill and stroke (X)">
-          <Button size="sm" variant="ghost" className="w-10 text-xs" onClick={swapFillStroke}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="w-10 shrink-0 text-xs leading-none"
+            onClick={swapFillStroke}
+          >
             ⇄
           </Button>
         </Tip>
@@ -321,7 +327,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 text-xs"
+            className="w-10 shrink-0 text-xs leading-none"
             onClick={() => selected && applyAppearance(defaultAppearance())}
           >
             D

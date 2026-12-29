@@ -151,7 +151,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.animateIcons': true,
   'appearance.tooltipsEnabled': true,
   'appearance.tooltipDelay': 400,
-  'general.omnibarBackdropStyle': 'none',
+  'general.omnibarBackdropStyle': 'theme',
   'general.omnibarBackdropBlur': 12,
   'general.omnibarBackdropColor': '#000000',
   'general.omnibarBackdropOpacity': 45,

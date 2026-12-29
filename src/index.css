@@ -5137,6 +5137,7 @@ html[data-material="liquid-glass"] {
     --material-noise-opacity: 0 !important;
     --dock-blur: 0px !important;
     --overlay-blur: 0px !important;
+    --omnibar-backdrop-filter: none !important;
   }
 }
 html[data-reduce-transparency="on"] {
@@ -5150,6 +5151,7 @@ html[data-reduce-transparency="on"] {
   --dock-blur: 0px !important;
   --dock-background: var(--popover) !important;
   --overlay-blur: 0px !important;
+  --omnibar-backdrop-filter: none !important;
   --sidebar-material-tint: transparent !important;
 }
 @media (prefers-contrast: more) {
