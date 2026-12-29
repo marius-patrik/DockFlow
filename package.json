@@ -45,6 +45,8 @@
     "branches:hygiene": "bun run .dev/scripts/branch-hygiene.ts",
     "version:print": "bun .dev/scripts/app-version.ts",
     "version:stamp": "bun .dev/scripts/app-version.ts --write",
+    "version:check": "bun .dev/scripts/app-version.ts --check",
+    "passkey:verify": "bun .dev/scripts/passkey-verify.ts",
     "github:sync": "bun run .dev/scripts/github-sync-branches.ts",
     "github:protection": "bun run .dev/scripts/branch-protection.ts",
     "prepare": "bun .dev/scripts/install-hooks.ts",

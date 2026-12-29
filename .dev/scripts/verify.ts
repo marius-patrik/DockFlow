@@ -25,7 +25,7 @@ import { checklistDuplicateTitles } from './checklist-duplicate-titles';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
-import { manifestVersions } from './version-manifests';
+import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -135,16 +135,15 @@ if (inSection('docs')) {
 // --- Version manifest drift: one scheme, every manifest in
 // version-manifests.ts carries the root version. ------------------
 if (inSection('docs')) {
-  const versions = manifestVersions(root);
-  const entries = Object.entries(versions);
-  const rootVersion = versions['package.json'];
-  const drift = entries.filter(([, version]) => version !== rootVersion);
+  // Version gate: equality + the semver-sum scheme + bun.lock agreement,
+  // so a uniformly legacy-stamped (0.0.<count>) tree also fails.
+  const check = checkVersionManifests(root);
   record(
     'version manifests unified',
-    drift.length === 0 ? 'pass' : 'fail',
-    drift.length === 0
-      ? `${entries.length} manifests at ${rootVersion}`
-      : drift.map(([manifest, version]) => `${manifest}=${version}`).join(', '),
+    check.problems.length === 0 ? 'pass' : 'fail',
+    check.problems.length === 0
+      ? `${Object.keys(check.versions).length} manifests at ${check.version}`
+      : check.problems.join('; '),
   );
 }
 
