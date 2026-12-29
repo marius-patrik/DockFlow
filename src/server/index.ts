@@ -31,6 +31,7 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
+import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
 
 const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and
@@ -302,6 +303,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/video/')) {
       const response = await handleVideoRequest(request);
+      if (response) return cors(response);
+    }
+
+    if (url.pathname.startsWith('/api/wallpaper/')) {
+      const response = await handleWallpaperRequest(request);
       if (response) return cors(response);
     }
 
