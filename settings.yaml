@@ -2616,10 +2616,10 @@ sections:
         default: false
       - key: terminal.profiles
         label: Terminal profiles
-        description: Named shell profiles, semicolon-separated as name=path [args...], e.g. bash=/bin/bash; zsh login=/bin/zsh -l. Profiles appear in the Terminal panel menu and apply to local terminals.
+        description: Named shell profiles, semicolon-separated as name=path [args...] [cwd=<dir>] [env:KEY=value ...], e.g. bash=/bin/bash; work=/bin/zsh -l cwd=~/work env:EDITOR=vim. Profiles appear in the Terminal panel menu, open as new terminal tabs, and apply to local terminals.
         type: text
         default: ""
-        placeholder: bash=/bin/bash; zsh=/bin/zsh -l
+        placeholder: bash=/bin/bash; work=/bin/zsh -l cwd=~/work env:EDITOR=vim
       - key: terminal.defaultProfile
         label: Terminal default profile
         description: Name of the terminal profile new terminals start with. Empty or unknown names fall back to the Shell setting, then the server default shell.
@@ -2631,6 +2631,28 @@ sections:
         description: Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.
         type: boolean
         default: false
+      - key: terminal.tabTitle
+        label: Terminal tab title
+        description: What terminal tabs show once shell integration (or a native OSC 7) reports the working directory.
+        type: select
+        default: name-cwd
+        options:
+          - label: Name and folder
+            value: name-cwd
+          - label: Name only
+            value: name
+          - label: Folder only
+            value: cwd
+      - key: terminal.commandBlocks
+        label: Terminal command blocks
+        description: Collect finished commands as blocks (command, folder, exit code, duration, output) with copy, re-run and scroll-to actions. Needs shell integration for exit codes and output boundaries.
+        type: boolean
+        default: true
+      - key: terminal.commandHistory
+        label: Terminal command history
+        description: Remember submitted terminal commands per account for the history search in the Terminal panel menu. Stored locally in this browser.
+        type: boolean
+        default: true
       - key: terminal.screenReaderMode
         label: Terminal screen reader mode
         description: Expose terminal rows as text and announce new output to screen readers. On by default because the browser cannot detect a running screen reader; turn off only if terminal output feels slow.

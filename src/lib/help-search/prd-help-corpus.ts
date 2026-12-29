@@ -12,7 +12,7 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '3. Product principles (binding, from Patrik)',
-    body: '1. Discuss dependencies first. Propose options with trade-offs and ask before adding libraries/features. Never pick unilaterally. 2. Everything through the server; client is frontend only. Formula calc, parsing/conversion/export, search, git, DB, AI, browser proxy, heavy renderin',
+    body: '1. Everything through the server; client is frontend only. Formula calc, parsing/conversion/export, search, git, DB, AI, browser proxy, heavy rendering: server. Client renders UI, sends edits, receives results/diffs. Exceptions by design: keychain vault crypto zero-knowledge and ',
   },
   { title: '4. Shell / UX requirements', body: '' },
   { title: '5. Panels / apps', body: '' },
@@ -22,7 +22,7 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '5.2 Code (editor)',
-    body: 'Monaco, per-file Dockview tabs editor:<path, dirty dot, untitled buffer with save-as, no internal header, Save via File menu + Cmd+S, outline/ symbol search via omnibar, reveal requests from sidebar search/outline. LSP slices 1-3 live ADR-0031, contract docs/plans/lsp.md: one',
+    body: 'Monaco, per-file Dockview tabs editor:<path, dirty dot, untitled buffer with save-as, no internal header, Save via File menu + Cmd+S, outline/ symbol search via omnibar, reveal requests from sidebar search/outline. LSP slices 1-3 live ADR-0031, contract .agents/notes/plans/lsp.md',
   },
   {
     title: '5.3 Git / Source Control',
@@ -30,7 +30,7 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '5.4 GitHub',
-    body: 'Full in-app GitHub client docs/plans/github-client.md, docs/parity/github.md: ALL accessible repos paginated with search/sort/filter, repo detail README, files, branches, commits, issues, PRs, Actions runs/jobs, releases, issue/PR view + comment + create + close/reopen + merge, r',
+    body: 'Full in-app GitHub client .agents/notes/plans/github-client.md, .agents/notes/parity/github.md: ALL accessible repos paginated with search/sort/filter, repo detail README, files, branches, commits, issues, PRs, Actions runs/jobs, releases, issue/PR view + comment + create + close',
   },
   {
     title: '5.5 Terminal',
@@ -70,19 +70,19 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '5.13b Image (Photoshop parity)',
-    body: '712-item checklist in docs/parity/photoshop.md compound boxes flip only when every clause verifies; plan+contract docs/plans/photoshop-editor.md panel image, WebGPU tile renderer, server document, latency tiers. Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layer',
+    body: '712-item checklist in .agents/notes/parity/photoshop.md compound boxes flip only when every clause verifies; plan+contract .agents/notes/plans/photoshop-editor.md panel image, WebGPU tile renderer, server document, latency tiers. Patrik chose WebGPU + ag-psd + sharp + custom brus',
   },
   {
     title: '5.13c Vector (Illustrator parity)',
-    body: '714-item checklist in docs/parity/illustrator.md 468 checked / 246 open; core engine §27 scene-graph audit, spatial index, hit test, undo coalescing, conflict/virtualisation/deterministic/performance models, docs/plans/vector-core-engine.md; preferences depth §23 full catalogue/s',
+    body: '718-item checklist in .agents/notes/parity/illustrator.md 491 checked / 227 open; print & prepress depth §21 placement/tiling, screening, summary, presets, flattener preview, Attributes, package links, .agents/notes/plans/vector-print.md; core engine §27 scene-graph audit, spatia',
   },
   {
     title: '5.14 PCB (KiCad parity)',
-    body: '531-item checklist in docs/parity/kicad.md; plan + contract in docs/plans/kicad-editor.md. Patrik approved the recommended stack Clipper2, custom router, ngspice, three.js/OCCT. Slice 1: panel kicad schematic editor place/move/rotate/delete symbols, orthogonal wires, labels, pan/',
+    body: '531-item checklist in .agents/notes/parity/kicad.md; plan + contract in .agents/notes/plans/kicad-editor.md. Patrik approved the recommended stack Clipper2, custom router, ngspice, three.js/OCCT. Slice 1: panel kicad schematic editor place/move/rotate/delete symbols, orthogonal w',
   },
   {
     title: '5.15 CAD (Fusion 360 parity)',
-    body: '718-item checklist in docs/parity/fusion360.md; plan + contract in docs/plans/fusion360-editor.md. Patrik approved the recommended stack OpenCascade server-native, planegcs solver, CalculiX, three.js viewport; ADR-0029. Slice 1: cad panel, sketch line/arc/circle profiles +',
+    body: '718-item checklist in .agents/notes/parity/fusion360.md; plan + contract in .agents/notes/plans/fusion360-editor.md. Patrik approved the recommended stack OpenCascade server-native, planegcs solver, CalculiX, three.js viewport; ADR-0029. Slice 1: cad panel, sketch line/arc/circle',
   },
   {
     title: '5.16 3D Model (Blender parity)',
@@ -90,11 +90,11 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '5.16b Music (Spotify + Apple Music parity)',
-    body: 'Panel music; 488-item checklist in docs/parity/music.md 314 checked / 174 open; plan + contract in docs/plans/music-app.md. Catalogue search MusicBrainz/Deezer/iTunes, LRCLIB lyrics, YouTube matching, magnet/YouTube/HTTP acquisition with rights attestation, client-device',
+    body: 'Panel music; 488-item checklist in .agents/notes/parity/music.md 314 checked / 174 open; plan + contract in .agents/notes/plans/music-app.md. Catalogue search MusicBrainz/Deezer/iTunes, LRCLIB lyrics, YouTube matching, magnet/YouTube/HTTP acquisition with rights attestation, clie',
   },
   {
     title: '5.16c Video (VLC parity)',
-    body: 'Panel video 2026-12-27: Shaka Player HLS+DASH+DRM; hls.js rejected as HLS-only after researched comparison in docs/plans/video-player.md + JASSUB libass-WASM ASS subtitles + WebVTT tracks, transport overlay, toolbar actions, PiP/fullscreen/ rate. Server ffprobe + direct/remux/aud',
+    body: 'Panel video 2026-12-27: Shaka Player HLS+DASH+DRM; hls.js rejected as HLS-only after researched comparison in .agents/notes/plans/video-player.md + JASSUB libass-WASM ASS subtitles + WebVTT tracks, transport overlay, toolbar actions, PiP/fullscreen/ rate. Server ffprobe + direct/',
   },
   {
     title: '5.17 Settings',
@@ -113,27 +113,11 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
     body: 'Secrets in .env, never chat; .env refused by file APIs and ACP fs. Path traversal/symlink guards on all file access; SQLite files confined to data/; ACP fs/terminal confined to project root with env allowlist. DB connection passwords + GitHub token AES-256-GCM encrypted at rest;',
   },
   {
-    title: '9. Roadmap',
-    body: '1. Finish + release Patrik 2026-12-28: drain everything started, dev green, live client verified, main release. GitHub device-flow login is verified working 2026-12-27. 2. Chat provider key — Patrik adds key to .env; verify models + streaming end-to-end. ACP real agents once CLIs',
+    title: '9. Performance requirements',
+    body: 'Patrik: everything too slow; lag/input latency prioritised over load time. No performance budgets Patrik 2026-12-29: budgets are arbitrary numbers — do the best, measure, report the real numbers. Panel open instant from idle-prefetched chunk; shell interactive fast; initial bundl',
   },
   {
-    title: '9.5 Performance requirements (2026-12-27)',
-    body: 'Patrik: everything too slow; lag/input latency prioritised over load time. Budgets: typing/omnibar/tab switch < 50 ms to paint; panel open instant from idle-prefetched chunk; shell interactive < 2 s; initial initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip',
-  },
-  {
-    title: '10. Non-goals',
-    body: 'Electron. Supabase. Public/multi-tenant SaaS. Pop-out windows. Forging DRM licences / bypassing CDM attestation impossible, not just unwanted. VBA macro execution parity is tracked in parity docs as a status item, not promised. Resurrecting removed panels §5.18 without Patrik ask',
-  },
-  {
-    title: 'Sheet',
-    body: 'Spreadsheet app Univer grid, server calculation + xlsx via ExcelJS, Postgres persistence, MCP tools. Contract: docs/plans/sheet-app.md; parity: docs/parity/sheet.md. Slice 1 landed 2026-12-27.',
-  },
-  {
-    title: '11. Open questions',
-    body: 'Whether .md/.txt/.html opening in Document not Code is wanted. Toolbar-actions element missing from default layout — wanted back? Audit 2026-12-27 docs/AUDIT.md: browser tab load failure, security items, spacing leftovers, perf — fix order proposed there. Audit test accounts in D',
-  },
-  {
-    title: '5.12 Sheet (Excel parity) — planned',
-    body: 'Not built. 854-item checklist in docs/parity/sheet.md. Stack choice pending Patrik Univer recommended vs FortuneSheet vs custom; server-side formula engine + xlsx parse/export per ADR-0017/0021.',
+    title: '10. Scope boundaries',
+    body: 'Native shell is Tauri apps/native/; database is plain PostgreSQL; deployment is per-account self-hosting; windows live in the dockable shell. DRM content plays through licensed paths; VBA macro execution parity is tracked as a status item in the parity checklists. The panel set i',
   },
 ];

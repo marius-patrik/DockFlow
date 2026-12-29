@@ -105,7 +105,11 @@ export function judgeBiomeIgnores(
 ): BiomeIgnoreVerdict {
   const key = (e: BiomeIgnoreEntry) => `${e.file}\0${e.rule}\0${e.reason}`;
   const remaining = new Map<string, BiomeIgnoreEntry[]>();
-  for (const e of allowlist) remaining.set(key(e), [...(remaining.get(key(e)) ?? []), e]);
+  for (const e of allowlist)
+    remaining.set(key(e), [
+      ...(remaining.get(key(e)) ?? []),
+      ...Array.from({ length: e.count ?? 1 }, () => e),
+    ]);
   const justified: BiomeIgnoreEntry[] = [];
   const unlisted: BiomeIgnoreEntry[] = [];
   for (const e of found) {
