@@ -50,6 +50,7 @@ import {
 } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { buildPanelMenuActions } from '@/lib/discoverability/build-panel-menu-actions';
 import {
   getLastEditable,
   insertIntoEditable,
@@ -315,12 +316,12 @@ export function MenubarElement() {
       id: 'view.panels',
       label: 'Panels',
       icon: LayoutGrid,
-      submenu: PANEL_IDS.map((id) => ({
-        id: `view.panel.${id}`,
-        label: panelTitle(id),
-        checked: activePanelId === id,
-        onSelect: () => openPanel(id),
-      })),
+      submenu: buildPanelMenuActions({
+        panelIds: PANEL_IDS,
+        title: panelTitle,
+        open: (id) => openPanel(id as (typeof PANEL_IDS)[number]),
+        activeId: activePanelId,
+      }),
     },
     {
       id: 'view.edit-shell-layout',

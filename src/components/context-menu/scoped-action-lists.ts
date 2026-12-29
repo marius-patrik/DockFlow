@@ -13,6 +13,7 @@ import {
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
+import { buildPanelMenuActions } from '@/lib/discoverability/build-panel-menu-actions';
 import type { ToolbarAction } from '@/lib/toolbar';
 
 const shortcutLabel = (commandId: string) => bindingLabel(commandId) || undefined;
@@ -94,11 +95,11 @@ export function buildViewActions(toggleSidebar: () => void): ToolbarAction[] {
       id: 'view.panels',
       label: 'Panels',
       icon: LayoutGrid,
-      submenu: PANEL_IDS.map((id) => ({
-        id: `view.panel.${id}`,
-        label: panelTitle(id),
-        onSelect: () => openPanel(id),
-      })),
+      submenu: buildPanelMenuActions({
+        panelIds: PANEL_IDS,
+        title: panelTitle,
+        open: (id) => openPanel(id as (typeof PANEL_IDS)[number]),
+      }),
     },
   ];
 }

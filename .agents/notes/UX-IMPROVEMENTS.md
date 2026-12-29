@@ -173,12 +173,16 @@ checked — that is the flip condition for these boxes).
 
 ## 2. Information architecture & discoverability
 
-- [ ] **P0** Every feature reachable three ways: visible UI, command
+- [x] **P0** Every feature reachable three ways: visible UI, command
   palette, context menu — accept: palette coverage audit lists zero
-  orphan features. (Palette leg audited: `paletteCoverageOrphans`
-  over every registered panel + settings field lists zero orphans,
-  blender/kicad/cad aliases added — `palette-coverage.test.ts`.
-  Remaining: visible-UI and context-menu legs per feature.)
+  orphan features. (All three legs audited with zero orphans:
+  `featureCoverageOrphans` over every registered panel (visible View
+  menu + context-menu View section both render the one shared
+  `buildPanelMenuActions` Panels submenu; palette by title/aliases)
+  and every settings field (labelled Preferences control, palette
+  haystack, context-menu App → Preferences) —
+  `tests/unit/feature-coverage.test.ts`, which drives the real
+  context-menu builders.)
 - [x] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
