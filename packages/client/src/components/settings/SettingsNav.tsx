@@ -38,9 +38,9 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
             aria-current={item.active || undefined}
             className={cn(
               'flex w-full items-center justify-start gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
-              item.active
-                ? 'bg-accent font-medium text-accent-foreground'
-                : 'text-muted-foreground',
+              // Active fill/weight/colour come from the one highlight
+              // token via aria-current (index.css highlight system).
+              !item.active && 'text-muted-foreground',
             )}
             onClick={item.onSelect}
             onMouseEnter={item.prefetch}

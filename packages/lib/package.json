@@ -10,6 +10,14 @@
       "types": "./src/plugin/index.ts",
       "default": "./src/plugin/index.ts"
     },
+    "./parse-yaml": {
+      "types": "./src/parse-yaml.ts",
+      "default": "./src/parse-yaml.ts"
+    },
+    "./stringify-yaml": {
+      "types": "./src/stringify-yaml.ts",
+      "default": "./src/stringify-yaml.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -20,6 +28,7 @@
   },
   "dependencies": {
     "@standard-schema/spec": "1.1.0",
-    "cordis": "4.0.0-rc.16"
+    "cordis": "4.0.0-rc.16",
+    "yaml": "2.9.1"
   }
 }

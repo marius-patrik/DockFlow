@@ -73,9 +73,9 @@ updated: 2026-12-29
 | 35. Replace catalogue floors with ID-set checks | P1 | no | — | .dev/tests/unit/ | 343 length floors; assert exact ID sets, uniqueness and handler resolution · Issue #206 |
 | 36. Delete stale settings.json schema duplicate | P1 | no | — | settings.json, .dev/tests/unit/ | 408-key stale duplicate ships in archive; settings.yaml only, tests/package-server use YAML · Issue #206 |
 | 37. Strangler package and plugin extraction | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md`, `.agents/notes/plans/cordis-plugin-system.md` | Approved programme; extract app by app riding other work, make each a plugin while extracting · Issue #319, Issue #570 |
-| 38. Extract shared core package from client | P1 | no | — | packages/ | Server imports client 1143x, engines+db in client; core package, server-side processing · Issue #206 |
+| 38. Extract shared core package from client | P1 | yes | `agent/annie-even-38-40` | packages/ | Server imports client 1143x, engines+db in client; core package, server-side processing · Branch: yaml helpers canonical in @dockflow/lib (client shims), client depends on lib, import-boundaries core zone gate · Issue #206 |
 | 39. Scope localStorage keys per account | P1 | no | — | packages/client/src/ | 51 unscoped literal keys, 184 setItem lines; scoped mirror + Postgres, raw-write gate · Issue #206 |
-| 40. Migrate selected surfaces to highlight token | P1 | no | — | packages/client/src/ | 302 bg-accent lines, ~79 selected/active; highlight utility + gate · Issue #206 |
+| 40. Migrate selected surfaces to highlight token | P1 | yes | `agent/annie-even-38-40` | packages/client/src/ | 302 bg-accent lines, ~79 selected/active; highlight utility + gate · Branch: SettingsNav, open-editors and PCB board lists paint via aria-current/data-highlight-active only · Issue #206 |
 | 41. Triage silent catch and fire-and-forget | P1 | no | — | packages/ | 249 empty catch, 317 catch-to-empty, 1181 void promises; surface or reason-comment gate · Issue #206 |
 | 42. Gate one function per file convention | P1 | no | — | .dev/scripts/ | 979 files export >1 function, 384 part-NN files; scanner with defined scope + burn-down · Issue #206 |
 | 43. Migrate legacy serial PKs to UUIDv7 | P1 | no | — | packages/client/src/db/tables/ | 33/62 tables serial, db-audit allowlist to zero · Issue #305 |
