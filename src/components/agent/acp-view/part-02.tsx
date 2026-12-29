@@ -20,9 +20,9 @@ import {
   type AgentNotificationKind,
   resolveAgentNotification,
 } from '@/lib/agent-notifications/resolve-agent-notification';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
+import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { formatCount } from '@/lib/number-format/format-count';
 import { permissionDecisionRecord } from '@/lib/panel-ux/permission-decision-record';
 import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
@@ -79,7 +79,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       kind,
       documentHidden: typeof document !== 'undefined' && document.hidden,
       panelActive: useAppStore.getState().activePanelId === 'agent',
-    enabled: backgroundNotificationSettings().enabled,
+      enabled: backgroundNotificationSettings().enabled,
     });
     if (!decision) return;
     toast.add({

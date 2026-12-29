@@ -17,8 +17,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { buildBackgroundTaskToast } from '@/lib/background-notifications/build-background-task-toast';
 import { resolveBackgroundTaskNotifications } from '@/lib/background-notifications/resolve-background-task-notifications';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { openPanel } from '@/lib/layout/panels';
+import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import {
