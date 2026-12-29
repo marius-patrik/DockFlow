@@ -164,14 +164,14 @@ export function WorkspaceInvites() {
                 <Button
                   variant="row"
                   size="none"
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
                   aria-pressed={selected?.id === workspace.id}
                   onClick={() => {
                     setSelectedId(workspace.id);
                     setCreatedLink(null);
                   }}
                 >
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 text-left">
                     <span className="block truncate text-sm font-medium">{workspace.name}</span>
                     <span className="block truncate text-sm text-muted-foreground">
                       {workspace.slug}
@@ -258,7 +258,7 @@ export function WorkspaceInvites() {
                       aria-label={t('workspaces.inviteRole')}
                       className="w-32"
                     >
-                      <SelectValue />
+                      <SelectValue>{t(`workspaces.roles.${inviteRole}`)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {selectedRole === 'owner' ? (

@@ -86,12 +86,12 @@ export function SshIdentitySettings() {
   };
 
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 gap-3">
       <div>
         <h3 className="text-sm font-medium">{t('sshIdentity.title')}</h3>
         <p className="text-sm text-muted-foreground">{t('sshIdentity.description')}</p>
       </div>
-      <label htmlFor="ssh-identity-config" className="grid gap-1 text-xs">
+      <label htmlFor="ssh-identity-config" className="grid min-w-0 gap-1 text-xs">
         {t('sshIdentity.config')}
         <Textarea
           id="ssh-identity-config"
@@ -100,10 +100,10 @@ export function SshIdentitySettings() {
           value={configText}
           onChange={(event) => setConfigText(event.target.value)}
           rows={6}
-          className="font-mono text-xs"
+          className="w-full min-w-0 font-mono text-xs"
         />
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           disabled={saveConfig.isPending}
@@ -149,6 +149,7 @@ export function SshIdentitySettings() {
         )}
         <div className="flex gap-2">
           <Input
+            className="min-w-0 flex-1"
             aria-label={t('sshIdentity.keyName')}
             placeholder="id_work"
             value={keyName}
@@ -202,7 +203,7 @@ export function SshConfigImportDialog({
             value={configText}
             onChange={(event) => setConfigText(event.target.value)}
             rows={10}
-            className="font-mono text-xs"
+            className="w-full min-w-0 font-mono text-xs"
           />
         </div>
         <DialogFooter>

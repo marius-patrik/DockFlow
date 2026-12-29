@@ -63,6 +63,9 @@ const AuthDialog = lazy(() =>
 const InviteAcceptDialog = lazy(() =>
   import('@/components/InviteAcceptDialog').then((m) => ({ default: m.InviteAcceptDialog })),
 );
+const ManageHostsHost = lazy(() =>
+  import('@/components/HostSwitcher').then((m) => ({ default: m.ManageHostsHost })),
+);
 const ClipboardManagerDialog = lazy(() =>
   import('@/components/ClipboardManager').then((m) => ({ default: m.ClipboardManagerDialog })),
 );
@@ -744,6 +747,7 @@ function LazyDialogs({
       {everPalette ? <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} /> : null}
       {everAuth ? <AuthDialog /> : null}
       <InviteAcceptDialog />
+      <ManageHostsHost />
     </Suspense>
   );
 }

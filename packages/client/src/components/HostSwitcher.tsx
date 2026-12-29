@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
@@ -142,54 +142,73 @@ export function HostSwitcher() {
  */
 export function AccountHostMenu() {
   const { t, session, list, setActive } = useHosts();
-  const [manageOpen, setManageOpen] = useState(false);
   const placedInBar = useAppStore((state) =>
     isShellElementVisible(state.shellLayout, 'host-switcher'),
   );
   if (!session || !list.data || placedInBar) return null;
   const active = list.data.hosts.find((host) => host.id === list.data.activeId);
   return (
-    <>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          {active?.kind === 'ssh' ? <Server className="size-4" /> : <Monitor className="size-4" />}
-          {t('hosts.switch')}
-          <span className="ml-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent>
-          <DropdownMenuRadioGroup
-            value={String(list.data.activeId)}
-            onValueChange={(value) =>
-              setActive.mutate({ hostId: value === 'local' ? 'local' : Number(value) })
-            }
-          >
-            {list.data.hosts.map((host) => (
-              <DropdownMenuRadioItem key={String(host.id)} value={String(host.id)}>
-                {host.kind === 'ssh' ? <Server /> : <Monitor />}
-                {host.name}
-                {host.hostname ? (
-                  <span className="text-muted-foreground">
-                    {host.username ? `${host.username}@` : ''}
-                    {host.hostname}
-                  </span>
-                ) : null}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => openPanel('remote')}>
-            <Settings2 />
-            {t('remote.title')}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setManageOpen(true)}>
-            <Settings2 />
-            {t('hosts.manage')}
-          </DropdownMenuItem>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-      <ManageHostsDialog open={manageOpen} onOpenChange={setManageOpen} hosts={list.data.hosts} />
-    </>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>
+        {active?.kind === 'ssh' ? <Server className="size-4" /> : <Monitor className="size-4" />}
+        {t('hosts.switch')}
+        <span className="ml-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuRadioGroup
+          value={String(list.data.activeId)}
+          onValueChange={(value) =>
+            setActive.mutate({ hostId: value === 'local' ? 'local' : Number(value) })
+          }
+        >
+          {list.data.hosts.map((host) => (
+            <DropdownMenuRadioItem key={String(host.id)} value={String(host.id)}>
+              {host.kind === 'ssh' ? <Server /> : <Monitor />}
+              {host.name}
+              {host.hostname ? (
+                <span className="text-muted-foreground">
+                  {host.username ? `${host.username}@` : ''}
+                  {host.hostname}
+                </span>
+              ) : null}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => openPanel('remote')}>
+          <Settings2 />
+          {t('remote.title')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => openManageHostsDialog()}>
+          <Settings2 />
+          {t('hosts.manage')}
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
+}
+
+const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
+
+function openManageHostsDialog(): void {
+  window.dispatchEvent(new CustomEvent(MANAGE_HOSTS_EVENT));
+}
+
+/**
+ * App-level host for the manage-hosts dialog: the account-menu copy
+ * unmounts when its dropdown closes, so the dialog state lives here
+ * (mounted once in App) and menu items dispatch an event.
+ */
+export function ManageHostsHost() {
+  const { session, list } = useHosts();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(MANAGE_HOSTS_EVENT, onOpen);
+    return () => window.removeEventListener(MANAGE_HOSTS_EVENT, onOpen);
+  }, []);
+  if (!session || !list.data) return null;
+  return <ManageHostsDialog open={open} onOpenChange={setOpen} hosts={list.data.hosts} />;
 }
 
 function ManageHostsDialog({
@@ -247,7 +266,7 @@ function ManageHostsDialog({
     const required = key === 'name' || key === 'hostname' || key === 'port';
     const error = errorFor(key);
     return (
-      <label htmlFor={`host-${key}`} className="grid gap-1 text-xs">
+      <label htmlFor={`host-${key}`} className="grid min-w-0 gap-1 text-xs">
         <span>
           {label}
           {required ? <RequiredMark /> : null}
@@ -285,17 +304,17 @@ function ManageHostsDialog({
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="[&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle>{t('hosts.manage')}</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-2">
+        <div className="grid min-w-0 gap-2">
           {hosts
             .filter((host) => host.kind === 'ssh')
             .map((host) => (
               <div key={String(host.id)} className="flex items-center gap-2 text-sm">
                 <Server className="size-4" />
-                <span className="flex-1 truncate">
+                <span className="min-w-0 flex-1 truncate">
                   {host.name} · {host.username ? `${host.username}@` : ''}
                   {host.hostname}
                   {host.port !== 22 ? `:${host.port}` : ''}
@@ -317,7 +336,7 @@ function ManageHostsDialog({
               </div>
             ))}
           <FormErrorSummary errors={formErrors} />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
             {field('name', t('hosts.name'), 'server')}
             {field('hostname', t('hosts.hostname'), 'host.example')}
             {field('username', t('hosts.username'), 'username')}
@@ -325,7 +344,7 @@ function ManageHostsDialog({
             {field('defaultPath', t('hosts.defaultPath'), '~/projects')}
           </div>
         </div>
-        <div className="max-h-[50vh] overflow-y-auto pr-1">
+        <div className="max-h-[50vh] min-w-0 overflow-x-hidden overflow-y-auto pr-1">
           <SshIdentitySettings />
         </div>
         <DialogFooter>
