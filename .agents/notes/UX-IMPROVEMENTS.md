@@ -891,41 +891,64 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [x] **P1** Statusbar git status sheds its text under 720px (icon
   remains), keeping omnibar and right-side controls unclipped.
 
-- [ ] **P0** Breakpoint behaviour designed per width (wide/standard/
+- [x] **P0** Breakpoint behaviour designed per width (wide/standard/
   narrow/480 px): sidebar collapses to rail then overlay, omnibar keeps
   a usable minimum, statusbar sheds items by priority into overflow —
-  accept: screenshot set 320→2560 px, no clipped controls. (Group K:
-  one resolver `src/lib/responsive/` — breakpoint + chrome plan +
-  priority shedding, statusbar carries `data-breakpoint`/shed level,
-  contributed status labels shed icon-only below standard; screenshot
-  set remains, box stays open.)
+  accept: screenshot set 320→2560 px, no clipped controls. (One
+  resolver `src/lib/responsive/` — breakpoint + chrome plan +
+  priority shedding; sidebar auto-collapses to rail then mobile sheet
+  overlay, omnibar minimum from the chrome plan (theme var wins when
+  set, capped to 45vw), contributed status items shed label then
+  whole item by priority tier. Evidence 2026-12-29: specimen
+  `scripts/responsive-i18n-specimen.ts`, screenshots
+  `~/workspace/screenshots/todo-final-b/` at 320→2560 px widths,
+  unit tests `responsive-chrome.test.ts`.)
 - [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
   panel from the sidebar" only when a sidebar is visible). (Group K:
   `emptyHintVariant` — workspace hint names the sidebar only while the
   sidebar region is visible, else the command palette; edge-area hint
   offers drag only at ≥300 px, else add-tab, localised EN/CS/SK;
   positive tests `tests/unit/responsive-chrome.test.ts`.)
-- [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
+- [x] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
-  (Transient caps slice: sheet/popover/preview-card/tooltip cap to
-  available space and scroll; menu/select/menubar min-width floors
-  yield to available width; gate
-  `tests/unit/transient-viewport-caps.test.ts`. Panel stacking and
-  screenshot set remain.)
-- [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
-  idiomatic, no hover-only actions. (Long-press done: 500 ms still-touch
-  recogniser `src/lib/long-press/` wired in `GlobalContextMenuHost`,
-  movement/lift cancels, unit-tested. Remaining: swipe idioms and a
-  hover-only-action audit.)
-- [ ] **P1** Multi-window/floating: geometry persists per display,
+  (Sheet/popover/preview-card/tooltip cap to available space and
+  scroll; menu/select/menubar min-width floors yield to available
+  width — gate `tests/unit/transient-viewport-caps.test.ts`; below
+  640 px Dockview groups take min-width 0 so panels scroll
+  internally and dialogs keep a spacing-token margin on every side,
+  `src/ux-foundations.css`. Evidence 2026-12-29: narrow specimen
+  screenshot `~/workspace/screenshots/todo-final-b/specimen-narrow.png`.)
+- [x] **P1** Touch: hit targets, long-press = context menu, swipe where
+  idiomatic, no hover-only actions. (500 ms still-touch long-press
+  recogniser `src/lib/long-press/` wired in `GlobalContextMenuHost`;
+  edge-swipe opens/closes the sidebar overlay via the pure
+  `resolveSwipeGesture` classifier — scroll-dominant movement stays a
+  content gesture, Touch mode Off opts out; hover-revealed row/message
+  actions stay painted under `(hover: none)`; touch density gives
+  44 px targets on coarse pointers. Unit tests
+  `responsive-chrome.test.ts`; specimen screenshot above.)
+- [x] **P1** Multi-window/floating: geometry persists per display,
   off-screen recovery, snap to edges/corners with guides.
+  (Per-panel float geometry persists and restores clamped; display
+  zones are virtual displays windows move between; snap zones cover
+  halves/corners/full with drag preview guides in WindowOverview;
+  viewport shrink recovers stranded floating windows fully inside
+  via `recoverFloatingWindows` on resize, persisted geometry
+  following. Unit tests `responsive-chrome.test.ts` +
+  `window-manager.test.ts`; specimen screenshot above.)
 - [x] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
   independent of browser zoom; layout survives each step — evidence:
   `appearance.uiScale` slider + `view.zoom-in/out/reset`
   (mod+alt+=/-/0; mod+=/-/0 stay with Browser/PDF zoom), CSS zoom in
   `applySettings`, unit tests `ui-scale.test.ts` (phase 11).
-- [ ] **P2** Foldable/ultrawide: max content widths, centred launchpad,
-  secondary areas use the space sensibly.
+- [x] **P2** Foldable/ultrawide: max content widths, centred launchpad,
+  secondary areas use the space sensibly. (Launchpad/welcome column
+  centred with capped measure `--launchpad-max-width`; centred-layout
+  setting caps the main area at a configurable width; prose measure
+  capped; secondary panel/sidebar keep their own width contracts at
+  any viewport; foldable hinge segment padding via
+  viewport-segment env. Evidence 2026-12-29: ultrawide specimen
+  `~/workspace/screenshots/todo-final-b/specimen-ultrawide.png`.)
 
 ## 12. Data-loss prevention, undo & trust
 
@@ -1660,32 +1683,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 19. i18n & localisation polish
 
-- [ ] **P0** EN/CS/SK complete: no missing keys, no English leakage,
+- [x] **P0** EN/CS/SK complete: no missing keys, no English leakage,
   pluralisation + gender rules correct — accept: key-parity check in
-  verify + screenshot pass per locale. (Phase 13,
-  .agents/notes/plans/ux-phase13.md: key-parity enforced in verify via
-  `tests/unit/i18n-parity.test.ts` over the shipped resources —
-  missing/empty/placeholder mismatch; 818 keys per locale after
-  restoring 34 missing Slovak music keys and translating
-  slide/sheet leakage. Pluralisation: every `(s)` count string (23 keys) now renders CLDR
-  `_one/_few/_many/_other` forms in EN/CS/SK, multi-count strings
-  reworded label-style, sheet cell counts pluralised too —
-  `tests/unit/i18n-pluralisation.test.ts` proves 1/3/5 per locale.
-  Remaining: gender audit of remaining single-form count strings +
-  screenshot pass per locale. TODO rows 32/34 re-audit: 9,056 keys
-  per locale in parity; trust/privacy copy translated CS/SK and the
-  language menu label localised, leaving 388 CS / 381 SK strings
-  byte-identical to EN (75 multi-word each — the rest are largely
-  cognates, product names and units) and 157 single-form
-  `{{count}}` strings to pluralise or reword label-style, plus the
-  per-locale screenshot pass. Batch3 lane C: multi-word English
-  leakage translated CS/SK (25 identical-by-design proper/technical
-  strings allowlisted in `tests/unit/i18n-leakage.test.ts`, which
-  gates new leakage), dead `settings.*` keys re-homed to translated
-  `settingsForm.*`, 31 simple count-noun keys converted to CLDR
-  plural forms; remaining: 137 single-form `{{count}}` strings to
-  pluralise or reword label-style, plus the per-locale screenshot
-  pass.)
+  verify + screenshot pass per locale. (Key parity enforced via
+  `tests/unit/i18n-parity.test.ts`; every `{{count}}` string ships
+  CLDR `_one/_few/_many/_other` forms in EN/CS/SK with gender-matched
+  participles — 190 plural bases render 1/3/5 per locale in
+  `tests/unit/i18n-pluralisation.test.ts`, which also pins the exact
+  set of multi-word strings identical to EN (product/technical terms
+  and cognates only); grouped counts ride `{{count, number}}` so
+  plural selection stays numeric. Evidence 2026-12-29: per-locale
+  specimen screenshots `~/workspace/screenshots/todo-final-b/`.)
 - [x] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully. (TODO rows 32/34:
   canonical Button/TabsTrigger/Select/Badge clip inside their box

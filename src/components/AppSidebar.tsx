@@ -1,7 +1,9 @@
+import * as React from 'react';
 import { PinnedActivityBar } from '@/components/PinnedApps';
 import { ShellRegion } from '@/components/ShellLayout';
 import { Sidebar, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { useKeyCommand } from '@/lib/keybindings';
+import { resolveSwipeGesture } from '@/lib/responsive/resolve-swipe-gesture';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
@@ -15,7 +17,15 @@ import { useAppStore } from '@/store/app-store';
  * or swaps this sidebar.
  */
 export function AppSidebar() {
-  const { toggleSidebar, state: sidebarState, setOpen } = useSidebar();
+  const {
+    toggleSidebar,
+    state: sidebarState,
+    setOpen,
+    isMobile,
+    openMobile,
+    setOpenMobile,
+  } = useSidebar();
+  const touchMode = useSetting<string>('appearance.touchMode');
   const titlebarPlacement = useSetting<string>('appearance.titlebarPlacement');
   const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
@@ -69,6 +79,40 @@ export function AppSidebar() {
     defaultBinding: 'mod+b',
     handler: toggleSidebar,
   });
+
+  // Touch edge-swipe (UX §11): swipe in from the sidebar's window
+  // edge opens the overlay, swipe back closes it. Classification is
+  // the pure resolver (scroll-dominant movement never triggers);
+  // Touch mode Off opts out with the rest of the touch surface.
+  const sidebarSide = sidebar.side;
+  React.useEffect(() => {
+    if (!isMobile || touchMode === 'off') return;
+    let start: { x: number; y: number } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.changedTouches[0];
+      start = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const touch = event.changedTouches[0];
+      if (!start || !touch) return;
+      const gesture = resolveSwipeGesture({
+        start,
+        end: { x: touch.clientX, y: touch.clientY },
+        viewportWidthPx: window.innerWidth,
+        sidebarSide,
+        sidebarOpen: openMobile,
+      });
+      start = null;
+      if (gesture === 'open-sidebar') setOpenMobile(true);
+      if (gesture === 'close-sidebar') setOpenMobile(false);
+    };
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [isMobile, touchMode, sidebarSide, openMobile, setOpenMobile]);
 
   // Clicking empty space in the collapsed (icon) sidebar expands it.
   const expandOnEmptyClick = (event: React.MouseEvent) => {

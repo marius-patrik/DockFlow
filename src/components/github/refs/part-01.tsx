@@ -348,9 +348,9 @@ export function ProtectionDialog({
         ) : data?.protected ? (
           <dl className="grid gap-1 text-sm">
             <p>
-              {t('repository.refs.requiredReviews', {
-                count: data.requiredReviews?.count ?? t('repository.refs.none'),
-              })}
+              {data.requiredReviews
+                ? t('repository.refs.requiredReviews', { count: data.requiredReviews.count })
+                : t('repository.refs.requiredReviewsNone')}
             </p>
             <p>
               {t('repository.refs.statusChecks', {

@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { localeDirection } from '@/lib/layout-direction/resolve-layout-direction';
+import { formatCount } from '@/lib/number-format/format-count';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:
@@ -42,7 +43,15 @@ void i18n.use(initReactI18next).init({
   resources: {},
   lng: detectedLanguage ?? 'en',
   fallbackLng: 'en',
-  interpolation: { escapeValue: false },
+  interpolation: {
+    escapeValue: false,
+    // `{{count, number}}` keeps count numeric for CLDR plural
+    // selection while grouping digits in the active locale (UX §19).
+    format: (value: unknown, format: string | undefined, lng: string | undefined) =>
+      format === 'number' && typeof value === 'number'
+        ? formatCount(value, lng ?? 'en')
+        : String(value ?? ''),
+  },
 });
 
 /** Resolves once the detected locale + English fallback are registered. */

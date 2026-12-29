@@ -81,3 +81,69 @@ describe('emptyHintVariant', () => {
     );
   });
 });
+
+import { resolveSwipeGesture } from '../../src/lib/responsive/resolve-swipe-gesture';
+import { clampWindowRect } from '../../src/lib/window-manager/snap-rect';
+
+describe('resolveSwipeGesture (UX §11 touch)', () => {
+  const base = { viewportWidthPx: 480, sidebarSide: 'left' as const, sidebarOpen: false };
+  test('edge swipe inward opens, swipe back closes', () => {
+    expect(resolveSwipeGesture({ ...base, start: { x: 8, y: 300 }, end: { x: 120, y: 310 } })).toBe(
+      'open-sidebar',
+    );
+    expect(
+      resolveSwipeGesture({
+        ...base,
+        sidebarOpen: true,
+        start: { x: 220, y: 300 },
+        end: { x: 90, y: 305 },
+      }),
+    ).toBe('close-sidebar');
+    expect(
+      resolveSwipeGesture({
+        viewportWidthPx: 480,
+        sidebarSide: 'right',
+        sidebarOpen: false,
+        start: { x: 472, y: 300 },
+        end: { x: 360, y: 300 },
+      }),
+    ).toBe('open-sidebar');
+  });
+
+  test('scrolling and mid-screen swipes stay content gestures', () => {
+    expect(
+      resolveSwipeGesture({ ...base, start: { x: 8, y: 300 }, end: { x: 40, y: 520 } }),
+    ).toBeNull();
+    expect(
+      resolveSwipeGesture({ ...base, start: { x: 240, y: 300 }, end: { x: 380, y: 300 } }),
+    ).toBeNull();
+    expect(
+      resolveSwipeGesture({ ...base, start: { x: 8, y: 300 }, end: { x: 40, y: 300 } }),
+    ).toBeNull();
+  });
+});
+
+describe('floating window off-screen recovery (UX §11)', () => {
+  test('a rect stranded outside a shrunken viewport clamps fully inside', () => {
+    const viewport = { x: 0, y: 0, width: 800, height: 600 };
+    expect(clampWindowRect({ x: 1400, y: 900, width: 640, height: 480 }, viewport)).toEqual({
+      x: 160,
+      y: 120,
+      width: 640,
+      height: 480,
+    });
+    expect(clampWindowRect({ x: -500, y: -300, width: 2000, height: 1200 }, viewport)).toEqual({
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 600,
+    });
+    // Already-visible geometry is untouched (per-display persistence).
+    expect(clampWindowRect({ x: 40, y: 30, width: 500, height: 400 }, viewport)).toEqual({
+      x: 40,
+      y: 30,
+      width: 500,
+      height: 400,
+    });
+  });
+});

@@ -371,7 +371,7 @@ export function GlobalSearch({
             <>
               <p className="px-2 py-1 text-xs text-muted-foreground">
                 {t('repository.globalSearch.resultsCount', {
-                  count: formatCount(results.data.total, i18n.language),
+                  count: results.data.total,
                 })}
                 {results.data.incomplete ? t('repository.globalSearch.incomplete') : ''}
               </p>
