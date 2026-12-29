@@ -1,16 +1,16 @@
 ---
 title: Auth requirements
-status: implemented for email/password, TOTP, passkeys, and GitHub device flow; Google/Apple deferred
+status: implemented for email/password, TOTP, passkeys, and GitHub device flow + PAT; Google/Apple deferred
 updated: 2026-12-29
 ---
 
 # Auth
 
 Status: implemented for email/password, two-factor, passkey sign-in,
-and the GitHub `gh` device flow (PRD §7). The GitHub own-OAuth-app and
-personal-access-token options, Google sign-in, and Apple sign-in are
-backlog or deferred direction, enabled by host configuration when they
-land.
+and the GitHub `gh` device flow plus personal-access-token option
+(PRD §7). The GitHub own-OAuth-app option is separate TODO work;
+Google sign-in and Apple sign-in are deferred direction, enabled by
+host configuration when they land.
 
 ## Purpose
 
@@ -36,10 +36,16 @@ authentication.
   deployment's trusted HTTPS origin or a localhost `PUBLIC_URL`, with
   explicit env validated fail-closed; the client shows passkey UI
   only on origins the ceremony accepts.
-- GitHub connection supports all options as direction: the `gh` CLI
-  device flow is live today with no OAuth app needed; an own OAuth
-  app (service scopes, account linking) and a personal access token
-  option are backlog. The connected account drives the Repository
+- GitHub connection supports all options: the `gh` CLI device flow
+  is live with no OAuth app needed and stays a supported option
+  alongside the personal-access-token option (also live) and an own
+  OAuth app (separate TODO). The device-flow option is
+  host-configurable: `DOCKFLOW_GITHUB_DEVICE_FLOW=off` disables it
+  (status reports `deviceFlowEnabled=false`, start fails closed),
+  `GH_BIN` moves the binary, `GITHUB_DEVICE_SCOPES` replaces the
+  extra scopes requested, and `GITHUB_DEFAULT_HOSTNAME` sets the
+  connect dialog's starting host (GHES). Invalid values fail closed
+  naming the variable. The connected account drives the Repository
   client and repo selector.
 - Google (Drive/Calendar/Gmail read scopes) and Apple providers are
   wired and enabled by host configuration; both stay deferred. Apple

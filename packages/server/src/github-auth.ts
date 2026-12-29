@@ -15,6 +15,13 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
+import { deviceFlowError } from './github-device-flow/device-flow-error';
+import { ghEnvironment } from './github-device-flow/gh-environment';
+import { parseDeviceFlowOutput } from './github-device-flow/parse-device-flow-output';
+import {
+  type GithubDeviceFlowConfig,
+  resolveDeviceFlowConfig,
+} from './github-device-flow/resolve-device-flow-config';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { stripAnsiEscapes } from './strip-ansi-escapes';
 
@@ -51,7 +58,11 @@ import { stripAnsiEscapes } from './strip-ansi-escapes';
  * data/ is not in the repo .gitignore, so a `*` .gitignore is dropped
  * into data/gh/ on first use to keep tokens out of git.
  *
- * Binary: GH_BIN env override, default /usr/bin/gh.
+ * Binary: GH_BIN env override, default /usr/bin/gh. The option is
+ * host-configurable (enable/disable, binary, extra scopes, default
+ * hostname) via resolve-device-flow-config.ts; status reports
+ * `deviceFlowEnabled` so clients can offer the other sign-in
+ * options when a host turns this one off.
  */
 
 const ROOT = process.cwd();
@@ -60,9 +71,6 @@ const GH_HOSTNAME = GITHUB_DOTCOM;
 const CODE_LIFETIME_MS = 15 * 60 * 1000;
 /** How long `start` waits for gh to print the one-time code. */
 const CODE_WAIT_MS = 45 * 1000;
-// project: ProjectV2 GraphQL (list/read needs read:project, the
-// project mutations need project) refuses tokens without it.
-const GH_EXTRA_SCOPES = ['workflow', 'read:user', 'user:email', 'project'];
 
 export interface GithubAuthStatus {
   state: 'not-connected' | 'pending' | 'connected' | 'expired' | 'error';
@@ -75,6 +83,8 @@ export interface GithubAuthStatus {
   expiresAt: string | null;
   error: string | null;
   ghAvailable: boolean;
+  /** Host allows the gh device-flow option (DOCKFLOW_GITHUB_DEVICE_FLOW). */
+  deviceFlowEnabled: boolean;
   /** How the stored token was obtained; null when not connected. */
   authMethod: 'device' | 'pat' | 'oauth' | null;
   /** Connected (or connecting) host: github.com or GHES hostname. */
@@ -104,8 +114,23 @@ const flows = new Map<string, Flow>();
 /** Serialises concurrent `start` calls per user onto one spawn. */
 const startLocks = new Map<string, Promise<GithubAuthStatus>>();
 
+/**
+ * Host device-flow configuration, or the error naming the invalid
+ * variable. Read fresh per call so status/start always agree with
+ * the server env; an invalid configuration disables the option
+ * (fail-closed) instead of breaking connection status.
+ */
+function deviceFlowConfig(): { config: GithubDeviceFlowConfig } | { error: string } {
+  try {
+    return { config: resolveDeviceFlowConfig() };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 function ghBin(): string {
-  return process.env.GH_BIN || '/usr/bin/gh';
+  const resolved = deviceFlowConfig();
+  return 'config' in resolved ? resolved.config.bin : process.env.GH_BIN || '/usr/bin/gh';
 }
 
 async function ghAvailable(): Promise<boolean> {
@@ -170,30 +195,7 @@ function egressProxy(): string | null {
 }
 
 function ghEnv(configDir: string): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    GH_CONFIG_DIR: configDir,
-    // The user opens the device URL themselves; never launch a browser
-    // (or fail trying) on the server.
-    BROWSER: '/bin/true',
-    NO_COLOR: '1',
-    TERM: 'dumb',
-    GH_NO_UPDATE_NOTIFIER: '1',
-    GH_PROMPT_DISABLED: '1',
-  };
-  const proxy = egressProxy();
-  if (proxy && !env.HTTPS_PROXY && !env.https_proxy) {
-    env.HTTPS_PROXY = proxy;
-    env.HTTP_PROXY = proxy;
-    env.NO_PROXY = env.NO_PROXY || '127.0.0.1,localhost,::1';
-  }
-  // A token/host in the server env must not leak into per-user auth.
-  delete env.GH_TOKEN;
-  delete env.GITHUB_TOKEN;
-  delete env.GH_ENTERPRISE_TOKEN;
-  delete env.GITHUB_ENTERPRISE_TOKEN;
-  delete env.GH_HOST;
-  return env;
+  return ghEnvironment({ configDir, env: process.env, proxy: egressProxy() });
 }
 
 /** Run a short gh subcommand (token/logout); stdout is never logged. */
@@ -374,6 +376,8 @@ async function adoptExistingToken(
 async function statusShape(
   partial: Partial<GithubAuthStatus> & Pick<GithubAuthStatus, 'state'>,
 ): Promise<GithubAuthStatus> {
+  const resolved = deviceFlowConfig();
+  const config = 'config' in resolved ? resolved.config : null;
   return {
     login: null,
     avatarUrl: null,
@@ -383,8 +387,9 @@ async function statusShape(
     expiresAt: null,
     error: null,
     ghAvailable: await ghAvailable(),
+    deviceFlowEnabled: config?.enabled ?? false,
     authMethod: null,
-    hostname: GH_HOSTNAME,
+    hostname: config?.defaultHostname ?? GH_HOSTNAME,
     ...partial,
   };
 }
@@ -463,34 +468,6 @@ function killFlow(flow: Flow) {
   timer.unref?.();
 }
 
-/** Last meaningful output line, with the one-time code scrubbed out. */
-function extractError(output: string, hostname: string): string {
-  const lines = output
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^!\s*/, '').trim())
-    .filter(
-      (line) =>
-        line &&
-        !/one-time code/i.test(line) &&
-        !line.includes(githubDeviceUrl(hostname)) &&
-        !/clipboard/i.test(line) &&
-        !/press enter/i.test(line),
-    );
-  const last = (lines.at(-1) ?? 'GitHub CLI login failed').replace(
-    /[A-Z0-9]{4}-[A-Z0-9]{4}/gi,
-    '••••-••••',
-  );
-  // Network/TLS failures (the usual cause: server egress proxy missing
-  // from the service env) get an actionable prefix, raw detail kept.
-  if (/tls|handshake|dial tcp|connection refused|no such host|i\/o timeout|proxy/i.test(last)) {
-    return `GitHub CLI could not reach ${hostname} from the server (network/TLS error — check the egress proxy in the API service env). Detail: ${last}`.slice(
-      0,
-      400,
-    );
-  }
-  return last.slice(0, 300);
-}
-
 async function finalizeFlow(userId: string, flow: Flow, configDir: string) {
   flow.finalizing = true;
   try {
@@ -526,6 +503,19 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
     return flowStatus(existing);
   }
 
+  const resolved = deviceFlowConfig();
+  if ('error' in resolved) {
+    return statusShape({ state: 'error', hostname, error: resolved.error });
+  }
+  if (!resolved.config.enabled) {
+    return statusShape({
+      state: 'error',
+      hostname,
+      error:
+        'The GitHub CLI device flow is disabled on this host ' +
+        '(DOCKFLOW_GITHUB_DEVICE_FLOW=off). Use another GitHub sign-in option.',
+    });
+  }
   const status = await currentStatus(userId);
   if (status.state === 'connected') return status;
   if (!(await ghAvailable())) {
@@ -563,8 +553,10 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
       '--git-protocol',
       'https',
       '--insecure-storage',
-      '--scopes',
-      GH_EXTRA_SCOPES.join(','),
+      // An explicitly empty GITHUB_DEVICE_SCOPES means gh's defaults only.
+      ...(resolved.config.extraScopes.length
+        ? ['--scopes', resolved.config.extraScopes.join(',')]
+        : []),
     ],
     { cwd: configDir, env: ghEnv(configDir), stdio: ['pipe', 'pipe', 'pipe'] },
   );
@@ -585,18 +577,15 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
     // Strip ANSI escapes defensively (NO_COLOR/TERM=dumb should suffice).
     const text = stripAnsiEscapes(chunk.toString('utf8'));
     flow.outputTail = (flow.outputTail + text).slice(-8_000);
-    if (!flow.code) {
-      const match = flow.outputTail.match(/one-time code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})/i);
-      if (match) {
-        flow.code = match[1]!.toUpperCase();
-        const url = flow.outputTail.match(/https:\/\/\S+\/login\/device\S*/);
-        if (url) flow.url = url[0];
-        wakeCodeWaiters(flow);
-      }
+    const parsed = parseDeviceFlowOutput(flow.outputTail);
+    if (!flow.code && parsed.code) {
+      flow.code = parsed.code;
+      if (parsed.url) flow.url = parsed.url;
+      wakeCodeWaiters(flow);
     }
     // Older gh waits for Enter before opening the browser/polling when
     // attached to a terminal; answer it so the flow proceeds headless.
-    if (!enterSent && /press enter/i.test(flow.outputTail)) {
+    if (!enterSent && parsed.needsEnter) {
       enterSent = true;
       try {
         proc.stdin?.write('\n');
@@ -637,7 +626,7 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
     flow.state = expired ? 'expired' : 'error';
     flow.error = expired
       ? 'The one-time code expired. Start again to get a new code.'
-      : extractError(flow.outputTail, flow.hostname);
+      : deviceFlowError(flow.outputTail, flow.hostname);
     flow.code = null;
     wakeCodeWaiters(flow);
   });
@@ -691,7 +680,10 @@ export const githubAuthRouter = t.router({
       const userId = ctx.session.user.id;
       let hostname: string;
       try {
-        hostname = normalizeGithubHostname(input?.hostname);
+        const resolved = deviceFlowConfig();
+        hostname = normalizeGithubHostname(
+          input?.hostname ?? ('config' in resolved ? resolved.config.defaultHostname : undefined),
+        );
       } catch (error) {
         return statusShape({
           state: 'error',
