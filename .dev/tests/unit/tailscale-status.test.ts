@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { isTailscaleVersionOutput } from '../../../packages/client/src/lib/tailscale/is-tailscale-version-output';
 import {
   parseServeStatus,
   parseTailscaleStatus,
@@ -71,5 +72,11 @@ describe('parseTailscaleStatus', () => {
         AllowFunnel: { 'node.ts.net:443': true },
       }),
     ).toEqual({ serve: true, funnel: true, mappings: [] });
+  });
+  test('version output identifies the real Tailscale client', () => {
+    expect(isTailscaleVersionOutput('1.78.1\n  tailscale commit: abc\n')).toBe(true);
+    expect(isTailscaleVersionOutput('1.80.0-dev20250101')).toBe(true);
+    expect(isTailscaleVersionOutput('error: unrecognized subcommand')).toBe(false);
+    expect(isTailscaleVersionOutput('')).toBe(false);
   });
 });

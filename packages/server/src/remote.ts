@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sshHosts } from '@dockflow/client/db/schema';
+import { isTailscaleVersionOutput } from '@dockflow/client/lib/tailscale/is-tailscale-version-output';
 import {
   parseTailscaleAccounts,
   parseTailscaleLockStatus,
@@ -26,7 +27,12 @@ import { encryptPassword } from './db-drivers/encrypt-password';
 import { hostProcedure, requireDb, t } from './procedure';
 import { installManagedTailscale } from './tailscale/install';
 import { findTailscaleBinary, tailscaleUserDir } from './tailscale/paths';
-import { daemonInfo, runTailscaleCli, startTailscaleLogin } from './tailscale/run-cli';
+import {
+  daemonInfo,
+  runTailscaleCli,
+  startTailscaleLogin,
+  stopManagedTailscaleDaemons,
+} from './tailscale/run-cli';
 
 /**
  * Remote: managed Tailscale client + peer→SSH-host bridge
@@ -73,6 +79,15 @@ async function status(userId: string): Promise<TailscaleStatus> {
     };
   }
   const version = await runTailscaleCli(userId, ['version'], 10_000);
+  if (version.exitCode !== 0 || !isTailscaleVersionOutput(version.stdout)) {
+    // A same-named unrelated command on PATH is not the Tailscale
+    // client: report unavailable instead of driving it and surfacing
+    // its raw usage errors as node status.
+    return {
+      ...EMPTY_TAILSCALE_STATUS,
+      note: 'The tailscale command on this machine is not the Tailscale client. Install the managed client or install Tailscale on this machine.',
+    };
+  }
   const versionText = version.stdout.trim().split('\n')[0] || null;
   const raw = await runTailscaleCli(userId, ['status', '--json'], 15_000);
   let parsed: TailscaleStatus;
@@ -158,6 +173,7 @@ export const remoteRouter = t.router({
   tailscaleInstall: hostProcedure.mutation(async ({ ctx }) => {
     try {
       const { version } = await installManagedTailscale();
+      await stopManagedTailscaleDaemons();
       return { version, status: await status(ctx.session.user.id) };
     } catch (error) {
       throw new TRPCError({
@@ -519,6 +535,9 @@ export const remoteRouter = t.router({
     if (action === 'managed-reinstall') {
       try {
         const { version } = await installManagedTailscale();
+        // Running daemons still execute the old binary; stop them so
+        // the status below (and the node) runs the updated one.
+        await stopManagedTailscaleDaemons();
         return { action, version, status: await status(ctx.session.user.id) };
       } catch (error) {
         throw new TRPCError({
