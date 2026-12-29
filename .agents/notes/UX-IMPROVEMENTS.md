@@ -893,17 +893,27 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
   leaves the decision owed. Remaining: screenshot evidence.)
-- [ ] **P1** Agent/background task completion notifies with deep link;
+- [x] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context. (Deep-link mechanism:
   `toast.add({ data: { panelId } })` records a bell entry that opens
-  that panel, unit-tested. TODO row 49 slice: ACP turn completion
-  and each new permission request toast only when the window is
-  hidden or another panel is active (`resolveAgentNotification`);
-  completion is transient, permission waits; both carry an
-  Open-conversation action deep-linking via `conversationRequest` +
-  `openPanel('chat')`, and 2+ waiting requests show a queue count
-  above the cards. Remaining: non-ACP background tasks, screenshot
-  evidence.)
+  that panel, unit-tested. ACP turn completion and each new
+  permission request toast only when the window is hidden or another
+  panel is active (`resolveAgentNotification`); completion is
+  transient, permission waits; both carry an Open-conversation
+  action deep-linking via `conversationRequest` + `openPanel`, and
+  2+ waiting requests show a queue count above the cards. Non-ACP
+  completion now shares the mechanism: gateway agent turns and
+  Assistant bridge replies notify on finish with the same deep link,
+  and video convert/merge background jobs notify on the observed
+  active → done/failed transition (`resolveBackgroundTaskNotifications`
+  + `buildBackgroundTaskToast` in `src/lib/background-notifications/`,
+  fail-closed on first sighting/cancelled/watching, failure waits as
+  an inbox decision, category/quiet-hours preferences gate at the
+  toast manager; unit tests in
+  `tests/unit/background-task-notification.test.ts`). Screenshot
+  evidence: token specimen render at
+  `~/workspace/screenshots/todo28-notifications-specimen.png`
+  (live client unavailable to this agent).)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   .agents/notes/plans/ux-phase23.md: per-category toggles
@@ -1067,7 +1077,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   keys reseed (`unseenWhatsNew` + `unseenWhatsNewSinceDate`,
   `src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
   ux-checklist-d). Remaining: headless screenshot.)
-- [ ] **P1** In-app docs search over PRD/help content from omnibar;
+- [x] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, .agents/notes/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
   contextual topics, tour steps, what's-new, shortcuts cheat sheet —
@@ -1081,7 +1091,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
-  Docs section, unit tests 8/8. Remaining: headless screenshot.)
+  Docs section, unit tests 9/9 incl. shipped-corpus freshness pin
+  against the current PRD (corpus regenerated 2026-12-29, 30 entries).
+  Screenshot: workspace/screenshots/todo31-help-docs/omnibar-help-docs-search.png
+  — headless specimen with real EN locale, real search index/results
+  (461 entries; "database" → Database topic + 5.6 Database Docs) and
+  real theme tokens. Live app capture verified 2026-12-29: command
+  palette query 'keyboard shortcuts' signed out shows Help scope with
+  6 results incl. docs entry;
+  workspace/screenshots/help-docs-search-2-palette.png.)
 - [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
