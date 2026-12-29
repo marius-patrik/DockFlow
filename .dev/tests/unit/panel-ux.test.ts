@@ -30,10 +30,10 @@ import { gridCellTarget } from '../../../packages/client/src/lib/panel-ux/grid-c
 import { groupConversations } from '../../../packages/client/src/lib/panel-ux/group-conversations';
 import { nextGridCell } from '../../../packages/client/src/lib/panel-ux/next-grid-cell';
 import { nextTriageIndex } from '../../../packages/client/src/lib/panel-ux/next-triage-index';
+import { panelIconId } from '../../../packages/client/src/lib/panel-ux/panel-icon-id';
 import { parseExportSchedules } from '../../../packages/client/src/lib/panel-ux/parse-export-schedules';
 import { parseForeignKey } from '../../../packages/client/src/lib/panel-ux/parse-foreign-key';
 import { parseQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/parse-query-history-store';
-import { panelIconId } from '../../../packages/client/src/lib/panel-ux/panel-icon-id';
 import {
   parseSavedThreadFilters,
   type SavedThreadFilter,

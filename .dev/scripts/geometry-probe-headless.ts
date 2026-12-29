@@ -27,7 +27,11 @@ import {
   type ProbeSummary,
   summariseMeasurements,
 } from '../../packages/client/src/lib/geometry-probe/summarise-measurements';
-import { EMPTY_PROFILE_STATE, expandedProfileStack, resolveStack } from '../../packages/client/src/lib/theme-stack';
+import {
+  EMPTY_PROFILE_STATE,
+  expandedProfileStack,
+  resolveStack,
+} from '../../packages/client/src/lib/theme-stack';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { profileSeedSettings, VISUAL_PROFILE_IDS } from './visual-regression';
