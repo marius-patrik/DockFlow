@@ -22,6 +22,12 @@ macOS/Linux:
 - `update` applies the same ff-only, restart-only-what-changed
   classification as Windows.
 
+Health: `GET /api/health` answers `{ ok, database }` — 200/`ok:true`
+only when `database:'connected'`, otherwise 503/`ok:false`. The
+supervisor probe (`.dev/scripts/health-check.ts`) requires 2xx +
+`ok:true` + `database:'connected'`, so it also restarts a rolled-back
+server that answers 200/`ok:true` with an unreachable database.
+
 Ports: client 5173, API 3001, embedded Postgres 5432
 (Windows: 55432, above). `.env` is generated locally with a
 random secret and holds server secrets only; never commit it.

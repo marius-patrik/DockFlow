@@ -37,7 +37,10 @@ case "${1:-status}" in
   start) start_stack ;;
   stop) stop_stack ;;
   restart) stop_stack; sleep 2; start_stack ;;
-  supervise) while :; do start_stack; sleep 20; curl -sf -m 5 http://127.0.0.1:5173/api/health >/dev/null || { log "health failed; restarting"; stop_stack; sleep 5; }; done ;;
+  # health-check.ts requires 2xx + ok:true + database connected, so a
+  # rolled-back server (200/ok:true, database unreachable) restarts too;
+  # the current server's 503/ok:false fails the same probe.
+  supervise) while :; do start_stack; sleep 20; health=$("$BUN" run .dev/scripts/health-check.ts http://127.0.0.1:5173/api/health) || { log "health failed: $health; restarting"; stop_stack; sleep 5; }; done ;;
   update)
     # Restart only what changed (.dev/scripts/classify-update.ts): client-only
     # merges ff under the running Rsbuild dev server and apply via HMR —
@@ -87,5 +90,5 @@ EOF
     fi ;;
   no-autostart)
     if [ "$(uname)" = Darwin ]; then launchctl unload "$HOME/Library/LaunchAgents/com.dockflow.host.plist" 2>/dev/null; else systemctl --user disable --now dockflow-host.service; fi ;;
-  *) git status -sb; git log --oneline -1; curl -s -m 5 http://127.0.0.1:5173/api/health || echo "health: down"; echo ;;
+  *) git status -sb; git log --oneline -1; "$BUN" run .dev/scripts/health-check.ts http://127.0.0.1:5173/api/health; echo ;;
 esac

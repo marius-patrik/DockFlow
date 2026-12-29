@@ -89,8 +89,11 @@ switch ($Command) {
     while ($true) {
       Start-Stack
       Start-Sleep 20
-      try { $h = Invoke-RestMethod 'http://127.0.0.1:5173/api/health' -TimeoutSec 5; if (-not $h.ok) { throw 'unhealthy' } }
-      catch { Log "health failed: $_; restarting"; Stop-Stack; Start-Sleep 5 }
+      # health-check.ts requires 2xx + ok:true + database connected, so a
+      # rolled-back server (200/ok:true, database unreachable) restarts too;
+      # the current server's 503/ok:false fails the same probe.
+      $health = & $Bun run .dev/scripts/health-check.ts 'http://127.0.0.1:5173/api/health'
+      if ($LASTEXITCODE -ne 0) { Log "health failed: $health; restarting"; Stop-Stack; Start-Sleep 5 }
     }
   }
   'update' {
@@ -132,6 +135,6 @@ switch ($Command) {
   default {
     git status -sb; git log --oneline -1
     Get-ScheduledTask -TaskName 'Dockflow*' -ErrorAction SilentlyContinue | Select-Object TaskName, State
-    try { Invoke-RestMethod 'http://127.0.0.1:5173/api/health' -TimeoutSec 5 } catch { 'health: down' }
+    & $Bun run .dev/scripts/health-check.ts 'http://127.0.0.1:5173/api/health'
   }
 }

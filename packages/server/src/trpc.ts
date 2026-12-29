@@ -62,6 +62,7 @@ import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } 
 import { profilesRouter } from './profiles';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
+import { resolveHealth } from './resolve-health';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
@@ -72,11 +73,10 @@ import { workspacesRouter } from './workspaces';
 const MAX_LAYOUT_BYTES = 512 * 1024;
 
 export const appRouter = t.router({
-  health: t.procedure.query(async () => ({
-    ok: true,
-    database: await checkDatabase(),
-    time: new Date().toISOString(),
-  })),
+  health: t.procedure.query(async () => {
+    const health = resolveHealth(await checkDatabase());
+    return { ok: health.ok, database: health.database, time: new Date().toISOString() };
+  }),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
   authProviders: t.procedure.query(() => {
     const passkey = getPasskeyConfig();
