@@ -1,194 +1,379 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifyBatchPoll,
-  defaultBatches,
-  graphColourBatches,
-  isSharedLandingFile,
-  mergeJsonValues,
-  mergeThreeWay,
-  partitionBatches,
-  REQUIRED_CHECKS,
-  resolveConflict,
-  speculativeEnabled,
-  splitTips,
-  unionLines,
-  unionMarkdown,
-} from '../../scripts/land-all';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { isAppendOnlyPath, prLandingRefusal, resolveConflict } from '../../scripts/landing-merge';
 
-describe('land-all union resolvers', () => {
-  test('json deep three-way merge keeps both sides (i18n shape)', () => {
-    const merged = mergeJsonValues(
-      { a: { x: '1' }, keep: true },
-      { a: { x: '1', y: 'ours' }, keep: true },
-      { a: { x: '1', z: 'theirs' }, keep: true, extra: 1 },
-    );
-    expect(merged).toEqual({ a: { x: '1', y: 'ours', z: 'theirs' }, keep: true, extra: 1 });
+const scripts = path.resolve(import.meta.dir, '../../scripts');
+
+describe('landing conflict resolution: 3-way, union only for named append-only files', () => {
+  test('append-only allowlist is exactly the requests log and whats-new parts', () => {
+    expect(isAppendOnlyPath('.agents/notes/requests/2026-12-29.md')).toBe(true);
+    expect(isAppendOnlyPath('packages/client/src/lib/help/whats-new/part-01.ts')).toBe(true);
+    expect(isAppendOnlyPath('.agents/notes/requests/README.md')).toBe(false);
+    expect(isAppendOnlyPath('packages/client/src/lib/help/whats-new.ts')).toBe(false);
+    expect(isAppendOnlyPath('docs/CHANGELOG.md')).toBe(false);
+    expect(isAppendOnlyPath('settings.yaml')).toBe(false);
+    expect(isAppendOnlyPath('packages/client/src/lib/registry.ts')).toBe(false);
   });
 
-  test('json arrays union without duplicates', () => {
-    expect(mergeJsonValues([1], [1, 2], [1, 3])).toEqual([1, 2, 3]);
-  });
-
-  test('resolveConflict parses and merges json files', () => {
-    const out = resolveConflict('en.json', '{"a":1}', '{"a":1,"b":2}', '{"a":1,"c":3}');
-    expect(JSON.parse(out)).toEqual({ a: 1, b: 2, c: 3 });
-  });
-
-  test('markdown table rows union by row number, no duplicates', () => {
-    const ours = '| # | Item |\n| 1 | a |\n| 2 | ours |\n';
-    const theirs = '| # | Item |\n| 1 | a |\n| 3 | theirs |\n';
-    const out = unionMarkdown(ours, theirs);
-    expect(out).toContain('| 2 | ours |');
-    expect(out).toContain('| 3 | theirs |');
-    expect(out.match(/\| 1 \|/g)).toHaveLength(1);
-  });
-
-  test('defaultBatches: adaptive 1-4, mega-batch >24, explicit override, serial opt-out', () => {
-    // Adaptive default: ~10 tips/batch (1-2 typical), capped at 4.
-    expect(defaultBatches(2, null, false)).toBe(1);
-    expect(defaultBatches(10, null, false)).toBe(1);
-    expect(defaultBatches(12, null, false)).toBe(2);
-    expect(defaultBatches(21, null, false)).toBe(3);
-    expect(defaultBatches(24, null, false)).toBe(3);
-    // Pile >24: one mega-batch (bisect bounds it), not 4 serial waits.
-    expect(defaultBatches(25, null, false)).toBe(1);
-    expect(defaultBatches(90, null, false)).toBe(1);
-    expect(defaultBatches(1, null, false)).toBe(0);
-    expect(defaultBatches(12, 8, false)).toBe(8);
-    expect(defaultBatches(3, 8, false)).toBe(3);
-    expect(defaultBatches(12, 0, false)).toBe(0);
-    expect(defaultBatches(12, null, true)).toBe(0);
-  });
-
-  test('speculativeEnabled: default above threshold, force/opt-out/serial', () => {
-    expect(speculativeEnabled(9, 8, false, false, false)).toBe(true);
-    expect(speculativeEnabled(8, 8, false, false, false)).toBe(false);
-    expect(speculativeEnabled(2, 8, true, false, false)).toBe(true);
-    expect(speculativeEnabled(90, 8, false, true, false)).toBe(false);
-    expect(speculativeEnabled(90, 8, true, false, true)).toBe(false);
-    expect(speculativeEnabled(1, 8, true, false, false)).toBe(false);
-  });
-
-  test('graphColourBatches: overlapping tips split, shared files ignored, cap held', () => {
-    const tip = (branch: string, files: string[], size = 1) => ({ branch, files, size });
-    const groups = graphColourBatches([
-      tip('a', ['packages/client/src/x.ts', '.agents/TODO.md']),
-      tip('b', ['packages/client/src/x.ts', '.agents/TODO.md']),
-      tip('c', ['packages/client/src/y.ts']),
-      tip('d', ['packages/client/src/z.ts', 'bun.lock']),
-    ]);
-    // a/b share packages/client/src/x.ts: different batches; no intra-batch code overlap.
-    const batchOf = (name: string) => groups.findIndex((g) => g.some((t) => t.branch === name));
-    expect(batchOf('a')).not.toBe(batchOf('b'));
-    for (const g of groups) {
-      const seen = new Set<string>();
-      for (const t of g)
-        for (const f of t.files.filter((f) => !isSharedLandingFile(f))) {
-          expect(seen.has(f)).toBe(false);
-          seen.add(f);
-        }
-    }
-    expect(groups.flat()).toHaveLength(4);
-    const capped = graphColourBatches(
-      Array.from({ length: 40 }, (_, i) => tip(`t${i}`, [`packages/client/src/f${i}.ts`])),
-      16,
-      6,
-    );
-    expect(Math.max(...capped.map((g) => g.length))).toBeLessThanOrEqual(16);
-    expect(capped.flat()).toHaveLength(40);
-    expect(isSharedLandingFile('.agents/PLAN.md')).toBe(true);
-    expect(isSharedLandingFile('packages/client/src/x.ts')).toBe(false);
-  });
-
-  test('splitTips halves a failed batch for bisect', () => {
-    expect(splitTips(['a', 'b', 'c', 'd'])).toEqual([
-      ['a', 'b'],
-      ['c', 'd'],
-    ]);
-    expect(splitTips(['a', 'b', 'c'])).toEqual([['a', 'b'], ['c']]);
-    expect(splitTips(['a', 'b'])).toEqual([['a'], ['b']]);
-  });
-
-  test('partitionBatches balances total size across batches', () => {
-    const items = [61, 44, 31, 30, 23, 15, 12, 10].map((size) => ({ size }));
-    const groups = partitionBatches(items, 4);
-    expect(groups).toHaveLength(4);
-    expect(groups.flat()).toHaveLength(items.length);
-    const totals = groups.map((g) => g.reduce((a, b) => a + b.size, 0));
-    expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(31);
-  });
-
-  test('mergeThreeWay keeps repeated structural lines', () => {
+  test('code merges 3-way: non-overlapping hunks combine, repeated lines survive', () => {
     const base = 'if (a) {\n  f();\n}\nif (b) {\n  g();\n}\n';
-    const ours = base.replace('f()', 'f(1)');
-    const theirs = base.replace('g()', 'g(2)');
-    const merged = mergeThreeWay(ours, base, theirs);
-    expect(merged).toContain('f(1)');
-    expect(merged).toContain('g(2)');
-    expect(merged.match(/^}$/gm)).toHaveLength(2);
-    expect(merged).toBe('if (a) {\n  f(1);\n}\nif (b) {\n  g(2);\n}\n');
+    const result = resolveConflict(
+      'src/x.ts',
+      base,
+      base.replace('f()', 'f(1)'),
+      base.replace('g()', 'g(2)'),
+    );
+    expect(result).toEqual({
+      kind: 'resolved',
+      via: '3-way merge',
+      text: 'if (a) {\n  f(1);\n}\nif (b) {\n  g(2);\n}\n',
+    });
   });
 
-  test('line union dedupes append-only entries', () => {
-    expect(unionLines('a\nb\n', 'a\nc\n')).toBe('a\nb\nc\n');
+  test('conflicting code, YAML and Markdown stay conflicts, never fused', () => {
+    for (const file of ['src/x.ts', 'settings.yaml', 'docs/guide.md', 'src/registry.ts']) {
+      const result = resolveConflict(file, 'value: base\n', 'value: ours\n', 'value: theirs\n');
+      expect(result.kind).toBe('conflict');
+    }
+  });
+
+  test('requests log union keeps both appended entries', () => {
+    const base = '# 2026-12-29\n\n## 00:00 CET\n\n> first\n';
+    const result = resolveConflict(
+      '.agents/notes/requests/2026-12-29.md',
+      base,
+      `${base}\n## 01:00 CET\n\n> ours\n`,
+      `${base}\n## 02:00 CET\n\n> theirs\n`,
+    );
+    expect(result.kind).toBe('resolved');
+    if (result.kind === 'resolved') {
+      expect(result.via).toBe('append-only union');
+      expect(result.text).toContain('> ours');
+      expect(result.text).toContain('> theirs');
+      expect(result.text.match(/> first/g)).toHaveLength(1);
+    }
+  });
+
+  test('append-only union refuses a side that edited existing lines', () => {
+    const base = '# 2026-12-29\n\n> first\n';
+    const result = resolveConflict(
+      '.agents/notes/requests/2026-12-29.md',
+      base,
+      '# 2026-12-29\n\n> rewritten\n\n> ours\n',
+      `${base}\n> theirs\n`,
+    );
+    expect(result).toEqual({
+      kind: 'conflict',
+      reason:
+        '.agents/notes/requests/2026-12-29.md is append-only, but a side edited or deleted existing lines; union refused',
+    });
+  });
+
+  test("what's-new parts union both prepended entries with structure intact", () => {
+    const entry = (title: string) => `  {\n    title: '${title}',\n  },\n`;
+    const base = `export const WHATS_NEW_PART = [\n${entry('base')}];\n`;
+    const result = resolveConflict(
+      'packages/client/src/lib/help/whats-new/part-01.ts',
+      base,
+      `export const WHATS_NEW_PART = [\n${entry('ours')}${entry('base')}];\n`,
+      `export const WHATS_NEW_PART = [\n${entry('theirs')}${entry('base')}];\n`,
+    );
+    expect(result.kind).toBe('resolved');
+    if (result.kind === 'resolved') {
+      expect(result.text).toContain("title: 'ours'");
+      expect(result.text).toContain("title: 'theirs'");
+      expect(result.text.match(/title: 'base'/g)).toHaveLength(1);
+      expect(result.text.match(/^ {2}\},$/gm)).toHaveLength(3);
+    }
+  });
+
+  test('JSON merges structurally; same-value and array conflicts stay conflicts', () => {
+    const merged = resolveConflict(
+      'en.json',
+      '{"a":{"x":"1"},"keep":true}',
+      '{"a":{"x":"1","y":"ours"},"keep":true}',
+      '{"a":{"x":"1","z":"theirs"},"keep":true,"extra":1}',
+    );
+    expect(merged.kind).toBe('resolved');
+    if (merged.kind === 'resolved') {
+      expect(JSON.parse(merged.text)).toEqual({
+        a: { x: '1', y: 'ours', z: 'theirs' },
+        keep: true,
+        extra: 1,
+      });
+    }
+    expect(resolveConflict('en.json', '{"a":1}', '{"a":2}', '{"a":3}').kind).toBe('conflict');
+    expect(resolveConflict('en.json', '{"a":[1]}', '{"a":[1,2]}', '{"a":[1,3]}').kind).toBe(
+      'conflict',
+    );
+    expect(resolveConflict('en.json', '{"a":1}', '{"a":1,', '{"a":2}').kind).toBe('conflict');
+    // Key deleted on one side, untouched on the other: deletion wins.
+    const deleted = resolveConflict('en.json', '{"a":1,"b":2}', '{"a":1}', '{"a":1,"b":2}');
+    expect(deleted.kind).toBe('resolved');
+    if (deleted.kind === 'resolved') expect(JSON.parse(deleted.text)).toEqual({ a: 1 });
+  });
+
+  test('PLAN merges by item through the table merge', () => {
+    const header =
+      '## TODO\n\n| Item | Priority | Active | Branch | Files | Status/counts |\n|---|---|---|---|---|---|\n';
+    const row = (n: number, item: string) => `| ${n}. ${item} | P1 | no | — | — | open |\n`;
+    const result = resolveConflict(
+      '.agents/PLAN.md',
+      `${header}${row(1, 'Alpha')}`,
+      `${header}${row(1, 'Alpha')}${row(2, 'Beta')}`,
+      `${header}${row(1, 'Alpha')}${row(2, 'Gamma')}`,
+    );
+    expect(result.kind).toBe('resolved');
+    if (result.kind === 'resolved') {
+      expect(result.via).toBe('PLAN table merge');
+      expect(result.text).toContain('Beta');
+      expect(result.text).toContain('Gamma');
+    }
+  });
+
+  test('PR-landing arguments are refused with the route that applies', () => {
+    expect(prLandingRefusal(['--base', 'dev'])).toBeNull();
+    expect(prLandingRefusal([])).toBeNull();
+    expect(prLandingRefusal(['--base', 'main'])).toContain('promotion-only');
+    expect(prLandingRefusal(['--pr', '7'])).toContain('serial integrator direct-push');
+    expect(prLandingRefusal(['--batches', '2'])).toContain('never auto-merged');
+    expect(prLandingRefusal(['--auto-merge'])).toContain('never auto-merged');
   });
 });
 
-describe('landBatch fail-fast poll', () => {
-  const rollup = (over: Record<string, string> = {}) =>
-    REQUIRED_CHECKS.map((name) => ({
-      __typename: 'CheckRun',
-      name,
-      status: 'COMPLETED',
-      conclusion: over[name] ?? 'SUCCESS',
-    }));
+// ---------- real git temp repos: serial integrator direct-push ----------
 
-  test('all required green (skipped counts) is ready; merged is merged', () => {
-    expect(classifyBatchPoll({ statusCheckRollup: rollup() }).kind).toBe('ready');
-    expect(classifyBatchPoll({ statusCheckRollup: rollup({ Typecheck: 'SKIPPED' }) }).kind).toBe(
-      'ready',
-    );
-    expect(classifyBatchPoll({ state: 'MERGED', statusCheckRollup: [] }).kind).toBe('merged');
+interface Repo {
+  dir: string;
+  origin: string;
+  lock: string;
+  git: (...args: string[]) => string;
+  write: (file: string, text: string) => void;
+  commit: (message: string) => void;
+  branchWith: (branch: string, file: string, text: string) => void;
+  run: (script: string, ...args: string[]) => { code: number; out: string };
+  originDev: () => string;
+  cleanup: () => void;
+}
+
+function makeRepo(): Repo {
+  const base = mkdtempSync(path.join(tmpdir(), 'dockflow-land-test-'));
+  const dir = path.join(base, 'repo');
+  const origin = path.join(base, 'origin.git');
+  const lock = path.join(base, 'integration.lock');
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'Integrator',
+    GIT_AUTHOR_EMAIL: 'integrator@example.com',
+    GIT_COMMITTER_NAME: 'Integrator',
+    GIT_COMMITTER_EMAIL: 'integrator@example.com',
+  };
+  const sh = (cmd: string[], cwd: string) => {
+    const proc = Bun.spawnSync(cmd, { cwd, env, stdout: 'pipe', stderr: 'pipe' });
+    const out = proc.stdout.toString() + proc.stderr.toString();
+    if (proc.exitCode !== 0) throw new Error(`${cmd.join(' ')} failed: ${out}`);
+    return out.trim();
+  };
+  mkdirSync(dir, { recursive: true });
+  sh(['git', 'init', '--bare', origin], base);
+  sh(['git', 'init', '-b', 'dev'], dir);
+  const git = (...args: string[]) => sh(['git', ...args], dir);
+  const write = (file: string, text: string) => {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), text);
+  };
+  const commit = (message: string) => {
+    git('add', '-A');
+    git('commit', '-m', message);
+  };
+  write('code.txt', 'line one\nline two\nline three\n');
+  commit('base');
+  git('remote', 'add', 'origin', origin);
+  git('push', 'origin', 'dev');
+  return {
+    dir,
+    origin,
+    lock,
+    git,
+    write,
+    commit,
+    branchWith(branch, file, text) {
+      git('checkout', '-b', branch, 'dev');
+      write(file, text);
+      commit(`work on ${branch}`);
+      git('push', 'origin', branch);
+      git('checkout', 'dev');
+    },
+    run(script, ...args) {
+      const proc = Bun.spawnSync(['bun', path.join(scripts, script), ...args], {
+        cwd: dir,
+        env: { ...env, DOCKFLOW_LAND_ROOT: dir, DOCKFLOW_LAND_LOCK: lock },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      });
+      return { code: proc.exitCode ?? -1, out: proc.stdout.toString() + proc.stderr.toString() };
+    },
+    originDev: () => sh(['git', '--git-dir', origin, 'rev-parse', 'dev'], base),
+    cleanup: () => rmSync(base, { recursive: true, force: true }),
+  };
+}
+
+describe('land-all / merge-queue in real git repos', () => {
+  // Each case spawns real git + the CLI; generous timeout for loaded VMs.
+  const repoTest = (name: string, fn: () => void) => test(name, fn, 60_000);
+  repoTest('land-all merges tips serially into dev and pushes dev directly', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/alpha', 'alpha.txt', 'alpha\n');
+      repo.branchWith('agent/beta', 'beta.txt', 'beta\n');
+      const run = repo.run('land-all.ts');
+      expect(run.code).toBe(0);
+      expect(run.out).toContain('landed 2/2 stack(s) into dev, pushed to origin, held 0');
+      expect(repo.git('rev-parse', 'dev')).toBe(repo.originDev());
+      expect(readFileSync(path.join(repo.dir, 'alpha.txt'), 'utf8')).toBe('alpha\n');
+      expect(readFileSync(path.join(repo.dir, 'beta.txt'), 'utf8')).toBe('beta\n');
+      // Landed-this-run branches survive for their agents; the next
+      // run cleans merged branches locally and on the remote.
+      expect(repo.git('branch', '--list', 'agent/alpha')).toContain('agent/alpha');
+      const second = repo.run('land-all.ts');
+      expect(second.code).toBe(0);
+      expect(repo.git('branch', '--list', 'agent/alpha')).toBe('');
+      expect(repo.git('ls-remote', 'origin', 'agent/alpha')).toBe('');
+      expect(repo.git('ls-remote', 'origin', 'agent/beta')).toBe('');
+    } finally {
+      repo.cleanup();
+    }
   });
 
-  test('required failure aborts immediately, naming the check', () => {
-    expect(classifyBatchPoll({ statusCheckRollup: rollup({ Verify: 'FAILURE' }) })).toEqual({
-      kind: 'failed',
-      checks: ['Verify'],
-    });
-    expect(
-      classifyBatchPoll({ statusCheckRollup: rollup({ Lint: 'TIMED_OUT', Format: 'CANCELLED' }) }),
-    ).toEqual({ kind: 'failed', checks: ['Lint', 'Format'] });
+  repoTest('a conflicting tip is held with dev untouched while the batch lands', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/clean', 'clean.txt', 'clean\n');
+      repo.branchWith('agent/clash', 'code.txt', 'line one\nbranch version\nline three\n');
+      repo.write('code.txt', 'line one\ndev version\nline three\n');
+      repo.commit('dev moves code.txt');
+      repo.git('push', 'origin', 'dev');
+      const run = repo.run('land-all.ts');
+      expect(run.code).toBe(1);
+      expect(run.out).toContain('held agent/clash: code.txt');
+      expect(run.out).toContain('landed 1/2 stack(s) into dev, pushed to origin, held 1');
+      // The clean tip reached origin/dev; code.txt is dev's exact
+      // version, never a fused union of both sides.
+      expect(repo.git('rev-parse', 'dev')).toBe(repo.originDev());
+      expect(readFileSync(path.join(repo.dir, 'clean.txt'), 'utf8')).toBe('clean\n');
+      expect(readFileSync(path.join(repo.dir, 'code.txt'), 'utf8')).toBe(
+        'line one\ndev version\nline three\n',
+      );
+      expect(repo.git('status', '--porcelain')).toBe('');
+    } finally {
+      repo.cleanup();
+    }
   });
 
-  test('up-to-date failure / BEHIND / DIRTY re-updates, never hard-fails', () => {
-    expect(
-      classifyBatchPoll({ statusCheckRollup: rollup({ 'Up to date with base': 'FAILURE' }) }).kind,
-    ).toBe('behind');
-    expect(
-      classifyBatchPoll({ mergeStateStatus: 'BEHIND', statusCheckRollup: rollup() }).kind,
-    ).toBe('behind');
-    expect(classifyBatchPoll({ mergeStateStatus: 'DIRTY', statusCheckRollup: rollup() }).kind).toBe(
-      'behind',
-    );
-    // Hard failure wins over behind: re-updating cannot fix red code.
-    expect(
-      classifyBatchPoll({
-        mergeStateStatus: 'BEHIND',
-        statusCheckRollup: rollup({ Verify: 'FAILURE' }),
-      }).kind,
-    ).toBe('failed');
+  repoTest('append-only requests entries from both sides land together', () => {
+    const repo = makeRepo();
+    try {
+      const file = '.agents/notes/requests/2026-12-29.md';
+      repo.write(file, '# 2026-12-29\n\n## 00:00 CET\n\n> first\n');
+      repo.commit('requests log');
+      repo.git('push', 'origin', 'dev');
+      repo.branchWith(
+        'agent/request',
+        file,
+        '# 2026-12-29\n\n## 00:00 CET\n\n> first\n\n## 01:00 CET\n\n> from branch\n',
+      );
+      repo.write(file, '# 2026-12-29\n\n## 00:00 CET\n\n> first\n\n## 02:00 CET\n\n> from dev\n');
+      repo.commit('dev appends request');
+      repo.git('push', 'origin', 'dev');
+      const run = repo.run('land-all.ts', '--only', 'agent/request');
+      expect(run.code).toBe(0);
+      const text = readFileSync(path.join(repo.dir, file), 'utf8');
+      expect(text).toContain('> from branch');
+      expect(text).toContain('> from dev');
+      expect(text.match(/> first/g)).toHaveLength(1);
+      expect(repo.git('rev-parse', 'dev')).toBe(repo.originDev());
+    } finally {
+      repo.cleanup();
+    }
   });
 
-  test('missing/in-progress required checks are pending, never ready', () => {
-    expect(classifyBatchPoll({ statusCheckRollup: [] }).kind).toBe('pending');
-    expect(classifyBatchPoll({}).kind).toBe('pending');
-    const inProgress = rollup().map((e) =>
-      e.name === 'Verify' ? { ...e, status: 'IN_PROGRESS', conclusion: '' } : e,
-    );
-    expect(classifyBatchPoll({ statusCheckRollup: inProgress })).toEqual({
-      kind: 'pending',
-      waiting: ['Verify'],
-    });
+  repoTest('dry-run, PR-landing flags, dirty dev and a held lock change nothing', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/alpha', 'alpha.txt', 'alpha\n');
+      const before = repo.originDev();
+      const dry = repo.run('land-all.ts', '--dry-run');
+      expect(dry.code).toBe(0);
+      expect(dry.out).toContain('agent/alpha (+1 commits)');
+      expect(repo.originDev()).toBe(before);
+      expect(repo.git('rev-parse', 'dev')).toBe(before);
+
+      for (const args of [
+        ['--base', 'main'],
+        ['--pr', '7'],
+        ['--batches', '2'],
+        ['--speculative'],
+      ]) {
+        const refused = repo.run('land-all.ts', ...args);
+        expect(refused.code).toBe(2);
+        expect(refused.out).toContain('refused');
+      }
+      expect(repo.originDev()).toBe(before);
+
+      repo.write('dirty.txt', 'uncommitted\n');
+      const dirty = repo.run('land-all.ts');
+      expect(dirty.code).toBe(1);
+      expect(dirty.out).toContain('dev checkout is dirty');
+      rmSync(path.join(repo.dir, 'dirty.txt'));
+
+      mkdirSync(repo.lock);
+      writeFileSync(path.join(repo.lock, 'pid'), String(process.pid));
+      const locked = repo.run('land-all.ts');
+      expect(locked.code).toBe(1);
+      expect(locked.out).toContain('another integration is running');
+      rmSync(repo.lock, { recursive: true, force: true });
+      expect(repo.originDev()).toBe(before);
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue lands one branch by direct push and cleans it up', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/solo', 'solo.txt', 'solo\n');
+      const run = repo.run('merge-queue.ts', 'agent/solo', '--skip-gates');
+      expect(run.code).toBe(0);
+      expect(run.out).toContain('agent/solo landed into dev and pushed to origin');
+      expect(repo.git('rev-parse', 'dev')).toBe(repo.originDev());
+      expect(readFileSync(path.join(repo.dir, 'solo.txt'), 'utf8')).toBe('solo\n');
+      expect(repo.git('branch', '--list', 'agent/solo')).toBe('');
+      expect(repo.git('ls-remote', 'origin', 'agent/solo')).toBe('');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue holds a conflicting branch and refuses PR landing', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/clash', 'code.txt', 'line one\nbranch version\nline three\n');
+      repo.write('code.txt', 'line one\ndev version\nline three\n');
+      repo.commit('dev moves code.txt');
+      repo.git('push', 'origin', 'dev');
+      const before = repo.originDev();
+      const run = repo.run('merge-queue.ts', 'agent/clash', '--skip-gates');
+      expect(run.code).toBe(1);
+      expect(run.out).toContain('held on conflicts in code.txt');
+      expect(repo.originDev()).toBe(before);
+      expect(repo.git('status', '--porcelain')).toBe('');
+      const refused = repo.run('merge-queue.ts', 'agent/clash', '--auto-merge');
+      expect(refused.code).toBe(2);
+      expect(refused.out).toContain('never auto-merged');
+    } finally {
+      repo.cleanup();
+    }
   });
 });
