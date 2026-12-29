@@ -127,6 +127,13 @@
       "when": 1798572357966,
       "tag": "0017_blobs_register_media",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798574356075,
+      "tag": "0018_plugin_scope_state",
+      "breakpoints": true
     }
   ]
 }

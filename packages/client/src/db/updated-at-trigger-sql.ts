@@ -34,6 +34,7 @@ export const UPDATED_AT_TABLES = [
   'music_social_profiles',
   'nodes',
   'pdf_annotations',
+  'plugin_scope_state',
   'presentations',
   'search_chunks',
   'service_keys',

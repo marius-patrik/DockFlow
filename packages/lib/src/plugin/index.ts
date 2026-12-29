@@ -4,9 +4,22 @@
  * behind this facade; plugins never import it directly.
  */
 export { Service as PluginService } from 'cordis';
+export { applyPluginScopeChange } from './apply-plugin-scope-change';
 export { createPluginContext } from './create-plugin-context';
 export { definePlugin, type PluginDefinition } from './define-plugin';
 export { enablePlugin } from './enable-plugin';
+export {
+  EMPTY_PLUGIN_SCOPE_STATE,
+  PLUGIN_ID_PATTERN,
+  type PluginEnableScope,
+  type PluginEnableState,
+  type PluginScopeChange,
+  type PluginScopeState,
+  type ResolvedPlugin,
+} from './enable-state-types';
+export { isPluginId } from './is-plugin-id';
+export { parsePluginScopeState } from './parse-plugin-scope-state';
+export { resolvePluginLoadOrder } from './resolve-plugin-load-order';
 export type {
   Disposable,
   DockflowPlugin,

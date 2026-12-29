@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName, is } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
@@ -84,16 +84,26 @@ describe('updated_at trigger (database.md §13)', () => {
     }
   });
 
-  test('checked-in migration carries the trigger SQL', () => {
-    const migration = readFileSync(
-      path.join(
-        import.meta.dir,
-        '../../../packages/server/src/db/migrations/0011_auth_timestamptz_updated_at_trigger.sql',
-      ),
+  test('checked-in migrations carry the trigger SQL', () => {
+    const migrationsDir = path.join(import.meta.dir, '../../../packages/server/src/db/migrations');
+    const triggerMigration = readFileSync(
+      path.join(migrationsDir, '0011_auth_timestamptz_updated_at_trigger.sql'),
       'utf8',
     );
-    expect(migration).toContain('timestamp with time zone');
-    expect(migration).toContain('dockflow_set_updated_at()');
-    expect(migration.match(/CREATE TRIGGER/g)?.length).toBe(UPDATED_AT_TABLES.length);
+    expect(triggerMigration).toContain('timestamp with time zone');
+    expect(triggerMigration).toContain('dockflow_set_updated_at()');
+    // Every registry table gets exactly one trigger across the
+    // checked-in migrations: 0011 for the tables that existed then,
+    // the creating migration for each table added since.
+    const allMigrations = readdirSync(migrationsDir)
+      .filter((file) => file.endsWith('.sql'))
+      .map((file) => readFileSync(path.join(migrationsDir, file), 'utf8'))
+      .join('\n');
+    for (const table of UPDATED_AT_TABLES) {
+      const creations = allMigrations.match(
+        new RegExp(`CREATE TRIGGER ${table}_set_updated_at`, 'g'),
+      );
+      expect(creations?.length, table).toBe(1);
+    }
   });
 });
