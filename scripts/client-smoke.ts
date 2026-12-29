@@ -277,14 +277,11 @@ try {
   console.log(`client-smoke: menus=${report.menusOpened.join(',')} items=${report.menuItemsSeen}`);
 
   // --- Panels + safe-click every labelled button --------------------------
-  // View > Panels entries are checkbox menu items (checked = active
-  // panel): role menuitemcheckbox, not menuitem (salvaged from
-  // PR #883). Account-menu entries are plain menuitems. Match either.
-  const menuItem = async (name: string) => {
-    const plain = page.getByRole('menuitem', { name, exact: true }).first();
-    if ((await plain.count().catch(() => 0)) > 0) return plain;
-    return page.getByRole('menuitemcheckbox', { name, exact: true }).first();
-  };
+  // Unpinned panels have no sidebar button: open through the command
+  // palette (Ctrl+K, "Open <panel>", Enter) exactly as e2e-flow does —
+  // the View > Panels hover submenu does not open reliably headless,
+  // which left 12 panels unprobed on CI run 52462029866 while the
+  // e2e tour opened every one. The probe must still render.
   async function openPanel(title: string, probe: string): Promise<boolean> {
     for (let attempt = 0; attempt < 4; attempt++) {
       let button = page.getByRole('button', { name: title, exact: true }).first();
@@ -298,32 +295,26 @@ try {
           await page.waitForTimeout(1_000);
           continue;
         }
-        const view = page.getByRole('button', { name: 'View', exact: true }).first();
-        if ((await view.count().catch(() => 0)) > 0) {
-          await view.click({ timeout: 10_000 }).catch(() => undefined);
-          await page.waitForTimeout(700);
-          const panels = page.getByRole('menuitem', { name: 'Panels', exact: true }).first();
-          if ((await panels.count().catch(() => 0)) > 0) {
-            await panels.hover({ timeout: 10_000 }).catch(() => undefined);
-            await page.waitForTimeout(700);
-          }
-          const item = await menuItem(title);
-          if ((await item.count().catch(() => 0)) > 0)
-            await item.click({ timeout: 10_000 }).catch(() => undefined);
-          await escapeOverlays();
-        } else {
-          const account = page.getByRole('button', { name: 'Account', exact: true }).first();
-          if ((await account.count().catch(() => 0)) > 0) {
-            await account.click({ timeout: 10_000 }).catch(() => undefined);
-            await page.waitForTimeout(700);
-            const item = await menuItem(title);
-            if ((await item.count().catch(() => 0)) > 0)
-              await item.click({ timeout: 10_000 }).catch(() => undefined);
-            await escapeOverlays();
-          }
+        await page.keyboard.press('Control+k').catch(() => undefined);
+        const paletteInput = page.locator('[data-slot="command-input"]').first();
+        const paletteReady = await paletteInput
+          .waitFor({ state: 'visible', timeout: 30_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (paletteReady) {
+          await paletteInput.fill(`Open ${title}`).catch(() => undefined);
+          await page.waitForTimeout(1_200);
+          const option = page
+            .locator('[cmdk-item], [role="option"]', { hasText: `Open ${title}` })
+            .first();
+          if ((await option.count().catch(() => 0)) > 0)
+            await option.click({ timeout: 10_000 }).catch(() => undefined);
+          else await page.keyboard.press('Enter').catch(() => undefined);
+          await page.waitForTimeout(800);
+          await page.keyboard.press('Escape').catch(() => undefined);
         }
       }
-      for (let waited = 0; waited < 6_000; waited += 500) {
+      for (let waited = 0; waited < 10_000; waited += 500) {
         await page.waitForTimeout(500);
         if ((await bodyText()).includes(probe)) return true;
       }

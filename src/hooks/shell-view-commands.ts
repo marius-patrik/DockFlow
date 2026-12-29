@@ -532,9 +532,8 @@ export function registerShellViewCommands(deps: {
       defaultBinding: '',
       handler: () => {
         void (async () => {
-          try {
-            await client.files.read.query({ path: SNIPPETS_PATH });
-          } catch {
+          const existing = await client.files.readOptional.query({ path: SNIPPETS_PATH });
+          if (!existing) {
             await client.files.write.mutate({
               path: SNIPPETS_PATH,
               content: SNIPPETS_TEMPLATE,
