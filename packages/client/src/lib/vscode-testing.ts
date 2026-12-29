@@ -285,6 +285,105 @@ export function gutterDecoration(status: TestStatus): {
   }
 }
 
+/** Inline result text shown beside a test/suite row (VS Code peek style). */
+export function inlineResultText(node: TestNode, showDurations = true): string {
+  if (node.status === 'unknown' && node.children.length === 0) return '';
+  const parts: string[] = [];
+  const status = rollupStatus(node);
+  if (status !== 'unknown') parts.push(status);
+  const message = node.message?.split('\n')[0]?.trim();
+  if (message) parts.push(message);
+  if (showDurations && node.durationMs !== undefined) parts.push(`${node.durationMs}ms`);
+  return parts.join(' \u00b7 ');
+}
+
+export interface TestGutterMarker {
+  line: number;
+  nodeId: string;
+  label: string;
+  status: TestStatus;
+  icon: ReturnType<typeof gutterDecoration>['icon'];
+  className: string;
+  inlineText: string;
+}
+
+/**
+ * Gutter markers for one file: one marker per declaration line, worst
+ * status wins when a suite and a test share a line. Editor decorations
+ * and the Testing tree consume the same model.
+ */
+export function gutterMarkersForFile(
+  nodes: readonly TestNode[],
+  path: string,
+): TestGutterMarker[] {
+  const byLine = new Map<number, TestGutterMarker>();
+  const walk = (node: TestNode) => {
+    if (node.path === path && node.line !== null && node.kind !== 'file') {
+      const status = rollupStatus(node);
+      const existing = byLine.get(node.line);
+      if (!existing || STATUS_RANK[status] > STATUS_RANK[existing.status]) {
+        const decoration = gutterDecoration(status);
+        byLine.set(node.line, {
+          line: node.line,
+          nodeId: node.id,
+          label: node.label,
+          status,
+          icon: decoration.icon,
+          className: decoration.className,
+          inlineText: inlineResultText(node),
+        });
+      }
+    }
+    node.children.forEach(walk);
+  };
+  nodes.forEach(walk);
+  return [...byLine.values()].sort((a, b) => a.line - b.line);
+}
+
+export interface TestOutputLine {
+  level: 'command' | 'passed' | 'failed' | 'skipped' | 'info';
+  text: string;
+}
+
+/** Output-panel lines: last command, one line per observed test, summary. */
+export function buildTestOutputLines(
+  nodes: readonly TestNode[],
+  command?: string,
+): TestOutputLine[] {
+  const lines: TestOutputLine[] = [];
+  if (command) lines.push({ level: 'command', text: `$ ${command}` });
+  const glyph: Record<TestStatus, string> = {
+    passed: '\u2713',
+    failed: '\u2717',
+    skipped: '\u25cb',
+    running: '\u2026',
+    queued: '\u2026',
+    unknown: '\u00b7',
+  };
+  const walk = (node: TestNode) => {
+    if (node.kind === 'test') {
+      const level =
+        node.status === 'passed' || node.status === 'failed' || node.status === 'skipped'
+          ? node.status
+          : 'info';
+      const where = node.line !== null ? `${node.path}:${node.line}` : node.path;
+      const inline = inlineResultText(node);
+      lines.push({
+        level,
+        text: `${glyph[node.status]} ${node.label} (${where})${inline ? ` \u2014 ${inline}` : ''}`,
+      });
+    }
+    node.children.forEach(walk);
+  };
+  nodes.forEach(walk);
+  const counts = countByStatus(nodes);
+  lines.push({
+    level: counts.failed > 0 ? 'failed' : 'info',
+    text: `passed ${counts.passed} \u00b7 failed ${counts.failed} \u00b7 skipped ${counts.skipped} \u00b7 unknown ${counts.unknown}`,
+  });
+  return lines;
+}
+
 export function shouldContinuousRun(options: {
   enabled: boolean;
   changedPath: string;
@@ -304,6 +403,8 @@ export interface TestingPrefs {
   debounceMs: number;
   sortBy: 'path' | 'status';
   showDurations: boolean;
+  showInlineResults: boolean;
+  showOutputPanel: boolean;
   indentPx: number;
 }
 
@@ -314,6 +415,8 @@ export const DEFAULT_TESTING_PREFS: TestingPrefs = {
   debounceMs: 1000,
   sortBy: 'path',
   showDurations: true,
+  showInlineResults: true,
+  showOutputPanel: true,
   indentPx: 14,
 };
 
@@ -333,6 +436,8 @@ export function normalizeTestingPrefs(raw: unknown): TestingPrefs {
     debounceMs: clamp(input.debounceMs, 100, 10_000, DEFAULT_TESTING_PREFS.debounceMs),
     sortBy: input.sortBy === 'status' ? 'status' : 'path',
     showDurations: input.showDurations !== false,
+    showInlineResults: input.showInlineResults !== false,
+    showOutputPanel: input.showOutputPanel !== false,
     indentPx: clamp(input.indentPx, 8, 32, DEFAULT_TESTING_PREFS.indentPx),
   };
 }
