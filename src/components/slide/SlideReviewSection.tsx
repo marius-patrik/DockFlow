@@ -542,6 +542,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.reviewAuthor')}
+        aria-label={t('slide.reviewAuthor')}
         value={author}
         onChange={(e) => setAuthor(e.target.value)}
       />
@@ -743,6 +744,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.reviewBlockedAuthors')}
+        aria-label={t('slide.reviewBlockedAuthors')}
         value={s.blockedAuthors.join(', ')}
         onChange={(e) =>
           set({

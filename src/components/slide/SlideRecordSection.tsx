@@ -670,6 +670,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         rows={3}
         value={transcript}
         placeholder={t('slide.transcript', { defaultValue: 'Transcript' })}
+        aria-label={t('slide.transcript', { defaultValue: 'Transcript' })}
         onChange={(e) => setTranscript(e.target.value)}
       />
       <div className="grid grid-cols-2 gap-1">
@@ -801,6 +802,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         className={inputClass}
         value={s.publishTarget}
         placeholder={t('slide.publishTarget', {
+          defaultValue: 'Publish target (Stream / SharePoint / OneDrive)',
+        })}
+        aria-label={t('slide.publishTarget', {
           defaultValue: 'Publish target (Stream / SharePoint / OneDrive)',
         })}
         onChange={(e) => set({ publishTarget: e.target.value })}

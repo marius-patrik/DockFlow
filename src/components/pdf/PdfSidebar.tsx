@@ -96,6 +96,7 @@ const Thumbnail = memo(function Thumbnail({
       size="icon-sm"
       ref={rootRef}
       type="button"
+      aria-label={`Page ${pageNumber}`}
       onClick={onClick}
       className={`flex w-full flex-col items-center gap-1 rounded-md p-1.5 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
         active ? 'bg-(--shell-accent) text-(--shell-accent-foreground)' : ''

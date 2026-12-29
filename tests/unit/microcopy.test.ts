@@ -118,3 +118,45 @@ describe('used-apps record', () => {
     expect(parseUsedApps(null)).toEqual([]);
   });
 });
+
+describe('microcopy voice outcomes (UX §4)', () => {
+  test('success copy names the object in past tense', async () => {
+    const en = (await import('../../src/i18n/en')).default;
+    const { flattenTranslations } = await import('../../src/lib/i18n-parity/flatten-translations');
+    const flat = flattenTranslations(en as never);
+    expect(flat['document.uploaded']).toBe('Document uploaded');
+    expect(flat['pdf.uploaded']).toBe('PDF uploaded');
+    expect(flat['sheet.format.done']).toBe('Formatting applied');
+    expect(flat['music.addedToLibrary']).toBe('Added to library');
+    expect(flat['panelStates.fileSaved']).toBe('File saved');
+    expect(flat['keychain.copied']).toBe('Copied to clipboard');
+  });
+
+  test('empty states name what is missing and the next step', async () => {
+    const en = (await import('../../src/i18n/en')).default;
+    const { flattenTranslations } = await import('../../src/lib/i18n-parity/flatten-translations');
+    const flat = flattenTranslations(en as never);
+    for (const key of [
+      'noConversations',
+      'browser.noBookmarks',
+      'browser.noHistory',
+      'keychain.noItems',
+      'music.noPlaylists',
+      'repository.wiki.noPagesYet',
+    ]) {
+      expect(flat[key]).toContain('—');
+      expect(flat[key]?.length).toBeGreaterThan(30);
+    }
+  });
+
+  test('confirmation dismissals label their outcome', async () => {
+    const en = (await import('../../src/i18n/en')).default;
+    const { flattenTranslations } = await import('../../src/lib/i18n-parity/flatten-translations');
+    const flat = flattenTranslations(en as never);
+    expect(flat['confirmDialog.cancel']).toBe('Keep as is');
+    expect(flat['browser.keepHistory']).toBe('Keep history');
+    expect(flat['keychain.keepItem']).toBe('Keep item');
+    expect(flat['panelUx.keepConversation']).toBe('Keep conversation');
+    expect(flat['panelUx.deleteConversationTitle']).toBe('Delete conversation?');
+  });
+});

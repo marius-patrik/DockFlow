@@ -475,7 +475,8 @@ export function FileTree({
                 void requestConfirm({
                   title: `Delete ${paths.length} items?`,
                   description: paths.join(', '),
-                  actionLabel: 'Delete',
+                  actionLabel: 'Delete items',
+                  cancelLabel: 'Keep items',
                   destructive: true,
                 }).then((confirmed) => {
                   if (!confirmed) return;

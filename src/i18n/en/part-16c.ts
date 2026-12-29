@@ -17,6 +17,8 @@ export default {
       updateTitle: 'Update saved password?',
     },
     cancel: 'Cancel',
+    dontFill: "Don't fill",
+    keepItem: 'Keep item',
     category: {
       all: 'All items',
       favourites: 'Favourites',
@@ -32,7 +34,7 @@ export default {
     changePasswordSubmit: 'Change password',
     clipboardClears: 'Clipboard clears in {{seconds}}s',
     close: 'Close',
-    copied: 'Copied',
+    copied: 'Copied to clipboard',
     copy: 'Copy',
     copyFailed: 'Copy failed',
     create: {
@@ -210,8 +212,8 @@ export default {
     newItem: 'New item',
     newLogin: 'New login',
     newPassword: 'New vault password',
-    noItems: 'No items yet',
-    noMatches: 'No matches',
+    noItems: 'No items yet — add a login, card, or secure note to start your vault.',
+    noMatches: 'No matches — try a different search.',
     open: 'Open',
     otp: {
       algorithm: 'Algorithm',
@@ -354,7 +356,7 @@ export default {
     add_blank: 'Add blank',
     add_stroke: 'Add stroke',
     add_monkey: 'Add monkey',
-    empty: 'No grease pencil object yet.',
+    empty: 'No grease pencil object yet — add one to start drawing.',
     canvas: 'Grease pencil drawing canvas',
     brush: 'Brush',
     frame: 'Frame',
@@ -433,7 +435,7 @@ export default {
     movedToTrash: 'Moved to trash',
     trashKept: '{{path}} is kept in the trash for 30 days.',
     undo: 'Undo',
-    restored: 'Restored',
+    restored: 'File restored',
     renamed: 'Renamed',
     discardSnapshot: 'Changes discarded — snapshot kept in the trash for 30 days.',
     discardUntrackedBody:

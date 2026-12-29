@@ -670,6 +670,7 @@ export function SlidePanel() {
             <textarea
               className="min-h-16 w-full rounded-md border bg-background p-2 text-sm"
               placeholder="Speaker notes"
+              aria-label="Speaker notes"
               value={slide.notes}
               onChange={(e) => mutateSlide((s) => ({ ...s, notes: e.target.value }))}
             />

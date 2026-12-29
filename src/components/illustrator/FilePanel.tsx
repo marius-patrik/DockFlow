@@ -316,6 +316,7 @@ export function FilePanel({
               size="icon-sm"
               key={template.id}
               type="button"
+              aria-label={`${template.name} · ${template.category}`}
               className="rounded border p-1 text-left text-xs hover:bg-accent"
               onClick={() => open(instantiateTemplate(template), null)}
             >
@@ -693,6 +694,7 @@ export function FilePanel({
           value={fontFrom}
           onChange={(e) => setFontFrom(e.target.value)}
           placeholder={fonts[0]?.family ?? ''}
+          aria-label={fonts[0]?.family ?? ''}
         />
       </label>
       <label className="block text-xs">
