@@ -44,7 +44,7 @@ describe('settings nav grouping setting (UX §15, everything configurable)', () 
   });
 
   test('alphabetical grouping sorts section titles under the surface heading', () => {
-    const titles = navLabels('alphabetical').map((label) => label.split('/')[1]);
+    const titles = navLabels('alphabetical').map((label) => label.split('/')[1] ?? '');
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
     expect(titles[0]).toBe('Agent');
   });

@@ -170,6 +170,7 @@
   --sidebar-footer-height: var(--chrome-element-height);
   --setup-checklist-max-width: 28rem;
   --setup-checklist-gap: 0.25rem;
+  --launchpad-max-width: 42rem;
   --setup-checklist-row-padding-block: 0.375rem;
   --account-control-height: 3rem;
   --account-control-gap: 0.5rem;

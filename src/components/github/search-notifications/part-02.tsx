@@ -200,7 +200,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
             {t('repository.inbox.markAllRead')}
           </Button>
         </div>
-        <p className="text-[11px] text-muted-foreground">{t('repository.inbox.triageHint')}</p>
+        <p className="text-caption text-muted-foreground">{t('repository.inbox.triageHint')}</p>
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}

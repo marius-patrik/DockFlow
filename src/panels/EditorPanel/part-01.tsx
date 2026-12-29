@@ -113,7 +113,7 @@ export function publishEditorActions(editor: MountedEditor, panelId: string) {
 export function useUserSnippets(enabled: boolean) {
   const trpc = useTRPC();
   const snippets = useQuery({
-    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
+    ...trpc.files.readOptional.queryOptions({ path: SNIPPETS_PATH }),
     enabled,
     retry: false,
     staleTime: 30_000,

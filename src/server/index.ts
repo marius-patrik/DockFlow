@@ -29,6 +29,7 @@ import { serveWebClient } from './serve-web-client';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
+import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
 
 const _port = Number(process.env.API_PORT ?? 3001);
@@ -332,6 +333,18 @@ const server = Bun.serve<SocketData>({
           endpoint: '/api/trpc',
           req: capped,
           router: appRouter,
+          // Internal procedure errors are logged with their path: a
+          // silent 500 is undiagnosable from either side (client sees
+          // an unnamed failed resource, server log stays empty).
+          onError: ({ error, path, type }) => {
+            const line = trpcErrorLogLine({
+              code: error.code,
+              message: error.message,
+              path,
+              type,
+            });
+            if (line) console.error(line);
+          },
           createContext: async ({ req }) => ({
             session: await getAuth().api.getSession({ headers: req.headers }),
             headers: req.headers,

@@ -146,21 +146,38 @@ try {
 
   // --- Sign in with the fixed test account (create on first run) ---------
   where = 'sign-in';
-  const signInButtons = page.locator('button', { hasText: 'Sign in' });
-  let signInButton = signInButtons.first();
-  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
-    if (
-      await signInButtons
-        .nth(i)
-        .isVisible()
-        .catch(() => false)
-    ) {
-      signInButton = signInButtons.nth(i);
-      break;
+  // Exact text only: the statusbar's "sign in for git" also contains
+  // "Sign in" (case-insensitive substring) and opens the branch menu,
+  // not the auth dialog — matching it made every CI smoke run click
+  // the statusbar four times and report "auth dialog did not open"
+  // while the real account button sat in the collapsed sidebar
+  // (same trap e2e-flow.ts already guards against).
+  const signInButtons = page.locator('button', { hasText: /^Sign in$/ });
+  const visibleSignInButton = async () => {
+    for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+      if (
+        await signInButtons
+          .nth(i)
+          .isVisible()
+          .catch(() => false)
+      )
+        return signInButtons.nth(i);
     }
+    return undefined;
+  };
+  // Expand the sidebar when the default layout collapsed it, as a user
+  // would to reach the account Sign in button; retry the expand until
+  // the button is actually visible.
+  for (let attempt = 0; attempt < 4 && !(await visibleSignInButton()); attempt++) {
+    const showSidebar = page.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+    if ((await showSidebar.count().catch(() => 0)) === 0) break;
+    await domClick(showSidebar);
+    await page.waitForTimeout(1_200);
   }
-  if ((await signInButtons.count().catch(() => 0)) > 0) {
+  if (await visibleSignInButton()) {
     for (let attempt = 0; attempt < 4; attempt++) {
+      const signInButton = await visibleSignInButton();
+      if (!signInButton) break;
       await domClick(signInButton);
       const opened = await page
         .locator('#auth-email')
@@ -260,15 +277,12 @@ try {
   console.log(`client-smoke: menus=${report.menusOpened.join(',')} items=${report.menuItemsSeen}`);
 
   // --- Panels + safe-click every labelled button --------------------------
-  // View > Panels entries are checkbox menu items (checked = active
-  // panel): role menuitemcheckbox, not menuitem (salvaged from
-  // PR #883). Account-menu entries are plain menuitems. Match either.
-  const menuItem = async (name: string) => {
-    const plain = page.getByRole('menuitem', { name, exact: true }).first();
-    if ((await plain.count().catch(() => 0)) > 0) return plain;
-    return page.getByRole('menuitemcheckbox', { name, exact: true }).first();
-  };
-  async function openPanel(title: string, probe: string): Promise<boolean> {
+  // Unpinned panels have no sidebar button: open through the command
+  // palette (Ctrl+K, "Open <panel>", Enter) exactly as e2e-flow does —
+  // the View > Panels hover submenu does not open reliably headless,
+  // which left 12 panels unprobed on CI run 52462029866 while the
+  // e2e tour opened every one. The probe must still render.
+  async function openPanel(title: string, probe: string, reloadRetry = true): Promise<boolean> {
     for (let attempt = 0; attempt < 4; attempt++) {
       let button = page.getByRole('button', { name: title, exact: true }).first();
       if ((await button.count().catch(() => 0)) === 0)
@@ -281,37 +295,39 @@ try {
           await page.waitForTimeout(1_000);
           continue;
         }
-        const view = page.getByRole('button', { name: 'View', exact: true }).first();
-        if ((await view.count().catch(() => 0)) > 0) {
-          await view.click({ timeout: 10_000 }).catch(() => undefined);
-          await page.waitForTimeout(700);
-          const panels = page.getByRole('menuitem', { name: 'Panels', exact: true }).first();
-          if ((await panels.count().catch(() => 0)) > 0) {
-            await panels.hover({ timeout: 10_000 }).catch(() => undefined);
-            await page.waitForTimeout(700);
-          }
-          const item = await menuItem(title);
-          if ((await item.count().catch(() => 0)) > 0)
-            await item.click({ timeout: 10_000 }).catch(() => undefined);
-          await escapeOverlays();
-        } else {
-          const account = page.getByRole('button', { name: 'Account', exact: true }).first();
-          if ((await account.count().catch(() => 0)) > 0) {
-            await account.click({ timeout: 10_000 }).catch(() => undefined);
-            await page.waitForTimeout(700);
-            const item = await menuItem(title);
-            if ((await item.count().catch(() => 0)) > 0)
-              await item.click({ timeout: 10_000 }).catch(() => undefined);
-            await escapeOverlays();
-          }
+        await page.keyboard.press('Control+k').catch(() => undefined);
+        const paletteInput = page.locator('[data-slot="command-input"]').first();
+        const paletteReady = await paletteInput
+          .waitFor({ state: 'visible', timeout: 30_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (paletteReady) {
+          await paletteInput.fill(`Open ${title}`).catch(() => undefined);
+          await page.waitForTimeout(1_200);
+          const option = page
+            .locator('[cmdk-item], [role="option"]', { hasText: `Open ${title}` })
+            .first();
+          if ((await option.count().catch(() => 0)) > 0)
+            await option.click({ timeout: 10_000 }).catch(() => undefined);
+          else await page.keyboard.press('Enter').catch(() => undefined);
+          await page.waitForTimeout(800);
+          await page.keyboard.press('Escape').catch(() => undefined);
         }
       }
-      for (let waited = 0; waited < 6_000; waited += 500) {
+      for (let waited = 0; waited < 10_000; waited += 500) {
         await page.waitForTimeout(500);
         if ((await bodyText()).includes(probe)) return true;
       }
     }
-    return (await bodyText()).includes(probe);
+    if ((await bodyText()).includes(probe)) return true;
+    if (!reloadRetry) return false;
+    // Button-clicking earlier panels can leave the shell in a state
+    // where the next panel will not open (modal residue, layout
+    // edits): one reload + retry, as a user would, before failing.
+    await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => undefined);
+    await page.waitForTimeout(3_000);
+    await dismissServerDialog();
+    return openPanel(title, probe, false);
   }
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));

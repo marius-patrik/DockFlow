@@ -21,6 +21,42 @@ import { fsError } from './fs-error';
 import { isIgnoredName } from './is-ignored-name';
 import { languageForFile } from './language-for-file';
 
+type ReadInput = { path: string; encoding?: (typeof FILE_ENCODINGS)[number] | undefined };
+
+/** Shared read core; readOptional maps only NOT_FOUND to null. */
+async function readWorkspaceFile(userId: string, input: ReadInput) {
+  const host = await effectiveHost(userId);
+  if (host.kind === 'ssh') {
+    const result = await remoteRead(host, input.path, input.encoding);
+    return { ...result, language: languageForFile(result.path) };
+  }
+  const root = await activeRepoRoot(userId);
+  const { abs, rel } = resolveWorkspacePath(input.path, root);
+  await assertWorkspacePathAllowed(abs, { root });
+  let buffer: Buffer;
+  try {
+    const info = await stat(abs);
+    if (info.isDirectory()) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: `Is a directory: ${rel}` });
+    }
+    if (info.size > MAX_READ_BYTES) {
+      throw new TRPCError({
+        code: 'PAYLOAD_TOO_LARGE',
+        message: `File is larger than 1 MB: ${rel}`,
+      });
+    }
+    buffer = await readFile(abs);
+  } catch (error) {
+    throw fsError(error, rel);
+  }
+  const encoding = input.encoding ?? detectFileEncoding(buffer);
+  const content = decodeFileBuffer(buffer, encoding);
+  if (content.slice(0, 8192).includes('\0')) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `Binary file: ${rel}` });
+  }
+  return { path: rel, content, encoding, language: languageForFile(rel) };
+}
+
 export const inspectionProcedures = {
   list: hostProcedure
     .input(z.object({ path: z.string().max(1024).optional() }).optional())
@@ -73,36 +109,21 @@ export const inspectionProcedures = {
 
   read: hostProcedure
     .input(z.object({ path: pathInput, encoding: z.enum(FILE_ENCODINGS).optional() }))
+    .query(({ ctx, input }) => readWorkspaceFile(ctx.session.user.id, input)),
+
+  /** Read a file that may legitimately be absent (user snippets,
+   * workspace config): absent resolves null instead of a 404
+   * response the browser logs as a console error on every mount.
+   * Every other failure (forbidden, directory, binary, oversize)
+   * still throws exactly as read does. */
+  readOptional: hostProcedure
+    .input(z.object({ path: pathInput, encoding: z.enum(FILE_ENCODINGS).optional() }))
     .query(async ({ ctx, input }) => {
-      const host = await effectiveHost(ctx.session.user.id);
-      if (host.kind === 'ssh') {
-        const result = await remoteRead(host, input.path, input.encoding);
-        return { ...result, language: languageForFile(result.path) };
-      }
-      const root = await activeRepoRoot(ctx.session.user.id);
-      const { abs, rel } = resolveWorkspacePath(input.path, root);
-      await assertWorkspacePathAllowed(abs, { root });
-      let buffer: Buffer;
       try {
-        const info = await stat(abs);
-        if (info.isDirectory()) {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: `Is a directory: ${rel}` });
-        }
-        if (info.size > MAX_READ_BYTES) {
-          throw new TRPCError({
-            code: 'PAYLOAD_TOO_LARGE',
-            message: `File is larger than 1 MB: ${rel}`,
-          });
-        }
-        buffer = await readFile(abs);
+        return await readWorkspaceFile(ctx.session.user.id, input);
       } catch (error) {
-        throw fsError(error, rel);
+        if (error instanceof TRPCError && error.code === 'NOT_FOUND') return null;
+        throw error;
       }
-      const encoding = input.encoding ?? detectFileEncoding(buffer);
-      const content = decodeFileBuffer(buffer, encoding);
-      if (content.slice(0, 8192).includes('\0')) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: `Binary file: ${rel}` });
-      }
-      return { path: rel, content, encoding, language: languageForFile(rel) };
     }),
 };

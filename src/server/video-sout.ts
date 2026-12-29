@@ -116,12 +116,21 @@ const commandInput = z.discriminatedUnion('kind', [
 
 export const videoSoutProcedures = {
   soutCatalogue: protectedProcedure.query(async () => {
-    const proc = Bun.spawn([FFMPEG, '-hide_banner', '-encoders'], {
-      stdout: 'pipe',
-      stderr: 'ignore',
-    });
-    const encodersText = await new Response(proc.stdout as ReadableStream).text();
-    await proc.exited;
+    // ffmpeg is an optional host tool: a server without it still
+    // serves the catalogue (encoders unavailable), never a 500 that
+    // breaks the Video panel (CI headless, 2026-12-29).
+    let encodersText = '';
+    let ffmpegAvailable = true;
+    try {
+      const proc = Bun.spawn([FFMPEG, '-hide_banner', '-encoders'], {
+        stdout: 'pipe',
+        stderr: 'ignore',
+      });
+      encodersText = await new Response(proc.stdout as ReadableStream).text();
+      await proc.exited;
+    } catch {
+      ffmpegAvailable = false;
+    }
     const devicePresent = existsSync('/dev/dri');
     return {
       destinationKinds: SOUT_DESTINATION_KINDS,
@@ -132,6 +141,7 @@ export const videoSoutProcedures = {
       ttl: 'udp/rtp only, 1-255',
       hardwareEncoders: hardwareEncoderStatus(encodersText, devicePresent),
       gpuDevicePresent: devicePresent,
+      ffmpegAvailable,
     };
   }),
   sapPreview: protectedProcedure

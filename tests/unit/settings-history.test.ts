@@ -118,11 +118,13 @@ describe('settings history', () => {
       'appearance.density': 'compact',
     });
     expect(extractProfileBase({ 'appearance.profileState': 'junk' })).toEqual({});
+    // Legacy entries predate before/after/layer: they parse through
+    // with those fields absent (undefined), never invented.
     expect(parseSettingsHistory('[{"key":"a","at":"t","source":"app","layer":"bogus"}]')).toEqual([
-      { key: 'a', at: 't', source: 'app' },
+      { key: 'a', at: 't', source: 'app', before: undefined, after: undefined },
     ]);
     expect(parseSettingsHistory('[{"key":"a","at":"t","source":"app"}]')).toEqual([
-      { key: 'a', at: 't', source: 'app' },
+      { key: 'a', at: 't', source: 'app', before: undefined, after: undefined },
     ]);
   });
 });

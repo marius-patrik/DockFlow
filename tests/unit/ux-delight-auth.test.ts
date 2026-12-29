@@ -50,7 +50,7 @@ describe('profile Easter eggs (UX §14)', () => {
       expect(profile.manifest.eggKey).toBeTruthy();
       expect(resolveProfileEgg(profile.manifest.id, BUILTIN_PROFILES)).toEqual({
         id: profile.manifest.id,
-        eggKey: profile.manifest.eggKey,
+        eggKey: profile.manifest.eggKey ?? 'missing-egg-key',
       });
     }
   });

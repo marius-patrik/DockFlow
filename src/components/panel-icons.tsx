@@ -193,11 +193,11 @@ function PanelIconWithTheme({ panelId, ...props }: IconProps & { panelId: PanelI
         // Animated pack optical-adjusts inside AnimatedIcon; the static
         // glyph gets the same factor here so packs match (UX §14).
         isStatic
-          ? opticalIconStrokeWidth({
+          ? (opticalIconStrokeWidth({
               strokeWidth: props.strokeWidth ?? theme.strokeWidth,
               size,
               className: props.className,
-            })
+            }) ?? theme.strokeWidth)
           : (props.strokeWidth ?? theme.strokeWidth)
       }
       style={{ ...colorStyle, ...props.style }}

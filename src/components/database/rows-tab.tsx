@@ -870,7 +870,7 @@ export function RowsTab({
     try {
       let offset: number | null = 0;
       while (offset !== null && !exportCancelled.current) {
-        const chunk = await queryClient.fetchQuery(
+        const chunk: { total: number; rows: unknown[] } = await queryClient.fetchQuery(
           trpc.db.rows.queryOptions({
             connectionId,
             schema,

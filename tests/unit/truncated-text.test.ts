@@ -24,8 +24,10 @@ describe('truncation + hyphenation (UX §5)', () => {
 
   test('adopted on tab labels and MRU switcher rows', () => {
     expect(read('src/components/DockviewTab.tsx')).toContain('<TruncatedText text={label}');
+    // Switcher rows label panels and closed entities through the same
+    // TruncatedText (entry-conditional text since recents joined).
     expect(read('src/components/MruSwitcher.tsx')).toContain(
-      '<TruncatedText text={panelTitle(id)}',
+      "text={entry.type === 'panel' ? panelTitle(id) : entry.entity.label}",
     );
   });
 });

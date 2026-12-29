@@ -56,6 +56,9 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'rem',
   ),
   length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.25rem', 0, 2, 0.125, 'rem'),
+  // Launchpad/welcome column measure on ultrawide (§11): centred,
+  // capped; consumed by ux-foundations.css empty-workspace rule.
+  length('Shell', 'launchpad-max-width', 'Launchpad max width', '42rem', 24, 80, 1, 'rem'),
   length(
     'Shell',
     'setup-checklist-row-padding-block',

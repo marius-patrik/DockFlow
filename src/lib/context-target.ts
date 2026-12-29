@@ -233,7 +233,7 @@ function resolveInnerContextTarget(target: HTMLElement): ContextTarget {
     return {
       type: 'terminal',
       label: 'Terminal',
-      panelId: panelHost?.dataset.panelId ?? 'terminal',
+      panelId: target.closest<HTMLElement>('[data-panel-id]')?.dataset.panelId ?? 'terminal',
       payload: {},
       element: target,
     };

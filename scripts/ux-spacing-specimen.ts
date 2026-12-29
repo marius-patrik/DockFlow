@@ -40,28 +40,31 @@ function escapeHtml(text: string): string {
 export function uxSpacingSpecimenHtml(): string {
   const catalogue = panelCatalogueIds();
   const entries = buildSwitcherEntries({
-    openIds: ['files', 'editor:docs/plan.md', 'agent'],
-    mru: ['agent', 'editor:docs/plan.md', 'files'],
-    activeId: 'agent',
-    favourites: ['table:public.tasks'],
-    recentFiles: ['docs/plan.md', 'diagrams/flow.mmd'],
-    conversations: [{ id: 7, title: 'Plan the launch' }],
-    recentEntities: [
-      { kind: 'table', id: 'public.tasks', label: 'tasks', at: 2 },
+    // Open panels MRU-ordered, active (agent) excluded — the order
+    // orderSwitcherCandidates produces in the live switcher.
+    openCandidates: ['editor:docs/plan.md', 'files'],
+    recents: [
+      { kind: 'chat', id: '7', label: 'Plan the launch', at: 3 },
+      { kind: 'table', id: 'public.tasks', label: 'tasks', detail: 'public', at: 2 },
       { kind: 'site', id: 'https://example.com/docs', label: 'Example docs', at: 1 },
     ],
-    panelIds: catalogue,
+    recentFiles: ['docs/plan.md', 'diagrams/flow.mmd'],
+    openFiles: ['docs/plan.md'],
+    favourites: ['table:public.tasks'],
+    recentLimit: 10,
   });
   const density = panelDensityAudit(panelSources(path.join(process.cwd(), 'src/panels')));
   const bypasses = density.reduce((sum, verdict) => sum + verdict.fixedHeights, 0);
   const mapped = density.reduce((sum, verdict) => sum + verdict.mappedHeights, 0);
   const switcherRows = entries
-    .map(
-      (entry) =>
-        `<div class="row"><span class="badge">${entry.kind}</span><span class="grow">${escapeHtml(
-          entry.label || entry.id,
-        )}</span><span class="muted">${escapeHtml(entry.detail)}</span></div>`,
-    )
+    .map((entry) => {
+      const badge = entry.type === 'panel' ? 'panel' : entry.entity.kind;
+      const label = entry.type === 'panel' ? entry.id : entry.entity.label;
+      const detail = entry.type === 'panel' ? '' : (entry.entity.detail ?? '');
+      return `<div class="row"><span class="badge">${badge}</span><span class="grow">${escapeHtml(
+        label,
+      )}</span><span class="muted">${escapeHtml(detail)}</span></div>`;
+    })
     .join('');
   const catalogueChips = catalogue.map((id) => `<span class="badge">${id}</span>`).join(' ');
   const bars = ['Titlebar', 'Tab bar', 'Sidebar', 'Status bar']
