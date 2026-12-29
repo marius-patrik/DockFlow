@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -110,12 +110,12 @@ export function ProblemsPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {showSearchInput ? (
-        <div className="p-2">
-          <Input
+        <div className="p-2 pb-1">
+          <AppSearchInput
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onValueChange={setSearch}
             placeholder={t('problems.search')}
-            aria-label={t('problems.search')}
+            ariaLabel={t('problems.search')}
           />
         </div>
       ) : null}

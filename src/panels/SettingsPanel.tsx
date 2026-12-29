@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { ChevronDown, ChevronUp, Search, X } from '@/components/AnimatedIcon';
+import { ChevronDown, ChevronUp, X } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { PanelLoading } from '@/components/PanelStates';
 import { KeybindingsEditor } from '@/components/settings/KeybindingsEditor';
 import { PinnedPanelsEditor } from '@/components/settings/PinnedPanelsEditor';
@@ -10,7 +11,6 @@ import { SettingsNav } from '@/components/settings/SettingsNav';
 import { WindowRulesEditor } from '@/components/settings/WindowRulesEditor';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { APP_VERSION } from '@/lib/help/app-version';
@@ -168,37 +168,34 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
 
         {tab === 'form' && (showSearchInput || search) ? (
           <div className="flex items-center gap-2 border-b border-border px-6 py-2">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    moveSearchResult(event.shiftKey ? -1 : 1);
-                  } else if (event.key === 'ArrowDown') {
-                    event.preventDefault();
-                    moveSearchResult(1);
-                  } else if (event.key === 'ArrowUp') {
-                    event.preventDefault();
-                    moveSearchResult(-1);
-                  } else if (event.key === 'Escape' && search) {
-                    event.preventDefault();
-                    setSearch('');
-                  }
-                }}
-                placeholder={t('settingsForm.searchPlaceholder', {
-                  title,
-                  defaultValue: 'Search all {{title}}…',
-                })}
-                aria-label={t('settingsForm.searchPlaceholder', {
-                  title,
-                  defaultValue: 'Search all {{title}}',
-                })}
-                className="pl-8"
-              />
-            </div>
+            <AppSearchInput
+              value={search}
+              onValueChange={setSearch}
+              className="flex-1"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  moveSearchResult(event.shiftKey ? -1 : 1);
+                } else if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                  moveSearchResult(1);
+                } else if (event.key === 'ArrowUp') {
+                  event.preventDefault();
+                  moveSearchResult(-1);
+                } else if (event.key === 'Escape' && search) {
+                  event.preventDefault();
+                  setSearch('');
+                }
+              }}
+              placeholder={t('settingsForm.searchPlaceholder', {
+                title,
+                defaultValue: 'Search all {{title}}…',
+              })}
+              ariaLabel={t('settingsForm.searchPlaceholder', {
+                title,
+                defaultValue: 'Search all {{title}}',
+              })}
+            />
             {search.trim() ? (
               <>
                 <span role="status" className="shrink-0 text-xs text-muted-foreground tabular-nums">

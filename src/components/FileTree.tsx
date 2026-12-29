@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
+import { ChevronRight, FolderPlus, SquarePen } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
@@ -974,17 +975,14 @@ export function FileTree({
       }}
     >
       {!compact ? (
-        <div className="flex items-center gap-1 p-2 pb-1">
+        <div className="flex items-center justify-end gap-1 p-2 pb-1">
           {showSearchInput ? (
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Search files…"
-                className="h-8 pl-7"
-              />
-            </div>
+            <AppSearchInput
+              value={searchInput}
+              onValueChange={setSearchInput}
+              placeholder="Search files…"
+              className="flex-1"
+            />
           ) : null}
           <Tip
             content={t(showHidden ? 'panelStates.hideHiddenFiles' : 'panelStates.showHiddenFiles')}

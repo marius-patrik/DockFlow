@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search } from '@/components/AnimatedIcon';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -260,24 +260,22 @@ export function SearchView() {
       }}
     >
       <div className="min-w-0 shrink-0 space-y-1 p-1.5 pb-1">
-        <div className="relative min-w-0">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={input}
-            onFocus={() => {
-              if (!settings.seedOnFocus || input) return;
-              const selected = window.getSelection()?.toString().trim() ?? '';
-              if (selected && !selected.includes('\n')) setInput(selected.slice(0, 200));
-            }}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') remember(input.trim());
-            }}
-            placeholder={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
-            aria-label={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
-            className="h-8 pr-20 pl-7 text-sm"
-            list="dockflow-search-history"
-          />
+        <AppSearchInput
+          value={input}
+          onValueChange={setInput}
+          onFocus={() => {
+            if (!settings.seedOnFocus || input) return;
+            const selected = window.getSelection()?.toString().trim() ?? '';
+            if (selected && !selected.includes('\n')) setInput(selected.slice(0, 200));
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') remember(input.trim());
+          }}
+          placeholder={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
+          ariaLabel={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
+          inputClassName="pr-20"
+          list="dockflow-search-history"
+        >
           <datalist id="dockflow-search-history">
             {history.map((item) => (
               <option key={item} value={item} />
@@ -303,7 +301,7 @@ export function SearchView() {
               onClick={() => setRegex(!regex)}
             />
           </div>
-        </div>
+        </AppSearchInput>
         <div className="flex items-center gap-1 text-caption text-muted-foreground">
           <Button
             variant="ghost"

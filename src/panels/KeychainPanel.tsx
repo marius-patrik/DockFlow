@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { Dices, Folder, RotateCcw, Star, Trash2 } from 'lucide-react';
+import { AppSearchInput } from '@/components/AppSearchInput';
 import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
 import {
@@ -7,7 +8,6 @@ import {
   ItemTypeIcon,
   Key,
   Plus,
-  Search,
   ShieldCheck,
   SquarePen,
   Upload,
@@ -28,7 +28,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
@@ -289,17 +288,11 @@ export function KeychainPanel() {
       <section className="flex w-72 shrink-0 flex-col border-r border-border">
         <div className="shrink-0 p-2 pb-1">
           {showSearchInput || search.query ? (
-            <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground">
-                <Search className="size-3.5" />
-              </span>
-              <Input
-                value={search.query}
-                onChange={(event) => search.setQuery(event.target.value)}
-                placeholder={t('keychain.searchPlaceholder', { defaultValue: 'Search vault…' })}
-                className="h-7 pl-7 text-xs"
-              />
-            </div>
+            <AppSearchInput
+              value={search.query}
+              onValueChange={search.setQuery}
+              placeholder={t('keychain.searchPlaceholder', { defaultValue: 'Search vault…' })}
+            />
           ) : null}
           <AutoLockCountdown deadlineMs={autoLockDeadline} />
           <WatchtowerSummary

@@ -4852,6 +4852,18 @@ html .monaco-editor .rename-box {
   overflow: hidden;
 }
 /* Search-open match decoration (§10): theme vars, replaced per reveal. */
+/* Search-match highlight: ONE mechanism everywhere a query match is
+   marked — workspace search results, document/slide find, editor
+   search decorations — driven by the configurable --search-match-*
+   theme tokens. Document user-highlight marks keep their own colour
+   via the higher-specificity .tiptap mark rule. */
+mark {
+  background: var(--search-match-background);
+  color: var(--search-match-foreground, inherit);
+  outline: var(--border-width) solid var(--search-match-border, transparent);
+  border-radius: 2px;
+}
+
 /* Current-line git blame annotation (git.blame.editorDecoration.enabled). */
 .monaco-editor .dockflow-git-blame {
   color: var(--muted-foreground);
