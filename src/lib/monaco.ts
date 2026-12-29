@@ -216,7 +216,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       mouseWheelZoom: fromSettings.mouseWheelZoom,
       find: { addExtraSpaceOnTop: false, loop: true, ...fromSettings.find },
       suggest: { showIcons: true, preview: true, ...fromSettings.suggest, ...suggest },
-      hover: { enabled: 'on', sticky: true, ...fromSettings.hover, ...hover },
+      hover: { sticky: true, ...fromSettings.hover, ...hover },
       parameterHints: { ...fromSettings.parameterHints, cycle: true },
       inlayHints: fromSettings.inlayHints,
       ...rest,
