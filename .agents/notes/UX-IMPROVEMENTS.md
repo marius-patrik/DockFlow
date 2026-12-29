@@ -496,44 +496,72 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ## 7. Colour, contrast & theming
 
-- [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
+- [x] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
-  audit in verify over theme vars. Audit live in verify
-  (`scripts/contrast-audit.ts`, shrink-only baseline); pinned failures
-  32 -> 18 on 2026-12-28 (Dockflow profile pairs fixed: light
-  muted-foreground, dark destructive, status-error foreground mix);
-  remaining pins are exact-match brand primaries, box flips at zero.
-- [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
+  audit in verify over theme vars. (`scripts/contrast-audit.ts` in
+  verify, zero failures required, no pinned baseline; audits defaults
+  plus every built-in profile's `profiles/color.yaml` colour layer and
+  its `themes/<pack>.json` copy, light + dark, over the declared pairs
+  in `src/lib/contrast/`. Measured 2026-12-29: `contrast-audit: ok
+  (0 failures)`.)
+- [x] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
-  never raw palette values.
+  never raw palette values. (Roles are theme vars — `--background`/
+  `--card`/`--popover`/`--overlay`, `--foreground`/`--muted-foreground`,
+  `--accent`, `--success`/`--warning`/`--destructive`/`--info` +
+  `--status-*` — configurable per profile/mode in the theme editor.
+  Gates at zero: Tailwind palette classes and shell hardcoded colours
+  (`scripts/ratchets.ts`). Illustrator selection/navigator chrome now
+  paints `var(--ring)`/`var(--warning)`/`var(--background)`/
+  `var(--muted-foreground)`; remaining raw hex in panel interiors is
+  document/content colour data — user palettes, swatches, saved
+  markup — which is the content being edited, not UI chrome.)
 - [x] **P0** Colour is never the only signal: status/diff/dirty/error also
   carry icon, text or shape. (Done 2026-12-28 audit: git decorations
   carry M/A/D/U letters, toasts/status carry icons + text, diff
   carries +/-; the tab dirty dot gained an "Unsaved changes" name +
   tooltip, gate-tested.)
-- [ ] **P1** Theme editor warns live when a custom colour breaks contrast,
-  offers one-click fix; profile stack preview before apply. (Contrast
-  maths exists in `scripts/contrast-audit.ts`; the live editor warning
-  + one-click fix remain — `ColorPicker.tsx` is claimed by the
-  theme-drift branch, not duplicated here.)
-- [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
-  option; Monaco/xterm/diagram/PDF surfaces follow instantly. (OS
-  following live via `prefers-color-scheme` listener in settings;
-  Monaco/xterm read the resolved theme. Scheduled switch done
-  2026-12-28 (TODO row 41): Theme = Scheduled with light-from /
-  dark-from times (07:00 / 19:00 defaults, junk keeps defaults,
-  inverted night-shift schedules wrap midnight), one timer armed
-  for the exact next boundary — `src/lib/theme-schedule/`,
-  unit-tested. Per-profile scheduled times + screenshot evidence
-  remain, box stays open.)
+- [x] **P1** Theme editor warns live when a custom colour breaks contrast,
+  offers one-click fix; profile stack preview before apply. (Live
+  per-var + summary warnings over the declared pairs; each failing
+  pair carries a Fix button writing the smallest foreground blend
+  that reaches AA — `src/lib/contrast/fix-contrast.ts`, undoable
+  through the editor history. Profile cards preview their colour
+  layer as a swatch strip before Apply —
+  `src/lib/profile-preview/profile-preview-swatches.ts`, unset vars
+  preview as the registry defaults they apply as — and the layer
+  diff view previews any stack/profile's full setting changes.
+  Screenshot: `~/workspace/screenshots/todo-ux-colour/`.)
+- [x] **P1** Dark/light/system follows OS, per-profile; scheduled switch
+  option; Monaco/xterm/diagram/PDF surfaces follow instantly. (Theme
+  mode + scheduled light-from/dark-from times are per-profile
+  colour-layer settings — `appearance.theme`,
+  `appearance.themeScheduleLightAt/DarkAt` in the managed keys,
+  resolved through the stack, unit-tested in
+  `tests/unit/theme-stack.test.ts` + `theme-schedule.test.ts`:
+  07:00/19:00 defaults, junk keeps defaults, inverted schedules wrap
+  midnight, one timer at the exact next boundary. System follows
+  `prefers-color-scheme` live; Monaco, xterm, diagram (Mermaid) and
+  PDF invert all read the resolved theme store, so a switch repaints
+  every surface in the same apply.)
 - [x] **P1** Colour-vision-safe diff/status palettes option
   (deuteranopia/protanopia/tritanopia presets).
   `appearance.colourVisionSafe` is a preset select: red-green
   (blue/orange, Okabe-Ito) and blue-yellow/tritanopia (cyan/red/
   magenta, no yellow or blue status colours); the legacy boolean
   migrates on load (true = red-green).
-- [ ] **P2** Accent-derived harmonious tints audited across hues — no
-  muddy or neon edge cases.
+- [x] **P2** Accent-derived harmonious tints audited across hues — no
+  muddy or neon edge cases. (Hue/lightness/chroma sweep measured
+  2026-12-29: accent/sidebar tints hold ≥9:1 against their
+  foregrounds in both modes. Two edge cases fixed: primary ink is
+  measured against the accent — `src/lib/contrast/accent-ink.ts`,
+  soft ink when it reaches AA, pure black/white otherwise — instead
+  of a lightness threshold that gave ~2:1 white text on saturated
+  cyan/green; the focus ring keeps the accent hue with lightness
+  clamped into the visible band per mode, so near-black/near-white
+  accents paint a visible ring. Property test sweeps every hue in
+  `tests/unit/contrast.test.ts`; screenshot specimen in
+  `~/workspace/screenshots/todo-ux-colour/`.)
 
 ## 8. Focus, keyboard & accessibility
 

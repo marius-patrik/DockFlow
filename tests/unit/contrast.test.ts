@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { accentInk } from '../../src/lib/contrast/accent-ink';
 import { checkContrast } from '../../src/lib/contrast/check-contrast';
 import { contrastPairs } from '../../src/lib/contrast/contrast-pairs';
 import { contrastRatio } from '../../src/lib/contrast/contrast-ratio';
+import { fixContrast } from '../../src/lib/contrast/fix-contrast';
 import { resolveVarColor } from '../../src/lib/contrast/resolve-var-color';
 
 const vars = (entries: Record<string, string>) => new Map(Object.entries(entries));
@@ -132,5 +134,53 @@ describe('checkContrast', () => {
         pass: true,
       }),
     );
+  });
+});
+
+describe('accentInk (UX §7 accent tints across hues)', () => {
+  test('ink reaches AA on every hue/lightness/chroma accent', () => {
+    let worst = Number.POSITIVE_INFINITY;
+    for (let hue = 0; hue < 360; hue += 10) {
+      for (const lightness of [0.25, 0.4, 0.55, 0.67, 0.75, 0.85]) {
+        for (const chroma of [0.05, 0.15, 0.25]) {
+          const accent = `oklch(${lightness} ${chroma} ${hue})`;
+          const vars = new Map<string, string>();
+          const ink = resolveVarColor(accentInk(accent), vars);
+          const surface = resolveVarColor(accent, vars);
+          expect(ink).not.toBeNull();
+          expect(surface).not.toBeNull();
+          if (ink && surface) worst = Math.min(worst, contrastRatio(ink, surface));
+        }
+      }
+    }
+    expect(worst).toBeGreaterThanOrEqual(4.5);
+  });
+  test('soft ink on plain accents, measured ink on saturated cyan', () => {
+    expect(accentInk('#000000')).toBe('oklch(0.98 0 0)');
+    expect(accentInk('#ffffff')).toBe('oklch(0.12 0 0)');
+    // oklch L 0.67 cyan: white ink measures ~2:1, dark ink wins.
+    expect(accentInk('oklch(0.67 0.25 185)')).toContain('oklch(0');
+  });
+});
+
+describe('fixContrast (theme editor one-click fix)', () => {
+  test('darkens a pale foreground on white until AA, keeping hue family', () => {
+    const vars = new Map<string, string>();
+    const fixed = fixContrast('#9db8e8', '#ffffff', vars, 4.5);
+    expect(fixed).not.toBeNull();
+    const colour = fixed ? resolveVarColor(fixed, vars) : null;
+    const white = resolveVarColor('#ffffff', vars);
+    expect(colour && white ? contrastRatio(colour, white) : 0).toBeGreaterThanOrEqual(4.5);
+    // Still blue-dominant, not flattened to grey/black.
+    expect(colour && colour.b > colour.r).toBe(true);
+  });
+  test('lightens a dark foreground on black; passing pairs need no fix', () => {
+    const vars = new Map<string, string>();
+    const fixed = fixContrast('#333a44', '#000000', vars, 4.5);
+    const colour = fixed ? resolveVarColor(fixed, vars) : null;
+    const black = resolveVarColor('#000000', vars);
+    expect(colour && black ? contrastRatio(colour, black) : 0).toBeGreaterThanOrEqual(4.5);
+    expect(fixContrast('#000000', '#ffffff', vars, 4.5)).toBeNull();
+    expect(fixContrast('var(--missing)', '#ffffff', vars, 4.5)).toBeNull();
   });
 });
