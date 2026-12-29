@@ -42,7 +42,8 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
  bun test ./.dev/tests/unit/<x>.test.ts && bun .dev/scripts/<x>-smoke.ts>
 
 ## Scope & stop rule
-- Scope: <time/attempts>; checkpoint = atomic commit per slice.
+- Scope: one closable unit from the frozen batch; checkpoint commit + report at 30–45m (`bun run efficiency checkpoint --branch <branch>`); claim outside PLAN before coding, slices never edit PLAN.
+- Pre-push: `bun run preflight -- --push` green (biome/rules/targeted tests/conflict forecast).
 - Landing: commit + push branch; integrator lands to direct-push
   `dev` (batch where applicable), verifies CI + live client, cleans
   branch/worktree, local branches match GitHub.

@@ -371,6 +371,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   no shared checkout). One agent = one slot/worktree/branch/port/schema.
   Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
+- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`), slices do not edit PLAN — integrator updates PLAN once per landed batch. Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Daemon parallel-forecasts conflicts, serial-merges clean tips, auto-biome-fixes the batch, held reasons lead with the first real error.
 - **Integrator batch-merges locally, automated:** coordinators dispatch
   subagents; the land-queue daemon (`.dev/scripts/land-queue.ts`,
   `bun run land:queue`) is the single integrator for `dev` — post-commit
