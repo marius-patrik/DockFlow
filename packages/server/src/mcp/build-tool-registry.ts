@@ -28,25 +28,46 @@ const confirmField = z
     'Confirmation token for gated tools: call once without it, get a token + summary, show the human, then re-call identical input with _confirm set.',
   );
 
-function advertisedSchema(inputs: unknown[]): {
+const idempotencyKeyField = z
+  .string()
+  .min(1)
+  .max(255)
+  .optional()
+  .describe(
+    'Idempotency key for this mutation: retrying the identical call with the same key returns the stored result without re-executing; reusing the key for a different call is a conflict. Use one unique key per intended mutation.',
+  );
+
+/** Reserved transport fields advertised alongside procedure input:
+ * `_confirm` on every tool, `_idempotencyKey` on mutations only. */
+function reservedFields(type: 'query' | 'mutation') {
+  return type === 'mutation'
+    ? { _confirm: confirmField, _idempotencyKey: idempotencyKeyField }
+    : { _confirm: confirmField };
+}
+
+function advertisedSchema(
+  inputs: unknown[],
+  type: 'query' | 'mutation',
+): {
   schema: z.ZodObject;
   kind: McpToolDefinition['inputKind'];
 } {
+  const reserved = reservedFields(type);
   const [first] = inputs;
   if (inputs.length === 1 && first instanceof z.ZodObject) {
-    return { schema: first.extend({ _confirm: confirmField }), kind: 'object' };
+    return { schema: first.extend(reserved), kind: 'object' };
   }
   if (inputs.length === 1 && first instanceof z.ZodOptional) {
     const inner = first.unwrap();
     if (inner instanceof z.ZodObject) {
-      return { schema: inner.partial().extend({ _confirm: confirmField }), kind: 'object' };
+      return { schema: inner.partial().extend(reserved), kind: 'object' };
     }
   }
   if (inputs.length === 0) {
-    return { schema: z.object({ _confirm: confirmField }), kind: 'none' };
+    return { schema: z.object(reserved), kind: 'none' };
   }
   return {
-    schema: z.object({ value: z.unknown().describe('Procedure input'), _confirm: confirmField }),
+    schema: z.object({ value: z.unknown().describe('Procedure input'), ...reserved }),
     kind: 'value',
   };
 }
@@ -58,7 +79,7 @@ function procedureTools(router: RouterLike): McpToolDefinition[] {
     if (path.startsWith('mcp.')) continue;
     const type = procedure._def.type;
     if (type !== 'query' && type !== 'mutation') continue;
-    const { schema, kind } = advertisedSchema(procedure._def.inputs ?? []);
+    const { schema, kind } = advertisedSchema(procedure._def.inputs ?? [], type);
     const toolClass = classifyTool(path, type);
     tools.push({
       name: `dockflow_${path.replaceAll('.', '_')}`,
@@ -69,7 +90,10 @@ function procedureTools(router: RouterLike): McpToolDefinition[] {
         `Dockflow ${path} (${type}, ${toolClass}). ` +
         (toolClass === 'gated'
           ? 'Gated: first call returns a confirmation token + summary; only re-call with _confirm after the human approves.'
-          : 'Runs with the signed-in account, identical to the UI.'),
+          : 'Runs with the signed-in account, identical to the UI.') +
+        (type === 'mutation'
+          ? ' Accepts _idempotencyKey: an identical retry with the same key returns the stored result without re-executing.'
+          : ''),
       inputSchema: schema,
       inputKind: kind,
       execute: async (ctx: Context, input: unknown) => {
@@ -111,7 +135,11 @@ function uiTools(): McpToolDefinition[] {
       toolClass: 'write',
       description:
         "Open/activate a Dockflow panel in the user's client, as clicking its pinned app would.",
-      inputSchema: z.object({ panelId: z.enum(panelIds), _confirm: confirmField }),
+      inputSchema: z.object({
+        panelId: z.enum(panelIds),
+        _confirm: confirmField,
+        _idempotencyKey: idempotencyKeyField,
+      }),
       inputKind: 'object',
       execute: enqueue('open-panel', 'panelId'),
     },
@@ -122,7 +150,11 @@ function uiTools(): McpToolDefinition[] {
       toolClass: 'write',
       description:
         "Run a keybinding-registry command by id in the user's client (palette commands, shell toggles).",
-      inputSchema: z.object({ commandId: z.string().min(1).max(200), _confirm: confirmField }),
+      inputSchema: z.object({
+        commandId: z.string().min(1).max(200),
+        _confirm: confirmField,
+        _idempotencyKey: idempotencyKeyField,
+      }),
       inputKind: 'object',
       execute: enqueue('run-command', 'commandId'),
     },
@@ -132,7 +164,11 @@ function uiTools(): McpToolDefinition[] {
       type: 'mutation',
       toolClass: 'write',
       description: "Run an active-panel toolbar/context-menu action by id in the user's client.",
-      inputSchema: z.object({ actionId: z.string().min(1).max(200), _confirm: confirmField }),
+      inputSchema: z.object({
+        actionId: z.string().min(1).max(200),
+        _confirm: confirmField,
+        _idempotencyKey: idempotencyKeyField,
+      }),
       inputKind: 'object',
       execute: enqueue('run-toolbar-action', 'actionId'),
     },

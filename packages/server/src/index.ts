@@ -399,6 +399,9 @@ const server = Bun.serve<SocketData>({
           createContext: async ({ req }) => ({
             session: await getAuth().api.getSession({ headers: req.headers }),
             headers: req.headers,
+            // One key per mutation request (database contracts §8);
+            // claimed generically in procedure.ts.
+            idempotencyKey: req.headers.get('idempotency-key'),
           }),
         }),
       );
