@@ -6,7 +6,6 @@ import { canonicalJson } from '../lib/save-queue/canonical-json';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { agentRouter } from './agent';
-import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assistantRouter } from './assistant';
 import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
 import { backupRouter } from './backup';
@@ -155,10 +154,21 @@ export const appRouter = t.router({
         // base, and no `updatedAt` bump staling every other client's
         // base into its own 409/retry cycle.
         if (row && canonicalJson(row.data) === canonicalJson(input.data)) {
-          return { updatedAt: row.updatedAt.toISOString() };
+          return { updatedAt: row.updatedAt.toISOString(), conflict: null };
         }
-        if (input.baseUpdatedAt) {
-          assertWriteBaseCurrent(input.baseUpdatedAt, row?.updatedAt);
+        // A stale base is an expected sync outcome the client turns
+        // into a keep-mine/use-server choice, not an HTTP error:
+        // returning it keeps the browser console clean and carries
+        // the server copy in the same round trip.
+        if (
+          row &&
+          input.baseUpdatedAt &&
+          row.updatedAt.getTime() > new Date(input.baseUpdatedAt).getTime()
+        ) {
+          return {
+            updatedAt: row.updatedAt.toISOString(),
+            conflict: { data: row.data as unknown, updatedAt: row.updatedAt.toISOString() },
+          };
         }
         const updatedAt = new Date();
         await db
@@ -168,7 +178,7 @@ export const appRouter = t.router({
             target: layouts.userId,
             set: { data: input.data, updatedAt },
           });
-        return { updatedAt: updatedAt.toISOString() };
+        return { updatedAt: updatedAt.toISOString(), conflict: null };
       }),
   }),
   integrations: t.router({

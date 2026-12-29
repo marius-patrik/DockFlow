@@ -17,8 +17,13 @@ export interface LayoutSaveOutcome {
  * choice dialog, and rethrow so the caller reports conflict state.
  * Neither side is overwritten until the user chooses.
  */
+export interface LayoutSaveResult {
+  updatedAt: string;
+  conflict?: { data?: unknown; updatedAt: string } | null;
+}
+
 export async function saveLayoutWithConflictChoice(
-  save: (baseUpdatedAt: string | undefined) => Promise<{ updatedAt: string }>,
+  save: (baseUpdatedAt: string | undefined) => Promise<LayoutSaveResult>,
   fetchServer: () => Promise<{
     data: Record<string, unknown> | null;
     updatedAt: string | null;
@@ -28,7 +33,22 @@ export async function saveLayoutWithConflictChoice(
 ): Promise<LayoutSaveOutcome> {
   try {
     const result = await save(baseUpdatedAt);
-    return { updatedAt: result.updatedAt, outcome: 'saved' };
+    if (!result.conflict) return { updatedAt: result.updatedAt, outcome: 'saved' };
+    // Conflict arrives as data (no HTTP 409 in the console): same
+    // choice recording as the thrown-CONFLICT path below.
+    const serverData = result.conflict.data as Record<string, unknown>;
+    const entries = diffSettingsRecords(local, serverData);
+    if (entries.length === 0) {
+      return { updatedAt: result.conflict.updatedAt, outcome: 'already-synced' };
+    }
+    recordPendingSyncConflict({
+      kind: 'layout',
+      local,
+      server: serverData,
+      serverUpdatedAt: result.conflict.updatedAt,
+      entries,
+    });
+    throw new Error('Layout sync conflict: server layout changed since base');
   } catch (error) {
     if (!isConflictError(error)) throw error;
     const server = await fetchServer().catch(() => null);

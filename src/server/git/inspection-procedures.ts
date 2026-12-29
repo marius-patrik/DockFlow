@@ -24,6 +24,21 @@ export const gitInspectionProcedures = {
       return remoteGitStatus(remote);
     }
     const { git, root } = await gitForUser(ctx.session.user.id);
+    // A non-git workspace folder is an expected state (repo selector
+    // lists plain folders), not an error: status elements poll this
+    // on every mount, so a 400 here is console spam. Empty + isRepo.
+    if (!(await git.checkIsRepo().catch(() => false))) {
+      return {
+        isRepo: false,
+        branch: '',
+        upstream: null,
+        ahead: 0,
+        behind: 0,
+        staged: [],
+        unstaged: [],
+        untracked: [],
+      };
+    }
     const status = await runGit(() => git.status());
     const staged: Array<{ path: string; status: string }> = [];
     const unstaged: Array<{ path: string; status: string }> = [];
@@ -42,6 +57,7 @@ export const gitInspectionProcedures = {
       }
     }
     return {
+      isRepo: true,
       branch: status.current ?? 'HEAD',
       upstream: status.tracking ?? null,
       ahead: status.ahead,
@@ -99,6 +115,9 @@ export const gitInspectionProcedures = {
       return remoteGitBranches(remote);
     }
     const { git } = await gitForUser(ctx.session.user.id);
+    if (!(await git.checkIsRepo().catch(() => false))) {
+      return { isRepo: false, current: '', branches: [] };
+    }
     const summary = await runGit(() => git.branch(['-a']));
     const branches = summary.all
       .filter((name) => !name.includes(' -> '))
@@ -110,7 +129,7 @@ export const gitInspectionProcedures = {
           remote,
         };
       });
-    return { current: summary.current, branches };
+    return { isRepo: true, current: summary.current, branches };
   }),
 
   diff: hostProcedure

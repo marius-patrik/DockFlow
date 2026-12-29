@@ -648,9 +648,13 @@ export function GitPanel() {
         onCancel={() => void queryClient.cancelQueries({ queryKey: trpc.git.status.queryKey() })}
       />
     );
-  if (status.isError) {
+  if (status.isError || (status.data && !status.data.isRepo)) {
     return (
-      <PanelEmpty kind="offline" title="No git repository" description={status.error.message}>
+      <PanelEmpty
+        kind="offline"
+        title="No git repository"
+        description="This workspace folder is not a git repository."
+      >
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button size="sm" onClick={() => void status.refetch()}>
             Retry

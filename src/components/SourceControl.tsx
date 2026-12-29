@@ -390,13 +390,15 @@ export function SourceControl({
       </div>
     );
   }
-  if (status.isError) {
+  if (status.isError || (status.data && !status.data.isRepo)) {
     return compact ? (
-      <p className="px-2 py-1 text-xs text-muted-foreground">
-        No git repository. {status.error.message}
-      </p>
+      <p className="px-2 py-1 text-xs text-muted-foreground">No git repository.</p>
     ) : (
-      <PanelEmpty kind="offline" title="No git repository" description={status.error.message}>
+      <PanelEmpty
+        kind="offline"
+        title="No git repository"
+        description="This workspace folder is not a git repository."
+      >
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button size="sm" onClick={() => void status.refetch()}>
             Retry
