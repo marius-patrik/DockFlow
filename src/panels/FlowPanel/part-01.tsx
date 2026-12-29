@@ -60,6 +60,7 @@ import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import { nextSaveState, type SaveState } from '@/lib/save-state/next-save-state';
 import { useSetting } from '@/lib/settings';
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { recordVersion } from '@/lib/version-history/version-history-store';
 import { useAppStore } from '@/store/app-store';
@@ -156,6 +157,14 @@ export function FlowPanel() {
   }, []);
 
   const current = diagrams.find((diagram) => diagram.key === currentKey) ?? diagrams[0] ?? null;
+  // Closed-diagram recents for the MRU switcher (UX §2).
+  const currentDiagramKey = current?.key;
+  const currentDiagramName = current?.name;
+  useEffect(() => {
+    if (currentDiagramKey && currentDiagramName) {
+      recordRecentEntity({ kind: 'diagram', id: currentDiagramKey, label: currentDiagramName });
+    }
+  }, [currentDiagramKey, currentDiagramName]);
   const diagramRequest = useAppStore((state) => state.diagramRequest);
   useEffect(() => {
     if (!diagramRequest) return;

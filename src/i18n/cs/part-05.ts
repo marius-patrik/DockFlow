@@ -134,7 +134,7 @@ export default {
     metadataArtworkRemove: 'Odebrat obal',
     metadataEmbed: 'Vložit do souboru',
     metadataArtworkDone: 'Obal aktualizován',
-    metadataAutoTag: 'MusicBrainz auto-tag',
+    metadataAutoTag: 'Automatické značky MusicBrainz',
     metadataFindCandidates: 'Najít kandidáty',
     metadataApply: 'Použít',
     metadataAutoTagged: 'Auto-tag použit',

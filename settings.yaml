@@ -814,6 +814,20 @@ sections:
             value: always
           - label: Never (omnibar only)
             value: never
+      - key: general.switcherRecents
+        label: Editor switcher recents
+        description: "The Ctrl+Tab switcher lists open panels first, then closed entities (files, chats, diagrams, tables, sites) you can reopen from the same list. Cap how many recents show, or keep the switcher to open panels only. Applies immediately."
+        type: select
+        default: recent-10
+        options:
+          - label: Open panels + 10 recents
+            value: recent-10
+          - label: Open panels + 5 recents
+            value: recent-5
+          - label: Open panels + 20 recents
+            value: recent-20
+          - label: Open panels only
+            value: open-only
       - key: general.locationSwitcherIconPosition
         label: Location selector icon position
         description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately."

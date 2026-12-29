@@ -327,7 +327,7 @@ function AgentConversation({
         actionProps: {
           children: t('panelUx.agentNotificationOpen'),
           onClick: () => {
-            useAppStore.getState().requestConversation(conversation.id);
+            useAppStore.getState().requestConversation(conversation.id, conversation.title);
             openPanel('agent');
           },
         },

@@ -6,6 +6,7 @@ import { pushMru } from '@/lib/mru-tabs';
 import { keepPreviewOpen } from '@/lib/preview-tabs';
 import { toggleReadonlyPath } from '@/lib/readonly-editor';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
 export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';
@@ -195,7 +196,7 @@ interface AppState {
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
   setActiveDatabaseTable: (table: { schema: string; table: string } | null) => void;
-  requestConversation: (id: number) => void;
+  requestConversation: (id: number, label?: string) => void;
 }
 
 /**
@@ -353,11 +354,34 @@ export const useAppStore = create<AppState>()(
       setActiveRepo: (repo) => set({ activeRepo: repo }),
       requestGithubRepo: (fullName) => set({ githubRepoRequest: { fullName, nonce: Date.now() } }),
       requestExplorerReveal: (path) => set({ explorerRevealRequest: { path, nonce: Date.now() } }),
-      requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
-      requestDbTable: (schema, table) =>
-        set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
-      setActiveDatabaseTable: (table) => set({ activeDatabaseTable: table }),
-      requestConversation: (id) => set({ conversationRequest: { id, nonce: Date.now() } }),
+      requestDiagram: (key, name) => {
+        if (key) recordRecentEntity({ kind: 'diagram', id: key, label: name });
+        set({ diagramRequest: { key, name, nonce: Date.now() } });
+      },
+      requestDbTable: (schema, table) => {
+        recordRecentEntity({
+          kind: 'table',
+          id: `${schema}.${table}`,
+          label: table,
+          detail: schema,
+        });
+        set({ dbTableRequest: { schema, table, nonce: Date.now() } });
+      },
+      setActiveDatabaseTable: (table) => {
+        if (table) {
+          recordRecentEntity({
+            kind: 'table',
+            id: `${table.schema}.${table.table}`,
+            label: table.table,
+            detail: table.schema,
+          });
+        }
+        set({ activeDatabaseTable: table });
+      },
+      requestConversation: (id, label) => {
+        recordRecentEntity({ kind: 'chat', id: String(id), label: label?.trim() || `#${id}` });
+        set({ conversationRequest: { id, nonce: Date.now() } });
+      },
     }),
     {
       name: 'dockflow-store',

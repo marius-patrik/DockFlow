@@ -46,6 +46,8 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.toolbarLabels': 'toolbar text labels icons popisky',
   'general.appVersionFormat': 'version about release build verzia verze cislo verze',
   'general.appSearchInputs': 'app search inputs filter omnibar both hladanie vyhladavanie',
+  'general.switcherRecents':
+    'ctrl tab switcher recent closed files chats diagrams tables sites mru nedavne nedavna historie',
   'general.omnibarLocationSelector': 'location selector omnibar chevron workspace',
   'general.panelToolbar': 'toolbar per panel fallback nastrojova lista',
   'general.centeredLayout': 'center centre zen focus writing centred vycentrovane',

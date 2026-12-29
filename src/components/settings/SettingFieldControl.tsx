@@ -25,6 +25,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { ctxAttrs } from '@/lib/context-target';
 import type { SettingField } from '@/lib/settings';
 import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';
@@ -77,6 +78,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
       orientation={horizontal ? 'horizontal' : 'vertical'}
       data-invalid={Boolean(error)}
       data-setting-key={field.key}
+      {...ctxAttrs('setting', { key: field.key, label: field.label })}
       data-search-active={highlighted || undefined}
       className={cn(
         'min-w-0 scroll-mt-4 rounded-md',
@@ -101,17 +103,17 @@ export const SettingFieldControl = memo(function SettingFieldControl({
               <span
                 role="img"
                 className="size-1.5 shrink-0 rounded-full bg-primary"
-                aria-label={t('settings.modifiedFromDefault', {
+                aria-label={t('settingsForm.modifiedFromDefault', {
                   defaultValue: 'Modified from default',
                 })}
               />
-              <Tip content={t('settings.resetToDefault', { defaultValue: 'Reset to default' })}>
+              <Tip content={t('settingsForm.resetToDefault', { defaultValue: 'Reset to default' })}>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   className="size-6 shrink-0 text-muted-foreground"
-                  aria-label={t('settings.resetFieldToDefault', {
+                  aria-label={t('settingsForm.resetFieldToDefault', {
                     label: field.label,
                     defaultValue: 'Reset {{label}} to default',
                   })}
@@ -133,7 +135,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
             rel="noreferrer"
             className="text-xs text-primary underline-offset-4 hover:underline"
           >
-            {t('settings.feedback', { defaultValue: 'Give feedback on this feature' })}
+            {t('settingsForm.feedback', { defaultValue: 'Give feedback on this feature' })}
           </a>
         ) : null}
       </FieldContent>
@@ -143,10 +145,10 @@ export const SettingFieldControl = memo(function SettingFieldControl({
         {renderControl(field, id, labelId, value, (next) => onChange(field.key, next), {
           describedBy,
           invalid: Boolean(error),
-          selectPlaceholder: t('settings.selectPlaceholder', { defaultValue: 'Select…' }),
-          noOptions: t('settings.noOptions', { defaultValue: 'No options available.' }),
-          loading: t('settings.loadingControl', { defaultValue: 'Loading…' }),
-          valueLabel: t('settings.valueFor', {
+          selectPlaceholder: t('settingsForm.selectPlaceholder', { defaultValue: 'Select…' }),
+          noOptions: t('settingsForm.noOptions', { defaultValue: 'No options available.' }),
+          loading: t('settingsForm.loadingControl', { defaultValue: 'Loading…' }),
+          valueLabel: t('settingsForm.valueFor', {
             label: field.label,
             defaultValue: '{{label}} value',
           }),

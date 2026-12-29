@@ -26,6 +26,7 @@ import {
 } from '@/lib/panel-ux/conversation-markdown';
 import { groupConversations } from '@/lib/panel-ux/group-conversations';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -110,6 +111,13 @@ export function AgentPanel() {
   }, [queryClient, trpc]);
 
   const select = useCallback((conversation: Conversation | null) => {
+    if (conversation) {
+      recordRecentEntity({
+        kind: 'chat',
+        id: String(conversation.id),
+        label: conversation.title.trim() || `#${conversation.id}`,
+      });
+    }
     setSelectedId(conversation?.id ?? null);
     saveMirror({ selectedId: conversation?.id ?? null });
     if (conversation?.model) {

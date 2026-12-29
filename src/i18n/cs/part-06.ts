@@ -302,6 +302,9 @@ export default {
     filterAll: 'Vše',
     filterError: 'Chyby',
     filterWarning: 'Varování',
-    total: '{{count}} problémů',
+    total_one: '{{count}} problém',
+    total_few: '{{count}} problémy',
+    total_many: '{{count}} problému',
+    total_other: '{{count}} problémů',
   },
 };
