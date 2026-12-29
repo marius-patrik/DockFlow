@@ -48,14 +48,14 @@ interface BlobUploadInput {
   userId: string;
   workspaceId: string;
   /** Existing node to version; omitted creates a `file` node. */
-  nodeId?: string;
-  name?: string;
-  contentType?: string | null;
+  nodeId?: string | undefined;
+  name?: string | undefined;
+  contentType?: string | null | undefined;
   bytes: Uint8Array;
   /** Client-declared digest; verified against the bytes before storing. */
-  expectedSha256?: string;
+  expectedSha256?: string | undefined;
   /** Logical quota for the workspace; null/omitted = counted, not enforced. */
-  quotaBytes?: number | null;
+  quotaBytes?: number | null | undefined;
 }
 
 interface BlobUploadResult {
