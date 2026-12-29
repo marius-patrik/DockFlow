@@ -2,7 +2,10 @@ import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
 import { isShellRegionHidden, SHELL_REGIONS } from '../shell-layout';
 import type { JsonValue, LayoutContainerNode, LayoutDocument, LayoutNode } from './types';
 
-function regionNode(config: ShellLayoutConfig, region: ShellRegionId): LayoutContainerNode {
+export function shellRegionNode(
+  config: ShellLayoutConfig,
+  region: ShellRegionId,
+): LayoutContainerNode {
   return {
     container: region === 'sidebar' ? 'column' : 'row',
     id: region,
@@ -34,14 +37,14 @@ function regionNode(config: ShellLayoutConfig, region: ShellRegionId): LayoutCon
 export function layoutDocumentFromShellLayout(config: ShellLayoutConfig): LayoutDocument {
   const visible = (region: ShellRegionId) => !isShellRegionHidden(config, region);
   const middle: LayoutNode[] = [];
-  if (visible('sidebar')) middle.push(regionNode(config, 'sidebar'));
+  if (visible('sidebar')) middle.push(shellRegionNode(config, 'sidebar'));
   middle.push({ windowArea: true, id: 'window-area' });
   const children: LayoutNode[] = [];
-  if (visible('titlebar')) children.push(regionNode(config, 'titlebar'));
+  if (visible('titlebar')) children.push(shellRegionNode(config, 'titlebar'));
   children.push({ container: 'row', id: 'main-row', children: middle });
-  if (visible('statusbar')) children.push(regionNode(config, 'statusbar'));
+  if (visible('statusbar')) children.push(shellRegionNode(config, 'statusbar'));
   const detached = SHELL_REGIONS.filter(({ id }) => !visible(id)).map(({ id }) =>
-    regionNode(config, id),
+    shellRegionNode(config, id),
   );
   return {
     kind: 'layout',

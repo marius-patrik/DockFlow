@@ -474,6 +474,8 @@ export default {
     updateAvailable: 'Je dostupná aktualizácia Tailscale',
     upToDate: 'Tailscale je aktuálny',
     updateUnknown: 'Stav aktualizácie Tailscale sa nepodarilo zistiť',
+    updateNow: 'Aktualizovať Tailscale',
+    updateApplied: 'Tailscale aktualizovaný',
   },
   nativeUpdate: {
     available: 'Je dostupná verzia Dockflow {{version}}',

@@ -3,6 +3,7 @@ import { PinnedActivityBar } from '@/components/PinnedApps';
 import { ShellRegion } from '@/components/ShellLayout';
 import { Sidebar, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { useKeyCommand } from '@/lib/keybindings';
+import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { resolveSwipeGesture } from '@/lib/responsive/resolve-swipe-gesture';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
@@ -36,14 +37,20 @@ export function AppSidebar() {
   const hasAccountElement = useAppStore((state) =>
     state.shellLayout.regions.sidebar.some((instance) => instance.elementId === 'account-menu'),
   );
+  // Edit mode guarantee: the sidebar renders expanded and selectable
+  // even when hidden/collapsed (badge shows the persisted state).
+  const sidebarEdit = resolveEditModeRegion({
+    editMode: shellEditMode,
+    hidden: sidebarHidden,
+    collapsed: sidebarState === 'collapsed',
+    zen: false,
+  });
   const sidebar = resolveShellSidebar({
     sidebarPosition: useSetting<string>('appearance.sidebarPosition'),
     sidebarWidth: useSetting<number>('appearance.sidebarWidth'),
-    // Provider state folds in responsive auto-collapse; edit mode
-    // always shows the content column so it stays editable.
-    sidebarCollapsed: !shellEditMode && sidebarState === 'collapsed',
+    sidebarCollapsed: sidebarState === 'collapsed' && !sidebarEdit.expanded,
     sidebarCollapseMode: useSetting<string>('appearance.sidebarCollapseMode'),
-    sidebarRegionHidden: sidebarHidden && !shellEditMode,
+    sidebarRegionHidden: sidebarHidden && !sidebarEdit.rendered,
     pinnedPlacement,
     activityBarSide: useSetting<string>('general.activityBarSide'),
     secondarySidebarOpen: secondarySidebarOpen && !shellEditMode,
@@ -153,7 +160,7 @@ export function AppSidebar() {
           : ''
       }`}
     >
-      {shellEditMode && sidebarHidden ? (
+      {sidebarEdit.badge === 'hidden' ? (
         <span className="pointer-events-none absolute top-1 right-1 z-30 rounded bg-primary px-1.5 py-0.5 text-mini font-medium text-primary-foreground">
           Sidebar hidden — shown for editing
         </span>

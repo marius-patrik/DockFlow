@@ -1,7 +1,7 @@
 /**
  * Settings dead-key gate: a key defined in settings.yaml (the canonical
  * schema packages/client/src/lib/settings-schema.ts imports) must be consumed somewhere
- * in packages/client/src/ — read and acted on — or it is a dead setting: the Settings
+ * in packages/client/src/ or packages/server/src/ — read and acted on — or it is a dead setting: the Settings
  * form renders it, the user changes it, nothing happens.
  *
  * Consumption = a literal key occurrence (boundary-checked, so
@@ -233,7 +233,7 @@ export function loadAllowlist(root: string): DeadKeyEntry[] {
 }
 
 export function collectSourceFiles(root: string): SourceFile[] {
-  return globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root })
+  return globSync('packages/{client,server}/src/**/*.{ts,tsx}', { cwd: root })
     .filter((file) => !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }

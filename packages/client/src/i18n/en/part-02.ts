@@ -474,6 +474,8 @@ export default {
     updateAvailable: 'Tailscale update available',
     upToDate: 'Tailscale is up to date',
     updateUnknown: 'Could not determine Tailscale update state',
+    updateNow: 'Update Tailscale now',
+    updateApplied: 'Tailscale updated',
   },
   nativeUpdate: {
     available: 'Dockflow {{version}} is available',

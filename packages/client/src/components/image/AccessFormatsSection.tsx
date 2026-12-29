@@ -35,6 +35,7 @@ const EXPORT_FORMATS = [
   'gif',
   'avif',
   'psd',
+  'psb',
   'bmp',
   'tga',
   'ppm',

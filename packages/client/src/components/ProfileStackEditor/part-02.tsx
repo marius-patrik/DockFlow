@@ -32,6 +32,10 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
+import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-profile';
+import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
+import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
+import { serializeCodeProfile } from '@/lib/code-profile/serialize-code-profile';
 import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
 import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
 import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
@@ -290,6 +294,49 @@ export function ProfileStackEditor() {
     URL.revokeObjectURL(url);
   };
 
+  const exportCodeProfile = (profile: ProfileFolder) => {
+    const snapshot = state.settingsByProfile[profile.manifest.id] ?? {};
+    const text = serializeCodeProfile(
+      codeProfileFromProfile(profile, snapshot, /Mac|iPhone|iPad/.test(navigator.platform)),
+    );
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${profile.manifest.id}.code-profile`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importCodeProfile = async (file: File) => {
+    const parsed = parseCodeProfile(await file.text());
+    if (!parsed.ok) {
+      toast.add({ title: 'No profile imported', description: parsed.error });
+      return;
+    }
+    const imported = profileFromCodeProfile(parsed.profile);
+    const profile = parseProfileFolder(imported.profile);
+    if (!profile) {
+      toast.add({ title: 'No profile imported', description: 'Profile could not be read.' });
+      return;
+    }
+    const next: ProfileState = {
+      ...state,
+      userProfiles: [
+        ...state.userProfiles.filter((entry) => entry.manifest.id !== profile.manifest.id),
+        profile,
+      ],
+      settingsByProfile: {
+        ...state.settingsByProfile,
+        [profile.manifest.id]: imported.settings,
+      },
+    };
+    persistState(next);
+    toast.add({
+      title: `Imported profile ${profile.manifest.label}`,
+      description: imported.notes.join(' ') || 'VS Code .code-profile imported.',
+    });
+  };
+
   const importFiles = async (files: Record<string, string>) => {
     const profile = profileFromFiles(files);
     const parsed = profile ? parseProfileFolder(profile) : null;
@@ -318,6 +365,10 @@ export function ProfileStackEditor() {
     try {
       // A single theme file (.json/.theme/.itermcolors) imports directly;
       // only .zip goes through the unzip path.
+      if (file.name.toLowerCase().endsWith('.code-profile')) {
+        await importCodeProfile(file);
+        return;
+      }
       const files = file.name.toLowerCase().endsWith('.zip')
         ? await unzipFiles(file)
         : { [file.name]: await file.text() };
@@ -552,6 +603,11 @@ export function ProfileStackEditor() {
                       <Download className="size-3.5" /> Zip
                     </Button>
                   </Tip>
+                  <Tip content="Export as VS Code .code-profile">
+                    <Button size="sm" variant="ghost" onClick={() => exportCodeProfile(profile)}>
+                      <Download className="size-3.5" /> .code-profile
+                    </Button>
+                  </Tip>
                   <Button size="sm" variant="ghost" onClick={() => duplicateProfile(profile)}>
                     Duplicate
                   </Button>
@@ -588,7 +644,7 @@ export function ProfileStackEditor() {
           <input
             ref={zipInput}
             type="file"
-            accept=".zip,.json,.theme,.itermcolors,application/zip,application/json"
+            accept=".zip,.json,.theme,.itermcolors,.code-profile,application/zip,application/json"
             className="hidden"
             onChange={(event) => void onZip(event.target.files?.[0])}
           />

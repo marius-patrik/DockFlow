@@ -27,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { closePanelById, floatPanelById, openPanel } from '@/lib/layout';
-import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
+import { TAB_BAR_SELECTION_ID, tabBarPositionFromDrag } from '@/lib/layout-edit-forms';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   findShellInstance,
@@ -382,16 +382,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const dx = event.clientX - dragStart.x;
       const dy = event.clientY - dragStart.y;
       dragStart = null;
-      const position =
-        Math.abs(dy) > 48 && Math.abs(dy) >= Math.abs(dx)
-          ? dy > 0
-            ? 'bottom'
-            : 'top'
-          : Math.abs(dx) > 64
-            ? dx > 0
-              ? 'right'
-              : 'left'
-            : null;
+      const position = tabBarPositionFromDrag(dx, dy);
       if (position) {
         updateSettingsValues({ 'appearance.tabBarPosition': position });
         useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);

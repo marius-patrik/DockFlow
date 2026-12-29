@@ -51,6 +51,7 @@ export function AiSection({
   const skyReplace = useMutation(trpc.image.aiSkyReplace.mutationOptions(onSuccess));
   const neural = useMutation(trpc.image.aiNeuralFilter.mutationOptions(onSuccess));
   const genFill = useMutation(trpc.image.aiGenerativeFill.mutationOptions(onSuccess));
+  const providerGenerate = useMutation(trpc.image.aiProviderGenerate.mutationOptions(onSuccess));
   const genExpand = useMutation(trpc.image.aiGenerativeExpand.mutationOptions(onSuccess));
   const selectVariation = useMutation(trpc.image.aiSelectVariation.mutationOptions(onSuccess));
   const upscale = useMutation(trpc.image.aiUpscale.mutationOptions(onSuccess));
@@ -93,6 +94,7 @@ export function AiSection({
           ? models.data.models.map((m) => `${m.id} ${m.version}`).join(' · ')
           : 'Loading models…'}
       </div>
+      {models.data ? <div className={labelCls}>{models.data.provider.detail}</div> : null}
       <div>
         <div className={labelCls}>Select</div>
         <div className="flex flex-wrap gap-1">
@@ -211,6 +213,16 @@ export function AiSection({
           <Button size="sm" disabled={busy} onClick={submitGenFill}>
             Generative fill
           </Button>
+          {models.data?.provider.configured ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || providerGenerate.isPending}
+              onClick={() => submitPrompt(() => providerGenerate.mutate({ id: doc.id, prompt }))}
+            >
+              Generate with provider
+            </Button>
+          ) : null}
           <Button
             size="sm"
             variant="outline"

@@ -38,8 +38,8 @@ Tauri native shell (`apps/native/`). Each app aims at parity with the
 best dedicated tool for its job (VS Code, TablePlus, 1Password,
 Word/Excel/PowerPoint, Photoshop, Illustrator, KiCad, Fusion 360,
 Blender, Spotify/Apple Music, VLC), tracked feature-by-feature in
-`.agents/notes/requirements/`. Parity work is currently deferred behind the
-client-working freeze (§10); the checklists remain the parity record.
+`.agents/notes/requirements/`. Editor parity checklist work lives in PLAN BACKLOG (§10);
+the checklists remain the parity record.
 
 ## 2. Users and access
 
@@ -48,7 +48,7 @@ cases: every capability works through general mechanisms and
 per-account or per-install configuration. Self-hosting is the primary
 deployment — the server runs anywhere its operator chooses, and anyone
 running Dockflow can open it on their own devices. A hosted instance is
-future backlog direction, not a primary target. Access is gated by the
+explicitly later BACKLOG work, not a primary target. Access is gated by the
 host's login; an invite mechanism is under rethink and is not approved
 product direction, so new access paths wait for that decision (§10).
 The maintainer is the first user; locale,
@@ -511,7 +511,7 @@ consume the tools through search/call meta-tools, coding agents through
 
 Per-user API keys (AI providers, media services) belong in the
 Keychain, encrypted per user; `.env` holds server secrets only. That
-wiring is backlog direction (§10); today provider keys are host
+wiring is TODO work (§10); today provider keys are host
 configuration.
 
 ## 7. Auth requirements
@@ -530,7 +530,7 @@ Social sign-in uses the services' APIs, not only authentication:
 - **GitHub** supports all connection options as direction: the `gh`
   CLI device flow (live today, no OAuth app needed), an own OAuth app
   (provider wired with service scopes and account linking, enabled by
-  host configuration), and a personal access token option (backlog).
+  host configuration), and a personal access token option (TODO).
 - **Google** (Drive/Calendar/Gmail read scopes) and **Apple**
   providers are wired and enabled by host configuration; both are
   deferred direction (§10). Apple sign-in additionally requires a paid
@@ -603,7 +603,6 @@ product direction that list implements.
   commercial option later. Unsigned releases are fine; signing is an
   optional later step. The native shell is Tauri; the database is
   plain PostgreSQL; windows live in the dockable shell.
-- **Scope:** the panel set is §5; new panels arrive through PLAN rows
-  after the freeze. DRM content plays through licensed paths, and
+- **Scope:** the panel set is §5; new panels arrive through PLAN rows. DRM content plays through licensed paths, and
   macro-execution parity is tracked as a status item in the parity
   checklists.

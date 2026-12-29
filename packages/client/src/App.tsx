@@ -36,6 +36,7 @@ import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
 import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
@@ -163,7 +164,12 @@ function DockflowShell() {
   // Layout edit mode guarantees every chrome surface is present and
   // selectable: zen/hidden/collapsed state shows as badges in the
   // editor, never by removing the surface being edited.
-  const chromeHidden = zenMode && !shellEditMode;
+  const chromeHidden = !resolveEditModeRegion({
+    editMode: shellEditMode,
+    hidden: false,
+    collapsed: false,
+    zen: zenMode,
+  }).rendered;
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;

@@ -1,7 +1,10 @@
 # Layout edit mode: everything editable
 
-Status: remaining sidebar/tab-bar/generated-forms/drag work is
-PLAN BACKLOG rows 22-25.
+Status: implemented — sidebar always editable, drag everything
+(including the tab bar and placeable chevrons), tab-bar inspector and
+generated settings/theme forms are live in `ShellEditPanel` /
+`ShellLayout`, with the edit-mode guarantee, tab-bar drag and
+generated-form coverage unit-tested in `layout-edit-forms.test.ts`.
 
 Decision: sidebar disappeared in layout configuration mode so it
 could not be edited, and it was ugly before; tab bar plus literally
