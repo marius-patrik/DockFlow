@@ -30,6 +30,7 @@ import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
@@ -354,9 +355,16 @@ const server = Bun.serve<SocketData>({
     }
 
     if (url.pathname === '/api/health') {
+      // Healthy only when the database answers (resolve-health.ts):
+      // unreachable/not-configured is ok:false + 503, body shape
+      // stable so old and new supervisors both restart on it.
+      const health = resolveHealth(await checkDatabase());
       return Response.json(
-        { ok: true, database: await checkDatabase() },
-        { headers: { 'access-control-allow-origin': '*' } },
+        { ok: health.ok, database: health.database },
+        {
+          status: health.status,
+          headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' },
+        },
       );
     }
 

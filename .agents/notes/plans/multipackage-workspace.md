@@ -1,12 +1,11 @@
 # Multipackage workspace — plan
 
-Status: **plan only, review complete 2026-12-29, approval deferred**
-(PLAN DECISIONS rows 135-139; do not implement until approved)
+Status: **approved 2026-12-29, TODO implementation**
 (rewritten 2026-12-28 to the decided shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
-`cordis-plugin-system.md` (PLAN DECISIONS rows 151-155, issue #570) — core boots
+`cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 
@@ -95,7 +94,7 @@ Hard edges, each a manifest fact plus a boundary-gate rule:
   types live in `lib`; composition is the generated plugin
   index (manifest projection) plus persisted enable
   state — core imports no plugin, any plugin can be absent.
-  Third-party runtime install is decision D2 there.
+  Runtime `.data` drop-in plugins are decision D2 there, approved.
 - Resourcepacks are data + translations only. No code imports
   from a pack except through the pack's exports map (profile,
   layout, theme, icons, keybindings, context-menu, language
@@ -261,7 +260,7 @@ landing, and plugin extraction rides touch order.
 7. **Cleanup.** `@/` alias deleted, shims at zero, `packages/client/src/`
    gone, boundary baseline zero for client/server/keychain
    edges, Knip ignores shrunk, docs/AGENTS/PRD updated.
-8. **Phase 2, separate approval.** Task-runner spike,
+8. **Phase 2.** Task-runner spike,
    declaration emit/project references if typecheck still
    hurts, third-party plugin loading, cli/mcp apps if wanted.
 
@@ -287,7 +286,7 @@ and agent slices that stop colliding in one manifest.
 - Import scan proves the moved package's manifest: every
   imported dep declared, every declared dep imported.
 - Docs same-change: this plan's step status, AGENTS.md
-  architecture, the PLAN DECISIONS rows for this plan,
+  architecture, the PLAN TODO rows for this plan,
   ops/CI paths.
 
 ## Risks and mitigations
@@ -370,11 +369,11 @@ freeze lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Linker | Bun isolated linker / default hoisted | Isolated, proven in the step-1 spike (singletons + worktree `node_modules`) | Single package, hoisted, unchanged |
-| D2 | Cadence | Strangler riding other work / dedicated push with short freeze | Strangler; extraction rides touch order | No moves |
-| D3 | Publishing | Private forever / design plugins+packs publishable later (exports, licence headers, Changesets) | Private now, exports maps kept clean so publishable stays possible; AGPL-3.0 repo, dual licence later | All packages `private: true` when they exist |
-| D4 | Third-party plugins/packs | In-tree only phase 1 / load external plugins/packs from disk in the same programme | In-tree only phase 1 | Same decision as Cordis D2 — decide once, both rows close |
-| — | Whole plan | Approve the programme / defer / reject | Approve after freeze lifts, D1-D4 as recommended | PLAN rows 135-139 stay DECISIONS |
+| D1 | Linker | Bun isolated linker / default hoisted | **Isolated, spike-proven** | TODO |
+| D2 | Cadence | Strangler riding other work / big-bang | **Strangler, extraction and plugin conversion together** | TODO |
+| D3 | Publishing | Private / publish now | **Private now, exports publishable-clean** | TODO |
+| D4 | Third-party plugins/packs | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as Cordis D2 |
+| — | Whole plan | Approve / defer / reject | **Approved 2026-12-29** | TODO implementation |
 
 Sequencing: Cordis spike/facade rides steps 0-2 and its
 pilot is step 6's pilot (one programme, two plans). Deep
