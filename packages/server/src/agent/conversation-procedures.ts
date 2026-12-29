@@ -5,6 +5,7 @@ import { and, asc, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { ensureAgentSeq } from './agent-seq';
 import { ownedConversation } from './owned-conversation';
 import { serializeConversation } from './serialize-conversation';
 
@@ -86,11 +87,16 @@ export const conversationsRouter = t.router({
       }
       const db = requireDb();
       return db.transaction(async (tx) => {
+        // Order by the per-conversation seq, never id/timestamps
+        // (database.md §13): seq is the commit-order counter, and
+        // legacy NULL-seq rows are backfilled first so the branch
+        // copies exactly the first messageCount in history order.
+        await ensureAgentSeq(tx, source.id);
         const copied = await tx
           .select()
           .from(agentMessages)
           .where(eq(agentMessages.conversationId, source.id))
-          .orderBy(asc(agentMessages.id))
+          .orderBy(asc(agentMessages.seq))
           .limit(input.messageCount);
         if (copied.length === 0) {
           throw new TRPCError({

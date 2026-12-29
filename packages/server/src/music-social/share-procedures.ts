@@ -12,7 +12,7 @@ import {
 } from '@dockflow/client/lib/music-smart-playlist';
 import { clampStartSec, type SharedTrackSnapshot } from '@dockflow/client/lib/music-social';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb } from '../procedure';
 import { assertShareAccess } from './assert-share-access';
@@ -193,7 +193,10 @@ export const musicSocialShareProcedures = {
           .select()
           .from(musicShareComments)
           .where(and(eq(musicShareComments.shareId, row.id), eq(musicShareComments.hidden, false)))
-          .orderBy(musicShareComments.createdAt)
+          // id is the insertion sequence: comments written in one
+          // transaction share a createdAt, so it breaks the tie in
+          // commit order (database.md §13).
+          .orderBy(asc(musicShareComments.createdAt), asc(musicShareComments.id))
           .limit(200),
       ]);
       const names = await userNames(db, [row.userId, ...comments.map((c) => c.userId)]);

@@ -40,128 +40,135 @@ updated: 2026-12-29
 | 2. Audit gates against standing rules | P0 | no | — | `.dev/tests/`, `.agents/AGENTS.md` | Mechanism where mechanical, judgement where semantic; tests assert positive behaviour; rules audit in progress 2026-12-29 · Issue #577 |
 | 3. Runtime plugins from .data folder | P0 | no | — | `.data/`, `.agents/notes/plans/cordis-plugin-system.md` | User-editable drop-in plugins from start, no marketplace, sandbox or signing gate · Issue #570 |
 | 4. Plugin generated index composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Generated index plus persisted state, folder is source of truth · Issue #570 |
-| 5. DB checklist: schema design principles | P1 | no | — | `.agents/notes/requirements/database.md` | 25 open boxes · Issue #224 |
-| 6. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/notes/requirements/database.md` | 12 open boxes · Issue #224 |
-| 7. DB checklist: multi-tenancy isolation | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
-| 8. DB checklist: constraints | P1 | no | — | `.agents/notes/requirements/database.md` | 8 open boxes · Issue #224 |
-| 9. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes: Zod read validation, promoted MCP fields, live JSONB integration · Issue #224 |
-| 10. DB checklist: indexing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
-| 11. DB checklist: timestamps | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: seq ordering, wall-clock zone model · Issue #224 |
-| 12. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes · Issue #224 |
-| 13. DB checklist: DB testing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
-| 14. DB checklist: observability | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes: serving-host preload, per-workspace storage, job queue, panel name · Issue #224 |
-| 15. DB checklist: soft delete | P1 | no | — | `.agents/notes/requirements/database.md` | 5 open boxes · Issue #224 |
-| 16. DB checklist: scaling | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: write-scaling writers, shard-readiness after workspace_id backfill · Issue #224 |
-| 17. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes: outbox relay, catch-up, CRDT persistence, routing, token scopes, OAuth, cursor pagination · Issue #224 |
-| 18. Fix migration chain replay from scratch | P1 | no | — | `packages/server/src/db/migrations/` | `workspaces.kind` added twice (0015+0016); chain must replay clean on fresh Postgres · Issue #224 |
-| 19. DB workspace_id NOT NULL flip | P1 | no | — | `packages/client/src/db/workspace-id-column.ts`, `packages/server/src/db/migrations/` | Stamp trigger + validated CHECKs + backfill job landed (migration 0019); remaining: serving-host `db:backfill-workspaces --check` zero nulls after one deploy cycle, then literal SET NOT NULL · Issue #322 |
-| 20. DB RLS enforcement host flip | P1 | no | — | `.dev/scripts/db-roles.ts`, `.dev/ops/README.md` | Switch on dev: `DATABASE_RLS_ENFORCEMENT` warn/enforce/off, migration 0013, `db:roles --check/--apply/--rollback`; remaining host action: run `--apply --write-env` on the live host, restart API, verify live client · Issue #322 |
-| 21. DB slice 7 search projection | P1 | no | — | `.agents/notes/plans/database-design.md` | search_chunks tsvector GIN pg_trgm · Issue #299 |
-| 22. Production serving setup | P1 | no | — | `.dev/ops/ensure-stack.sh` | Backup/restore on dev (PR #446); production serving remains · Issue #341 |
-| 23. Anyone per-user SSH access | P1 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 |
-| 24. Remote live login serve verification | P1 | no | — | `packages/client/src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 |
-| 25. Declarative layout profiles as trees | P1 | no | — | `packages/client/src/lib/declarative-layout/` | Issue #277 |
-| 26. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 |
-| 27. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved direction · Issue #324 |
-| 28. Image HDR fidelity | P1 | no | — | `packages/server/src/image-decoders.ts` | Issue #329 |
-| 29. Verify DWG import with real file | P1 | no | — | `packages/server/src/dwg-convert.ts` | Blocked: dwg2dxf binary not provisioned on VM (provision row) and no real DWG fixture; harness test gated on DOCKFLOW_DWG_FIXTURE + binary · Issue #330 |
-| 30. Licensed colour books import only | P1 | no | — | `.agents/notes/requirements/illustrator.md` | Licensed books import-only; Pantone stays user-supplied · Issue #330 |
-| 31. Install Stryker mutation testing | P1 | no | — | `.agents/notes/plans/autonomy.md` | Blocked: @stryker-mutator/core dependency approval needed; status/config adapter at .dev/scripts/mutation-status.ts (bun run test:mutation) · Issue #327 |
-| 32. Purge source-snippet test pins | P1 | no | — | .dev/tests/unit/ | Rules audit 2026-12-29: 451+ source toContain/toMatch in 76 files; replace by class with behavioural/registry/output tests or delete · Issue #206 |
-| 33. Replace catalogue floors with ID-set checks | P1 | no | — | .dev/tests/unit/ | 343 length floors; assert exact ID sets, uniqueness and handler resolution · Issue #206 |
-| 34. Delete stale settings.json schema duplicate | P1 | no | — | settings.json, .dev/tests/unit/ | 408-key stale duplicate ships in archive; settings.yaml only, tests/package-server use YAML · Issue #206 |
-| 35. Strangler package and plugin extraction | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md`, `.agents/notes/plans/cordis-plugin-system.md` | Approved programme; extract app by app riding other work, make each a plugin while extracting · Issue #319 · Issue #570 |
-| 36. Extract shared core package from client | P1 | no | — | packages/ | Server imports client 1143x, engines+db in client; core package, server-side processing · Issue #206 |
-| 37. Scope localStorage keys per account | P1 | no | — | packages/client/src/ | 51 unscoped literal keys, 184 setItem lines; scoped mirror + Postgres, raw-write gate · Issue #206 |
-| 38. Migrate selected surfaces to highlight token | P1 | no | — | packages/client/src/ | 302 bg-accent lines, ~79 selected/active; highlight utility + gate · Issue #206 |
-| 39. Triage silent catch and fire-and-forget | P1 | no | — | packages/ | 249 empty catch, 317 catch-to-empty, 1181 void promises; surface or reason-comment gate · Issue #206 |
-| 40. Gate one function per file convention | P1 | no | — | .dev/scripts/ | 979 files export >1 function, 384 part-NN files; scanner with defined scope + burn-down · Issue #206 |
-| 41. Migrate legacy serial PKs to UUIDv7 | P1 | no | — | packages/client/src/db/tables/ | 33/62 tables serial, db-audit allowlist to zero · Issue #305 |
-| 42. Run smoke tests in app container in CI | P1 | no | — | .github/workflows/ci.yml, .dev/scripts/ | 71 smokes on runner, Postgres only containerised; app image + smokes against it · Issue #206 |
-| 43. Remove PR-arming from branch hygiene | P1 | no | — | `.dev/scripts/branch-hygiene.ts`, `.dev/scripts/landing-policy.ts` | Landing tooling now serial direct-push; hygiene/policy still arm batch PRs and encode ready-PR-pile trigger · Issue #206 |
-| 44. Unify version scheme across manifests | P1 | no | — | package.json, apps/ | AGENTS semver-sum vs 0.1.count vs release 0.0.count; stamp every manifest · Issue #206 |
-| 45. Retire implemented and unreferenced plans | P1 | no | — | .agents/notes/plans/ | 294 plans, 80 implemented-status, 25 unreferenced; requirements or delete, fix plans index · Issue #206 |
-| 46. Wire or delete unwired quality gates | P1 | no | — | .dev/scripts/verify.ts | density/visual/checklist-duplicates/test-weakening unwired; strict thresholds are arbitrary numbers · Issue #206 |
-| 47. Language pack RTL approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved: runtime-editable locale files, compile-free |
-| 48. Database data diff and scheduled exports | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 Data diff between environments; scheduled exports · Issue #206 |
-| 49. Diagram real-time cursors | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 real-time cursors when collaboration lands · Issue #206 |
-| 50. Deep links current host scheme | P2 | no | — | `.agents/notes/plans/custom-links.md`, `apps/native/` | dockflow:// action and resource links resolve against current host, no host in link; native handler plus web client handler where browser allows, fallback open inside client · Issue #507 |
-| 51. Renew museic free-team signing | P2 | no | — | `~/workspace/projects/museic` | Separate track: museic, unrelated to Dockflow · Installed v0.1.0 on iPhone 15 Pro; provisioning profile expires 2027-01-03 18:01 CET · Verified 2026-12-29: Mac checkout clean at 7509948, unsigned iphoneos build succeeds, iPhone paired and connected, valid Apple Development identity; SSH signed build fails at CodeSign with errSecInternalComponent (login keychain is GUI-only) · Remaining maintainer action before 2027-01-03: run `~/museic-renew.sh` in Terminal in the Mac GUI session (signed build, codesign verify, devicectl install, prints the new profile expiry) · Issue #253 |
-| 52. Verify museic background lock swipe | P2 | no | — | `~/workspace/projects/museic` | Separate track: museic, unrelated to Dockflow · Installed v0.1.0 · Issue #253 |
-| 53. Verify OpenSubtitles live key | P3 | no | — | `.agents/notes/requirements/video.md` | Keychain wiring landed; remaining live verification with a real per-user key · Issue #289 |
-| 54. Anyone invite flow | P3 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 · Mechanism to rethink: host login is the gate, invite links may work as well |
-| 55. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `packages/server/src/resolve-passkey-config.ts` | Server verified ready 2026-12-29: desktop health ok, Tailscale Serve `https://desktop.taildbbf82.ts.net:8443` proxies to 127.0.0.1:5173, live `authProviders` returns passkey=true with passkeyOrigins exactly that origin · Remaining maintainer action: on the desktop open that origin signed in, account menu, Sign-in security, Passkeys, Add passkey, and complete the Windows Hello or authenticator ceremony · Issue #255 · Optional |
-| 56. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `packages/server/src/resolve-passkey-config.ts` | Verify ceremony after enrolment · Issue #255 · Optional |
+| 5. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 |
+| 6. Plugin enable scope and load order | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Folder dictates availability; install-level plus per-account enable, disable and reorder load order · Issue #570 |
+| 7. DB checklist: schema design principles | P1 | no | — | `.agents/notes/requirements/database.md` | 25 open boxes · Issue #224 |
+| 8. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/notes/requirements/database.md` | 12 open boxes · Issue #224 |
+| 9. DB checklist: multi-tenancy isolation | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
+| 10. DB checklist: constraints | P1 | no | — | `.agents/notes/requirements/database.md` | 8 open boxes · Issue #224 |
+| 11. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes: Zod read validation, promoted MCP fields, live JSONB integration · Issue #224 |
+| 12. DB checklist: indexing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
+| 13. DB checklist: timestamps | P1 | yes | `agent/annie-even-14-16` | `.agents/notes/requirements/database.md` | 2 open boxes: seq ordering, wall-clock zone model · 2 open boxes: seq ordering (branch-copy seq + comment/annotation id tie-breaks on branch), wall-clock zone model · Issue #224 |
+| 14. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes · Issue #224 |
+| 15. DB checklist: DB testing | P1 | yes | `agent/annie-even-14-16` | `.agents/notes/requirements/database.md` | 7 open boxes; JSONB-inside, outbox-rollback and concurrent-edit checks in db-wiring-smoke on branch, §20 box flips when batch smoke green · Issue #224 |
+| 16. DB checklist: observability | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes: serving-host preload, per-workspace storage, job queue, panel name · Issue #224 |
+| 17. DB checklist: soft delete | P1 | no | — | `.agents/notes/requirements/database.md` | 5 open boxes · Issue #224 |
+| 18. DB checklist: scaling | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: write-scaling writers, shard-readiness after workspace_id backfill · Issue #224 |
+| 19. DB checklist: realtime collaboration MCP API | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes: outbox relay, catch-up, CRDT persistence, routing, token scopes, OAuth, cursor pagination · Issue #224 |
+| 20. Fix migration chain replay from scratch | P1 | no | — | `packages/server/src/db/migrations/` | `workspaces.kind` added twice (0015+0016); chain must replay clean on fresh Postgres · Issue #224 |
+| 21. DB workspace_id NOT NULL flip | P1 | no | — | `packages/client/src/db/workspace-id-column.ts`, `packages/server/src/db/migrations/` | Stamp trigger + validated CHECKs + backfill job landed (migration 0019); remaining: serving-host `db:backfill-workspaces --check` zero nulls after one deploy cycle, then literal SET NOT NULL · Issue #322 |
+| 22. DB RLS enforcement host flip | P1 | no | — | `.dev/scripts/db-roles.ts`, `.dev/ops/README.md` | Switch on dev: `DATABASE_RLS_ENFORCEMENT` warn/enforce/off, migration 0013, `db:roles --check/--apply/--rollback`; remaining host action: run `--apply --write-env` on the live host, restart API, verify live client · Issue #322 |
+| 23. DB slice 7 search projection | P1 | no | — | `.agents/notes/plans/database-design.md` | search_chunks tsvector GIN pg_trgm · Issue #299 |
+| 24. Production serving setup | P1 | no | — | `.dev/ops/ensure-stack.sh` | Backup/restore on dev (PR #446); production serving remains · Issue #341 |
+| 25. Anyone per-user SSH access | P1 | no | — | `.agents/notes/requirements/anyone.md` | — · Issue #275 |
+| 26. Remote live login serve verification | P1 | no | — | `packages/client/src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 |
+| 27. Declarative layout profiles as trees | P1 | no | — | `packages/client/src/lib/declarative-layout/` | — · Issue #277 |
+| 28. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | — · Issue #225 |
+| 29. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved direction · Issue #324 |
+| 30. Image HDR fidelity | P1 | no | — | `packages/server/src/image-decoders.ts` | — · Issue #329 |
+| 31. Verify DWG import with real file | P1 | no | — | `packages/server/src/dwg-convert.ts` | Blocked: dwg2dxf binary not provisioned on VM (provision row) and no real DWG fixture; harness test gated on DOCKFLOW_DWG_FIXTURE + binary · Issue #330 |
+| 32. Licensed colour books import only | P1 | no | — | `.agents/notes/requirements/illustrator.md` | Licensed books import-only; Pantone stays user-supplied · Issue #330 |
+| 33. Install Stryker mutation testing | P1 | no | — | `.agents/notes/plans/autonomy.md` | Blocked: @stryker-mutator/core dependency approval needed; status/config adapter at .dev/scripts/mutation-status.ts (bun run test:mutation) · Issue #327 |
+| 34. Purge source-snippet test pins | P1 | no | — | .dev/tests/unit/ | Rules audit 2026-12-29: 451+ source toContain/toMatch in 76 files; replace by class with behavioural/registry/output tests or delete · Issue #206 |
+| 35. Replace catalogue floors with ID-set checks | P1 | no | — | .dev/tests/unit/ | 343 length floors; assert exact ID sets, uniqueness and handler resolution · Issue #206 |
+| 36. Delete stale settings.json schema duplicate | P1 | no | — | settings.json, .dev/tests/unit/ | 408-key stale duplicate ships in archive; settings.yaml only, tests/package-server use YAML · Issue #206 |
+| 37. Strangler package and plugin extraction | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md`, `.agents/notes/plans/cordis-plugin-system.md` | Approved programme; extract app by app riding other work, make each a plugin while extracting · Issue #319, Issue #570 |
+| 38. Extract shared core package from client | P1 | no | — | packages/ | Server imports client 1143x, engines+db in client; core package, server-side processing · Issue #206 |
+| 39. Scope localStorage keys per account | P1 | no | — | packages/client/src/ | 51 unscoped literal keys, 184 setItem lines; scoped mirror + Postgres, raw-write gate · Issue #206 |
+| 40. Migrate selected surfaces to highlight token | P1 | no | — | packages/client/src/ | 302 bg-accent lines, ~79 selected/active; highlight utility + gate · Issue #206 |
+| 41. Triage silent catch and fire-and-forget | P1 | no | — | packages/ | 249 empty catch, 317 catch-to-empty, 1181 void promises; surface or reason-comment gate · Issue #206 |
+| 42. Gate one function per file convention | P1 | no | — | .dev/scripts/ | 979 files export >1 function, 384 part-NN files; scanner with defined scope + burn-down · Issue #206 |
+| 43. Migrate legacy serial PKs to UUIDv7 | P1 | no | — | packages/client/src/db/tables/ | 33/62 tables serial, db-audit allowlist to zero · Issue #305 |
+| 44. Run smoke tests in app container in CI | P1 | no | — | .github/workflows/ci.yml, .dev/scripts/ | 71 smokes on runner, Postgres only containerised; app image + smokes against it · Issue #206 |
+| 45. Remove PR-arming from branch hygiene | P1 | no | — | `.dev/scripts/branch-hygiene.ts`, `.dev/scripts/landing-policy.ts` | Landing tooling now serial direct-push; hygiene/policy still arm batch PRs and encode ready-PR-pile trigger · Issue #206 |
+| 46. Unify version scheme across manifests | P1 | no | — | package.json, apps/ | AGENTS semver-sum vs 0.1.count vs release 0.0.count; stamp every manifest · Issue #206 |
+| 47. Retire implemented and unreferenced plans | P1 | no | — | .agents/notes/plans/ | 294 plans, 80 implemented-status, 25 unreferenced; requirements or delete, fix plans index · Issue #206 |
+| 48. Wire or delete unwired quality gates | P1 | no | — | .dev/scripts/verify.ts | density/visual/checklist-duplicates/test-weakening unwired; strict thresholds are arbitrary numbers · Issue #206 |
+| 49. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `packages/server/src/` | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #315 |
+| 50. DB slice 5 workspace_id backfill | P1 | no | — | `packages/client/src/db/workspace-schema.ts`, `packages/server/src/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 |
+| 51. DB slice 3 outbox relay loop | P1 | no | — | `packages/client/src/db/audit-schema.ts`, `packages/server/src/audit-outbox.ts` | Foundation on dev (PR #589) · Issue #296 |
+| 52. DB idempotency MCP API wiring | P1 | no | — | `packages/client/src/db/idempotency-schema.ts`, `packages/server/src/idempotency.ts` | Foundation on dev (PR #589) · Issue #323 |
+| 53. Fix landing tooling union and PR model | P1 | no | — | .dev/scripts/land-all.ts, .dev/scripts/merge-queue.ts | Line-union anything + PR landing contradicts 3-way append-only union, serial integrator direct-push · Issue #206 |
+| 54. Language pack RTL approach | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Approved: runtime-editable locale files, compile-free · Issue #301 |
+| 55. Database data diff and scheduled exports | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 Data diff between environments; scheduled exports · Issue #206 |
+| 56. Diagram real-time cursors | P2 | no | — | `.agents/notes/requirements/ux.md` | 1 open UX box: P2 real-time cursors when collaboration lands · Issue #206 |
+| 57. Deep links current host scheme | P2 | no | — | `.agents/notes/plans/custom-links.md`, `apps/native/` | dockflow:// action and resource links resolve against current host, no host in link; native handler plus web client handler where browser allows, fallback open inside client · Issue #507 |
+| 58. Renew museic free-team signing | P2 | no | — | `~/workspace/projects/museic` | Separate track: museic, unrelated to Dockflow · Installed v0.1.0 on iPhone 15 Pro; provisioning profile expires 2027-01-03 18:01 CET · Verified 2026-12-29: Mac checkout clean at 7509948, unsigned iphoneos build succeeds, iPhone paired and connected, valid Apple Development identity; SSH signed build fails at CodeSign with errSecInternalComponent (login keychain is GUI-only) · Remaining maintainer action before 2027-01-03: run `~/museic-renew.sh` in Terminal in the Mac GUI session (signed build, codesign verify, devicectl install, prints the new profile expiry) · Issue #253 |
+| 59. Verify museic background lock swipe | P2 | no | — | `~/workspace/projects/museic` | Separate track: museic, unrelated to Dockflow · Installed v0.1.0 · Issue #253 |
+| 60. Verify OpenSubtitles live key | P3 | no | — | `.agents/notes/requirements/video.md` | Keychain wiring landed; remaining live verification with a real per-user key · Issue #289 |
+| 61. Anyone invite flow | P3 | no | — | `.agents/notes/requirements/anyone.md` | Mechanism to rethink: host login is the gate, invite links may work as well · Issue #275 |
+| 62. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `packages/server/src/resolve-passkey-config.ts` | Server verified ready 2026-12-29: desktop health ok, Tailscale Serve `https://desktop.taildbbf82.ts.net:8443` proxies to 127.0.0.1:5173, live `authProviders` returns passkey=true with passkeyOrigins exactly that origin · Remaining maintainer action: on the desktop open that origin signed in, account menu, Sign-in security, Passkeys, Add passkey, and complete the Windows Hello or authenticator ceremony · Optional · Issue #255 |
+| 63. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `packages/server/src/resolve-passkey-config.ts` | Verify ceremony after enrolment · Optional · Issue #255 |
+| 64. Video OpenSubtitles key wiring | P3 | no | — | `.agents/notes/requirements/video.md` | Key is DECISIONS · Issue #289 |
 
 ## BACKLOG
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 57. PCB custom design rules parity | P2 | no | — | `.agents/notes/requirements/kicad.md` | 457 checked 76 open · Issue #290 · Editor parity checklist — BACKLOG |
-| 58. PCB placement routing parity | P2 | no | — | `.agents/notes/requirements/kicad.md` | Issue #290 · Editor parity checklist — BACKLOG |
-| 59. Music shell playback persistence | P2 | no | — | `.agents/notes/requirements/music.md` | Survives panel close · Issue #288 · Editor parity checklist — BACKLOG |
-| 60. Music library residency parity | P2 | no | — | `.agents/notes/requirements/music.md` | 364 checked 128 open · Issue #288 · Editor parity checklist — BACKLOG |
-| 61. Music catalogue acquisition parity | P2 | no | — | `.agents/notes/requirements/music.md` | Issue #288 · Editor parity checklist — BACKLOG |
-| 62. CAD sketch remainder parity | P2 | no | — | `.agents/notes/requirements/fusion360.md` | 628 checked 123 open · Issue #287 · Editor parity checklist — BACKLOG |
-| 63. CAD solid modelling parity | P2 | no | — | `.agents/notes/requirements/fusion360.md` | Issue #287 · Editor parity checklist — BACKLOG |
-| 64. Vector transforms envelopes parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | 492 checked 228 open · Issue #286 · Editor parity checklist — BACKLOG |
-| 65. Vector file formats parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | Issue #286 · Editor parity checklist — BACKLOG |
-| 66. Vector customisation parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | Issue #286 · Editor parity checklist — BACKLOG |
-| 67. Document Mailings parity | P2 | no | — | `.agents/notes/requirements/document.md` | 561 checked 241 open · Issue #284 · Editor parity checklist — BACKLOG |
-| 68. Document Review parity | P2 | no | — | `.agents/notes/requirements/document.md` | Issue #284 · Editor parity checklist — BACKLOG |
-| 69. Document remaining checklist sections | P2 | no | — | `.agents/notes/requirements/document.md` | Issue #284 · Editor parity checklist — BACKLOG |
-| 70. VS Code long-tail keys parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | 433 checked 255 open · Issue #285 · Editor parity checklist — BACKLOG |
-| 71. VS Code testing parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | Issue #285 · Editor parity checklist — BACKLOG |
-| 72. VS Code debug parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | Issue #285 · Editor parity checklist — BACKLOG |
-| 73. VS Code extensions parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | Issue #285 · Editor parity checklist — BACKLOG |
-| 74. VS Code Light Modern visual suite | P2 | no | — | `.agents/notes/requirements/vscode.md` | Issue #285 · Editor parity checklist — BACKLOG |
-| 75. Slide Paragraph parity | P2 | no | — | `.agents/notes/requirements/slide.md` | 268 checked 329 open · Issue #281 · Editor parity checklist — BACKLOG |
-| 76. Slide remaining checklist sections | P2 | no | — | `.agents/notes/requirements/slide.md` | Issue #281 · Editor parity checklist — BACKLOG |
-| 77. Sheet Sort Filter parity | P2 | no | — | `.agents/notes/requirements/sheet.md` | 240 checked 625 open · Issue #280 · Editor parity checklist — BACKLOG |
-| 78. Sheet Data Tools parity | P2 | no | — | `.agents/notes/requirements/sheet.md` | Issue #280 · Editor parity checklist — BACKLOG |
-| 79. Sheet remaining checklist sections | P2 | no | — | `.agents/notes/requirements/sheet.md` | Issue #280 · Editor parity checklist — BACKLOG |
-| 80. Sheet Charts parity | P2 | no | — | `.agents/notes/requirements/sheet.md` | Largest backlog · Issue #280 · Editor parity checklist — BACKLOG |
-| 81. Repository PATs parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Issue #304 · Editor parity checklist — BACKLOG |
-| 82. Repository sessions parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Issue #304 · Editor parity checklist — BACKLOG |
-| 83. Repository pin unpin parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Issue #304 · Editor parity checklist — BACKLOG |
-| 84. Repository social preview upload parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Issue #304 · Editor parity checklist — BACKLOG |
-| 85. Repository convert to discussion parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Issue #304 · Editor parity checklist — BACKLOG |
-| 86. Video privacy safety parity | P3 | no | — | `.agents/notes/requirements/video.md` | 383 checked 93 open · Issue #289 · Editor parity checklist — BACKLOG |
-| 87. Image canvas surfaces parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | 1 checked 749 open compound · Issue #282 · Editor parity checklist — BACKLOG |
-| 88. Image co-edit parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Issue #282 · Editor parity checklist — BACKLOG |
-| 89. Image compound clauses flip | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Issue #282 · Editor parity checklist — BACKLOG |
-| 90. 3D curve volume nodes parity | P3 | no | — | `.agents/notes/requirements/blender.md` | 1 checked 732 open compound · Issue #283 · Editor parity checklist — BACKLOG |
-| 91. 3D simulation repeat zones parity | P3 | no | — | `.agents/notes/requirements/blender.md` | Issue #283 · Editor parity checklist — BACKLOG |
-| 92. 3D image scopes parity | P3 | no | — | `.agents/notes/requirements/blender.md` | Issue #283 · Editor parity checklist — BACKLOG |
-| 93. MIDI full parity | P3 | no | — | `.agents/notes/requirements/music.md` | Full parity, later · Issue #332 · Editor parity checklist — BACKLOG |
-
-| 94. Companion browser extension | P3 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Later · Issue #333 · Later — BACKLOG |
-| 95. Hosted Dockflow instance | P3 | no | — | `.dev/ops/host/`, `.dev/ops/ensure-stack.sh` | Self-hosting is primary and the server runs anywhere; hosted instance is future work · Issue #341 · Later — BACKLOG |
-| 96. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual licence later · Issue #873 · Later — BACKLOG |
+| 65. PCB custom design rules parity | P2 | no | — | `.agents/notes/requirements/kicad.md` | 457 checked 76 open · Editor parity checklist — BACKLOG · Issue #290 |
+| 66. PCB placement routing parity | P2 | no | — | `.agents/notes/requirements/kicad.md` | Editor parity checklist — BACKLOG · Issue #290 |
+| 67. Music shell playback persistence | P2 | no | — | `.agents/notes/requirements/music.md` | Survives panel close · Editor parity checklist — BACKLOG · Issue #288 |
+| 68. Music library residency parity | P2 | no | — | `.agents/notes/requirements/music.md` | 364 checked 128 open · Editor parity checklist — BACKLOG · Issue #288 |
+| 69. Music catalogue acquisition parity | P2 | no | — | `.agents/notes/requirements/music.md` | Editor parity checklist — BACKLOG · Issue #288 |
+| 70. CAD sketch remainder parity | P2 | no | — | `.agents/notes/requirements/fusion360.md` | 628 checked 123 open · Editor parity checklist — BACKLOG · Issue #287 |
+| 71. CAD solid modelling parity | P2 | no | — | `.agents/notes/requirements/fusion360.md` | Editor parity checklist — BACKLOG · Issue #287 |
+| 72. Vector transforms envelopes parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | 492 checked 228 open · Editor parity checklist — BACKLOG · Issue #286 |
+| 73. Vector file formats parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | Editor parity checklist — BACKLOG · Issue #286 |
+| 74. Vector customisation parity | P2 | no | — | `.agents/notes/requirements/illustrator.md` | Editor parity checklist — BACKLOG · Issue #286 |
+| 75. Document Mailings parity | P2 | no | — | `.agents/notes/requirements/document.md` | 561 checked 241 open · Editor parity checklist — BACKLOG · Issue #284 |
+| 76. Document Review parity | P2 | no | — | `.agents/notes/requirements/document.md` | Editor parity checklist — BACKLOG · Issue #284 |
+| 77. Document remaining checklist sections | P2 | no | — | `.agents/notes/requirements/document.md` | Editor parity checklist — BACKLOG · Issue #284 |
+| 78. VS Code long-tail keys parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | 433 checked 255 open · Editor parity checklist — BACKLOG · Issue #285 |
+| 79. VS Code testing parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | Editor parity checklist — BACKLOG · Issue #285 |
+| 80. VS Code debug parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | Editor parity checklist — BACKLOG · Issue #285 |
+| 81. VS Code extensions parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | Editor parity checklist — BACKLOG · Issue #285 |
+| 82. VS Code Light Modern visual suite | P2 | no | — | `.agents/notes/requirements/vscode.md` | Editor parity checklist — BACKLOG · Issue #285 |
+| 83. Slide Paragraph parity | P2 | no | — | `.agents/notes/requirements/slide.md` | 268 checked 329 open · Editor parity checklist — BACKLOG · Issue #281 |
+| 84. Slide remaining checklist sections | P2 | no | — | `.agents/notes/requirements/slide.md` | Editor parity checklist — BACKLOG · Issue #281 |
+| 85. Sheet Sort Filter parity | P2 | no | — | `.agents/notes/requirements/sheet.md` | 240 checked 625 open · Editor parity checklist — BACKLOG · Issue #280 |
+| 86. Sheet Data Tools parity | P2 | no | — | `.agents/notes/requirements/sheet.md` | Editor parity checklist — BACKLOG · Issue #280 |
+| 87. Sheet remaining checklist sections | P2 | no | — | `.agents/notes/requirements/sheet.md` | Editor parity checklist — BACKLOG · Issue #280 |
+| 88. Sheet Charts parity | P2 | no | — | `.agents/notes/requirements/sheet.md` | Largest backlog · Editor parity checklist — BACKLOG · Issue #280 |
+| 89. Repository PATs parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
+| 90. Repository sessions parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
+| 91. Repository pin unpin parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
+| 92. Repository social preview upload parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
+| 93. Repository convert to discussion parity | P3 | no | — | `.agents/notes/requirements/github.md` | GitHub API endpoint to add · Editor parity checklist — BACKLOG · Issue #304 |
+| 94. Video privacy safety parity | P3 | no | — | `.agents/notes/requirements/video.md` | 383 checked 93 open · Editor parity checklist — BACKLOG · Issue #289 |
+| 95. Image canvas surfaces parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | 1 checked 749 open compound · Editor parity checklist — BACKLOG · Issue #282 |
+| 96. Image co-edit parity | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Editor parity checklist — BACKLOG · Issue #282 |
+| 97. Image compound clauses flip | P3 | no | — | `.agents/notes/requirements/photoshop.md` | Editor parity checklist — BACKLOG · Issue #282 |
+| 98. 3D curve volume nodes parity | P3 | no | — | `.agents/notes/requirements/blender.md` | 1 checked 732 open compound · Editor parity checklist — BACKLOG · Issue #283 |
+| 99. 3D simulation repeat zones parity | P3 | no | — | `.agents/notes/requirements/blender.md` | Editor parity checklist — BACKLOG · Issue #283 |
+| 100. 3D image scopes parity | P3 | no | — | `.agents/notes/requirements/blender.md` | Editor parity checklist — BACKLOG · Issue #283 |
+| 101. MIDI full parity | P3 | no | — | `.agents/notes/requirements/music.md` | Full parity, later · Editor parity checklist — BACKLOG · Issue #332 |
+| 102. Companion browser extension | P3 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Later · Later — BACKLOG · Issue #333 |
+| 103. Hosted Dockflow instance | P3 | no | — | `.dev/ops/host/`, `.dev/ops/ensure-stack.sh` | Self-hosting is primary and the server runs anywhere; hosted instance is future work · Later — BACKLOG · Issue #341 |
+| 104. Dual licence commercial option | P3 | no | — | `LICENSE` | AGPL-3.0 now, dual licence later · Later — BACKLOG · Issue #873 |
 
 ## DECISIONS
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 97. Approve host update D2 auto-update defaults | P0 | no | — | `.dev/ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Decision pending · Needs maintainer approval — do not implement until approved |
-| 98. Provide DOCKFLOW_MCP_TOKEN in .env | P1 | no | — | Dockflow `.env` | Keys stay out of chat · Issue #315 · Needs maintainer approval — do not implement until approved |
-| 99. Decide dev branch protection future | P1 | no | — | `.dev/scripts/branch-protection.ts` | Direct-push dev is current; protection revisit later · Issue #910 · Needs maintainer approval — do not implement until approved |
-| 100. Decide WIP cap number | P1 | no | — | `.dev/scripts/dispatch.ts` | Production capped by landing rate meanwhile · Issue #911 · Needs maintainer approval — do not implement until approved |
-| 101. Decide the second coordinator merge publish delete gates | P1 | no | — | the second coordinator connection | Issue #318 · Needs maintainer approval — do not implement until approved |
-| 102. Decide frozen private-agents access | P1 | no | — | the second coordinator connection | Issue #318 · Needs maintainer approval — do not implement until approved |
-| 103. Approve DarkFactory install PR | P1 | no | — | PR #886, `.darkfactory/` | External PR, maintainer approves any outside PR; held, not merged · Issue #391 · Needs maintainer approval — do not implement until approved |
-| 104. Approve deep links D3 signed share links | P2 | no | — | `.agents/notes/plans/custom-links.md` | Deferred by maintainer 2026-12-29 until invite/host-login rethink settles · Issue #507 · Needs maintainer approval — do not implement until approved |
-| 105. Provide Google OAuth client in .env | P3 | no | — | Dockflow `.env` | Keys stay out of chat · Issue #315 · Needs maintainer approval — do not implement until approved · Deferred |
-| 106. Approve Apple sign-in developer account | P3 | no | — | Dockflow `.env` | Keys stay out of chat · Issue #315 · Needs maintainer approval — do not implement until approved · Deferred |
-| 107. Approve verified HTTPS domain for Apple | P3 | no | — | Dockflow `.env` | Keys stay out of chat · Issue #315 · Needs maintainer approval — do not implement until approved · Deferred |
-| 108. Provide Apple signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Unsigned releases are the current route · Issue #338 · Needs maintainer approval — do not implement until approved · Deferred |
-| 109. Provide Windows signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Unsigned releases are the current route · Issue #338 · Needs maintainer approval — do not implement until approved · Deferred |
-| 110. Approve Project Management app plan | P3 | no | — | `.agents/notes/requirements/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Issue #300 · Needs maintainer approval — do not implement until approved · Deferred |
-| 111. Approve game-dev D1 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 112. Approve game-dev D2 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 113. Approve game-dev D3 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 114. Approve game-dev D4 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 115. Approve game-dev D5 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 116. Approve game-dev D6 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 117. Approve game-dev D7 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
-| 118. Approve game-dev D8 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs maintainer approval — do not implement until approved · Deferred |
+| 105. Approve host update D2 auto-update defaults | P0 | no | — | `.dev/ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Decision pending · Needs maintainer approval — do not implement until approved · Issue #218 |
+| 106. Provide DOCKFLOW_MCP_TOKEN in .env | P1 | no | — | Dockflow `.env` | Keys stay out of chat · Needs maintainer approval — do not implement until approved · Issue #315 |
+| 107. Decide dev branch protection future | P1 | no | — | `.dev/scripts/branch-protection.ts` | Direct-push dev is current; protection revisit later · Needs maintainer approval — do not implement until approved · Issue #910 |
+| 108. Decide WIP cap number | P1 | no | — | `.dev/scripts/dispatch.ts` | Production capped by landing rate meanwhile · Needs maintainer approval — do not implement until approved · Issue #911 |
+| 109. Decide the second coordinator merge publish delete gates | P1 | no | — | the second coordinator connection | Needs maintainer approval — do not implement until approved · Issue #318 |
+| 110. Decide frozen private-agents access | P1 | no | — | the second coordinator connection | Needs maintainer approval — do not implement until approved · Issue #318 |
+| 111. Approve DarkFactory install PR | P1 | no | — | PR #886, `.darkfactory/` | External PR, maintainer approves any outside PR; held, not merged · Needs maintainer approval — do not implement until approved · Issue #391 |
+| 112. Approve deep links D3 signed share links | P2 | no | — | `.agents/notes/plans/custom-links.md` | Deferred by maintainer 2026-12-29 until invite/host-login rethink settles · Needs maintainer approval — do not implement until approved · Issue #507 |
+| 113. Provide Google OAuth client in .env | P3 | no | — | Dockflow `.env` | Keys stay out of chat · Needs maintainer approval — do not implement until approved · Deferred · Issue #315 |
+| 114. Approve Apple sign-in developer account | P3 | no | — | Dockflow `.env` | Keys stay out of chat · Needs maintainer approval — do not implement until approved · Deferred · Issue #315 |
+| 115. Approve verified HTTPS domain for Apple | P3 | no | — | Dockflow `.env` | Keys stay out of chat · Needs maintainer approval — do not implement until approved · Deferred · Issue #315 |
+| 116. Provide Apple signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Unsigned releases are the current route · Needs maintainer approval — do not implement until approved · Deferred · Issue #338 |
+| 117. Provide Windows signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Unsigned releases are the current route · Needs maintainer approval — do not implement until approved · Deferred · Issue #338 |
+| 118. Approve Project Management app plan | P3 | no | — | `.agents/notes/requirements/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Needs maintainer approval — do not implement until approved · Deferred · Issue #300 |
+| 119. Approve game-dev D1 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 120. Approve game-dev D2 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 121. Approve game-dev D3 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 122. Approve game-dev D4 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 123. Approve game-dev D5 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 124. Approve game-dev D6 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 125. Approve game-dev D7 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
+| 126. Approve game-dev D8 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/requirements/game.md` | 0 checked 59 open · Needs maintainer approval — do not implement until approved · Deferred · Issue #302 |
