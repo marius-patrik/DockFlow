@@ -18,6 +18,10 @@ import {
 } from '@/lib/diagram-model';
 import { presetLabelKey } from './preset-label-key';
 
+/** Preview stroke in SVG user units (scales with the viewBox, like
+ * the node geometry it outlines — not an icon/CSS stroke token). */
+const PREVIEW_STROKE_WIDTH = 3;
+
 /** Mini preview of a template's real layout, coloured by the chosen
  * style preset (theme tokens when the preset is the theme itself). */
 function TemplatePreview({ model, presetId }: { model: VisualModel; presetId: string }) {
@@ -49,7 +53,7 @@ function TemplatePreview({ model, presetId }: { model: VisualModel; presetId: st
           x2={edge.x2}
           y2={edge.y2}
           stroke={edgeStroke}
-          strokeWidth={3}
+          strokeWidth={PREVIEW_STROKE_WIDTH}
         />
       ))}
       {geometry.nodes.map((node) => {
@@ -65,7 +69,7 @@ function TemplatePreview({ model, presetId }: { model: VisualModel; presetId: st
                 points={`${node.x + node.width / 2},${node.y} ${node.x + node.width},${node.y + node.height / 2} ${node.x + node.width / 2},${node.y + node.height} ${node.x},${node.y + node.height / 2}`}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={3}
+                strokeWidth={PREVIEW_STROKE_WIDTH}
               />
             ) : node.shape === 'circle' || node.shape === 'database' ? (
               <ellipse
@@ -75,7 +79,7 @@ function TemplatePreview({ model, presetId }: { model: VisualModel; presetId: st
                 ry={node.height / 2}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={3}
+                strokeWidth={PREVIEW_STROKE_WIDTH}
               />
             ) : (
               <rect
@@ -86,7 +90,7 @@ function TemplatePreview({ model, presetId }: { model: VisualModel; presetId: st
                 rx={node.shape === 'stadium' || node.shape === 'rounded' ? node.height / 2 : 10}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={3}
+                strokeWidth={PREVIEW_STROKE_WIDTH}
                 strokeDasharray={node.shape === 'group' ? '10 8' : undefined}
               />
             )}
