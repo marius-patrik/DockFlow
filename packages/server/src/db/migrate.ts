@@ -100,8 +100,7 @@ export function planMigrations(
     const sql = sqlByTag.get(entry.tag);
     if (sql === undefined) throw new Error(`migration ${entry.tag}: SQL file missing`);
     const hash = migrationHash(sql);
-    if (!migrationApplied(entry.tag, sql, appliedHashes))
-      planned.push({ ...entry, hash, sql });
+    if (!migrationApplied(entry.tag, sql, appliedHashes)) planned.push({ ...entry, hash, sql });
   }
   return planned;
 }

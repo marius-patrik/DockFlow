@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { auditDbSources, LEGACY_NON_WORKSPACE_TABLES } from '../../scripts/db-audit';
-import { planRecordApplied } from '../../scripts/db-migrate';
-import { migrationReplayDuplicates } from '../../scripts/db-migration-safety';
 import {
   migrationHash,
   planMigrations,
   SUPERSEDED_MIGRATION_HASHES,
 } from '../../../packages/server/src/db/migrate';
+import { auditDbSources, LEGACY_NON_WORKSPACE_TABLES } from '../../scripts/db-audit';
+import { planRecordApplied } from '../../scripts/db-migrate';
+import { migrationReplayDuplicates } from '../../scripts/db-migration-safety';
 
 /**
  * PLAN rows 18 + 20 (issue #224): shard-readiness ratchet and
@@ -88,9 +88,7 @@ describe('migration replay duplicates (row 20)', () => {
     // A database that recorded the pre-fix file never re-runs it.
     expect(planMigrations(entries, sqlByTag, new Set([oldHash]))).toEqual([]);
     expect(planMigrations(entries, sqlByTag, new Set()).map((m) => m.tag)).toEqual([tag]);
-    expect(
-      planMigrations(entries, sqlByTag, new Set([migrationHash('select 1;')])),
-    ).toEqual([]);
+    expect(planMigrations(entries, sqlByTag, new Set([migrationHash('select 1;')]))).toEqual([]);
     const plan = planRecordApplied({
       entries,
       sqlByTag: { [tag]: 'select 1;' },
