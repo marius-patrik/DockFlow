@@ -6,9 +6,18 @@
  * plus the NOT NULL readiness verdict. `--check` counts only and
  * writes nothing. Exits non-zero when contract tables still hold
  * nulls, so a host update can gate the `SET NOT NULL` flip on it.
+ * `--print-flip-sql` prints the prepared flip migration body
+ * (`workspace-not-null-sql.ts`) and exits, touching no database.
  * Runs as the migrator role when configured, like `db:push`.
  */
 if (import.meta.main) {
+  if (process.argv.includes('--print-flip-sql')) {
+    const { WORKSPACE_NOT_NULL_SQL } = await import(
+      '../../packages/server/src/db/workspace-not-null-sql'
+    );
+    process.stdout.write(WORKSPACE_NOT_NULL_SQL);
+    process.exit(0);
+  }
   const checkOnly = process.argv.includes('--check');
   const batchFlag = process.argv.indexOf('--batch-size');
   const batchSize =
