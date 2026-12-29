@@ -1,3 +1,5 @@
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { browserEngineState } from './browser-engine-state';
 import { COOKIE_STORAGE_KEY } from './storage-keys';
 
@@ -12,8 +14,8 @@ export function installCookiePersistence() {
     } | null;
     if (data?.type === 'dockflow-browser:cookies' && data.profile === 'normal') {
       try {
-        if (data.dump) localStorage.setItem(COOKIE_STORAGE_KEY, data.dump);
-        else localStorage.removeItem(COOKIE_STORAGE_KEY);
+        if (data.dump) writeScopedMirror(COOKIE_STORAGE_KEY, data.dump);
+        else removeScopedMirror(COOKIE_STORAGE_KEY);
       } catch {
         // Storage full/blocked: cookies live in the SW until it restarts.
       }

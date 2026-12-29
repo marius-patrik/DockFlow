@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import shaka from 'shaka-player';
 import { useVideoPlayback } from '@/components/video/use-video-playback';
 import type { SnapshotPreview } from '@/components/video/VideoSnapshotSection';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
@@ -79,7 +82,7 @@ export function useVideoPanelCore() {
   const [externalLabel, setExternalLabel] = useState('External');
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>(() => {
     try {
-      const stored = localStorage.getItem('dockflow.video.subtitleStyle');
+      const stored = readScopedMirror('dockflow.video.subtitleStyle');
       if (stored !== null) return normalizeSubtitleStyle(JSON.parse(stored) ?? null);
       return normalizeSubtitleStyle({
         ...DEFAULT_SUBTITLE_STYLE,
@@ -100,7 +103,7 @@ export function useVideoPanelCore() {
   });
   const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() => {
     try {
-      const stored = localStorage.getItem('dockflow.video.subtitlePrefs');
+      const stored = readScopedMirror('dockflow.video.subtitlePrefs');
       if (stored !== null) {
         return {
           ...DEFAULT_SUBTITLE_PREFERENCES,
@@ -146,7 +149,7 @@ export function useVideoPanelCore() {
         .shuffleDefault,
   );
   const [skipWatched, setSkipWatched] = useState(() => {
-    const stored = localStorage.getItem('dockflow.video.skipWatched');
+    const stored = readScopedMirror('dockflow.video.skipWatched');
     return stored === null
       ? deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()))
           .skipWatchedDefault
@@ -159,18 +162,18 @@ export function useVideoPanelCore() {
       !deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()))
         .rememberRecent
     ) {
-      localStorage.removeItem('dockflow.video.recent');
+      removeScopedMirror('dockflow.video.recent');
       return [];
     }
     try {
-      return JSON.parse(localStorage.getItem('dockflow.video.recent') ?? '[]') as RecentMedia[];
+      return JSON.parse(readScopedMirror('dockflow.video.recent') ?? '[]') as RecentMedia[];
     } catch {
       return [];
     }
   });
 
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(() => {
-    const stored = localStorage.getItem('dockflow.video.displayPrefs');
+    const stored = readScopedMirror('dockflow.video.displayPrefs');
     const parsed = parseDisplayPrefs(stored);
     if (stored !== null) return parsed;
     return {
@@ -188,7 +191,7 @@ export function useVideoPanelCore() {
   const displayPrefsRef = useRef(displayPrefs);
   displayPrefsRef.current = displayPrefs;
   const [windowPrefs, setWindowPrefs] = useState<WindowPrefs>(() => {
-    const stored = localStorage.getItem('dockflow.video.windowPrefs');
+    const stored = readScopedMirror('dockflow.video.windowPrefs');
     const parsed = parseWindowPrefs(stored);
     if (stored !== null) return parsed;
     // video.backgroundPlayback / video.miniPlayerOnHide seed window prefs.
@@ -202,7 +205,7 @@ export function useVideoPanelCore() {
   });
   const [nativeAspect, setNativeAspect] = useState<number | null>(null);
   const [audioPrefs, setAudioPrefs] = useState<AudioPrefs>(() => {
-    const stored = localStorage.getItem('dockflow.video.audioPrefs');
+    const stored = readScopedMirror('dockflow.video.audioPrefs');
     const parsed = parseAudioPrefs(stored);
     if (stored !== null) return parsed;
     // video.eqPresetDefault / normalisationDefault / resampleQuality
@@ -230,7 +233,7 @@ export function useVideoPanelCore() {
   const audioPrefsRef = useRef(audioPrefs);
   audioPrefsRef.current = audioPrefs;
   const [audioClientPrefs, setAudioClientPrefs] = useState<AudioClientPrefs>(() =>
-    parseAudioClientPrefs(localStorage.getItem('dockflow.video.audioClientPrefs')),
+    parseAudioClientPrefs(readScopedMirror('dockflow.video.audioClientPrefs')),
   );
   const audioClientPrefsRef = useRef(audioClientPrefs);
   audioClientPrefsRef.current = audioClientPrefs;
@@ -335,12 +338,12 @@ export function useVideoPanelCore() {
         title,
         lastOpenedAt: Date.now(),
       });
-      localStorage.setItem('dockflow.video.recent', JSON.stringify(next));
+      writeScopedMirror('dockflow.video.recent', JSON.stringify(next));
       return next;
     });
   }, []);
   const updateRecent = useCallback((next: RecentMedia[]) => {
-    localStorage.setItem('dockflow.video.recent', JSON.stringify(next));
+    writeScopedMirror('dockflow.video.recent', JSON.stringify(next));
     setRecent(next);
   }, []);
 

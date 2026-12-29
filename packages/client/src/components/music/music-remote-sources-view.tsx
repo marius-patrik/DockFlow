@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   downloadEligibility,
   linkOutSearchUrl,
@@ -51,7 +53,7 @@ export function MusicRemoteSourcesView({
   const [submitted, setSubmitted] = useState('');
   const [browseSource, setBrowseSource] = useState<RemoteSourceId>('internet-archive');
   const [collection, setCollection] = useState('netlabels');
-  const [prefs, setPrefs] = useState(() => parseRemoteSourcePrefs(localStorage.getItem(PREFS_KEY)));
+  const [prefs, setPrefs] = useState(() => parseRemoteSourcePrefs(readScopedMirror(PREFS_KEY)));
 
   const catalogue = useQuery(trpc.music.remoteSources.queryOptions());
   const enabledCatalogue = REMOTE_SOURCES.filter(
@@ -79,7 +81,7 @@ export function MusicRemoteSourcesView({
   const toggleSource = (id: RemoteSourceId) => {
     setPrefs((current) => {
       const next = { ...current, [id]: !current[id] };
-      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      writeScopedMirror(PREFS_KEY, JSON.stringify(next));
       return next;
     });
   };

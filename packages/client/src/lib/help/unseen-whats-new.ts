@@ -1,3 +1,5 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { WhatsNewEntry } from './whats-new';
 import { whatsNewEntryKey } from './whats-new-entry-key';
 
@@ -47,7 +49,7 @@ export function unseenWhatsNewSinceDate(
 
 export function loadWhatsNewSeenDate(): string | null {
   try {
-    return localStorage.getItem(WHATS_NEW_SEEN_KEY);
+    return readScopedMirror(WHATS_NEW_SEEN_KEY);
   } catch {
     return null;
   }
@@ -58,7 +60,7 @@ export function markWhatsNewSeen(entries: readonly WhatsNewEntry[]): string | nu
   const newest = entries[0]?.date ?? null;
   if (newest) {
     try {
-      localStorage.setItem(WHATS_NEW_SEEN_KEY, newest);
+      writeScopedMirror(WHATS_NEW_SEEN_KEY, newest);
     } catch {
       // Storage unavailable (private mode): badge simply reappears.
     }

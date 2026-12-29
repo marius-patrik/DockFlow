@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   cycleAspect,
   cycleCrop,
@@ -52,7 +53,7 @@ export function useVideoWindow({
   const updateWindowPrefs = useCallback(
     (prefs: WindowPrefs) => {
       setWindowPrefs(prefs);
-      localStorage.setItem('dockflow.video.windowPrefs', JSON.stringify(prefs));
+      writeScopedMirror('dockflow.video.windowPrefs', JSON.stringify(prefs));
     },
     [setWindowPrefs],
   );

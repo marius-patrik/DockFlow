@@ -28,6 +28,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useChromePlan } from '@/hooks/use-breakpoint';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -637,7 +639,7 @@ interface FloatingPos {
 
 function loadFloatingPos(): FloatingPos {
   try {
-    const raw = localStorage.getItem(FLOATING_POS_KEY);
+    const raw = readScopedMirror(FLOATING_POS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<FloatingPos>;
       if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
@@ -698,7 +700,7 @@ export function FloatingOmnibar() {
               if (rootRef.current) rootRef.current.style.transform = '';
               setPos(next);
               try {
-                localStorage.setItem(FLOATING_POS_KEY, JSON.stringify(next));
+                writeScopedMirror(FLOATING_POS_KEY, JSON.stringify(next));
               } catch {
                 // position just won't persist
               }

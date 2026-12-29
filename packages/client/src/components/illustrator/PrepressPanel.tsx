@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
 import {
   convertColorMode,
@@ -48,7 +50,7 @@ export function PrepressPanel({
   const [print, setPrint] = useState(defaultPrintSettings());
   const [printPresets, setPrintPresets] = useState<PrintPreset[]>(() => {
     try {
-      return normalizePrintPresets(JSON.parse(localStorage.getItem(PRINT_PRESETS_KEY) ?? '[]'));
+      return normalizePrintPresets(JSON.parse(readScopedMirror(PRINT_PRESETS_KEY) ?? '[]'));
     } catch {
       return [];
     }
@@ -56,7 +58,7 @@ export function PrepressPanel({
   const [presetName, setPresetName] = useState('');
   useEffect(() => {
     try {
-      localStorage.setItem(PRINT_PRESETS_KEY, JSON.stringify(printPresets));
+      writeScopedMirror(PRINT_PRESETS_KEY, JSON.stringify(printPresets));
     } catch {
       // Storage full/blocked: presets stay in memory for this session.
     }

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { create } from 'zustand';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib/context-bus-core';
 import {
   loadPersistedChips,
@@ -68,7 +70,7 @@ const DESTINATION_KEY = 'dockflow-context-destination';
 function loadDestination(): ContextDestination {
   try {
     const parsed = JSON.parse(
-      localStorage.getItem(DESTINATION_KEY) ?? 'null',
+      readScopedMirror(DESTINATION_KEY) ?? 'null',
     ) as ContextDestination | null;
     // Legacy stored destinations used kind 'percy' before the assistant
     // generalisation; migrate them instead of dropping the preference.
@@ -145,7 +147,7 @@ export const useContextBus = create<ContextBusState>((set, get) => ({
     savePersistedChips(get().chips);
   },
   setDestination: (destination) => {
-    localStorage.setItem(DESTINATION_KEY, JSON.stringify(destination));
+    writeScopedMirror(DESTINATION_KEY, JSON.stringify(destination));
     set({ destination });
   },
 }));

@@ -2,6 +2,8 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension } from '@tiptap/react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type AutoCorrectOptions,
   autoCorrectText,
@@ -87,7 +89,7 @@ const AUTOTEXT_KEY = 'dockflow-document-autotext';
 
 export function loadAutoCorrectOptions(): AutoCorrectOptions {
   try {
-    return normalizeAutoCorrectOptions(JSON.parse(localStorage.getItem(AUTOCORRECT_KEY) ?? 'null'));
+    return normalizeAutoCorrectOptions(JSON.parse(readScopedMirror(AUTOCORRECT_KEY) ?? 'null'));
   } catch {
     return normalizeAutoCorrectOptions(null);
   }
@@ -95,7 +97,7 @@ export function loadAutoCorrectOptions(): AutoCorrectOptions {
 
 export function saveAutoCorrectOptions(options: AutoCorrectOptions): void {
   try {
-    localStorage.setItem(AUTOCORRECT_KEY, JSON.stringify(options));
+    writeScopedMirror(AUTOCORRECT_KEY, JSON.stringify(options));
   } catch {
     // storage unavailable; options stay session-local
   }
@@ -103,7 +105,7 @@ export function saveAutoCorrectOptions(options: AutoCorrectOptions): void {
 
 export function loadUserAutoText(): Record<string, string> {
   try {
-    const raw = JSON.parse(localStorage.getItem(AUTOTEXT_KEY) ?? '{}') as Record<string, unknown>;
+    const raw = JSON.parse(readScopedMirror(AUTOTEXT_KEY) ?? '{}') as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(raw).filter(([, value]) => typeof value === 'string'),
     ) as Record<string, string>;
@@ -114,7 +116,7 @@ export function loadUserAutoText(): Record<string, string> {
 
 export function saveUserAutoText(entries: Record<string, string>): void {
   try {
-    localStorage.setItem(AUTOTEXT_KEY, JSON.stringify(entries));
+    writeScopedMirror(AUTOTEXT_KEY, JSON.stringify(entries));
   } catch {
     // storage unavailable; entries stay session-local
   }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   altTextAudit,
   announce,
@@ -78,7 +80,7 @@ function loadState(): StoredState {
     toolsMode: 'basic',
   };
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedMirror(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<StoredState>;
     return {
@@ -124,7 +126,7 @@ export function WorkspacePanel({
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      writeScopedMirror(STORAGE_KEY, JSON.stringify(state));
       window.dispatchEvent(new Event(VECTOR_PREFERENCES_EVENT));
     } catch {
       // Storage full/blocked: workspace state stays session-local.

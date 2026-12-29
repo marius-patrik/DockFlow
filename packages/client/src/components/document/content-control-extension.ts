@@ -1,5 +1,6 @@
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Extension, Node } from '@tiptap/react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import {
   addRepeatingItem,
   CONTENT_CONTROL_CATALOGUE,
@@ -24,7 +25,7 @@ import { normalizeProtect } from '@/lib/document/review';
 
 function loadProtect() {
   try {
-    return normalizeProtect(JSON.parse(localStorage.getItem('dockflow-document-protect') ?? '{}'));
+    return normalizeProtect(JSON.parse(readScopedMirror('dockflow-document-protect') ?? '{}'));
   } catch {
     return normalizeProtect({});
   }

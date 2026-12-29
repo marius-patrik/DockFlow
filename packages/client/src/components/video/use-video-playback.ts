@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getSettingsValues } from '@/lib/settings';
 import { mediaSessionMetadata, mediaSessionPosition } from '@/lib/video-extensions';
 import {
@@ -82,7 +84,7 @@ export function useVideoPlayback({
   const [videoHidden, setVideoHidden] = useState(false);
   const [playbackSettings, setPlaybackSettings] = useState(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem('dockflow.video.playback') ?? '{}') as {
+      const raw = JSON.parse(readScopedMirror('dockflow.video.playback') ?? '{}') as {
         jumps?: Partial<JumpConfig>;
         endBehaviour?: EndBehaviour;
         osdEnabled?: boolean;
@@ -123,18 +125,15 @@ export function useVideoPlayback({
   const updatePlaybackSettings = useCallback((patch: Partial<typeof playbackSettings>) => {
     setPlaybackSettings((prior) => {
       const next = { ...prior, ...patch, jumps: normalizeJumps(patch.jumps ?? prior.jumps) };
-      localStorage.setItem('dockflow.video.playback', JSON.stringify(next));
+      writeScopedMirror('dockflow.video.playback', JSON.stringify(next));
       return next;
     });
   }, []);
   const saveFilePrefs = useCallback((patch: Parameters<typeof withFilePrefs>[2]) => {
     const key = prefsKeyRef.current;
     if (!key) return;
-    const store = parsePlaybackPrefs(localStorage.getItem('dockflow.video.filePrefs'));
-    localStorage.setItem(
-      'dockflow.video.filePrefs',
-      JSON.stringify(withFilePrefs(store, key, patch)),
-    );
+    const store = parsePlaybackPrefs(readScopedMirror('dockflow.video.filePrefs'));
+    writeScopedMirror('dockflow.video.filePrefs', JSON.stringify(withFilePrefs(store, key, patch)));
   }, []);
   const applySubtitleSync = useCallback(
     (delayMs: number, fpsFrom: number | null, fpsTo: number | null) => {

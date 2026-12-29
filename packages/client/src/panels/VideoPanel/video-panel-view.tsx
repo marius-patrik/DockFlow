@@ -12,6 +12,7 @@ import { VideoPlaylistSection } from '@/components/video/VideoPlaylistSection';
 import { VideoSnapshotSection } from '@/components/video/VideoSnapshotSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getSettingsValues } from '@/lib/settings';
 import { fadeInFactor, fadeOutFactor, resolveAudioPrefs } from '@/lib/video-audio';
 import { displayStyle } from '@/lib/video-display';
@@ -283,7 +284,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
                 onShuffleChange={toggleShuffle}
                 onSkipWatchedChange={(skip) => {
                   setSkipWatched(skip);
-                  localStorage.setItem('dockflow.video.skipWatched', skip ? '1' : '0');
+                  writeScopedMirror('dockflow.video.skipWatched', skip ? '1' : '0');
                 }}
                 onSeek={(sec) => {
                   if (videoRef.current) videoRef.current.currentTime = sec;
@@ -307,7 +308,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
               onScope={(scope) =>
                 setDisplayPrefs((prior) => {
                   const next = { ...prior, scope };
-                  localStorage.setItem('dockflow.video.displayPrefs', JSON.stringify(next));
+                  writeScopedMirror('dockflow.video.displayPrefs', JSON.stringify(next));
                   return next;
                 })
               }
@@ -327,7 +328,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
               onScope={(scope) =>
                 setAudioPrefs((prior) => {
                   const next = { ...prior, scope };
-                  localStorage.setItem('dockflow.video.audioPrefs', JSON.stringify(next));
+                  writeScopedMirror('dockflow.video.audioPrefs', JSON.stringify(next));
                   return next;
                 })
               }

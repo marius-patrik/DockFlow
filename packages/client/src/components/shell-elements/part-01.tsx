@@ -49,6 +49,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import {
   getLastEditable,
@@ -138,7 +139,7 @@ export function MenubarElement() {
     const seen = loadWhatsNewSeenDate();
     if (!seen) {
       try {
-        localStorage.setItem(WHATS_NEW_SEEN_KEY, LATEST_WHATS_NEW_DATE);
+        writeScopedMirror(WHATS_NEW_SEEN_KEY, LATEST_WHATS_NEW_DATE);
       } catch {
         // Storage unavailable: no badge, no nag.
       }

@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type CachedDownload,
   collectionRef,
@@ -52,7 +54,7 @@ function loadSettings(): OfflineSettings {
   // defaults until the user picks values in this view.
   const music = resolveMusicSettings(getSettingsValues());
   try {
-    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Record<string, unknown>;
+    const raw = JSON.parse(readScopedMirror(SETTINGS_KEY) ?? '{}') as Record<string, unknown>;
     return {
       quality: isOfflineQuality(raw.quality) ? raw.quality : music.downloadQuality,
       unmeteredOnly: raw.unmeteredOnly === true,
@@ -102,7 +104,7 @@ export function MusicOfflineView() {
   };
 
   useEffect(() => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    writeScopedMirror(SETTINGS_KEY, JSON.stringify(settings));
   }, [settings]);
 
   useEffect(() => {

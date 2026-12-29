@@ -4,6 +4,8 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   CHAR_SPACING_PRESETS,
   type ChangeCaseMode,
@@ -28,7 +30,7 @@ const btnClass =
 
 function loadRecent(key: string): string[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(key) ?? '[]');
+    const raw = JSON.parse(readScopedMirror(key) ?? '[]');
     return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string') : [];
   } catch {
     return [];
@@ -37,7 +39,7 @@ function loadRecent(key: string): string[] {
 
 function saveRecent(key: string, list: string[]) {
   try {
-    localStorage.setItem(key, JSON.stringify(list));
+    writeScopedMirror(key, JSON.stringify(list));
   } catch {
     // storage unavailable; recents are a convenience only
   }

@@ -7,6 +7,8 @@ import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   type ActivityEvent,
@@ -56,7 +58,7 @@ function loadState(): CollaborationState {
   };
   try {
     const parsed = JSON.parse(
-      localStorage.getItem(COLLABORATION_SETTINGS_KEY) ?? '{}',
+      readScopedMirror(COLLABORATION_SETTINGS_KEY) ?? '{}',
     ) as Partial<CollaborationState>;
     return {
       ...fallback,
@@ -162,7 +164,7 @@ export function DocumentCollaborationBar({
   const save = (next: CollaborationState) => {
     setState(next);
     try {
-      localStorage.setItem(COLLABORATION_SETTINGS_KEY, JSON.stringify(next));
+      writeScopedMirror(COLLABORATION_SETTINGS_KEY, JSON.stringify(next));
     } catch {
       // Storage full/blocked: state stays in memory for the session.
     }

@@ -3,6 +3,9 @@ import { Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
 import { MUSIC_HOME_SECTIONS, normaliseSections, orderHomeSections } from '@/lib/music-settings';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
@@ -80,7 +83,7 @@ export function MusicDiscoveryView({
   const [source, setSource] = useState('');
   const [losslessOnly, setLosslessOnly] = useState(false);
   const [recent, setRecent] = useState<string[]>(() =>
-    parseRecentSearches(localStorage.getItem(RECENT_KEY)),
+    parseRecentSearches(readScopedMirror(RECENT_KEY)),
   );
 
   useEffect(() => {
@@ -110,7 +113,7 @@ export function MusicDiscoveryView({
   const remember = (value: string) => {
     const next = pushRecentSearch(recent, value);
     setRecent(next);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    writeScopedMirror(RECENT_KEY, JSON.stringify(next));
   };
 
   const reasonLabel = (reason: string) => {
@@ -218,7 +221,7 @@ export function MusicDiscoveryView({
             className="text-xs underline"
             onClick={() => {
               setRecent([]);
-              localStorage.removeItem(RECENT_KEY);
+              removeScopedMirror(RECENT_KEY);
             }}
           >
             {t('music.discoverClearRecent')}

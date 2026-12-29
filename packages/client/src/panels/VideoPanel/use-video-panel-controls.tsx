@@ -6,6 +6,7 @@ import type {
   SnapshotPreview,
   SnapshotRequestInput,
 } from '@/components/video/VideoSnapshotSection';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
@@ -327,14 +328,14 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
   const updateSubtitleStyle = useCallback(
     (next: SubtitleStyle) => {
       setSubtitleStyle(next);
-      localStorage.setItem('dockflow.video.subtitleStyle', JSON.stringify(next));
+      writeScopedMirror('dockflow.video.subtitleStyle', JSON.stringify(next));
     },
     [setSubtitleStyle],
   );
   const updateSubtitlePrefs = useCallback(
     (next: SubtitlePreferences) => {
       setSubtitlePrefs(next);
-      localStorage.setItem('dockflow.video.subtitlePrefs', JSON.stringify(next));
+      writeScopedMirror('dockflow.video.subtitlePrefs', JSON.stringify(next));
     },
     [setSubtitlePrefs],
   );
@@ -406,7 +407,7 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     }) => {
       setDisplayPrefs((prior) => {
         const next = storeDisplayPrefs(prior, currentPath, value);
-        localStorage.setItem('dockflow.video.displayPrefs', JSON.stringify(next));
+        writeScopedMirror('dockflow.video.displayPrefs', JSON.stringify(next));
         return next;
       });
     },
@@ -442,7 +443,7 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     (audio: AudioEffectsState) => {
       setAudioPrefs((prior) => {
         const next = storeAudioPrefs(prior, currentPath, audio);
-        localStorage.setItem('dockflow.video.audioPrefs', JSON.stringify(next));
+        writeScopedMirror('dockflow.video.audioPrefs', JSON.stringify(next));
         return next;
       });
       showOsd(audio.bypassAll ? 'Audio effects bypassed' : 'Audio chain applied');
@@ -453,7 +454,7 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
   const updateAudioClientPrefs = useCallback(
     (prefs: AudioClientPrefs) => {
       setAudioClientPrefs(prefs);
-      localStorage.setItem('dockflow.video.audioClientPrefs', JSON.stringify(prefs));
+      writeScopedMirror('dockflow.video.audioClientPrefs', JSON.stringify(prefs));
     },
     [setAudioClientPrefs],
   );

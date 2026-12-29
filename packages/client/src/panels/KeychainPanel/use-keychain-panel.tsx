@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { ItemDraft } from '@/components/keychain/item-editor';
 import { useKeychainContributions } from '@/components/keychain/use-keychain-contributions';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
@@ -67,7 +69,7 @@ export function useKeychainPanel() {
   >([]);
   const [autoLockDeadline, setAutoLockDeadline] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => localStorage.getItem('dockflow-keychain-sidebar') !== 'closed',
+    () => readScopedMirror('dockflow-keychain-sidebar') !== 'closed',
   );
   const search = useKeychainSearch(records);
 
@@ -77,7 +79,7 @@ export function useKeychainPanel() {
 
   const toggleSidebar = () =>
     setSidebarOpen((open) => {
-      localStorage.setItem('dockflow-keychain-sidebar', open ? 'closed' : 'open');
+      writeScopedMirror('dockflow-keychain-sidebar', open ? 'closed' : 'open');
       return !open;
     });
 

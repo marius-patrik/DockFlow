@@ -3,6 +3,8 @@ import { Folder, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   alphabetJumpIndex,
   applyFilterChips,
@@ -70,10 +72,10 @@ export function MusicPagesView() {
   const [chips, setChips] = useState<FilterChip[]>([]);
   const [decade, setDecade] = useState<number | null>(null);
   const [columns, setColumns] = useState(() =>
-    parseVisibleColumns(localStorage.getItem('dockflow.music.browsingColumns')),
+    parseVisibleColumns(readScopedMirror('dockflow.music.browsingColumns')),
   );
   const [density, setDensity] = useState(() =>
-    parseGridDensity(localStorage.getItem('dockflow.music.gridDensity')),
+    parseGridDensity(readScopedMirror('dockflow.music.gridDensity')),
   );
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -182,7 +184,7 @@ export function MusicPagesView() {
           onChange={(event) => {
             const next = parseGridDensity(event.target.value);
             setDensity(next);
-            localStorage.setItem('dockflow.music.gridDensity', next.density);
+            writeScopedMirror('dockflow.music.gridDensity', next.density);
           }}
           className="rounded-md border bg-background px-1 py-0.5 text-xs"
         >
@@ -206,7 +208,7 @@ export function MusicPagesView() {
                     : [...columns, column],
                 );
                 setColumns(next);
-                localStorage.setItem('dockflow.music.browsingColumns', next.join(','));
+                writeScopedMirror('dockflow.music.browsingColumns', next.join(','));
               }}
             />
             {t(`music.pagesColumn_${column}`)}

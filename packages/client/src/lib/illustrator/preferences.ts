@@ -1,3 +1,4 @@
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import {
   defaultVectorPreferences,
   normalizeVectorPreferences,
@@ -396,7 +397,7 @@ export const VECTOR_PREFERENCES_EVENT = 'dockflow:vector-preferences';
 /** Live preferences for the canvas panel (defaults when unset/corrupt). */
 export function loadVectorPreferences(): VectorPreferences {
   try {
-    const raw = localStorage.getItem(VECTOR_WORKSPACE_STORAGE_KEY);
+    const raw = readScopedMirror(VECTOR_WORKSPACE_STORAGE_KEY);
     if (!raw) return defaultVectorPreferences();
     const parsed = JSON.parse(raw) as { preferences?: unknown };
     return normalizePreferencesStrict(parsed.preferences);

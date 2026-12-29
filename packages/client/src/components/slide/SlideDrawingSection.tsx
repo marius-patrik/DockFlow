@@ -2,6 +2,8 @@ import { cloneElement, isValidElement, type ReactElement, useId, useState } from
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   alignShapes,
   distributeShapes,
@@ -81,7 +83,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
   const [category, setCategory] = useState<string>('basic');
   const [recent, setRecent] = useState<string[]>(() => {
     try {
-      const raw = localStorage.getItem(RECENT_KEY);
+      const raw = readScopedMirror(RECENT_KEY);
       return raw ? (JSON.parse(raw) as string[]) : [];
     } catch {
       return [];
@@ -97,7 +99,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
   const insert = (preset: string) => {
     const next = pushRecentShape(recent, preset);
     setRecent(next);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    writeScopedMirror(RECENT_KEY, JSON.stringify(next));
     props.onInsertShape(preset);
   };
   const gallery = query

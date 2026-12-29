@@ -21,6 +21,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   cancelPendingHostKey,
   confirmPendingHostKey,
@@ -269,7 +271,7 @@ export function RemoteServerStartupGate() {
   const chooseEntry = useChooseRemoteServer(commit);
   const [dismissed, setDismissed] = useState(() => {
     try {
-      return localStorage.getItem(STARTUP_DISMISSED_KEY) === '1';
+      return readScopedMirror(STARTUP_DISMISSED_KEY) === '1';
     } catch {
       return false;
     }
@@ -286,7 +288,7 @@ export function RemoteServerStartupGate() {
   const dismiss = () => {
     setDismissed(true);
     try {
-      localStorage.setItem(STARTUP_DISMISSED_KEY, '1');
+      writeScopedMirror(STARTUP_DISMISSED_KEY, '1');
     } catch {
       // Session-only dismissal is fine.
     }

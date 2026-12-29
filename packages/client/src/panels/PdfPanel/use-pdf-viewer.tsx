@@ -22,6 +22,7 @@ import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelSt
 import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
 import { toast } from '@/components/ui/toast';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { writeClipboardText } from '@/lib/clipboard';
 import { runDocumentCommand } from '@/lib/document';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -109,7 +110,7 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
 
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((open) => {
-      localStorage.setItem('dockflow-pdf-sidebar', open ? 'closed' : 'open');
+      writeScopedMirror('dockflow-pdf-sidebar', open ? 'closed' : 'open');
       return !open;
     });
   }, [setSidebarOpen]);

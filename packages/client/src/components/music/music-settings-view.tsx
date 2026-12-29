@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import {
   deleteCustomEqPreset,
@@ -95,7 +96,7 @@ export function MusicSettingsView({
         if (result.done || result.nextOffset === null) break;
         offset = result.nextOffset;
       }
-      localStorage.setItem('dockflow.music.lastRootScanMs', String(Date.now()));
+      writeScopedMirror('dockflow.music.lastRootScanMs', String(Date.now()));
       toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
       void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
     } catch (error) {

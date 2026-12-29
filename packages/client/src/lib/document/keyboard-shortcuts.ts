@@ -7,6 +7,8 @@
  * Form follows function.
  */
 
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { detectShellKind, type ShellKind } from '../detect-shell-kind';
 import { omitUndefined } from '../omit-undefined';
 import {
@@ -537,7 +539,7 @@ export function normalizeShortcutTemplateStore(raw: unknown): ShortcutTemplateSt
 export function loadShortcutTemplateStore(): ShortcutTemplateStore {
   try {
     return normalizeShortcutTemplateStore(
-      JSON.parse(localStorage.getItem(SHORTCUT_TEMPLATES_KEY) ?? 'null'),
+      JSON.parse(readScopedMirror(SHORTCUT_TEMPLATES_KEY) ?? 'null'),
     );
   } catch {
     return normalizeShortcutTemplateStore(null);
@@ -545,7 +547,7 @@ export function loadShortcutTemplateStore(): ShortcutTemplateStore {
 }
 export function saveShortcutTemplateStore(store: ShortcutTemplateStore): void {
   try {
-    localStorage.setItem(SHORTCUT_TEMPLATES_KEY, JSON.stringify(store));
+    writeScopedMirror(SHORTCUT_TEMPLATES_KEY, JSON.stringify(store));
   } catch {
     // Storage full/blocked: assignments stay in memory for the session.
   }

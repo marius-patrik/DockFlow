@@ -42,6 +42,9 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
@@ -65,7 +68,7 @@ export function DatabasePanel() {
   const intentPrefetch = useRef(createIntentPrefetch()).current;
 
   const [connectionId, setConnectionId] = useState<number | null>(() => {
-    const stored = localStorage.getItem('dockflow-db-connection');
+    const stored = readScopedMirror('dockflow-db-connection');
     return stored ? Number(stored) || null : null;
   });
   const [connectionDialog, setConnectionDialog] = useState<
@@ -94,23 +97,23 @@ export function DatabasePanel() {
   const [tab, setTab] = useState('rows');
   const [tableSearch, setTableSearch] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => localStorage.getItem('dockflow-db-sidebar') !== 'closed',
+    () => readScopedMirror('dockflow-db-sidebar') !== 'closed',
   );
   const [sidebarWidth, setSidebarWidth] = useState(() => {
-    const stored = Number(localStorage.getItem('dockflow-db-sidebar-width'));
+    const stored = Number(readScopedMirror('dockflow-db-sidebar-width'));
     return stored >= 160 && stored <= 420 ? stored : 220;
   });
   const [showRoleHealth, setShowRoleHealth] = useState(
-    () => localStorage.getItem('dockflow-db-role-health') !== 'hidden',
+    () => readScopedMirror('dockflow-db-role-health') !== 'hidden',
   );
   const toggleRoleHealth = () =>
     setShowRoleHealth((open) => {
-      localStorage.setItem('dockflow-db-role-health', open ? 'hidden' : 'shown');
+      writeScopedMirror('dockflow-db-role-health', open ? 'hidden' : 'shown');
       return !open;
     });
   const toggleDbSidebar = () =>
     setSidebarOpen((open) => {
-      localStorage.setItem('dockflow-db-sidebar', open ? 'closed' : 'open');
+      writeScopedMirror('dockflow-db-sidebar', open ? 'closed' : 'open');
       return !open;
     });
 
@@ -163,8 +166,8 @@ export function DatabasePanel() {
 
   const switchConnection = (id: number | null) => {
     setConnectionId(id);
-    if (id) localStorage.setItem('dockflow-db-connection', String(id));
-    else localStorage.removeItem('dockflow-db-connection');
+    if (id) writeScopedMirror('dockflow-db-connection', String(id));
+    else removeScopedMirror('dockflow-db-connection');
     setTable(null);
     const next = savedConnections.find((entry) => entry.id === id);
     setSchema(
@@ -610,7 +613,7 @@ export function DatabasePanel() {
           width={sidebarWidth}
           onWidthChange={(next) => {
             setSidebarWidth(next);
-            localStorage.setItem('dockflow-db-sidebar-width', String(next));
+            writeScopedMirror('dockflow-db-sidebar-width', String(next));
           }}
           connectionId={connectionId}
           savedConnections={savedConnections}

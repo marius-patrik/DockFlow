@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { Schematic } from '@/lib/kicad/schematic';
 import {
@@ -48,7 +50,7 @@ export function DesignBlocksSection(props: Props) {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
+      const raw = readScopedMirror(storageKey);
       if (raw) setLibrary(parseDesignBlockLibrary(raw));
     } catch {
       // storage unavailable; library stays in memory
@@ -57,7 +59,7 @@ export function DesignBlocksSection(props: Props) {
   const persist = (next: DesignBlock[]) => {
     setLibrary(next);
     try {
-      localStorage.setItem(storageKey, serializeDesignBlockLibrary(next));
+      writeScopedMirror(storageKey, serializeDesignBlockLibrary(next));
     } catch {
       // storage full/unavailable; keep in-memory library
     }

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { Schematic } from '@/lib/kicad/schematic';
 import {
@@ -54,7 +56,7 @@ export function FieldsPanel({
     if (loadedFor.current === accountKey) return;
     loadedFor.current = accountKey;
     try {
-      const raw = localStorage.getItem(`dockflow-kicad-variants-${accountKey}`);
+      const raw = readScopedMirror(`dockflow-kicad-variants-${accountKey}`);
       if (raw) setVariants(normalizeVariants(JSON.parse(raw)));
     } catch {
       // Corrupt persisted variants fall back to none.
@@ -65,7 +67,7 @@ export function FieldsPanel({
     const normalized = normalizeVariants(next);
     setVariants(normalized);
     try {
-      localStorage.setItem(`dockflow-kicad-variants-${accountKey}`, JSON.stringify(normalized));
+      writeScopedMirror(`dockflow-kicad-variants-${accountKey}`, JSON.stringify(normalized));
     } catch {
       // Storage full/blocked: variants still apply for the session.
     }

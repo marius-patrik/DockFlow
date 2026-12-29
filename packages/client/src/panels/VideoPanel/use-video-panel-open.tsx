@@ -3,6 +3,7 @@ import JASSUB from 'jassub';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getSettingsValues } from '@/lib/settings';
 import { resolveAudioPrefs } from '@/lib/video-audio';
@@ -121,7 +122,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
           resumeAt = 0;
       }
       const prefs = usePrefs
-        ? (parsePlaybackPrefs(localStorage.getItem('dockflow.video.filePrefs'))[target] ?? {})
+        ? (parsePlaybackPrefs(readScopedMirror('dockflow.video.filePrefs'))[target] ?? {})
         : {};
       const resolvedDisplay = resolveDisplayPrefs(displayPrefsRef.current, target);
       const effectiveOptions: VideoOptionsState = {

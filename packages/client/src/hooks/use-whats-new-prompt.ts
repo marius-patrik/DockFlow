@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { unseenWhatsNew } from '@/lib/help/unseen-whats-new';
 import { WHATS_NEW } from '@/lib/help/whats-new';
 
@@ -21,13 +23,13 @@ export function useWhatsNewPrompt(): void {
     prompted.current = true;
     let stored: string | null = null;
     try {
-      stored = localStorage.getItem(STORAGE_KEY);
+      stored = readScopedMirror(STORAGE_KEY);
     } catch {
       return;
     }
     const verdict = unseenWhatsNew(WHATS_NEW, stored);
     try {
-      localStorage.setItem(STORAGE_KEY, verdict.seenKey);
+      writeScopedMirror(STORAGE_KEY, verdict.seenKey);
     } catch {
       // Storage unavailable: prompt stays best-effort.
     }

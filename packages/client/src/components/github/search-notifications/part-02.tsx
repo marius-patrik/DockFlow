@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
   filterNotifications,
@@ -40,7 +42,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
   const invalidate = useInvalidateGitHub();
   const [initialPrefs] = useState(() => {
     try {
-      return parseInboxPrefs(localStorage.getItem(INBOX_PREFS_KEY));
+      return parseInboxPrefs(readScopedMirror(INBOX_PREFS_KEY));
     } catch {
       return parseInboxPrefs(null);
     }
@@ -50,7 +52,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
   const [groupBy, setGroupByState] = useState<NotificationGroupBy>(initialPrefs.groupBy);
   const persistPrefs = (next: { filter: NotificationFilter; groupBy: NotificationGroupBy }) => {
     try {
-      localStorage.setItem(INBOX_PREFS_KEY, serializeInboxPrefs(next));
+      writeScopedMirror(INBOX_PREFS_KEY, serializeInboxPrefs(next));
     } catch {
       // ignore
     }
@@ -65,7 +67,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
   };
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
-      return parseSavedNotificationIds(localStorage.getItem(SAVED_NOTIFICATIONS_KEY));
+      return parseSavedNotificationIds(readScopedMirror(SAVED_NOTIFICATIONS_KEY));
     } catch {
       return [];
     }
@@ -137,7 +139,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
       : [id, ...savedIds].slice(0, 500);
     setSavedIds(next);
     try {
-      localStorage.setItem(SAVED_NOTIFICATIONS_KEY, JSON.stringify(next));
+      writeScopedMirror(SAVED_NOTIFICATIONS_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }

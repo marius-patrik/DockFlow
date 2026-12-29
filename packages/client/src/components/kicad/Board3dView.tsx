@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { ModelMesh, Vec3 } from '@/lib/kicad/model-mesh';
@@ -79,14 +81,14 @@ export function Board3dView({
   const storageKey = `dockflow-kicad-view3d-${accountKey}`;
   const [presentation, setPresentation] = useState<View3dPresentation>(() => {
     try {
-      return normalizePresentation(JSON.parse(localStorage.getItem(storageKey) ?? 'null'));
+      return normalizePresentation(JSON.parse(readScopedMirror(storageKey) ?? 'null'));
     } catch {
       return normalizePresentation(null);
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(presentation));
+      writeScopedMirror(storageKey, JSON.stringify(presentation));
     } catch {
       // storage full/blocked: presentation stays session-local
     }

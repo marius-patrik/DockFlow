@@ -15,6 +15,8 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   LOCATION_KINDS,
@@ -38,10 +40,10 @@ const IDB_NAME = 'dockflow-music';
 const IDB_STORE = 'client-folders';
 
 function thisDeviceId(): string {
-  let id = localStorage.getItem(DEVICE_KEY);
+  let id = readScopedMirror(DEVICE_KEY);
   if (!id) {
     id = `device-${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(DEVICE_KEY, id);
+    writeScopedMirror(DEVICE_KEY, id);
   }
   return id;
 }
@@ -171,7 +173,7 @@ export function MusicResidencyView({
   const [busyFolder, setBusyFolder] = useState<string | null>(null);
   const [planText, setPlanText] = useState<string>('');
   const [prefs, setPrefs] = useState<ResidencyDepthPrefs>(() =>
-    normalizeResidencyDepthPrefs(JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null')),
+    normalizeResidencyDepthPrefs(JSON.parse(readScopedMirror(PREFS_KEY) ?? 'null')),
   );
   const fallbackInput = useRef<HTMLInputElement | null>(null);
   const foldersLoaded = useRef(false);
@@ -212,7 +214,7 @@ export function MusicResidencyView({
   const savePrefs = (next: ResidencyDepthPrefs) => {
     const normalised = normalizeResidencyDepthPrefs(next);
     setPrefs(normalised);
-    localStorage.setItem(PREFS_KEY, JSON.stringify(normalised));
+    writeScopedMirror(PREFS_KEY, JSON.stringify(normalised));
   };
 
   const syncFolder = useCallback(

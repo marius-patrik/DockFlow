@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   collectFields,
   defaultFieldInstruction,
@@ -27,7 +29,7 @@ export interface FieldsSettings {
 export function loadFieldsSettings(): FieldsSettings {
   try {
     const raw = JSON.parse(
-      localStorage.getItem(FIELDS_SETTINGS_KEY) ?? '{}',
+      readScopedMirror(FIELDS_SETTINGS_KEY) ?? '{}',
     ) as Partial<FieldsSettings>;
     return {
       shading: raw.shading === 'never' || raw.shading === 'selected' ? raw.shading : 'always',
@@ -40,7 +42,7 @@ export function loadFieldsSettings(): FieldsSettings {
 }
 
 export function saveFieldsSettings(settings: FieldsSettings) {
-  localStorage.setItem(FIELDS_SETTINGS_KEY, JSON.stringify(settings));
+  writeScopedMirror(FIELDS_SETTINGS_KEY, JSON.stringify(settings));
 }
 
 /** Evaluation context from the live editor: counts, bookmarks, headings. */

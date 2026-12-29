@@ -7,6 +7,8 @@ import {
   fetchSchematicClipboard,
   stashSchematicClipboard,
 } from '@/components/kicad/schematic-clipboard-store';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import type { Board } from '@/lib/kicad/board';
 import { emptyBoard, serializeBoard } from '@/lib/kicad/board';
@@ -254,7 +256,7 @@ export function useKicadPanelState() {
     if (!account || prefsAccountRef.current === account) return;
     prefsAccountRef.current = account;
     try {
-      const raw = localStorage.getItem(`dockflow-kicad-prefs-${account}`);
+      const raw = readScopedMirror(`dockflow-kicad-prefs-${account}`);
       if (raw) setPreferences(normalizePcbPreferences(JSON.parse(raw)));
     } catch {
       // Corrupt persisted preferences fall back to defaults.
@@ -266,7 +268,7 @@ export function useKicadPanelState() {
     const account = prefsAccountRef.current;
     if (account) {
       try {
-        localStorage.setItem(`dockflow-kicad-prefs-${account}`, JSON.stringify(normalized));
+        writeScopedMirror(`dockflow-kicad-prefs-${account}`, JSON.stringify(normalized));
       } catch {
         // Storage full/blocked: preferences still apply for the session.
       }

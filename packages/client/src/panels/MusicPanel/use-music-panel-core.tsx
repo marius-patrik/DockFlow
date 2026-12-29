@@ -7,6 +7,8 @@ import type {
   MusicLibraryTrack,
 } from '@/components/music/music-library-views';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { type MusicAccessibilityPrefs, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
@@ -103,7 +105,7 @@ export function useMusicPanelCore() {
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const [prefs, setPrefs] = useState<PlaybackPrefs>(() =>
-    parsePlaybackPrefs(localStorage.getItem('dockflow.music.playback')),
+    parsePlaybackPrefs(readScopedMirror('dockflow.music.playback')),
   );
   const [abLoop, setAbLoop] = useState<AbLoop>({ aSec: null, bSec: null });
   const [sleepTimer, setSleepTimer] = useState<SleepTimer>(null);
@@ -116,13 +118,13 @@ export function useMusicPanelCore() {
   const [statsPeriod, setStatsPeriod] = useState<MusicStatsPeriod>('30d');
   const [historyQuery, setHistoryQuery] = useState('');
   const [privateMode, setPrivateMode] = useState(
-    () => localStorage.getItem('dockflow.music.private') === '1',
+    () => readScopedMirror('dockflow.music.private') === '1',
   );
   const [a11yPrefs, setA11yPrefs] = useState<MusicAccessibilityPrefs>(() =>
-    parseAccessibilityPrefs(localStorage.getItem('dockflow.music.accessibility')),
+    parseAccessibilityPrefs(readScopedMirror('dockflow.music.accessibility')),
   );
   useEffect(() => {
-    localStorage.setItem('dockflow.music.accessibility', JSON.stringify(a11yPrefs));
+    writeScopedMirror('dockflow.music.accessibility', JSON.stringify(a11yPrefs));
   }, [a11yPrefs]);
   const queueHydrated = useRef(false);
   const autoplayBusyRef = useRef(false);
@@ -290,7 +292,7 @@ export function useMusicPanelCore() {
     const values = getSettingsValues();
     const settings = resolveMusicSettings(values);
     const roots = parseLibraryRoots(values['music.libraryRoots']).filter((root) => root.enabled);
-    const lastScanRaw = localStorage.getItem('dockflow.music.lastRootScanMs');
+    const lastScanRaw = readScopedMirror('dockflow.music.lastRootScanMs');
     const lastScanMs = lastScanRaw ? Number(lastScanRaw) : null;
     if (
       !scanDue({
@@ -322,7 +324,7 @@ export function useMusicPanelCore() {
           // A missing/unreadable root must not block the others.
         }
       }
-      localStorage.setItem('dockflow.music.lastRootScanMs', String(Date.now()));
+      writeScopedMirror('dockflow.music.lastRootScanMs', String(Date.now()));
       if (imported > 0) {
         toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
         void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
@@ -387,7 +389,7 @@ export function useMusicPanelCore() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('dockflow.music.playback', JSON.stringify(prefs));
+    writeScopedMirror('dockflow.music.playback', JSON.stringify(prefs));
     const audio = audioRef.current;
     if (audio && nowPlaying) {
       audio.volume = prefs.volume;

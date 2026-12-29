@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   attenuator,
   boardProperties,
@@ -341,7 +343,7 @@ export function CalculatorsPanel({
   const [activeId, setActiveId] = useState(CALCULATORS[0]?.id ?? '');
   const [state, setState] = useState<State>(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
+      const raw = readScopedMirror(storageKey);
       return raw ? { ...defaultState(), ...(JSON.parse(raw) as State) } : defaultState();
     } catch {
       return defaultState();
@@ -349,7 +351,7 @@ export function CalculatorsPanel({
   });
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      writeScopedMirror(storageKey, JSON.stringify(state));
     } catch {
       // Storage full/blocked: calculators still work for the session.
     }

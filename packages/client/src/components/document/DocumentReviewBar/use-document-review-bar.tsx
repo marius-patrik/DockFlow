@@ -2,6 +2,8 @@
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { ProofingIssue } from '@/lib/document/proofing';
 import {
   adjacentCommentIndex,
@@ -89,8 +91,8 @@ export function useDocumentReviewBar({
   const { t } = useTranslation();
   const [tab, setTab] = useState(initialTab);
   const [version, setVersion] = useState(0);
-  const [author, setAuthor] = useState(() => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '');
-  const [tracking, setTracking] = useState(() => localStorage.getItem(TRACK_CHANGES_KEY) === '1');
+  const [author, setAuthor] = useState(() => readScopedMirror(REVIEW_AUTHOR_KEY) ?? '');
+  const [tracking, setTracking] = useState(() => readScopedMirror(TRACK_CHANGES_KEY) === '1');
   const [draft, setDraft] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [currentComment, setCurrentComment] = useState(-1);
@@ -98,32 +100,24 @@ export function useDocumentReviewBar({
   const [compareText, setCompareText] = useState('');
   const [compareResult, setCompareResult] = useState<DocumentRevision[]>([]);
   const [protect, setProtect] = useState<ProtectSettings>(() =>
-    normalizeProtect(JSON.parse(localStorage.getItem('dockflow-document-protect') ?? '{}')),
+    normalizeProtect(JSON.parse(readScopedMirror('dockflow-document-protect') ?? '{}')),
   );
   const [proofing, setProofing] = useState<ProofingOptions>(() =>
-    normalizeProofingOptions(
-      JSON.parse(localStorage.getItem('dockflow-document-proofing') ?? '{}'),
-    ),
+    normalizeProofingOptions(JSON.parse(readScopedMirror('dockflow-document-proofing') ?? '{}')),
   );
   const [dictWord, setDictWord] = useState('');
   const [session, setSession] = useState<ProofingSessionOptions>(() =>
-    normalizeProofingSession(
-      JSON.parse(localStorage.getItem('dockflow-document-proofing') ?? '{}'),
-    ),
+    normalizeProofingSession(JSON.parse(readScopedMirror('dockflow-document-proofing') ?? '{}')),
   );
   const [issues, setIssues] = useState<ProofingIssue[]>([]);
   const [excludeWord, setExcludeWord] = useState('');
   const [translation, setTranslation] = useState('');
   const [currentRevision, setCurrentRevision] = useState(-1);
   const [display, setDisplay] = useState<TrackChangesDisplay>(() =>
-    normalizeTrackDisplay(
-      JSON.parse(localStorage.getItem('dockflow-document-track-display') ?? '{}'),
-    ),
+    normalizeTrackDisplay(JSON.parse(readScopedMirror('dockflow-document-track-display') ?? '{}')),
   );
   const [protection, setProtection] = useState<ProtectionSession>(() =>
-    normalizeProtectionSession(
-      JSON.parse(localStorage.getItem('dockflow-document-protect') ?? '{}'),
-    ),
+    normalizeProtectionSession(JSON.parse(readScopedMirror('dockflow-document-protect') ?? '{}')),
   );
   const [protectPassword, setProtectPassword] = useState('');
   const [includeFootnotes, setIncludeFootnotes] = useState(false);
@@ -232,17 +226,17 @@ export function useDocumentReviewBar({
 
   const toggleTracking = (on: boolean) => {
     setTracking(on);
-    localStorage.setItem(TRACK_CHANGES_KEY, on ? '1' : '0');
-    localStorage.setItem(REVIEW_AUTHOR_KEY, author);
+    writeScopedMirror(TRACK_CHANGES_KEY, on ? '1' : '0');
+    writeScopedMirror(REVIEW_AUTHOR_KEY, author);
   };
 
   const saveProtect = (next: ProtectSettings) => {
     setProtect(next);
-    localStorage.setItem('dockflow-document-protect', JSON.stringify(next));
+    writeScopedMirror('dockflow-document-protect', JSON.stringify(next));
   };
   const saveProofing = (next: ProofingOptions) => {
     setProofing(next);
-    localStorage.setItem('dockflow-document-proofing', JSON.stringify(next));
+    writeScopedMirror('dockflow-document-proofing', JSON.stringify(next));
   };
 
   const tabs = [
@@ -255,7 +249,7 @@ export function useDocumentReviewBar({
 
   const saveSession = (next: ProofingSessionOptions) => {
     setSession(next);
-    localStorage.setItem('dockflow-document-proofing', JSON.stringify(next));
+    writeScopedMirror('dockflow-document-proofing', JSON.stringify(next));
   };
   const runCheck = (scope: 'document' | 'selection' | 'recheck') => {
     const paragraphs = paragraphsOf(editor);
@@ -321,7 +315,7 @@ export function useDocumentReviewBar({
   const saveProtection = (next: ProtectionSession) => {
     setProtection(next);
     saveProtect(next);
-    localStorage.setItem('dockflow-document-protect', JSON.stringify(next));
+    writeScopedMirror('dockflow-document-protect', JSON.stringify(next));
   };
   return {
     t,

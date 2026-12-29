@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { parseFeatureTipState } from '@/lib/feature-tips/parse-feature-tip-state';
 import { pickFeatureTip } from '@/lib/feature-tips/pick-feature-tip';
@@ -32,7 +35,7 @@ function localDay(date: Date): string {
 
 function loadState() {
   try {
-    return parseFeatureTipState(localStorage.getItem(STORAGE_KEY));
+    return parseFeatureTipState(readScopedMirror(STORAGE_KEY));
   } catch {
     return parseFeatureTipState(null);
   }
@@ -40,7 +43,7 @@ function loadState() {
 
 function loadUsedApps(): string[] {
   try {
-    return parseUsedApps(localStorage.getItem(USED_APPS_KEY));
+    return parseUsedApps(readScopedMirror(USED_APPS_KEY));
   } catch {
     return [];
   }
@@ -48,7 +51,7 @@ function loadUsedApps(): string[] {
 
 function loadPersonalisedHidden(): boolean {
   try {
-    return localStorage.getItem(PERSONALISED_KEY) === 'hidden';
+    return readScopedMirror(PERSONALISED_KEY) === 'hidden';
   } catch {
     return false;
   }
@@ -88,7 +91,7 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
   }, [panelMru]);
   useEffect(() => {
     try {
-      localStorage.setItem(USED_APPS_KEY, JSON.stringify(usedApps));
+      writeScopedMirror(USED_APPS_KEY, JSON.stringify(usedApps));
     } catch {
       // Storage unavailable: the count still holds for this session.
     }
@@ -107,7 +110,7 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      writeScopedMirror(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Storage unavailable (private mode): the tip still shows once.
     }
@@ -124,7 +127,7 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
     updateSettingsValues({ 'workbench.personalisedStart.enabled': false });
     setLegacyHidden(false);
     try {
-      localStorage.removeItem(PERSONALISED_KEY);
+      removeScopedMirror(PERSONALISED_KEY);
     } catch {
       // Storage unavailable: the setting still carries the choice.
     }

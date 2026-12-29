@@ -8,6 +8,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   applyTextBoxGallery,
   BUILDING_BLOCKS,
@@ -41,7 +43,7 @@ const BLOCKS_STORAGE_KEY = 'dockflow-document-building-blocks';
 
 function loadUserBlocks(): BuildingBlock[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(BLOCKS_STORAGE_KEY) ?? '[]');
+    const raw = JSON.parse(readScopedMirror(BLOCKS_STORAGE_KEY) ?? '[]');
     return Array.isArray(raw) ? raw.map(normalizeBuildingBlock).filter((b) => !b.builtIn) : [];
   } catch {
     return [];
@@ -111,7 +113,7 @@ export function DocumentTextBar({
 
   useEffect(() => {
     try {
-      localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(userBlocks));
+      writeScopedMirror(BLOCKS_STORAGE_KEY, JSON.stringify(userBlocks));
     } catch {
       // storage unavailable; blocks stay session-local
     }

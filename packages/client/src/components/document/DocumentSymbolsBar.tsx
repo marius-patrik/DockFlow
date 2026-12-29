@@ -7,6 +7,8 @@ import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary'
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import { normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
@@ -58,7 +60,7 @@ const GRID_LIMIT = 400;
 
 function loadRecent(): string[] {
   try {
-    return normalizeRecentSymbols(JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]'));
+    return normalizeRecentSymbols(JSON.parse(readScopedMirror(RECENT_KEY) ?? '[]'));
   } catch {
     return [];
   }
@@ -97,9 +99,7 @@ export function DocumentSymbolsBar({
   const [numbering, setNumbering] = useState('right');
   const [userGallery, setUserGallery] = useState(() => {
     try {
-      return normalizeEquationGallery(
-        JSON.parse(localStorage.getItem(EQUATION_GALLERY_KEY) ?? '[]'),
-      );
+      return normalizeEquationGallery(JSON.parse(readScopedMirror(EQUATION_GALLERY_KEY) ?? '[]'));
     } catch {
       return [];
     }
@@ -156,7 +156,7 @@ export function DocumentSymbolsBar({
     const next = pushRecentSymbol(recent, char);
     setRecent(next);
     try {
-      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      writeScopedMirror(RECENT_KEY, JSON.stringify(next));
     } catch {
       // storage unavailable; recent stays session-local
     }
@@ -580,7 +580,7 @@ export function DocumentSymbolsBar({
                 const next = saveEquationToGallery(userGallery, '', equationSource);
                 setUserGallery(next);
                 try {
-                  localStorage.setItem(EQUATION_GALLERY_KEY, JSON.stringify(next));
+                  writeScopedMirror(EQUATION_GALLERY_KEY, JSON.stringify(next));
                 } catch {
                   /* storage unavailable */
                 }

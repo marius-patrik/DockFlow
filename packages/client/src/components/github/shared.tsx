@@ -12,6 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { formatFileSize } from '@/lib/date-time/format-file-size';
 import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -154,12 +156,12 @@ export function CommentComposer({
   const [body, setBody] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [savedReplies, setSavedReplies] = useState<SavedReply[]>(() =>
-    parseSavedReplies(localStorage.getItem(SAVED_REPLIES_KEY)),
+    parseSavedReplies(readScopedMirror(SAVED_REPLIES_KEY)),
   );
   const [selectedReply, setSelectedReply] = useState('');
   const persistReplies = (next: SavedReply[]) => {
     setSavedReplies(next);
-    localStorage.setItem(SAVED_REPLIES_KEY, JSON.stringify(next));
+    writeScopedMirror(SAVED_REPLIES_KEY, JSON.stringify(next));
   };
   const errors = submitted
     ? validateRequiredText(

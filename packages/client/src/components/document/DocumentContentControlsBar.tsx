@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   applyXmlMapping,
   CONTENT_CONTROL_CATALOGUE,
@@ -31,7 +33,7 @@ export interface ContentControlsSettings {
 export function loadContentControlsSettings(): ContentControlsSettings {
   try {
     const raw = JSON.parse(
-      localStorage.getItem(CONTENT_CONTROLS_SETTINGS_KEY) ?? '{}',
+      readScopedMirror(CONTENT_CONTROLS_SETTINGS_KEY) ?? '{}',
     ) as Partial<ContentControlsSettings>;
     return { designMode: raw.designMode === true };
   } catch {
@@ -45,7 +47,7 @@ export function applyContentControlDesign(editor: Editor, designMode: boolean) {
 
 function loadCustomXml(): Record<string, string> {
   try {
-    const raw = JSON.parse(localStorage.getItem(CUSTOM_XML_KEY) ?? '{}') as Record<string, unknown>;
+    const raw = JSON.parse(readScopedMirror(CUSTOM_XML_KEY) ?? '{}') as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(raw).filter(
         (entry): entry is [string, string] => typeof entry[1] === 'string',
@@ -129,9 +131,7 @@ export function DocumentContentControlsBar({
       : null;
   const protect = (() => {
     try {
-      return normalizeProtect(
-        JSON.parse(localStorage.getItem('dockflow-document-protect') ?? '{}'),
-      );
+      return normalizeProtect(JSON.parse(readScopedMirror('dockflow-document-protect') ?? '{}'));
     } catch {
       return normalizeProtect({});
     }
@@ -157,7 +157,7 @@ export function DocumentContentControlsBar({
   const toggleDesignMode = () => {
     const next = !designMode;
     setDesignMode(next);
-    localStorage.setItem(CONTENT_CONTROLS_SETTINGS_KEY, JSON.stringify({ designMode: next }));
+    writeScopedMirror(CONTENT_CONTROLS_SETTINGS_KEY, JSON.stringify({ designMode: next }));
   };
 
   const textField = (
@@ -406,7 +406,7 @@ function XmlMappingPane({
         .run();
     } else {
       setCustomXml(result.customXml);
-      localStorage.setItem(CUSTOM_XML_KEY, JSON.stringify(result.customXml));
+      writeScopedMirror(CUSTOM_XML_KEY, JSON.stringify(result.customXml));
     }
     onChanged();
   };

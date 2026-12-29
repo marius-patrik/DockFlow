@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
@@ -31,7 +32,7 @@ interface LocalDiagram {
 
 function localDiagrams(): LocalDiagram[] {
   try {
-    const raw = localStorage.getItem('dockflow-diagrams');
+    const raw = readScopedMirror('dockflow-diagrams');
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { diagrams?: { key: string; name: string }[] };
     return (parsed.diagrams ?? []).map((d) => ({ key: d.key, name: d.name }));

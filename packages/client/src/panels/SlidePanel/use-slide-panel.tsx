@@ -4,6 +4,7 @@ import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
 import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
 import { useSlideContributions } from '@/components/slide/use-slide-contributions';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { paragraphAlignForKeyEvent } from '@/lib/paragraph-align-for-key-event';
 import { applyFormat } from '@/lib/slide-clipboard';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
@@ -391,7 +392,7 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
     setSlideIndex(0);
     setDirty(false);
     try {
-      const raw = localStorage.getItem(RECOVERY_KEY);
+      const raw = readScopedMirror(RECOVERY_KEY);
       const snapshot = raw ? JSON.parse(raw) : null;
       if (
         snapshot?.deckId === row.id &&

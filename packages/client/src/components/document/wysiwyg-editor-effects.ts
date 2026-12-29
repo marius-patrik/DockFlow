@@ -20,6 +20,8 @@ import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
 import { TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
 import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
 import { type EditingRange, setEditingHighlight } from '@/components/document/document-editing';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { EXTEND_LEVELS, expandAutoText, extendRangeAt } from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
@@ -318,8 +320,8 @@ export function useWysiwygEditorEffects({
       }
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'KeyE') {
         event.preventDefault();
-        const on = localStorage.getItem(TRACK_CHANGES_KEY) !== '1';
-        localStorage.setItem(TRACK_CHANGES_KEY, on ? '1' : '0');
+        const on = readScopedMirror(TRACK_CHANGES_KEY) !== '1';
+        writeScopedMirror(TRACK_CHANGES_KEY, on ? '1' : '0');
         setReviewTab('tracking');
         return;
       }

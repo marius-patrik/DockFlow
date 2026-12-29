@@ -3,6 +3,8 @@ import { Bell, BookOpen, Check, Play, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type FollowedArtist,
   parseFollowedArtists,
@@ -41,7 +43,7 @@ export function MusicEnrichmentView({
   const [artist, setArtist] = useState('');
   const [creditsFor, setCreditsFor] = useState<{ artist: string; album: string } | null>(null);
   const [followed, setFollowed] = useState<FollowedArtist[]>(() =>
-    parseFollowedArtists(localStorage.getItem(FOLLOWED_KEY)),
+    parseFollowedArtists(readScopedMirror(FOLLOWED_KEY)),
   );
 
   const overview = useQuery({
@@ -63,7 +65,7 @@ export function MusicEnrichmentView({
   const toggleFollow = (name: string, mbid: string | null) => {
     const next = toggleFollowedArtist(followed, { name, mbid }, new Date().toISOString());
     setFollowed(next);
-    localStorage.setItem(FOLLOWED_KEY, JSON.stringify(next));
+    writeScopedMirror(FOLLOWED_KEY, JSON.stringify(next));
   };
   const isFollowed = (name: string) =>
     followed.some((entry) => entry.name.toLowerCase() === name.toLowerCase());

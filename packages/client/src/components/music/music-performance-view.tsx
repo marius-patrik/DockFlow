@@ -4,6 +4,9 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   MUSIC_PERFORMANCE_BUDGETS,
   parseScanCheckpoint,
@@ -40,7 +43,7 @@ export function MusicPerformanceView() {
   const checkpoint = parseScanCheckpoint(
     (() => {
       try {
-        return JSON.parse(localStorage.getItem(CHECKPOINT_KEY) ?? 'null');
+        return JSON.parse(readScopedMirror(CHECKPOINT_KEY) ?? 'null');
       } catch {
         return null;
       }
@@ -86,7 +89,7 @@ export function MusicPerformanceView() {
           running: !result.done,
         });
         if (result.done || result.nextOffset === null) {
-          localStorage.removeItem(CHECKPOINT_KEY);
+          removeScopedMirror(CHECKPOINT_KEY);
           toast.add({
             type: 'success',
             title: t('music.perfScanDone', { count: imported, total: result.total }),
@@ -94,7 +97,7 @@ export function MusicPerformanceView() {
           break;
         }
         offset = result.nextOffset;
-        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify({ path, offset, total: result.total }));
+        writeScopedMirror(CHECKPOINT_KEY, JSON.stringify({ path, offset, total: result.total }));
       }
     } catch (error) {
       toast.add({

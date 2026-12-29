@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   CORE_CATALOGUE,
@@ -74,7 +76,7 @@ const VERSIONS_KEY = 'dockflow:illustrator:versions';
 const AUTOSAVE_KEY = 'dockflow:illustrator:autosave';
 const load = <T,>(key: string, fallback: T): T => {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = readScopedMirror(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -141,13 +143,10 @@ export function FilePanel({
   const setup = documentSetup(doc);
   const plan = planSave(doc, session, 'save-as', saveOptions, saveName);
 
-  useEffect(() => localStorage.setItem(RECENTS_KEY, JSON.stringify(recents)), [recents]);
-  useEffect(
-    () => localStorage.setItem(TEMPLATES_KEY, JSON.stringify(userTemplates)),
-    [userTemplates],
-  );
-  useEffect(() => localStorage.setItem(VERSIONS_KEY, JSON.stringify(versions)), [versions]);
-  useEffect(() => localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(autosave)), [autosave]);
+  useEffect(() => writeScopedMirror(RECENTS_KEY, JSON.stringify(recents)), [recents]);
+  useEffect(() => writeScopedMirror(TEMPLATES_KEY, JSON.stringify(userTemplates)), [userTemplates]);
+  useEffect(() => writeScopedMirror(VERSIONS_KEY, JSON.stringify(versions)), [versions]);
+  useEffect(() => writeScopedMirror(AUTOSAVE_KEY, JSON.stringify(autosave)), [autosave]);
   useEffect(() => setSaveName(doc.name), [doc.name]);
   const reconciled = reconcileRecents(
     recents,

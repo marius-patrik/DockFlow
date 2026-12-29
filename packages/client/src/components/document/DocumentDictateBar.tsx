@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   type DictationSegment,
   defaultDictationLanguage,
@@ -79,7 +81,7 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
   const { t, i18n } = useTranslation();
   const [language, setLanguage] = useState(
     () =>
-      localStorage.getItem('dockflow-document-dictate-language') ??
+      readScopedMirror('dockflow-document-dictate-language') ??
       defaultDictationLanguage([i18n.language, ...navigator.languages]),
   );
   const [listening, setListening] = useState(false);
@@ -155,7 +157,7 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
           value={language}
           onChange={(event) => {
             setLanguage(event.target.value);
-            localStorage.setItem('dockflow-document-dictate-language', event.target.value);
+            writeScopedMirror('dockflow-document-dictate-language', event.target.value);
           }}
         >
           {dictationLanguages().map((entry) => (

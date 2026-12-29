@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -34,7 +36,7 @@ interface SearchEditorPanelProps {
 
 function loadStoredSpec(panelId: string, paramsSpec: unknown): SearchEditorSpec {
   try {
-    const stored = localStorage.getItem(`dockflow-search-editor:${panelId}`);
+    const stored = readScopedMirror(`dockflow-search-editor:${panelId}`);
     if (stored) return normalizeSearchEditorSpec(JSON.parse(stored));
   } catch {
     // Corrupt mirror: fall back to the layout params.
@@ -97,7 +99,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
   // keep the tab title carrying the query.
   useEffect(() => {
     try {
-      localStorage.setItem(`dockflow-search-editor:${panelId}`, JSON.stringify(spec));
+      writeScopedMirror(`dockflow-search-editor:${panelId}`, JSON.stringify(spec));
     } catch {
       // Mirror is best-effort; params still carry the spec.
     }

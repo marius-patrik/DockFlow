@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   effectiveVolume,
   type LoopMode,
@@ -43,7 +45,7 @@ const DEFAULTS: Prefs = {
 
 function loadPrefs(): Prefs {
   try {
-    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as Partial<Prefs>;
+    const raw = JSON.parse(readScopedMirror(PREFS_KEY) ?? '{}') as Partial<Prefs>;
     return { ...DEFAULTS, ...raw, bookmarks: Array.isArray(raw.bookmarks) ? raw.bookmarks : [] };
   } catch {
     return DEFAULTS;
@@ -61,7 +63,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
   const update = (patch: Partial<Prefs>) => {
     const next = { ...prefs, ...patch };
     setPrefs(next);
-    localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+    writeScopedMirror(PREFS_KEY, JSON.stringify(next));
   };
   const stop = stopPlan(positionSec, prefs.stopBehaviour);
   const volume = effectiveVolume({ panelVolume: 1, masterVolume: prefs.masterVolume });

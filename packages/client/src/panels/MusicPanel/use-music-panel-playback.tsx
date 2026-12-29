@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { PlayableEpisode } from '@/components/music/music-podcast-view';
 import type { PlayableStation } from '@/components/music/music-radio-view';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { foldDiacritics, type MusicVoiceCommand } from '@/lib/music-accessibility';
 import { seekTarget } from '@/lib/music-playback';
 import { parseResumeMap, shouldResume } from '@/lib/music-playback-engine';
@@ -72,7 +74,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
   );
 
   useEffect(() => {
-    localStorage.setItem('dockflow.music.private', privateMode ? '1' : '0');
+    writeScopedMirror('dockflow.music.private', privateMode ? '1' : '0');
   }, [privateMode]);
   const privateRef = useRef(privateMode);
   privateRef.current = privateMode;
@@ -114,7 +116,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
         // rejects with InvalidStateError and spams the console.
         resumeAudioContext(graphRef.current?.ctx);
         const resumeKey = track.trackId != null ? `track:${track.trackId}` : '';
-        const resume = parseResumeMap(localStorage.getItem('dockflow.music.resume'))[resumeKey];
+        const resume = parseResumeMap(readScopedMirror('dockflow.music.resume'))[resumeKey];
         if (
           audioRef.current &&
           resume &&
@@ -467,9 +469,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
     // Play-next joins the manual block FIFO (slice 31) unless the
     // queue-depth prefs ask for LIFO; add-to-queue appends. Either
     // way the context resumes after the manual block.
-    const order = parseQueueDepthPrefs(
-      localStorage.getItem('dockflow.music.queueDepth'),
-    ).playNextOrder;
+    const order = parseQueueDepthPrefs(readScopedMirror('dockflow.music.queueDepth')).playNextOrder;
     setQueue((current) =>
       next && order === 'fifo'
         ? enqueueQueueItem(current, item)

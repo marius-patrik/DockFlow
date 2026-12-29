@@ -11,6 +11,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useReducedMotion } from '@/lib/motion-preference';
 import {
   bestTextOn,
@@ -117,7 +119,7 @@ export function MusicNowPlayingView(props: Props) {
   const { t } = useTranslation();
   const systemReducedMotion = useReducedMotion();
   const [a11y] = useState(() =>
-    parseAccessibilityPrefs(localStorage.getItem('dockflow.music.accessibility')),
+    parseAccessibilityPrefs(readScopedMirror('dockflow.music.accessibility')),
   );
   const motionDecision = reducedMotionDecision(a11y.motion, systemReducedMotion);
   const reducedMotion = motionDecision.reduced;
@@ -125,12 +127,12 @@ export function MusicNowPlayingView(props: Props) {
   // here; 'off' hides the visualizer until a preset/mode is chosen.
   const [visualizerOff, setVisualizerOff] = useState(
     () =>
-      localStorage.getItem('dockflow.music.visualizer') === null &&
+      readScopedMirror('dockflow.music.visualizer') === null &&
       visualizerModeForDefault(resolveMusicSettings(getSettingsValues()).visualizerDefault) ===
         null,
   );
   const [prefs, setPrefs] = useState<VisualizerPrefs>(() => {
-    const stored = localStorage.getItem('dockflow.music.visualizer');
+    const stored = readScopedMirror('dockflow.music.visualizer');
     const parsed = parseVisualizerPrefs(stored);
     if (stored !== null) return parsed;
     const mode = visualizerModeForDefault(
@@ -139,7 +141,7 @@ export function MusicNowPlayingView(props: Props) {
     return mode === null ? parsed : { ...parsed, mode };
   });
   const [offsets, setOffsets] = useState(() =>
-    parseLyricsOffsets(localStorage.getItem('dockflow.music.lyricsOffsets')),
+    parseLyricsOffsets(readScopedMirror('dockflow.music.lyricsOffsets')),
   );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -162,10 +164,10 @@ export function MusicNowPlayingView(props: Props) {
       visualizerPersisted.current = true;
       return;
     }
-    localStorage.setItem('dockflow.music.visualizer', JSON.stringify(prefs));
+    writeScopedMirror('dockflow.music.visualizer', JSON.stringify(prefs));
   }, [prefs]);
   useEffect(() => {
-    localStorage.setItem('dockflow.music.lyricsOffsets', JSON.stringify(offsets));
+    writeScopedMirror('dockflow.music.lyricsOffsets', JSON.stringify(offsets));
   }, [offsets]);
 
   // Canvas visualizer: analyser tap from the panel's WebAudio graph.

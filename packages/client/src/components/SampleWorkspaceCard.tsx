@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { openFileInEditor } from '@/lib/layout';
 import {
   buildSampleFiles,
@@ -20,7 +23,7 @@ const MARKER_KEY = 'dockflow-sample-workspace-v1';
 
 function readMarker(): SampleMarker | null {
   try {
-    return parseSampleMarker(localStorage.getItem(MARKER_KEY));
+    return parseSampleMarker(readScopedMirror(MARKER_KEY));
   } catch {
     return null;
   }
@@ -46,8 +49,8 @@ export function SampleWorkspaceCard() {
 
   const persist = (next: SampleMarker | null) => {
     try {
-      if (next) localStorage.setItem(MARKER_KEY, serializeSampleMarker(next));
-      else localStorage.removeItem(MARKER_KEY);
+      if (next) writeScopedMirror(MARKER_KEY, serializeSampleMarker(next));
+      else removeScopedMirror(MARKER_KEY);
     } catch {
       // Marker is a convenience; the content exists either way.
     }

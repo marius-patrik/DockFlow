@@ -16,6 +16,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
@@ -74,7 +75,7 @@ export function MusicPodcastView({
   const [bookmarkNote, setBookmarkNote] = useState('');
   const [captionsFor, setCaptionsFor] = useState<number | null>(null);
   const captionsEnabled = parseAccessibilityPrefs(
-    localStorage.getItem('dockflow.music.accessibility'),
+    readScopedMirror('dockflow.music.accessibility'),
   ).captionsEnabled;
   const captions = useQuery({
     ...trpc.music.episodeCaptions.queryOptions({ episodeId: captionsFor ?? 0 }),

@@ -25,6 +25,8 @@ import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import {
   detectDockflowExtension,
@@ -138,7 +140,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const [stack, setStack] = useState<string[]>(initial === 'about:newtab' ? [] : [initial]);
   const [stackIndex, setStackIndex] = useState(initial === 'about:newtab' ? -1 : 0);
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => localStorage.getItem('dockflow-browser-sidebar') === 'open',
+    () => readScopedMirror('dockflow-browser-sidebar') === 'open',
   );
   const [sidebarTab, setSidebarTab] = useState<BrowserSidebarTab>('history');
   const [findOpen, setFindOpen] = useState(false);
@@ -162,18 +164,16 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const [permissionOverrides, setPermissionOverrides] = useState<
     Record<string, Partial<SitePermissions>>
   >(() =>
-    isPrivate
-      ? {}
-      : parseSitePermissions(localStorage.getItem('dockflow-browser-site-permissions')),
+    isPrivate ? {} : parseSitePermissions(readScopedMirror('dockflow-browser-site-permissions')),
   );
   const [shelfDownloads, setShelfDownloads] = useState<ShelfDownload[]>([]);
   const readingListKey = `dockflow-browser-reading-list:${session?.user?.id ?? 'local'}`;
   const [readingList, setReadingList] = useState<ReadingListEntry[]>(() =>
-    parseReadingList(localStorage.getItem(readingListKey)),
+    parseReadingList(readScopedMirror(readingListKey)),
   );
   const tabGroupsKey = `dockflow-browser-tab-groups:${session?.user?.id ?? 'local'}`;
   const [tabGroups, setTabGroups] = useState<BrowserTabGroupsState>(() =>
-    parseBrowserTabGroups(localStorage.getItem(tabGroupsKey)),
+    parseBrowserTabGroups(readScopedMirror(tabGroupsKey)),
   );
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const urlRef = useRef(url);
@@ -213,7 +213,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
       setPermissionOverrides((previous) => {
         const next = recordSitePermission(previous, url, key, allowed);
         if (!isPrivate) {
-          localStorage.setItem('dockflow-browser-site-permissions', JSON.stringify(next));
+          writeScopedMirror('dockflow-browser-site-permissions', JSON.stringify(next));
         }
         return next;
       });
@@ -222,15 +222,15 @@ export function BrowserPanel(props: BrowserPanelProps) {
   );
   // Session resolves after first render: reload the account's list then.
   useEffect(() => {
-    setReadingList(parseReadingList(localStorage.getItem(readingListKey)));
+    setReadingList(parseReadingList(readScopedMirror(readingListKey)));
   }, [readingListKey]);
   useEffect(() => {
-    setTabGroups(parseBrowserTabGroups(localStorage.getItem(tabGroupsKey)));
+    setTabGroups(parseBrowserTabGroups(readScopedMirror(tabGroupsKey)));
   }, [tabGroupsKey]);
   const persistTabGroups = useCallback(
     (next: BrowserTabGroupsState) => {
       setTabGroups(next);
-      if (!isPrivate) localStorage.setItem(tabGroupsKey, JSON.stringify(next));
+      if (!isPrivate) writeScopedMirror(tabGroupsKey, JSON.stringify(next));
     },
     [isPrivate, tabGroupsKey],
   );
@@ -279,7 +279,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const persistReadingList = useCallback(
     (next: ReadingListEntry[]) => {
       setReadingList(next);
-      localStorage.setItem(readingListKey, JSON.stringify(next));
+      writeScopedMirror(readingListKey, JSON.stringify(next));
     },
     [readingListKey],
   );
@@ -595,7 +595,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   // Per-site zoom: remembered per origin (never in private tabs), applied
   // on navigation, forgotten when the site returns to the default.
   const siteZoomRef = useRef<Record<string, number>>(
-    isPrivate ? {} : parseSiteZoom(localStorage.getItem('dockflow-browser-site-zoom')),
+    isPrivate ? {} : parseSiteZoom(readScopedMirror('dockflow-browser-site-zoom')),
   );
   const applyZoom = useCallback(
     (factor: number, remember = true) => {
@@ -608,7 +608,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
           factor,
           zoomDefault,
         );
-        localStorage.setItem('dockflow-browser-site-zoom', JSON.stringify(siteZoomRef.current));
+        writeScopedMirror('dockflow-browser-site-zoom', JSON.stringify(siteZoomRef.current));
       }
     },
     [isPrivate, zoomDefault],
@@ -765,7 +765,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
 
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((open) => {
-      localStorage.setItem('dockflow-browser-sidebar', open ? 'closed' : 'open');
+      writeScopedMirror('dockflow-browser-sidebar', open ? 'closed' : 'open');
       return !open;
     });
   }, []);
@@ -972,7 +972,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
             const next = { ...previous };
             delete next[new URL(url).origin];
             if (!isPrivate) {
-              localStorage.setItem('dockflow-browser-site-permissions', JSON.stringify(next));
+              writeScopedMirror('dockflow-browser-site-permissions', JSON.stringify(next));
             }
             return next;
           });

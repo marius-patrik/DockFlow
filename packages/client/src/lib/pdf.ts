@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useAppStore } from '@/store/app-store';
 import type { RouterOutputs } from './trpc';
 
@@ -113,7 +115,7 @@ const annotationMirrorSchema = z.array(
 
 export function loadAnnotationMirror(fileKey: string): PdfAnnotation[] {
   try {
-    const raw = localStorage.getItem(MIRROR_PREFIX + fileKey);
+    const raw = readScopedMirror(MIRROR_PREFIX + fileKey);
     if (!raw) return [];
     const parsed = annotationMirrorSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : [];
@@ -124,7 +126,7 @@ export function loadAnnotationMirror(fileKey: string): PdfAnnotation[] {
 
 export function saveAnnotationMirror(fileKey: string, annotations: PdfAnnotation[]): void {
   try {
-    localStorage.setItem(MIRROR_PREFIX + fileKey, JSON.stringify(annotations));
+    writeScopedMirror(MIRROR_PREFIX + fileKey, JSON.stringify(annotations));
   } catch {
     // Quota / private mode: mirror is best-effort.
   }

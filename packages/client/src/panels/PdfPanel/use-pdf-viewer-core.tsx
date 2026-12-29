@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
 import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
@@ -158,7 +159,7 @@ export function usePdfViewerCore({
   const [rotation, setRotation] = useState(0);
   const [invertOverride, setInvertOverride] = useState<boolean | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => localStorage.getItem('dockflow-pdf-sidebar') !== 'closed',
+    () => readScopedMirror('dockflow-pdf-sidebar') !== 'closed',
   );
   const [sidebarTab, setSidebarTab] = useState<PdfSidebarTab>('thumbnails');
   const [containerSize, setContainerSize] = useState({ width: 800, height: 600 });

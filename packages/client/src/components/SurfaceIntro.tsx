@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { markSurfaceIntroSeen } from '@/lib/surface-intro/mark-surface-intro-seen';
 import { parseSeenSurfaceIntros } from '@/lib/surface-intro/parse-seen-surface-intros';
 import {
@@ -19,7 +21,7 @@ export function SurfaceIntro({ id }: { id: SurfaceIntroId }) {
   const { t } = useTranslation();
   const [seen, setSeen] = useState<SurfaceIntroId[]>(() =>
     parseSeenSurfaceIntros(
-      typeof localStorage === 'undefined' ? null : localStorage.getItem(SURFACE_INTRO_STORAGE_KEY),
+      typeof localStorage === 'undefined' ? null : readScopedMirror(SURFACE_INTRO_STORAGE_KEY),
     ),
   );
   if (seen.includes(id)) return null;
@@ -28,7 +30,7 @@ export function SurfaceIntro({ id }: { id: SurfaceIntroId }) {
     const next = markSurfaceIntroSeen(seen, id);
     setSeen(next);
     try {
-      localStorage.setItem(SURFACE_INTRO_STORAGE_KEY, JSON.stringify(next));
+      writeScopedMirror(SURFACE_INTRO_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // Storage full/blocked: the intro stays dismissed for this mount.
     }

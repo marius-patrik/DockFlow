@@ -18,6 +18,8 @@ import { useAgentContributions } from '@/components/agent/use-agent-contribution
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { showUndoToast } from '@/components/undo-toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { downloadText } from '@/lib/document';
 import {
@@ -67,15 +69,15 @@ export function AgentPanel() {
   const [renameValue, setRenameValue] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => localStorage.getItem('dockflow-chat-sidebar') !== 'closed',
+    () => readScopedMirror('dockflow-chat-sidebar') !== 'closed',
   );
   const [sidebarWidth, setSidebarWidth] = useState(() => {
-    const stored = Number(localStorage.getItem('dockflow-chat-sidebar-width'));
+    const stored = Number(readScopedMirror('dockflow-chat-sidebar-width'));
     return stored >= 180 && stored <= 420 ? stored : 240;
   });
   const toggleSidebar = () =>
     setSidebarOpen((open) => {
-      localStorage.setItem('dockflow-chat-sidebar', open ? 'closed' : 'open');
+      writeScopedMirror('dockflow-chat-sidebar', open ? 'closed' : 'open');
       return !open;
     });
 

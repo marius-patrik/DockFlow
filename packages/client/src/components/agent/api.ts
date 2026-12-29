@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UIMessage } from 'ai';
 import { useEffect, useRef, useState } from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -110,7 +112,7 @@ const EMPTY_MIRROR: AgentMirror = { conversations: [], selectedId: null, model: 
 
 export function loadMirror(): AgentMirror {
   try {
-    const raw = localStorage.getItem(MIRROR_KEY);
+    const raw = readScopedMirror(MIRROR_KEY);
     if (!raw) return EMPTY_MIRROR;
     const parsed = JSON.parse(raw) as Partial<AgentMirror>;
     return {
@@ -155,7 +157,7 @@ export function saveMirror(patch: Partial<AgentMirror>): void {
         Object.entries(patch.messages).map(([id, messages]) => [id, stripLargeFiles(messages)]),
       );
     }
-    localStorage.setItem(MIRROR_KEY, JSON.stringify(next));
+    writeScopedMirror(MIRROR_KEY, JSON.stringify(next));
   } catch {
     // Storage full/blocked: the server copy still persists.
   }
