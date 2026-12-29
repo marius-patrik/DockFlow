@@ -1,6 +1,6 @@
 # Sheet — Home Styles: cell styles core
 
-Status: implemented 2026-12-28 (branch `agent/annie-sheet-cell-styles`,
+Status: implemented 2026-12-28 (branch `agent/sheet-cell-styles`,
 off `dev` 1e8bb59c). Parity: `.agents/notes/parity/sheet.md` Home > Styles,
 4 boxes. Builds on slice 11 (`.agents/notes/plans/sheet-format.md`). No new
 dependencies (ExcelJS + JSZip already present), no profile special
@@ -105,7 +105,7 @@ completeness, apply/modify/delete/duplicate semantics, Normal
 guards, from-selection capture, merge conflict policies, invalid
 names, model defaults). `scripts/sheet-smoke.ts` cell-styles checks
 incl. xlsx definition + assignment round-trip. i18n parity EN/CS/SK.
-Live-view check by Patrik still required before calling the gallery
+Live-view check by the maintainer still required before calling the gallery
 accepted.
 # Sheet slice 15 — Home Styles: cell styles core
 Status: implemented 2026-12-28. Parity: `.agents/notes/parity/sheet.md` Home >
@@ -193,4 +193,4 @@ uniquified, Normal delete refused, from-selection capture,
 merge skip/overwrite/rename, invalid names, old-snapshot defaults);
 `scripts/sheet-smoke.ts` slice-15 checks incl. xlsx named-style
 definition + assignment round-trip; i18n parity. Live-view check by
-Patrik remains the acceptance gate for the gallery UI.
+The maintainer remains the acceptance gate for the gallery UI.

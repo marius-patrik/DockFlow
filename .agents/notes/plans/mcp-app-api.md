@@ -1,6 +1,6 @@
 # Plan + contract: Dockflow MCP server (entire app API as MCP)
 
-Patrik, 2026-12-27: "ai features should be handled by just exposing the
+Decision: "ai features should be handled by just exposing the
 entire app api as mcp and since everything runs through it the agent gets
 just as much control as a human".
 
@@ -22,7 +22,7 @@ server is therefore a **projection of that one API**, not a second API:
 - Chat, ACP agents and Assistant all consume this same surface, so there is
   exactly one capability/permission model for humans and agents.
 
-## Dependency decision (flagged for Patrik)
+## Dependency decision (flagged for the maintainer)
 
 `@modelcontextprotocol/server` ^2.6.0 — the official TypeScript MCP SDK
 (the v2 split of `@modelcontextprotocol/sdk`; the task named the old

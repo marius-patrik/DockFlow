@@ -5,7 +5,7 @@
 
 ## Context
 
-Patrik: "add a secondary sidebar same as the panel it should be a tab
+The maintainer: "add a secondary sidebar same as the panel it should be a tab
 area - allow switching it from left to right independent of main
 sidebar location". The secondary panel already is a native Dockview
 edge group; tabs drag between it and the main grid, header actions and

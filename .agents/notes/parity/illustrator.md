@@ -1,6 +1,6 @@
 # Illustrator — Adobe Illustrator Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
@@ -17,9 +17,9 @@
 >
 > Plan + contract: `.agents/notes/plans/illustrator-editor.md` (panel contract,
 > document model, rendering, server-processing split, dependency options
-> awaiting Patrik's picks, sequencing slices).
+> awaiting the maintainer's picks, sequencing slices).
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **All processing is server-side; the client is frontend only.** No
   geometry, colour conversion, text shaping, tracing, boolean, effect, or
@@ -310,7 +310,7 @@
 - [x] Global swatch: editing swatch recolours all artwork using it live
 - [x] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [x] Spot colour definition with Lab/CMYK alternate values for proofing (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
-- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI (slice 21: library browser + generic built-in sets live; licensed books import-only, never bundled — Patrik 2026-12-28; user book import preserves spot colorMode/values/alternate, gate-tested)
+- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI (slice 21: library browser + generic built-in sets live; licensed books import-only, never bundled — maintainer decision; user book import preserves spot colorMode/values/alternate, gate-tested)
 - [ ] Colour Books: Pantone solid/coated/uncoated, metallic, pastels/neons, CMYK books, HKS, DIC, Toyo, Trumatch, Focoltone, ANPA
 - [x] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [x] Colour groups: create, add swatches, rename, delete, harmony-linked groups (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)

@@ -1,6 +1,6 @@
 # Plan + contract: custom links for every API action
 
-Patrik, 2026-12-28 15:22 CET: "plan custom links for basically every api
+Decision: "plan custom links for basically every api
 action -> pick a look in setup opens settings but not profiles and themes
 tab".
 
@@ -95,7 +95,7 @@ another app). It must never be a CSRF cannon:
   One gate implementation for agents and links.
 - **Unknown path / invalid input** → error sheet naming what failed;
   never fall through to a nearest-match action.
-- **Signed share links** (later slice, needs Patrik pick): server-minted
+- **Signed share links** (later slice, needs a maintainer pick): server-minted
   expiring tokens for sharing a read view with someone without an
   account. Out of scope until the anyone programme's roles/invite land;
   unsigned links always require the clicker's own session.
@@ -115,12 +115,12 @@ Generated, everywhere the action already is:
 - Settings → Links (later slice): link history, revoke for signed
   links, scheme-handler status.
 
-## Native scheme registration (dependency decision for Patrik)
+## Native scheme registration (dependency decision for the maintainer)
 
 Tauri deep links need `tauri-plugin-deep-link` (official plugin) in
 `apps/native`, plus per-OS registration (macOS bundle URL types,
 Windows registry via installer, Linux `.desktop` MimeType). That is a
-new dependency + installer surface: **flagged for Patrik's pick** before
+new dependency + installer surface: **flagged for the maintainer's pick** before
 the native slice. The HTTPS form needs no dependency and ships first;
 the scheme is a spelling, not a separate system.
 
@@ -134,11 +134,11 @@ the scheme is a spelling, not a separate system.
    every API action" guarantee, enforced like MCP projection).
 2. **Copy-link affordances:** context menu, palette secondary action,
    settings tab/field; setup checklist steps become stored links.
-3. **Native scheme:** `tauri-plugin-deep-link` (pending Patrik pick),
+3. **Native scheme:** `tauri-plugin-deep-link` (pending maintainer pick),
    single-instance focus + link queue when app was closed.
 4. **Signed share links:** after anyone roles/invite; expiry + revoke.
 
-## Open decisions for Patrik
+## Open decisions for the maintainer
 
 - D1: native scheme dependency (`tauri-plugin-deep-link`) — approve?
 - D2: write-link confirmation always, or allow per-action "trusted"

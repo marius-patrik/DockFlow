@@ -5,7 +5,7 @@
 
 ## Context
 
-Sheet/Slide stack discussion generalised: Patrik ruled the entire app follows it — 'all the processing should happen on the server the client should be frontend only… this goes for the entire app'.
+Sheet/Slide stack discussion generalised: the maintainer ruled the entire app follows it — 'all the processing should happen on the server the client should be frontend only… this goes for the entire app'.
 
 ## Decision
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-Repeated visual bugs: gaps differing per side, elements off-centre in bars, pill margins uneven. Root causes found: fractional px (0.25rem at 14px root = 3.5px; Dockview rounds grid up, eating 0.5px from right/bottom) and margin+padding+flex-gap stacking (Patrik's diagnosis).
+Repeated visual bugs: gaps differing per side, elements off-centre in bars, pill margins uneven. Root causes found: fractional px (0.25rem at 14px root = 3.5px; Dockview rounds grid up, eating 0.5px from right/bottom) and margin+padding+flex-gap stacking (the maintainer's diagnosis).
 
 ## Decision
 

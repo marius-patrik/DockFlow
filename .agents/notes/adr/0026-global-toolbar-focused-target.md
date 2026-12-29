@@ -5,7 +5,7 @@
 
 ## Context
 
-Patrik: "there should be a global toolbar component placed in the
+The maintainer: "there should be a global toolbar component placed in the
 titlebar by default that all tabs use based on focused target never
 have toolbars in tabs". The toolbar hook registry (ADR-0007) already
 collected per-panel actions and the `toolbar-actions` shell element

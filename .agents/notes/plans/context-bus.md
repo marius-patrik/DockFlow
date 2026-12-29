@@ -5,7 +5,7 @@ only; this file is the contract the code is built against.
 
 ## Goal
 
-Anything Patrik is looking at in Dockflow reaches an agent in one action:
+Anything the maintainer is looking at in Dockflow reaches an agent in one action:
 editor selection, file, git diff, terminal output, DB result, browser page,
 diagram, document selection. One "Send to …" surface routes context to the
 Chat tab (LiteLLM models), the Assistant bridge conversation, or an ACP agent
@@ -118,7 +118,7 @@ export function captureContext(target: ContextTarget): Promise<ContextItem[]>;
   - Editor: selection (with path + line range), whole file, diagnostics
     line under cursor when present.
   - Files: file/folder (folder = tree listing + file count, bodies only
-    for files Patrik expands in the preview).
+    for files the maintainer expands in the preview).
   - Source Control: selected change diff, all staged diff, commit diff,
     branch-vs-base diff.
   - Terminal: selection; "recent output" = last 200 lines of scrollback
@@ -142,7 +142,7 @@ export function captureContext(target: ContextTarget): Promise<ContextItem[]>;
 
 - "Send to" opens the Chat tab composer with context chips attached
   (label, kind icon, remove, expand-to-preview with the exact rendered
-  markdown). Patrik types the instruction and picks the destination:
+  markdown). The maintainer types the instruction and picks the destination:
   current conversation, new Chat conversation (model picker), Assistant, or
   an ACP agent (existing session or new). Destination defaults to the
   last used; Assistant is first when the bridge is available.

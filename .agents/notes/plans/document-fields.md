@@ -15,7 +15,7 @@ A field is `{ instruction, result, locked }`:
 
 - `instruction` — Word field code without braces, e.g.
   `DATE \@ "dd MMMM yyyy"`, `REF Intro \h`, `SEQ Figure \* ARABIC`,
-  `IF { MERGEFIELD City } = "Bratislava" "home" "away"` (nested braces
+  `IF { MERGEFIELD City } = "Example City" "home" "away"` (nested braces
   are kept as text in the instruction; evaluation resolves the common
   nested MERGEFIELD/REF/DOCVARIABLE forms).
 - `result` — last computed display text; preserved verbatim while the

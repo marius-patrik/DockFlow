@@ -2,7 +2,7 @@
 
 Status: built 2026-12-28 (parity §11 boxes 717–719 flipped; box 720
 legacy form-field protection interplay stays open until verified in
-Patrik's live editor — see Honest limits).
+the live editor — see Honest limits).
 
 Word structured document tags for the Document panel: one shared
 engine (`src/lib/document/content-controls.ts`), an inline atom node

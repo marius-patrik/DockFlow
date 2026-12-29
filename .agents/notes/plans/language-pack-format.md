@@ -1,6 +1,6 @@
 # Language packs — VS Code format, extended
 
-Status: plan (Patrik, 2026-12-27 23:32: “language packs should be
+Status: plan (Decision: “language packs should be
 swappable also vscode format if one exists”; 2026-12-28 13:53–13:55:
 “translations belong in resourcepacks”, “each resource pack is
 suppused to get its own translations so ui text can differ”).
@@ -389,7 +389,7 @@ export → import → byte-stable messages, unknown fields preserved.
 Each step is a slice with the parity gate green; the client keeps
 working in EN/CS/SK throughout.
 
-## 8. Decisions for Patrik
+## 8. Decisions for the maintainer
 
 1. **Canonical payload:** `translations/*.i18n.json` `contents`
    (recommended — it is the actual language-pack format) vs

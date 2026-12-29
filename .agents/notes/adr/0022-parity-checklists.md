@@ -5,7 +5,7 @@
 
 ## Context
 
-Patrik: 'what exactly cant you have full parity bro just write down all the features and make sure they are all implemented' — for Sheet (Excel), Slide (PowerPoint), Document (Word).
+The maintainer: 'what exactly cant you have full parity bro just write down all the features and make sure they are all implemented' — for Sheet (Excel), Slide (PowerPoint), Document (Word).
 
 ## Decision
 
@@ -17,4 +17,4 @@ Parity becomes measurable instead of argued. Counts are reported by `bun run ver
 
 ## Amendment (2026-12-29)
 
-Parity checklists now cover every parity programme in `.agents/notes/parity/`, not only Office. Parity is deferred under the freeze until PLAN TODO is zero and Patrik has tested the client; counts are measured from the checklists, not restated here.
+Parity checklists now cover every parity programme in `.agents/notes/parity/`, not only Office. Parity is deferred under the freeze until PLAN TODO is zero and the maintainer has tested the client; counts are measured from the checklists, not restated here.

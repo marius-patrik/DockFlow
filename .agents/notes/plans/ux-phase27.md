@@ -8,7 +8,7 @@ phase closes the chat-draft part of data-loss prevention.
 
 ## Problem
 
-All three composers (Chat, ACP agent, Percy) keep the draft in
+All three composers (Agent, ACP agent, assistant bridge) keep the draft in
 component state keyed by conversation (`key={selected.id}` in
 ChatPanel). Switching conversation, closing the panel, reloading or
 crashing discards whatever was typed. The offline banner even
@@ -27,7 +27,7 @@ promises "drafts … are saved on this device" — today they are not.
   switch never surfaces the previous account's drafts (§12 session
   safety). Reads/writes fail silent (quota, private mode) — a draft
   is a convenience, never a crash. Draft ids are kind-prefixed
-  (`chat:<id>`, `acp:<id>`, `percy:<id>`).
+  (`chat:<id>`, `acp:<id>`, `assistant:<id>`).
 - **Hook** `useChatDraft(draftId)` returns `[draft, setDraft,
   restored]`: initial state loads the saved draft synchronously
   (no flash of empty composer); writes debounce 300 ms with a flush

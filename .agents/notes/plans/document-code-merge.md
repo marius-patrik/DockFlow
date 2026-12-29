@@ -1,6 +1,6 @@
 # Document + Code merge — contract
 
-Patrik 2026-12-28: merge the Document and Code tabs into one Document app.
+Decision: merge the Document and Code tabs into one Document app.
 
 ## Model
 

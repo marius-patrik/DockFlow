@@ -498,7 +498,7 @@ search_chunks(id bigint identity PK, workspace_id uuid NOT NULL,
   Rank Fusion with the FTS arm is the designed shape; whether it
   ships in the first search slice depends on extension availability
   in the embedded cluster and an embedding provider pick — decision
-  D2 (dependency discussion with Patrik first, per standing rule).
+  D2 (dependency discussion with the maintainer first, per standing rule).
   `embedding_model` is stored per row; changing model = new column
   + backfill job. Filtered-HNSW recall uses pgvector ≥0.8 iterative
   scans when it lands.
@@ -659,7 +659,7 @@ Deferred by design (measured need or decision): pgvector arm (D2),
 link shares (D4), S3 blob backend (D1), sheet cells projection,
 partitioning, replicas, PgBouncer, Redis.
 
-## 14. Decisions for Patrik (proposed defaults let slices proceed)
+## 14. Decisions for the maintainer (proposed defaults let slices proceed)
 
 | # | Decision | Proposed default |
 |---|---|---|

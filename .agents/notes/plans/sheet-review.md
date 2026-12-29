@@ -34,5 +34,5 @@ Grid-embedded comment/note indicators and popups are Univer-surface
 work; the sidebar pane is the surface, settings persist. xlsx
 threaded-comment/note round-trip not in this slice. Spelling,
 thesaurus, translate and Smart Lookup need a dictionary/service
-dependency decision from Patrik — left open, not faked. Protection and
+dependency decision from the maintainer — left open, not faked. Protection and
 co-authoring presence are their own sections.

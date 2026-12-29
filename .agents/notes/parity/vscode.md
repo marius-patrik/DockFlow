@@ -1,13 +1,13 @@
 # VS Code — Full Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** The VS Code profile is
 > the test case for Dockflow's customisation system: in this profile
 > Dockflow must look and behave exactly like VS Code, including the
 > customisation options VS Code itself offers (activity bar position
 > variants, layout menu, profiles, themes). Reference screenshots:
-> Patrik, 2026-12-27 (activity bar left / top-horizontal / hidden,
+> Reference set: activity bar left / top-horizontal / hidden,
 > command centre title bar, Explorer + Browser tab).
 >
 > Contract: `.agents/notes/plans/vscode-profile.md`. Flip boxes in the same
@@ -15,7 +15,7 @@
 > Partial existing Dockflow capability is noted, never pre-checked:
 > a box flips only on exact-match verification in the VS Code profile.
 >
-> **Hard rule (Patrik, 2026-12-27): everything through customisation.**
+> **Hard rule: everything through customisation.**
 > No profile special-case components, no `if (profile === 'vscode')`
 > branches, no VS-Code-only chrome code. Every visual/behavioural
 > difference is expressed as profile layer settings (layout / color /

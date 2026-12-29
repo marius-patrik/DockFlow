@@ -253,7 +253,7 @@ capture to live HLS remuxed to file on stop, capture profiles. Menu
 execution (DVD IFO/BD-J), physical-drive playback, capture→sout push
 pending). Slice 5 implemented (network breadth: HLS/DASH/progressive
 direct, RTSP/RTMP/SRT/RTP/FTP/WebDAV/radio relay to HLS, podcast +
-Icecast). Slice 4 implemented (convert profiles incl. custom API profiles, batch queue of 2 encoder slots with progress/log-tail/cancel, trim/split-by-chapters/merge-with-re-encode-fallback/extract audio-subs-frames, text-subtitle burn-in + watermark, loudnorm + two-pass; realtime record copy/transcode with split + scheduled recording daily/weekly; stream-out tokenised HLS with tee-to-file and RTMP/SRT/UDP/RTP push; sidebar Convert·Record·Stream section + job list. Jobs/schedules are in-memory server state: survive panel close, not API restart — persistence pending. Bitmap-subtitle burn-in on convert, progressive-HTTP sout, custom-profile editor UI pending). Slice 3 implemented (library scan + filename parse, playlists manual/smart/M3U, watch state/continue watching, bookmarks, stats; unit tests video-library). Slice 2 implemented (ABR ladder 1080–240 + master playlist + quality menu, burn-in bitmap/text subtitles, deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server filter chain, audio-track switching, snapshot, storyboard seek preview, chapter markers/menu; smoke covers ladder/burn/ABR/snapshot/storyboard). Slice 1 (2026-12-27, Patrik approved the
+Icecast). Slice 4 implemented (convert profiles incl. custom API profiles, batch queue of 2 encoder slots with progress/log-tail/cancel, trim/split-by-chapters/merge-with-re-encode-fallback/extract audio-subs-frames, text-subtitle burn-in + watermark, loudnorm + two-pass; realtime record copy/transcode with split + scheduled recording daily/weekly; stream-out tokenised HLS with tee-to-file and RTMP/SRT/UDP/RTP push; sidebar Convert·Record·Stream section + job list. Jobs/schedules are in-memory server state: survive panel close, not API restart — persistence pending. Bitmap-subtitle burn-in on convert, progressive-HTTP sout, custom-profile editor UI pending). Slice 3 implemented (library scan + filename parse, playlists manual/smart/M3U, watch state/continue watching, bookmarks, stats; unit tests video-library). Slice 2 implemented (ABR ladder 1080–240 + master playlist + quality menu, burn-in bitmap/text subtitles, deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server filter chain, audio-track switching, snapshot, storyboard seek preview, chapter markers/menu; smoke covers ladder/burn/ABR/snapshot/storyboard). Slice 1 (2026-12-27, the maintainer approved the
 researched picks + explicitly approved proceeding past the install
 execution-risk flag). Parity target: `.agents/notes/parity/video.md` (474 items).
 Server-processing rule (ADR-0017): the server probes, remuxes,
@@ -585,7 +585,7 @@ interface Rendition {
 - Host-access flag gates everything touching host files/devices (§3);
   registration-open accounts get URL playback + own uploads only.
 
-## 8. Dependency options — FOR PATRIK'S DECISION
+## 8. Dependency options — FOR MAINTAINER DECISION
 
 Nothing below is installed or chosen. Sizes/licences as known 2026-12;
 verify at pick time. Already present: system ffmpeg/ffprobe 9.1 (GPL
@@ -601,7 +601,7 @@ on; no npm ffmpeg wrapper is required (typed argv builder is ours).
 | Video.js / Plyr / Vidstack | UI frameworks — Dockflow chrome is custom anyway; Vidstack headless core is respectable but adds abstraction over hls.js. |
 | mpv/VLC WASM | No credible full build; decode in WASM = slow, no HW accel. Rejected. |
 | Tauri native (libmpv/libvlc sidecar) | True VLC-class decode incl. discs/passthrough on desktop; native binary per OS, IPC surface, web client still needs the server pipeline — two engines to keep in parity. Phase-2 option, §10. |
-Recommendation: hls.js + native; Shaka only if Patrik wants DASH/EME
+Recommendation: hls.js + native; Shaka only if the maintainer wants DASH/EME
 in slice 1–2.
 
 ### D2. Server media engine distribution
@@ -634,7 +634,7 @@ tone-mapping quality demands it (spike in slice 0).
 |---|---|
 | **Embedded tags + folder art first; TMDB-class provider opt-in** (recommended) | Works offline/private by default; provider needs API key in `.env`, sends titles out — explicit opt-in toggle (parity §28). |
 | OpenSubtitles API | De-facto subtitle source; account/key, rate limits; opt-in. |
-| yt-dlp (page-URL extraction) | Unlocks YouTube-class sources; Python binary, cat-and-mouse breakage, ToS grey area — Patrik decision, off by default. |
+| yt-dlp (page-URL extraction) | Unlocks YouTube-class sources; Python binary, cat-and-mouse breakage, ToS grey area — maintainer decision, off by default. |
 | MusicBrainz/CDDB for audio CD | Free, keyless-ish; niche. |
 
 ### D6. AI/OCR extras (§32)
@@ -652,7 +652,7 @@ the shared AI sourcing decision (Image D4), not separately.
 
 ## 9. Sequencing (shippable slices, top-down through parity list)
 
-0. **Decisions + spikes**: Patrik picks D1–D7 load-bearing (D1, D2,
+0. **Decisions + spikes**: the maintainer picks D1–D7 load-bearing (D1, D2,
    D4); spike direct/remux/transcode start + seek latency, x264
    realtime factor at 720p/1080p on this VM, MKV→fMP4 remux seek
    accuracy, JASSUB render check; extend `scripts/verify.ts` parity
@@ -693,7 +693,7 @@ the shared AI sourcing decision (Image D4), not separately.
   status-documented, not silently broken. No key circumvention ships.
 - **Codec patents/licences**: H.264/HEVC/AAC encode carries patent-pool
   terms; system ffmpeg is a GPL build (x264/x265). Subprocess use on
-  Patrik's own VM is fine; commercial distribution needs licence
+  a self-hosted VM is fine; commercial distribution needs licence
   review (encoder choice, GPL obligations) before shipping binaries.
 - **CPU ceiling**: §5.4. No GPU on VM; 4K transcode and multi-stream
   transcode are queue/pre-transcode territory until a host/Tauri
@@ -701,7 +701,7 @@ the shared AI sourcing decision (Image D4), not separately.
 - **Browser decode variance**: HEVC/AV1/Opus support differs per
   browser/OS; capability probe + transcode fallback hides it, at CPU
   cost. Safari native HLS vs MSE behaviour differences need fixture
-  testing on Patrik's Mac.
+  testing on a configured Mac.
 - **Cast**: Chromecast needs a registered app + HTTPS origin;
   tailnet-only deployment may block it entirely (D7).
 
@@ -723,7 +723,7 @@ the shared AI sourcing decision (Image D4), not separately.
   < 3 s, seek-to-frame < 300 ms direct/remux — measured headlessly,
   recorded per slice.
 
-## 12. Decisions needed from Patrik
+## 12. Decisions needed from the maintainer
 
 1. D1 playback engine (hls.js recommended vs Shaka for DASH/EME).
 2. D2 ffmpeg distribution (system recommended) + GPL/commercial

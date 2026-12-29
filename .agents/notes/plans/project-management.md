@@ -3,7 +3,7 @@
 Status: plan only, deferred (PLAN DECISIONS row 143; do not implement until approved). Parity checklist:
 `.agents/notes/parity/project-management.md` (175 items, 0 checked).
 Reference union Jira/Linear/Asana/ClickUp/MS Project/Monday/Notion.
-Dependency choices to discuss with Patrik before adding any (standing rule);
+Dependency choices to discuss with the maintainer before adding any (standing rule);
 default plan adds **zero new deps** — verified in `package.json`
 2026-12-28: `@dnd-kit/core|sortable|utilities`, `@tanstack/react-query|
 react-table|react-virtual`, `@xyflow/react`, `@tiptap/*`, `date-fns`.
@@ -133,7 +133,7 @@ queries always scope by both columns from day one.
 11. Docs/wiki/whiteboard embeds, decision log, RAID, dashboards depth.
 12. Personal productivity, SLA/approvals, audit/admin, verification harness.
 
-## Decisions for Patrik (defaults chosen, confirm at slice 1)
+## Decisions for the maintainer (defaults chosen, confirm at slice 1)
 D1 Name/key: panel "Projects", task keys `KEY-123` (Jira-style). Default yes.
 D2 Workspace model now vs personal-only first: schema workspace-ready,
    UI personal workspace first. Default yes (avoids migration pain).

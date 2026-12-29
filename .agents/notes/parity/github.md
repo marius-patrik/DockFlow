@@ -1,6 +1,6 @@
 # GitHub — Full Client Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Each item works
 > end-to-end in the live client, in-app. Nothing opens an external website
@@ -14,7 +14,7 @@
 
 ## 1. Account / connection
 
-- [x] Connect via `gh` device flow (own OAuth client_id and PAT are also supported sign-in options; see ADR-0018 amendment) — verified 2026-12-27 (Patrik)
+- [x] Connect via `gh` device flow (own OAuth client_id and PAT are also supported sign-in options; see ADR-0018 amendment) — verified 2026-12-27
 - [x] Disconnect (local token removal)
 - [x] Viewer identity (login, avatar) in panel + status bar
 - [x] Viewer profile page (bio, company, location, links, pinned repos) — slice 4
@@ -233,7 +233,7 @@
 - [x] Toolbar follows focused route (new issue/PR, notifications, refresh) — slice 17 (back/forward, new issue/PR for the route's repo, notifications with unread count, clone, refresh, route status readout)
 - [x] Keybindings: back/forward navigation, new issue, notifications — slice 17 (rebindable github.back/forward/new-issue/notifications, active-panel gated)
 - [x] Deep links: github.com URLs pasted/opened route into GitHub tab — slice 17 (paste anywhere in the panel outside text fields, omnibar submit; markdown/notification links already routed)
-- [x] Send issue/PR/repo to Chat/Percy/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
+- [x] Send issue/PR/repo to Agent/assistant-bridge/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
 - [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17
 - [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files)
 - [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open)

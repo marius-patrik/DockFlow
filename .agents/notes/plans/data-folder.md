@@ -1,6 +1,6 @@
 # `.data/` folder and resource packs
 
-Patrik 2026-12-28: add a `.data` folder and move profiles under it
+Decision: add a `.data` folder and move profiles under it
 with an empty `resourcepacks` subfolder; then profiles are renamed to
 resource packs — subfolders languages/layouts/profiles/icons
 (file + ui)/themes, files named per pack, multiple options each.
@@ -10,7 +10,7 @@ resource packs — subfolders languages/layouts/profiles/icons
 - `.data/resourcepacks/<pack>/` — one built-in resource pack per
   profile (dockflow, vscode, claude, chatgpt, macos, windows,
   windows-xp, zed), tracked in git:
-  - `languages/` — the pack's translations (Patrik 2026-12-28:
+  - `languages/` — the pack's translations (Decision:
     translations belong in resource packs; empty today, `.gitkeep`;
     EN/CS/SK stay in `src/i18n/` until the language-pack migration,
     `.agents/notes/plans/language-pack-format.md` §7, moves them here).

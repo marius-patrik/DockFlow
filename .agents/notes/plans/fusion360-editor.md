@@ -217,8 +217,8 @@ face/profile picking, body-mesh additive slicing.
 Implementation tracked in
 `.agents/notes/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
-choice below is flagged for Patrik** — recommendations carry trade-offs and
-land only after his decision (repo rule: discuss dependencies first).
+choice below is flagged for the maintainer** — recommendations carry trade-offs and
+land only after that decision (repo rule: discuss dependencies first).
 
 ## Goal
 
@@ -235,7 +235,7 @@ and captures input (ADR-0017 server-processing rule).
 - Panel id `cad`, per-design tabs `cad:<designId>` (Document-panel pattern:
   `document:<path>`). Lazy chunk + idle prefetch like every panel; the 3D
   viewport library loads only inside the CAD chunk.
-- Content-focused panel, no secondary header (Patrik rule). Tools live in
+- Content-focused panel, no secondary header (maintainer rule). Tools live in
   the titlebar via the hook/contribution systems:
   - Global toolbar focused-target actions (`useToolbarFocus`): active
     workspace command groups (Sketch / Solid / Surface / Form / Sheet Metal /
@@ -440,10 +440,10 @@ saves; errors are states, not data loss.
   run as server jobs with progress/cancel over websocket; results attach
   to the design version they ran against.
 
-## Dependency options — FOR PATRIK'S DECISION
+## Dependency options — FOR MAINTAINER DECISION
 
 Nothing below is installed or chosen. Recommendation first in each row,
-trade-offs stated; Patrik picks, then an ADR records the decision.
+trade-offs stated; the maintainer picks, then an ADR records the decision.
 
 ### 1. B-rep kernel: server-native OpenCascade (OCCT) vs OpenCascade WASM
 
@@ -615,7 +615,7 @@ editor. Sketch + extrude first, per plan.
    (browser tree, timeline, toolbar/context/keybinding/omnibar
    contributions), viewport tier 1 with mesh-diff protocol, kernel worker
    pool, recompute pipeline skeleton. Kernel/solver/viewport ADRs land
-   here, after Patrik's dependency decisions.
+   here, after the maintainer's dependency decisions.
 2. **Sketch + extrude**: sketch planes, core geometry, full constraint set,
    dimensions (driving/driven), solver diagnostics, profiles; extrude
    (all extents/operations), revolve; mass properties; STEP/STL export.

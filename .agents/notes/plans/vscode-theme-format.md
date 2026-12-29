@@ -167,7 +167,7 @@ No new dependency expected (zip reading already in tree via jszip;
 JSONC comments in theme files need a tolerant parse — strip-comments
 or existing parser, decide in slice 1).
 
-## Choices for Patrik
+## Choices for the maintainer
 
 - **D1 Scope**: colour layer only (layout/icons/keybindings stay
   Dockflow layers — recommended) vs whole profile as one VS Code-ish

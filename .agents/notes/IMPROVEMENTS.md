@@ -2,7 +2,7 @@
 
 `.agents/PLAN.md` is the canonical queue: TODO holds the freeze work
 (first-success human run), everything else is BACKLOG until TODO is
-zero and Patrik has tested the client, and DECISIONS holds
+zero and the maintainer has tested the client, and DECISIONS holds
 approval-gated rows. This file keeps only improvement candidates that
 are not yet PLAN rows; when one starts, it becomes a PLAN row (plus a
 plan/contract in `.agents/notes/plans/` where needed) and leaves here.
@@ -42,4 +42,4 @@ budgets/baselines/ratchets — measure and report real numbers.
    and link instead of restating. Audited by reading, not string
    gates.
 
-Dependency choices are discussed with Patrik before adding libraries.
+Dependency choices are discussed with the maintainer before adding libraries.

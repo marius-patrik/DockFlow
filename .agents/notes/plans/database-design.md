@@ -1,7 +1,7 @@
 # Database design contract
 
 Status: governing contract; DB wiring is PLAN BACKLOG (rows 2-53)
-after TODO clears (Patrik 2026-12-29). Binding summary:
+after TODO clears. Binding summary:
 `.agents/AGENTS.md` § Database design. This file is the
 full contract every schema change builds against. Source: deep research
 2026-12-27 (PostgreSQL + Drizzle + Bun/TypeScript for a multi-user
@@ -305,7 +305,7 @@ phase; this contract binds what comes next:
   `workspace_id` + composite FKs, then RLS + roles, then `nodes`
   identity for desktop objects. Feature slices keep shipping during the
   migration; a big-bang rewrite is not a prerequisite for any feature.
-- Open decisions for Patrik when the migration slice starts: object
+- Open decisions for the maintainer when the migration slice starts: object
   storage choice (S3/R2/MinIO/self-hosted), managed vs self-hosted
   Postgres in production (pooling/backup/extension availability:
   pgvector, pg_trgm, ltree), expected scale, offline/local-first depth,
@@ -402,7 +402,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
     upstream schema, leave; convert only if Better Auth allows.
 11. Search is per-panel; no `search_chunks` projection, tsvector/GIN,
     pg_trgm, or pgvector. MCP/API tokens: no hashed-token table yet.
-## Decisions (defaults; Patrik can override)
+## Decisions (defaults; the maintainer can override)
 - D1 Tenancy: keep shared schema; introduce `workspaces` (personal
   workspace per user auto-created) + `workspace_id` on tenant rows
   when sharing/collaboration lands, RLS as defense-in-depth

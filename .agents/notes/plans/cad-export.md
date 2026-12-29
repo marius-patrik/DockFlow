@@ -31,7 +31,7 @@ refused plainly (never faked):
 - **Selection + batch**: export selected bodies/components only
   (instance id filter; root body selectable), and batch export —
   each component as a separate file in one ZIP.
-- **Status only** (writer decision for Patrik): SAT/ACIS, Parasolid,
+- **Status only** (writer decision for the maintainer): SAT/ACIS, Parasolid,
   Fusion archive (.f3d/.f3z with history), DWG (binary; DXF is the
   interchange path), 3D PDF (PRC/U3D writer decision; drawing PDF
   and model glTF/USD today).

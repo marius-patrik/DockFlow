@@ -70,8 +70,8 @@ new dependency.
 ### Passkeys — planned, not in this slice
 
 `@better-auth/passkey` is a separate package (dependency decision
-for Patrik) and WebAuthn needs a stable RP ID + HTTPS origin:
-`mac.taildbbf82.ts.net` works for the tailnet client, `127.0.0.1`
+for the maintainer) and WebAuthn needs a stable RP ID + HTTPS origin:
+`host.example.ts.net` works for the tailnet client, `127.0.0.1`
 is a secure context for local dev, but RP ID must match the origin
 host, so passkeys enrolled on one origin do not work on the other.
 Plan when approved: install `@better-auth/passkey`, `passkey`

@@ -3,9 +3,8 @@
 Status: phases 1-2 implemented 2026-12-27. Remaining dependency
 work is in PLAN BACKLOG: Stryker mutation testing (row 59, later);
 fast-check is installed and in use. Current gates require
-zero defects; ratchets and baselines are not the mechanism
-(Patrik 2026-12-29). Source: three-track deep research
-(orchestration / self-maintenance / context), report in Percy's
+zero defects; ratchets and baselines are not the mechanism. Source: three-track deep research
+(orchestration / self-maintenance / context), report in the coordinator's
 research notes 2026-12-27; key evidence: DORA 2025 (AI amplifies,
 stability needs automated testing + fast feedback), Google 1,300+
 agent runs (own-tests-pass ≠ correct; mutation/hidden-key gates and
@@ -17,7 +16,7 @@ Core principle: **the bottleneck is verification, integration and
 review capacity, not generation.** Deterministic gates first, LLM
 review second, human judgement only where risk is irreversible.
 Parallelise independent, file-disjoint, contract-first tasks;
-integrate serially; cap WIP by review throughput. (Patrik's standing
+integrate serially; cap WIP by review throughput. (the maintainer's standing
 "max parallel" applies to dispatch; integration stays serial and
 main stays green — that is what makes max parallel survivable.)
 
@@ -82,7 +81,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
   (owned globs, forbidden globs, done-command, budget, stop rule).
   Shared contracts/primitives land on main first, then fan out by
   ownership (panel/feature), never by layer.
-- WIP: dispatch freely (Patrik: max), but integration is serial —
+- WIP: dispatch freely (max load), but integration is serial —
   merge one slice, verify affected + smoke on main, then next. Red
   main stops dispatch; fix/revert first. Branch lifetime hours,
   max ~2 days; rebase or kill. Worktree GC on merge/kill
@@ -130,7 +129,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 
 - AGENTS.md minimal + nested: exact commands, pointers, never-list,
   done-definition, non-obvious rules only. Audit 2026-12-27: 1,015
-  lines, bulk is the maintenance log + binding Patrik rules +
+  lines, bulk is the maintenance log + binding maintainer rules +
   gotchas. Phase 2: delete the maintenance log (git history is the
   record), move per-panel gotchas to nested `AGENTS.md` files,
   delete anything CI already enforces. Line ratchet enforces shrink.
@@ -146,7 +145,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
   skill change → run golden eval → gate → version → rollback path.
   Agents never edit their own eval, gates, or frozen tests.
 
-## Planned (phase 2+, dependency decisions for Patrik)
+## Planned (phase 2+, dependency decisions for the maintainer)
 
 1. **Mutation testing (Stryker)** on diff in CI + nightly on critical
    modules (context-bus, keychain crypto, sheet-calc, cad solver).
@@ -290,7 +289,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    or db importing either; one allowlisted server-only lib file
    (`src/lib/blender/export-gltf.ts` → `node:zlib`) in
    `import-boundaries-baseline.json`, shrink-only. Type-aware lint
-   spike DONE 2026-12-28 (Patrik approved): no new dependency —
+   spike DONE 2026-12-28 (the maintainer approved): no new dependency —
    Biome's nursery `noFloatingPromises` (types domain) measured
    7 findings across src/scripts/tests (3,745 files, ~24s), all 7
    fixed (void IIFEs, exitFullscreen catch, illustrator renderer
@@ -453,7 +452,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 Never push to main from an agent worktree without serial integration;
 never edit gates/eval/frozen tests/CI to pass own change; never
 weaken tests; never hand-edit lockfile/generated; no new dependency
-without Patrik's discussion; stop and ask on spec/code conflict or
+without the maintainer's discussion; stop and ask on spec/code conflict or
 budget exhaustion.
 | Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
 | Merge-artefact gate (conflict markers, fused whats-new, duplicate/invalid JSON; in verify, no baseline) | `scripts/merge-artefacts.ts` |

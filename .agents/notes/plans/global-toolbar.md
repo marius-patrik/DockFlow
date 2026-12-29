@@ -3,7 +3,7 @@
 Status: implemented 2026-12-27 (this change). Positive statements only;
 this file is the contract the code is built against.
 
-## Goal (Patrik, 2026-12-27)
+## Goal
 
 One global toolbar component serves every tab. Its contents follow the
 focused target: the active panel's tools, plus contextual actions for
@@ -11,7 +11,7 @@ the thing focused inside that panel (editor selection, grid cell,
 diagram node, selected file, …). Panels are content-only while the
 global toolbar is visible; when it is not (titlebar hidden, or the
 toolbar element not placed in a visible region) every panel renders
-its own toolbar from the same registry (Patrik 2026-12-27). The
+its own toolbar from the same registry. The
 default Dockflow layout hides the titlebar and puts the sidebar toggle
 at the right edge of the status bar, so panel toolbars are its norm.
 

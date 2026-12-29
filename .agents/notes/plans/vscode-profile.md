@@ -2,7 +2,7 @@
 
 > Parity checklist: `.agents/notes/parity/vscode.md` (652 boxes at creation,
 > 2026-12-27). This plan is the contract for making the VS Code profile
-> look and behave **exactly** like VS Code. Patrik, 2026-12-27: "vs code
+> look and behave **exactly** like VS Code. Decision: "vs code
 > mode should look exactly like vscode thats the test case for the
 > customization system being good enough — this is not it", with reference
 > screenshots of VS Code itself (activity bar left / top-horizontal /
@@ -106,7 +106,7 @@ The acceptance test is comparative, not impressionistic:
 1. **Fixture**: fixed workspace (small TS repo with folders, dirty file,
    git changes, problems), fixed window size (1600×1000), Dark Modern,
    default VS Code layout. Reference screenshots from real VS Code
-   (Patrik's 2026-12-27 set covers activity-bar variants; capture the
+   (the reference set covers activity-bar variants; capture the
    fixture set once, store under `.agents/notes/parity/vscode-reference/`).
 2. **Geometry assertions** (headless, measured DOM): activity bar 48px,
    sidebar 300px, tab bar 35px, status bar 22px, tree rows 22px,
@@ -152,7 +152,7 @@ relevant part of this test in the live client, with method/date noted.
 11. Light Modern + high contrast themes; variant screenshot suite in
     verify (visual regression budget).
 
-## Dependency options (for Patrik, per dependency rule)
+## Dependency options (for the maintainer, per dependency rule)
 
 - **Codicons**: `@vscode/codicons` font (MIT) vs hand-drawn SVG subset
   in-repo. Recommendation: official font package — exact glyphs, tiny,
@@ -182,7 +182,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   signed-in tabs). Remaining: file-tree rows (host-access fixture),
   Seti file icons + Codicons dependency pick, command centre element,
   menubar-as-data, Customize Layout, parity boxes flip per item.
-- 2026-12-27: pill (rounded) tabs per Patrik reference + dark status
+- 2026-12-27: pill (rounded) tabs per maintainer reference + dark status
   bar; general `--tab-radius`/`--tab-pill-*` parameters added, pill
   shape owns its active fill over highlight styles.
 - 2026-12-27: command centre general shell element (workspace name,

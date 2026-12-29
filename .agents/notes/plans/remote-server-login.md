@@ -7,12 +7,12 @@ tests). Endpoint plumbing, switcher UI, SSH bootstrap runner and
 identity mapping remain later slices.
 
 Coordination: this branch owns the client-side remote-server
-registry/session/probe API (`src/lib/remote-servers/`). Percy's
+registry/session/probe API (`src/lib/remote-servers/`). The coordinator's
 `agent/remote-host-shell` owns server-side SSH execution hosts
 (`src/server/hosts/`, credential session, RemotePanel) — a server
 reaching hosts, not a client logging in to a server; no overlap.
-The picker UI (`agent/annie-server-picker-ui`) consumes this API.
-Requirement (Patrik, 2026-12-28): to fix the host shell, the user logs
+The picker UI (`agent/server-picker-ui`) consumes this API.
+Requirement: to fix the host shell, the user logs
 in from the client to any remote environment — wherever the server
 runs — via the actual system login or an SSH key; multiple servers
 supported; our server is not hardcoded.
@@ -92,7 +92,7 @@ SSH option injection, MITM without host-key TOFU, cross-origin
 cookie/CORS/CSRF for direct origins, cache leakage across servers,
 tunnel port collisions, server version/API mismatch, credential
 storage, account-global active host surprising other clients.
-Fixed means verified in Patrik's live client against two distinct
+Fixed means verified in the live client against two distinct
 servers, not headless checks alone.
 
 ## Server config (slice 2B)

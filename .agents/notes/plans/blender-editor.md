@@ -349,7 +349,7 @@ corner patches, manifold-verified on cube/cylinder/torus/sphere;
 loop cut and slide Ctrl+R: edge-ring walk across quads, cuts count,
 single-cut slide factor, open strips + closed loops; both server
 operators via blender.meshOperator, auto-MCP, Mesh menu + sidebar
-parameters). Slice 3 implemented 2026-12-27 (modifier stack: Array/Mirror/Subdivision Catmull-Clark+Simple/Solidify/Simple Deform/Triangulate/Smooth, add/reorder/duplicate/mute/apply, server evaluation + glTF export applied; constraint stack: Copy Location/Rotation/Scale/Transforms, Limit Location/Rotation/Scale, Damped Track, influence/axes/target, cycle-safe; panel stack UI; MCP tools auto-projected). Slice 2 implemented 2026-12-27 (Patrik picked three.js WebGPU +
+parameters). Slice 3 implemented 2026-12-27 (modifier stack: Array/Mirror/Subdivision Catmull-Clark+Simple/Solidify/Simple Deform/Triangulate/Smooth, add/reorder/duplicate/mute/apply, server evaluation + glTF export applied; constraint stack: Copy Location/Rotation/Scale/Transforms, Limit Location/Rotation/Scale, Damped Track, influence/axes/target, cycle-safe; panel stack UI; MCP tools auto-projected). Slice 2 implemented 2026-12-27 (the maintainer picked three.js WebGPU +
 manifold-3d + Rapier + headless Cycles). Slice 1: panel + WebGPU
 viewport + object mode + glTF import/export + MCP tools. Slice 2 (mesh
 modelling, §6 item 2 core): editable mesh model on objects
@@ -393,7 +393,7 @@ with authoritative processing on the server per ADR-0017.
   work (pandoc/Typst/pdf) already runs server-side with job-style
   request/response. Binary payloads travel base64 over tRPC today;
   the terminal proves binary websocket frames for latency paths.
-- The VM has CPU only for rendering purposes; Patrik's Mac browser is
+- The VM has CPU only for rendering purposes; a configured Mac browser is
   the GPU surface. Dev client reaches the Mac over a reverse SSH tunnel
   (terminal echo RTT measured 1–10 ms on the VM side; tunnel adds its
   own round trip on top).
@@ -572,7 +572,7 @@ Principled parameters for glTF/FBX/USD preview surface).
 Each slice flips its parity boxes only with verification (§8). Slices
 land top-down through `.agents/notes/parity/blender.md` sections.
 
-0. **Decisions + spikes.** Patrik picks D1–D7 (§7). Spikes: viewport
+0. **Decisions + spikes.** The maintainer picks D1–D7 (§7). Spikes: viewport
    orbit/select/transform on a 1M-tri glTF; sculpt stroke T1 prediction
    over the tunnel with RTT measurement; headless Blender bridge import
    of a fixture `.blend`. Add `blender` to the verify parity list.
@@ -603,10 +603,10 @@ land top-down through `.agents/notes/parity/blender.md` sections.
 12. **Scripting + add-ons** (§18): API surface, sandboxed execution,
     add-on manager, bundled add-on parity set, extension manifest.
 
-## 7. Dependency decisions for Patrik
+## 7. Dependency decisions for the maintainer
 
 Every item: options, trade-offs, recommendation. Implementation starts
-after Patrik picks; defaults below are the recommended path.
+after the maintainer picks; defaults below are the recommended path.
 
 ### D1 — Viewport renderer
 
@@ -754,7 +754,7 @@ passes, and the checklist box flips at that point.
   add-on parity set ships built-in. Third-party Blender add-ons run
   through the headless Blender bridge as batch jobs, with results
   imported back — interactive `bpy` add-on hosting is its own product
-  surface, scoped separately if Patrik wants it.
+  surface, scoped separately if the maintainer wants it.
 - **Python API gate:** the API mirrors `bpy` shape (`data`, `context`,
   `ops`, `types`, `props`, handlers, timers) with Dockflow semantics;
   scripts target this API. Exact `bpy` binary compatibility is the
@@ -770,7 +770,7 @@ passes, and the checklist box flips at that point.
   frame rate over the tunnel; measured RTT from the slice-0 spike sets
   the T2 coalescing rate and the prediction horizon.
 
-## 10. Open decisions for Patrik
+## 10. Open decisions for the maintainer
 
 1. D1 renderer: three.js (recommended) / Babylon.js / custom WebGPU.
 2. D2 mesh kernel: custom half-edge + manifold-3d (recommended).

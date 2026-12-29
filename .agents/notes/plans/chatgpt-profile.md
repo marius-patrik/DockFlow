@@ -1,6 +1,6 @@
 # ChatGPT profile exact-match
 
-Goal (Patrik 2026-12-27): the ChatGPT profile looks like ChatGPT —
+Goal: the ChatGPT profile looks like ChatGPT —
 sidebar, composer, colours, typography, spacing — the same exact-match
 test as the VS Code profile (`.agents/notes/plans/vscode-profile.md`). Hard rule:
 everything through the customisation system, no profile special-case
@@ -11,7 +11,7 @@ express becomes a general customisation capability usable by all profiles.
 
 - Main surface `#212121` / `#ffffff`, text `#ececec` / `#0d0d0d`,
   secondary text `#b4b4b4` / `#5d5d5d`.
-- Icon rail left of the sidebar (Patrik reference 2026-12-27):
+- Icon rail left of the sidebar (maintainer reference):
   52px rail, 36px buttons, 20px icons, 8px gap, 10px button radius,
   hover/active `#2f2f2f` / `#ececec`, account + settings at the
   bottom; traffic lights in the titlebar.

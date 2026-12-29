@@ -27,7 +27,7 @@ specific commit — with rollback, no terminal, no scaffold scripts.
   `/api/health`, auto-rollback to previous on failure. Data dir and
   `.env` live outside the versioned dir and are never touched.
 - Client update: Tauri updater plugin with same manifest/channels;
-  dev channel = prerelease endpoint. (Dependency decision with Patrik
+  dev channel = prerelease endpoint. (Dependency decision with the maintainer
   before adding `@tauri-apps/plugin-updater`.)
 - Version switching: Settings → About/Updates: channel picker,
   version list (releases + recent dev builds), pin/rollback buttons,
@@ -52,7 +52,7 @@ specific commit — with rollback, no terminal, no scaffold scripts.
 4. Tauri client updater on same channels; release signing secrets
    (Apple/Windows) as separate decision.
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 - D1 signing key custody for manifests (CI secret vs offline key).
 - D2 dev auto-update default on for self-hosted, off for stable.

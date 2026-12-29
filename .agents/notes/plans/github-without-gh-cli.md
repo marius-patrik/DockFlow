@@ -71,7 +71,7 @@ The device flow itself is plain HTTPS and needs no binary:
 
 | Option | For | Against |
 |---|---|---|
-| **A. Register a Dockflow OAuth app** (recommended) | Legitimate, own rate limits/branding, device flow enabled on the app, works on any origin (no callback needed for device flow), GHES supported per-host | Patrik creates the app once; client_id is public (device flow needs no secret), ships in config/env; anyone self-hosting registers their own or sets `GITHUB_CLIENT_ID` |
+| **A. Register a Dockflow OAuth app** (recommended) | Legitimate, own rate limits/branding, device flow enabled on the app, works on any origin (no callback needed for device flow), GHES supported per-host | the maintainer creates the app once; client_id is public (device flow needs no secret), ships in config/env; anyone self-hosting registers their own or sets `GITHUB_CLIENT_ID` |
 | B. Reuse gh's client_id directly | Zero setup, identical scopes/UX to today | Impersonates another app; against GitHub ToS spirit, can be revoked/rate-limited, tokens attributed to "GitHub CLI" |
 | C. GitHub App | Fine-grained permissions, installation tokens | Per-repo installation UX, private key custody, user-to-server tokens expire/refresh; heavy for a personal forge panel |
 | D. PAT paste only | Trivial, no app | Bad UX, broad classic tokens, contradicts "login must just work" |
@@ -80,7 +80,7 @@ Recommendation: **A**, with D kept as a fallback field (paste a token)
 for GHES/self-hosters without an app, and B explicitly rejected.
 This revises the earlier "no OAuth app" rule: that rule existed
 because gh made it unnecessary; removing gh makes a registered app
-the honest mechanism. Needs Patrik's explicit approval + app creation
+the honest mechanism. Needs the maintainer's explicit approval + app creation
 (client_id only, no secret in chat/repo; device flow public client).
 
 Implementation shape (same UX, no spawn): server-side flow state per
@@ -135,7 +135,7 @@ where release upload needs it.
 
 ## Risks
 
-- OAuth app registration is Patrik-gated (D1); until then step 4
+- OAuth app registration is maintainer-gated (D1); until then step 4
   cannot ship, steps 1–3 are independent.
 - Token scope drift: app scopes must match today's set or panel
   features silently lose access; assert scopes on connect, surface
@@ -146,7 +146,7 @@ where release upload needs it.
   existing scripts' interfaces, one script per PR, batch-land proof
   before deleting fallbacks.
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 - D1: Register Dockflow OAuth app (device flow) — approve + create,
   or pick B/C/D above.

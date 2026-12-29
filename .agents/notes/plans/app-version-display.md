@@ -1,6 +1,6 @@
 # App version display
 
-Patrik 2026-12-27 22:47: display the app version in Settings, and add a
+Decision: display the app version in Settings, and add a
 version element by default in the status bar for the VS Code profile and
 the title bar for the Dockflow profile; other profiles skip it.
 

@@ -5,7 +5,7 @@ Status: Home Styles cell styles implemented 2026-12-28 (.agents/notes/plans/shee
 ## Architecture
 
 - Client: Univer (`@univerjs/presets` + `@univerjs/preset-sheets-core`,
-  Patrik-approved stack) renders the grid in the `sheet` panel; tools via
+  maintainer-approved stack) renders the grid in the `sheet` panel; tools via
   the global toolbar; workbook list sidebar; localStorage mirror.
 - Server: all processing. Formula calculation (`src/server/sheet-calc.ts`),
   `.xlsx` parsing/export via ExcelJS (`src/server/sheet-xlsx.ts`),

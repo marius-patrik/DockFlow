@@ -1,6 +1,6 @@
 # Settings cleanup
 
-Patrik, 2026-12-27: "settings need a big cleanup".
+Decision: "settings need a big cleanup".
 
 ## Audit findings (2026-12-27)
 

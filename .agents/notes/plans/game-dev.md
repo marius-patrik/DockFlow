@@ -1,6 +1,6 @@
 # Dockflow Game Development — Capability Plan
 
-Status: plan only, deferred (PLAN DECISIONS rows 144-151, Issue #302). No engine build authorised; decisions D1-D8 pending Patrik approval. Parity: `.agents/notes/parity/game.md`.
+Status: plan only, deferred (PLAN DECISIONS rows 144-151, Issue #302). No engine build authorised; decisions D1-D8 pending maintainer approval. Parity: `.agents/notes/parity/game.md`.
 Date: 2026-12-28
 
 ## 1. Principle
@@ -154,7 +154,7 @@ where formats are proprietary.
 
 - 2D: Matter.js is already a dependency; evaluate against Rapier 2D
   (determinism, performance, WASM size) before committing — dependency
-  decision for Patrik (§12).
+  decision for the maintainer (§12).
 - 3D: adapter interface first; candidate Rapier 3D (WASM, deterministic
   options) vs Cannon-es (pure JS, simpler) vs Ammo/Bullet (capable,
   heavy). No hand-rolled physics engine.
@@ -217,7 +217,7 @@ adapters (certification reality, stated plainly).
 - Store metadata editor: descriptions, screenshots capture from play
   mode, localisation from resource packs.
 
-## 12. Decisions for Patrik (dependency discussion, per standing rule)
+## 12. Decisions for the maintainer (dependency discussion, per standing rule)
 
 Recommended defaults first; nothing installed before these are picked.
 

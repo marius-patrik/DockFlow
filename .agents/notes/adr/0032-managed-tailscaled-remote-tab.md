@@ -1,6 +1,6 @@
 # ADR-0032: Managed tailscaled per account, Remote tab
 
-Status: Accepted (Patrik, 2026-12-27: full Tailscale client in the app,
+Status: Accepted (Decision: full Tailscale client in the app,
 merged with remote host management into a Remote tab, so anyone using
 Dockflow can open it on any of their Tailscale devices).
 

@@ -46,7 +46,7 @@ procedures (auto-MCP), same pattern as `insert-pages.ts`.
   `{ widthCm, ppi }`) in; sharp reads metadata, converts TIFF to PNG,
   applies the compress resize; returns `{ dataUrl, mime, format,
   width, height, converted }`. EMF/WMF and oversize are refused.
-  File parsing/conversion stays server-side (Patrik rule); the client
+  File parsing/conversion stays server-side (maintainer rule); the client
   only reads the picked file's bytes.
 - `pictureFormat` — normalize a format object (agents format pictures
   with the identical engine the UI runs).

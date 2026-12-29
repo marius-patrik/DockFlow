@@ -68,6 +68,6 @@ links. EN/CS/SK strings.
 
 MIDI/tracker rendering and TAK/TTA decode are catalogue `render`/
 `status` entries until a synth/decoder dependency is chosen with
-Patrik; CUE virtual tracks are a parsed plan (import wiring is the
+the maintainer; CUE virtual tracks are a parsed plan (import wiring is the
 follow-up); multichannel passthrough depends on the output device —
 the downmix decision is explicit data.

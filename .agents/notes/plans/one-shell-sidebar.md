@@ -41,7 +41,7 @@ navigation, each adjustable in a different place.
   region leaves the rail as the collapsed sidebar. Account/settings render once (in the rail foot when
   the rail is shown and the shell layout has no account element, else
   in the content column).
-- The **secondary sidebar is independent** (Patrik 2026-12-28): its own
+- The **secondary sidebar is independent**: its own
   side (`general.secondarySidebarSide`, default left) and width
   (`general.secondarySidebarWidth`), inside the main card. Opening it
   shows it on its configured side and leaves the primary sidebar open

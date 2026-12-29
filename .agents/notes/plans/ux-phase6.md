@@ -2,7 +2,7 @@
 
 Contract for the phase-6 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§8 P1
 shortcut conflicts). Positive statements of what the system does.
-Styling/UX is the priority programme (Patrik 2026-12-27); everything
+Styling/UX is the priority programme; everything
 works through the shared keybinding registry and settings overrides
 with no profile special cases.
 
