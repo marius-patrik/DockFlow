@@ -28,7 +28,10 @@
  * preflight-failing tips are held by exact SHA (a new commit
  * requeues them) while the rest of the batch lands; a failing
  * batch is retried singly so one bad tip never blocks the queue.
- * External/df/screenshots branches are never touched.
+ * CI on the dev head is checked before every claim: the first
+ * job to conclude in failure pauses non-fix landing (fix
+ * branches keep claiming) until a CI run on the dev head fully
+ * succeeds. External/df/screenshots branches are never touched.
  */
 import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -46,6 +49,8 @@ import {
 import path from 'node:path';
 import { firstError } from './efficiency';
 import {
+  applyCiObservation,
+  type CiJobObservation,
   claimBatch,
   emptyState,
   enqueueEntries,
@@ -54,7 +59,6 @@ import {
   pruneStaleHeld,
   type QueueEntry,
   type QueueState,
-  type QueueStatus,
   requeueStaleClaims,
   settleEntries,
   sortQueue,
@@ -68,6 +72,10 @@ import {
 } from './landing-merge';
 
 export {
+  applyCiObservation,
+  type CiJobObservation,
+  type CiRunObservation,
+  type CiVerdict,
   claimBatch,
   enqueueEntries,
   type HeldVerdict,
@@ -230,6 +238,14 @@ const lines = (s: string) =>
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
+
+/** Back to queued with the hold reason cleared (key omitted, not undefined). */
+const queuedWithoutReason = (e: QueueEntry): QueueEntry => {
+  const next: QueueEntry = { ...e, status: 'queued' };
+  delete next.reason;
+  return next;
+};
+
 const isCandidate = (b: string) =>
   b.startsWith('agent/') &&
   !b.startsWith('agent/land-batch-') &&
@@ -527,9 +543,7 @@ async function landClaimed(dir: string, claimedInput: QueueEntry[]): Promise<voi
     await updateState(dir, (s) => ({
       ...s,
       entries: s.entries.map((e) =>
-        e.reason === 'integration lock busy'
-          ? { ...e, status: 'queued' as QueueStatus, reason: undefined }
-          : e,
+        e.reason === 'integration lock busy' ? queuedWithoutReason(e) : e,
       ),
     }));
     return;
@@ -610,42 +624,76 @@ async function landClaimed(dir: string, claimedInput: QueueEntry[]): Promise<voi
   }
 }
 
-async function checkCi(dir: string): Promise<void> {
-  const state = readState(dir);
-  const sha = state.lastDevSha;
-  if (!sha) return;
-  const proc = Bun.spawn(
-    [
-      'gh',
-      'run',
-      'list',
-      '--branch',
-      'dev',
-      '--commit',
-      sha,
-      '--limit',
-      '20',
-      '--json',
-      'workflowName,status,conclusion',
-    ],
-    { cwd: root, stdout: 'pipe', stderr: 'pipe' },
-  );
+async function ghJson(args: string[]): Promise<unknown> {
+  const proc = Bun.spawn(['gh', ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   const out = await new Response(proc.stdout).text();
-  if ((await proc.exited) !== 0) return;
+  if ((await proc.exited) !== 0) return null;
   try {
-    const runs = JSON.parse(out) as { workflowName: string; status: string; conclusion: string }[];
-    const ci = runs.find((r) => r.workflowName === 'CI');
-    if (ci?.status !== 'completed') return;
-    if (ci.conclusion === 'success' && state.ciRedSha) {
-      await updateState(dir, (s) => ({ ...s, ciRedSha: undefined }));
-      log(`CI green on dev ${sha.slice(0, 9)}; queue unpaused`);
-    } else if (ci.conclusion === 'failure' && state.ciRedSha !== sha) {
-      await updateState(dir, (s) => ({ ...s, ciRedSha: sha }));
-      log(`CI RED on dev ${sha.slice(0, 9)}; non-fix landing paused, fix branches first`);
-    }
+    return JSON.parse(out) as unknown;
   } catch {
-    /* gh output shape changed; CI state stays as-is */
+    return null; // gh output shape changed; caller keeps CI state as-is
   }
+}
+
+/**
+ * Watch CI on the dev head and fold it into the pause state
+ * (applyCiObservation): any job concluding in failure pauses
+ * non-fix landing immediately, even while the run is still in
+ * progress; only a fully successful run unpauses. Runs before
+ * claiming each cycle, so a newly red head blocks the next batch.
+ */
+async function checkCi(dir: string): Promise<void> {
+  const headSha = (
+    await git(['rev-parse', '--verify', '--quiet', `${remote}/dev`], root)
+  ).out.trim();
+  const sha = headSha || readState(dir).lastDevSha;
+  if (!sha) return;
+  const runs = (await ghJson([
+    'run',
+    'list',
+    '--branch',
+    'dev',
+    '--commit',
+    sha,
+    '--limit',
+    '20',
+    '--json',
+    'workflowName,status,conclusion,databaseId',
+  ])) as { workflowName: string; status: string; conclusion: string; databaseId: number }[] | null;
+  const ci = runs?.find((r) => r.workflowName === 'CI');
+  if (!ci) return; // no CI run for this head yet; pause state stands
+  let jobs: CiJobObservation[] = [];
+  if (!(ci.status === 'completed' && ci.conclusion === 'success')) {
+    const view = (await ghJson(['run', 'view', String(ci.databaseId), '--json', 'jobs'])) as {
+      jobs?: { name?: unknown; status?: unknown; conclusion?: unknown }[];
+    } | null;
+    if (!view && ci.status !== 'completed') {
+      log(`CI jobs query failed for dev ${sha.slice(0, 9)}; pause state unchanged this cycle`);
+      return;
+    }
+    jobs = (view?.jobs ?? []).map((job) => ({
+      name: typeof job.name === 'string' ? job.name : 'unknown job',
+      status: typeof job.status === 'string' ? job.status : '',
+      conclusion: typeof job.conclusion === 'string' && job.conclusion ? job.conclusion : null,
+    }));
+  }
+  let transition = '';
+  await updateState(dir, (s) => {
+    const result = applyCiObservation(s, sha, {
+      status: ci.status,
+      conclusion: ci.conclusion || null,
+      jobs,
+    });
+    if (result.verdict === 'red' && s.ciRedSha !== sha) {
+      const failed =
+        result.failedJobs.length > 0 ? ` (failed: ${result.failedJobs.join(', ')})` : '';
+      transition = `CI RED on dev ${sha.slice(0, 9)}${failed}; non-fix landing paused, fix branches first`;
+    } else if (result.verdict === 'green' && s.ciRedSha) {
+      transition = `CI green on dev ${sha.slice(0, 9)}; queue unpaused`;
+    }
+    return result.state;
+  });
+  if (transition) log(transition);
 }
 
 async function cycle(dir: string): Promise<void> {
@@ -656,7 +704,7 @@ async function cycle(dir: string): Promise<void> {
     ...s,
     entries: s.entries.map((e) =>
       e.status === 'held' && e.reason?.includes('not something we can merge')
-        ? { ...e, status: 'queued' as QueueStatus, reason: undefined }
+        ? queuedWithoutReason(e)
         : e,
     ),
   }));
