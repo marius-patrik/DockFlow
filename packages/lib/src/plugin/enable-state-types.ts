@@ -48,6 +48,13 @@ export interface ResolvedPlugin {
 export type PluginScopeChange =
   | { type: 'set-enabled'; pluginId: string; enabled: boolean | null }
   | { type: 'set-order'; order: readonly string[] }
+  /**
+   * Move one plugin to `toIndex` in this scope's placed order,
+   * inserting it there when the scope has not placed it yet.
+   * `toIndex` clamps to the placed list, so keyboard/drag reorder
+   * and agent callers never resend (or race) the whole order.
+   */
+  | { type: 'move'; pluginId: string; toIndex: number }
   | { type: 'reset' };
 
 /**

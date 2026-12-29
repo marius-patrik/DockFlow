@@ -146,7 +146,9 @@ async function applyChange(
           ? { scope, pluginId: change.pluginId, enabled: change.enabled }
           : change.type === 'set-order'
             ? { scope, order: next.order }
-            : { scope },
+            : change.type === 'move'
+              ? { scope, pluginId: change.pluginId, toIndex: change.toIndex, order: next.order }
+              : { scope },
       topic: `plugin.scope.${change.type}`,
       payload: { scope, accountId: scope === 'account' ? user.id : null },
     });
@@ -188,6 +190,23 @@ export const pluginsRouter = t.router({
     )
     .mutation(({ ctx, input }) =>
       applyChange(ctx.session.user, input.scope, { type: 'set-order', order: input.order }),
+    ),
+
+  move: protectedProcedure
+    .input(
+      z.object({
+        scope: scopeInput,
+        pluginId: pluginIdInput,
+        /** Clamped to the scope's placed order; inserts when unplaced. */
+        toIndex: z.number().int().min(0).max(MAX_ORDER_ENTRIES),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      applyChange(ctx.session.user, input.scope, {
+        type: 'move',
+        pluginId: input.pluginId,
+        toIndex: input.toIndex,
+      }),
     ),
 
   reset: protectedProcedure

@@ -313,15 +313,24 @@ search, blobs, audit/outbox, backup, DB tests).
 
 ## 23. Concrete schema sketch (target tables)
 
-- [ ] Identity: `users` UUIDv7 + citext unique email + avatar blob + soft delete; `sessions` hashed token, hard delete (today Better Auth text ids, plain-text session token column, zone-less timestamps)
-- [ ] `api_tokens` per §22
-- [ ] Workspace: `workspaces(kind personal|shared, slug, owner, storage_bytes)` + `workspace_members` roles — table shape landed (`kind` text+CHECK default `shared`, `storage_bytes` bigint ≥ 0, slug/owner, members with roles, migration `0015_constraints_indexes`, 2026-12-29); personal workspace auto-created per user and storage reconciliation remain
+> **§23 re-audit 2026-12-29 (dev `1af0fe3`, PLAN row 8).** Every box
+> re-checked against `packages/client/src/db/` schema files on dev;
+> landed tables/columns are named, the exact remainder stays in the
+> box, and no box flips: done here means implemented + verified
+> against a real PostgreSQL database (header rule), which this
+> re-audit does not claim. Landed target tables are pinned by
+> `.dev/tests/unit/db-schema-sketch.test.ts` so a rename/removal
+> fails a test instead of silently reopening the sketch.
+
+- [ ] Identity: `users` UUIDv7 + citext unique email + avatar blob + soft delete; `sessions` hashed token, hard delete — re-audit: still Better Auth shape (`user`/`session` text ids, plain `email` + `image` text, no `deleted_at`, plain-text `session.token`); remains: the whole box, gated on the Better Auth id/token migration
+- [ ] `api_tokens` per §22 — re-audit: `mcp_tokens` landed (`token_hash` + `prefix`, expiry, revocation, `last_used_at`, per-user); remains: scopes, workspace binding and membership death (§22), then recording `mcp_tokens` as the settled name
+- [ ] Workspace: `workspaces(kind personal|shared, slug, owner, storage_bytes)` + `workspace_members` roles — table shape landed (`kind` text+CHECK default `shared`, `storage_bytes` bigint ≥ 0, slug/owner, members with roles, migration `0015_constraints_indexes`, 2026-12-29); personal workspace auto-created per user (`ensurePersonalWorkspaceId`, migration `0016`, §1) and storage reconciliation landed (§1); remains: live-DB verification of the shape end-to-end
 - [ ] Nodes: `nodes` + partial unique sibling name + `(workspace_id, parent_id, updated_at DESC)` partial index + `node_shares` exclusive-arc check — `nodes` UUIDv7 + live partial indexes `(owner_id, parent_id, updated_at)` and `(owner_id, parent_id, lower(name))` landed (migration `0015_constraints_indexes`, 2026-12-29); `workspace_id` composite, partial unique sibling name and `node_shares` remain
-- [ ] Subtypes: `documents`, `sheets`/`sheet_tabs`/`cells`, `media_assets`/`media_derivatives`, `cad_projects`, `git_repos`/`git_refs`
-- [ ] Collab: `doc_snapshots`, `doc_updates`, `doc_versions`
-- [ ] Files: `blobs`, `file_versions`
-- [ ] Chat: `conversations` (workspace, kind, last_seq, last_message_at), `conversation_participants`, `messages` (UUIDv7, seq, client_id, reply_to, edited/deleted) + `(conversation_id, seq DESC)` index — kind CHECK, `last_seq`/read cursor, trash, `seq` + `(conversation_id, seq)` unique and `client_id` partial unique landed (migration `0015_constraints_indexes`, 2026-12-29); workspace, participants, UUIDv7 message id, reply/edit/delete remain
-- [ ] Settings: `user_settings` per-key rows, `layouts` named rows with schema_version + version
-- [ ] Search: `search_chunks` with GIN + HNSW (§8)
-- [ ] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys` — audit/outbox (bigint identity, partial undelivered index) and idempotency_keys landed; `jobs` table and workspace scoping on system rows remain
-- [ ] All tenant tables carry `workspace_id` + RLS policy; all instants `timestamptz`; editable rows carry `version`
+- [ ] Subtypes: `documents`, `sheets`/`sheet_tabs`/`cells`, `media_assets`/`media_derivatives`, `cad_projects`, `git_repos`/`git_refs` — re-audit: only `media_derivatives` landed (blob FK + recipe-version unique); `document_states`/`sheet_workbooks`/`cad_designs` are still owner/file-keyed JSONB snapshots, not `nodes.id` subtypes; remains: every subtype table except derivatives (§1)
+- [ ] Collab: `doc_snapshots`, `doc_updates`, `doc_versions` — re-audit: `doc_updates` (node FK, `UNIQUE(node_id, seq)`) and `doc_versions` (node FK, `UNIQUE(node_id, version_no)`, blob FK) landed; remains: `doc_snapshots` + compaction/plaintext projection (§22)
+- [ ] Files: `blobs`, `file_versions` — re-audit: both landed (`blobs` sha256 PK + unique storage key; `file_versions` `UNIQUE(node_id, version_no)` + blob FK); remains: `file_versions.node_id`/`workspace_id` as real FKs and reads through `file_versions` instead of paths (§1)
+- [ ] Chat: `conversations` (workspace, kind, last_seq, last_message_at), `conversation_participants`, `messages` (UUIDv7, seq, client_id, reply_to, edited/deleted) + `(conversation_id, seq DESC)` index — kind CHECK, `last_seq`/read cursor, trash, `seq` + `(conversation_id, seq)` unique and `client_id` partial unique landed (migration `0015_constraints_indexes`, 2026-12-29); `workspace_id` on conversations landed; participants, UUIDv7 message id, `last_message_at`, reply/edit/delete remain
+- [ ] Settings: `user_settings` per-key rows, `layouts` named rows with schema_version + version — re-audit: both still one blob row per user (`user_id` PK + `data` JSONB + `schema_version`; layouts also `workspace_id`); remains: per-key settings rows, named layouts with surrogate id + optimistic `version` (§1)
+- [ ] Search: `search_chunks` with GIN + HNSW (§8) — re-audit: `search_chunks` landed with generated `tsvector` + GIN index and `(workspace_id, user_id)` index, still polymorphic (`entity_type`/`entity_id` text, no `node_id` FK, no embedding column); remains: node FK, embedding + HNSW, `pg_trgm` (§8)
+- [ ] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys` — audit/outbox (bigint identity, partial undelivered index) and idempotency_keys landed; `workspace_id` on audit/outbox rows landed; `jobs` table and workspace scoping on `idempotency_keys` remain
+- [ ] All tenant tables carry `workspace_id` + RLS policy; all instants `timestamptz`; editable rows carry `version` — re-audit: `workspace_id` expand + stamp trigger + validated NOT-NULL CHECKs landed (PLAN row 21), RLS FORCE only on workspace tables (§15), Better Auth timestamps still zone-less, `version` only on nodes/doc rows; remains: literal NOT NULL flip, tenant RLS policies, auth `timestamptz`, version columns (§§2/13/15)

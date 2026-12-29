@@ -339,6 +339,15 @@ States per plugin, per scope (install default, account
 override): `installed → enabled ⇄ disabled → removed`,
 plus transient `loading/unloading/failed` from the fiber.
 
+Enable scope + load order state is implemented
+(`packages/lib/src/plugin/`, `packages/server/src/plugin-scope.ts`,
+`plugin_scope_state`): folder dictates availability, install is
+the default, account overrides, both scopes enable/disable and
+reorder — wholesale (`setOrder`) or one plugin at a time
+(`plugins.move`, clamped index, inserts when unplaced, other
+placements untouched), same procedures projected to MCP. The
+plugins UI listing these states remains.
+
 - **Enable** is transactional: validate manifest + config
   schema (zod/Standard Schema) → resolve inject graph →
   apply server entry → apply client entry → health check

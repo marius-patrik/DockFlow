@@ -10,6 +10,9 @@ import { isPluginId } from './is-plugin-id';
  * replaces the scope's placement wholesale (the caller sends the
  * full list it wants, as a drag reorder produces); ids absent from
  * the folder may be placed and stay stored for their return.
+ * `move` is the single-plugin form: it repositions (or first
+ * places) one id at a clamped index and leaves every other
+ * placement, including absent-folder ids, exactly where it was.
  */
 export function applyPluginScopeChange(
   state: PluginScopeState,
@@ -37,6 +40,22 @@ export function applyPluginScopeChange(
         }
         if (!order.includes(id)) order.push(id);
       }
+      return { enabled: { ...state.enabled }, order };
+    }
+    case 'move': {
+      if (!isPluginId(change.pluginId)) {
+        throw new Error(
+          `applyPluginScopeChange: invalid plugin id ${JSON.stringify(change.pluginId)}`,
+        );
+      }
+      if (!Number.isInteger(change.toIndex)) {
+        throw new Error(
+          `applyPluginScopeChange: move toIndex must be an integer, got ${change.toIndex}`,
+        );
+      }
+      const order = state.order.filter((id) => id !== change.pluginId);
+      const toIndex = Math.min(Math.max(change.toIndex, 0), order.length);
+      order.splice(toIndex, 0, change.pluginId);
       return { enabled: { ...state.enabled }, order };
     }
   }

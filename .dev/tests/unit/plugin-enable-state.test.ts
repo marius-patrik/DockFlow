@@ -108,6 +108,46 @@ describe('plugin scope changes', () => {
     expect(placed).toEqual({ enabled: { git: false }, order: ['music', 'git'] });
   });
 
+  test('move repositions one placed plugin and leaves the rest placed', () => {
+    const state = { enabled: { git: false }, order: ['pdf', 'git', 'removed', 'music'] };
+    expect(applyPluginScopeChange(state, { type: 'move', pluginId: 'music', toIndex: 1 })).toEqual(
+      { enabled: { git: false }, order: ['pdf', 'music', 'git', 'removed'] },
+    );
+    // Input is never mutated, absent-folder placements survive.
+    expect(state.order).toEqual(['pdf', 'git', 'removed', 'music']);
+  });
+
+  test('move inserts an unplaced plugin and clamps the index', () => {
+    const state = { enabled: {}, order: ['pdf', 'git'] };
+    expect(applyPluginScopeChange(state, { type: 'move', pluginId: 'music', toIndex: 99 })).toEqual(
+      { enabled: {}, order: ['pdf', 'git', 'music'] },
+    );
+    expect(applyPluginScopeChange(state, { type: 'move', pluginId: 'music', toIndex: -3 })).toEqual(
+      { enabled: {}, order: ['music', 'pdf', 'git'] },
+    );
+    expect(applyPluginScopeChange(state, { type: 'move', pluginId: 'pdf', toIndex: 1 })).toEqual({
+      enabled: {},
+      order: ['git', 'pdf'],
+    });
+  });
+
+  test('move rejects malformed ids and non-integer indexes', () => {
+    expect(() =>
+      applyPluginScopeChange(EMPTY_PLUGIN_SCOPE_STATE, {
+        type: 'move',
+        pluginId: '../escape',
+        toIndex: 0,
+      }),
+    ).toThrow('invalid plugin id');
+    expect(() =>
+      applyPluginScopeChange(EMPTY_PLUGIN_SCOPE_STATE, {
+        type: 'move',
+        pluginId: 'git',
+        toIndex: 1.5,
+      }),
+    ).toThrow('toIndex must be an integer');
+  });
+
   test('reset returns the empty state; malformed ids throw', () => {
     expect(
       applyPluginScopeChange({ enabled: { git: false }, order: ['git'] }, { type: 'reset' }),
@@ -183,6 +223,6 @@ describe('plugins API projection', () => {
       .map((tool) => tool.path)
       .filter((path) => !path.startsWith('ui.'))
       .sort();
-    expect(paths).toEqual(['reset', 'setEnabled', 'setOrder', 'state']);
+    expect(paths).toEqual(['move', 'reset', 'setEnabled', 'setOrder', 'state']);
   });
 });

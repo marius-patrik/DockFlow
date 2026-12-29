@@ -41,9 +41,9 @@ updated: 2026-12-29
 | 3. Runtime plugins from .data folder | P0 | no | — | `.data/`, `.agents/notes/plans/cordis-plugin-system.md` | User-editable drop-in plugins from start, no marketplace, sandbox or signing gate · Issue #570 |
 | 4. Plugin generated index composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Generated index plus persisted state, folder is source of truth · Issue #570 |
 | 5. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 |
-| 6. Plugin enable scope and load order | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Folder dictates availability; install-level plus per-account enable, disable and reorder load order · Issue #570 |
+| 6. Plugin enable scope and load order | P0 | yes | `agent/annie-even-6-8` | `.agents/notes/plans/cordis-plugin-system.md` | Folder dictates availability; install-level plus per-account enable, disable and reorder load order; single-plugin `move` reorder (lib + `plugins.move` API/MCP) on branch, plugins UI remains · Issue #570 |
 | 7. DB checklist: schema design principles | P1 | no | — | `.agents/notes/requirements/database.md` | 25 open boxes · Issue #224 |
-| 8. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/notes/requirements/database.md` | 12 open boxes · Issue #224 |
+| 8. DB checklist: concrete schema sketch tables | P1 | yes | `agent/annie-even-6-8` | `.agents/notes/requirements/database.md` | 12 open boxes; §23 re-audited against dev schema on branch with landed/remains per box + schema-sketch gate test, no box flips without live-DB verification · Issue #224 |
 | 9. DB checklist: multi-tenancy isolation | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
 | 10. DB checklist: constraints | P1 | no | — | `.agents/notes/requirements/database.md` | 8 open boxes · Issue #224 |
 | 11. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes: Zod read validation, promoted MCP fields, live JSONB integration · Issue #224 |
