@@ -1,8 +1,10 @@
 /**
  * DB wiring integration suite (issues #296/#297/#298/#323): nodes
  * backfill, blob upload + GC, idempotency expiry sweep, chat seq
- * legacy backfill and same-transaction audit — against real Postgres
- * (DATABASE_URL; CI build shard provides it and `db:push` creates the
+ * legacy backfill, same-transaction audit, JSONB-inside queries,
+ * outbox rollback atomicity, concurrent-edit conflict and seq
+ * ordering under equal timestamps (database.md §13/§20) — against
+ * real Postgres (DATABASE_URL; CI build shard provides it and `db:push` creates the
  * schema). Every job runs twice where idempotence is the contract.
  *
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/db-wiring-smoke.ts
@@ -10,7 +12,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { user } from '../../packages/client/src/db/auth-schema';
 import { getDb } from '../../packages/client/src/db/index';
 import {
@@ -29,6 +31,8 @@ import {
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
+import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
@@ -279,6 +283,145 @@ try {
     'legacy history counts as read, new seq continues the counter',
     cursors.ensured.lastSeq === 2 && cursors.ensured.lastReadSeq === 2 && cursors.next === 3,
   );
+
+  // --- Seq ordering (database.md §13): equal timestamps, seq decides --
+  const tieAt = new Date();
+  await db
+    .update(agentMessages)
+    .set({ createdAt: tieAt })
+    .where(eq(agentMessages.conversationId, conversation.id));
+  const ordered = await db
+    .select({ seq: agentMessages.seq, parts: agentMessages.parts })
+    .from(agentMessages)
+    .where(eq(agentMessages.conversationId, conversation.id))
+    .orderBy(asc(agentMessages.seq));
+  const orderedText = ordered.map((m) => (m.parts as Array<{ text?: string }>)[0]?.text ?? '');
+  check(
+    'messages with identical created_at order by seq',
+    JSON.stringify(orderedText) === '["one","two","three"]',
+    JSON.stringify(orderedText),
+  );
+
+  // --- JSONB-inside query (database.md §20) ----------------------------
+  await db.insert(sheetWorkbooks).values({
+    userId,
+    name: 'JSONB probe',
+    workbook: { sheets: [], marker: suffix },
+  });
+  const contained = await db
+    .select({ id: sheetWorkbooks.id })
+    .from(sheetWorkbooks)
+    .where(
+      and(
+        eq(sheetWorkbooks.userId, userId),
+        sql`${sheetWorkbooks.workbook} @> ${JSON.stringify({ marker: suffix })}::jsonb`,
+      ),
+    );
+  const extracted = await db
+    .select({ id: sheetWorkbooks.id })
+    .from(sheetWorkbooks)
+    .where(
+      and(
+        eq(sheetWorkbooks.userId, userId),
+        sql`${sheetWorkbooks.workbook} ->> 'marker' = ${suffix}`,
+      ),
+    );
+  check(
+    'jsonb containment (@>) finds exactly the marked workbook',
+    contained.length === 1,
+    `${contained.length}`,
+  );
+  check(
+    'jsonb extraction (->>) finds exactly the marked workbook',
+    extracted.length === 1 && extracted[0]?.id === contained[0]?.id,
+    `${extracted.length}`,
+  );
+
+  // --- Outbox atomicity (database.md §20): rollback leaves no event ---
+  const rollbackTopic = `db-wiring.rollback-${suffix}`;
+  let rolledBack = false;
+  try {
+    await db.transaction(async (tx) => {
+      await writeAuditAndOutbox(tx, {
+        userId,
+        actorType: 'system',
+        action: rollbackTopic,
+        topic: rollbackTopic,
+        payload: { suffix },
+      });
+      throw new Error('force rollback');
+    });
+  } catch {
+    rolledBack = true;
+  }
+  const rollbackAudit = await db
+    .select({ id: auditEvents.id })
+    .from(auditEvents)
+    .where(eq(auditEvents.action, rollbackTopic));
+  const rollbackOutbox = await db
+    .select({ id: outboxEvents.id })
+    .from(outboxEvents)
+    .where(eq(outboxEvents.topic, rollbackTopic));
+  check(
+    'rolled-back transaction leaves no audit or outbox row',
+    rolledBack && rollbackAudit.length === 0 && rollbackOutbox.length === 0,
+    `audit=${rollbackAudit.length} outbox=${rollbackOutbox.length}`,
+  );
+  const commitTopic = `db-wiring.commit-${suffix}`;
+  await db.transaction(async (tx) => {
+    await writeAuditAndOutbox(tx, {
+      userId,
+      actorType: 'system',
+      action: commitTopic,
+      topic: commitTopic,
+      payload: { suffix },
+    });
+  });
+  const commitAudit = await db
+    .select({ id: auditEvents.id })
+    .from(auditEvents)
+    .where(eq(auditEvents.action, commitTopic));
+  const commitOutbox = await db
+    .select({ id: outboxEvents.id })
+    .from(outboxEvents)
+    .where(eq(outboxEvents.topic, commitTopic));
+  check(
+    'committed transaction leaves exactly one audit and one outbox row',
+    commitAudit.length === 1 && commitOutbox.length === 1,
+    `audit=${commitAudit.length} outbox=${commitOutbox.length}`,
+  );
+
+  // --- Concurrent edit (database.md §20): stale base conflicts --------
+  const [beforeEdit] = await db
+    .select({ updatedAt: diagrams.updatedAt })
+    .from(diagrams)
+    .where(eq(diagrams.id, diagram.id));
+  if (!beforeEdit) throw new Error('diagram re-read failed');
+  const staleBase = beforeEdit.updatedAt.toISOString();
+  const [afterEdit] = await db
+    .update(diagrams)
+    .set({
+      name: 'Flow v2',
+      updatedAt: new Date(beforeEdit.updatedAt.getTime() + 60_000),
+    })
+    .where(eq(diagrams.id, diagram.id))
+    .returning({ updatedAt: diagrams.updatedAt });
+  if (!afterEdit) throw new Error('diagram concurrent edit failed');
+  let conflictCode = '';
+  try {
+    assertWriteBaseCurrent(staleBase, afterEdit.updatedAt);
+  } catch (error) {
+    conflictCode = (error as { code?: string }).code ?? '';
+  }
+  check('stale write base is refused with CONFLICT', conflictCode === 'CONFLICT', conflictCode);
+  let freshAccepted = true;
+  try {
+    assertWriteBaseCurrent(afterEdit.updatedAt.toISOString(), afterEdit.updatedAt);
+    assertWriteBaseCurrent(undefined, afterEdit.updatedAt);
+  } catch {
+    freshAccepted = false;
+  }
+  check('fresh and omitted write bases are accepted', freshAccepted);
 } finally {
   await db
     .delete(idempotencyKeys)

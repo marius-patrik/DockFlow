@@ -20,7 +20,9 @@ export const annotationsRouter = t.router({
             eq(pdfAnnotations.fileKey, input.fileKey),
           ),
         )
-        .orderBy(asc(pdfAnnotations.page), asc(pdfAnnotations.createdAt));
+        // id (insertion sequence) breaks createdAt ties from
+        // same-transaction writes (database.md §13).
+        .orderBy(asc(pdfAnnotations.page), asc(pdfAnnotations.createdAt), asc(pdfAnnotations.id));
       return rows.map(annotationToClient);
     }),
   create: protectedProcedure.input(annotationInput).mutation(async ({ ctx, input }) => {

@@ -49,9 +49,9 @@ updated: 2026-12-29
 | 11. DB checklist: constraints | P1 | no | — | `.agents/notes/requirements/database.md` | 8 open boxes · Issue #224 |
 | 12. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes: Zod read validation, promoted MCP fields, live JSONB integration · Issue #224 |
 | 13. DB checklist: indexing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
-| 14. DB checklist: timestamps | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: seq ordering, wall-clock zone model · Issue #224 |
+| 14. DB checklist: timestamps | P1 | yes | `agent/annie-even-14-16` | `.agents/notes/requirements/database.md` | 2 open boxes: seq ordering (branch-copy seq + comment/annotation id tie-breaks on branch), wall-clock zone model · Issue #224 |
 | 15. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes · Issue #224 |
-| 16. DB checklist: DB testing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
+| 16. DB checklist: DB testing | P1 | yes | `agent/annie-even-14-16` | `.agents/notes/requirements/database.md` | 7 open boxes; JSONB-inside, outbox-rollback and concurrent-edit checks in db-wiring-smoke on branch, §20 box flips when batch smoke green · Issue #224 |
 | 17. DB checklist: observability | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes: serving-host preload, per-workspace storage, job queue, panel name · Issue #224 |
 | 18. DB checklist: soft delete | P1 | no | — | `.agents/notes/requirements/database.md` | 5 open boxes · Issue #224 |
 | 19. DB checklist: scaling | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: write-scaling writers, shard-readiness after workspace_id backfill · Issue #224 |

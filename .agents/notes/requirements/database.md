@@ -208,7 +208,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] `timestamptz` on Better Auth tables too (all 14 auth timestamp columns `withTimezone: true`, migration `0011_auth_timestamptz_updated_at_trigger`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [x] Session `TimeZone='UTC'` for app/migrator roles (app pool + direct clients via startup parameters; drizzle-kit migrator via `packages/client/src/db/migrator-url.ts` options in `drizzle.config.ts`, 2026-12-29)
 - [x] `updated_at` maintained by DB trigger (shared `dockflow_set_updated_at()` stamps writers that leave `updated_at` unchanged, triggers on all 35 `updated_at` tables, migration `0011_auth_timestamptz_updated_at_trigger` applies on `db:migrate`, gate `db-timestamps.test.ts`, 2026-12-29)
-- [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters (chat per-conversation `seq` landed; other timestamp-ordered lists remain)
+- [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters — chat per-conversation `seq` landed; conversation branch copies order by `seq` after legacy backfill (`ensureAgentSeq`), share comments and PDF annotations break `created_at` ties by insertion-sequence `id`, and `.dev/scripts/db-wiring-smoke.ts` asserts seq order under identical `created_at` (2026-12-29); remaining timestamp-ordered lists still need classification (recency-semantic vs intra-transaction)
 - [ ] Wall-clock intent modelled as `timestamp` + zone-name column where it appears (calendar/reminders)
 
 ## 14. Constraints
@@ -271,7 +271,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Integration tests against real PostgreSQL (Testcontainers with production image incl. extensions; PGlite for inner loop)
 - [ ] Migration tests from empty + previous release (§5)
 - [ ] RLS cross-tenant suite (§15); constraint suite (partial-unique restore conflict, FK cascades)
-- [ ] JSONB-inside query test (§3); outbox atomicity (rollback → no event); concurrent-edit/version-conflict test
+- [ ] JSONB-inside query test (§3); outbox atomicity (rollback → no event); concurrent-edit/version-conflict test — all three checks implemented in `.dev/scripts/db-wiring-smoke.ts` (jsonb `@>`/`->>` on `sheet_workbooks.workbook`, `writeAuditAndOutbox` rollback leaves zero audit/outbox rows and commit leaves exactly one each, stale `assertWriteBaseCurrent` base refused `CONFLICT` against a real row) plus unit gate `.dev/tests/unit/db-write-base-conflict.test.ts` (2026-12-29); box flips when the smoke is verified green against real PostgreSQL in the landing batch
 - [ ] Search permission-filtering test; soft-delete purge test; backup restore drill (§18)
 - [ ] Query-plan assertions (`EXPLAIN`, query counts) on hot paths: desktop load, folder list, chat history, search — N+1/seq-scan gate in CI
 - [ ] Per-domain factories/builders; schema-per-worker or transaction-rollback isolation; no shared mutable fixtures
