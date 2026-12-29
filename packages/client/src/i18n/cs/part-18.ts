@@ -98,4 +98,19 @@ export default {
     noComments: 'Zatím žádné komentáře. Přidejte první níže.',
     commentRequired: 'Nejprve napište komentář.',
   },
+  hostAccessAdmin: {
+    title: 'Přístup k hostiteli',
+    description:
+      'Přístup k hostiteli umožňuje účtu používat tento počítač: terminál, soubory, git, zápisy do databáze, ACP agenty a destruktivní MCP nástroje. Registrace je otevřená; nové účty začínají jako členové bez něj. Role přiděluje výslovně vlastník; povýšení jiného účtu na vlastníka převádí vlastnictví. Správci spravují přístup k hostiteli ostatním účtům, nikdy sobě ani vlastníkovi.',
+    loading: 'Načítání účtů…',
+    loadError: 'Účty se nepodařilo načíst',
+    roleFor: 'Role pro {{email}}',
+    hostAccessFor: 'Přístup k hostiteli pro {{email}}',
+    roles: { owner: 'Vlastník', admin: 'Správce', member: 'Člen' },
+    transferTitle: 'Převést vlastnictví na {{email}}?',
+    transferDescription:
+      'Stane se vlastníkem, který přiděluje role a spravuje přístup k hostiteli; vy se stanete správcem. Poté existuje právě jeden vlastník.',
+    transferAction: 'Převést vlastnictví',
+    transferCancel: 'Ponechat vlastnictví',
+  },
 };

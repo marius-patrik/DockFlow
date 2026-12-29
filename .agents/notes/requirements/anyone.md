@@ -16,12 +16,19 @@ mechanism is to be rethought.
   a full-host grant.
 - Per-user SSH identity and hosts; SSH configuration and keys belong
   to the account, not the server process.
-- Explicit owner/admin/member roles, assigned deliberately, with
-  atomic ownership transfer (`admin.transferOwnership` for the
-  account, `workspaces.transferOwnership` to an existing member;
-  previous owner becomes admin, exactly one owner afterwards, invites
-  never grant owner); first registration alone grants no standing
-  privilege beyond initial setup.
+- Explicit owner/admin/member roles, assigned deliberately by the
+  owner (`admin.setRole`, Preferences → Host access; admins see roles
+  read-only), with atomic ownership transfer
+  (`admin.transferOwnership` for the account,
+  `workspaces.transferOwnership` to an existing member; previous
+  owner becomes admin, exactly one owner afterwards, invites never
+  grant owner); the bootstrap owner's first assignment persists their
+  stored role so the fallback stops. Host access is granted
+  explicitly by someone else: admins manage other accounts' access,
+  never their own or the owner's. First registration alone grants no
+  standing privilege beyond initial setup (new accounts are members
+  without host access, and role/host-access fields are not
+  client-settable at sign-up).
 - Parameterised ops origin and install paths: generated units derive
   home (`DOCKFLOW_HOME`/`$HOME`), bun/gh tool discovery (PATH), egress
   proxy (empty = direct) and public origin (`DOCKFLOW_PUBLIC_URL`
