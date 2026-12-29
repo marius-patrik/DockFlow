@@ -137,6 +137,10 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.osNotificationsEnabled':
     'system notifications desktop alerts systemove oznamenia systemova oznameni',
   'general.osNotificationsOnlyWhenAway': 'away idle notifications prec pryc oznamenia oznameni',
+  'general.backgroundTaskNotifications':
+    'background agent task complete permission notifications pozadi agent uloha dokoncenie povolenie oznamenia oznameni',
+  'general.backgroundTaskMinSeconds':
+    'long task threshold terminal command seconds duration dlha uloha prah terminal prikaz sekundy',
   'appearance.toastPosition': 'toast popup notifications pozicia pozice oznamenia oznameni',
   'appearance.touchMode': 'touch tablet dotyk dotykovy rezim',
   'editor.fontFamily': 'typeface font family pismo',

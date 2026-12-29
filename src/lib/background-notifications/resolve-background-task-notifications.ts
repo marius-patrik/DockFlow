@@ -43,6 +43,7 @@ export function resolveBackgroundTaskNotifications(input: {
   current: readonly BackgroundTaskSnapshot[];
   documentHidden: boolean;
   activePanelId: string | null;
+  enabled?: boolean | undefined;
 }): BackgroundTaskNotification[] {
   const notifications: BackgroundTaskNotification[] = [];
   for (const task of input.current) {
@@ -54,6 +55,7 @@ export function resolveBackgroundTaskNotifications(input: {
       kind: 'complete',
       documentHidden: input.documentHidden,
       panelActive: input.activePanelId === task.panelId,
+      enabled: input.enabled,
     });
     if (!away) continue;
     const failed = task.status === 'failed';

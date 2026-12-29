@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { buildBackgroundTaskToast } from '@/lib/background-notifications/build-background-task-toast';
 import { resolveBackgroundTaskNotifications } from '@/lib/background-notifications/resolve-background-task-notifications';
+import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { openPanel } from '@/lib/layout/panels';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
@@ -118,6 +119,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       current,
       documentHidden: typeof document !== 'undefined' && document.hidden,
       activePanelId: useAppStore.getState().activePanelId,
+      enabled: backgroundNotificationSettings().enabled,
     });
     jobStatusesRef.current = new Map(current.map((job) => [job.id, job.status]));
     for (const notification of notifications) {

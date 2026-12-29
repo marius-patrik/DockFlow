@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
+import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
@@ -123,6 +124,7 @@ export function AssistantView({
             kind: 'complete',
             documentHidden: typeof document !== 'undefined' && document.hidden,
             panelActive: useAppStore.getState().activePanelId === 'agent',
+          enabled: backgroundNotificationSettings().enabled,
           });
           if (decision) {
             toast.add({

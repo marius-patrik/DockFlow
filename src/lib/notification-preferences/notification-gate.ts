@@ -17,6 +17,14 @@ export function setNotificationPreferences(preferences: NotificationPreferences)
   current = preferences;
 }
 
+/** Live background-task notification settings (UX §13). */
+export function backgroundNotificationSettings(): { enabled: boolean; minDurationMs: number } {
+  return {
+    enabled: current.backgroundTasks,
+    minDurationMs: current.backgroundTaskMinSeconds * 1000,
+  };
+}
+
 export function notificationAllowed(type: string | undefined, date: Date = new Date()): boolean {
   return shouldShowNotification(type, current, date);
 }

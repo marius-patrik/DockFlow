@@ -243,6 +243,20 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+      - key: general.backgroundTaskNotifications
+        label: Background task notifications
+        description: Notify when an agent turn, a video job or a long terminal command finishes, or an agent asks permission, while you are looking at another panel or the window is hidden. The notification opens the surface that finished, and stays in the bell history.
+        type: boolean
+        default: true
+      - key: general.backgroundTaskMinSeconds
+        label: Long task threshold (seconds)
+        description: Terminal commands shorter than this finish silently. Agent turns, video jobs and permission requests always notify when you are away. Zero notifies for every command.
+        type: slider
+        unit: " s"
+        default: 10
+        min: 0
+        max: 300
+        step: 5
       - key: general.delightEggs
         label: Delight lines
         description: Show the seasonal and profile lines on the empty workspace. Turn off for a plain welcome.

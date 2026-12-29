@@ -17,7 +17,10 @@ export function resolveAgentNotification(input: {
   kind: AgentNotificationKind;
   documentHidden: boolean;
   panelActive: boolean;
+  /** `general.backgroundTaskNotifications`; absent = on (stock). */
+  enabled?: boolean | undefined;
 }): AgentNotificationDecision | null {
+  if (input.enabled === false) return null;
   if (!input.documentHidden && input.panelActive) return null;
   if (input.kind === 'permission') return { type: 'warning', timeoutMs: undefined };
   return { type: 'success', timeoutMs: 8000 };
