@@ -3,7 +3,10 @@
  * (one function per file — types, generate/parse Mermaid, layout,
  * templates). Importers keep using `@/lib/diagram-model`.
  */
-export { applyDiagramCommentChange, type DiagramCommentChange } from './diagram/apply-comment-change';
+export {
+  applyDiagramCommentChange,
+  type DiagramCommentChange,
+} from './diagram/apply-comment-change';
 export { applyDiagramStylePreset } from './diagram/apply-style-preset';
 export { defaultNodeSize } from './diagram/default-node-size';
 export { detectDiagramType } from './diagram/detect-diagram-type';

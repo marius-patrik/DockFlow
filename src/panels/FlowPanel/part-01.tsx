@@ -11,7 +11,9 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { DiagramCommentsDialog } from '@/components/flow/DiagramCommentsDialog';
 import { DiagramLoading } from '@/components/flow/DiagramLoading';
+import { DiagramTemplateGallery } from '@/components/flow/DiagramTemplateGallery';
 import type { DiagramItem } from '@/components/flow/diagram-item';
 import {
   blankDiagram,
@@ -41,7 +43,14 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
-import { generateMermaid, parseMermaid, type VisualModel } from '@/lib/diagram-model';
+import {
+  applyDiagramCommentChange,
+  applyDiagramStylePreset,
+  type DiagramCommentChange,
+  generateMermaid,
+  parseMermaid,
+  type VisualModel,
+} from '@/lib/diagram-model';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
@@ -99,6 +108,8 @@ export function FlowPanel() {
   const seedNonce = useRef(0);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -534,6 +545,24 @@ export function FlowPanel() {
       if (idleId !== null) window.cancelIdleCallback(idleId);
     };
   }, [code, renderMermaidSvg]);
+  // Gallery/comments/style presets act on the freshest code: flush any
+  // pending visual edit first, then parse latestCodeRef (the flush
+  // updates it synchronously) so nothing in flight is overwritten.
+  const mutateCurrentModel = (mutate: (model: VisualModel) => VisualModel) => {
+    visualFlushRef.current?.();
+    const fresh = parseMermaid(latestCodeRef.current || code);
+    if (fresh.kind !== 'flowchart') return;
+    const next = mutate(fresh.model);
+    if (next === fresh.model) return;
+    const generated = generateMermaid(next);
+    latestCodeRef.current = generated;
+    updateCurrent({ code: generated });
+  };
+  const applyStylePreset = (presetId: string) =>
+    mutateCurrentModel((model) => applyDiagramStylePreset(model, presetId));
+  const changeComment = (change: DiagramCommentChange) =>
+    mutateCurrentModel((model) => applyDiagramCommentChange(model, change));
+
   const { exportSvg, exportPng, copyCode } = useDiagramExport({
     current,
     svg,
@@ -562,6 +591,11 @@ export function FlowPanel() {
     copyCode,
     exportSvg,
     exportPng,
+    setGalleryOpen,
+    setCommentsOpen,
+    applyStylePreset,
+    commentCount: parsed.kind === 'flowchart' ? (parsed.model.comments?.length ?? 0) : 0,
+    isFlowchart,
   });
   const submitRename = () => {
     setRenameSubmitted(true);
@@ -760,6 +794,20 @@ export function FlowPanel() {
         </>
       )}
 
+      <DiagramTemplateGallery
+        open={galleryOpen}
+        onOpenChange={setGalleryOpen}
+        onCreate={(name, templateCode, visual) => {
+          createDiagram(name, templateCode);
+          setMode(visual ? 'visual' : 'code');
+        }}
+      />
+      <DiagramCommentsDialog
+        open={commentsOpen}
+        onOpenChange={setCommentsOpen}
+        model={parsed.kind === 'flowchart' ? parsed.model : null}
+        onChange={changeComment}
+      />
       <VersionHistoryDialog
         open={versionHistoryOpen}
         onOpenChange={setVersionHistoryOpen}

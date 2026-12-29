@@ -2,7 +2,7 @@ import { Code2, FilePlus2, ImageDown, Minus, Shapes, Trash2 } from 'lucide-react
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
-import { generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
+import { DIAGRAM_STYLE_PRESETS, generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
 import { MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import type { SaveState } from '@/lib/save-state/next-save-state';
@@ -32,6 +32,11 @@ export interface FlowContributionsOptions {
   copyCode: () => void;
   exportSvg: () => Promise<void>;
   exportPng: () => Promise<void>;
+  setGalleryOpen: Dispatch<SetStateAction<boolean>>;
+  setCommentsOpen: Dispatch<SetStateAction<boolean>>;
+  applyStylePreset: (presetId: string) => void;
+  commentCount: number;
+  isFlowchart: boolean;
 }
 
 /** Omnibar search + global-toolbar/menus/status for the Diagram panel
@@ -59,6 +64,11 @@ export function useFlowContributions(options: FlowContributionsOptions) {
     copyCode,
     exportSvg,
     exportPng,
+    setGalleryOpen,
+    setCommentsOpen,
+    applyStylePreset,
+    commentCount,
+    isFlowchart,
   } = options;
   const openDiagram = (key: string) => {
     visualFlushRef.current?.();
@@ -166,6 +176,30 @@ export function useFlowContributions(options: FlowContributionsOptions) {
             ],
           },
           {
+            id: 'diagram.template-gallery',
+            label: t('diagramUx.templateGallery'),
+            onSelect: () => setGalleryOpen(true),
+          },
+          {
+            id: 'diagram.style-presets',
+            label: t('diagramUx.stylePresets'),
+            disabled: !current || !isFlowchart,
+            submenu: DIAGRAM_STYLE_PRESETS.map((preset) => ({
+              id: `diagram.style-preset.${preset.id}`,
+              label: t(`diagramUx.preset${preset.id.charAt(0).toUpperCase()}${preset.id.slice(1)}`),
+              onSelect: () => applyStylePreset(preset.id),
+            })),
+          },
+          {
+            id: 'diagram.comments',
+            label:
+              commentCount > 0
+                ? t('diagramUx.commentsCount', { count: commentCount })
+                : t('diagramUx.comments'),
+            disabled: !current || !isFlowchart,
+            onSelect: () => setCommentsOpen(true),
+          },
+          {
             id: 'mermaid.duplicate',
             label: 'Duplicate diagram',
             icon: Copy,
@@ -258,6 +292,22 @@ export function useFlowContributions(options: FlowContributionsOptions) {
         label: 'New diagram',
         icon: FilePlus2,
         onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
+      },
+      {
+        id: 'diagram.template-gallery',
+        label: t('diagramUx.templateGallery'),
+        icon: Shapes,
+        onSelect: () => setGalleryOpen(true),
+      },
+      {
+        id: 'diagram.comments',
+        label:
+          commentCount > 0
+            ? t('diagramUx.commentsCount', { count: commentCount })
+            : t('diagramUx.comments'),
+        icon: SquarePen,
+        disabled: !current || !isFlowchart,
+        onSelect: () => setCommentsOpen(true),
       },
       {
         id: 'mermaid.export-svg',

@@ -33,9 +33,7 @@ const base: VisualModel = {
       parentId: 'G',
     },
   ],
-  edges: [
-    { id: 'e0', source: 'A', target: 'B', line: 'solid', arrow: 'arrow', routing: 'bezier' },
-  ],
+  edges: [{ id: 'e0', source: 'A', target: 'B', line: 'solid', arrow: 'arrow', routing: 'bezier' }],
 };
 
 describe('diagram comments', () => {
@@ -99,7 +97,13 @@ describe('diagram comments', () => {
       '%% dockflow:visual {"v":1,"c":[{"id":"ok","text":"Keep me","createdAt":"2026-12-29T06:00:00.000Z"},{"id":7,"text":"bad id"},{"text":"no id"},null,{"id":"blank","text":"  "}]}',
     ].join('\n');
     expect(flowchart(code).comments).toEqual([
-      { id: 'ok', text: 'Keep me', nodeId: undefined, createdAt: '2026-12-29T06:00:00.000Z', resolved: undefined },
+      {
+        id: 'ok',
+        text: 'Keep me',
+        nodeId: undefined,
+        createdAt: '2026-12-29T06:00:00.000Z',
+        resolved: undefined,
+      },
     ]);
   });
 });

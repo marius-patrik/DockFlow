@@ -93,8 +93,7 @@ export function useDiagramVisualEditor({
       nextNodes = nodesRef.current,
       nextEdges = edgesRef.current,
       nextDirection = directionRef.current,
-    ) =>
-      fromRf(nextNodes, nextEdges, nextDirection, extraLinesRef.current, commentsRef.current),
+    ) => fromRf(nextNodes, nextEdges, nextDirection, extraLinesRef.current, commentsRef.current),
     [],
   );
 
