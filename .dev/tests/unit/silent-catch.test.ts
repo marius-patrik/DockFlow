@@ -55,6 +55,7 @@ describe('silent-catch scanner (row 41)', () => {
         '  void i();',
         '}',
         'export function k() { try { f(); } catch (e) { throw new Error("wrapped", { cause: e }); } }',
+        'export const l = { send(data: string): void { f(data); } };',
       ].join('\n'),
     );
     expect(findings.map((f) => [f.line, f.kind])).toEqual([[3, 'catch-fallback']]);
@@ -76,9 +77,8 @@ describe('silent-catch scanner (row 41)', () => {
   });
 
   test('gated scopes match by path prefix', () => {
-    expect(isGated('packages/client/src/lib/caught-error/fire-and-forget.ts')).toBe(
-      isGated('packages/client/src/lib/caught-error/fire-and-forget.ts'),
-    );
+    expect(isGated('packages/client/src/lib/clipboard/sync-clipboard-add.ts')).toBe(true);
+    expect(isGated('packages/client/src/lib/document/links.ts')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
 });

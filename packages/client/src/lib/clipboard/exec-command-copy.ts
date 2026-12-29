@@ -9,6 +9,7 @@ export function execCommandCopy(text: string): boolean {
   try {
     ok = document.execCommand('copy');
   } catch {
+    // Legacy copy path may be denied; ok=false drives the caller's fallback.
     ok = false;
   }
   textarea.remove();

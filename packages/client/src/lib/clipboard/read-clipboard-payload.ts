@@ -1,3 +1,4 @@
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { blobToDataUrl } from './blob-to-data-url';
 import type { ClipboardPayload } from './clipboard-types';
 import { readClipboardText } from './read-clipboard-text';
@@ -17,7 +18,12 @@ export async function readClipboardPayload(
             payload.html = await (await entry.getType(type)).text();
           } else if (type.startsWith('image/')) {
             payload.imageBlob = await entry.getType(type);
-            payload.imageDataUrl = await blobToDataUrl(payload.imageBlob).catch(() => undefined);
+            payload.imageDataUrl = await blobToDataUrl(payload.imageBlob).catch(
+              (error: unknown) => {
+                reportCaughtError('decode clipboard image', error);
+                return undefined;
+              },
+            );
           }
         }
       }

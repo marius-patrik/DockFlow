@@ -239,6 +239,7 @@ export function deserializeAssignments(raw: unknown): ShortcutAssignments {
     try {
       parsed = JSON.parse(raw);
     } catch {
+      // Corrupt stored assignments read as none; defaults apply.
       return {};
     }
   }

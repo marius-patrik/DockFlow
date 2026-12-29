@@ -1,4 +1,5 @@
 import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { clipboardHistorySize } from './clipboard-history-size';
 import { clipboardHistoryState } from './clipboard-history-state';
 import type { ClipboardHistoryItem } from './clipboard-types';
@@ -20,8 +21,10 @@ export function syncClipboardAdd(item: ClipboardHistoryItem) {
         emitClipboardHistoryChange();
       }
     })
-    .catch(() => undefined);
-  clipboardHistoryState.syncHandler.prune(clipboardHistorySize()).catch(() => undefined);
+    .catch((error: unknown) => reportCaughtError('sync clipboard item to account', error));
+  clipboardHistoryState.syncHandler
+    .prune(clipboardHistorySize())
+    .catch((error: unknown) => reportCaughtError('prune synced clipboard history', error));
 }
 
 // --- recording ----------------------------------------------------------------

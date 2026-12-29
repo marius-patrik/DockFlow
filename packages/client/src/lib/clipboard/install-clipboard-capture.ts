@@ -1,3 +1,4 @@
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { blobToDataUrl } from './blob-to-data-url';
 import { clipboardManagerState } from './clipboard-manager-state';
 import { editableOf } from './editable-of';
@@ -36,7 +37,9 @@ export function installClipboardCapture(): () => void {
     if (image) {
       void blobToDataUrl(image)
         .then((imageDataUrl) => recordClipboard({ imageDataUrl }, 'Paste'))
-        .catch(() => undefined);
+        .catch((error: unknown) =>
+          reportCaughtError('record pasted image in clipboard history', error),
+        );
       return;
     }
     const text = data.getData('text/plain');

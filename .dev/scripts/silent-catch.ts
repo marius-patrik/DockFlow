@@ -51,7 +51,15 @@ export interface SilentCatchFinding {
 }
 
 /** Scopes triaged to zero findings; the gate enforces exactly these. */
-export const GATED_SCOPES: string[] = [];
+export const GATED_SCOPES: string[] = [
+  'packages/client/src/lib/account-mirror/',
+  'packages/client/src/lib/agent-attachments/',
+  'packages/client/src/lib/agent-drafts/',
+  'packages/client/src/lib/caught-error/',
+  'packages/client/src/lib/clipboard/',
+  'packages/client/src/lib/document/',
+  'packages/client/src/lib/palette/',
+];
 
 const EXCLUDED = [
   'components/hairline/',
@@ -522,6 +530,8 @@ export function scanSource(file: string, text: string): SilentCatchFinding[] {
     // void fire-and-forget at statement position
     if (
       t.value === 'void' &&
+      next !== '{' &&
+      next !== '=>' && // `): void {` / `: void =>` are types
       (prev === undefined || [';', '{', '}', ':', 'return'].includes(prev))
     ) {
       // expression runs to the statement end: `;` at depth 0, the
@@ -601,7 +611,9 @@ if (import.meta.main) {
   const gate = args.includes('--gate');
   const json = args.includes('--json');
   const paths = args.filter((a) => !a.startsWith('--'));
-  const findings = scanTree(paths.length > 0 ? paths : undefined);
+  // The gate scans only the triaged scopes (fast, zero required); a
+  // bare run measures the whole remainder across packages/.
+  const findings = scanTree(paths.length > 0 ? paths : gate ? GATED_SCOPES : undefined);
   const gated = findings.filter((f) => isGated(f.file));
   if (json) {
     console.log(JSON.stringify({ counts: summarize(findings), gated, findings }, null, 2));
@@ -610,7 +622,7 @@ if (import.meta.main) {
     for (const [kind, n] of Object.entries(counts)) {
       console.log(`${kind}: ${n}`);
     }
-    console.log(`total: ${findings.length} in packages/ (gated scopes: ${GATED_SCOPES.length})`);
+    console.log(`total: ${findings.length} (gated scopes: ${GATED_SCOPES.length})`);
     for (const f of gate ? gated : findings) {
       console.log(`${f.file}:${f.line} ${f.kind} ${f.snippet}`);
     }

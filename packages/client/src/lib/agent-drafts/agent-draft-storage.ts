@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { AGENT_DRAFTS_STORAGE_KEY, type AgentDraftMap } from './agent-draft-types';
 import { parseAgentDrafts } from './parse-agent-drafts';
 import { upsertAgentDraft } from './upsert-agent-draft';
@@ -14,6 +15,7 @@ function defaultStorage(): AgentDraftStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
+    // Accessing localStorage itself throws in some private/sandboxed contexts.
     return null;
   }
 }
@@ -36,7 +38,8 @@ export function loadAgentDrafts(
   try {
     const raw = storage.getItem(agentDraftsStorageKey());
     return raw === null ? {} : parseAgentDrafts(JSON.parse(raw) as unknown);
-  } catch {
+  } catch (error) {
+    reportCaughtError('load agent drafts', error);
     return {};
   }
 }

@@ -1,3 +1,4 @@
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { clipboardHistoryState } from './clipboard-history-state';
 import { emitClipboardHistoryChange } from './emit-clipboard-history-change';
 import { reconcileClipboardSync } from './reconcile-clipboard-sync';
@@ -14,17 +15,20 @@ export function setClipboardPinned(localId: string, pinned: boolean) {
   saveLocalClipboardHistory();
   emitClipboardHistoryChange();
   if (item.serverId !== null && clipboardHistoryState.syncHandler) {
-    void reconcileClipboardSync(
-      clipboardHistoryState.syncHandler.setPinned(item.serverId, pinned),
-      () => {
-        if (!clipboardHistoryState.items.includes(item) || item.pinned !== pinned) return false;
-        item.pinned = previous;
-        sortClipboardHistoryItems();
-        saveLocalClipboardHistory();
-        emitClipboardHistoryChange();
-        return true;
-      },
-      () => syncFailedToast(pinned ? 'pin that clipboard item' : 'unpin that clipboard item'),
+    fireAndForget(
+      'pin clipboard item sync',
+      reconcileClipboardSync(
+        clipboardHistoryState.syncHandler.setPinned(item.serverId, pinned),
+        () => {
+          if (!clipboardHistoryState.items.includes(item) || item.pinned !== pinned) return false;
+          item.pinned = previous;
+          sortClipboardHistoryItems();
+          saveLocalClipboardHistory();
+          emitClipboardHistoryChange();
+          return true;
+        },
+        () => syncFailedToast(pinned ? 'pin that clipboard item' : 'unpin that clipboard item'),
+      ),
     );
   }
 }

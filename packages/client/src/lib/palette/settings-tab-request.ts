@@ -23,6 +23,7 @@ export function consumePendingSettingsTab(): string | null {
     if (pending) sessionStorage.removeItem(STORAGE_KEY);
     return pending;
   } catch {
+    // sessionStorage unavailable (private mode): no pending request to consume.
     return null;
   }
 }

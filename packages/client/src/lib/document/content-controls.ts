@@ -640,6 +640,7 @@ export function parseContentControlTypstMarker(text: string): ContentControl | n
   try {
     return normalizeContentControl(JSON.parse(decodeURIComponent(match[1])));
   } catch {
+    // Corrupt/foreign marker payload: no control to recover.
     return null;
   }
 }

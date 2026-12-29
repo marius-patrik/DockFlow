@@ -18,6 +18,7 @@ export async function writeClipboardRich(
       await navigator.clipboard.write([new ClipboardItem(parts)]);
       ok = true;
     } catch {
+      // Rich write may be denied; text fallback and denied toast follow below.
       ok = false;
     }
   }

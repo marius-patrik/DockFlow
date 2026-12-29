@@ -434,6 +434,7 @@ export function parseChartDataText(source: string): {
         Array.isArray(row) ? row.map((cell) => String(cell ?? '')) : [String(row ?? '')],
       );
     } catch {
+      // Not JSON chart data: the caller falls back to delimited rows.
       return null;
     }
   } else {

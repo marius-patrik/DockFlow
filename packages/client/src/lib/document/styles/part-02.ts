@@ -425,6 +425,7 @@ export function importStylesJson(text: string): DocumentStyle[] | null {
     if (!parsed || !Array.isArray(parsed.styles)) return null;
     return normalizeCustomStyles(parsed.styles);
   } catch {
+    // Invalid organizer file: null is the import-failure contract.
     return null;
   }
 }

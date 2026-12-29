@@ -254,6 +254,7 @@ function buildRegExp(query: string, options: DocumentFindOptions): RegExp | null
   try {
     return new RegExp(source, `gu${options.matchCase ? '' : 'i'}`);
   } catch {
+    // Invalid user pattern: null lets the UI show the pattern error state.
     return null;
   }
 }

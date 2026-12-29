@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { LOCAL_KEY } from './clipboard-limits';
 import type { ClipboardHistoryItem } from './clipboard-types';
 
@@ -24,7 +25,8 @@ export function loadLocalClipboardHistory(userId: string | null = null): Clipboa
     if (!raw) return [];
     const parsed = JSON.parse(raw) as ClipboardHistoryItem[];
     return Array.isArray(parsed) ? parsed.filter((item) => item?.hash) : [];
-  } catch {
+  } catch (error) {
+    reportCaughtError('load local clipboard history', error);
     return [];
   }
 }

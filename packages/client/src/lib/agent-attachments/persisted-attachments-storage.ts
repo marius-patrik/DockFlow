@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   AGENT_ATTACHMENTS_STORAGE_KEY,
   type AgentAttachment,
@@ -23,6 +24,7 @@ function defaultStorage(): AttachmentStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
+    // Accessing localStorage itself throws in some private/sandboxed contexts.
     return null;
   }
 }
@@ -35,7 +37,8 @@ export function loadPersistedAttachments(
   try {
     const raw = storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY));
     return raw === null ? {} : parsePersistedAttachments(JSON.parse(raw) as unknown, now);
-  } catch {
+  } catch (error) {
+    reportCaughtError('load persisted attachments', error);
     return {};
   }
 }
