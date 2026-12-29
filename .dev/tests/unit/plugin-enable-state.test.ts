@@ -110,9 +110,10 @@ describe('plugin scope changes', () => {
 
   test('move repositions one placed plugin and leaves the rest placed', () => {
     const state = { enabled: { git: false }, order: ['pdf', 'git', 'removed', 'music'] };
-    expect(applyPluginScopeChange(state, { type: 'move', pluginId: 'music', toIndex: 1 })).toEqual(
-      { enabled: { git: false }, order: ['pdf', 'music', 'git', 'removed'] },
-    );
+    expect(applyPluginScopeChange(state, { type: 'move', pluginId: 'music', toIndex: 1 })).toEqual({
+      enabled: { git: false },
+      order: ['pdf', 'music', 'git', 'removed'],
+    });
     // Input is never mutated, absent-folder placements survive.
     expect(state.order).toEqual(['pdf', 'git', 'removed', 'music']);
   });

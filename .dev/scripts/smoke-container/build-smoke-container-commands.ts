@@ -34,7 +34,7 @@ export function buildSmokeContainerCommands(options: SmokeContainerOptions): str
         '  .sort();',
         'let failed = 0;',
         'for (const smoke of smokes) {',
-        "  console.log(`smoke: ${smoke}`);",
+        '  console.log(`smoke: ${smoke}`);',
         "  const run = spawnSync('bun', ['run', smoke], { stdio: 'inherit', timeout: 300000 });",
         '  if (run.status !== 0) failed += 1;',
         '}',

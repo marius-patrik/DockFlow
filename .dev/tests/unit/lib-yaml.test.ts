@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml as shimParseYaml } from '@/lib/parse-yaml';
 import { parseYaml } from '@dockflow/lib/parse-yaml';
 import { stringifyYaml } from '@dockflow/lib/stringify-yaml';
+import { parseYaml as shimParseYaml } from '@/lib/parse-yaml';
 
 /** Shared-core YAML helpers (PLAN row 38): canonical in @dockflow/lib,
  * client path is a re-export shim with identical behaviour. */

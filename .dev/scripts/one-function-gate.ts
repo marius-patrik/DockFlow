@@ -16,9 +16,7 @@ const files = globSync(['packages/**/*.ts', 'packages/**/*.tsx', 'apps/**/*.ts',
   cwd: root,
 }).filter(
   (file) =>
-    !file.includes('/hairline/') &&
-    !file.includes('/react-bits/') &&
-    !file.endsWith('.d.ts'),
+    !file.includes('/hairline/') && !file.includes('/react-bits/') && !file.endsWith('.d.ts'),
 );
 const multiFunction = files.filter(
   (file) => countExportedFunctions(readFileSync(path.join(root, file), 'utf8')) > 1,

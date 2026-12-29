@@ -19,7 +19,7 @@
  *   server  no import (runtime or type) of client zones.
  *   db      no import of client zones or server/.
  *   core    no import (runtime or type) of client/server/db zones and
- *           no runtime node:*/bun — lib never depends on the apps
+ *           no runtime node: specifiers or bun — lib never depends on the apps
  *           (multipackage plan); client/server may import core.
  *   lib     no runtime import of server/, db/, node:*, or bun —
  *           a lib file using node: is server-only code in shared
@@ -31,6 +31,7 @@
  * Exit 1 on any violation beyond the baseline; stale baseline
  * entries warn so the allowlist shrinks.
  */
+
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';

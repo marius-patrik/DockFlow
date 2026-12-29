@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
-import { ARCHIVE_FILES, REQUIRED_ARCHIVE_PATHS } from '../../scripts/package-server';
 import schemaYaml from '../../../settings.yaml';
+import { ARCHIVE_FILES, REQUIRED_ARCHIVE_PATHS } from '../../scripts/package-server';
 
 const root = path.resolve(import.meta.dir, '../../..');
 

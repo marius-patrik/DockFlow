@@ -18,9 +18,7 @@ export function compareOneFunctionBaseline(
     );
   }
   if (counts.partFiles > baseline.partFiles) {
-    failures.push(
-      `part-NN files grew: ${counts.partFiles} > baseline ${baseline.partFiles}`,
-    );
+    failures.push(`part-NN files grew: ${counts.partFiles} > baseline ${baseline.partFiles}`);
   }
   return failures;
 }

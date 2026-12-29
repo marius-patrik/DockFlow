@@ -6,8 +6,7 @@
  * functions; a barrel re-exporting many names stays at zero here and
  * is judged by the import-boundaries gate instead. */
 export function countExportedFunctions(source: string): number {
-  const declarations =
-    source.match(/^\s*export\s+(?:default\s+)?(?:async\s+)?function\b/gm) ?? [];
+  const declarations = source.match(/^\s*export\s+(?:default\s+)?(?:async\s+)?function\b/gm) ?? [];
   const bindings =
     source.match(
       /^\s*export\s+(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*(?::[^=]+)?=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+)?=>/gm,
