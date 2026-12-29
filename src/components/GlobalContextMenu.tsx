@@ -3,9 +3,12 @@ import {
   Clipboard,
   Command,
   Eye,
+  FilePlus2,
   LayoutDashboard,
+  Music2,
   Pin,
   SquareDashed,
+  Star,
 } from 'lucide-react';
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutGrid } from '@/components/AnimatedIcon';
@@ -58,6 +61,7 @@ import {
   resolveContextActions,
   resolveContextTarget,
 } from '@/lib/context-target';
+import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { PANEL_IDS, splitPanelById } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -196,9 +200,17 @@ export function GlobalContextMenu({
     : editableWritable && hasSelection;
   const canCopy = provider?.canCopy ? provider.canCopy(menu?.target ?? null) : hasSelection;
   const canPaste = provider?.canPaste ? provider.canPaste(menu?.target ?? null) : editableWritable;
+  // Select all belongs to editable/selection contexts and empty-area
+  // clicks; on a declared target (file, tab, …) it would select page
+  // text, which is never what the click meant.
   const canSelectAll = provider?.canSelectAll
     ? provider.canSelectAll(menu?.target ?? null)
-    : Boolean(editable || hasSelection || menu?.context === 'generic');
+    : Boolean(
+        editable ||
+          hasSelection ||
+          menu?.targetInfo.type === 'empty' ||
+          menu?.targetInfo.type === 'chrome',
+      );
 
   // Clipboard actions run via runClipboardAction (context-menu/clipboard-actions).
 
@@ -258,6 +270,9 @@ export function GlobalContextMenu({
     <ToolbarDropdownItems
       items={customizeContextActions(
         clipboardActionList.filter((action) => {
+          // No select-all where it cannot apply (declared targets);
+          // the clipboard verbs and history stay at root regardless.
+          if (action.id === 'clipboard.select-all' && !canSelectAll) return false;
           const verb = action.id.replace('clipboard.', '');
           return !['cut', 'copy', 'paste'].some(
             (candidate) =>
@@ -289,7 +304,7 @@ export function GlobalContextMenu({
                 onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'agent' }),
               },
               {
-                id: 'context.send-agent',
+                id: 'context.send-acp',
                 label: 'Agent…',
                 onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'acp' }),
               },
@@ -313,6 +328,9 @@ export function GlobalContextMenu({
     Layout: <LayoutDashboard />,
     View: <Eye />,
     App: <Command />,
+    New: <FilePlus2 />,
+    Organize: <Star />,
+    Music: <Music2 />,
   };
   const groupSections = (
     groups: { name: string; items: ToolbarAction[] }[],
@@ -339,9 +357,19 @@ export function GlobalContextMenu({
           );
 
   // Panel contributions: primary actions top-level (only when the target
-  // has no actions of its own), the rest grouped into submenus.
-  const grouped = groupContextActions(
+  // has no actions of its own); with a target they collect into the
+  // Panel submenu instead of vanishing, minus duplicates of target
+  // actions (the panel's generic "New file…" vs the file's own).
+  const customizedContributions = dedupeContributionActions(
     customizeContextActions(contributions.context, targetScope, menuConfig),
+    customizedTarget,
+  );
+  const grouped = groupContextActions(
+    targetActions.length > 0
+      ? customizedContributions.map((action) =>
+          !action.group || action.group === 'primary' ? { ...action, group: 'Panel' } : action,
+        )
+      : customizedContributions,
     contextGroupOrder(targetScope, menuConfig),
   );
   const contributionGroups = grouped.groups;

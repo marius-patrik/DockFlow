@@ -38,6 +38,7 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
+import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
 import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { parseFileFavourites } from '@/lib/file-tree/parse-file-favourites';
 import { parseFileTags } from '@/lib/file-tree/parse-file-tags';
@@ -500,7 +501,11 @@ export function FileTree({
             },
           ]
         : [];
-    return [
+    // Consolidated menu: primary verbs top-level, secondary actions in
+    // New / Organize / Music submenus (explorerActionGroup defaults;
+    // general.contextMenu config regroups freely). A multi-selection's
+    // bulk copy/cut/delete replace the single-item duplicates.
+    const actions: ToolbarAction[] = [
       ...bulk,
       ...(entry.type === 'file'
         ? [{ id: 'file.open', label: 'Open', onSelect: () => openFile(entry.path) }]
@@ -535,24 +540,29 @@ export function FileTree({
         icon: FolderPlus,
         onSelect: () => openDialog({ kind: 'create-folder', parentPath }),
       },
-      {
-        id: 'file.copy',
-        label: 'Copy',
-        icon: Copy,
-        separatorBefore: true,
-        onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'copy' }),
-      },
-      {
-        id: 'file.cut',
-        label: 'Cut',
-        icon: Scissors,
-        onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'cut' }),
-      },
+      ...(bulk.length === 0
+        ? [
+            {
+              id: 'file.copy',
+              label: 'Copy',
+              icon: Copy,
+              separatorBefore: true,
+              onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'copy' }),
+            },
+            {
+              id: 'file.cut',
+              label: 'Cut',
+              icon: Scissors,
+              onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'cut' }),
+            },
+          ]
+        : []),
       {
         id: 'file.paste',
         label: 'Paste',
         icon: ClipboardPaste,
         disabled: !fileClipboard,
+        disabledReason: fileClipboard ? undefined : 'Copy or cut a file first',
         onSelect: () => void pasteFilesInto(parentPath),
       },
       {
@@ -566,7 +576,6 @@ export function FileTree({
           ? t('panelStates.removeFavourite')
           : t('panelStates.addFavourite'),
         icon: Star,
-        separatorBefore: true,
         onSelect: () => toggleFavourite(entry.path),
       },
       {
@@ -581,14 +590,19 @@ export function FileTree({
         separatorBefore: true,
         onSelect: () => openDialog({ kind: 'rename', entry }),
       },
-      {
-        id: 'file.delete',
-        label: 'Delete',
-        icon: Trash2,
-        destructive: true,
-        onSelect: () => openDialog({ kind: 'delete', entry }),
-      },
+      ...(bulk.length === 0
+        ? [
+            {
+              id: 'file.delete',
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => openDialog({ kind: 'delete', entry }),
+            },
+          ]
+        : []),
     ];
+    return actions.map((action) => ({ ...action, group: explorerActionGroup(action.id) }));
   };
 
   useContextActions(['file', 'folder'], (target) => {
