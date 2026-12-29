@@ -441,6 +441,7 @@ export default {
   settingsHistory: {
     empty: 'No setting changes recorded yet. Changes you make will appear here.',
     revert: 'Revert',
+    layer: { default: 'Default layer', profile: 'Profile layer', user: 'Your override' },
     source: { preferences: 'Preferences', app: 'In the app' },
   },
   sessionExpiry: {
