@@ -123,7 +123,7 @@ const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> =
 const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
-  core: ['client', 'server', 'db'],
+  core: ['client', 'server', 'db', 'lib'],
 };
 
 export function checkFile(file: string, text: string): Violation[] {
