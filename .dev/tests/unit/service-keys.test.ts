@@ -127,10 +127,10 @@ describe('AcoustID parsing', () => {
 
 describe('GitHub PAT shape', () => {
   test('fine-grained, classic and legacy tokens normalise', () => {
-    expect(normalizeGithubPat('  github_pat_11ABCDEFG0aBcDeFgHiJkL  ')).toBe(
-      'github_pat_11ABCDEFG0aBcDeFgHiJkL',
-    );
-    expect(normalizeGithubPat('ghp_1234567890abcdefghij')).toBe('ghp_1234567890abcdefghij');
+    const fineGrained = `github_pat_${'A1'.repeat(20)}`;
+    expect(normalizeGithubPat(`  ${fineGrained}  `)).toBe(fineGrained);
+    const classic = `ghp_${'B2'.repeat(18)}`;
+    expect(normalizeGithubPat(classic)).toBe(classic);
     expect(normalizeGithubPat('a'.repeat(40))).toBe('a'.repeat(40));
   });
   test('junk raises a named error', () => {

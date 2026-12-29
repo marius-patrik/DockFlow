@@ -1,13 +1,11 @@
-import path from 'node:path';
 import type { Session } from '../auth';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { PayloadTooLargeError, readBodyWithCap } from '../read-body-with-cap';
-import { ASSET_FILES } from './browser-assets';
+import { ASSET_FILES, resolveAssetPath } from './browser-assets';
 import type { BrowserSocketData } from './browser-socket-data';
 import { fetchErrorStatus } from './fetch-error-status';
 import { frameFetchResult } from './frame-fetch-result';
 import { MAX_FETCH_BODY_BYTES, upstreamFetch } from './upstream-fetch';
-import { WORKSPACE_ROOT } from './workspace-root';
 
 export interface BrowserRequestContext {
   session: Session | null;
@@ -32,7 +30,7 @@ export async function handleBrowserRequest(
     const name = url.pathname.slice('/api/browser/assets/'.length);
     const asset = ASSET_FILES[name];
     if (!asset) return Response.json({ error: 'unknown asset' }, { status: 404 });
-    const file = Bun.file(path.join(WORKSPACE_ROOT, asset.file));
+    const file = Bun.file(resolveAssetPath(asset.file));
     if (!(await file.exists())) {
       return Response.json({ error: `asset missing on disk: ${name}` }, { status: 404 });
     }
