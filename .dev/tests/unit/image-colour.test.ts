@@ -21,7 +21,7 @@ import {
   stripJpegIcc,
   stripPngIcc,
   WORKING_SPACES,
-} from '../../../src/lib/image-colour';
+} from '../../../packages/client/src/lib/image-colour';
 
 describe('image colour (§44)', () => {
   test('catalogue search folds diacritics', () => {

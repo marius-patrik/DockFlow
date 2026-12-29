@@ -39,7 +39,7 @@ describe('parseFileAssociations', () => {
 
 describe('associatedLanguage', () => {
   const associations = parseFileAssociations(
-    '*.foo: json; src/*.gen.ts: plaintext; **/Dockerfile.*: dockerfile; *.foo: yaml',
+    '*.foo: json; packages/client/src/*.gen.ts: plaintext; **/Dockerfile.*: dockerfile; *.foo: yaml',
   );
 
   test('basename pattern matches at any depth, later entry wins', () => {
@@ -48,17 +48,19 @@ describe('associatedLanguage', () => {
   });
 
   test('path pattern matches with implied **/ prefix, segment-local *', () => {
-    expect(associatedLanguage('src/app.gen.ts', associations)).toBe('plaintext');
-    expect(associatedLanguage('pkg/src/app.gen.ts', associations)).toBe('plaintext');
-    expect(associatedLanguage('src/deep/app.gen.ts', associations)).toBeNull();
+    expect(associatedLanguage('packages/client/src/app.gen.ts', associations)).toBe('plaintext');
+    expect(associatedLanguage('pkg/packages/client/src/app.gen.ts', associations)).toBe(
+      'plaintext',
+    );
+    expect(associatedLanguage('packages/client/src/deep/app.gen.ts', associations)).toBeNull();
   });
 
   test('** pattern and no match', () => {
     expect(associatedLanguage('ops/Dockerfile.dev', associations)).toBe('dockerfile');
     expect(associatedLanguage('Dockerfile.dev', associations)).toBe('dockerfile');
-    expect(associatedLanguage('src/app.ts', associations)).toBeNull();
+    expect(associatedLanguage('packages/client/src/app.ts', associations)).toBeNull();
     expect(associatedLanguage('', associations)).toBeNull();
-    expect(associatedLanguage('src/app.ts', [])).toBeNull();
+    expect(associatedLanguage('packages/client/src/app.ts', [])).toBeNull();
   });
 });
 

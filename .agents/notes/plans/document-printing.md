@@ -18,7 +18,7 @@ Existing base: page setup + resolved layout (`layout.ts`
 text mark (`hiddenText`), server Typst compile (`compileTypst`)
 behind PDF export.
 
-## Engine — `src/lib/document/printing.ts` (pure, server-usable)
+## Engine — `packages/client/src/lib/document/printing.ts` (pure, server-usable)
 
 - Printers: `PRINTERS` catalogue (system default via the browser
   print dialog, Print to PDF, Print to XPS-model) with capability

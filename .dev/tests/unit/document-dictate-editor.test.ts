@@ -4,8 +4,8 @@ import {
   dictationLanguages,
   dictationPlainText,
   parseDictation,
-} from '../../../src/lib/document/dictation';
-import { analyzeProofing } from '../../../src/lib/document/proofing';
+} from '../../../packages/client/src/lib/document/dictation';
+import { analyzeProofing } from '../../../packages/client/src/lib/document/proofing';
 
 describe('dictation commands', () => {
   test('english punctuation attaches and capitalises the next sentence', () => {

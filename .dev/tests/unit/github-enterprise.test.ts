@@ -9,7 +9,7 @@ import {
   githubWikiCloneUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
-} from '../../../src/lib/github-enterprise';
+} from '../../../packages/client/src/lib/github-enterprise';
 
 describe('normalizeGithubHostname', () => {
   test('empty and dotcom variants normalise to github.com', () => {

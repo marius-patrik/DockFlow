@@ -15,14 +15,14 @@
 import { existsSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { isBlockedHostname, isBlockedUrl } from '../../src/lib/browser-blocklist';
+import { isBlockedHostname, isBlockedUrl } from '../../packages/client/src/lib/browser-blocklist';
 import {
   browserCodecDecode,
   browserCodecEncode,
   normalizeOmniboxInput,
   proxiedUrl,
   unproxiedUrl,
-} from '../../src/lib/browser-url';
+} from '../../packages/client/src/lib/browser-url';
 import {
   assertUpstreamAllowed,
   type BrowserSocketData,
@@ -32,7 +32,7 @@ import {
   handleBrowserRequest,
   resolveDownloadPath,
   safeDownloadFilename,
-} from '../../src/server/browser';
+} from '../../packages/server/src/browser';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

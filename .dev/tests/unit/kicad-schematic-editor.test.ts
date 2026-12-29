@@ -3,7 +3,7 @@ import {
   emptySchematic,
   type PlacedSymbol,
   type Schematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   alignSelection,
   applyInspectorEdit,
@@ -29,8 +29,8 @@ import {
   schematicItems,
   undoHistory,
   zoomPreset,
-} from '../../../src/lib/kicad/schematic-editor';
-import { BUILTIN_SYMBOLS } from '../../../src/lib/kicad/symbol-library';
+} from '../../../packages/client/src/lib/kicad/schematic-editor';
+import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
 
 const resistor = BUILTIN_SYMBOLS.find((def) => def.libId.includes('R')) ?? BUILTIN_SYMBOLS[0]!;
 

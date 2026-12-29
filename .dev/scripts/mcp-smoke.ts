@@ -1,16 +1,16 @@
 import { InMemoryTransport } from '@modelcontextprotocol/server';
-import { callDockflowTool } from '../../src/server/mcp/call-tool';
-import { classifyTool } from '../../src/server/mcp/classify-tool';
-import { ConfirmationGate } from '../../src/server/mcp/confirmation-gate';
-import { createDockflowMcpServer } from '../../src/server/mcp/create-mcp-server';
-import { getToolRegistry, searchTools } from '../../src/server/mcp/registry';
+import { callDockflowTool } from '../../packages/server/src/mcp/call-tool';
+import { classifyTool } from '../../packages/server/src/mcp/classify-tool';
+import { ConfirmationGate } from '../../packages/server/src/mcp/confirmation-gate';
+import { createDockflowMcpServer } from '../../packages/server/src/mcp/create-mcp-server';
+import { getToolRegistry, searchTools } from '../../packages/server/src/mcp/registry';
 import {
   ackUiCommand,
   enqueueUiCommand,
   pendingUiCommands,
-} from '../../src/server/mcp/ui-command-queue';
-import type { Context } from '../../src/server/procedure';
-import { appRouter } from '../../src/server/trpc';
+} from '../../packages/server/src/mcp/ui-command-queue';
+import type { Context } from '../../packages/server/src/procedure';
+import { appRouter } from '../../packages/server/src/trpc';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {

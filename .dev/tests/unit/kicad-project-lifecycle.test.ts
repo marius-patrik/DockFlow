@@ -22,7 +22,7 @@ import {
   revisionDiff,
   sanitizeProjectName,
   saveCopyPath,
-} from '../../../src/lib/kicad/project-lifecycle';
+} from '../../../packages/client/src/lib/kicad/project-lifecycle';
 
 describe('new project wizard', () => {
   test('sanitises names and plans the file set', () => {

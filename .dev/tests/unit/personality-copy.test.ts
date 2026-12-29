@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import cs from '../../../src/i18n/cs';
-import en from '../../../src/i18n/en';
-import sk from '../../../src/i18n/sk';
+import cs from '../../../packages/client/src/i18n/cs';
+import en from '../../../packages/client/src/i18n/en';
+import sk from '../../../packages/client/src/i18n/sk';
 import {
   flattenTranslations,
   type TranslationTree,
-} from '../../../src/lib/i18n-parity/flatten-translations';
-import { personalityDay } from '../../../src/lib/microcopy/personality-day';
+} from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
+import { personalityDay } from '../../../packages/client/src/lib/microcopy/personality-day';
 import {
   PERSONALITY_LINE_COUNT,
   personalityLineKey,
-} from '../../../src/lib/microcopy/personality-line-key';
+} from '../../../packages/client/src/lib/microcopy/personality-line-key';
 
 // UX §4 (TODO row 39): personality in low-stakes copy — empty Agent
 // chat and browser new-tab page rotate a warm line daily in every

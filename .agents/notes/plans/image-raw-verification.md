@@ -7,7 +7,7 @@ verified against a deterministic reference photo.
 
 ## Panel catalogue (client-safe data)
 
-`src/lib/image-raw-panels.ts` is the single source of truth:
+`packages/client/src/lib/image-raw-panels.ts` is the single source of truth:
 
 - `RAW_PANELS`: the 14 §36 panels (Edit/Profile, Light, Colour, Effects,
   Curve, Colour Mixer, Colour Grading, Detail, Optics, Geometry,
@@ -21,7 +21,7 @@ verified against a deterministic reference photo.
 - `searchRawPanels(query)`, `rawPanelSummary()`, `histogramRegions()`
   (Light panel histogram drag regions → slider mapping).
 
-## Engine gaps closed this slice (`src/server/image-raw.ts`)
+## Engine gaps closed this slice (`packages/server/src/image-raw.ts`)
 
 - **Point colour** (`settings.pointColor`): sampled hue centre + range
   width, hue/saturation/luminance shifts weighted by hue distance.
@@ -51,7 +51,7 @@ develop stays non-destructive (source PNG + settings + masks on layer).
 
 ## Verification
 
-`src/server/image-raw-verification.ts`:
+`packages/server/src/image-raw-verification.ts`:
 
 - `referencePhoto()`: 96×72 deterministic fixture (sky gradient, subject
   block, skin-tone + colour patches, seeded noise, red-eye dots).

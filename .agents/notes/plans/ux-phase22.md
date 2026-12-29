@@ -22,7 +22,7 @@ work.
 
 ## Contract
 
-- **Pure engine** `src/lib/feature-tips/` (one function per file):
+- **Pure engine** `packages/client/src/lib/feature-tips/` (one function per file):
   - `FEATURE_TIPS` registry: stable id + destination (a panel id, the
     command palette, or a command id). Copy lives in i18n as
     `featureTip.<id>` so every locale carries the same rotation.

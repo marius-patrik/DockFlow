@@ -4,8 +4,12 @@ import {
   channelMatrixFilter,
   DEFAULT_AUDIO_EFFECTS,
   normalizeAudioEffects,
-} from '../../../src/lib/video-audio';
-import { DEFAULT_EFFECTS, effectFilters, normalizeEffects } from '../../../src/lib/video-display';
+} from '../../../packages/client/src/lib/video-audio';
+import {
+  DEFAULT_EFFECTS,
+  effectFilters,
+  normalizeEffects,
+} from '../../../packages/client/src/lib/video-display';
 import {
   chainAdd,
   chainCost,
@@ -20,7 +24,7 @@ import {
   thresholdFilter,
   VIDEO_CHAIN_PRESETS,
   VIDEO_EFFECTS,
-} from '../../../src/lib/video-effects';
+} from '../../../packages/client/src/lib/video-effects';
 
 describe('video effects (§34)', () => {
   test('catalogue covers named audio + video set, ids unique', () => {

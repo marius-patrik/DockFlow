@@ -17,7 +17,8 @@ export function classifyUpdate(changedFiles: string[]): UpdateClass {
   const files = changedFiles.map((f) => f.replaceAll('\\', '/').trim()).filter(Boolean);
   const install = files.some((f) => f === 'package.json' || f === 'bun.lock');
   const dbPush = files.some(
-    (f) => f.startsWith('src/db/') || f.startsWith('src/server/db/migrations/'),
+    (f) =>
+      f.startsWith('packages/client/src/db/') || f.startsWith('packages/server/src/db/migrations/'),
   );
   const devRestart = files.some(
     (f) => f === 'rsbuild.config.ts' || f === 'tsconfig.json' || f.startsWith('rsbuild.'),
@@ -27,7 +28,7 @@ export function classifyUpdate(changedFiles: string[]): UpdateClass {
     dbPush ||
     files.some(
       (f) =>
-        f.startsWith('src/server/') ||
+        f.startsWith('packages/server/src/') ||
         f.startsWith('.dev/scripts/db') ||
         f === '.env.example' ||
         f === 'drizzle.config.ts',

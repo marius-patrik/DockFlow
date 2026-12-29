@@ -5,7 +5,7 @@
 Status: partial (PRD §5.4), parity 171/176 in the requirements
 checklist; the remaining boxes and the personal-access-token
 connection option are the open gaps. Panel id `github` in the
-`PANEL_IDS` registry (`src/lib/layout/panel-ids.ts`).
+`PANEL_IDS` registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ### Purpose and scope
 
@@ -191,7 +191,7 @@ only with end-to-end verification.
 - [x] Comment on PR — slice 1
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
-- [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
+- [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine packages/client/src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
 - [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved); slice 46 comment edit/delete on own comments (viewer-gated, edited marker) + 8-reaction bar with add/remove (`.agents/notes/plans/github-review-comment-actions.md`)
 - [x] Reviews list (state, author) — slice 1
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2

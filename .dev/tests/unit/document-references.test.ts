@@ -17,8 +17,8 @@ import {
   swapNotes,
   tableOfFigures,
   tocEntries,
-} from '../../../src/lib/document/references';
-import type { TiptapNode } from '../../../src/lib/document-types';
+} from '../../../packages/client/src/lib/document/references';
+import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',

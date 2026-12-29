@@ -11,11 +11,11 @@ import {
   LANGUAGE_SERVERS,
   languageServerById,
   languageServersForLanguage,
-} from '../../src/server/lsp/registry';
-import { parseRemoteProbe } from '../../src/server/lsp/resolve-remote-server';
-import { resolveServerCommand } from '../../src/server/lsp/resolve-server-command';
-import { LspSession } from '../../src/server/lsp/session';
-import { remoteServerCommand } from '../../src/server/lsp/spawn-server';
+} from '../../packages/server/src/lsp/registry';
+import { parseRemoteProbe } from '../../packages/server/src/lsp/resolve-remote-server';
+import { resolveServerCommand } from '../../packages/server/src/lsp/resolve-server-command';
+import { LspSession } from '../../packages/server/src/lsp/session';
+import { remoteServerCommand } from '../../packages/server/src/lsp/spawn-server';
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = '') => {
@@ -69,7 +69,7 @@ try {
     `${session.resolved?.source} ${session.resolved?.version}`,
   );
 
-  const diagnostics = await session.diagnosticsFor('src/main.ts');
+  const diagnostics = await session.diagnosticsFor('packages/client/src/main.ts');
   const items = diagnostics[0]?.items ?? [];
   check(
     'diagnostics pull finds type error',
@@ -79,7 +79,7 @@ try {
 
   const hover = await session.positionRequest<{ contents?: unknown } | null>(
     'textDocument/hover',
-    'src/main.ts',
+    'packages/client/src/main.ts',
     1,
     26,
   );
@@ -87,7 +87,7 @@ try {
 
   const definitionResult = await session.positionRequest<unknown>(
     'textDocument/definition',
-    'src/main.ts',
+    'packages/client/src/main.ts',
     1,
     26,
   );
@@ -99,14 +99,14 @@ try {
 
   const references = await session.positionRequest<unknown[]>(
     'textDocument/references',
-    'src/greet.ts',
+    'packages/client/src/greet.ts',
     0,
     17,
     { context: { includeDeclaration: true } },
   );
   check('references', Array.isArray(references) && references.length >= 2);
 
-  const doc = await session.openDocumentFromDisk('src/greet.ts', 'agent');
+  const doc = await session.openDocumentFromDisk('packages/client/src/greet.ts', 'agent');
   const symbols = await session.request<unknown[]>('textDocument/documentSymbol', {
     textDocument: { uri: doc.uri },
   });
@@ -114,7 +114,7 @@ try {
 
   const completion = await session.positionRequest<{ items?: unknown[] } | unknown[]>(
     'textDocument/completion',
-    'src/main.ts',
+    'packages/client/src/main.ts',
     2,
     8,
     { context: { triggerKind: 1 } },
@@ -125,7 +125,7 @@ try {
   // Slice 2: rename across files through the applyEdit broker.
   const renameEdit = await session.positionRequest<never>(
     'textDocument/rename',
-    'src/greet.ts',
+    'packages/client/src/greet.ts',
     0,
     17,
     { newName: 'salute' },
@@ -144,7 +144,7 @@ try {
 
   // Slice 2: formatting edits apply through the same broker.
   await writeFile(path.join(root, 'src', 'messy.ts'), 'export const x={a:1,b:2};\n');
-  const messyDoc = await session.openDocumentFromDisk('src/messy.ts', 'agent');
+  const messyDoc = await session.openDocumentFromDisk('packages/client/src/messy.ts', 'agent');
   const formatEdits = await session.request<unknown[]>('textDocument/formatting', {
     textDocument: { uri: messyDoc.uri },
     options: { tabSize: 2, insertSpaces: true },
@@ -161,7 +161,7 @@ try {
   );
 
   // Slice 2: code actions are offered for the type error.
-  const mainDoc = await session.openDocumentFromDisk('src/main.ts', 'agent');
+  const mainDoc = await session.openDocumentFromDisk('packages/client/src/main.ts', 'agent');
   await session.refreshDiagnostics(mainDoc);
   const actions = await session.request<unknown[]>('textDocument/codeAction', {
     textDocument: { uri: mainDoc.uri },
@@ -204,7 +204,7 @@ try {
     const biomeSession = new LspSession('smoke-user', root, biome);
     await biomeSession.ensureStarted();
     check('biome initialize', biomeSession.running);
-    const biomeDiagnostics = await biomeSession.diagnosticsFor('src/lint.ts');
+    const biomeDiagnostics = await biomeSession.diagnosticsFor('packages/client/src/lint.ts');
     check(
       'biome diagnostics push',
       (biomeDiagnostics[0]?.items.length ?? 0) > 0,

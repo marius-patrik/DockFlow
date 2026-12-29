@@ -12,11 +12,11 @@ updated: 2026-12-29
 
 ## What this is
 
-Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`; dual licence later), public repo. Agents/dev run on a development VM; the live client is served from the configured serving host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where configured), auto-updating to `origin/dev`. Landing rules: § Landing.
+Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron; Rust CLI bootstrap in `apps/cli/` with clap, Rust TUI bootstrap in `apps/tui/` with ratatui), AGPL-3.0-only (`LICENSE`; dual licence later), public repo. Agents/dev run on a development VM; the live client is served from the configured serving host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where configured), auto-updating to `origin/dev`. Landing rules: § Landing.
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; the agent VM has none), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are in `package.json`. Vendor UI: Hairline `src/components/hairline/`, React Bits `src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `src/server/` (`.dev/AGENTS.md`).
+Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; the agent VM has none), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Workspace packages: `packages/client/` (`@dockflow/client`, the web client in `packages/client/src/`) and `packages/server/` (`@dockflow/server`, the API server in `packages/server/src/`), Bun workspaces from the root `package.json`; cross-package imports go through the package names (`@dockflow/client/lib/…`, `@dockflow/client/db/…`, `@dockflow/server/trpc` type-only from the client), never relative paths across the package boundary. Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are declared in the owning package's `package.json`. Vendor UI: Hairline `packages/client/src/components/hairline/`, React Bits `packages/client/src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 
 ## Binding rules
 
@@ -76,14 +76,14 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-- **Form follows function.** **Appearance vs Preferences**: Appearance tab owns all appearance settings (Layout+Appearance, Profiles & themes, Theme, Pinned, Window rules, shell-layout editing); the user-visible name for settings is **Preferences** (everything else); partition `src/lib/settings-surface.ts` total + disjoint, gate-tested, never duplicated across both. Shared dialogs: in-app prompt/confirm + DatePicker, never native prompt/confirm/date/title.
+- **Form follows function.** **Appearance vs Preferences**: Appearance tab owns all appearance settings (Layout+Appearance, Profiles & themes, Theme, Pinned, Window rules, shell-layout editing); the user-visible name for settings is **Preferences** (everything else); partition `packages/client/src/lib/settings-surface.ts` total + disjoint, gate-tested, never duplicated across both. Shared dialogs: in-app prompt/confirm + DatePicker, never native prompt/confirm/date/title.
 - **No decorative window-control buttons**: the titlebar carries no close/minimise/maximise traffic-light or caption buttons in any profile — they do nothing a web app can honour, and rebinding them to panel/sidebar actions is worse. Titlebar contributions come only through the shell-element/toolbar registries; tab-area layout controls are separate and stay. Judgement rule, no string gate.
 - **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
-  toolbar registry (`src/lib/toolbar.ts`), context-menu contributions,
-  keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys, VS Code-format keybindings.json editor `src/lib/keybindings-json/`), custom tooltips
-  (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
+  toolbar registry (`packages/client/src/lib/toolbar.ts`), context-menu contributions,
+  keybinding registry (`packages/client/src/lib/keybindings.ts`, rebindable, when-clauses over context keys, VS Code-format keybindings.json editor `packages/client/src/lib/keybindings-json/`), custom tooltips
+  (`packages/client/src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win both shells.
 - **One global toolbar for every tab** (ADR-0026,
   contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
@@ -96,7 +96,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   is not visible every panel renders its own toolbar (`PanelToolbar`, `general.panelToolbar`
   auto|always|never, `--panel-toolbar-*` vars). Contents = focused-target
   actions first (`useToolbarFocus({panelId,key,type,label,actions})` in
-  `src/lib/toolbar-focus.ts`, registered by the component owning
+  `packages/client/src/lib/toolbar-focus.ts`, registered by the component owning
   selection state; one target, most recent identity wins, hidden while
   its panel is inactive, focused ids win dedupe), then the active
   panel's `actions`. Status readouts are `status` contributions.
@@ -113,7 +113,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   `general.omnibarLocationSelector`), global toolbar, version, layout
   controls; host selector in the account menu (sidebar bottom),
   placeable as a shell element instead.
-- **Context menu is target-aware** (`src/lib/context-target.ts`): actions
+- **Context menu is target-aware** (`packages/client/src/lib/context-target.ts`): actions
   depend on WHAT was clicked, not just the active panel. Elements declare
   `{...ctxAttrs('file', { path, name, label })}` (`data-ctx-type` + payload);
   the owning component registers `useContextActions(['file'], target => …)`
@@ -122,8 +122,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   submenus. Built-in resolution: tab/link/image/db-cell/terminal/editor/
   input/diagram node+edge/chrome/empty. No per-component `ContextMenu`
   wrappers for app targets — register a provider instead. Right-clicking a
-  non-active tab acts on that tab (by-id ops in `src/lib/layout.ts`).
-- **Context menu fully customizable** (`src/lib/context-menu-config.ts`):
+  non-active tab acts on that tab (by-id ops in `packages/client/src/lib/layout.ts`).
+- **Context menu fully customizable** (`packages/client/src/lib/context-menu-config.ts`):
   `general.contextMenu` JSON layer (profiles ship `context-menu.yaml`, a stackable theme
   layer) filters/renames/reorders/regroups hook actions per target type (`*` =
   everywhere; group = submenu, `primary` = top-level; submenu order/renames too) and adds
@@ -137,7 +137,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); checked-in migrations live under the server in `src/server/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/client/src/db/tables/` (re-exported by `packages/client/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit, db-migrations and db-uuidv7 scanners all include `packages/client/src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -157,7 +157,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   menu, toolbar, pinned, menubar gaps all 1x). Tab bar inside the card
   keeps element + 2x. Theme-editor titlebar/statusbar height vars no
   longer size the bars. Density scales element heights, never the
-  spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `src/lib/geometry-probe/`) measures junctions vs the token, and verify's headless section asserts it per built-in profile (`.dev/scripts/geometry-probe-headless.ts`, screenshot per profile).
+  spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `packages/client/src/lib/geometry-probe/`) measures junctions vs the token, and verify's headless section asserts it per built-in profile (`.dev/scripts/geometry-probe-headless.ts`, screenshot per profile).
 - Tab style = shape only; highlight style = active indication, consistent
   across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
   One highlight token: every active/selected/highlighted surface (tab,
@@ -166,16 +166,16 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   no surface-specific active background, bar or solid pill (gate
   `.dev/tests/unit/highlight-token.test.ts`).
 - One button system: every app button is the canonical `Button`
-  (`src/components/ui/button.tsx`, variants default/outline/secondary/
+  (`packages/client/src/components/ui/button.tsx`, variants default/outline/secondary/
   ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
   outside vendor dirs is zero (gate `.dev/tests/unit/raw-buttons.test.ts`).
   `plain` + `size="none"` is for cards/tiles/rows/canvas controls whose
   form is not button chrome; layout stays in className.
 - Discoverability (UX §2): visible tab-group "+" menu, command palette
   and context View → Panels all enumerate `panelCatalogueIds()`
-  (`src/lib/discoverability/`); the MRU switcher lists open panels plus
+  (`packages/client/src/lib/discoverability/`); the MRU switcher lists open panels plus
   closed file/agent/table/site recents with favourites first
-  (`src/lib/switcher/`, tables/sites recorded at `requestDbTable` /
+  (`packages/client/src/lib/switcher/`, tables/sites recorded at `requestDbTable` /
   `openBrowserTab`, private tabs never record).
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
@@ -198,11 +198,11 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
-  motion (dock magnification, icons) via `src/lib/motion-preference.ts`
+  motion (dock magnification, icons) via `packages/client/src/lib/motion-preference.ts`
   (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
-  instant. UX foundations (`src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `.dev/scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `.dev/tests/unit/ux-foundations.test.ts`.
+  instant. UX foundations (`packages/client/src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`packages/client/src/lib/pixel-snap/`), touch/density reaching panel controls (audit `.dev/scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `.dev/tests/unit/ux-foundations.test.ts`.
 - react-colorful picker everywhere colours are edited (the one colour input). Files/Source Control tab and sidebar views share unified components.
 - Secrets stay out of chat: per-user API keys live in Keychain, encrypted
   per user; `.env` holds server secrets only and `.env` files are 403 via
@@ -217,7 +217,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   inventories in `.agents/notes/requirements/parity-status.md` (editor parity
   checklist work lives in PLAN BACKLOG; everything else is TODO). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
-  `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `src/lib/blender/`;
+  `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `packages/client/src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
   controls (contracts `document-code-merge.md`, `document-content-controls.md` in plans/).
 - **Record the maintainer's Dockflow messages verbatim**:
@@ -232,10 +232,10 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 
 Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); budgets: § Autonomy & gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
 
-- **Dragging writes DOM per frame, commits once**: every drag (windows/tabs/splitters via Dockview, rails, panel sidebars, floating omnibar, lists) goes through `src/lib/drag/begin-pointer-drag.ts` — pointer capture, rAF-coalesced moves writing transform/CSS-var/width straight to the DOM, one settings/state/persist commit on release, `html[data-dragging]` dropping transitions/backdrop-blur/iframe hit-tests. Never `updateSettingsValues`, `setState`, or localStorage per pointermove; Dockview layout-change sync is rAF-coalesced in `layout/blob.ts`.
+- **Dragging writes DOM per frame, commits once**: every drag (windows/tabs/splitters via Dockview, rails, panel sidebars, floating omnibar, lists) goes through `packages/client/src/lib/drag/begin-pointer-drag.ts` — pointer capture, rAF-coalesced moves writing transform/CSS-var/width straight to the DOM, one settings/state/persist commit on release, `html[data-dragging]` dropping transitions/backdrop-blur/iframe hit-tests. Never `updateSettingsValues`, `setState`, or localStorage per pointermove; Dockview layout-change sync is rAF-coalesced in `layout/blob.ts`.
 - **Interaction latency beats load time.** Shell re-renders stay off the keystroke path: subscriptions are per-key/per-slice (`useSetting` snapshots the value, Zustand selectors select primitives), list rows memoized (chat messages), server search debounced, typing state local.
-- **No heavy imports in the shell.** Panels, dialogs and palette are `lazy()` + idle-prefetched (`prefetchPanelsOnIdle` in `src/lib/layout.ts`); Monaco/mermaid/pdf/tiptap/xyflow/xterm/scramjet live only in panel chunks, their CSS imported by the panel, never index.css.
-- **Barrel imports are guilty until proven tree-shaken.** `simple-icons` pulls its whole icon set — use the `src/lib/brand-icons.ts` subset. `lucide-animated` is a barrel without `sideEffects:false` (rspack rule in rsbuild.config.ts marks it). Check any new icon/component library the same way before adopting.
+- **No heavy imports in the shell.** Panels, dialogs and palette are `lazy()` + idle-prefetched (`prefetchPanelsOnIdle` in `packages/client/src/lib/layout.ts`); Monaco/mermaid/pdf/tiptap/xyflow/xterm/scramjet live only in panel chunks, their CSS imported by the panel, never index.css.
+- **Barrel imports are guilty until proven tree-shaken.** `simple-icons` pulls its whole icon set — use the `packages/client/src/lib/brand-icons.ts` subset. `lucide-animated` is a barrel without `sideEffects:false` (rspack rule in rsbuild.config.ts marks it). Check any new icon/component library the same way before adopting.
 - **Tailwind scans vendor dirs by default** — hairline/react-bits are `@source not` in index.css with explicit `@source` lines for used hairline components; add a line when adopting another.
 - Query defaults: staleTime 30 s, no refetch-on-focus; live surfaces opt in explicitly. Server does processing (rule above); client echoes optimistically and reconciles diffs.
 - Dev: Rsbuild `lazyCompilation` + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
@@ -247,8 +247,8 @@ Architecture reference detail: [`.agents/notes/requirements/architecture.md`](no
 Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requirements/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
-  `src/server/workspace-path.ts` (requested + symlink-resolved targets,
-  `.env*` refused) and `src/server/upstream-url.ts` (per-hop SSRF policy)
+  `packages/server/src/workspace-path.ts` (requested + symlink-resolved targets,
+  `.env*` refused) and `packages/server/src/upstream-url.ts` (per-hop SSRF policy)
   are the only implementations; wisp-js options stay fixed strict;
   terminal PTY env is an allowlist; `data/`, `.git/`, `.postgres-data/`
   are refused + hidden; built-in DB internal tables stay hidden unless
@@ -257,7 +257,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   Checks: `.dev/scripts/security-smoke.ts`.
 - **Caps before buffering, one upstream fetch:** every server body read
   goes through `readBodyWithCap`; `fetchUpstream`
-  (`src/server/fetch-upstream.ts`) is the one upstream fetch (manual
+  (`packages/server/src/fetch-upstream.ts`) is the one upstream fetch (manual
   redirects, per-hop SSRF guard, credentials stripped on origin change/
   downgrade, declared content-length refused pre-read); request bodies
   capped at the edge; base64 length-checked pre-decode.

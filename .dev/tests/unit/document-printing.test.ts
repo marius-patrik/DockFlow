@@ -12,7 +12,7 @@ import {
   printToPdfOptions,
   printWhatContent,
   scaleToPaperPercent,
-} from '../../../src/lib/document/printing';
+} from '../../../packages/client/src/lib/document/printing';
 
 const sections = [
   { startPage: 1, pageCount: 3 },

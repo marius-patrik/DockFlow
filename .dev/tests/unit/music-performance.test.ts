@@ -9,9 +9,9 @@ import {
   preloadDecision,
   scanProgress,
   searchMusicIndex,
-} from '../../../src/lib/music-performance';
-import { scrollTopForIndex } from '../../../src/lib/perf/scroll-top-for-index';
-import { virtualWindow } from '../../../src/lib/perf/virtual-window';
+} from '../../../packages/client/src/lib/music-performance';
+import { scrollTopForIndex } from '../../../packages/client/src/lib/perf/scroll-top-for-index';
+import { virtualWindow } from '../../../packages/client/src/lib/perf/virtual-window';
 
 describe('virtualWindow', () => {
   test('100k rows render only the visible window plus overscan', () => {

@@ -6,8 +6,8 @@ import {
   normalizeVolume,
   volumeSlice,
   volumeStatistics,
-} from '../../../src/lib/blender/evaluate-volume';
-import { meshStatistics } from '../../../src/lib/blender/mesh-operators';
+} from '../../../packages/client/src/lib/blender/evaluate-volume';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
 
 describe('volume objects', () => {
   test('fog preset thresholds to the exact domain box', () => {

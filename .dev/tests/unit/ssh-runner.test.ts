@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import type { SshBootstrapPlan } from '../../../src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import type { SshBootstrapPlan } from '../../../packages/client/src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
 import {
   forgetKnownHostKey,
   knownHostKeyFingerprint,
   loadKnownHostKeys,
   trustKnownHostKey,
-} from '../../../src/lib/remote-servers/ssh-login/known-host-keys';
-import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../src/lib/remote-servers/ssh-login/ssh-login-settings';
+} from '../../../packages/client/src/lib/remote-servers/ssh-login/known-host-keys';
+import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-login-settings';
 import {
   argvWithTrustedHostKey,
   createTauriSshRunner,
   deriveLocalForwardPort,
   tunnelFailureResult,
-} from '../../../src/lib/remote-servers/ssh-login/ssh-runner';
+} from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-runner';
 
 const FP = 'SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCD';
 const FP2 = 'SHA256:ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcd';

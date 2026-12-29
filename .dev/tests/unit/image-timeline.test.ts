@@ -18,7 +18,7 @@ import {
   tweenFrames,
   type VideoClip,
   validateDataSets,
-} from '../../../src/lib/image-timeline';
+} from '../../../packages/client/src/lib/image-timeline';
 
 let seq = 0;
 const makeId = () => `id-${++seq}`;

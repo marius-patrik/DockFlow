@@ -23,8 +23,8 @@ import {
   solarizeFilter,
   surfaceBlur,
   unsharpMask,
-} from '../../../src/lib/image-filters';
-import { filtersProbe, verifyFilters } from '../../../src/server/image-filters-verify';
+} from '../../../packages/client/src/lib/image-filters';
+import { filtersProbe, verifyFilters } from '../../../packages/server/src/image-filters-verify';
 
 function scene() {
   const img = makeImage(16, 16, 40);

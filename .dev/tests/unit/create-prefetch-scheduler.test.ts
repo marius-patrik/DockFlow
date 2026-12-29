@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createPrefetchScheduler } from '../../../src/lib/create-prefetch-scheduler';
+import { createPrefetchScheduler } from '../../../packages/client/src/lib/create-prefetch-scheduler';
 
 function harness(queue: string[], heavy: string[] = [], deferHeavy = true) {
   const idleQueue: Array<() => void> = [];

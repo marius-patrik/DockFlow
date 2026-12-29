@@ -22,7 +22,7 @@ The centre recorded every toast `add` verbatim and nothing else:
 
 ## Contract
 
-- **Pure upsert** in `src/lib/notifications.ts`:
+- **Pure upsert** in `packages/client/src/lib/notifications.ts`:
   `upsertNotification(list, record, cap)` keys records by toast id.
   A changed title/description/type replaces the existing record,
   moves it to the front and marks it unread again; an identical

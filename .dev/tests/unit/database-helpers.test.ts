@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { isInternalTable } from '../../../src/server/database/is-internal-table';
-import { publicConnection } from '../../../src/server/database/public-connection';
+import { isInternalTable } from '../../../packages/server/src/database/is-internal-table';
+import { publicConnection } from '../../../packages/server/src/database/public-connection';
 
 describe('database helpers', () => {
   test('internal tables are matched case-insensitively', () => {

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { paintColorAt } from '../../../src/lib/illustrator/appearance';
+import { paintColorAt } from '../../../packages/client/src/lib/illustrator/appearance';
 import {
   createDocument,
   normalizePaint,
   type VectorNode,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   applyPatternToSelection,
   builtinPatternLibraries,
@@ -18,8 +18,8 @@ import {
   patternPlacements,
   transformPatternOnly,
   updatePatternSwatch,
-} from '../../../src/lib/illustrator/patterns';
-import { exportSvg, importSvg } from '../../../src/lib/illustrator/svg';
+} from '../../../packages/client/src/lib/illustrator/patterns';
+import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
 
 function rect(id: string, x = 0, y = 0): VectorNode {
   return {

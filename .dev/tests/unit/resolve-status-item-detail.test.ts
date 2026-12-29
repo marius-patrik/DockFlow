@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveStatusItemDetail } from '../../../src/lib/resolve-status-item-detail';
+import { resolveStatusItemDetail } from '../../../packages/client/src/lib/resolve-status-item-detail';
 
 describe('resolveStatusItemDetail', () => {
   test('detail rows explain the item, title falls back to the label', () => {

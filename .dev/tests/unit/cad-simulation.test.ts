@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { PHYSICAL_MATERIAL_LIBRARY } from '../../../src/lib/cad/materials';
+import { PHYSICAL_MATERIAL_LIBRARY } from '../../../packages/client/src/lib/cad/materials';
 import {
   fatigueLifeCycles,
   pointInMesh,
   principalStresses,
   probeResult,
   solveSimulation,
-} from '../../../src/lib/cad/simulation';
-import type { CadSimulationStudy } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/simulation';
+import type { CadSimulationStudy } from '../../../packages/client/src/lib/cad-types';
 
 const v = [
   [0, 0, 0],

@@ -42,12 +42,14 @@ describe('verify shard partition', () => {
 describe('docs-only classification', () => {
   test('all-Markdown change is docs-only', () => {
     expect(isDocsOnly(['.agents/PLAN.md'])).toBe(true);
-    expect(isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'src/lib/AGENTS.md'])).toBe(true);
+    expect(
+      isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'packages/client/src/lib/AGENTS.md']),
+    ).toBe(true);
   });
 
   test('any non-Markdown file, or no files, is full CI', () => {
     expect(isDocsOnly([])).toBe(false);
-    expect(isDocsOnly(['README.md', 'src/lib/x.ts'])).toBe(false);
+    expect(isDocsOnly(['README.md', 'packages/client/src/lib/x.ts'])).toBe(false);
     expect(isDocsOnly(['.github/workflows/ci.yml'])).toBe(false);
     expect(isDocsOnly(['docs/diagram.png'])).toBe(false);
     expect(isDocsOnly(['notes.md.txt'])).toBe(false);
@@ -63,7 +65,7 @@ describe('docs-only classification', () => {
 });
 
 describe('behind-base classification', () => {
-  const base = { eventName: 'pull_request', files: ['src/x.ts'], symlink: false };
+  const base = { eventName: 'pull_request', files: ['packages/client/src/x.ts'], symlink: false };
   test('behind/diverged PR heads skip heavy shards', () => {
     expect(classifyCompare({ ...base, status: 'behind' }).behind).toBe(true);
     expect(classifyCompare({ ...base, status: 'diverged' }).behind).toBe(true);

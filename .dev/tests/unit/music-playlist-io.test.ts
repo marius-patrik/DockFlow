@@ -5,7 +5,7 @@ import {
   normalizeForMatch,
   parsePlaylistFile,
   resolvePlaylistLocation,
-} from '../../../src/lib/music-playlist-io';
+} from '../../../packages/client/src/lib/music-playlist-io';
 import {
   dedupeTrackIds,
   exportPlaylistPls,
@@ -14,7 +14,7 @@ import {
   mergeTrackIds,
   playlistStats,
   sortPlaylistTracks,
-} from '../../../src/lib/music-playlist-tools';
+} from '../../../packages/client/src/lib/music-playlist-tools';
 
 const library = [
   {

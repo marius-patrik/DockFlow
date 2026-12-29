@@ -4,7 +4,7 @@ import {
   emptySchematic,
   type PlacedSymbol,
   type Schematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   clipboardCounts,
   clipboardToText,
@@ -13,8 +13,8 @@ import {
   dragSelection,
   parseClipboardText,
   pasteClipboard,
-} from '../../../src/lib/kicad/schematic-clipboard';
-import type { SymbolDef } from '../../../src/lib/kicad/symbol-library';
+} from '../../../packages/client/src/lib/kicad/schematic-clipboard';
+import type { SymbolDef } from '../../../packages/client/src/lib/kicad/symbol-library';
 
 function symbol(partial: Partial<PlacedSymbol>): PlacedSymbol {
   return {

@@ -7,7 +7,7 @@ import {
   extensionOf,
   imageSequencePlan,
   VIDEO_CONTAINERS,
-} from '../../../src/lib/video-containers';
+} from '../../../packages/client/src/lib/video-containers';
 
 describe('video containers (slice 37, §2)', () => {
   test('catalogue covers every §2 family and extension', () => {

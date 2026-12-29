@@ -1,16 +1,42 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": [
-    "src/index.tsx",
-    "src/server/index.ts",
-    "src/server/acp/mock-agent.ts",
-    "src/panels/*.tsx",
-    ".dev/scripts/*.ts",
-    ".dev/tests/**/*.test.ts",
-    "rsbuild.config.ts",
-    "drizzle.config.ts"
+  "ignore": [
+    "packages/client/src/components/hairline/**",
+    "packages/client/src/components/react-bits/**",
+    "packages/client/src/rsbuild-env.d.ts"
   ],
-  "ignore": ["src/components/hairline/**", "src/components/react-bits/**", "src/rsbuild-env.d.ts"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        ".dev/scripts/*.ts",
+        ".dev/tests/**/*.test.ts",
+        "rsbuild.config.ts",
+        "drizzle.config.ts"
+      ],
+      "project": [
+        ".dev/scripts/*.ts",
+        ".dev/tests/**/*.ts"
+      ]
+    },
+    "packages/client": {
+      "entry": [
+        "src/index.tsx",
+        "src/panels/*.tsx"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
+    },
+    "packages/server": {
+      "entry": [
+        "src/index.ts",
+        "src/acp/mock-agent.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
+    }
+  },
   "ignoreDependencies": [
     "tailwindcss",
     "@tailwindcss/postcss",
@@ -49,9 +75,11 @@
     "@better-auth/cli",
     "@types/matter-js",
     "@types/three",
-    "tw-animate-css"
+    "tw-animate-css",
+    "clipper2-wasm"
   ],
-  "project": ["src/**/*.{ts,tsx}", ".dev/scripts/*.ts", ".dev/tests/**/*.ts"],
   "ignoreExportsUsedInFile": true,
-  "ignoreBinaries": ["useradd"]
+  "ignoreBinaries": [
+    "useradd"
+  ]
 }

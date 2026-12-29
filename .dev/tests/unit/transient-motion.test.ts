@@ -4,7 +4,7 @@ import {
   resolveEditorCursorBlinking,
   resolveEditorCursorStyle,
   resolveTransientMotion,
-} from '../../../src/lib/transient-motion';
+} from '../../../packages/client/src/lib/transient-motion';
 
 describe('transient motion tokens', () => {
   test('valid choices pass, junk falls back per layer', () => {

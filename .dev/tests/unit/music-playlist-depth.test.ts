@@ -16,8 +16,8 @@ import {
   sortWithUndo,
   trashState,
   versionDiff,
-} from '../../../src/lib/music-playlist-depth';
-import type { ExportableTrack } from '../../../src/lib/music-playlist-tools';
+} from '../../../packages/client/src/lib/music-playlist-depth';
+import type { ExportableTrack } from '../../../packages/client/src/lib/music-playlist-tools';
 
 let nextId = 1;
 function track(patch: Partial<ExportableTrack & { favourite?: boolean }>) {

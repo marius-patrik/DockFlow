@@ -19,7 +19,7 @@ describe('window title element (STYLING-ENGINE §L)', () => {
     expect(
       resolveWindowTitleText({
         template: '${activeEditorShort} — ${appName}',
-        activeFilePath: 'src/index.ts',
+        activeFilePath: 'packages/client/src/index.ts',
         activePanelTitle: 'Code',
       }),
     ).toBe('index.ts — Dockflow');
@@ -33,13 +33,15 @@ describe('window title element (STYLING-ENGINE §L)', () => {
     expect(def?.allowedRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
     expect(def?.settingsKeys).toEqual(['window.title']);
     expect(def?.defaultFlexGrow).toBe(1);
-    expect(read('src/components/shell-elements.tsx')).toContain(
+    expect(read('packages/client/src/components/shell-elements.tsx')).toContain(
       "'window-title': WindowTitleElement",
     );
   });
 
   test('title vars registered with stock defaults in generated CSS', () => {
-    const css = read('src/theme-defaults.generated.css') + read('src/index.css');
+    const css =
+      read('packages/client/src/theme-defaults.generated.css') +
+      read('packages/client/src/index.css');
     const names = [
       '--window-title-align',
       '--window-title-font',
@@ -77,9 +79,9 @@ describe('window title element (STYLING-ENGINE §L)', () => {
   });
 });
 
-import { buildFaviconSvg } from '../../../src/lib/window-title/build-favicon-svg';
-import { buildWindowTitle } from '../../../src/lib/window-title/build-window-title';
-import { countDirtyFiles } from '../../../src/lib/window-title/count-dirty-files';
+import { buildFaviconSvg } from '../../../packages/client/src/lib/window-title/build-favicon-svg';
+import { buildWindowTitle } from '../../../packages/client/src/lib/window-title/build-window-title';
+import { countDirtyFiles } from '../../../packages/client/src/lib/window-title/count-dirty-files';
 
 describe('window title', () => {
   test('panel, workspace, app — dirty dot only when unsaved', () => {

@@ -7,7 +7,7 @@ import {
   removeSavedReply,
   subIssueProgress,
   upsertSavedReply,
-} from '../../../src/lib/github-issue-relations';
+} from '../../../packages/client/src/lib/github-issue-relations';
 
 const current = { owner: 'acme', repo: 'app' };
 

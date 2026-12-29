@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard, parseBoard, serializeBoard } from '../../../src/lib/kicad/board';
+import {
+  type Board,
+  emptyBoard,
+  parseBoard,
+  serializeBoard,
+} from '../../../packages/client/src/lib/kicad/board';
 import {
   copyZoneSettings,
   createZone,
@@ -16,7 +21,7 @@ import {
   type ZoneClipper,
   zoneDrc,
   zoneManager,
-} from '../../../src/lib/kicad/zones';
+} from '../../../packages/client/src/lib/kicad/zones';
 
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';
 const clipperModule = (await import(clipperSpecifier)) as {

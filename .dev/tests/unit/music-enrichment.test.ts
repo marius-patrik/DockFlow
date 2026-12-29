@@ -18,7 +18,7 @@ import {
   releaseVariantKind,
   toggleFollowedArtist,
   trackPopularity,
-} from '../../../src/lib/music-enrichment';
+} from '../../../packages/client/src/lib/music-enrichment';
 
 function track(partial: Partial<EnrichmentTrack> & { id: number }): EnrichmentTrack {
   return {

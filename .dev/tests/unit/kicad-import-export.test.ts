@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, instantiateFootprint, netIdFor } from '../../../src/lib/kicad/board';
+import {
+  emptyBoard,
+  instantiateFootprint,
+  netIdFor,
+} from '../../../packages/client/src/lib/kicad/board';
 import {
   applyNetlistToBoard,
   detectForeignFormat,
@@ -13,7 +17,7 @@ import {
   parseEagleRot,
   parseNetlist,
   reportText,
-} from '../../../src/lib/kicad/import-export';
+} from '../../../packages/client/src/lib/kicad/import-export';
 import {
   exportBoardDxf,
   exportBoardSvg,
@@ -24,9 +28,9 @@ import {
   importIdf,
   importImageGraphic,
   importStepOutline,
-} from '../../../src/lib/kicad/interchange';
-import { compileNets, emptySchematic } from '../../../src/lib/kicad/schematic';
-import { exportNetlist } from '../../../src/lib/kicad/schematic-checks';
+} from '../../../packages/client/src/lib/kicad/interchange';
+import { compileNets, emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
+import { exportNetlist } from '../../../packages/client/src/lib/kicad/schematic-checks';
 
 const EAGLE_SCH = `<?xml version="1.0" encoding="utf-8"?>
 <eagle version="9.6.2"><drawing><schematic>

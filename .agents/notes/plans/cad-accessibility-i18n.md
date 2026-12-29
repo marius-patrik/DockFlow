@@ -24,16 +24,16 @@ interface CadAccessibilityState {
 }
 ```
 
-Bounded zod in `src/server/cad-input.ts` (`accessibilityInput`), so the
+Bounded zod in `packages/server/src/cad-input.ts` (`accessibilityInput`), so the
 state survives document save/load. Junk-tolerant normalisation in the
 pure engine repairs unknown palettes/motion, clamps text scale, trims
 and caps alt text, drops non-string record values.
 
-## Pure engine — `src/lib/cad/accessibility.ts`
+## Pure engine — `packages/client/src/lib/cad/accessibility.ts`
 
 No DOM; panel, server procedures and tests share it. Contrast maths,
 colour-blind palettes and the roving-list keyboard model are reused
-from `src/lib/music-accessibility.ts` (one implementation app-wide).
+from `packages/client/src/lib/music-accessibility.ts` (one implementation app-wide).
 
 - State descriptors: every modelling state (fully/under-constrained,
   redundant, conflicting, error, warning, suppressed, hidden, driven)

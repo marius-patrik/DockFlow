@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { whatsNewBadgeAfterHelpOpen } from '../../../src/lib/help/whats-new-badge-after-help-open';
+import { whatsNewBadgeAfterHelpOpen } from '../../../packages/client/src/lib/help/whats-new-badge-after-help-open';
 
 describe('whatsNewBadgeAfterHelpOpen (TODO row 51)', () => {
   test('opening What’s new clears the unseen badge in-session', () => {

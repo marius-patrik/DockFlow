@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { firstSuccessVerdict } from '../../../src/lib/measurement/first-success-verdict';
-import { parseChecklistSections } from '../../../src/lib/measurement/parse-checklist-sections';
-import { productionBarVerdict } from '../../../src/lib/measurement/production-bar-verdict';
+import { firstSuccessVerdict } from '../../../packages/client/src/lib/measurement/first-success-verdict';
+import { parseChecklistSections } from '../../../packages/client/src/lib/measurement/parse-checklist-sections';
+import { productionBarVerdict } from '../../../packages/client/src/lib/measurement/production-bar-verdict';
 
 const COMPLETE = [
   '## 1. First run & onboarding\n- [x] a\n',

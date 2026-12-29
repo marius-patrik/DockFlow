@@ -4,7 +4,7 @@ import {
   earClip,
   signedArea,
   triangulateRings,
-} from '../../../src/components/illustrator/webgpu-renderer/part-01';
+} from '../../../packages/client/src/components/illustrator/webgpu-renderer/part-01';
 
 const square = [
   { x: 0, y: 0 },

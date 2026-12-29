@@ -16,7 +16,7 @@ import {
   sceneChapters,
   searchTranscript,
   validateClip,
-} from '../../../src/lib/video-more';
+} from '../../../packages/client/src/lib/video-more';
 
 const VTT = `WEBVTT
 

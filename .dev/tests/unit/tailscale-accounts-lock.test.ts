@@ -3,8 +3,8 @@ import {
   parseTailscaleAccounts,
   parseTailscaleLockStatus,
   routeApproval,
-} from '../../../src/lib/tailscale/parse-accounts-lock';
-import { parseTailscaleStatus } from '../../../src/lib/tailscale/parse-tailscale-status';
+} from '../../../packages/client/src/lib/tailscale/parse-accounts-lock';
+import { parseTailscaleStatus } from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
 
 describe('tailscale accounts/lock/route-approval (slice 4)', () => {
   test('switch --list table with current marker', () => {

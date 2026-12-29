@@ -17,7 +17,7 @@ Positive contract: this document states what the system does.
   isolation when it lands; until then the bridge contract below is the
   boundary for every secret release.
 
-## Frame registry contract (`src/lib/browser-frame-registry.ts`)
+## Frame registry contract (`packages/client/src/lib/browser-frame-registry.ts`)
 
 - Each Browser panel registers its iframe with a getter for the panel's
   current navigated URL (`registerBrowserFrame(tabId, iframe, getUrl)`).
@@ -27,7 +27,7 @@ Positive contract: this document states what the system does.
   `url`/`origin`/`host` fields from the page are advisory and get
   replaced by registry values before any validation or release.
 
-## Bridge contract (`src/lib/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`)
+## Bridge contract (`packages/client/src/lib/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`)
 
 - Command ids are `crypto.randomUUID()` values.
 - Command results resolve only when `event.origin === location.origin`
@@ -39,7 +39,7 @@ Positive contract: this document states what the system does.
   travel only through the same-origin document dispatch or an
   origin-pinned `postMessage`.
 
-## Keychain bridge contract (`src/components/keychain/KeychainBridgeHost.tsx`)
+## Keychain bridge contract (`packages/client/src/components/keychain/KeychainBridgeHost.tsx`)
 
 - The host mounts once in the shell (lazy chunk) and owns every
   page→vault request: legacy `dockflow-keychain` postMessages and
@@ -61,7 +61,7 @@ Positive contract: this document states what the system does.
      save-login).
 - Responses post to the requesting frame with
   `targetOrigin: location.origin`.
-- Host matching (`src/lib/keychain-autofill.ts`): exact host, or page
+- Host matching (`packages/client/src/lib/keychain-autofill.ts`): exact host, or page
   host is a subdomain of the item host. Sibling subdomains and reverse
   subdomain relations stay unmatched. Hosts normalise through `URL`
   (IDNA, case, trailing dot). The public-suffix set covers common

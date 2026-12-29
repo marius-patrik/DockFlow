@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { collectFormErrors } from '../../../src/lib/form-errors/collect-form-errors';
-import { firstFormErrorFieldId } from '../../../src/lib/form-errors/first-form-error-field-id';
+import { collectFormErrors } from '../../../packages/client/src/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '../../../packages/client/src/lib/form-errors/first-form-error-field-id';
 
 describe('collectFormErrors', () => {
   test('keeps real errors in field order, trimmed', () => {

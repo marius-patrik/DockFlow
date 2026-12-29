@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTrashRetentionDays } from '../../../src/lib/trash-retention/resolve-trash-retention-days';
-import { isTrashExpired } from '../../../src/server/file-trash/is-trash-expired';
+import { resolveTrashRetentionDays } from '../../../packages/client/src/lib/trash-retention/resolve-trash-retention-days';
+import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 
 const DAY = 24 * 60 * 60 * 1000;
 

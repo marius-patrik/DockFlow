@@ -14,8 +14,8 @@ import {
   replacePicture,
   STOCK_IMAGES,
   searchStockImages,
-} from '../../../src/lib/slide-insert';
-import { blankDeck } from '../../../src/lib/slide-model';
+} from '../../../packages/client/src/lib/slide-insert';
+import { blankDeck } from '../../../packages/client/src/lib/slide-model';
 
 const deck = blankDeck();
 

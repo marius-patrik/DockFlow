@@ -28,7 +28,7 @@ the strongest first-run demonstration of the customisation system.
   cards are manifest data (`label`/`description`) over one shared
   component. Activation does not change `userProfiles`, so no
   profile-folder sync is needed.
-- **Pure ordering logic** in `src/lib/profile-picker/`
+- **Pure ordering logic** in `packages/client/src/lib/profile-picker/`
   (one function per file): `buildProfilePicker` orders the six
   built-ins canonically (Dockflow, VS Code, Claude, ChatGPT, macOS,
   Windows), then user profiles in their stored order, dedupes by

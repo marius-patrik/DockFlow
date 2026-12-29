@@ -3,7 +3,7 @@ import {
   DENSITY_SURFACES,
   resolveSurfaceDensity,
   surfaceDensityKey,
-} from '../../../src/lib/density/resolve-surface-density';
+} from '../../../packages/client/src/lib/density/resolve-surface-density';
 
 describe('resolveSurfaceDensity', () => {
   test('keeps the three densities', () => {

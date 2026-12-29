@@ -169,15 +169,15 @@ only if affected/cached runs measurably matter.
 | Today | Target |
 | --- | --- |
 | `apps/native` | stays |
-| `src/App.tsx`, `src/index.*`, `src/store`, `src/hooks`, panel registry, `rsbuild.config.ts`, `public/` | `packages/client` |
-| `src/server/**`, `src/db/**`, `drizzle.config.ts` | `packages/server` (db inside) |
-| `src/components/**` (shell, ui primitives, vendor hairline/react-bits), `src/lib/**` shared (shell layout, theme/settings engine, contracts/zod, i18n init, toolbar/context/keybinding registries) | `packages/lib` |
-| `src/panels/<X>Panel*` + `src/lib/<domain>/**` + `src/server/<domain>*` + domain components | `plugins/<domain>` (`components/` + `functions/`) |
-| `.data/resourcepacks/<pack>` + `src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) |
+| `packages/client/src/App.tsx`, `packages/client/src/index.*`, `packages/client/src/store`, `packages/client/src/hooks`, panel registry, `rsbuild.config.ts`, `public/` | `packages/client` |
+| `packages/server/src/**`, `packages/client/src/db/**`, `drizzle.config.ts` | `packages/server` (db inside) |
+| `packages/client/src/components/**` (shell, ui primitives, vendor hairline/react-bits), `packages/client/src/lib/**` shared (shell layout, theme/settings engine, contracts/zod, i18n init, toolbar/context/keybinding registries) | `packages/lib` |
+| `packages/client/src/panels/<X>Panel*` + `packages/client/src/lib/<domain>/**` + `packages/server/src/<domain>*` + domain components | `plugins/<domain>` (`components/` + `functions/`) |
+| `.data/resourcepacks/<pack>` + `packages/client/src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) |
 | `.dev/scripts/`, `.dev/ops/`, `.dev/tests/acceptance`, `.agents/` | stay root |
 
 Plugin inventory (24) covers every current panel
-(`PANEL_IDS` in `src/lib/layout/panel-ids.ts`): explorer
+(`PANEL_IDS` in `packages/client/src/lib/layout/panel-ids.ts`): explorer
 (files), git, forge (github), diagram (flow), database
 (data), agent, browser, keychain, document, image, slide,
 sheet, vector (illustrator), terminal, code (Monaco +
@@ -189,7 +189,7 @@ explorer/omnibar surfaces, not panels, so they live in
 those plugins (or `lib` when shared), not as plugins.
 Anything not in a plugin, client, server, or lib does not
 exist: the phase-0 inventory script must account for 100% of
-`src/` files before the first move, and its unmapped count is
+`packages/client/src/` files before the first move, and its unmapped count is
 a gate that only shrinks.
 
 ## Migration (strangler, each step shippable)
@@ -208,7 +208,7 @@ zero + client tested); inside the programme, short
 announced windows cover steps 1 and 5, other work keeps
 landing, and plugin extraction rides touch order.
 
-0. **Prep, no moves.** Inventory script mapping every `src/`
+0. **Prep, no moves.** Inventory script mapping every `packages/client/src/`
    file to its target package (unmapped = 0 required);
    baselines recorded (bundle JS/CSS, typecheck time/memory,
    verify duration, MCP tool count, panel list); import
@@ -234,11 +234,11 @@ landing, and plugin extraction rides touch order.
    shell each substep.
 3. **`resourcepacks/*`.** Move `.data/resourcepacks/<pack>`
    to root `resourcepacks/<pack>` as packages; split
-   `src/i18n` strings into the dockflow pack, other packs
+   `packages/client/src/i18n` strings into the dockflow pack, other packs
    inherit via fallback until they override. Profile loading
    resolves by package exports, not relative paths. Pack ids
    and persisted keys unchanged.
-4. **`packages/server`.** `src/server` + `src/db` move;
+4. **`packages/server`.** `packages/server/src` + `packages/client/src/db` move;
    entry point, drizzle config, .dev/ops/host paths updated;
    MCP tool count before = after; health + one procedure per
    domain verified. Native deps (pg, sharp, dugite,
@@ -258,7 +258,7 @@ landing, and plugin extraction rides touch order.
    3d/cad/pcb (WASM/native workers, parity checklists).
    Each extraction moves panel + domain lib + domain server
    procedures together — a plugin is never half-moved.
-7. **Cleanup.** `@/` alias deleted, shims at zero, `src/`
+7. **Cleanup.** `@/` alias deleted, shims at zero, `packages/client/src/`
    gone, boundary baseline zero for client/server/keychain
    edges, Knip ignores shrunk, docs/AGENTS/PRD updated.
 8. **Phase 2, separate approval.** Task-runner spike,
@@ -388,7 +388,7 @@ step-4 server move does not strand it.
 - Clean-checkout `bun install`; dev stack, health, headless
   panels, e2e green; desktop live client loads; native
   build verified on Mac/CI.
-- Tree exactly as decided; `src/` and `@/` gone; every file
+- Tree exactly as decided; `packages/client/src/` and `@/` gone; every file
   accounted for by the inventory gate.
 - Per-package affected typecheck works; full typecheck no
   longer OOMs under normal parallel load (measured).

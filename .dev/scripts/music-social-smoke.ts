@@ -13,7 +13,7 @@ import {
   shareAccess,
   shareCardSvg,
   topArtists,
-} from '../../src/lib/music-social';
+} from '../../packages/client/src/lib/music-social';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -86,7 +86,7 @@ check(
   `${meta.width}x${meta.height}`,
 );
 
-const { musicSocialProcedures } = await import('../../src/server/music-social');
+const { musicSocialProcedures } = await import('../../packages/server/src/music-social');
 const expected = [
   'socialProfile',
   'updateSocialProfile',

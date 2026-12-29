@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { currentPrompt, resolvePrompt } from '../../../src/lib/prompt/prompt-store';
-import { promptText } from '../../../src/lib/prompt/prompt-text';
+import { currentPrompt, resolvePrompt } from '../../../packages/client/src/lib/prompt/prompt-store';
+import { promptText } from '../../../packages/client/src/lib/prompt/prompt-text';
 
 describe('shared prompt dialog queue', () => {
   test('confirm resolves the entered string, empty included', async () => {
@@ -29,16 +29,16 @@ describe('shared prompt dialog queue', () => {
 
   test('migrated rename sites no longer call native window.prompt', () => {
     for (const file of [
-      'src/panels/MusicPanel/music-panel-views.tsx',
-      'src/components/video/VideoPlaylistSection.tsx',
-      'src/components/github/refs/part-01.tsx',
-      'src/components/illustrator/SelectionPanel.tsx',
+      'packages/client/src/panels/MusicPanel/music-panel-views.tsx',
+      'packages/client/src/components/video/VideoPlaylistSection.tsx',
+      'packages/client/src/components/github/refs/part-01.tsx',
+      'packages/client/src/components/illustrator/SelectionPanel.tsx',
     ]) {
       const source = readFileSync(file, 'utf8');
       expect(source).not.toContain('window.prompt');
       expect(source).toContain('promptText');
     }
-    const app = readFileSync('src/App.tsx', 'utf8');
+    const app = readFileSync('packages/client/src/App.tsx', 'utf8');
     expect(app).toContain('<PromptDialogHost />');
   });
 });

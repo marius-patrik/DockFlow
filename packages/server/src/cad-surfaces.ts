@@ -1,0 +1,89 @@
+import {
+  resolveExtend,
+  resolvePatch,
+  resolveRuled,
+  resolveSweepSurface,
+  resolveTrim,
+  surfaceCatalogue,
+} from '@dockflow/client/lib/cad/surfaces';
+import { z } from 'zod';
+import { num } from './cad-input';
+import { protectedProcedure } from './procedure';
+
+/**
+ * Surface creation + boundary editing procedures (Fusion parity §5,
+ * slice 32; contract .agents/notes/plans/cad-surfaces.md): catalogue and
+ * feature resolution. Auto-MCP (dockflow_cad_surface_*).
+ */
+
+const vec3 = z.tuple([num, num, num]);
+const polyline = z.array(vec3).max(1000);
+const featureId = z.string().min(1).max(100);
+
+/** Spread into cad.surface (creation half; analysis lives in
+ * cad-surface.ts, whose catalogue keeps the plain name). */
+export const cadSurfaceCreationProcedures = {
+  creationCatalogue: protectedProcedure.query(() => surfaceCatalogue()),
+  resolveSweep: protectedProcedure
+    .input(
+      z.object({
+        profile: polyline.optional(),
+        sketchId: featureId.optional(),
+        path: polyline,
+        rails: z.array(polyline).max(2).optional(),
+        orientation: z.enum(['tangent', 'fixed']).optional(),
+      }),
+    )
+    .query(({ input }) => resolveSweepSurface(input)),
+  resolvePatch: protectedProcedure
+    .input(
+      z.object({
+        boundary: polyline.optional(),
+        edgeConditions: z
+          .array(z.enum(['g0', 'g1', 'g2']))
+          .max(1000)
+          .optional(),
+        guides: z.array(polyline).max(16).optional(),
+        guidePoints: polyline.optional(),
+      }),
+    )
+    .query(({ input }) => resolvePatch(input)),
+  resolveRuled: protectedProcedure
+    .input(
+      z.object({
+        edgeA: polyline,
+        edgeB: polyline,
+        directionType: z.enum(['normal', 'tangent', 'sweep']).optional(),
+        direction: vec3.optional(),
+        distance: num.optional(),
+        tangentShift: num.optional(),
+      }),
+    )
+    .query(({ input }) => resolveRuled(input)),
+  resolveTrim: protectedProcedure
+    .input(
+      z.object({
+        tool: z.enum(['curve', 'sketch', 'face', 'plane']),
+        keepSide: z.enum(['inside', 'outside', 'both']).optional(),
+        curve: polyline.optional(),
+        sketchId: featureId.optional(),
+        z: num.optional(),
+        face: z.enum(['top', 'bottom', 'front', 'back', 'left', 'right']).optional(),
+        planePoint: vec3.optional(),
+        planeNormal: vec3.optional(),
+      }),
+    )
+    .query(({ input }) => resolveTrim(input)),
+  resolveExtend: protectedProcedure
+    .input(
+      z.object({
+        edge: z.enum(['north', 'south', 'east', 'west']).optional(),
+        edgePoints: polyline.optional(),
+        distance: num.optional(),
+        toPoint: vec3.optional(),
+        extensionType: z.enum(['natural', 'linear']).optional(),
+        direction: vec3.optional(),
+      }),
+    )
+    .query(({ input }) => resolveExtend(input)),
+};

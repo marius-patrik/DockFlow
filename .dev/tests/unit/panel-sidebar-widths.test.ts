@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolvePanelSidebarWidths } from '../../../src/lib/panel-sidebar/resolve-panel-sidebar-widths';
+import { resolvePanelSidebarWidths } from '../../../packages/client/src/lib/panel-sidebar/resolve-panel-sidebar-widths';
 
 const props = { defaultWidth: 256, minWidth: 160, maxWidth: 560 };
 const unset = { defaultWidth: 0, minWidth: 0, maxWidth: 0 };

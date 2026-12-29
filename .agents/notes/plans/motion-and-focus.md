@@ -23,7 +23,7 @@ system does.
 
 ## Contract
 
-- **Tokens** (`src/index.css` `:root`): `--motion-duration-fast` (120ms,
+- **Tokens** (`packages/client/src/index.css` `:root`): `--motion-duration-fast` (120ms,
   menus/popovers/tooltips), `--motion-duration-base` (180ms, dialogs,
   sheets, sidebar, panel fade), `--motion-duration-slow` (260ms, toast);
   `--motion-ease-standard`, `--motion-ease-emphasized`. New first-party

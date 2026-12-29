@@ -5,8 +5,8 @@ import {
   evaluateSurfaceMesh,
   evaluateSurfacePoint,
   surfaceStatistics,
-} from '../../../src/lib/blender/evaluate-surface';
-import type { BlenderSurface } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/evaluate-surface';
+import type { BlenderSurface } from '../../../packages/client/src/lib/blender/scene-types';
 
 const flatPatch = (): BlenderSurface => {
   const surface = defaultSurface('patch');

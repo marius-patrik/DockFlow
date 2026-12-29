@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { browserFrameName } from '../../../packages/client/src/lib/browser-engine/browser-frame-name';
+import { ASSET_FILES } from '../../../packages/server/src/browser/browser-assets';
+import { fetchErrorStatus } from '../../../packages/server/src/browser/fetch-error-status';
+import { frameFetchResult } from '../../../packages/server/src/browser/frame-fetch-result';
+import { handleBrowserRequest } from '../../../packages/server/src/browser/handle-browser-request';
+import { upstreamFetch } from '../../../packages/server/src/browser/upstream-fetch';
+import { PayloadTooLargeError } from '../../../packages/server/src/read-body-with-cap';
 import rsbuildConfig from '../../../rsbuild.config';
-import { browserFrameName } from '../../../src/lib/browser-engine/browser-frame-name';
-import { ASSET_FILES } from '../../../src/server/browser/browser-assets';
-import { fetchErrorStatus } from '../../../src/server/browser/fetch-error-status';
-import { frameFetchResult } from '../../../src/server/browser/frame-fetch-result';
-import { handleBrowserRequest } from '../../../src/server/browser/handle-browser-request';
-import { upstreamFetch } from '../../../src/server/browser/upstream-fetch';
-import { PayloadTooLargeError } from '../../../src/server/read-body-with-cap';
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -25,7 +25,7 @@ describe('scramjet frame wiring', () => {
   });
 
   test('panel iframe is named', () => {
-    const source = read('src/components/browser/BrowserFrameContent.tsx');
+    const source = read('packages/client/src/components/browser/BrowserFrameContent.tsx');
     expect(source).toContain('name={browserFrameName(tabId)}');
   });
 });
@@ -163,7 +163,7 @@ describe('browser fetch transport framing', () => {
   });
 
   test('server sends no metadata headers; transport parses the frame', () => {
-    const handler = read('src/server/browser/handle-browser-request.ts');
+    const handler = read('packages/server/src/browser/handle-browser-request.ts');
     expect(handler).not.toContain('x-dockflow-headers');
     expect(handler).toContain("'x-dockflow-frame': '1'");
     const transport = read('packages/client/assets/scramjet/transport.js');

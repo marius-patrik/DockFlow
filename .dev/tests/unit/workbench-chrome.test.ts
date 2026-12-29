@@ -98,10 +98,14 @@ describe('workbench chrome settings contract', () => {
 
   test('consumers read the settings (no profile branches)', () => {
     const read = readSourceWithParts;
-    expect(read('src/components/shell-elements.tsx')).toContain('window.menuBarVisibility');
-    expect(read('src/components/Omnibar.tsx')).toContain('window.commandCenter');
-    expect(read('src/components/AppFooter.tsx')).toContain('appearance.statusbarVisible');
-    const tree = read('src/components/FileTree.tsx');
+    expect(read('packages/client/src/components/shell-elements.tsx')).toContain(
+      'window.menuBarVisibility',
+    );
+    expect(read('packages/client/src/components/Omnibar.tsx')).toContain('window.commandCenter');
+    expect(read('packages/client/src/components/AppFooter.tsx')).toContain(
+      'appearance.statusbarVisible',
+    );
+    const tree = read('packages/client/src/components/FileTree.tsx');
     expect(tree).toContain('workbench.treeExpandMode');
     expect(tree).toContain('workbench.listHorizontalScrolling');
     expect(tree).toContain('explorer.incrementalNaming');

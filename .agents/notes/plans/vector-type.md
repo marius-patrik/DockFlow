@@ -15,7 +15,7 @@ variables. Canvas caret/IME/bidi editing and live-text AI/PDF round-trip stay
 open (noted in parity).
 
 ## Contract
-- Engine: `src/lib/illustrator/type-system.ts`, pure, shared client/server.
+- Engine: `packages/client/src/lib/illustrator/type-system.ts`, pure, shared client/server.
   Measure callbacks injected (server HarfBuzz / client estimate), so layout
   decisions are identical both sides.
 - Model additions are optional fields on `TextNode`/`CharacterAttrs`/
@@ -23,7 +23,7 @@ open (noted in parity).
   `keep`, `hyphenation`, `justification`, `composer`, underline colour/offset,
   `fontStyle`); `normalizeDocument` passes them through, old documents load
   unchanged. No schema migration (document JSON).
-- Server: `src/server/illustrator-type.ts` procedures `typeLayout`
+- Server: `packages/server/src/illustrator-type.ts` procedures `typeLayout`
   (area-in-path/wrap/columns/composer line breaking), `typeOp`
   (touch-type, fit-headline, style redefine, variables, wrap make/release),
   `typeCheck` (spellcheck, missing fonts, font status). All auto-MCP via

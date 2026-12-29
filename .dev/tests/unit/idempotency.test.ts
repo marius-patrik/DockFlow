@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { idempotencyKeys } from '../../../src/db/idempotency-schema';
+import { idempotencyKeys } from '../../../packages/client/src/db/idempotency-schema';
 import {
   decideIdempotency,
   hashIdempotentRequest,
   idempotencyExpiry,
   validateIdempotencyClaim,
-} from '../../../src/server/idempotency';
+} from '../../../packages/server/src/idempotency';
 
 const hash = hashIdempotentRequest('{"a":1}');
 const claim = { actorId: 'user-1', key: 'req-1', requestHash: hash };

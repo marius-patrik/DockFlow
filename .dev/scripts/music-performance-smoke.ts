@@ -10,8 +10,8 @@ import {
   buildMusicSearchIndex,
   planScan,
   searchMusicIndex,
-} from '../../src/lib/music-performance';
-import { virtualWindow } from '../../src/lib/perf/virtual-window';
+} from '../../packages/client/src/lib/music-performance';
+import { virtualWindow } from '../../packages/client/src/lib/perf/virtual-window';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -55,10 +55,13 @@ check('bounded cache evicts LRU', cache.get('b') === undefined && cache.stats().
 const plan = planScan(['b.mp3', 'a.mp3', 'c.mp3'], ['a.mp3'], 1);
 check('scan resume plan', plan.remaining.join(',') === 'b.mp3,c.mp3');
 
-const routerSource = await readFile(join(import.meta.dir, '../../src/server/music.ts'), 'utf8');
+const routerSource = await readFile(
+  join(import.meta.dir, '../../packages/server/src/music.ts'),
+  'utf8',
+);
 check('procedures composed into router', routerSource.includes('musicPerformanceProcedures'));
 const serverSource = await readFile(
-  join(import.meta.dir, '../../src/server/music-performance.ts'),
+  join(import.meta.dir, '../../packages/server/src/music-performance.ts'),
   'utf8',
 );
 for (const name of [

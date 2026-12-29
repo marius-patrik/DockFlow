@@ -15,8 +15,8 @@ import {
   type MusicDeviceRecord,
   normalizeDeviceCommand,
   normalizeDeviceState,
-} from '../../src/lib/music-devices';
-import { musicDeviceProcedures } from '../../src/server/music-devices';
+} from '../../packages/client/src/lib/music-devices';
+import { musicDeviceProcedures } from '../../packages/server/src/music-devices';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

@@ -27,7 +27,7 @@ taskbar labels off).
     `when-full` is the Windows combine behaviour: labels show while
     the labelled buttons fit the bar width and hide once the bar is
     full (pure estimate vs measured width).
-- Pure engine `src/lib/dock-recents/` (one function per file):
+- Pure engine `packages/client/src/lib/dock-recents/` (one function per file):
   `resolveDockRecents`, `resolveDockSeparators`,
   `resolveTaskbarLabelsMode`, `taskbarLabelsVisible`.
 - Profile data: macOS ships recents on (count 3, separator `both`);

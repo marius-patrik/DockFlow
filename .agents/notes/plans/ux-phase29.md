@@ -8,7 +8,7 @@ keyboard/autofill contract of every shared text field at once.
 
 ## Problem
 
-The shared `Input` (`src/components/ui/input.tsx`, ~370 call sites)
+The shared `Input` (`packages/client/src/components/ui/input.tsx`, ~370 call sites)
 passes only `type` through. A `type="number"` measurement field gets
 whatever keyboard the browser guesses (on iOS, `numeric` has no
 minus or decimal point), a URL field autocapitalises and
@@ -19,7 +19,7 @@ no-autocorrect behaviour. Individual call sites that remembered
 
 ## Contract
 
-- **Pure engine** `src/lib/input-attributes/` (one function per
+- **Pure engine** `packages/client/src/lib/input-attributes/` (one function per
   file): `resolveInputAttributes({ type, name, id })` returns the
   attribute defaults for the field kind —
   `inputMode`, `autoComplete`, `autoCapitalize`, `autoCorrect`,

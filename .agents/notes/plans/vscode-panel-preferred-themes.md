@@ -52,7 +52,7 @@ walkthroughs) branches.
 
 ## Pure engines
 
-`src/lib/workbench-options/` gains one-function-per-file resolvers:
+`packages/client/src/lib/workbench-options/` gains one-function-per-file resolvers:
 `resolve-panel-alignment` (junk → `justify`) and
 `preferred-profile-for-scheme` (scheme + preferred dark/light +
 active id → profile id to activate, or null). Junk/empty/same-id

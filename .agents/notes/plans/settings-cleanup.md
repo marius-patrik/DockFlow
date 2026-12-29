@@ -38,8 +38,8 @@ Decision: "settings need a big cleanup".
   - `pdf.defaultZoom` -> `document.pdfDefaultZoom`
   - `pdf.invertInDarkMode` -> `document.pdfInvertInDarkMode`
 - Alias migration is one pure function
-  (`src/lib/migrate-setting-keys.ts`, map in
-  `src/lib/setting-key-aliases.ts`) applied at every ingress:
+  (`packages/client/src/lib/migrate-setting-keys.ts`, map in
+  `packages/client/src/lib/setting-key-aliases.ts`) applied at every ingress:
   stored record merge (`mergeWithDefaults`), profile layer documents
   and per-profile snapshots/base (`parseLayerDoc`, `parseProfileState`
   in theme-stack). An explicit new-key value wins over the alias.

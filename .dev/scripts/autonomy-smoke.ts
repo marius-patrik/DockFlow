@@ -30,15 +30,18 @@ function check(name: string, ok: boolean, detail = '') {
 
 // Risk tiers
 check('docs-only is tier 0', classifyRisk(['.agents/notes/plans/x.md']).tier === 0);
-check('ordinary code is tier 1', classifyRisk(['src/panels/FilesPanel.tsx']).tier === 1);
-check('schema is tier 2', classifyRisk(['src/db/schema.ts']).tier === 2);
+check(
+  'ordinary code is tier 1',
+  classifyRisk(['packages/client/src/panels/FilesPanel.tsx']).tier === 1,
+);
+check('schema is tier 2', classifyRisk(['packages/client/src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
 check('verify gate is tier 3', classifyRisk(['.dev/scripts/verify.ts']).tier === 3);
 check('frozen tests are tier 3', classifyRisk(['.dev/tests/acceptance/a.test.ts']).tier === 3);
 check('AGENTS.md is tier 3', classifyRisk(['.agents/AGENTS.md']).tier === 3);
 check(
   'wide change is tier 2',
-  classifyRisk(Array.from({ length: 30 }, (_, i) => `src/lib/f${i}.ts`)).tier === 2,
+  classifyRisk(Array.from({ length: 30 }, (_, i) => `packages/client/src/lib/f${i}.ts`)).tier === 2,
 );
 
 // CI classification + fingerprint
@@ -201,45 +204,53 @@ check(
 // Import boundaries (autonomy item 4): zones + type-only contract
 check(
   'boundaries: client runtime server import fails',
-  checkFile('src/panels/X.tsx', "import { db } from '@/server/db';").length === 1,
+  checkFile('packages/client/src/panels/X.tsx', "import { db } from '@dockflow/server/db';")
+    .length === 1,
 );
 check(
   'boundaries: client type-only AppRouter import passes',
-  checkFile('src/lib/trpc.ts', "import type { AppRouter } from '@/server/trpc';").length === 0,
+  checkFile(
+    'packages/client/src/lib/trpc.ts',
+    "import type { AppRouter } from '@dockflow/server/trpc';",
+  ).length === 0,
 );
 check(
   'boundaries: client node import fails',
-  checkFile('src/components/X.tsx', "import { readFileSync } from 'node:fs';").length === 1,
+  checkFile('packages/client/src/components/X.tsx', "import { readFileSync } from 'node:fs';")
+    .length === 1,
 );
 check(
   'boundaries: relative escape to server fails',
-  checkFile('src/panels/X.tsx', "import { x } from '../server/auth';").length === 1,
+  checkFile('packages/client/src/panels/X.tsx', "import { x } from '../server/auth';").length === 1,
 );
 check(
   'boundaries: server client import fails',
-  checkFile('src/server/x.ts', "import { useAppStore } from '@/store/app-store';").length === 1,
+  checkFile('packages/server/src/x.ts', "import { useAppStore } from '@/store/app-store';")
+    .length === 1,
 );
 check(
   'boundaries: server node + db imports pass',
   checkFile(
-    'src/server/x.ts',
+    'packages/server/src/x.ts',
     "import { readFileSync } from 'node:fs';\nimport { user } from '@/db/schema';",
   ).length === 0,
 );
 check(
   'boundaries: shared lib node import fails',
-  checkFile('src/lib/x.ts', "import { deflateSync } from 'node:zlib';").length === 1,
+  checkFile('packages/client/src/lib/x.ts', "import { deflateSync } from 'node:zlib';").length ===
+    1,
 );
 check(
   'boundaries: dynamic server import fails',
-  checkFile('src/hooks/x.ts', "const m = await import('@/server/auth');").length === 1,
+  checkFile('packages/client/src/hooks/x.ts', "const m = await import('@dockflow/server/auth');")
+    .length === 1,
 );
 
 // Secret scan (autonomy item 11): fake tokens assembled at runtime so
 // this file passes its own gate; findings never carry the value.
 {
   const token = ['gh', 'p_', 'A1b2C3d4'.repeat(5)].join('');
-  const findings = scanText('src/x.ts', `const t = '${token}';`);
+  const findings = scanText('packages/client/src/x.ts', `const t = '${token}';`);
   check(
     'secret-scan flags provider token, redacted',
     findings.some((f) => f.rule === 'github-token') && !JSON.stringify(findings).includes(token),
@@ -281,29 +292,31 @@ check(
   const churn = parseHotspotNumstat('commit\n5\t1\tsrc/a.ts\ncommit\n2\t2\tsrc/a.ts');
   check(
     'hotspot churn parses',
-    churn.get('src/a.ts')?.commits === 2 && churn.get('src/a.ts')?.changedLines === 10,
+    churn.get('packages/client/src/a.ts')?.commits === 2 &&
+      churn.get('packages/client/src/a.ts')?.changedLines === 10,
   );
   check(
     'hotspot excludes vendor',
-    !isRankable('src/components/hairline/x.ts') && isRankable('src/lib/x.ts'),
+    !isRankable('packages/client/src/components/hairline/x.ts') &&
+      isRankable('packages/client/src/lib/x.ts'),
   );
   const ranked = scoreHotspots([
     {
-      path: 'src/calm.ts',
+      path: 'packages/client/src/calm.ts',
       lines: 100,
       branches: 10,
       churn: { commits: 1, changedLines: 5 },
       testReferenced: false,
     },
     {
-      path: 'src/hot.ts',
+      path: 'packages/client/src/hot.ts',
       lines: 100,
       branches: 10,
       churn: { commits: 20, changedLines: 2000 },
       testReferenced: false,
     },
   ]);
-  check('hotspot ranks churny untested first', ranked[0]?.path === 'src/hot.ts');
+  check('hotspot ranks churny untested first', ranked[0]?.path === 'packages/client/src/hot.ts');
 }
 // Flaky quarantine (autonomy item 13): unregistered/expired skips fail.
 {
@@ -337,7 +350,7 @@ check(
     branch: 'agent/y',
     base: 'main',
     commits: ['abc feat: y'],
-    files: [{ path: 'src/components/Y.tsx', added: 2, deleted: 0 }],
+    files: [{ path: 'packages/client/src/components/Y.tsx', added: 2, deleted: 0 }],
     diff: "+if (profile === 'vscode') return null;\n",
   });
   check('evidence bundle blocks profile special-case', !blocked.mergeReady);
@@ -379,7 +392,7 @@ check(
     branch: 'agent/a',
     ahead: 1,
     behind: 5,
-    branchFiles: ['src/lib/a.ts'],
+    branchFiles: ['packages/client/src/lib/a.ts'],
     baseFilesSinceBase: ['.agents/PLAN.md'],
   });
   const hotOnly = forecastBranch({
@@ -393,20 +406,20 @@ check(
     branch: 'agent/c',
     ahead: 1,
     behind: 90,
-    branchFiles: ['src/lib/a.ts', 'src/lib/b.ts'],
-    baseFilesSinceBase: ['src/lib/a.ts', 'src/lib/b.ts'],
+    branchFiles: ['packages/client/src/lib/a.ts', 'packages/client/src/lib/b.ts'],
+    baseFilesSinceBase: ['packages/client/src/lib/a.ts', 'packages/client/src/lib/b.ts'],
   });
   check(
     'merge-forecast clean/low/high classification',
     clean.risk === 'clean' && hotOnly.risk === 'low' && code.risk === 'high',
   );
   const pairs = pairwiseOverlap([
-    { branch: 'agent/a', files: ['src/lib/x.ts', '.agents/PLAN.md'] },
-    { branch: 'agent/b', files: ['src/lib/x.ts', '.agents/PLAN.md'] },
+    { branch: 'agent/a', files: ['packages/client/src/lib/x.ts', '.agents/PLAN.md'] },
+    { branch: 'agent/b', files: ['packages/client/src/lib/x.ts', '.agents/PLAN.md'] },
   ]);
   check(
     'merge-forecast pairwise overlap excludes hot files',
-    pairs.length === 1 && pairs[0]?.files.join() === 'src/lib/x.ts',
+    pairs.length === 1 && pairs[0]?.files.join() === 'packages/client/src/lib/x.ts',
   );
 }
 
@@ -416,7 +429,7 @@ check(
   const marker = `${'<'.repeat(7)} HEAD`;
   check(
     'merge-artefacts flags conflict marker + duplicate JSON key',
-    scanArtefacts('src/x.ts', `a\n${marker}\nb`).length === 1 &&
+    scanArtefacts('packages/client/src/x.ts', `a\n${marker}\nb`).length === 1 &&
       scanArtefacts('profiles/x/color.json', '{"a":1,"a":2}')[0]?.rule === 'duplicate-json-key',
   );
   check(

@@ -34,7 +34,7 @@ import {
   thresholdValue,
   variationsStep,
   vibrance,
-} from '../../../src/lib/image-adjustments';
+} from '../../../packages/client/src/lib/image-adjustments';
 
 describe('image adjustments & tone verification (§50)', () => {
   test('catalogue search folds diacritics', () => {

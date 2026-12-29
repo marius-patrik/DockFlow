@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSwitcherEntries } from '../../../src/lib/switcher/build-switcher-entries';
-import { parseRecentEntities } from '../../../src/lib/switcher/parse-recent-entities';
-import { pushRecentEntity } from '../../../src/lib/switcher/push-recent-entity';
-import type { RecentEntity } from '../../../src/lib/switcher/recent-entity-key';
-import { resolveSwitcherRecentLimit } from '../../../src/lib/switcher/resolve-switcher-recent-limit';
+import { buildSwitcherEntries } from '../../../packages/client/src/lib/switcher/build-switcher-entries';
+import { parseRecentEntities } from '../../../packages/client/src/lib/switcher/parse-recent-entities';
+import { pushRecentEntity } from '../../../packages/client/src/lib/switcher/push-recent-entity';
+import type { RecentEntity } from '../../../packages/client/src/lib/switcher/recent-entity-key';
+import { resolveSwitcherRecentLimit } from '../../../packages/client/src/lib/switcher/resolve-switcher-recent-limit';
 
 const entity = (kind: RecentEntity['kind'], id: string, at = 1): RecentEntity => ({
   kind,
@@ -50,27 +50,27 @@ describe('closed-entity recents (UX §2)', () => {
 
   test('entries: open panels first, then every closed kind, open files excluded', () => {
     const entries = buildSwitcherEntries({
-      openCandidates: ['files', 'editor:src/open.ts'],
+      openCandidates: ['files', 'editor:packages/client/src/open.ts'],
       recents: [
         entity('chat', '7'),
         entity('diagram', 'flow-1'),
         entity('table', 'public.users'),
         entity('site', 'https://example.com'),
-        entity('file', 'src/open.ts'),
+        entity('file', 'packages/client/src/open.ts'),
       ],
-      recentFiles: ['src/open.ts', 'src/closed.ts'],
-      openFiles: ['src/open.ts'],
+      recentFiles: ['packages/client/src/open.ts', 'packages/client/src/closed.ts'],
+      openFiles: ['packages/client/src/open.ts'],
       favourites: [],
       recentLimit: 10,
     });
     expect(entries.map((entry) => entry.id)).toEqual([
       'files',
-      'editor:src/open.ts',
+      'editor:packages/client/src/open.ts',
       'recent:chat:7',
       'recent:diagram:flow-1',
       'recent:table:public.users',
       'recent:site:https://example.com',
-      'recent:file:src/closed.ts',
+      'recent:file:packages/client/src/closed.ts',
     ]);
   });
 
@@ -78,14 +78,14 @@ describe('closed-entity recents (UX §2)', () => {
     const entries = buildSwitcherEntries({
       openCandidates: ['files'],
       recents: [entity('chat', '7'), entity('site', 'https://example.com')],
-      recentFiles: ['src/a.ts'],
+      recentFiles: ['packages/client/src/a.ts'],
       openFiles: [],
-      favourites: ['recent:file:src/a.ts'],
+      favourites: ['recent:file:packages/client/src/a.ts'],
       recentLimit: 2,
     });
     expect(entries.map((entry) => entry.id)).toEqual([
       'files',
-      'recent:file:src/a.ts',
+      'recent:file:packages/client/src/a.ts',
       'recent:chat:7',
     ]);
   });

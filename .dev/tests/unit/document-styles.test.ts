@@ -20,8 +20,8 @@ import {
   styleUpdatedFromSelection,
   typstStyleDefinitions,
   typstStyleFunction,
-} from '../../../src/lib/document/styles';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+} from '../../../packages/client/src/lib/document/styles';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document styles catalogue', () => {
   test('quick styles include Word defaults in gallery order', () => {

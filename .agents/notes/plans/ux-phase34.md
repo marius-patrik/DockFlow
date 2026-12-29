@@ -17,7 +17,7 @@ step consistently.
 
 ## Contract
 
-- **Shared component** `src/components/NumericInput.tsx` — the phase
+- **Shared component** `packages/client/src/components/NumericInput.tsx` — the phase
   32 behaviour as a general control, props:
   `id`, `value: number`, `onChange(value: number)`, optional
   `min`/`max`/`step`/`unit`/`placeholder`/`className`/`disabled`,

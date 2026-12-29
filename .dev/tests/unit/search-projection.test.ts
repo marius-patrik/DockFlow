@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { searchChunks } from '../../../src/db/search-schema';
+import { searchChunks } from '../../../packages/client/src/db/search-schema';
 import {
   chunkSearchBody,
   replaceSearchChunks,
   SEARCH_CHUNK_CHARS,
   searchProjection,
-} from '../../../src/server/search-projection';
+} from '../../../packages/server/src/search-projection';
 
 describe('search projection schema', () => {
   test('search_chunks has GIN vector index, unique chunk, checks', () => {

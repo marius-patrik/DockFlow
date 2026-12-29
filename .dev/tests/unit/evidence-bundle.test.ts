@@ -21,7 +21,7 @@ describe('buildBundle', () => {
     base: 'main',
     commits: ['abc feat: x'],
     files: [
-      { path: 'src/lib/x.ts', added: 20, deleted: 1 },
+      { path: 'packages/client/src/lib/x.ts', added: 20, deleted: 1 },
       { path: '.dev/tests/unit/x.test.ts', added: 15, deleted: 0 },
       { path: '.agents/PLAN.md', added: 2, deleted: 2 },
     ],
@@ -41,7 +41,7 @@ describe('buildBundle', () => {
       branch: 'agent/y',
       base: 'main',
       commits: ['abc feat: y'],
-      files: [{ path: 'src/panels/Y.tsx', added: 50, deleted: 0 }],
+      files: [{ path: 'packages/client/src/panels/Y.tsx', added: 50, deleted: 0 }],
       diff: '+export const Y = () => null;\n',
     });
     expect(bundle.mergeReady).toBe(true);
@@ -53,7 +53,7 @@ describe('buildBundle', () => {
       branch: 'agent/z',
       base: 'main',
       commits: ['abc feat: z'],
-      files: [{ path: 'src/components/Z.tsx', added: 5, deleted: 0 }],
+      files: [{ path: 'packages/client/src/components/Z.tsx', added: 5, deleted: 0 }],
       diff: "+if (profile === 'vscode') return null;\n+test." + "skip('x', () => {});\n",
     });
     expect(bundle.mergeReady).toBe(false);
@@ -80,7 +80,7 @@ describe('buildBundle', () => {
       branch: 'agent/s',
       base: 'main',
       commits: ['abc feat: s'],
-      files: [{ path: 'src/lib/s.ts', added: 1, deleted: 0 }],
+      files: [{ path: 'packages/client/src/lib/s.ts', added: 1, deleted: 0 }],
       diff: `+const t = '${token}';\n`,
     });
     expect(bundle.mergeReady).toBe(false);

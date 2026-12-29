@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { judgeBiomeIgnores, parseBiomeIgnores } from '../../scripts/ratchets';
 
 const entry = {
-  file: 'src/a.tsx',
+  file: 'packages/client/src/a.tsx',
   rule: 'lint/a11y/noStaticElementInteractions',
   reason: 'drop target; keyboard path is the button inside',
 };
@@ -10,7 +10,7 @@ const entry = {
 describe('biome-ignore named allowlist', () => {
   test('parses rule and reason from line and JSX comments', () => {
     const found = parseBiomeIgnores(
-      'src/a.tsx',
+      'packages/client/src/a.tsx',
       [
         `// biome-ignore lint/a11y/noStaticElementInteractions: ${entry.reason}`,
         '{/* biome-ignore lint/security/noDangerouslySetInnerHtml: generated SVG */}',
@@ -19,7 +19,7 @@ describe('biome-ignore named allowlist', () => {
     expect(found).toEqual([
       entry,
       {
-        file: 'src/a.tsx',
+        file: 'packages/client/src/a.tsx',
         rule: 'lint/security/noDangerouslySetInnerHtml',
         reason: 'generated SVG',
       },
@@ -27,8 +27,16 @@ describe('biome-ignore named allowlist', () => {
   });
 
   test('listed suppression is justified, unlisted and stale are named', () => {
-    const extra = { file: 'src/b.tsx', rule: 'lint/style/useNamingConvention', reason: 'spec' };
-    const stale = { file: 'src/c.tsx', rule: 'lint/a11y/useMediaCaption', reason: 'lyrics' };
+    const extra = {
+      file: 'packages/client/src/b.tsx',
+      rule: 'lint/style/useNamingConvention',
+      reason: 'spec',
+    };
+    const stale = {
+      file: 'packages/client/src/c.tsx',
+      rule: 'lint/a11y/useMediaCaption',
+      reason: 'lyrics',
+    };
     const verdict = judgeBiomeIgnores([entry, extra], [entry, stale]);
     expect(verdict.justified).toEqual([entry]);
     expect(verdict.unlisted).toEqual([extra]);

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { WIZARD_STEPS } from '../../../src/lib/document/mailings';
-import { flowProgress } from '../../../src/lib/multi-step-flow/flow-progress';
-import { commitNumericInput } from '../../../src/lib/numeric-input/commit-numeric-input';
-import { formatNumericInput } from '../../../src/lib/numeric-input/format-numeric-input';
+import { WIZARD_STEPS } from '../../../packages/client/src/lib/document/mailings';
+import { flowProgress } from '../../../packages/client/src/lib/multi-step-flow/flow-progress';
+import { commitNumericInput } from '../../../packages/client/src/lib/numeric-input/commit-numeric-input';
+import { formatNumericInput } from '../../../packages/client/src/lib/numeric-input/format-numeric-input';
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -16,7 +16,7 @@ function tsxFiles(dir: string): string[] {
 
 describe('UX §18 forms craft close-out', () => {
   test('every numeric field renders the shared control: zero raw number inputs in src', () => {
-    const root = path.resolve(import.meta.dir, '../../../src');
+    const root = path.resolve(import.meta.dir, '../../../packages/client/src');
     const raw = tsxFiles(root).filter((file) =>
       readFileSync(file, 'utf8').includes('type="number"'),
     );

@@ -4,10 +4,10 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..', '..', '..');
 const NESTED = [
-  'src/server/AGENTS.md',
-  'src/components/AGENTS.md',
-  'src/lib/AGENTS.md',
-  'src/panels/AGENTS.md',
+  'packages/server/src/AGENTS.md',
+  'packages/client/src/components/AGENTS.md',
+  'packages/client/src/lib/AGENTS.md',
+  'packages/client/src/panels/AGENTS.md',
   '.dev/AGENTS.md',
   '.dev/scripts/AGENTS.md',
   '.dev/tests/AGENTS.md',

@@ -15,7 +15,7 @@ so it is unit-testable headlessly).
 
 ## Contract
 
-Pure engine `src/lib/music-performance.ts` (no DOM, no I/O):
+Pure engine `packages/client/src/lib/music-performance.ts` (no DOM, no I/O):
 
 - `virtualWindow({scrollTop, viewportHeight, rowHeight, count,
   overscan})` → `{start, end, offsetTop, totalHeight}`; junk inputs
@@ -39,7 +39,7 @@ Pure engine `src/lib/music-performance.ts` (no DOM, no I/O):
   and never on save-data/slow links.
 - `playbackStartStats(samplesMs)` → count/p50/p95/within-300ms.
 
-Server `src/server/music-performance.ts` (all auto-MCP):
+Server `packages/server/src/music-performance.ts` (all auto-MCP):
 
 - `music.performanceCatalogue` — budgets and limits as data.
 - `music.libraryPage {query?, offset?, limit≤200, sort?,

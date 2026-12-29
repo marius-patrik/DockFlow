@@ -12,14 +12,14 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import i18next from 'i18next';
-import cs from '../../src/i18n/cs';
-import en from '../../src/i18n/en';
-import sk from '../../src/i18n/sk';
-import { chromePlan } from '../../src/lib/responsive/chrome-plan';
-import { resolveBreakpoint } from '../../src/lib/responsive/resolve-breakpoint';
-import { resolveSwipeGesture } from '../../src/lib/responsive/resolve-swipe-gesture';
-import { shedStatusItems } from '../../src/lib/responsive/shed-status-items';
-import { clampWindowRect, snapRect } from '../../src/lib/window-manager/snap-rect';
+import cs from '../../packages/client/src/i18n/cs';
+import en from '../../packages/client/src/i18n/en';
+import sk from '../../packages/client/src/i18n/sk';
+import { chromePlan } from '../../packages/client/src/lib/responsive/chrome-plan';
+import { resolveBreakpoint } from '../../packages/client/src/lib/responsive/resolve-breakpoint';
+import { resolveSwipeGesture } from '../../packages/client/src/lib/responsive/resolve-swipe-gesture';
+import { shedStatusItems } from '../../packages/client/src/lib/responsive/shed-status-items';
+import { clampWindowRect, snapRect } from '../../packages/client/src/lib/window-manager/snap-rect';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 
 function escapeHtml(text: string): string {

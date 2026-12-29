@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { mcpTokens } from '../../../src/db/mcp-token-schema';
-import { classifyTool } from '../../../src/server/mcp/classify-tool';
+import { mcpTokens } from '../../../packages/client/src/db/mcp-token-schema';
+import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import {
   createMcpTokenSecret,
   hashMcpToken,
@@ -9,7 +9,7 @@ import {
   mcpTokenFromHeader,
   mcpTokenPrefix,
   validateMcpTokenName,
-} from '../../../src/server/mcp/token-secret';
+} from '../../../packages/server/src/mcp/token-secret';
 
 describe('per-user MCP tokens (TODO 102)', () => {
   test('secrets are prefixed, unique and hash-only storable', () => {

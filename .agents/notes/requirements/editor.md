@@ -2,9 +2,9 @@
 
 Status: done (PRD §5.2, §5). Dynamic tabs, not registry panels:
 per-file editor tabs `editor:<path>` (component `editor-file`,
-`src/panels/EditorPanel.tsx`) and search editors `search:<id>`
-(component `search-editor`, `src/panels/SearchEditorPanel.tsx`),
-resolved by id prefix in `src/lib/layout/panel-registry.ts`. The
+`packages/client/src/panels/EditorPanel.tsx`) and search editors `search:<id>`
+(component `search-editor`, `packages/client/src/panels/SearchEditorPanel.tsx`),
+resolved by id prefix in `packages/client/src/lib/layout/panel-registry.ts`. The
 VS Code parity checklist
 [`vscode.md`](vscode.md) still
 carries open boxes; parity work is deferred behind the
@@ -50,7 +50,7 @@ processing on the server.
 
 - tRPC routers `files` (read/write/search, ripgrep-backed, path-
   traversal and symlink guards, `.env` refused except
-  `.env.example`) and `lsp` (`src/server/lsp/router`), session-gated
+  `.env.example`) and `lsp` (`packages/server/src/lsp/router`), session-gated
   and owner-scoped; procedures auto-project as MCP tools, and agent
   edits apply through Monaco as undoable workspace edits.
 - Tab identity is the id: `editor:<path>` carries the path in

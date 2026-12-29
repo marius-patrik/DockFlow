@@ -16,8 +16,8 @@ import {
   undercutAnalysis,
   vertexCurvature,
   zebraBands,
-} from '../../../src/lib/cad/viewport-interaction';
-import type { CadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/viewport-interaction';
+import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const design = (): CadDesign =>
   ({

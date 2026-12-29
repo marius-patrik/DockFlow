@@ -32,7 +32,7 @@ import {
   teamWorkspaceSummary,
   upsertInvite,
   upsertPresence,
-} from '../../../src/lib/image-collaboration';
+} from '../../../packages/client/src/lib/image-collaboration';
 
 const now = new Date('2026-12-27T12:00:00.000Z');
 const base = () =>

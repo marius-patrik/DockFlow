@@ -7,8 +7,8 @@
  * exact condition for flipping the bar boxes.
  */
 import { readFileSync } from 'node:fs';
-import { parseChecklistSections } from '../../src/lib/measurement/parse-checklist-sections';
-import { productionBarVerdict } from '../../src/lib/measurement/production-bar-verdict';
+import { parseChecklistSections } from '../../packages/client/src/lib/measurement/parse-checklist-sections';
+import { productionBarVerdict } from '../../packages/client/src/lib/measurement/production-bar-verdict';
 
 const markdown = readFileSync('.agents/notes/requirements/ux.md', 'utf8');
 const results = productionBarVerdict(parseChecklistSections(markdown));

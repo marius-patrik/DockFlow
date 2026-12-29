@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createDocument } from '../../../src/lib/illustrator/model';
+import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
 import {
   addEntry,
   autoSlices,
@@ -19,7 +19,7 @@ import {
   sliceFromDrag,
   sortColourTable,
   webSafeEntry,
-} from '../../../src/lib/illustrator/web-depth';
+} from '../../../packages/client/src/lib/illustrator/web-depth';
 
 const docWithSlice = () => {
   const doc = createDocument('Web');

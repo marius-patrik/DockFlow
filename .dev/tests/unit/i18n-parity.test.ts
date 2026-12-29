@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import cs from '../../../src/i18n/cs';
-import en from '../../../src/i18n/en';
-import sk from '../../../src/i18n/sk';
-import { findI18nParityIssues } from '../../../src/lib/i18n-parity/find-i18n-parity-issues';
+import cs from '../../../packages/client/src/i18n/cs';
+import en from '../../../packages/client/src/i18n/en';
+import sk from '../../../packages/client/src/i18n/sk';
+import { findI18nParityIssues } from '../../../packages/client/src/lib/i18n-parity/find-i18n-parity-issues';
 import {
   flattenTranslations,
   type TranslationTree,
-} from '../../../src/lib/i18n-parity/flatten-translations';
+} from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
 
 describe('i18n parity', () => {
   test('flattenTranslations dots nested keys', () => {

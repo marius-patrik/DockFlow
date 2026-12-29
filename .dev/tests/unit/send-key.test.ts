@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { decideComposerEnter } from '../../../src/lib/send-key/decide-composer-enter';
-import { resolveSendKeyMode } from '../../../src/lib/send-key/resolve-send-key-mode';
-import type { ComposerKeyEvent } from '../../../src/lib/send-key/send-key-types';
+import { decideComposerEnter } from '../../../packages/client/src/lib/send-key/decide-composer-enter';
+import { resolveSendKeyMode } from '../../../packages/client/src/lib/send-key/resolve-send-key-mode';
+import type { ComposerKeyEvent } from '../../../packages/client/src/lib/send-key/send-key-types';
 
 function key(overrides: Partial<ComposerKeyEvent> = {}): ComposerKeyEvent {
   return {

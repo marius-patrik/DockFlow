@@ -11,7 +11,7 @@ import {
   VIDEO_PIPELINE_CATALOGUE,
   VIDEO_WORKER_CAPS,
   videoContextPayload,
-} from '../../../src/lib/video-pipeline';
+} from '../../../packages/client/src/lib/video-pipeline';
 
 describe('video pipeline (§31)', () => {
   test('catalogue covers 15 capabilities, caps cover every job kind', () => {

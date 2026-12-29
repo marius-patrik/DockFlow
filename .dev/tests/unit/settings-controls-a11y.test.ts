@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
 const controls = [
-  read('src/components/settings/NumberSettingControl.tsx'),
-  read('src/components/settings/SettingFieldControl.tsx'),
+  read('packages/client/src/components/settings/NumberSettingControl.tsx'),
+  read('packages/client/src/components/settings/SettingFieldControl.tsx'),
 ];
-const form = read('src/components/settings/SettingsForm.tsx');
+const form = read('packages/client/src/components/settings/SettingsForm.tsx');
 
 /**
  * Structural a11y invariants for settings controls: attributes and

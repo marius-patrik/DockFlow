@@ -15,7 +15,7 @@ and there was no flattener preview or Attributes section.
 
 ## Contract
 
-- `PrintSettings` (`src/lib/illustrator/prepress.ts`) gains optional fields:
+- `PrintSettings` (`packages/client/src/lib/illustrator/prepress.ts`) gains optional fields:
   `placement` (9-point), `placementOffsetX/Y`, `tileMode`
   (`imageable|full`), `imageableMargin`, `overprintBlack`, `screening`
   (`mode host|in-rip`, `resolutionDpi`, `frequencyLpi`, `angleOffset`,
@@ -24,7 +24,7 @@ and there was no flattener preview or Attributes section.
   per-page `placement` origin inside the media and tiles against the
   imageable area or the full page; the PDF renderer places pages at exactly
   that origin, so plan and output match by construction.
-- Engine `src/lib/illustrator/print-system.ts`, pure:
+- Engine `packages/client/src/lib/illustrator/print-system.ts`, pure:
   - `MEDIA_PRESETS` (A5/A4/A3/Letter/Legal/Tabloid, points) and
     `normalizePrintSettings(input)` — junk-tolerant: unknown keys dropped,
     wrong types fall back to defaults, numbers clamped.
@@ -59,7 +59,7 @@ and there was no flattener preview or Attributes section.
   is discarded), flattener decision + screening/emulsion/polarity/
   convert-spot reported in print notes, spot paints render as process
   CMYK when converted.
-- Procedures (auto-MCP, `src/server/illustrator-print.ts`, spread into the
+- Procedures (auto-MCP, `packages/server/src/illustrator-print.ts`, spread into the
   illustrator router): `printCatalogue`, `printOp`
   (normalize/plan/summary/screening/flattener/presets/attributes). Pure
   computation over supplied JSON; no host/DB access. `printDocument`

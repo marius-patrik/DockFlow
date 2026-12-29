@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { iconSizeToken, iconSizeTokenClass } from '../../../src/lib/icon-size-token';
-import { THEME_VARIABLES } from '../../../src/lib/theme-registry';
+import {
+  iconSizeToken,
+  iconSizeTokenClass,
+} from '../../../packages/client/src/lib/icon-size-token';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const TOKENS = ['--icon-size-sm', '--icon-size', '--icon-size-lg'];
@@ -55,11 +58,12 @@ describe('icon size tokens', () => {
         for (const line of text.split('\n')) {
           if (!/calc\([^)]*--icon-size/.test(line)) continue;
           const derivation =
-            ((file === 'src/index.css' || file === 'src/theme-defaults.generated.css') &&
+            ((file === 'packages/client/src/index.css' ||
+              file === 'packages/client/src/theme-defaults.generated.css') &&
               /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* [\d.]+\)/.test(line)) ||
             // Registry defaults carry the same canonical derivation, so
             // the editor shows sm/lg deriving from the base token.
-            (file.startsWith('src/lib/theme-registry') &&
+            (file.startsWith('packages/client/src/lib/theme-registry') &&
               /^\s*'calc\(var\(--icon-size\) \* [\d.]+\)',?$/.test(line));
           if (!derivation) offenders.push(`${file}: ${line.trim()}`);
         }
@@ -78,8 +82,8 @@ describe('icon size tokens', () => {
 
   test('CSS buckets legacy classes into the three tokens', () => {
     const css =
-      readFileSync(path.join(root, 'src/index.css'), 'utf8') +
-      readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8');
+      readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8') +
+      readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8');
     const factor = (name: string) =>
       Number(css.match(new RegExp(`${name}: calc\\(var\\(--icon-size\\) \\* ([\\d.]+)\\)`))?.[1]);
     expect(factor('--icon-size-sm')).toBeLessThan(1);

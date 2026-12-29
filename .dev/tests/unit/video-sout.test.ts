@@ -15,7 +15,7 @@ import {
   validateWatchAgent,
   type WatchState,
   watchDriftAction,
-} from '../../../src/lib/video-sout';
+} from '../../../packages/client/src/lib/video-sout';
 
 describe('sout destination + TTL', () => {
   test('parses schemes and multicast ranges', () => {

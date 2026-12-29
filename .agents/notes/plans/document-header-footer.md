@@ -5,7 +5,7 @@ Contract for the §3 Header & Footer slice of `.agents/notes/requirements/docume
 
 ## Model
 
-`PageSetup` (shared contract, `src/lib/document-types.ts`) gains an
+`PageSetup` (shared contract, `packages/client/src/lib/document-types.ts`) gains an
 optional `headerFooter: HeaderFooterConfig`. The legacy `header` /
 `footer` strings and `pageNumbers` boolean stay as the synced summary
 (centre zones + page-number enablement) so the sidebar, old saves and
@@ -41,7 +41,7 @@ Zone text carries field tokens, resolved at render/export time:
 `{time}`. "Current position" page-number insert writes the `{page}`
 token into the zone being edited (Word's field at the cursor).
 
-## Engine — `src/lib/document/header-footer.ts` (pure)
+## Engine — `packages/client/src/lib/document/header-footer.ts` (pure)
 
 - `normalizeHeaderFooter(value, legacy?)` — junk repair: unknown
   enums fall back, zone text capped, `startAt` clamped 1–9999 or null.

@@ -14,9 +14,9 @@ import {
   parseMusicBrainzRecordingSearch,
   pickArtworkFilename,
   splitArtists,
-} from '../../../src/lib/music-metadata-depth';
-import { mergeExtendedMetadata } from '../../../src/lib/music-metadata-depth/normalize-extended-metadata';
-import type { ExtendedMusicMetadata } from '../../../src/lib/music-metadata-depth/types';
+} from '../../../packages/client/src/lib/music-metadata-depth';
+import { mergeExtendedMetadata } from '../../../packages/client/src/lib/music-metadata-depth/normalize-extended-metadata';
+import type { ExtendedMusicMetadata } from '../../../packages/client/src/lib/music-metadata-depth/types';
 
 type ExtendedMusicMetadataPatch = Partial<ExtendedMusicMetadata> & { genre?: string };
 

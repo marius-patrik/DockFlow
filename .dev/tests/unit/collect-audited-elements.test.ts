@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   type AuditableElementLike,
   collectAuditedElements,
-} from '../../../src/lib/accessibility/collect-audited-elements';
-import { a11yAudit } from '../../../src/lib/measurement/a11y-audit';
+} from '../../../packages/client/src/lib/accessibility/collect-audited-elements';
+import { a11yAudit } from '../../../packages/client/src/lib/measurement/a11y-audit';
 
 interface FakeSpec {
   tag?: string;

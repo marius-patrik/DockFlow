@@ -9,7 +9,7 @@ import {
   parsePodcastDirectoryResult,
   parsePodcastFeed,
   stripHtml,
-} from '../../src/lib/music-podcast';
+} from '../../packages/client/src/lib/music-podcast';
 
 assert.equal(normalizeFeedUrl('https://example.com/feed.xml'), 'https://example.com/feed.xml');
 assert.equal(normalizeFeedUrl('ftp://example.com/feed'), null);
@@ -107,7 +107,7 @@ assert.equal(episodeResumeSec(3590, 3600), 0);
 
 // MCP projection: podcast procedures ride the music router.
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );

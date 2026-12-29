@@ -13,7 +13,7 @@ import {
   paragraphRangeAt,
   sentenceRangeAt,
   wordRangeAt,
-} from '../../../src/lib/document/autocorrect';
+} from '../../../packages/client/src/lib/document/autocorrect';
 
 const options = DEFAULT_AUTOCORRECT_OPTIONS;
 
