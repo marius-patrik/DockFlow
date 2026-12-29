@@ -1,0 +1,12 @@
+.git
+node_modules
+**/node_modules
+.postgres-data
+.data
+dist
+**/dist
+coverage
+*.log
+.env
+.env.*
+!.env.example
