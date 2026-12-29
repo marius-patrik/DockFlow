@@ -132,6 +132,6 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '10. Direction and scope boundaries',
-    body: 'Current phase: a client-working freeze until TODO reaches zero. The one remaining TODO is a human-run first-success check; new implementation waits until it clears and the maintainer has tested the client on judgement and input. The work list itself lives in .agents/PLAN.md; this section',
+    body: 'Current phase: a client-working freeze until TODO reaches zero. The one remaining TODO is a human-run first-success check; new implementation waits until it clears and the maintainer/first user has tested the client on judgement and input. The work list itself lives in .agents/PL',
   },
 ];

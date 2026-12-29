@@ -1,9 +1,10 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { PANEL_IDS } from '../../../src/lib/layout/panel-ids';
 
 // The builders import layout/store modules that touch window at load;
 // stub them so the pure action-list logic can be unit-tested.
 mock.module('@/lib/layout', () => ({
-  PANEL_IDS: ['files', 'settings'],
+  PANEL_IDS,
   panelTitle: (id: string) => id,
   openPanel: () => {},
   openFileInEditor: () => {},

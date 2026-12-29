@@ -3,13 +3,13 @@
  * (.agents/plans/global-toolbar.md). Run: bun .dev/scripts/toolbar-focus-smoke.ts
  */
 
-import type { ToolbarAction } from '../../../src/lib/toolbar';
+import type { ToolbarAction } from '../../src/lib/toolbar';
 import {
   getToolbarFocus,
   mergeFocusedActions,
   removeToolbarFocus,
   upsertToolbarFocus,
-} from '../../../src/lib/toolbar-focus';
+} from '../../src/lib/toolbar-focus';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
