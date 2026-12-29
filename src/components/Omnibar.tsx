@@ -499,8 +499,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     </p>
                   ) : null}
                   <Button
-                    variant="secondary"
-                    size="default"
+                    variant="row"
+                    size="none"
                     id={`${listboxId}-${index}`}
                     type="button"
                     role="option"

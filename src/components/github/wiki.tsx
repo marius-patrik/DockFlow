@@ -344,8 +344,8 @@ export function WikiTab({ fullName }: { fullName: string }) {
             <nav aria-label={t('repository.wiki.wikiPages')} className="grid gap-0.5">
               {pages.map((entry) => (
                 <Button
-                  variant="secondary"
-                  size="default"
+                  variant="row"
+                  size="none"
                   key={entry.path}
                   type="button"
                   className={cn(
@@ -430,8 +430,8 @@ export function WikiTab({ fullName }: { fullName: string }) {
               ) : (
                 history.data?.entries.map((entry) => (
                   <Button
-                    variant="secondary"
-                    size="default"
+                    variant="row"
+                    size="none"
                     key={entry.sha}
                     type="button"
                     className={cn(

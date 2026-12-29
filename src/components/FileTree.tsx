@@ -731,8 +731,8 @@ export function FileTree({
       if (inlineEditor?.renamePath === entry.path) return inlineEditor.node;
       const row = (nestedOpen: boolean, toggleNested?: () => void) => (
         <Button
-          variant="secondary"
-          size="default"
+          variant="row"
+          size="none"
           key={entry.path}
           type="button"
           data-explorer-path={entry.path}

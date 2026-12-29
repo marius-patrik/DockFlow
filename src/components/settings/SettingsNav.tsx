@@ -32,8 +32,8 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
             </p>
           ) : null}
           <Button
-            variant="secondary"
-            size="default"
+            variant="row"
+            size="none"
             type="button"
             aria-current={item.active || undefined}
             className={cn(

@@ -1696,6 +1696,10 @@ html[data-touch-mode="on"] {
   border-radius: var(--tree-row-radius);
   gap: var(--tree-row-gap);
   padding-right: var(--tree-row-padding-x);
+  /* Tree rows are list rows, never centred button cards: alignment is
+     part of the row system, geometry stays token-configurable above. */
+  justify-content: flex-start;
+  text-align: left;
 }
 [data-tree-row][data-compact] {
   height: var(--tree-row-height-compact);

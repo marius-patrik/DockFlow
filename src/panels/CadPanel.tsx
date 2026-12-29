@@ -724,8 +724,8 @@ export function CadPanel() {
               {list.data?.map((row) => (
                 <li key={row.id}>
                   <Button
-                    variant="secondary"
-                    size="default"
+                    variant="row"
+                    size="none"
                     type="button"
                     className={cn(
                       'w-full truncate rounded-md px-2 py-1 text-left text-sm hover:bg-muted',
