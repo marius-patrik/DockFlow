@@ -277,7 +277,22 @@ try {
   console.log(`client-smoke: menus=${report.menusOpened.join(',')} items=${report.menuItemsSeen}`);
 
   // --- Panels + safe-click every labelled button --------------------------
-  async function openPanel(title: string, probe: string): Promise<boolean> {
+  async function openPanel(title: string, probe: string, panelId: string): Promise<boolean> {
+    // Probe inside the panel's own wrapper, visible: body text alone
+    // matches sidebar/tab labels for panels that never rendered.
+    const probeVisible = () =>
+      page
+        .evaluate(
+          ({ id, text }: { id: string; text: string }) => {
+            const root = document.querySelector(`[data-panel-id="${id}"]`);
+            if (!root) return false;
+            const rect = root.getBoundingClientRect();
+            const rendered = rect.width > 0 && rect.height > 0;
+            return rendered && (document.body?.textContent ?? '').includes(text);
+          },
+          { id: panelId, text: probe },
+        )
+        .catch(() => false);
     for (let attempt = 0; attempt < 4; attempt++) {
       let button = page.getByRole('button', { name: title, exact: true }).first();
       if ((await button.count().catch(() => 0)) === 0)
@@ -315,19 +330,54 @@ try {
           }
         }
       }
+      if (attempt === 2 && !(await probeVisible())) {
+        // Command palette fallback, as a user would (mirrors
+        // e2e-flow): unpinned panels and collapsed sidebars have no
+        // direct button, and the View > Panels hover submenu does
+        // not open reliably headless.
+        await page.keyboard.press('Control+k').catch(() => undefined);
+        const paletteInput = page.locator('[data-slot="command-input"]').first();
+        const paletteReady = await paletteInput
+          .waitFor({ state: 'visible', timeout: 30_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (paletteReady) {
+          await paletteInput.fill(`Open ${title}`).catch(() => undefined);
+          await page.waitForTimeout(1_200);
+          const option = page
+            .locator('[cmdk-item], [role="option"]', { hasText: `Open ${title}` })
+            .first();
+          if ((await option.count().catch(() => 0)) > 0)
+            await option.click({ timeout: 10_000 }).catch(() => undefined);
+          else await page.keyboard.press('Enter').catch(() => undefined);
+          await page.waitForTimeout(800);
+          await page.keyboard.press('Escape').catch(() => undefined);
+        }
+      }
       for (let waited = 0; waited < 6_000; waited += 500) {
         await page.waitForTimeout(500);
-        if ((await bodyText()).includes(probe)) return true;
+        if (await probeVisible()) return true;
       }
     }
-    return (await bodyText()).includes(probe);
+    return probeVisible();
   }
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));
-  async function safeClickButtons(panelTitle: string) {
+  async function safeClickButtons(panelTitle: string, panelId?: string) {
+    // Panel sweep clicks panel content only ([data-panel-id] wrapper
+    // from the panel registry): enumerating every visible button
+    // also clicked shell chrome (repo selector, layout controls)
+    // during each panel, misattributing shell behaviour to the panel
+    // and destroying shell state for every later panel (CI
+    // 2026-12-29: Image sweep clicked the repo selector, then Slide
+    // through Appearance never rendered). Menus are enumerated
+    // separately above; the signed-out shell sweep passes no panel
+    // id and keeps the whole document as its scope.
     const controls = await page
-      .evaluate(() =>
-        [...document.querySelectorAll('button')]
+      .evaluate((scopeId: string | undefined) => {
+        const root = scopeId ? document.querySelector(`[data-panel-id="${scopeId}"]`) : document;
+        if (!root) return [];
+        return [...root.querySelectorAll('button')]
           .filter((el) => {
             const button = el as HTMLButtonElement;
             if (button.offsetParent === null) return false;
@@ -352,8 +402,8 @@ try {
               visible: true,
               smokeOptOut: button.dataset.smoke === 'skip',
             };
-          }),
-      )
+          });
+      }, panelId)
       .catch(() => []);
     const seen = new Set<string>();
     let clickedHere = 0;
@@ -371,29 +421,36 @@ try {
       }
       where = `panel:${panelTitle} button:${control.label}`;
       const clicked = await page
-        .evaluate((label: string) => {
-          const target = [...document.querySelectorAll('button')].find((el) => {
-            const button = el as HTMLButtonElement;
-            const text = (
-              button.getAttribute('aria-label') ??
-              button.getAttribute('title') ??
-              button.textContent ??
-              ''
-            )
-              .replace(/\s+/g, ' ')
-              .trim()
-              .slice(0, 80);
-            return (
-              text === label &&
-              button.offsetParent !== null &&
-              !button.disabled &&
-              !button.closest('[data-slot="menubar"]')
-            );
-          }) as HTMLButtonElement | undefined;
-          if (!target) return false;
-          target.click();
-          return true;
-        }, control.label)
+        .evaluate(
+          ({ label, scopeId }: { label: string; scopeId: string | undefined }) => {
+            const root = scopeId
+              ? document.querySelector(`[data-panel-id="${scopeId}"]`)
+              : document;
+            if (!root) return false;
+            const target = [...root.querySelectorAll('button')].find((el) => {
+              const button = el as HTMLButtonElement;
+              const text = (
+                button.getAttribute('aria-label') ??
+                button.getAttribute('title') ??
+                button.textContent ??
+                ''
+              )
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, 80);
+              return (
+                text === label &&
+                button.offsetParent !== null &&
+                !button.disabled &&
+                !button.closest('[data-slot="menubar"]')
+              );
+            }) as HTMLButtonElement | undefined;
+            if (!target) return false;
+            target.click();
+            return true;
+          },
+          { label: control.label, scopeId: panelId },
+        )
         .catch(() => false);
       if (!clicked) continue;
       report.buttonsClicked++;
@@ -430,7 +487,7 @@ try {
     }
     for (const panel of E2E_PANELS) {
       where = `panel:${panel.title}`;
-      const opened = await openPanel(panel.title, panel.probe);
+      const opened = await openPanel(panel.title, panel.probe, panel.id);
       if (!opened) {
         report.panelsFailed.push(panel.title);
         block('panel', `panel ${panel.title} did not render probe "${panel.probe}"`);
@@ -438,7 +495,7 @@ try {
         continue;
       }
       report.panelsChecked.push(panel.title);
-      const clicked = await safeClickButtons(panel.title);
+      const clicked = await safeClickButtons(panel.title, panel.id);
       console.log(`client-smoke: panel ${panel.title} ok, ${clicked} buttons clicked`);
       where = `panel:${panel.title}`;
       await escapeOverlays();

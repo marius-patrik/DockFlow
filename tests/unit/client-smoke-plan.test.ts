@@ -23,6 +23,12 @@ describe('client smoke safe-click classification', () => {
       'Share',
       'Close tab',
       'Send message',
+      // Git verbs mutate the working tree/history: the smoke sweep
+      // once committed the agent's own changes from Source Control.
+      'Commit',
+      'Commit & push',
+      'Stage all changes',
+      'Stash',
     ]) {
       const decision = classifySmokeControl({ label });
       expect(decision.click).toBe(false);
