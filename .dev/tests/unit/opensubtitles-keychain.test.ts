@@ -97,4 +97,57 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
     expect(result.ok).toBe(false);
     expect(result.message).toBe('No OpenSubtitles API key saved for this account yet.');
   });
+
+  test('connection test is fail-closed: 429/5xx never claim search ready (PLAN 60)', async () => {
+    const respond =
+      (status: number): typeof fetch =>
+      async () =>
+        new Response(null, { status });
+    const full = { apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' };
+    const rateLimited = await testOpenSubtitlesConnection(full, respond(429));
+    expect(rateLimited).toEqual({
+      ok: false,
+      searchReady: false,
+      downloadReady: false,
+      message:
+        'OpenSubtitles rate-limited the login check (429): the saved key is neither proven nor rejected — try again shortly.',
+    });
+    const providerError = await testOpenSubtitlesConnection(full, respond(503));
+    expect(providerError.searchReady).toBe(false);
+    expect(providerError.message).toContain('provider error (503)');
+    const rejected = await testOpenSubtitlesConnection(
+      { apiKey: 'test-key-123456', username: null, password: null },
+      respond(401),
+    );
+    expect(rejected.message).toBe(
+      'OpenSubtitles rejected the API key check (401): check the saved API key.',
+    );
+    const unreachable = await testOpenSubtitlesConnection(full, async () => {
+      throw new Error('offline');
+    });
+    expect(unreachable.message).toBe('Could not reach OpenSubtitles to test the saved key.');
+  });
+
+  test('connection test proves readiness live and names the missing download piece (PLAN 60)', async () => {
+    const okFetch: typeof fetch = async () => new Response(null, { status: 200 });
+    const login = await testOpenSubtitlesConnection(
+      { apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' },
+      okFetch,
+    );
+    expect(login).toEqual({
+      ok: true,
+      searchReady: true,
+      downloadReady: true,
+      message: 'OpenSubtitles login succeeded: search and download are ready.',
+    });
+    expect(JSON.stringify(login)).not.toContain('test-key-123456');
+    expect(JSON.stringify(login)).not.toContain('test-pass');
+    const usernameOnly = await testOpenSubtitlesConnection(
+      { apiKey: 'test-key-123456', username: 'viewer', password: null },
+      okFetch,
+    );
+    expect(usernameOnly.searchReady).toBe(true);
+    expect(usernameOnly.downloadReady).toBe(false);
+    expect(usernameOnly.message).toContain('Add the account password for downloads.');
+  });
 });
