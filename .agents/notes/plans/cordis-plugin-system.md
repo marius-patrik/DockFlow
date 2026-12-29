@@ -1,7 +1,7 @@
 # Cordis plugin system — plan
 
-Status: **plan only, reviewed 2026-12-28, approval deferred**
-(PLAN DECISIONS rows 152-156; do not implement until approved)
+Status: **plan only, review complete 2026-12-29, approval deferred**
+(PLAN DECISIONS rows 151-155; do not implement until approved)
 (Patrik 2026-12-28 15:50 CET: "plan cordis based plugin system
 so we eliminate as much boilerplate as possible new features
 are super easy to add and each package that is supposed to end
@@ -97,7 +97,7 @@ exactly what a plugin added:
 
 | Service | Replaces today | Contribution |
 |---|---|---|
-| `ctx.panels` | `src/lib/layout/panel-registry.ts` (468 lines, 84 lazy imports by hand) | panel id/title/icon/lazy component |
+| `ctx.panels` | `src/lib/layout/panel-registry.ts` (497 lines, hand-maintained) | panel id/title/icon/lazy component |
 | `ctx.commands` | omnibar + editor-actions lists | command id/title/run/when |
 | `ctx.toolbar` | `src/lib/toolbar.ts` | titlebar actions, focus targets |
 | `ctx.contextMenu` | `src/lib/context-target.ts` | target-type action providers |
@@ -225,14 +225,14 @@ plus transient `loading/unloading/failed` from the fiber.
   name an absent plugin render a tombstone panel ("Document
   is disabled — Enable / Remove from layout"), keep their
   stored values untouched, and restore exactly on re-add.
-  Settings UI hides absent plugins' sections; values stay.
+  Preferences/Appearance UI hides absent plugins' sections; values stay.
 - **Plugins UI**: one Preferences/Appearance-adjacent
   surface listing every plugin with state, version,
   services provided/required, dependents, permissions,
   and enable/disable/remove/add actions — itself projected
-  from manifests, itself a plugin (`plugins/settings`
+  from manifests, itself a plugin (`plugins/preferences`
   hosts it; core keeps a minimal fallback list so disabling
-  settings cannot strand the user).
+  preferences cannot strand the user).
 - Dev: HMR reloads a changed plugin fiber in place
   (dispose + re-apply) without restarting client or server;
   state that must survive declares itself in `ctx.storage`
@@ -264,7 +264,8 @@ deletion.
 
 ## Migration (strangler, rides the multipackage steps)
 
-Each step shippable, one PR, rollback = revert.
+Each step shippable as one direct-push batch to `dev`
+(§ Landing in `.agents/AGENTS.md`), rollback = revert.
 
 0. **Spike (gate for everything).** `cordis` exact-pinned in
    a throwaway branch: prove browser bundle (Rsbuild) +
@@ -290,7 +291,8 @@ Each step shippable, one PR, rollback = revert.
    heaviest last; each extraction converts its registry
    hand-entries to manifest + apply and deletes the
    hand-entries in the same change. Hand-registry line
-   count is a ratchet that only shrinks.
+   count reaches zero when the last plugin migrates; a
+   nonzero count is a defect to fix, never a pinned baseline.
 5. **Runtime install** (folder/registry) + plugins UI +
    permission prompts, once in-tree lifecycle is boring.
 6. **Cleanup:** hand registries deleted, `@/` gone with
@@ -312,8 +314,9 @@ Each step shippable, one PR, rollback = revert.
 - Manifest gate: every plugin folder has a valid manifest;
   generated files match projection; zero hand-registry
   entries for migrated plugins.
-- Bundle/latency budgets unchanged; disabled plugin code is
-  not in the initial chunk (lazy per plugin, measured).
+- Bundle size and latency measured and reported per step
+  (no arbitrary budgets); disabled plugin code is not in
+  the initial chunk (lazy per plugin, measured).
 - MCP tool count + panel list identical before/after each
   extraction (projection, not hand lists, must reproduce
   them); settings/layout persisted keys frozen.
@@ -338,21 +341,29 @@ Each step shippable, one PR, rollback = revert.
 
 ## Decisions for Patrik
 
-- **D1 Dependency:** adopt `cordis` core (exact pin, facade)
-  after spike numbers — recommended — vs build own
-  inject/effect/fiber subset. Discuss-first rule applies;
-  spike report brings bundle + ergonomics evidence.
-- **D2 Third-party plugins:** in-tree only phase 1
-  (recommended, matches multipackage D4) vs runtime install
-  from folder/registry in the same programme; signing +
-  permission model above assumed if yes.
-- **D3 Enable scope:** install-level enable with per-account
-  override (recommended) vs account-only vs install-only.
-- **D4 Composition config:** generated index + persisted
-  state (recommended) vs Cordis YAML composition
-  (`@cordisjs/include`) as the on-disk source of truth.
-- **D5 Cadence:** rides multipackage extraction (recommended)
-  vs plugin-ify in place first, move folders later.
+Review verdict: the architecture is sound and matches the
+standing rules (everything configurable, manifest projection
+as canonical source, fail-closed lifecycle, anyone-app).
+The open risk is the rc dependency, which D1's spike
+settles with numbers before any adoption. Nothing here
+starts until the freeze lifts and Patrik approves.
+
+| # | Decision | Options | Recommendation | While deferred |
+|---|---|---|---|---|
+| D1 | Dependency | Adopt `cordis` core exact-pinned behind the facade after spike numbers / build own inject+effect+fiber subset | Adopt after spike; facade caps the blast radius either way | No dependency added; spike itself needs approval |
+| D2 | Third-party plugins | In-tree only phase 1 / runtime install from folder or registry in the same programme | In-tree only phase 1; signing + permission model above when it comes | Same decision as multipackage D4 — decide once, both rows close |
+| D3 | Enable scope | Install-level with per-account override / account-only / install-only | Install-level + per-account override | Plugins stay always-on in-tree code |
+| D4 | Composition config | Generated index + persisted state / Cordis YAML composition (`@cordisjs/include`) as source of truth | Generated index + persisted state; one manifest stays the single source | Hand registries stay |
+| D5 | Cadence | Ride multipackage extraction / plugin-ify in place first, move folders later | Ride multipackage extraction; one move per plugin, not two | Neither programme starts |
+
+Sequencing with the other reviewed plans: multipackage
+steps 0-2 (inventory, skeleton, `packages/lib`) and the
+Cordis spike/facade are one programme — facade and kernel
+services land inside `lib` as it forms, pilot `pdf` is
+multipackage step 6's pilot. Deep links and host update
+are independent of this programme and can ship before it;
+their registries become manifest projections when plugins
+land, with link paths and update channels unchanged.
 
 ## Acceptance criteria
 
