@@ -12,8 +12,12 @@ export function trpcErrorLogLine(error: {
   message: string;
   path: string | undefined;
   type: string;
+  /** Resolved at the HTTP boundary (`request-id.ts`, database.md §21). */
+  requestId?: string;
 }): string | undefined {
   if (error.code !== 'INTERNAL_SERVER_ERROR') return undefined;
   const message = error.message.replace(/\s+/g, ' ').trim().slice(0, 300);
-  return `tRPC ${error.type} ${error.path ?? '<unknown>'} failed: ${message}`;
+  const requestId = error.requestId?.replace(/\s+/g, '');
+  const suffix = requestId ? ` request_id=${requestId}` : '';
+  return `tRPC ${error.type} ${error.path ?? '<unknown>'} failed: ${message}${suffix}`;
 }
