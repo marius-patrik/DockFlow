@@ -75,10 +75,14 @@ export const ${name} = pgTable(
   '${name}',
   {
     ${idLine}
+    workspaceId: workspaceIdColumn(),
     userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('${name}_user_idx').on(table.userId)],
+  (table) => [
+    index('${name}_workspace_idx').on(table.workspaceId),
+    index('${name}_user_idx').on(table.userId),
+  ],
 );
 `,
 });
@@ -132,6 +136,7 @@ export const grants = pgTable(
   'grants',
   {
     id: uuidv7PrimaryKey(),
+    workspaceId: workspaceIdColumn(),
     host: text('host').notNull(),
     pathPrefix: text('path_prefix').notNull(),
     grantedBy: text('granted_by')
@@ -139,7 +144,10 @@ export const grants = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('grants_granted_by_idx').on(table.grantedBy)],
+  (table) => [
+    index('grants_workspace_idx').on(table.workspaceId),
+    index('grants_granted_by_idx').on(table.grantedBy),
+  ],
 );
 `;
     expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
@@ -348,12 +356,16 @@ export const widgets = pgTable(
   'widgets',
   {
     id: uuidv7PrimaryKey(),
+    workspaceId: workspaceIdColumn(),
     seq: serial('seq').notNull(),
     parentId: uuid('parent_id'),
     userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('widgets_user_idx').on(table.userId)],
+  (table) => [
+    index('widgets_workspace_idx').on(table.workspaceId),
+    index('widgets_user_idx').on(table.userId),
+  ],
 );
 `;
     expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);

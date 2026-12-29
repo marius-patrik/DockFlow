@@ -45,6 +45,16 @@ describe('package inventory classification', () => {
     expect(classifyClientFile('components/settings/row.tsx')).toBe('plugins/preferences');
   });
 
+  test('maps invites, SSH identity and node trash to their owners', () => {
+    expect(classifyClientFile('components/InviteAcceptDialog.tsx')).toBe('packages/lib');
+    expect(classifyClientFile('components/WorkspaceInvites.tsx')).toBe('packages/lib');
+    expect(classifyClientFile('lib/invite-link/parse-invite-token.ts')).toBe('packages/lib');
+    expect(classifyClientFile('components/SshIdentitySettings.tsx')).toBe('plugins/remote');
+    expect(classifyClientFile('components/node-trash/NodeTrashDialog.tsx')).toBe(
+      'plugins/explorer',
+    );
+  });
+
   test('a new unclassified domain segment is unmapped, by name', () => {
     const inventory = inventoryClientFiles([
       'lib/quantum-teleport/engine.ts',
