@@ -57,7 +57,9 @@ choices, never product doctrine.
   `/api/wallpaper/<sha256>` reference, so the choice persists per
   account and per profile like every appearance setting, and
   profile layers ship a wallpaper as data (Windows XP ships
-  `meadow`).
+  `meadow`). The settings reference is the blob's owner record:
+  blob GC, when wired, counts `appearance.wallpaperCustom`
+  references (including per-profile snapshots) as references.
 
 ## API / data
 

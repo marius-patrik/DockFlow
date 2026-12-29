@@ -29,10 +29,8 @@ export const MAX_WALLPAPER_DATA_URL_CHARS = 180_000;
 
 const UPLOAD_REF = /^\/api\/wallpaper\/[0-9a-f]{64}$/;
 const HTTP_URL = /^https?:\/\/[^\s"'()<>;\\]+$/i;
-const DATA_IMAGE =
-  /^data:image\/(?:png|jpeg|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
-const GRADIENT =
-  /^(?:repeating-)?(?:linear|radial|conic)-gradient\([\s\S]*\)$/;
+const DATA_IMAGE = /^data:image\/(?:png|jpeg|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+const GRADIENT = /^(?:repeating-)?(?:linear|radial|conic)-gradient\([\s\S]*\)$/;
 
 function customWallpaperImage(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -98,12 +96,14 @@ export function resolveWallpaperVars(values: WallpaperValues): {
       },
     };
   }
-  const fit = typeof values['appearance.wallpaperFit'] === 'string'
-    ? values['appearance.wallpaperFit']
-    : 'cover';
-  const position = typeof values['appearance.wallpaperPosition'] === 'string'
-    ? values['appearance.wallpaperPosition']
-    : 'center';
+  const fit =
+    typeof values['appearance.wallpaperFit'] === 'string'
+      ? values['appearance.wallpaperFit']
+      : 'cover';
+  const position =
+    typeof values['appearance.wallpaperPosition'] === 'string'
+      ? values['appearance.wallpaperPosition']
+      : 'center';
   const opacity = clampNumber(values['appearance.wallpaperOpacity'], 100, 0, 100);
   const blur = clampNumber(values['appearance.wallpaperBlur'], 0, 0, 64);
   const scrim = clampNumber(values['appearance.wallpaperScrim'], 35, 0, 100);

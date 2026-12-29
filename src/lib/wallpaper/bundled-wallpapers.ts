@@ -38,4 +38,3 @@ export const BUNDLED_WALLPAPERS: readonly BundledWallpaper[] = [
       'repeating-linear-gradient(0deg, oklch(0.7 0.05 250 / 18%) 0 1px, transparent 1px 48px), repeating-linear-gradient(90deg, oklch(0.7 0.05 250 / 18%) 0 1px, transparent 1px 48px), linear-gradient(180deg, oklch(0.24 0.04 255) 0%, oklch(0.15 0.03 260) 100%)',
   },
 ];
-

@@ -47,9 +47,7 @@ describe('resolveWallpaperVars', () => {
       'appearance.wallpaper': 'custom',
       'appearance.wallpaperCustom': 'data:image/png;base64,iVBORw0KGgo=',
     });
-    expect(data.vars['--window-backdrop-image']).toBe(
-      'url("data:image/png;base64,iVBORw0KGgo=")',
-    );
+    expect(data.vars['--window-backdrop-image']).toBe('url("data:image/png;base64,iVBORw0KGgo=")');
 
     const gradient = resolveWallpaperVars({
       'appearance.wallpaper': 'custom',

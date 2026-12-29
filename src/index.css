@@ -5106,7 +5106,7 @@ html[data-material="liquid-glass"] {
   isolation: isolate;
 }
 [data-window-backdrop]::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: calc(var(--window-backdrop-blur) * -2);
   z-index: -1;
