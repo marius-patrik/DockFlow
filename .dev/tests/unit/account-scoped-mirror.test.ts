@@ -11,7 +11,7 @@ import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirr
  * clears the current account's copy. Pre-scoping legacy copies are
  * adopted by the first signed-in account, never by anonymous.
  */
-describe('account-scoped mirror (row 63)', () => {
+describe('account-scoped mirror (rows 39/63)', () => {
   const store = new Map<string, string>();
   const globalRef = globalThis as Record<string, unknown>;
   let previous: unknown;
@@ -99,5 +99,25 @@ describe('account-scoped mirror (row 63)', () => {
       '[dockflow] write scoped mirror dockflow-zen',
       '[dockflow] remove scoped mirror dockflow-zen',
     ]);
+  });
+  test('anonymous copy is adopted by the first signed-in account', () => {
+    writeScopedMirror('dockflow-setup-checklist', '{"dismissed":true}');
+    expect([...store.keys()]).toEqual(['dockflow-setup-checklist:anonymous']);
+    setCurrentAccount('alice');
+    expect(readScopedMirror('dockflow-setup-checklist')).toBe('{"dismissed":true}');
+    expect([...store.keys()]).toEqual(['dockflow-setup-checklist:alice']);
+    setCurrentAccount('bob');
+    expect(readScopedMirror('dockflow-setup-checklist')).toBeNull();
+  });
+
+  test('signed-in write and remove retire the legacy copy', () => {
+    store.set('dockflow-zen', 'legacy');
+    setCurrentAccount('alice');
+    writeScopedMirror('dockflow-zen', '1');
+    expect(store.has('dockflow-zen')).toBe(false);
+    store.set('dockflow-zen', 'legacy-again');
+    removeScopedMirror('dockflow-zen');
+    expect(store.has('dockflow-zen')).toBe(false);
+    expect(readScopedMirror('dockflow-zen')).toBeNull();
   });
 });
