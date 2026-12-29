@@ -90,12 +90,16 @@ describe('workspace_id contract CHECKs (row 21)', () => {
     ]);
     expect(byTable.get('outbox_events')).toEqual([
       'outbox_events_attempts_nonnegative',
+      'outbox_events_status',
+      'outbox_events_delivered_consistent',
+      'outbox_events_dead_letter_consistent',
+      'outbox_events_claim_consistent',
       'outbox_events_schema_version_positive',
       'outbox_events_payload_size_cap',
     ]);
   });
 
-  test('migration 0018 stamps, backfills, then validates each CHECK', () => {
+  test('migration 0019 stamps, backfills, then validates each CHECK', () => {
     expect(migration).toContain('-- contract:');
     expect(migration).toContain(WORKSPACE_STAMP_SQL.trim());
     expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
