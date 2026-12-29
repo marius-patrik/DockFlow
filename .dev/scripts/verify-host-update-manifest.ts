@@ -5,7 +5,7 @@
  *   bun .dev/scripts/verify-host-update-manifest.ts \
  *     --manifest host-manifest.json \
  *     --signature host-manifest.json.sig \
- *     [--channel stable] [--version 0.0.4121]
+ *     [--channel stable] [--version 0.1.4120]
  *
  * The signature is minisign (`.dev/scripts/minisign-verify.ts`)
  * made by the same key that signs client updater bundles; the

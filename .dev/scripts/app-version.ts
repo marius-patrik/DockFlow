@@ -1,10 +1,14 @@
 /**
  * Commit-count version (.agents/notes/plans/commit-count-versioning.md):
- * `MAJOR.MINOR.<total git commit count>`, never resetting.
+ * semver parts sum to the total git commit count, never resetting
+ * (commit 6347 can be `3.6340.4`). Major increments on `main`
+ * promotion; dev merges increment minor or patch by PR tag; the base
+ * version in the root package.json carries the chosen major/minor and
+ * patch is the remainder.
  *
  *   bun .dev/scripts/app-version.ts           print the current version
- *   bun .dev/scripts/app-version.ts --write   stamp package.json +
- *                                        apps/native/tauri.conf.json
+ *   bun .dev/scripts/app-version.ts --write   stamp every manifest
+ *                                        (version-manifests.ts)
  *
  * The stamp is the release/promotion snapshot for packaged builds
  * without a .git directory; the live client/server always derive the
@@ -12,9 +16,10 @@
  * is expected and harmless. Run --write on promotion dev -> main.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
+import { stampVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -43,19 +48,11 @@ export function currentAppVersion(cwd: string = root): string {
   return count === null ? pkg.version : versionForCommitCount(pkg.version, count);
 }
 
-function stamp(file: string, version: string): void {
-  const text = readFileSync(file, 'utf8');
-  const next = text.replace(/"version":\s*"[^"]*"/, `"version": "${version}"`);
-  if (next === text) throw new Error(`no version field stamped in ${file}`);
-  writeFileSync(file, next);
-}
-
 if (import.meta.main) {
   const version = currentAppVersion();
   if (process.argv.includes('--write')) {
-    stamp(path.join(root, 'package.json'), version);
-    stamp(path.join(root, 'apps/native/tauri.conf.json'), version);
-    console.log(`stamped ${version} into package.json + apps/native/tauri.conf.json`);
+    const stamped = stampVersionManifests(root, version);
+    console.log(`stamped ${version} into ${stamped.join(', ')}`);
   } else {
     console.log(version);
   }

@@ -60,7 +60,7 @@
     "land:queue": "bun run .dev/scripts/land-queue.ts"
   },
   "type": "module",
-  "version": "0.1.2235",
+  "version": "0.1.6115",
   "devDependencies": {
     "@better-auth/cli": "^1.4.22",
     "@biomejs/biome": "^2.6.12",

@@ -1,0 +1,126 @@
+import { describe, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { commitCountFromVersion } from '../../../packages/client/src/lib/help/commit-count-from-version';
+import { releaseVersionFromCommitCount } from '../../scripts/release-version';
+import {
+  manifestVersions,
+  stampVersionManifests,
+  versionManifests,
+} from '../../scripts/version-manifests';
+
+const repoRoot = path.resolve(import.meta.dir, '../../..');
+
+/** Semver ordering, the comparison the Tauri updater performs. */
+function compareSemver(a: string, b: string): number {
+  const left = a.split('.').map(Number);
+  const right = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    if (left[i] !== right[i]) return (left[i] as number) - (right[i] as number);
+  }
+  return 0;
+}
+
+function write(root: string, relative: string, text: string): void {
+  mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
+  writeFileSync(path.join(root, relative), text);
+}
+
+describe('one version scheme across every manifest', () => {
+  test('committed manifests all carry the same stamped version', () => {
+    const versions = manifestVersions(repoRoot);
+    expect(Object.keys(versions).sort()).toEqual([
+      'apps/cli/Cargo.toml',
+      'apps/native/Cargo.toml',
+      'apps/native/tauri.conf.json',
+      'apps/tui/Cargo.toml',
+      'package.json',
+      'packages/client/package.json',
+      'packages/lib/package.json',
+      'packages/server/package.json',
+    ]);
+    const stamped = new Set(Object.values(versions));
+    expect(stamped.size).toBe(1);
+    const [version] = [...stamped] as [string];
+    // Parts sum to a real commit count, and bun.lock records the same
+    // workspace versions so frozen installs stay green.
+    expect(commitCountFromVersion(version)).toBeGreaterThan(0);
+    const lock = readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8');
+    const lockVersions = [
+      ...lock.matchAll(
+        /"packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
+      ),
+    ].map((match) => match[1]);
+    expect(lockVersions).toEqual([version, version, version]);
+  });
+
+  test('stamp discovers new packages/apps and rewrites every manifest + bun.lock', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    write(root, 'package.json', '{\n  "name": "dockflow",\n  "version": "0.1.9"\n}\n');
+    write(root, 'packages/newpkg/package.json', '{"name":"@dockflow/newpkg","version":"0.0.1"}\n');
+    write(
+      root,
+      'apps/newapp/Cargo.toml',
+      '[package]\nname = "dockflow-newapp"\nversion = "0.1.0"\n\n[dependencies]\nclap = { version = "4" }\n',
+    );
+    write(root, 'apps/native/tauri.conf.json', '{\n  "version": "0.1.9"\n}\n');
+    write(
+      root,
+      'bun.lock',
+      '{\n  "workspaces": {\n    "packages/newpkg": {\n      "name": "@dockflow/newpkg",\n      "version": "0.0.1",\n    },\n  },\n}\n',
+    );
+
+    expect(versionManifests(root).map((manifest) => manifest.path)).toEqual([
+      'package.json',
+      'packages/newpkg/package.json',
+      'apps/newapp/Cargo.toml',
+      'apps/native/tauri.conf.json',
+    ]);
+    const stamped = stampVersionManifests(root, '3.6340.4');
+    expect(stamped).toContain('bun.lock');
+    expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['3.6340.4']));
+    // Dependency versions are not the package version and stay put.
+    expect(readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8')).toContain(
+      'clap = { version = "4" }',
+    );
+    expect(readFileSync(path.join(root, 'bun.lock'), 'utf8')).toContain('"version": "3.6340.4"');
+  });
+
+  test('stamp refuses a manifest without a version field, writing nothing', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    write(root, 'package.json', '{"name":"dockflow","version":"0.1.9"}\n');
+    write(root, 'packages/broken/package.json', '{"name":"@dockflow/broken"}\n');
+    expect(() => stampVersionManifests(root, '0.1.10')).toThrow(
+      'no version field to stamp in packages/broken/package.json',
+    );
+    expect(readFileSync(path.join(root, 'package.json'), 'utf8')).toContain('"0.1.9"');
+    expect(() => stampVersionManifests(root, 'v10')).toThrow('must be semver');
+  });
+
+  test('release version is the same scheme and updater-ordered', () => {
+    expect(releaseVersionFromCommitCount(6347, '3.6340.0')).toEqual({
+      commitCount: 6347,
+      version: '3.6340.4',
+      tag: 'v6347',
+    });
+    // Successive commits, then minor and major increments, each
+    // outrank the previous under semver comparison — and every one
+    // outranks the last pre-unification release bundle (0.0.4121),
+    // so installed clients are offered the update.
+    const sequence = [
+      releaseVersionFromCommitCount(6116, '0.1.6115').version,
+      releaseVersionFromCommitCount(6117, '0.1.6115').version,
+      releaseVersionFromCommitCount(6118, '0.2.0').version,
+      releaseVersionFromCommitCount(6119, '1.2.0').version,
+    ];
+    expect(sequence).toEqual(['0.1.6115', '0.1.6116', '0.2.6116', '1.2.6116']);
+    for (let i = 1; i < sequence.length; i++) {
+      expect(compareSemver(sequence[i] as string, sequence[i - 1] as string)).toBeGreaterThan(0);
+    }
+    expect(compareSemver(sequence[0] as string, '0.0.4121')).toBeGreaterThan(0);
+    for (const version of sequence) {
+      expect(commitCountFromVersion(version)).toBeGreaterThan(6115);
+    }
+  });
+});
