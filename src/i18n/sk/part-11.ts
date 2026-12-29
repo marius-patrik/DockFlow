@@ -10,7 +10,7 @@ export default {
       modeHistory: 'História',
       copyRaw: 'Kopírovať raw',
       permalink: 'Trvalý odkaz',
-      rawUrl: 'Raw URL',
+      rawUrl: 'Nespracovaná URL',
       rawFile: 'Raw súbor',
       copied: '{{label}} skopírované',
       copyFailed: 'Nepodarilo sa skopírovať {{label}}',

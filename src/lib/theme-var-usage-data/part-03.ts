@@ -335,6 +335,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--launchpad-max-width': [
+    {
+      area: 'ux-foundations.css',
+      count: 1,
+    },
+  ],
   '--layout-controls-radius': [
     {
       area: 'index.css',
@@ -486,12 +492,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--menu-padding': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--menu-radius': [
     {
       area: 'index.css',
       count: 2,

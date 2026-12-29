@@ -93,13 +93,8 @@ describe('i18n count coverage (UX §19)', () => {
         cs: { translation: cs },
         sk: { translation: sk },
       },
-      interpolation: {
-        escapeValue: false,
-        format: (value: unknown, format: string | undefined, lng: string | undefined) =>
-          format === 'number' && typeof value === 'number'
-            ? new Intl.NumberFormat(lng ?? 'en').format(value)
-            : String(value ?? ''),
-      },
+      // {{count, number}}: i18next built-in Intl formatter.
+      interpolation: { escapeValue: false },
     });
     // Other placeholders get a stand-in so rendering proves the
     // plural form resolved instead of echoing the key.
