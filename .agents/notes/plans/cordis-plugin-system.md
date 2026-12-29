@@ -214,7 +214,8 @@ plus transient `loading/unloading/failed` from the fiber.
   dynamic imports already in the build, so enabling is
   instant with no reload. Installing a new plugin package
   at runtime (folder drop / registry fetch) loads its
-  manifest, validates signature + permissions, dynamic-
+  manifest, validates it against the manifest schema and
+  shows its declared permissions, dynamic-
   imports client chunk and server entry, and runs the same
   transactional enable. Server entry loading is Bun dynamic
   import of the package exports; client is a fetched ESM
@@ -245,10 +246,54 @@ receives is capability-scoped: `ctx.storage` only reaches
 its own tables/blobs, fs only its granted scope; raw db/fs
 handles are not on the context. In-tree plugins are trusted
 and granted what their manifest asks (reviewed in PR);
-third-party plugins prompt on install with the manifest
-permission list, and unsigned third-party server code is
-loaded from the user-editable `.data` plugins folder (decision D2). MCP/custom-link exposure
+third-party plugins show the manifest permission list on
+enable, and third-party server code is loaded from the
+user-editable `.data/plugins/` folder with no marketplace,
+sandbox or signing gate (decision D2). MCP/custom-link exposure
 inherits the same permission + confirmation gates as today.
+
+### Runtime drop-in plugins in `.data/plugins/`
+
+The drop-in contract is data in the repo, so a user
+adds a plugin by copying a folder — no build, no registry:
+
+```text
+.data/plugins/
+  manifest.schema.json   the manifest contract (JSON Schema)
+  <id>/
+    manifest.json        id (= folder name), title, version,
+                         entry, inject[], permissions[]
+    index.ts             entry module (name from manifest)
+```
+
+- **Discovery reads `manifest.json` only.** Listing available
+  plugins never executes plugin code; the entry module loads on
+  enable through the same transactional lifecycle as in-tree
+  plugins. Folder presence is availability (D3); enable scope
+  and load order resolve through the plugin scope state, and
+  composition is the generated index (next PLAN row).
+- **Entry shape** is the `definePlugin` object
+  (`{ name, inject?, apply }`) as the default export, so
+  drop-in code declares itself without importing the app; the
+  loader passes it to `enablePlugin` from
+  `@dockflow/lib/plugin`. `apply` registers contributions on
+  `ctx` and returns a disposer / uses `ctx.effect` for
+  everything that reverts on disable.
+- **Permissions are declared, not gated by provenance:**
+  `db:<tables>`, `fs:<scope>`, `net`, `shell`, `secrets`,
+  `host` in the manifest, shown on enable and used to scope
+  the server context. No marketplace, sandbox or signing gate
+  (D2).
+- `example-hello/` is the shipped, copyable example;
+  `.dev/tests/unit/data-plugins.test.ts` validates every
+  shipped manifest against the contract (id = folder, entry
+  inside the folder and present, known permissions, unique
+  ids) and the example's lifecycle shape.
+- Loader wiring (scan `.data/plugins/` into the generated
+  index, enable/disable from the plugins UI) rides the
+  generated-index row;
+  until then the folder, schema, example and gate are the
+  contract the loader builds against.
 
 ### Data ownership
 
@@ -346,7 +391,7 @@ Each step shippable as one direct-push batch to `dev`
   a service with one consumer and no contribution point is
   a smell the retrospective calls out.
 - **Runtime code loading** → D2; `.data` drop-in from the start,
-  signed + permission-prompted third-party, server code
+  permission-declared third-party plugins, server code
   capability-scoped.
 - **Persisted-state breakage** → tombstones + frozen keys +
   absent-plugin smoke over saved layouts.

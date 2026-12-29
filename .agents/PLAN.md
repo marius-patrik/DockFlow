@@ -37,8 +37,8 @@ updated: 2026-12-29
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
 | 1. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/requirements/ux.md` | 1 open box: first-success guided human run re-run after verdict fixes landed (account/settings/tabs/explorer/search/picker/vector/diagram/palette/tabbar/wallpaper/profile); headless timed, script 8/8 criteria met) · Issue #206 |
-| 2. Audit gates against standing rules | P0 | no | — | `.dev/tests/`, `.agents/AGENTS.md` | Mechanism where mechanical, judgement where semantic; tests assert positive behaviour; rules audit in progress 2026-12-29 · Issue #577 |
-| 3. Runtime plugins from .data folder | P0 | no | — | `.data/`, `.agents/notes/plans/cordis-plugin-system.md` | User-editable drop-in plugins from start, no marketplace, sandbox or signing gate · Issue #570 |
+| 2. Audit gates against standing rules | P0 | yes | `agent/annie-even-2-4` | `.dev/tests/`, `.agents/AGENTS.md` | Mechanism where mechanical, judgement where semantic; tests assert positive behaviour; slice on branch: animateOnHover source-snippet pin deleted, general scanner kept, scanner-vs-pin rule codified in AGENTS · Issue #577 |
+| 3. Runtime plugins from .data folder | P0 | yes | `agent/annie-even-2-4` | `.data/`, `.agents/notes/plans/cordis-plugin-system.md` | User-editable drop-in plugins from start, no marketplace, sandbox or signing gate; slice on branch: `.data/plugins/` manifest schema + example-hello + manifest gate, loader wiring rides generated-index row · Issue #570 |
 | 4. Plugin generated index composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Generated index plus persisted state, folder is source of truth · Issue #570 |
 | 5. DB checklist: schema design principles | P1 | no | — | `.agents/notes/requirements/database.md` | 25 open boxes · Issue #224 |
 | 6. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/notes/requirements/database.md` | 12 open boxes · Issue #224 |

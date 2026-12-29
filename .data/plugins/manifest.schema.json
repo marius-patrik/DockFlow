@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dockflow .data drop-in plugin manifest",
+  "description": "Discovery reads manifest.json only; plugin code runs on enable, never to list. Folder presence in .data/plugins/ is availability. No marketplace, sandbox or signing gate (Cordis plan D2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "version",
+    "entry"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stable plugin id; must equal the folder name."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "entry": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\./)[A-Za-z0-9._/-]+$",
+      "description": "Entry module relative to the plugin folder; default-exports the definePlugin shape { name, inject?, apply }."
+    },
+    "inject": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Services required before activation; the plugin waits while any is absent."
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(db:.+|fs:.+|net|shell|secrets|host)$"
+      },
+      "description": "Declared capabilities, shown on enable and used to scope the server context."
+    }
+  }
+}

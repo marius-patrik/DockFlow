@@ -9,6 +9,9 @@ const root = path.resolve(import.meta.dir, '../../..');
  * Static lucide-react glyphs spread unknown props onto the <svg>,
  * which React rejects as a DOM prop warning. This gate fails if any
  * component imported from lucide-react receives the prop in JSX.
+ * General scanner over the tree (mechanism); the exact lines that
+ * strip the prop in panel-icons are implementation, not pinned here
+ * (.agents/AGENTS.md, gates rule).
  */
 describe('animateOnHover gate', () => {
   test('no lucide-react component receives animateOnHover', () => {
@@ -40,14 +43,4 @@ describe('animateOnHover gate', () => {
     expect(violations).toEqual([]);
   });
 
-  test('panel-icons strips animateOnHover for the static pack', () => {
-    const text = readFileSync(
-      path.join(root, 'packages/client/src/components/panel-icons.tsx'),
-      'utf8',
-    );
-    expect(text).toContain('const { animateOnHover, ...iconProps } = props;');
-    expect(text).toContain(
-      '...(!isStatic && animateOnHover !== undefined ? { animateOnHover } : {})',
-    );
-  });
 });
