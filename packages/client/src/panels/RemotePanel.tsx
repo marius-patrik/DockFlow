@@ -1,9 +1,25 @@
-import { Copy, Globe, Monitor, Network, Plus, Server, Share2, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Circle,
+  Copy,
+  Globe,
+  Monitor,
+  Network,
+  Plus,
+  Server,
+  Share2,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react';
 import { SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import {
+  remoteLoginServeVerification,
+  type RemoteVerificationStepId,
+} from '@/lib/tailscale/remote-login-serve-verification';
 import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 
@@ -78,6 +94,16 @@ export function RemotePanel() {
   } = core;
   if (!session) return <SignInRequired />;
   const ts = status.data;
+  const verification = ts ? remoteLoginServeVerification(ts) : null;
+  const verifyLabels: Record<RemoteVerificationStepId, string> = {
+    installed: t('remote.verifyInstalled'),
+    daemon: t('remote.verifyDaemon'),
+    loggedIn: t('remote.verifyLoggedIn'),
+    serve: t('remote.verifyServe'),
+    shareUrl: t('remote.verifyShareUrl'),
+    tailnetOnly: t('remote.verifyTailnetOnly'),
+    health: t('remote.verifyHealth'),
+  };
 
   return (
     <div className="h-full overflow-y-auto p-4">
@@ -120,6 +146,45 @@ export function RemotePanel() {
                 ) : null}
               </div>
               {ts.note ? <p className="text-xs text-muted-foreground">{ts.note}</p> : null}
+              {verification ? (
+                <div className="rounded-lg border p-3" aria-label={t('remote.verifyTitle')}>
+                  <p className="text-sm font-medium">
+                    {t('remote.verifyTitle')}:{' '}
+                    {verification.overall === 'verified'
+                      ? t('remote.verifyVerified')
+                      : verification.overall === 'blocked'
+                        ? t('remote.verifyBlocked')
+                        : t('remote.verifyPending')}
+                  </p>
+                  <ul className="mt-2 flex flex-col gap-1">
+                    {verification.steps.map((step) => (
+                      <li key={step.id} className="flex items-center gap-2 text-sm">
+                        {step.state === 'pass' ? (
+                          <Check className="size-4" />
+                        ) : step.state === 'fail' ? (
+                          <TriangleAlert className="size-4 text-destructive" />
+                        ) : (
+                          <Circle className="size-4 text-muted-foreground" />
+                        )}
+                        <span
+                          className={
+                            step.state === 'fail'
+                              ? 'text-destructive'
+                              : step.state === 'pending'
+                                ? 'text-muted-foreground'
+                                : undefined
+                          }
+                        >
+                          {verifyLabels[step.id]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {verification.overall !== 'verified' ? (
+                    <p className="mt-2 text-xs text-muted-foreground">{t('remote.verifyHint')}</p>
+                  ) : null}
+                </div>
+              ) : null}
               {ts.health.length ? (
                 <div className="rounded-lg border border-destructive/40 p-3">
                   <p className="text-sm font-medium">{t('remote.health')}</p>

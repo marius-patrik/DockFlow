@@ -8,6 +8,7 @@ import { useSession } from '@/lib/auth-client';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
 import { useVaultStore } from '@/lib/keychain-vault/use-vault-store';
 import { openPanel } from '@/lib/layout';
+import { REMOTE_SERVE_TARGET_PORT } from '@/lib/tailscale/remote-login-serve-verification';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -32,7 +33,7 @@ export function useRemotePanel() {
   const [routesText, setRoutesText] = useState<string | null>(null);
   const [dnsText, setDnsText] = useState<string | null>(null);
   const [serveHttpsPort, setServeHttpsPort] = useState('8443');
-  const [serveTargetPort, setServeTargetPort] = useState('3000');
+  const [serveTargetPort, setServeTargetPort] = useState(String(REMOTE_SERVE_TARGET_PORT));
   const [servePath, setServePath] = useState('/');
   const [lockText, setLockText] = useState<string | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);

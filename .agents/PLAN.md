@@ -63,7 +63,7 @@ updated: 2026-12-29
 | 25. DB idempotency MCP API wiring | P1 | no | — | `packages/client/src/db/idempotency-schema.ts`, `packages/server/src/idempotency.ts` | Foundation on dev (PR #589) · Issue #323 |
 | 26. Production serving setup | P1 | yes | `agent/annie-even-26-28` | `.dev/ops/ensure-stack.sh`, `.dev/ops/defaults.sh`, `.dev/ops/systemd/` | Backup/restore on dev (PR #446); slice: `DOCKFLOW_SERVING_MODE=production` builds the client before touching units, API serves `dist/` same-origin under `NODE_ENV=production`, dev client unit excluded/stopped, setup check fails closed on bad mode/missing public origin; live production-host run remains · Issue #341 |
 | 27. Anyone per-user SSH access | P1 | no | — | `.agents/notes/requirements/anyone.md` | Issue #275 |
-| 28. Remote live login serve verification | P1 | no | — | `packages/client/src/panels/RemotePanel.tsx` | Needs the maintainer auth · Issue #212 |
+| 28. Remote live login serve verification | P1 | yes | `agent/annie-even-26-28` | `packages/client/src/panels/RemotePanel.tsx`, `packages/client/src/lib/tailscale/remote-login-serve-verification.ts` | Slice: verification checklist from live Tailscale status (strict backend Running, serve `/` to client 5173, share-URL host match, funnel/health fail-closed) + serve-mapping default target 3000→5173; maintainer live auth/serve run remains, not claimed · Issue #212 |
 | 29. Declarative layout profiles as trees | P1 | no | — | `packages/client/src/lib/declarative-layout/` | Issue #277 |
 | 30. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 |
 | 31. VS Code format icons import export | P1 | no | — | `.agents/notes/plans/vscode-format-extended.md` | Approved direction · Issue #324 |
