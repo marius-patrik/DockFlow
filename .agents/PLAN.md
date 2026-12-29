@@ -84,7 +84,7 @@ updated: 2026-12-29
 | 46. Unify version scheme across manifests | P1 | no | — | package.json, apps/ | AGENTS semver-sum vs 0.1.count vs release 0.0.count; stamp every manifest · Issue #206 |
 | 47. Retire implemented and unreferenced plans | P1 | no | — | .agents/notes/plans/ | 294 plans, 80 implemented-status, 25 unreferenced; requirements or delete, fix plans index · Issue #206 |
 | 48. Wire or delete unwired quality gates | P1 | no | — | .dev/scripts/verify.ts | density/visual/checklist-duplicates/test-weakening unwired; strict thresholds are arbitrary numbers · Issue #206 |
-| 49. OpenSubtitles key via Keychain | P1 | no | — | Keychain panel, `packages/server/src/` | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #315 |
+| 49. OpenSubtitles key via Keychain | P1 | yes | `agent/percy-odd-49-opensubtitles-keychain` | Keychain panel, `packages/server/src/` | Per-user key in Keychain, `.env` server secrets only, keys stay out of chat · Issue #315 |
 | 50. DB slice 5 workspace_id backfill | P1 | no | — | `packages/client/src/db/workspace-schema.ts`, `packages/server/src/workspace-rls.ts` | Foundation on dev (PR #589) · Issue #322 |
 | 51. DB slice 3 outbox relay loop | P1 | no | — | `packages/client/src/db/audit-schema.ts`, `packages/server/src/audit-outbox.ts` | Foundation on dev (PR #589) · Issue #296 |
 | 52. DB idempotency MCP API wiring | P1 | no | — | `packages/client/src/db/idempotency-schema.ts`, `packages/server/src/idempotency.ts` | Foundation on dev (PR #589) · Issue #323 |
