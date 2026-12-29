@@ -284,7 +284,7 @@ function TrackRows({
                 variant="ghost"
                 size="default"
                 type="button"
-                aria-label={t('music.remove')}
+                aria-label={t('music.removeTrack')}
                 onClick={() => onRemove(track)}
               >
                 <Trash2 className="size-4" />
@@ -346,6 +346,7 @@ export function MusicLibraryView(props: Props) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('music.searchLibrary')}
+          aria-label={t('music.searchLibrary')}
           className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
         <select

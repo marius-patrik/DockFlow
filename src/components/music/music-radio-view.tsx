@@ -87,7 +87,7 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
               size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label={t('music.remove')}
+              aria-label={t('music.removeStation')}
               onClick={row.onRemove}
             >
               <Trash2 className="size-4" />
@@ -208,24 +208,28 @@ export function MusicRadioView({
             value={filters.name}
             onChange={(event) => setFilters({ ...filters, name: event.target.value })}
             placeholder={t('music.radioName')}
+            aria-label={t('music.radioName')}
             className={inputClass}
           />
           <input
             value={filters.country}
             onChange={(event) => setFilters({ ...filters, country: event.target.value })}
             placeholder={t('music.radioCountry')}
+            aria-label={t('music.radioCountry')}
             className={inputClass}
           />
           <input
             value={filters.tag}
             onChange={(event) => setFilters({ ...filters, tag: event.target.value })}
             placeholder={t('music.radioGenre')}
+            aria-label={t('music.radioGenre')}
             className={inputClass}
           />
           <input
             value={filters.language}
             onChange={(event) => setFilters({ ...filters, language: event.target.value })}
             placeholder={t('music.radioLanguage')}
+            aria-label={t('music.radioLanguage')}
             className={inputClass}
           />
           <Button
@@ -295,6 +299,7 @@ export function MusicRadioView({
             value={custom.name}
             onChange={(event) => setCustom({ ...custom, name: event.target.value })}
             placeholder={t('music.radioName')}
+            aria-label={t('music.radioName')}
             className={inputClass}
             required
           />
@@ -302,6 +307,7 @@ export function MusicRadioView({
             value={custom.streamUrl}
             onChange={(event) => setCustom({ ...custom, streamUrl: event.target.value })}
             placeholder={t('music.radioStreamUrl')}
+            aria-label={t('music.radioStreamUrl')}
             className={`${inputClass} basis-72`}
             required
           />
@@ -379,6 +385,7 @@ function SeededRadio({
             value={seed}
             onChange={(e) => setSeed(e.target.value)}
             placeholder={t('music.radioSeed')}
+            aria-label={t('music.radioSeed')}
             className={inputClass}
             required
           />
