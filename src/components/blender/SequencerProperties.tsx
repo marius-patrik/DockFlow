@@ -151,6 +151,7 @@ export function SequencerProperties({ document, onOperator }: Props) {
             <Button
               size="sm"
               variant="outline"
+              aria-label={`Remove strip ${strip.name}`}
               onClick={() => onOperator('removeStrip', { stripId: strip.id })}
             >
               ✕
