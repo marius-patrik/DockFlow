@@ -378,7 +378,7 @@ function MarkdownBlock({
       blocks.push(
         <blockquote
           key={key()}
-          className="border-l-2 border-border pl-3 text-muted-foreground italic"
+          className="border-s-2 border-border ps-3 text-muted-foreground italic"
         >
           {renderLines(quoteLines.join('\n'), key())}
         </blockquote>,
@@ -464,7 +464,7 @@ export function Markdown({
     return { key, block };
   });
   return (
-    <div className="flex min-w-0 flex-col gap-2.5 break-words">
+    <div dir="auto" className="bidi-plaintext flex min-w-0 flex-col gap-2.5 break-words">
       {keyedBlocks.map(({ key, block }, index) => (
         <MemoMarkdownBlock
           key={key}

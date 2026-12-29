@@ -72,7 +72,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7',
+        'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7',
         className,
       )}
       {...props}
@@ -95,7 +95,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-(--menu-item-radius) px-1.5 py-1 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) not-data-[variant=destructive]:focus:**:text-(--highlight-foreground) data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/dropdown-menu-item relative flex min-w-0 cursor-default items-center gap-1.5 rounded-(--menu-item-radius) px-1.5 py-1 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) not-data-[variant=destructive]:focus:**:text-(--highlight-foreground) data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className,
       )}
       {...props}
@@ -120,13 +120,13 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "flex cursor-default items-center gap-1.5 rounded-(--menu-item-radius) px-1.5 py-1 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) not-data-[variant=destructive]:focus:**:text-(--highlight-foreground) data-inset:pl-7 data-popup-open:bg-(--highlight-fill) data-popup-open:text-(--highlight-foreground) data-open:bg-(--highlight-fill) data-open:text-(--highlight-foreground) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex min-w-0 cursor-default items-center gap-1.5 rounded-(--menu-item-radius) px-1.5 py-1 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) not-data-[variant=destructive]:focus:**:text-(--highlight-foreground) data-inset:ps-7 data-popup-open:bg-(--highlight-fill) data-popup-open:text-(--highlight-foreground) data-open:bg-(--highlight-fill) data-open:text-(--highlight-foreground) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRightIcon className="ms-auto shrink-0 rtl:-scale-x-100" />
     </MenuPrimitive.SubmenuTrigger>
   );
 }
@@ -169,14 +169,14 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-(--menu-item-radius) py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) focus:**:text-(--highlight-foreground) data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex min-w-0 cursor-default items-center gap-1.5 rounded-(--menu-item-radius) py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) focus:**:text-(--highlight-foreground) data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       checked={checked}
       {...props}
     >
       <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
+        className="pointer-events-none absolute end-2 flex items-center justify-center"
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <MenuPrimitive.CheckboxItemIndicator>
@@ -205,13 +205,13 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-(--menu-item-radius) py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) focus:**:text-(--highlight-foreground) data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex min-w-0 cursor-default items-center gap-1.5 rounded-(--menu-item-radius) py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-(--highlight-fill) focus:text-(--highlight-foreground) focus:**:text-(--highlight-foreground) data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
     >
       <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
+        className="pointer-events-none absolute end-2 flex items-center justify-center"
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <MenuPrimitive.RadioItemIndicator>
@@ -237,7 +237,7 @@ function DropdownMenuShortcut({ className, children, ...props }: React.Component
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn('ml-auto shrink-0 pl-(--menu-shortcut-gap)', className)}
+      className={cn('ms-auto shrink-0 ps-(--menu-shortcut-gap)', className)}
       {...props}
     >
       {typeof children === 'string' ? <ShortcutChips label={children} /> : children}

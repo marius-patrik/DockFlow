@@ -15,6 +15,18 @@ sections:
             value: cs
           - label: Slovenčina
             value: sk
+      - key: general.layoutDirection
+        label: Layout direction
+        description: Mirrored (right-to-left) chrome. Auto follows the interface language; force RTL to proof layouts for right-to-left locales.
+        type: select
+        default: auto
+        options:
+          - label: Auto (follow language)
+            value: auto
+          - label: Left to right
+            value: ltr
+          - label: Right to left (mirrored)
+            value: rtl
       - key: general.timeZone
         label: Time zone
         description: IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.
@@ -1969,6 +1981,11 @@ sections:
       - key: editor.codeLens
         label: Code lens
         description: Show reference counts and other code-lens annotations above symbols.
+        type: boolean
+        default: true
+      - key: editor.hover.enabled
+        label: Hover documentation
+        description: Show documentation and type information when hovering a symbol in the editor.
         type: boolean
         default: true
       - key: editor.hoverDelay

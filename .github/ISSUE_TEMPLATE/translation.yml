@@ -1,0 +1,47 @@
+name: Translation issue
+description: A string is missing, wrong, or still in English in your language — or you want to contribute a translation.
+title: "[i18n] "
+labels: ["i18n"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping Dockflow speak your language. Shipped locales
+        (EN/CS/SK) live in `src/i18n/<locale>/` — a pull request editing
+        those files directly is welcome too; new keys land in EN, CS and
+        SK together so the parity gate stays green.
+  - type: dropdown
+    id: locale
+    attributes:
+      label: Locale
+      options:
+        - English (en)
+        - Čeština (cs)
+        - Slovenčina (sk)
+        - New locale (name it below)
+    validations:
+      required: true
+  - type: input
+    id: key
+    attributes:
+      label: String key or location
+      description: The i18n key if you know it, otherwise where you saw the text (panel, dialog, menu).
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: The text exactly as shown, with a screenshot if the layout breaks.
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text
+      description: Your proposed translation. Keep `{{placeholders}}` intact and mind plural forms (1 / 2–4 / 5+ in CS/SK).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This report contains no secrets, tokens, or `.env` values.
+          required: true
