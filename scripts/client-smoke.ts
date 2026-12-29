@@ -65,7 +65,7 @@ const report: SmokeReport = {
 };
 let where = 'shell';
 const block = (kind: SmokeBlocker['kind'], detail: string) =>
-  report.blockers.push({ where, kind, detail: detail.slice(0, 300) });
+  report.blockers.push({ where, kind, detail: detail.slice(0, 800) });
 
 // Semicolon-separated: Chrome args themselves contain spaces
 // (e.g. --host-resolver-rules=MAP host 127.0.0.1 for the desktop tunnel).
@@ -97,10 +97,23 @@ try {
     if (message.type() === 'error' && isSmokeBlockerError(message.text()))
       block('console', message.text());
   });
-  page.on('response', (response: { url: () => string; status: () => number }) => {
-    if (isSmokeBlockerResponse(response.url(), response.status(), origin))
+  page.on(
+    'response',
+    (response: { url: () => string; status: () => number; text: () => Promise<string> }) => {
+      if (!isSmokeBlockerResponse(response.url(), response.status(), origin)) return;
       block('network', `${response.status()} ${response.url().slice(origin.length)}`);
-  });
+      // Attach the body snippet: a bare 400/500 URL does not name
+      // the server-side reason (same lesson as e2e-flow).
+      const entry = report.blockers[report.blockers.length - 1];
+      void response
+        .text()
+        .then((body) => {
+          const snippet = body.replace(/\s+/g, ' ').trim().slice(0, 200);
+          if (entry && snippet) entry.detail = `${entry.detail} — ${snippet}`.slice(0, 500);
+        })
+        .catch(() => undefined);
+    },
+  );
   page.on(
     'requestfailed',
     (request: { url: () => string; failure: () => { errorText: string } | null }) => {
@@ -485,13 +498,47 @@ try {
       await domClick(showSidebar);
       await page.waitForTimeout(1_000);
     }
-    for (const panel of E2E_PANELS) {
+    // Optional panel subset for local diagnosis (comma-separated
+    // ids/titles); unset in CI, where every panel is exercised.
+    const panelFilter = (process.env.DOCKFLOW_SMOKE_PANELS ?? '')
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    const panelsToCheck = panelFilter.length
+      ? E2E_PANELS.filter(
+          (panel) => panelFilter.includes(panel.id) || panelFilter.includes(panel.title),
+        )
+      : E2E_PANELS;
+    if (panelFilter.length)
+      console.log(
+        `client-smoke: DOCKFLOW_SMOKE_PANELS subset ${panelsToCheck.map((p) => p.id).join(',')}`,
+      );
+    for (const panel of panelsToCheck) {
       where = `panel:${panel.title}`;
       const opened = await openPanel(panel.title, panel.probe, panel.id);
       if (!opened) {
         report.panelsFailed.push(panel.title);
-        block('panel', `panel ${panel.title} did not render probe "${panel.probe}"`);
-        console.log(`client-smoke: panel ${panel.title} FAILED to open`);
+        const diagnostics = await page
+          .evaluate(() => {
+            const wrappers = [...document.querySelectorAll('[data-panel-id]')].map((el) => {
+              const rect = el.getBoundingClientRect();
+              return `${el.getAttribute('data-panel-id')}:${Math.round(rect.width)}x${Math.round(rect.height)}`;
+            });
+            const dialogs = [...document.querySelectorAll('[role="dialog"],[role="menu"]')]
+              .filter((el) => (el as HTMLElement).offsetParent !== null)
+              .map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60));
+            const buttons = [...document.querySelectorAll('button')]
+              .map((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim())
+              .filter(Boolean)
+              .slice(0, 30);
+            return `wrappers=[${wrappers.join(' ')}] overlays=[${dialogs.join(' | ')}] buttons=[${buttons.join(' | ')}]`;
+          })
+          .catch(() => 'diagnostics unavailable');
+        block(
+          'panel',
+          `panel ${panel.title} did not render probe "${panel.probe}" — ${diagnostics}`,
+        );
+        console.log(`client-smoke: panel ${panel.title} FAILED to open — ${diagnostics}`);
         continue;
       }
       report.panelsChecked.push(panel.title);
