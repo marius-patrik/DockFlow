@@ -38,6 +38,7 @@ export const WHOLE_SHELL_SEED_KEYS = [
   'general.secondaryPanelEnabled',
   'general.secondaryPanelLocation',
   'general.pinnedPlacement',
+  'general.activityBarSide',
   'general.pinnedDockPosition',
   'general.omnibarLocation',
   'appearance.tabBarPosition',
@@ -55,6 +56,7 @@ export interface WholeShellSeeds {
   secondaryPanelEnabled?: boolean | undefined;
   secondaryPanelLocation?: string | undefined;
   pinnedPlacement?: string | undefined;
+  activityBarSide?: string | undefined;
   pinnedDockPosition?: string | undefined;
   omnibarLocation?: string | undefined;
   tabBarPosition?: string | undefined;
@@ -145,7 +147,7 @@ export function wholeShellLayoutDocument(
       node: {
         element: 'pinned-list',
         id: 'activity-bar',
-        props: { placement: pinned },
+        props: { placement: pinned, activityBarSide: seeds.activityBarSide ?? 'left' },
       } as LayoutNode,
       collapsible: true,
     };
@@ -202,6 +204,7 @@ export function wholeShellLayoutDocument(
     'general.secondaryPanelEnabled': seeds.secondaryPanelEnabled,
     'general.secondaryPanelLocation': seeds.secondaryPanelLocation,
     'general.pinnedPlacement': seeds.pinnedPlacement,
+    'general.activityBarSide': seeds.activityBarSide,
     'general.pinnedDockPosition': seeds.pinnedDockPosition,
     'general.omnibarLocation': seeds.omnibarLocation,
     'appearance.tabBarPosition': seeds.tabBarPosition,

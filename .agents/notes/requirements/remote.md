@@ -34,7 +34,8 @@ link and QR, and reaches their machines from the same tab.
   netcheck diagnostics, Taildrop send/receive, bug-report ID, and an
   update check that only reports (dry-run), plus an explicit
   Update-now action when one is available (managed: checksum-verified
-  reinstall of the latest binaries; system: the CLI's own updater).
+  reinstall of the latest binaries, stopping managed daemons so the
+  node respawns on the updated binary; system: the CLI's own updater).
 - SSH hosts section: list, active-host switch, add/edit/delete/test,
   import ssh config; a tailnet peer becomes an SSH host in one click,
   and the host switcher menu gains "Open Remote…".

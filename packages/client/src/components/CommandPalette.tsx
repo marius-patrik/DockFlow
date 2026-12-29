@@ -62,10 +62,9 @@ import { settingSearchHaystack } from '@/lib/settings-search/setting-search-hays
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import {
   allProfiles,
-  ensureBuiltinProfile,
+  ensureAllBuiltinProfiles,
   parseProfileState,
   profileActivationPatch,
-  profileChain,
 } from '@/lib/theme-stack';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -542,11 +541,7 @@ export function CommandPalette({
                     value={`profile-${profile.manifest.id}`}
                     onSelect={() =>
                       run(`profile-${profile.manifest.id}`, async () => {
-                        await Promise.all(
-                          profileChain(profileState, profile.manifest.id).map((entry) =>
-                            ensureBuiltinProfile(entry.manifest.id),
-                          ),
-                        );
+                        await ensureAllBuiltinProfiles();
                         const previous = getSettingsValues();
                         const patch = profileActivationPatch(
                           previous,

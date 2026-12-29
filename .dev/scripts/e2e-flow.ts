@@ -15,6 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { firstSuccessVerdict } from '../../packages/client/src/lib/measurement/first-success-verdict';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { seedCoachMarksSeen } from './coach-mark-seed';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { defaultLayoutVerdict } from './e2e-default-layout';
 import { E2E_PANELS } from './e2e-panels';
@@ -49,6 +50,10 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  // Fresh profile: seed the first-use tour as seen so its overlay
+  // never obscures panel probes/screenshots (DOCKFLOW_KEEP_TOUR=1
+  // keeps it for tour work).
+  if (process.env.DOCKFLOW_KEEP_TOUR !== '1') await seedCoachMarksSeen(page);
   page.setDefaultTimeout(60_000);
   const domClick = (locator: ReturnType<typeof page.locator>) =>
     locator.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
@@ -638,6 +643,32 @@ try {
       ...badResponses.slice(badBefore),
     ];
     check(`panel ${panel.title} console clean`, newErrors.length === 0, newErrors[0] ?? '');
+    // Titlebar fit at 1600: every visible global-toolbar child sits
+    // inside the toolbar box (overflow goes to "More", never clips),
+    // and no tour overlay obscures the panel. Regression: the
+    // toolbar mounted after a null first render never got its
+    // ResizeObserver, so Document's actions clipped instead of
+    // overflowing.
+    const chromeFit = await page
+      .evaluate(() => {
+        const toolbar = document.querySelector('[data-global-toolbar]');
+        const coach = document.querySelector('[data-coach-mark]');
+        if (!toolbar) return { toolbar: false, clipped: 0, coach: Boolean(coach) };
+        const box = toolbar.getBoundingClientRect();
+        const clipped = [...toolbar.children].filter((child) => {
+          if (child.hasAttribute('inert')) return false;
+          const rect = child.getBoundingClientRect();
+          return rect.width > 0 && (rect.left < box.left - 1 || rect.right > box.right + 1);
+        }).length;
+        return { toolbar: true, clipped, coach: Boolean(coach) };
+      })
+      .catch(() => ({ toolbar: false, clipped: -1, coach: false }));
+    check(
+      `panel ${panel.title} titlebar toolbar fits`,
+      chromeFit.clipped === 0,
+      chromeFit.toolbar ? `${chromeFit.clipped} clipped` : 'no toolbar actions',
+    );
+    check(`panel ${panel.title} no tour overlay`, !chromeFit.coach);
   }
 
   // --- Sheet close/reopen: unmount + render-read warnings ------------------

@@ -19,6 +19,7 @@ import type {
 } from './part-01';
 import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
 import {
+  allProfiles,
   baseCoversResolved,
   expandedProfileStack,
   findProfile,
@@ -113,6 +114,56 @@ export function snapshotProfileSettings(
 }
 
 /**
+ * Repair a bucket captured from another profile's live look.
+ *
+ * Buckets written before the incomplete-base guard (or by a capture
+ * whose base did not cover the stack) can hold a previous profile's
+ * resolved values as this profile's "tweaks": restoring them renders
+ * the wrong profile forever, and re-capturing perpetuates them. The
+ * signature is unmistakable — most managed keys in the bucket exactly
+ * equal one other profile's resolved stack while differing from this
+ * profile's own. A handful of coincidental matches is a user tweak
+ * and stays; a bucket that is mostly another profile verbatim is a
+ * leftover capture, so its managed keys drop (the profile renders as
+ * itself) and its non-managed preferences stay. Detection needs the
+ * other profiles' layers loaded; activation preloads every built-in.
+ */
+export function repairPoisonedSnapshot(
+  state: ProfileState,
+  profileId: string | null,
+  snapshot: ProfileSettingsSnapshot,
+): ProfileSettingsSnapshot {
+  if (!profileId || !findProfile(state, profileId)) return snapshot;
+  const managedKeys = Object.keys(snapshot).filter((key) => MANAGED.has(key));
+  if (managedKeys.length < 10) return snapshot;
+  const own = resolveStack({ ...state, stack: expandedProfileStack(state, profileId) });
+  const ownValue = (key: string): unknown =>
+    key in own
+      ? own[key]
+      : key in PROFILE_EXTRA_DEFAULTS
+        ? PROFILE_EXTRA_DEFAULTS[key]
+        : SCHEMA_DEFAULTS[key];
+  for (const other of allProfiles(state)) {
+    if (other.manifest.id === profileId) continue;
+    if (other.builtin && Object.keys(other.layers).length === 0) continue;
+    const resolved = resolveStack({
+      ...state,
+      stack: expandedProfileStack(state, other.manifest.id),
+    });
+    const matches = managedKeys.filter(
+      (key) =>
+        key in resolved &&
+        sameValue(snapshot[key], resolved[key]) &&
+        !sameValue(snapshot[key], ownValue(key)),
+    );
+    if (matches.length >= 10 && matches.length * 2 >= managedKeys.length) {
+      return Object.fromEntries(Object.entries(snapshot).filter(([key]) => !MANAGED.has(key)));
+    }
+  }
+  return snapshot;
+}
+
+/**
  * Migration from global settings: a record whose profile state has no
  * per-profile snapshots seeds the active bucket from the current
  * (global) values. Records already migrated, or with no profile state
@@ -159,6 +210,18 @@ export function resolveThemedValues(
     resetBaseKeys(effective, unproven);
   }
   mergeLayerSettings(effective, resolved);
+  // Poisoned live look (a bucket captured from another profile and
+  // restored before the repair existed): the diff vs base is mostly
+  // that profile verbatim, so it is not user tweaks — the active
+  // profile renders as itself on load, no switch needed.
+  const liveSnapshot = snapshotProfileSettings(values, state.base, resolved);
+  if (repairPoisonedSnapshot(state, state.activeProfileId, liveSnapshot) !== liveSnapshot) {
+    const unproven: Record<string, unknown> = {};
+    for (const key of THEME_MANAGED_KEYS) unproven[key] = true;
+    resetBaseKeys(effective, unproven, resolved);
+    mergeLayerSettings(effective, resolved);
+    return effective;
+  }
   mergeLayerSettings(effective, userOverrides(values, state.base, resolved));
   return effective;
 }
@@ -203,19 +266,47 @@ export function stackPatch(
     // does not must revert, not keep the removed layer's values.
     resetBaseKeys(patch, state.base, resolved);
     mergeLayerSettings(patch, resolved);
-    mergeLayerSettings(patch, userOverrides(values, state.base, resolveStack(state)));
-    patch['appearance.profileState'] = { ...nextState, base: resolved };
+    // Live values captured from another profile (poisoned bucket
+    // restored earlier) are not tweaks: the profile renders as
+    // itself and the stored bucket is repaired in the same patch.
+    const liveSnapshot = snapshotProfileSettings(values, state.base, resolveStack(state));
+    const repairedLive = repairPoisonedSnapshot(state, activeProfileId, liveSnapshot);
+    if (repairedLive === liveSnapshot) {
+      mergeLayerSettings(patch, userOverrides(values, state.base, resolveStack(state)));
+      patch['appearance.profileState'] = { ...nextState, base: resolved };
+    } else {
+      const unproven: Record<string, unknown> = {};
+      for (const key of THEME_MANAGED_KEYS) unproven[key] = true;
+      resetBaseKeys(patch, unproven, resolved);
+      mergeLayerSettings(patch, resolved);
+      patch['appearance.profileState'] = {
+        ...nextState,
+        base: resolved,
+        settingsByProfile: {
+          ...state.settingsByProfile,
+          [settingsBucketId(activeProfileId)]: repairedLive,
+        },
+      };
+    }
     return patch;
   }
   const settingsByProfile = {
     ...state.settingsByProfile,
-    [settingsBucketId(state.activeProfileId)]: snapshotProfileSettings(
-      values,
-      state.base,
-      resolveStack(state),
+    // Capture is repaired too: leaving a poisoned live look must not
+    // store it back into the outgoing bucket.
+    [settingsBucketId(state.activeProfileId)]: repairPoisonedSnapshot(
+      state,
+      state.activeProfileId,
+      snapshotProfileSettings(values, state.base, resolveStack(state)),
     ),
   };
-  const target = settingsByProfile[settingsBucketId(activeProfileId)];
+  const storedTarget = settingsByProfile[settingsBucketId(activeProfileId)];
+  const target = storedTarget
+    ? repairPoisonedSnapshot(state, activeProfileId, storedTarget)
+    : storedTarget;
+  if (target && target !== storedTarget) {
+    settingsByProfile[settingsBucketId(activeProfileId)] = target;
+  }
   // Reset every key the outgoing profile could have set: schema keys to
   // schema defaults, extras to empty defaults, unknown extras to
   // undefined (dropped on persist) unless the snapshot restores them.

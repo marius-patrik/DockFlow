@@ -124,10 +124,9 @@ import {
 import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import {
-  ensureBuiltinProfile,
+  ensureAllBuiltinProfiles,
   parseProfileState,
   profileActivationPatch,
-  profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
@@ -287,9 +286,7 @@ function DockflowShell() {
     if (!target || preferredSwitchRef.current === target) return;
     preferredSwitchRef.current = target;
     void (async () => {
-      await Promise.all(
-        profileChain(state, target).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
-      );
+      await ensureAllBuiltinProfiles();
       const current = parseProfileState(getSettingsValues()['appearance.profileState']);
       const patch = profileActivationPatch(getSettingsValues(), current, target);
       if (patch) updateSettingsValues(patch);

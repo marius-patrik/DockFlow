@@ -30,6 +30,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { seedCoachMarksSeen } from './coach-mark-seed';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 
 export interface ScreenshotSurface {
@@ -113,6 +114,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/components/settings/', surfaces: ['preferences', 'appearance'] },
   { prefix: 'packages/client/src/components/github/', surfaces: ['repository'] },
   { prefix: 'packages/client/src/components/document/', surfaces: ['document'] },
+  { prefix: 'packages/client/src/components/keychain/', surfaces: ['keychain'] },
   { prefix: 'packages/client/src/components/music/', surfaces: ['music'] },
   { prefix: 'packages/client/src/components/video/', surfaces: ['video'] },
   { prefix: 'packages/client/src/components/cad/', surfaces: ['cad'] },
@@ -162,7 +164,18 @@ export interface ScreenshotPlan {
   omitted: string[];
   /** Changed files that mapped to a surface. */
   uiFiles: string[];
+  /**
+   * Keep the first-use tour overlay in frame: only when the change
+   * itself touches the coach-mark surfaces. Every other capture
+   * seeds the tour as seen so it never obscures the changed surface.
+   */
+  keepTour: boolean;
 }
+
+const TOUR_FILES = [
+  'packages/client/src/components/CoachMarks.tsx',
+  'packages/client/src/lib/coach-marks/',
+];
 
 export function planScreenshots(files: string[]): ScreenshotPlan {
   const wanted = new Set<string>();
@@ -178,6 +191,7 @@ export function planScreenshots(files: string[]): ScreenshotPlan {
     surfaces: ordered.slice(0, MAX_SURFACES),
     omitted: ordered.slice(MAX_SURFACES).map((s) => s.id),
     uiFiles,
+    keepTour: files.some((file) => TOUR_FILES.some((prefix) => file.startsWith(prefix))),
   };
 }
 
@@ -294,6 +308,11 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       }
     };
 
+    // Fresh profile = unseen tour overlaying every capture. Seed it
+    // seen unless the change is the tour itself (plan.keepTour) or
+    // the run opts in with DOCKFLOW_KEEP_TOUR=1.
+    const keepTour = plan.keepTour || process.env.DOCKFLOW_KEEP_TOUR === '1';
+    if (!keepTour) await seedCoachMarksSeen(page);
     await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 180_000 });
     await page
       .locator('button', { hasText: 'Sign in' })
@@ -415,6 +434,19 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
         const opened = await openSurface(surface);
         await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
         await page.waitForTimeout(1000);
+        // Tour guard: if a coach mark still overlays the surface
+        // (seed missed, new mark), dismiss it as a user would and
+        // name it in the manifest instead of shipping an obscured
+        // screenshot silently. keepTour captures show it on purpose.
+        if (!keepTour) {
+          const coach = page.locator('[data-coach-mark]').first();
+          if ((await coach.count().catch(() => 0)) > 0) {
+            errors.push('tour overlay present at capture; dismissed via Skip tour');
+            await domClick(coach.locator('button', { hasText: 'Skip tour' }).first());
+            await coach.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => undefined);
+            await page.waitForTimeout(300);
+          }
+        }
         await page.screenshot({ path: path.join(outDir, file) });
         captured.push({
           id: surface.id,
@@ -532,7 +564,9 @@ if (import.meta.main) {
         .filter(Boolean)
     : gitFiles(base, head);
   const behind = !filesArg && !isAncestor(base, head);
-  const plan = behind ? { surfaces: [], omitted: [], uiFiles: [] } : planScreenshots(files);
+  const plan = behind
+    ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
+    : planScreenshots(files);
   console.log(
     `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}`,
   );

@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  COACH_MARK_IDS,
+  COACH_MARK_STORAGE_KEY,
+} from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
+import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed';
+import {
   COMMENT_MARKER,
   MAX_SURFACES,
   planScreenshots,
@@ -84,5 +89,31 @@ describe('PR screenshot comment', () => {
     expect(comment).toContain('Console errors: `boom`');
     expect(comment).toContain('also changed: video');
     expect(comment).toContain('abcdef123');
+  });
+});
+
+describe('PR screenshot tour handling', () => {
+  test('keychain component changes capture the keychain surface', () => {
+    const plan = planScreenshots([
+      'packages/client/src/components/keychain/item-editor.tsx',
+      'packages/client/src/components/GlobalToolbar.tsx',
+    ]);
+    expect(plan.surfaces.map((surface) => surface.id)).toEqual(['shell', 'keychain']);
+    expect(plan.keepTour).toBe(false);
+  });
+
+  test('coach-mark changes keep the tour in frame, other changes seed it seen', () => {
+    expect(planScreenshots(['packages/client/src/components/CoachMarks.tsx']).keepTour).toBe(true);
+    expect(
+      planScreenshots(['packages/client/src/lib/coach-marks/place-coach-mark.ts']).keepTour,
+    ).toBe(true);
+    expect(planScreenshots(['packages/client/src/panels/DocumentPanel.tsx']).keepTour).toBe(false);
+  });
+
+  test('seed entries mark every coach mark seen under the app storage key', () => {
+    expect(coachMarkSeedEntries()).toEqual([
+      [COACH_MARK_STORAGE_KEY, JSON.stringify(COACH_MARK_IDS)],
+    ]);
+    expect(COACH_MARK_IDS.length).toBeGreaterThan(0);
   });
 });
