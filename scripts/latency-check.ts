@@ -127,6 +127,15 @@ try {
       }, panelId)
       .catch(() => Number.NaN);
 
+  // Pinned panel buttons live in the sidebar, collapsed by default:
+  // expand it as a user would, or the targets never mount.
+  await page.evaluate(() => {
+    [...document.querySelectorAll('button')]
+      .find((button) => button.getAttribute('aria-label') === 'Show sidebar')
+      ?.click();
+  });
+  await page.waitForTimeout(1200);
+
   // Panel open: pinned Explorer button (first open may compile in dev).
   const panelSamples: number[] = [];
   for (let i = 0; i < 3; i++) {

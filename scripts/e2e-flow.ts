@@ -196,6 +196,14 @@ try {
   await dismissServerDialog();
 
   // --- Open panels ---------------------------------------------------------
+  // View > Panels entries are checkbox menu items (checked = active
+  // panel), so their role is menuitemcheckbox, not menuitem; account
+  // menu entries are plain menuitems. Match either, exact name.
+  const menuItem = async (name: string) => {
+    const plain = page.getByRole('menuitem', { name, exact: true }).first();
+    if ((await plain.count().catch(() => 0)) > 0) return plain;
+    return page.getByRole('menuitemcheckbox', { name, exact: true }).first();
+  };
   async function openPanel(name: string, probe: () => Promise<boolean>) {
     // DOM click: real clicks can hang while the dev server recompiles
     // lazy panel chunks; the handler exercised is the same.
@@ -235,7 +243,7 @@ try {
           // which then intercepts every later pointer event.
           await account.click({ timeout: 10_000 }).catch(() => undefined);
           await page.waitForTimeout(800);
-          const item = page.getByRole('menuitem', { name, exact: true }).first();
+          const item = await menuItem(name);
           if ((await item.count().catch(() => 0)) > 0)
             await item.click({ timeout: 10_000 }).catch(() => undefined);
           await page.keyboard.press('Escape').catch(() => undefined);
@@ -247,12 +255,7 @@ try {
         }
         // Unpinned panels have no sidebar button: the View menu lists
         // every registered panel, as a user would open it.
-        if (
-          (await page
-            .getByRole('menuitem', { name, exact: true })
-            .count()
-            .catch(() => 0)) === 0
-        ) {
+        if ((await (await menuItem(name)).count().catch(() => 0)) === 0) {
           const view = page.getByRole('button', { name: 'View', exact: true }).first();
           if ((await view.count().catch(() => 0)) > 0) {
             await view.click({ timeout: 10_000 }).catch(() => undefined);
@@ -264,7 +267,7 @@ try {
             }
           }
         }
-        const viewItem = page.getByRole('menuitem', { name, exact: true }).first();
+        const viewItem = await menuItem(name);
         if ((await viewItem.count().catch(() => 0)) > 0) {
           await viewItem.click({ timeout: 10_000 }).catch(() => undefined);
           await page.keyboard.press('Escape').catch(() => undefined);
@@ -328,9 +331,9 @@ try {
         statusbarVisible: visible('[data-shell-region-chrome="statusbar"]'),
         omnibarVisible: visible('[data-shell-element="omnibar"]'),
         sidebarLabel: toggle?.getAttribute('aria-label') ?? '',
-        chevronPresent: [...document.querySelectorAll('button')].some((button) =>
-          (button.getAttribute('aria-label') ?? '').startsWith('Chevron '),
-        ),
+        // Decorative chevrons (action none) render as an aria-hidden
+        // span, not a button; the shell wrapper carries the element id.
+        chevronPresent: visible('[data-shell-element^="chevron-"]'),
       };
     });
   const clickShellButton = async (labels: string[]) => {
@@ -349,7 +352,15 @@ try {
   const layoutBefore = await shellSnapshot();
   await clickShellButton(['Show sidebar', 'Hide sidebar']);
   const layoutAfterToggle = await shellSnapshot();
-  await clickShellButton(['Chevron *']);
+  // Click the decorative chevron itself: pointer-events-none span in
+  // its shell wrapper, so dispatch on the wrapper as a user click
+  // through it would land.
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLElement>('[data-shell-element^="chevron-"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+  await page.waitForTimeout(1200);
   const layoutAfterChevron = await shellSnapshot();
   const layoutVerdict = defaultLayoutVerdict({
     titlebarVisible: layoutBefore.titlebarVisible,
