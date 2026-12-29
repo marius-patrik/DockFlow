@@ -3,9 +3,7 @@
 Contract for the §18 Forms P1 remainder in `.agents/notes/requirements/ux.md`
 ("the long tail of panel numeric fields"), after phase 38 adopted
 the shared `NumericInput` in the CAD sidebar sections, phase 39
-built `OptionalNumericInput`, phase 40 (branch `agent/ux-phase40`,
-merge-pending) adopted Music/Video and phase 41 (branch
-`agent/ux-phase41`, merge-pending) PCB/Image. This wave finishes
+built `OptionalNumericInput`, phase 40 adopted Music/Video and phase 41 PCB/Image. This wave finishes
 CAD: the optional/string fields phase 38 annotated, plus the raw
 fields in `CadPanel` itself. Phase 37 (3D sidebar) files stay
 untouched.

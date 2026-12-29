@@ -1,7 +1,6 @@
 # Plan + contract: Slide §6 Transitions (slice 16)
 
-Status: built (2026-12-28), merge-pending stacked on slice 15.
-Parity 166 checked / 430 open.
+Status: implemented. Module contract for slide transitions; parity state lives in `.agents/notes/requirements/slide.md`.
 No new dependencies, no profile special cases.
 
 ## Scope

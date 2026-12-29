@@ -1,8 +1,6 @@
 # CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3, slice 27)
 
-Status: built 2026-12-27, merge-pending stacked on slice 26
-(sketch planes). Parity 499 → 507 checked / 211 open of 718
-(8 boxes flipped).
+Status: implemented. Module contract for sketch dimensions; parity state lives in `.agents/notes/requirements/fusion360.md`.
 
 ## Scope
 

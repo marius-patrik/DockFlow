@@ -5,7 +5,7 @@ after phase 39 adopted the shared `NumericInput` /
 `OptionalNumericInput` in the Document Picture/Chart bars. This wave
 covers every remaining raw `type="number"` field in the Music and
 Video panels (23 sites). PCB/Image helpers, the CAD optional fields
-and the 3D sidebar (phase 37, merge-pending) remain for later waves.
+and the 3D sidebar (phase 37) remain for later waves.
 
 ## Problem
 

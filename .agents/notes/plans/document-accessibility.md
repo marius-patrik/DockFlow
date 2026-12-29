@@ -1,11 +1,7 @@
 # Document — Accessibility (§17)
 
 Contract for the §17 Accessibility slice of
-`.agents/notes/requirements/document.md`. Stacked on
-`agent/document-equations` (§16, 318 checked / 471 open on branch).
-Disjoint from the merge-pending §5 Design, §7 References, §8 Mailings,
-§12 Sections, §13 Style Sets, §14 Tables and §15 Lists stacks: this
-slice touches only the accessibility engine, a new Accessibility bar,
+`.agents/notes/requirements/document.md`: the accessibility engine, a new Accessibility bar,
 `document.accessibility` procedures and their docs/tests. No new
 dependencies, no profile special cases (layer data only).
 

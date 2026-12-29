@@ -3,10 +3,7 @@
 Contract for the §18 Forms P1 remainder in `.agents/notes/requirements/ux.md`.
 Phases 32–39 adopted the shared `NumericInput` in Settings, ports,
 Document bars, Keychain OTP, Slide/Vector inspectors, CAD sections
-and the optional-value variant; phase 37 (3D sidebar, branch
-`agent/ux-phase37`) and phase 40 (Music/Video, branch
-`agent/ux-phase40`) are merge-pending, so their files stay untouched.
-This wave adopts the remaining PCB and Image numeric fields.
+and the optional-value variant. This wave adopts the remaining PCB and Image numeric fields.
 
 ## Problem
 

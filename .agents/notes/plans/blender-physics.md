@@ -1,6 +1,6 @@
 # Plan + contract: Physics & Simulation core (slice 29, parity §11)
 
-Status: implemented 2026-12-27 on `agent/blender-parity-slice29` (merge-pending).
+Status: implemented. Module contract for the physics core; parity state lives in `.agents/notes/requirements/blender.md`.
 
 ## Goal
 

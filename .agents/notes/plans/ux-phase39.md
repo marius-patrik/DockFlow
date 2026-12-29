@@ -3,8 +3,7 @@
 Contract for the §18 Forms P1 remainder in `.agents/notes/requirements/ux.md`
 ("the long tail of panel numeric fields (per-panel helpers in
 3D/CAD/PCB/Image/Video/Music/Document bars)"), after phase 38
-adopted the shared `NumericInput` in the CAD sections and phase 37
-(branch `agent/ux-phase37`, merge-pending) in the 3D Model sidebar.
+adopted the shared `NumericInput` in the CAD sections and phase 37 in the 3D Model sidebar.
 This wave builds the optional-value variant phase 38 annotated as
 the blocker, then adopts it in the remaining Document bars
 (Picture, Chart). PCB/Image/Video/Music helpers remain for later

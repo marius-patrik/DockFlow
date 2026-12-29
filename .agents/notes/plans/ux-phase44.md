@@ -5,8 +5,7 @@ Contract for the §18 Forms P1 remainder in `.agents/notes/requirements/ux.md`
 the shared `NumericInput` across Settings, Document bars, Slide/Vector
 inspectors, CAD and the optional variant. Phases 37 (3D sidebar),
 40 (Music/Video), 41 (PCB/Image sections) and 43 (Document/Shell/
-Search/3D sections) are built on merge-pending branches, so their
-files stay untouched; this wave takes the remaining raw fields those
+Search/3D sections) covered their surfaces; this wave takes the remaining raw fields those
 waves annotated: the Vector Appearance/Type helpers, the Image panel
 itself, and the 3D panel transform grid.
 

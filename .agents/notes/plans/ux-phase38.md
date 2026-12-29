@@ -4,7 +4,7 @@ Contract for the §18 Forms P1 remainder in `.agents/notes/requirements/ux.md`
 ("the long tail of panel numeric fields (per-panel helpers in
 3D/CAD/PCB/Image/Video/Music/Document bars)"), after phase 36
 adopted the shared `NumericInput` in the Slide/Vector inspectors
-and phase 37 (branch `agent/ux-phase37`, merge-pending) in the 3D
+and phase 37 in the 3D
 Model sidebar. This wave takes the CAD sections; PCB/Image/Video/
 Music/Document-bar helpers remain for later waves.
 
