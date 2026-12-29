@@ -38,11 +38,7 @@ const positive = (name: string, value: number) => {
 };
 
 /** Walk from a copper entry to the next copper, summing dielectric only. */
-function referenceSide(
-  entries: StackupEntry[],
-  from: number,
-  step: 1 | -1,
-): ReferenceSide | null {
+function referenceSide(entries: StackupEntry[], from: number, step: 1 | -1): ReferenceSide | null {
   let dielectricMm = 0;
   let weightedEpsilon = 0;
   for (let i = from + step; i >= 0 && i < entries.length; i += step) {
