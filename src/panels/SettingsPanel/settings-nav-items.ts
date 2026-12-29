@@ -1,9 +1,14 @@
 import type { SettingsNavItem } from '@/components/settings/SettingsNav';
-import { settingsIntentGroup, settingsIntentRank } from '@/lib/settings-intent-group';
+import {
+  type SettingsNavGrouping,
+  settingsIntentGroup,
+  settingsIntentRank,
+} from '@/lib/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
   type SettingsSurface,
   sectionBelongsToSurface,
+  surfaceTitle,
   viewBelongsToSurface,
 } from '@/lib/settings-surface';
 import { useAppStore } from '@/store/app-store';
@@ -22,6 +27,7 @@ import {
  */
 export function settingsNavItems({
   surface,
+  grouping,
   tab,
   query,
   activeSectionId,
@@ -32,6 +38,7 @@ export function settingsNavItems({
   setTab,
 }: {
   surface: SettingsSurface;
+  grouping: SettingsNavGrouping;
   tab: string;
   query: string;
   activeSectionId: string | undefined;
@@ -44,14 +51,21 @@ export function settingsNavItems({
   return [
     ...SETTINGS_SCHEMA.sections
       .filter((section) => sectionBelongsToSurface(section.id, surface))
-      // Grouped by user intent (UX §15): stable sort into intent-group
-      // order so each group header renders once, sections keep schema
-      // order inside their group.
-      .sort((a, b) => settingsIntentRank(a.id) - settingsIntentRank(b.id))
+      // Grouped by user intent by default (UX §15): stable sort into
+      // intent-group order so each group header renders once, sections
+      // keep schema order inside their group. The grouping setting can
+      // flatten to schema order or sort alphabetically instead.
+      .sort((a, b) =>
+        grouping === 'intent'
+          ? settingsIntentRank(a.id) - settingsIntentRank(b.id)
+          : grouping === 'alphabetical'
+            ? a.title.localeCompare(b.title)
+            : 0,
+      )
       .map((section) => ({
         id: `section-${section.id}`,
         label: section.title,
-        group: settingsIntentGroup(section.id),
+        group: grouping === 'intent' ? settingsIntentGroup(section.id) : surfaceTitle(surface),
         modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
         active: tab === 'form' && !query && activeSectionId === section.id,
         onSelect: () => {

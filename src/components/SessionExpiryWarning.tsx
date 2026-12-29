@@ -4,6 +4,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { effectiveSessionExpiry } from '@/lib/session-expiry/effective-session-expiry';
 import { resolveSessionExpiry } from '@/lib/session-expiry/resolve-session-expiry';
+import { useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -17,6 +18,10 @@ export function SessionExpiryWarning() {
   const { t } = useTranslation();
   const { data: session } = useSession();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const warnMinutesSetting = useSetting<number>('auth.sessionExpiryWarnMinutes');
+  const warnMinutes = Number.isFinite(warnMinutesSetting)
+    ? Math.min(120, Math.max(0, warnMinutesSetting))
+    : 15;
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [lastKnownExpiresAt, setLastKnownExpiresAt] = useState<Date | string | number | undefined>(
     undefined,
@@ -37,7 +42,7 @@ export function SessionExpiryWarning() {
     }
   }, [currentExpiresAt]);
   const expiresAt = effectiveSessionExpiry(currentExpiresAt, lastKnownExpiresAt, nowMs);
-  const expiry = resolveSessionExpiry(expiresAt, nowMs);
+  const expiry = resolveSessionExpiry(expiresAt, nowMs, warnMinutes * 60_000);
   const warnKey =
     expiry.state === 'expiring' || expiry.state === 'expired'
       ? `${expiry.state}:${String(expiresAt)}`

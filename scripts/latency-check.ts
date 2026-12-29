@@ -145,6 +145,55 @@ try {
   }
   report('tab switch', tabSamples);
 
+  // Settings section open (UX §15): Appearance is pinned and carries
+  // the Layout/Appearance form sections; switching sections is the
+  // same nav -> form render Preferences uses for its sections.
+  // Measured click -> second frame, and the sample only counts when
+  // aria-current actually moved to the clicked section.
+  await measureClick('appearance');
+  await page.waitForTimeout(800);
+  // Signed-out welcome has no pinned rail: open Appearance through
+  // the palette so the section measurement still runs (and fails
+  // honestly if the nav never appears).
+  const navPresent = await page.evaluate(() =>
+    Boolean(document.querySelector('nav[aria-label="Settings sections"]')),
+  );
+  if (!navPresent) {
+    await page.keyboard.press('Control+k');
+    await page.waitForTimeout(1200);
+    await page.evaluate(() =>
+      document.querySelector<HTMLInputElement>('input[placeholder^="Search files"]')?.focus(),
+    );
+    await page.keyboard.type('Open Appearance', { delay: 60 });
+    await page.waitForTimeout(1200);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2000);
+  }
+  const sectionSamples: number[] = [];
+  for (const label of ['Layout', 'Appearance', 'Layout', 'Appearance', 'Layout']) {
+    sectionSamples.push(
+      await page
+        .evaluate(async (next: string) => {
+          const nav = document.querySelector('nav[aria-label="Settings sections"]');
+          const target = [...(nav?.querySelectorAll<HTMLElement>('button') ?? [])].find(
+            (button) => button.textContent?.trim() === next,
+          );
+          if (!target) return Number.NaN;
+          const start = performance.now();
+          target.click();
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          return target.getAttribute('aria-current') === 'true'
+            ? performance.now() - start
+            : Number.NaN;
+        }, label)
+        .catch(() => Number.NaN),
+    );
+    await page.waitForTimeout(300);
+  }
+  report('settings section open', sectionSamples);
+
   // Palette keystroke: Ctrl+K opens, typing filters → paint. Measured
   // in-page (native value setter + input event) so playwright transport
   // overhead stays out of the number.

@@ -306,6 +306,13 @@
           "description": "Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "general.delightEggs",
+          "label": "Delight lines",
+          "description": "Show the seasonal and profile lines on the empty workspace. Turn off for a plain welcome.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
