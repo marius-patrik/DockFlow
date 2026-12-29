@@ -1656,7 +1656,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   byte-identical to EN (75 multi-word each — the rest are largely
   cognates, product names and units) and 157 single-form
   `{{count}}` strings to pluralise or reword label-style, plus the
-  per-locale screenshot pass.)
+  per-locale screenshot pass. TODO batch2 re-audit: 9,386 keys per
+  locale in parity; slide-master, document view/zoom/review, CAD
+  builder, host-auth and other copied-English strings translated
+  CS/SK, leaving 302 CS / 295 SK byte-identical strings, of which
+  the multi-word prose list is exactly the 37 deliberate identicals
+  (product names, formats, units, placeholders) pinned by
+  `findUntranslatedStrings` in `tests/unit/i18n-leakage.test.ts`;
+  12 more count strings pluralised (problems, tracks, words,
+  symbols, groups, files, triangles, comments, votes, matches,
+  decrypt failures), leaving 156 single-form `{{count}}` strings
+  (`findSingleFormCountStrings`; many are correct label-style, the
+  rest pluralise or reword) plus the per-locale screenshot pass.)
 - [x] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully. (TODO rows 32/34:
   canonical Button/TabsTrigger/Select/Badge clip inside their box

@@ -46,7 +46,10 @@ export default {
       title: 'Create your vault',
       tooShort: 'Use at least 10 characters.',
     },
-    decryptFailures: '{{count}} items could not be decrypted',
+    decryptFailures_one: '{{count}} item could not be decrypted',
+    decryptFailures_few: '{{count}} items could not be decrypted',
+    decryptFailures_many: '{{count}} items could not be decrypted',
+    decryptFailures_other: '{{count}} items could not be decrypted',
     deleteForever: 'Delete forever',
     deleteForeverDescription:
       '“{{title}}” will move to the trash, where they can be restored until the trash retention period ends. This cannot be undone.',
