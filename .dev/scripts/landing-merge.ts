@@ -18,7 +18,7 @@
  * keyed by item), never a line union.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -289,10 +289,29 @@ export function acquireIntegrationLock(): (() => void) | null {
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
       let ownerAlive = true;
+      let pid: number | null = null;
       try {
-        process.kill(Number(readFileSync(path.join(lockDir, 'pid'), 'utf8')), 0);
+        const parsed = Number(readFileSync(path.join(lockDir, 'pid'), 'utf8'));
+        if (Number.isInteger(parsed) && parsed > 0) pid = parsed;
       } catch {
-        ownerAlive = false;
+        pid = null;
+      }
+      if (pid !== null) {
+        try {
+          process.kill(pid, 0);
+        } catch (err) {
+          ownerAlive = (err as NodeJS.ErrnoException).code === 'EPERM';
+        }
+      } else {
+        // No readable pid yet: a fresh lock is an owner between
+        // mkdir and writing its pid, not a dead owner. Only an old
+        // pid-less lock is abandoned and stealable, so two
+        // integrators starting together cannot both take the lock.
+        try {
+          ownerAlive = Date.now() - statSync(lockDir).mtimeMs < 10_000;
+        } catch {
+          ownerAlive = false;
+        }
       }
       if (ownerAlive) return null;
       rmSync(lockDir, { recursive: true, force: true });

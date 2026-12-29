@@ -1,8 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { isAppendOnlyPath, prLandingRefusal, resolveConflict } from '../../scripts/landing-merge';
+import {
+  acquireIntegrationLock,
+  isAppendOnlyPath,
+  prLandingRefusal,
+  resolveConflict,
+} from '../../scripts/landing-merge';
 
 const scripts = path.resolve(import.meta.dir, '../../scripts');
 
@@ -130,6 +135,29 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
       expect(result.via).toBe('PLAN table merge');
       expect(result.text).toContain('Beta');
       expect(result.text).toContain('Gamma');
+    }
+  });
+
+  test('integration lock: fresh pid-less lock is a starting owner, old one is stealable', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'dockflow-lock-test-'));
+    const lock = path.join(dir, 'integration.lock');
+    const previous = process.env.DOCKFLOW_LAND_LOCK;
+    process.env.DOCKFLOW_LAND_LOCK = lock;
+    try {
+      mkdirSync(lock);
+      expect(acquireIntegrationLock()).toBeNull();
+      const longAgo = new Date(Date.now() - 60_000);
+      utimesSync(lock, longAgo, longAgo);
+      const release = acquireIntegrationLock();
+      expect(release).not.toBeNull();
+      release!();
+      const again = acquireIntegrationLock();
+      expect(again).not.toBeNull();
+      again!();
+    } finally {
+      if (previous === undefined) delete process.env.DOCKFLOW_LAND_LOCK;
+      else process.env.DOCKFLOW_LAND_LOCK = previous;
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 
