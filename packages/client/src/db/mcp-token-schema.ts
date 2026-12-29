@@ -23,6 +23,14 @@ export const mcpTokens = pgTable(
     tokenHash: text('token_hash').notNull(),
     /** Non-secret identifier prefix (`dfmcp_ab12…`) for listings. */
     prefix: text('prefix').notNull(),
+    /**
+     * Tool-class scopes (database.md §22): non-empty subset of
+     * read/write/delete narrowing what this token may call; never
+     * widens beyond the owner. Pre-scope tokens default to all
+     * three (their historical capability); new tokens default to
+     * read-only at mint time.
+     */
+    scopes: text('scopes').array().notNull().default(sql`'{"read","write","delete"}'::text[]`),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
@@ -33,6 +41,10 @@ export const mcpTokens = pgTable(
     uniqueIndex('mcp_tokens_hash_idx').on(table.tokenHash),
     check('mcp_tokens_name_nonempty', sql`length(trim(${table.name})) > 0`),
     check('mcp_tokens_hash_sha256', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'mcp_tokens_scopes_subset',
+      sql`cardinality(${table.scopes}) > 0 and ${table.scopes} <@ array['read','write','delete']::text[]`,
+    ),
   ],
 );
 
