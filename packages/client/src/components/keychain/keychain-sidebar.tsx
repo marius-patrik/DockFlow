@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { Trash2 } from 'lucide-react';
+import { KeyRound, Trash2 } from 'lucide-react';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
@@ -32,9 +32,20 @@ export interface KeychainSidebarProps {
   search: ReturnType<typeof useKeychainSearch>;
   newItem: (type: KeychainItemType) => void;
   lock: () => void;
+  serviceKeysActive?: boolean;
+  onServiceKeys?: () => void;
+  onNavigate?: () => void;
 }
 
-export function KeychainSidebar({ records, search, newItem, lock }: KeychainSidebarProps) {
+export function KeychainSidebar({
+  records,
+  search,
+  newItem,
+  lock,
+  serviceKeysActive,
+  onServiceKeys,
+  onNavigate,
+}: KeychainSidebarProps) {
   const { t } = useTranslation();
   const categoryRow = (category: KeychainCategory, label: string, icon: React.ReactNode) => (
     <Button
@@ -42,7 +53,10 @@ export function KeychainSidebar({ records, search, newItem, lock }: KeychainSide
       size="sm"
       key={category}
       type="button"
-      onClick={() => search.setCategory(category)}
+      onClick={() => {
+        onNavigate?.();
+        search.setCategory(category);
+      }}
       className={cn(
         'flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
         search.category === category &&
@@ -134,6 +148,21 @@ export function KeychainSidebar({ records, search, newItem, lock }: KeychainSide
         <p className="px-2.5 pt-3 pb-0.5 text-xs font-medium text-(--shell-foreground)/70">
           {t('keychain.category.other', { defaultValue: 'Other' })}
         </p>
+        <Button
+          variant="row"
+          size="sm"
+          type="button"
+          onClick={() => onServiceKeys?.()}
+          className={cn(
+            'flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
+            serviceKeysActive && 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
+          )}
+        >
+          <KeyRound className="size-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">
+            {t('keychain.serviceKeys.title', { defaultValue: 'Service keys' })}
+          </span>
+        </Button>
         {categoryRow(
           'trash',
           t('keychain.category.trash', { defaultValue: 'Trash' }),

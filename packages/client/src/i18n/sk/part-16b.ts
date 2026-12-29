@@ -1,6 +1,37 @@
 /** Slovak translations, part 16b (second half of part 16) — merged by ../sk.ts. */
 export default {
   keychain: {
+    serviceKeys: {
+      title: 'Kľúče služieb',
+      description:
+        'API kľúče, ktoré server používa vo vašom mene, šifrované pre váš účet a už nikdy nezobrazené. Uloženie nahradí uložený kľúč.',
+      loading: 'Načítavam kľúče služieb…',
+      configured: 'Uložené {{hint}}',
+      keyLabel: 'API kľúč',
+      placeholder: 'Vložte svoj API kľúč',
+      replacePlaceholder: 'Vložte nový kľúč na nahradenie uloženého',
+      save: 'Uložiť kľúč',
+      replace: 'Nahradiť kľúč',
+      remove: 'Odstrániť kľúč',
+      saved: 'Kľúč služby uložený',
+      removed: 'Kľúč služby odstránený',
+      'ai-provider': {
+        title: 'Poskytovateľ AI',
+        description:
+          'Váš vlastný kľúč poskytovateľa poháňa chat Agenta a inline pomoc namiesto hostiteľskej brány.',
+      },
+      acoustid: {
+        title: 'AcoustID (Chromaprint)',
+        description:
+          'Identifikuje skladby podľa akustickej odtlače v Hudbe. Kľúč zdarma z acoustid.org.',
+      },
+      aiProvider: {
+        provider: 'Poskytovateľ',
+        baseUrl: 'Základná URL',
+        defaultModel: 'Predvolený model',
+        defaultModelPlaceholder: 'napr. gpt-5',
+      },
+    },
     autofill: {
       confirmAction: 'Vyplniť prihlásenie',
       confirmDescription: 'Vyplniť {{title}} ({{username}}) na {{host}}?',

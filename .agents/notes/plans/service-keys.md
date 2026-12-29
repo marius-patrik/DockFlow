@@ -1,0 +1,60 @@
+# Per-user service keys in Keychain — contract
+
+Status: implemented (AI provider + AcoustID); the catalogue is the
+general mechanism other services join by adding one entry.
+
+## Mechanism
+
+- `service_keys` table (`packages/client/src/db/tables/service-keys.ts`): one row per
+  (account, service), UUIDv7 id, owner-scoped with cascade delete.
+  `value_encrypted` is AES-256-GCM ciphertext (the shared
+  `encryptPassword` helper, same custody as GitHub connection tokens);
+  `hint` is the last four characters for display; `config` is jsonb
+  for non-secret per-service options (AI provider, base URL, default
+  model). Plaintext exists only in server memory at call time: no
+  procedure returns it, it never reaches the client bundle, logs, or
+  chat. `.env` keeps server secrets only; a server-wide env key stays
+  a fallback where a service already had one.
+- Catalogue + validation: `packages/client/src/lib/service-keys/` — service ids,
+  value normalisation (trimmed, no whitespace, bounded length), hint
+  masking, AI provider presets and base-URL validation (https, or
+  http on loopback for a local gateway).
+- API: `keychain.serviceKeys.list|set|remove`
+  (`packages/server/src/keychain/service-key-procedures.ts`). List returns
+  status only (configured, hint, config, updated-at). The `keychain.`
+  prefix makes every procedure MCP-gated (two-step confirmation).
+  Server consumers call `getServiceKey(userId, service)`
+  (`packages/server/src/keychain/get-service-key.ts`), which decrypts or
+  returns null.
+- UI: Keychain panel → Service keys. Each service card shows status,
+  a password field with inline validation, save/replace and remove;
+  the AI card adds provider, base-URL (custom provider) and default
+  model fields. Saving never echoes the key back.
+
+## Consumers
+
+- AI provider (`ai-provider`): `resolveAiProvider(userId)`
+  (`packages/server/src/agent/resolve-ai-provider.ts`) returns the account's
+  own OpenAI-compatible endpoint + key when configured, else the
+  LiteLLM gateway with its master key. Agent chat and inline assist
+  share it; the gateway preflight runs only on the gateway route, and
+  the account's default model fills in when no model is chosen.
+- AcoustID (`acoustid`): `music.identifyTrack` fingerprints a
+  server-resident track with Chromaprint `fpcalc`
+  (`DOCKFLOW_FPCALC` overrides the binary), then looks the fingerprint
+  up at AcoustID with the account key (env `ACOUSTID_API_KEY`
+  fallback). Missing key, missing binary and non-server tracks are
+  named errors with the fix, never silent empty results. The Music
+  metadata view surfaces matches with scores; applying one stays the
+  existing auto-tag flow.
+
+## GitHub PAT sign-in
+
+`githubAuth.connectPat` is the third GitHub sign-in option beside the
+gh device flow and the own-OAuth-app flow: the pasted token is
+validated for shape, confirmed against `GET /user` on the chosen host
+(github.com or GHES), and stored encrypted in `github_connections`
+with `auth_method = 'pat'` exactly like a device-flow token. The
+connect dialog offers device code or personal access token, links to
+the host's token-creation page with the scopes Dockflow uses, and
+shows inline validation. Disconnect is unchanged.

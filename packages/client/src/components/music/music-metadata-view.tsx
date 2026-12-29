@@ -113,6 +113,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
   const writeTags = useMutation(trpc.music.writeTrackTags.mutationOptions());
   const setArtwork = useMutation(trpc.music.setTrackArtwork.mutationOptions());
   const applyAutoTag = useMutation(trpc.music.applyAutoTag.mutationOptions());
+  const identifyTrack = useMutation(trpc.music.identifyTrack.mutationOptions());
   const renameGenre = useMutation(trpc.music.renameGenre.mutationOptions());
   const undoEdit = useMutation(trpc.music.undoMetadataEdit.mutationOptions());
 
@@ -472,7 +473,70 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
               >
                 {t('music.metadataFindCandidates')}
               </Button>
+              <Button
+                variant="plain"
+                size="none"
+                type="button"
+                disabled={identifyTrack.isPending}
+                className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
+                onClick={() =>
+                  identifyTrack.mutate(
+                    { id: track.id },
+                    {
+                      onSuccess: (data) => {
+                        if (!data.matches.length) {
+                          toast.add({ title: t('music.metadataIdentifyNoMatch') });
+                        }
+                      },
+                      onError,
+                    },
+                  )
+                }
+              >
+                {identifyTrack.isPending
+                  ? t('music.metadataIdentifying')
+                  : t('music.metadataIdentify')}
+              </Button>
             </div>
+            {identifyTrack.data?.matches.map((match) => (
+              <div
+                key={`${match.acoustId}-${match.recordingId ?? ''}`}
+                className="flex flex-wrap items-center gap-2 border-t py-2 text-sm first:border-t-0"
+              >
+                <span className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                  {Math.round(match.score * 100)}%
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  {match.title ?? t('music.metadataIdentifyUntitled')}
+                  {match.artists.length ? ` · ${match.artists.join(', ')}` : ''}
+                  {match.releaseGroupTitles.length ? ` · ${match.releaseGroupTitles[0]}` : ''}
+                </span>
+                {match.recordingId ? (
+                  <Button
+                    variant="plain"
+                    size="none"
+                    type="button"
+                    disabled={applyAutoTag.isPending}
+                    className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
+                    onClick={() =>
+                      applyAutoTag.mutate(
+                        {
+                          id: track.id,
+                          recordingId: match.recordingId as string,
+                          fields: ['title', 'artist', 'album', 'year', 'trackNo'],
+                        },
+                        {
+                          onSuccess: (data) => onDone(data.undo, t('music.metadataAutoTagged')),
+                          onError,
+                        },
+                      )
+                    }
+                  >
+                    {t('music.metadataApply')}
+                  </Button>
+                ) : null}
+              </div>
+            ))}
             {candidates.isFetching && (
               <p className="text-sm text-muted-foreground">{t('music.loading')}</p>
             )}
