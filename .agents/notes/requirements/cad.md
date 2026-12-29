@@ -1,7 +1,7 @@
 # CAD — panel requirements
 
 Status: partial (PRD §5.17). Panel id `cad`, component
-`src/panels/CadPanel.tsx`. Fusion 360 parity 627/749 in
+`packages/client/src/panels/CadPanel.tsx`. Fusion 360 parity 627/749 in
 [`fusion360.md`](fusion360.md);
 parity work is deferred behind the client-working freeze.
 
@@ -36,14 +36,14 @@ for anyone, with the geometry kernel on the server.
 
 ## API / data
 
-- tRPC router `cad` (`src/server/cad.ts` plus the
-  `src/server/cad-*.ts` procedure modules), session-gated and
+- tRPC router `cad` (`packages/server/src/cad.ts` plus the
+  `packages/server/src/cad-*.ts` procedure modules), session-gated and
   owner-scoped; every procedure is auto-projected as an MCP tool.
 - Geometry runs in a server-side OpenCascade kernel worker
   ([`../decisions/0029-cad-occt-kernel-worker.md`](../decisions/0029-cad-occt-kernel-worker.md));
   the client sends feature edits and renders tessellated results.
 - Designs persist per account in Postgres (`cad_designs`,
-  `src/db/tables/cad-designs.ts`) with a localStorage mirror; the
+  `packages/client/src/db/tables/cad-designs.ts`) with a localStorage mirror; the
   newer copy wins on sign-in.
 
 ## Configuration

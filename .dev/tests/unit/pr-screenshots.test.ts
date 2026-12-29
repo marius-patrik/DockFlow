@@ -9,10 +9,10 @@ import {
 describe('PR screenshot surface planning', () => {
   test('panel and component changes map to their surfaces, shell first', () => {
     const plan = planScreenshots([
-      'src/components/music/music-playlist-io-view.tsx',
-      'src/components/Omnibar.tsx',
-      'src/panels/DocumentPanel.tsx',
-      'src/server/index.ts',
+      'packages/client/src/components/music/music-playlist-io-view.tsx',
+      'packages/client/src/components/Omnibar.tsx',
+      'packages/client/src/panels/DocumentPanel.tsx',
+      'packages/server/src/index.ts',
       '.agents/TODO.md',
     ]);
     expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'document', 'music']);
@@ -21,7 +21,10 @@ describe('PR screenshot surface planning', () => {
   });
 
   test('theme and settings changes capture shell, Appearance and Preferences', () => {
-    const plan = planScreenshots(['src/index.css', 'src/components/settings/ThemeSection.tsx']);
+    const plan = planScreenshots([
+      'packages/client/src/index.css',
+      'packages/client/src/components/settings/ThemeSection.tsx',
+    ]);
     expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'preferences', 'appearance']);
   });
 
@@ -29,7 +32,7 @@ describe('PR screenshot surface planning', () => {
     const plan = planScreenshots([
       '.dev/scripts/land-all.ts',
       '.dev/tests/unit/ci-efficiency.test.ts',
-      'src/server/agent.ts',
+      'packages/server/src/agent.ts',
       'README.md',
     ]);
     expect(plan.surfaces).toEqual([]);
@@ -46,14 +49,14 @@ describe('PR screenshot surface planning', () => {
 
   test('surfaces cap at the maximum and omitted surfaces are named', () => {
     const plan = planScreenshots([
-      'src/panels/FileExplorerPanel.tsx',
-      'src/panels/GitPanel.tsx',
-      'src/panels/GitHubPanel.tsx',
-      'src/panels/FlowPanel.tsx',
-      'src/panels/DatabasePanel.tsx',
-      'src/panels/ChatPanel.tsx',
-      'src/panels/BrowserPanel.tsx',
-      'src/panels/MusicPanel.tsx',
+      'packages/client/src/panels/FileExplorerPanel.tsx',
+      'packages/client/src/panels/GitPanel.tsx',
+      'packages/client/src/panels/GitHubPanel.tsx',
+      'packages/client/src/panels/FlowPanel.tsx',
+      'packages/client/src/panels/DatabasePanel.tsx',
+      'packages/client/src/panels/ChatPanel.tsx',
+      'packages/client/src/panels/BrowserPanel.tsx',
+      'packages/client/src/panels/MusicPanel.tsx',
     ]);
     expect(plan.surfaces).toHaveLength(MAX_SURFACES);
     expect(plan.omitted).toEqual(['browser', 'music']);

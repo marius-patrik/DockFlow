@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { calendarGrid } from '../../../src/lib/date-time/calendar-grid';
-import { formatIsoDate } from '../../../src/lib/date-time/format-iso-date';
-import { localeFirstDay } from '../../../src/lib/date-time/locale-first-day';
-import { parseIsoDate } from '../../../src/lib/date-time/parse-iso-date';
+import { calendarGrid } from '../../../packages/client/src/lib/date-time/calendar-grid';
+import { formatIsoDate } from '../../../packages/client/src/lib/date-time/format-iso-date';
+import { localeFirstDay } from '../../../packages/client/src/lib/date-time/locale-first-day';
+import { parseIsoDate } from '../../../packages/client/src/lib/date-time/parse-iso-date';
 
 describe('date picker calendar', () => {
   test('parseIsoDate accepts real dates, rejects impossible and loose ones', () => {
@@ -50,7 +50,7 @@ describe('date picker calendar', () => {
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir)) {
-        if (entry === 'hairline' || entry === 'react-bits') continue;
+        if (entry === 'hairline' || entry === 'react-bits' || entry === 'node_modules') continue;
         const path = join(dir, entry);
         if (statSync(path).isDirectory()) walk(path);
         else if (/\.(ts|tsx)$/.test(entry) && readFileSync(path, 'utf8').includes('type="date"')) {
@@ -58,7 +58,7 @@ describe('date picker calendar', () => {
         }
       }
     };
-    walk('src');
+    walk('packages');
     expect(offenders).toEqual([]);
   });
 });

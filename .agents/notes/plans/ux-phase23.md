@@ -38,7 +38,7 @@ call-site changes.
     preference, not part of a profile's look, so it stays with the
     account across profile switches (per-profile snapshots only carry
     theme-managed keys).
-- **Pure engine** `src/lib/notification-preferences/` (one function
+- **Pure engine** `packages/client/src/lib/notification-preferences/` (one function
   per file):
   - `notificationCategory(type)` maps a toast type to
     `success | info | warning | error` (unknown/untyped/loading →
@@ -56,7 +56,7 @@ call-site changes.
     (the single settings entry point) pushes resolved preferences
     in; the toast manager reads them. No import cycle: the gate
     imports nothing, `settings.ts` and `ui/toast.tsx` import it.
-- **Enforcement** in `src/components/ui/toast.tsx`, the one toast
+- **Enforcement** in `packages/client/src/components/ui/toast.tsx`, the one toast
   manager every call site shares: the exported `toast` wraps the
   Base UI manager. A suppressed `add` returns a synthetic id;
   `update`/`close` on a suppressed id are no-ops, and an `update`

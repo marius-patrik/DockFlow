@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { formatAbsoluteDateTime } from '../../../src/lib/date-time/format-absolute-date-time';
-import { formatFileSize } from '../../../src/lib/date-time/format-file-size';
-import { formatRelativeTime } from '../../../src/lib/date-time/format-relative-time';
-import { resolveTimeZone } from '../../../src/lib/date-time/resolve-time-zone';
+import { formatAbsoluteDateTime } from '../../../packages/client/src/lib/date-time/format-absolute-date-time';
+import { formatFileSize } from '../../../packages/client/src/lib/date-time/format-file-size';
+import { formatRelativeTime } from '../../../packages/client/src/lib/date-time/format-relative-time';
+import { resolveTimeZone } from '../../../packages/client/src/lib/date-time/resolve-time-zone';
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
 const ago = (ms: number) => NOW - ms;

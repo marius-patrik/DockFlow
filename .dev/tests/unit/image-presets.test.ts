@@ -14,7 +14,7 @@ import {
   sampleSvg,
   searchPresets,
   TUTORIALS,
-} from '../../../src/lib/image-presets';
+} from '../../../packages/client/src/lib/image-presets';
 
 describe('built-in preset catalogue (§32)', () => {
   test('every preset type has sets and items with unique ids', () => {

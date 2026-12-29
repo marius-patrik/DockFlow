@@ -15,7 +15,7 @@ import {
   syllableSplit,
   visibleOutline,
   zoomFitPercent,
-} from '../../../src/lib/document/view';
+} from '../../../packages/client/src/lib/document/view';
 
 const doc = {
   type: 'doc',

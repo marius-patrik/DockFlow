@@ -14,9 +14,9 @@ import {
   HIGH_CONTRAST_VIEWPORT,
   normalizeCadAccessibility,
   viewportContrastCheck,
-} from '../../src/lib/cad/accessibility';
-import { defaultStoryboard, sampleStoryboard } from '../../src/lib/cad/animation';
-import { evaluateAssembly } from '../../src/lib/cad/assembly';
+} from '../../packages/client/src/lib/cad/accessibility';
+import { defaultStoryboard, sampleStoryboard } from '../../packages/client/src/lib/cad/animation';
+import { evaluateAssembly } from '../../packages/client/src/lib/cad/assembly';
 import {
   componentFromBody,
   componentOriginPlanes,
@@ -24,16 +24,16 @@ import {
   groundComponent,
   moveRigidGroup,
   reconcileBodies,
-} from '../../src/lib/cad/bodies';
-import { generateCamToolpaths } from '../../src/lib/cad/cam';
+} from '../../packages/client/src/lib/cad/bodies';
+import { generateCamToolpaths } from '../../packages/client/src/lib/cad/cam';
 import {
   additiveBuild,
   cuttingToolpath,
   inspectionDeviation,
   nestParts,
   stockVerification,
-} from '../../src/lib/cad/cam-additive';
-import { postProcessCam, simulateCamToolpaths } from '../../src/lib/cad/cam-post';
+} from '../../packages/client/src/lib/cad/cam-additive';
+import { postProcessCam, simulateCamToolpaths } from '../../packages/client/src/lib/cad/cam-post';
 import {
   cadCollabRoleFor,
   cadLinkVerdict,
@@ -41,13 +41,13 @@ import {
   emptyCadCollaboration,
   extractCadMentions,
   planCadOfflineSync,
-} from '../../src/lib/cad/collaboration';
+} from '../../packages/client/src/lib/cad/collaboration';
 import {
   cadBindingConflicts,
   normalizeCustomisation,
   parseAddInManifest,
   runCadScript,
-} from '../../src/lib/cad/customisation';
+} from '../../packages/client/src/lib/cad/customisation';
 import {
   CAD_TEMPLATES,
   cadDesignFromTemplate,
@@ -57,14 +57,18 @@ import {
   normalizeCadDocumentMeta,
   parseCadLength,
   searchCadLibrary,
-} from '../../src/lib/cad/documents';
-import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../../src/lib/cad/drawing-export';
+} from '../../packages/client/src/lib/cad/documents';
+import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '../../packages/client/src/lib/cad/drawing-export';
 import {
   createDefaultDrawing,
   generateDrawing,
   verifyPrintScale,
-} from '../../src/lib/cad/drawings';
-import { resolveChamfer, resolveFillet } from '../../src/lib/cad/dress-up';
+} from '../../packages/client/src/lib/cad/drawings';
+import { resolveChamfer, resolveFillet } from '../../packages/client/src/lib/cad/dress-up';
 import {
   coolingStudy,
   ecadExchange,
@@ -72,11 +76,16 @@ import {
   linkFromBoard,
   outlineFromSketch,
   pullOutlineToBoard,
-} from '../../src/lib/cad/electronics';
-import { evaluateCadExpression } from '../../src/lib/cad/evaluate-cad-expression';
-import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../../src/lib/cad/export';
-import { formPrimitive, resolveForm, validateForm } from '../../src/lib/cad/form';
-import { outcomeToFeatures, solveGenerative } from '../../src/lib/cad/generative';
+} from '../../packages/client/src/lib/cad/electronics';
+import { evaluateCadExpression } from '../../packages/client/src/lib/cad/evaluate-cad-expression';
+import {
+  bodiesToStlBinary,
+  bomRows,
+  bomToCsv,
+  type CadExportBody,
+} from '../../packages/client/src/lib/cad/export';
+import { formPrimitive, resolveForm, validateForm } from '../../packages/client/src/lib/cad/form';
+import { outcomeToFeatures, solveGenerative } from '../../packages/client/src/lib/cad/generative';
 import {
   applyCadHistory,
   configurationsFromCsv,
@@ -84,7 +93,7 @@ import {
   deleteFeatureWithHealing,
   parametersFromCsv,
   parametersToCsv,
-} from '../../src/lib/cad/history';
+} from '../../packages/client/src/lib/cad/history';
 import {
   convertDirectToParametric,
   deletePreview,
@@ -92,8 +101,12 @@ import {
   reorderFeature,
   syncLinkedParameters,
   timelineEntries,
-} from '../../src/lib/cad/history-depth';
-import { resolveHolePlan, resolveThread, threadCallout } from '../../src/lib/cad/hole-thread';
+} from '../../packages/client/src/lib/cad/history-depth';
+import {
+  resolveHolePlan,
+  resolveThread,
+  threadCallout,
+} from '../../packages/client/src/lib/cad/hole-thread';
 import {
   analyseMesh,
   encodeMeshForFeature,
@@ -101,20 +114,23 @@ import {
   parseDxf,
   parseStl,
   standardPartDesign,
-} from '../../src/lib/cad/import';
+} from '../../packages/client/src/lib/cad/import';
 import {
   calibrateCanvas,
   copyMaterialToCustom,
   findMaterial,
   massAnalysis,
   resolveAppearance,
-} from '../../src/lib/cad/materials';
-import { resolveAlign, resolveDraft } from '../../src/lib/cad/modify';
-import { resolvePattern } from '../../src/lib/cad/patterns';
-import { defaultRenderScene } from '../../src/lib/cad/render';
-import { resolveDesignParameters } from '../../src/lib/cad/resolve-design-parameters';
-import { bendAllowance, sheetMetalFlatPattern } from '../../src/lib/cad/sheet-metal';
-import { solveSimulation } from '../../src/lib/cad/simulation';
+} from '../../packages/client/src/lib/cad/materials';
+import { resolveAlign, resolveDraft } from '../../packages/client/src/lib/cad/modify';
+import { resolvePattern } from '../../packages/client/src/lib/cad/patterns';
+import { defaultRenderScene } from '../../packages/client/src/lib/cad/render';
+import { resolveDesignParameters } from '../../packages/client/src/lib/cad/resolve-design-parameters';
+import {
+  bendAllowance,
+  sheetMetalFlatPattern,
+} from '../../packages/client/src/lib/cad/sheet-metal';
+import { solveSimulation } from '../../packages/client/src/lib/cad/simulation';
 import {
   autoDimension,
   constraintGlyphs,
@@ -122,14 +138,14 @@ import {
   inferConstraints,
   measureDimensions,
   ordinateDimensions,
-} from '../../src/lib/cad/sketch-dimensions';
+} from '../../packages/client/src/lib/cad/sketch-dimensions';
 import {
   buildPolygon,
   buildRectangle,
   buildSlot,
   circularPattern,
   sketchHealth,
-} from '../../src/lib/cad/sketch-geometry';
+} from '../../packages/client/src/lib/cad/sketch-geometry';
 import {
   explodeSketchText,
   importCurvesIntoSketch,
@@ -137,8 +153,8 @@ import {
   projectToSketch,
   resolveSketchFrame,
   setEntityRole,
-} from '../../src/lib/cad/sketch-planes';
-import { continuityReport, resolveSurface } from '../../src/lib/cad/surface';
+} from '../../packages/client/src/lib/cad/sketch-planes';
+import { continuityReport, resolveSurface } from '../../packages/client/src/lib/cad/surface';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -147,32 +163,36 @@ import {
   compareStepRoundTrip,
   runPureVerification,
   verificationCatalogue,
-} from '../../src/lib/cad/verification';
+} from '../../packages/client/src/lib/cad/verification';
 import {
   cadDesignContentHash,
   cadReferenceStatus,
   cadWhereUsed,
   diffCadDesigns,
   mergeCadDesigns,
-} from '../../src/lib/cad/versioning';
+} from '../../packages/client/src/lib/cad/versioning';
 import {
   defaultCadViewport,
   inspectMesh,
   sectionAnalysis,
   standardViewPose,
-} from '../../src/lib/cad/viewport';
+} from '../../packages/client/src/lib/cad/viewport';
 import {
   type CadDesign,
   type CadFeature,
   type CadMassProperties,
   type CadRecomputeResult,
   defaultCadDesign,
-} from '../../src/lib/cad-types';
-import { emptyBoard } from '../../src/lib/kicad/board';
-import { cadKernelInstalled, callCadKernel } from '../../src/server/cad-kernel';
-import { publishStoryboard, renderDesignPng, renderTurntable } from '../../src/server/cad-render';
-import { buildToolRegistry } from '../../src/server/mcp/build-tool-registry';
-import { appRouter } from '../../src/server/trpc';
+} from '../../packages/client/src/lib/cad-types';
+import { emptyBoard } from '../../packages/client/src/lib/kicad/board';
+import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
+import {
+  publishStoryboard,
+  renderDesignPng,
+  renderTurntable,
+} from '../../packages/server/src/cad-render';
+import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
+import { appRouter } from '../../packages/server/src/trpc';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

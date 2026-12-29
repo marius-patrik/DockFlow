@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { panelDensityAudit } from '../../../src/lib/density/panel-density-audit';
+import { panelDensityAudit } from '../../../packages/client/src/lib/density/panel-density-audit';
 
 describe('panelDensityAudit', () => {
   test('shared-control heights count as density-mapped, even multiline', () => {

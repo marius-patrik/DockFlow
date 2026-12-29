@@ -58,7 +58,7 @@ Caps (bounded zod in `cad-input.ts`, so panel saves keep imports):
 source base64 ≤ 96 MB in the procedure, ≤ 32 MB stored in a feature;
 mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per import. Document bound raised 4 → 16 MB for import payloads.
 
-## Engine (`src/lib/cad/import.ts`, pure)
+## Engine (`packages/client/src/lib/cad/import.ts`, pure)
 
 - `CAD_IMPORT_FORMATS` catalogue: extension, kind
   (solid/sketch/mesh/status), decoder, status note.
@@ -84,7 +84,7 @@ mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per impo
   generated as ordinary features (primitive + hole + pattern), so a
   catalogue part is editable, not a dumb solid.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 - `importIges` op beside `importStep`; both share the shape-result
   path. `apply_feature` handles `kind: 'import'`: STEP/IGES bytes →
@@ -94,7 +94,7 @@ mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per impo
 - Heal/stitch option maps to sewing tolerance + `ShapeFix_Shape`
   for STEP/IGES when requested.
 
-## Server (`src/server/cad-import.ts`, auto-MCP)
+## Server (`packages/server/src/cad-import.ts`, auto-MCP)
 
 `cad.import.*`: `catalogue`, `inspect` (detect + parse + report,
 no document change), `intoDesign` (document + file + options →

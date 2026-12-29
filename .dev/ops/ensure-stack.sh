@@ -267,9 +267,9 @@ if [ ! -x "$DOCKFLOW_NGSPICE_BIN" ]; then
 fi
 
 # Music acquisition tools (TODO row 64): yt-dlp standalone binary at
-# $YT_DLP_BIN (the path src/server/music/yt-dlp-path.ts resolves) and
+# $YT_DLP_BIN (the path packages/server/src/music/yt-dlp-path.ts resolves) and
 # aria2 .debs extracted under $TOOLS/aria2 with a wrapper at $ARIA2_BIN
-# (src/server/music/aria2-path.ts prefers it over a PATH aria2c).
+# (packages/server/src/music/aria2-path.ts prefers it over a PATH aria2c).
 # Fail-soft like typst/pandoc/ngspice: the stack runs without them.
 if [ ! -x "$YT_DLP_BIN" ]; then
   mkdir -p "$(dirname "$YT_DLP_BIN")"
@@ -300,8 +300,8 @@ WRAPPER
   rm -rf "$aria2_tmp"
 fi
 
-# CAD kernel venv (TODO row 64): src/server/cad/kernel.py runs in
-# $DOCKFLOW_CAD_VENV_DIR (src/server/cad-kernel.ts). Rebuild only when
+# CAD kernel venv (TODO row 64): packages/server/src/cad/kernel.py runs in
+# $DOCKFLOW_CAD_VENV_DIR (packages/server/src/cad-kernel.ts). Rebuild only when
 # the interpreter is missing or OCP no longer imports (VM replacement,
 # python upgrade); the pip install is large, so this is the one
 # ensure-stack step that can take minutes — and only when broken.

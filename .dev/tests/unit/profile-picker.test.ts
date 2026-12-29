@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildProfilePicker } from '../../../src/lib/profile-picker/build-profile-picker';
+import { buildProfilePicker } from '../../../packages/client/src/lib/profile-picker/build-profile-picker';
 
 const profile = (id: string, label = id) => ({ id, label, description: `${label} look` });
 

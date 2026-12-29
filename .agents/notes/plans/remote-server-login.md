@@ -7,9 +7,9 @@ tests). Endpoint plumbing, switcher UI, SSH bootstrap runner and
 identity mapping remain later slices.
 
 Coordination: this branch owns the client-side remote-server
-registry/session/probe API (`src/lib/remote-servers/`). The coordinator's
+registry/session/probe API (`packages/client/src/lib/remote-servers/`). The coordinator's
 `agent/remote-host-shell` owns server-side SSH execution hosts
-(`src/server/hosts/`, credential session, RemotePanel) — a server
+(`packages/server/src/hosts/`, credential session, RemotePanel) — a server
 reaching hosts, not a client logging in to a server; no overlap.
 The picker UI (`agent/server-picker-ui`) consumes this API.
 Requirement: to fix the host shell, the user logs
@@ -21,13 +21,13 @@ supported; our server is not hardcoded.
 
 Dockflow is server-centric SSH-out, the inverse of the requirement:
 one already-running server (whichever origin served the page:
-`src/lib/auth-client.ts` baseURL = `window.location.origin`, tRPC
+`packages/client/src/lib/auth-client.ts` baseURL = `window.location.origin`, tRPC
 relative `/api/trpc`, terminal/watch/LSP WebSockets on
 `window.location.host`) authenticates a Dockflow account (Better
-Auth email/password + OAuth, `src/server/auth.ts`), gates host
-access per account (`src/server/host-access.ts`), then SSHes from
-that server to target hosts (`src/server/hosts/`, `HostInfo` in
-`src/lib/host-types.ts`, registry in that server's Postgres).
+Auth email/password + OAuth, `packages/server/src/auth.ts`), gates host
+access per account (`packages/server/src/host-access.ts`), then SSHes from
+that server to target hosts (`packages/server/src/hosts/`, `HostInfo` in
+`packages/client/src/lib/host-types.ts`, registry in that server's Postgres).
 SSH keys/agent/config belong to the server process user, never the
 client. There is no client-side server registry, no OS/PAM or
 SSH-key login, no bootstrap/tunnel, and the active host is global
@@ -37,7 +37,7 @@ per account. Tauri is scaffold-only with a hardcoded devUrl.
 
 A **remote server** is a whole Dockflow environment, distinct from
 an SSH **host** a server can reach. The client owns a registry of
-remote servers (`src/lib/remote-servers/`):
+remote servers (`packages/client/src/lib/remote-servers/`):
 
 - `RemoteServerEntry { id, name, origin, authMethod, transport, ssh,
   color, icon }`; `authMethod: 'ssh-key' | 'system-login'`;
@@ -99,7 +99,7 @@ servers, not headless checks alone.
 
 The server side of the same contract: a Dockflow server is reachable
 at an operator-chosen origin, configured by env only
-(`src/server/resolve-server-config.ts`, resolved once at startup,
+(`packages/server/src/resolve-server-config.ts`, resolved once at startup,
 invalid/unsafe values fail fast):
 
 - `HOST`/`PORT` bind the API server (default loopback `127.0.0.1:3001`;

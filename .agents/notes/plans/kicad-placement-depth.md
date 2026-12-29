@@ -9,7 +9,7 @@ editor from board, lock/unlock tracks+graphics (footprints done slice
 ratsnest, ratsnest colour/visibility per net class, courtyard +
 clearance halo display. No new dependencies, no profile special cases.
 
-## Model (`src/lib/kicad/board.ts`, all optional — old saves parse)
+## Model (`packages/client/src/lib/kicad/board.ts`, all optional — old saves parse)
 
 - `FootprintInstance.fields?: Record<string,string>` — custom
   properties beyond Reference/Value; `dnp`, `excludeFromBom`,
@@ -23,7 +23,7 @@ clearance halo display. No new dependencies, no profile special cases.
   (member item uuids: footprints/tracks/vias/graphics/zones).
   Round-trip `(group "name" (uuid …) (members uuid …))`.
 
-## Engine (`src/lib/kicad/placement-depth.ts`, pure)
+## Engine (`packages/client/src/lib/kicad/placement-depth.ts`, pure)
 
 - `setFootprintProperties(board, uuid, patch)` — reference (unique,
   non-empty), value, fields upsert/remove (null deletes), flag

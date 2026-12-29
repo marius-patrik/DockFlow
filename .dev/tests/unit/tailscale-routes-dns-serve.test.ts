@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { parseDnsStatus } from '../../../src/lib/tailscale/parse-dns-status';
-import { parseServeStatus } from '../../../src/lib/tailscale/parse-tailscale-status';
+import { parseDnsStatus } from '../../../packages/client/src/lib/tailscale/parse-dns-status';
+import { parseServeStatus } from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
 import {
   parseCidrRouteList,
   validateCidrRoute,
-} from '../../../src/lib/tailscale/validate-cidr-route';
+} from '../../../packages/client/src/lib/tailscale/validate-cidr-route';
 
 describe('validateCidrRoute', () => {
   test('accepts v4/v6 CIDRs', () => {

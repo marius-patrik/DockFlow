@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizeRemoteServerEntry } from '../../../src/lib/remote-servers/normalize-remote-server-entry';
-import type { RemoteServerEntry } from '../../../src/lib/remote-servers/remote-server-types';
-import { buildSshBootstrapPlan } from '../../../src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import { normalizeRemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-entry';
+import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
+import { buildSshBootstrapPlan } from '../../../packages/client/src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
 import {
   classifySshLoginResult,
   type SshLoginFailureKind,
-} from '../../../src/lib/remote-servers/ssh-login/classify-ssh-login-result';
-import { decideHostKeyTrust } from '../../../src/lib/remote-servers/ssh-login/decide-host-key-trust';
+} from '../../../packages/client/src/lib/remote-servers/ssh-login/classify-ssh-login-result';
+import { decideHostKeyTrust } from '../../../packages/client/src/lib/remote-servers/ssh-login/decide-host-key-trust';
 import {
   DEFAULT_SSH_LOGIN_SETTINGS,
   normalizeSshLoginSettings,
-} from '../../../src/lib/remote-servers/ssh-login/ssh-login-settings';
+} from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-login-settings';
 
 function entry(overrides: Partial<RemoteServerEntry> = {}): RemoteServerEntry {
   const parsed = normalizeRemoteServerEntry({

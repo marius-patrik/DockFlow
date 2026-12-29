@@ -14,7 +14,7 @@ const read = (rel: string) => readFileSync(path.join(process.cwd(), rel), 'utf8'
  */
 describe('transient surfaces fit the viewport (UX §11)', () => {
   test('sheet caps height, scrolls, and side sheets keep a margin', () => {
-    const sheet = read('src/components/ui/sheet.tsx');
+    const sheet = read('packages/client/src/components/ui/sheet.tsx');
     expect(sheet).toContain('max-h-[100dvh]');
     expect(sheet).toContain('overflow-y-auto');
     expect(sheet).toContain('data-[side=left]:max-w-[calc(100%-2rem)]');
@@ -22,7 +22,10 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
   });
 
   test('popover and preview card cap to available space and scroll', () => {
-    for (const file of ['src/components/ui/popover.tsx', 'src/components/ui/preview-card.tsx']) {
+    for (const file of [
+      'packages/client/src/components/ui/popover.tsx',
+      'packages/client/src/components/ui/preview-card.tsx',
+    ]) {
       const source = read(file);
       expect(source).toContain('max-h-(--available-height)');
       expect(source).toContain('max-w-(--available-width)');
@@ -31,19 +34,19 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
   });
 
   test('tooltip never wider than the available space', () => {
-    expect(read('src/components/ui/tooltip.tsx')).toContain(
+    expect(read('packages/client/src/components/ui/tooltip.tsx')).toContain(
       'max-w-[min(var(--tooltip-max-width),var(--available-width))]',
     );
   });
 
   test('menu/select min-width floors yield to available width', () => {
-    expect(read('src/components/ui/dropdown-menu.tsx')).toContain(
+    expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
       'min-w-[min(10rem,var(--available-width))]',
     );
-    expect(read('src/components/ui/select.tsx')).toContain(
+    expect(read('packages/client/src/components/ui/select.tsx')).toContain(
       'min-w-[min(9rem,var(--available-width))]',
     );
-    expect(read('src/components/ui/menubar.tsx')).toContain(
+    expect(read('packages/client/src/components/ui/menubar.tsx')).toContain(
       'min-w-[min(11rem,var(--available-width))]',
     );
   });

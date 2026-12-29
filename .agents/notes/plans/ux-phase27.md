@@ -16,7 +16,7 @@ promises "drafts … are saved on this device" — today they are not.
 
 ## Contract
 
-- **Pure engine** `src/lib/chat-drafts/` (one function per file):
+- **Pure engine** `packages/client/src/lib/chat-drafts/` (one function per file):
   a draft map `Record<draftId, { text, updatedAt }>` with
   junk-tolerant parsing (non-objects, non-string text and bad
   timestamps dropped; text capped at 20,000 chars; map capped at

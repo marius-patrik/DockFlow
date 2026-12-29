@@ -29,7 +29,7 @@ import {
   revisionsByAuthor,
   shareLinkStatus,
   transformOp,
-} from '../../../src/lib/document/collaboration';
+} from '../../../packages/client/src/lib/document/collaboration';
 
 const ada = makeAuthor('ada', 'Ada');
 const ben = makeAuthor('ben', 'Ben');

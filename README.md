@@ -34,7 +34,7 @@ symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
 - **Editor / terminal:** Monaco (`@monaco-editor/react`), xterm.js with a
   Bun PTY shell over WebSocket
 - **Animation:** Motion (`motion/react`)
-- **i18n:** i18next + react-i18next (EN / CS / SK in `src/i18n/`;
+- **i18n:** i18next + react-i18next (EN / CS / SK in `packages/client/src/i18n/`;
   runtime-editable language packs are approved BACKLOG work per
   `.agents/notes/plans/language-pack-format.md`)
 - **State:** Zustand
@@ -42,7 +42,7 @@ symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
 - **Icons:** Lucide, Lucide Animated, Simple Icons, Codicons (CC-BY-4.0, Microsoft), Seti-UI icons (MIT)
 - **Lists:** TanStack Virtual (`@tanstack/react-virtual`)
 - **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — the
-  registry components in use live in `src/components/ui`, re-addable via
+  registry components in use live in `packages/client/src/components/ui`, re-addable via
   the shadcn CLI; `toast` and `field` are the Base UI forms)
 - **Lint / format:** Biome (generated shadcn components are lint-exempt via
   an override in `biome.json`)
@@ -82,7 +82,7 @@ auth-gated and path-safe, and `.env` files stay server-side.
 bun install
 cp .env.example .env
 bun run db:embedded   # real PostgreSQL from node_modules, no Docker needed
-bun run db:push       # create tables from src/db/schema.ts via Drizzle
+bun run db:push       # create tables from packages/client/src/db/schema.ts via Drizzle
 bun run server        # Bun API: /api/auth, tRPC at /api/trpc, terminal WS at /api/terminal
 bun run dev           # Rsbuild dev server on http://127.0.0.1:5173 with HMR
 ```
@@ -199,7 +199,7 @@ API:
   (`claude-code-acp`, from `@zed-industries/claude-code-acp`), Codex
   (`codex-acp`, from `@zed-industries/codex-acp`), Gemini CLI
   (`gemini --experimental-acp`), and a bundled mock agent
-  (`src/server/acp/mock-agent.ts`, no keys needed — good for testing).
+  (`packages/server/src/acp/mock-agent.ts`, no keys needed — good for testing).
   Commands resolve on PATH; override with `ACP_CLAUDE_CODE_COMMAND` /
   `ACP_CODEX_COMMAND` / `ACP_GEMINI_COMMAND`. Agents get an allowlisted env
   (`PATH`, `HOME`, plus `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` /

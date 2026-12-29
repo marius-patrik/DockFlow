@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { partitionToolbarOverflow } from '../../../src/lib/partition-toolbar-overflow';
+import { partitionToolbarOverflow } from '../../../packages/client/src/lib/partition-toolbar-overflow';
 
 const action = (id: string, priority?: number) => ({ id, priority });
 const ids = (items: Array<{ id: string }>) => items.map((item) => item.id);

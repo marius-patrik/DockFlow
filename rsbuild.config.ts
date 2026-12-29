@@ -12,7 +12,9 @@ import { pluginReact } from '@rsbuild/plugin-react';
  * source) falls back to the stamped package.json version.
  */
 function appVersion(): string {
-  const pkg = JSON.parse(readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')) as {
+  const pkg = JSON.parse(
+    readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'),
+  ) as {
     version: string;
   };
   const override = Number(process.env.DOCKFLOW_COMMIT_COUNT);
@@ -21,7 +23,7 @@ function appVersion(): string {
     try {
       const parsed = Number(
         execFileSync('git', ['rev-list', '--count', 'HEAD'], {
-          cwd: process.cwd(),
+          cwd: import.meta.dirname,
           encoding: 'utf8',
           timeout: 10000,
         }).trim(),
@@ -37,15 +39,19 @@ function appVersion(): string {
 }
 
 export default defineConfig({
+  root: import.meta.dirname,
   plugins: [pluginReact()],
   source: {
+    entry: { index: './packages/client/src/index.tsx' },
     define: {
       __DOCKFLOW_APP_VERSION__: JSON.stringify(appVersion()),
     },
   },
   resolve: {
     alias: {
-      '@': path.resolve(process.cwd(), 'src'),
+      '@': path.resolve(import.meta.dirname, 'packages/client/src'),
+      '@dockflow/client': path.resolve(import.meta.dirname, 'packages/client/src'),
+      '@dockflow/server': path.resolve(import.meta.dirname, 'packages/server/src'),
     },
   },
   html: {
@@ -83,7 +89,7 @@ export default defineConfig({
           },
           {
             // Dockflow config/data documents are YAML, imported as raw
-            // text and parsed by src/lib/parse-yaml.ts.
+            // text and parsed by packages/client/src/lib/parse-yaml.ts.
             test: /\.ya?ml$/,
             type: 'asset/source',
           },

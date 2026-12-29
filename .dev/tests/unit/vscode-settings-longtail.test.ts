@@ -41,16 +41,18 @@ describe('files.exclude', () => {
   });
 
   test('matches VS Code-shaped patterns', () => {
-    const patterns = parseFilesExclude('**/.git,**/node_modules,*.log,build/**,src/gen-?.ts');
+    const patterns = parseFilesExclude(
+      '**/.git,**/node_modules,*.log,build/**,packages/client/src/gen-?.ts',
+    );
     expect(isExcludedPath('.git', patterns)).toBe(true);
     expect(isExcludedPath('packages/app/node_modules', patterns)).toBe(true);
     expect(isExcludedPath('node_modules', patterns)).toBe(true);
     expect(isExcludedPath('logs/app.log', patterns)).toBe(true);
-    expect(isExcludedPath('src/app.ts', patterns)).toBe(false);
+    expect(isExcludedPath('packages/client/src/app.ts', patterns)).toBe(false);
     expect(isExcludedPath('build/out.js', patterns)).toBe(true);
-    expect(isExcludedPath('src/gen-a.ts', patterns)).toBe(true);
-    expect(isExcludedPath('src/gen-ab.ts', patterns)).toBe(false);
-    expect(isExcludedPath('src/node_modules.ts', patterns)).toBe(false);
+    expect(isExcludedPath('packages/client/src/gen-a.ts', patterns)).toBe(true);
+    expect(isExcludedPath('packages/client/src/gen-ab.ts', patterns)).toBe(false);
+    expect(isExcludedPath('packages/client/src/node_modules.ts', patterns)).toBe(false);
   });
 
   test('folder pattern hides its subtree, empty list hides nothing', () => {

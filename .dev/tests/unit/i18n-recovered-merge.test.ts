@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { mergeRecoveredTranslations } from '../../../src/lib/i18n-parity/merge-recovered-translations';
+import { mergeRecoveredTranslations } from '../../../packages/client/src/lib/i18n-parity/merge-recovered-translations';
 
 describe('mergeRecoveredTranslations', () => {
   test('fills only missing paths; main tree wins duplicates', () => {
@@ -37,7 +37,10 @@ describe('mergeRecoveredTranslations', () => {
   });
 
   test('i18n index stays slim: no locale data in the initial chunk', () => {
-    const index = readFileSync(new URL('../../../src/i18n/index.ts', import.meta.url), 'utf8');
+    const index = readFileSync(
+      new URL('../../../packages/client/src/i18n/index.ts', import.meta.url),
+      'utf8',
+    );
     expect(index.length).toBeLessThan(10_000);
     expect(index).toContain("en: () => import('./en')");
   });

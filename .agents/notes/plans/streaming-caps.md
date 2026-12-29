@@ -4,14 +4,14 @@ Status: implemented 2026-12-27 (code-review High 8–10).
 
 ## Contract
 
-- `readBodyWithCap(stream, maxBytes)` (`src/server/read-body-with-cap.ts`)
+- `readBodyWithCap(stream, maxBytes)` (`packages/server/src/read-body-with-cap.ts`)
   reads a web stream chunk by chunk with a running counter, cancels the
   stream and throws `PayloadTooLargeError` the moment the cap is crossed.
   Bodies are capped **before** materialising, never after.
-- `fetchUpstream(url, options)` (`src/server/fetch-upstream.ts`) is the one
+- `fetchUpstream(url, options)` (`packages/server/src/fetch-upstream.ts`) is the one
   server-side upstream fetch: manual redirects (≤10), every hop validated
   by the one SSRF guard (`assertUpstreamUrlAllowed`,
-  `src/server/upstream-url.ts`), response body read via `readBodyWithCap`,
+  `packages/server/src/upstream-url.ts`), response body read via `readBodyWithCap`,
   declared `content-length` over cap refused before reading, timeout +
   caller `AbortSignal` honoured.
 - Redirect credential policy: `Authorization`, `Cookie` and embedded URL
@@ -28,7 +28,7 @@ Status: implemented 2026-12-27 (code-review High 8–10).
   Teredo (`2001:0000::/32`, server and XORed client). Metadata/link-local
   stay blocked under every policy; loopback only with explicit opt-in.
 - Request bodies are capped at the edge (`capRequestBody`,
-  `src/server/cap-request-body.ts`) before any handler parses them:
+  `packages/server/src/cap-request-body.ts`) before any handler parses them:
   auth 2 MB, chat 32 MB, tRPC 64 MB (document/pdf base64 uploads),
   browser transport 96 MB (64 MB upstream body, base64-encoded).
   Over-cap returns 413 without buffering the rest.

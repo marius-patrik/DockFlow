@@ -15,7 +15,7 @@ and ink drawings (model `altText`, rendered as `aria-label`); heading
 outline + Immersive Reader / Read Aloud exist in the View bar (§10);
 the Arrange engine (§6) inventories objects with wrap/z-order.
 
-## Engine — `src/lib/document/accessibility.ts` (pure, server-usable)
+## Engine — `packages/client/src/lib/document/accessibility.ts` (pure, server-usable)
 
 - Metadata/settings: `normalizeA11yMetadata` (title, BCP-47 language,
   author), `normalizeA11ySettings` (check-on-save, check-on-export,

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { isQuietHour } from '../../../src/lib/notification-preferences/is-quiet-hour';
-import { notificationCategory } from '../../../src/lib/notification-preferences/notification-category';
-import { DEFAULT_NOTIFICATION_PREFERENCES } from '../../../src/lib/notification-preferences/notification-preferences';
-import { resolveNotificationPreferences } from '../../../src/lib/notification-preferences/resolve-notification-preferences';
-import { shouldShowNotification } from '../../../src/lib/notification-preferences/should-show-notification';
+import { isQuietHour } from '../../../packages/client/src/lib/notification-preferences/is-quiet-hour';
+import { notificationCategory } from '../../../packages/client/src/lib/notification-preferences/notification-category';
+import { DEFAULT_NOTIFICATION_PREFERENCES } from '../../../packages/client/src/lib/notification-preferences/notification-preferences';
+import { resolveNotificationPreferences } from '../../../packages/client/src/lib/notification-preferences/resolve-notification-preferences';
+import { shouldShowNotification } from '../../../packages/client/src/lib/notification-preferences/should-show-notification';
 
 const at = (hour: number) => new Date(2026, 11, 27, hour, 30);
 const stock = DEFAULT_NOTIFICATION_PREFERENCES;

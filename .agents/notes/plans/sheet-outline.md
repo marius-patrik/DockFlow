@@ -39,7 +39,7 @@ filtered rows in calc (separate Sort & Filter box).
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`): each worksheet gains `outline`
+Model (`packages/client/src/lib/sheet-model.ts`): each worksheet gains `outline`
 (defaulted, old saves valid):
 
 ```ts
@@ -55,11 +55,11 @@ interface SheetOutline {
 }
 ```
 
-Pure engine `src/lib/sheet-outline.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-outline.ts` over `SheetWorkbook`
 (server-side processing rule), procedures in
-`src/server/sheet-outline-procedures.ts` spread into the sheet
+`packages/server/src/sheet-outline-procedures.ts` spread into the sheet
 router (auto-project as MCP tools), sidebar section
-`src/components/sheet/sheet-outline-section.tsx`, EN/CS/SK keys
+`packages/client/src/components/sheet/sheet-outline-section.tsx`, EN/CS/SK keys
 under `sheet.outline.*`.
 
 ```ts

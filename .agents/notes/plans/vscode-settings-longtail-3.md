@@ -34,12 +34,12 @@ dependencies. (Associations/file-nesting/autofetch are on the unmerged
 
 ## Engines (pure, unit-tested)
 
-- `src/lib/workbench-options/resolve-files-encoding.ts`
-- `src/lib/workbench-options/hot-exit-draft.ts` (key/serialise/parse/
+- `packages/client/src/lib/workbench-options/resolve-files-encoding.ts`
+- `packages/client/src/lib/workbench-options/hot-exit-draft.ts` (key/serialise/parse/
   restore decision, junk-tolerant)
-- `src/lib/workbench-options/watcher-exclude.ts` (broadcast filter
+- `packages/client/src/lib/workbench-options/watcher-exclude.ts` (broadcast filter
   over the shared glob matcher)
-- `src/lib/git-blame/parse-blame-porcelain.ts` +
+- `packages/client/src/lib/git-blame/parse-blame-porcelain.ts` +
   `format-blame-decoration.ts`
 
 ## Verification

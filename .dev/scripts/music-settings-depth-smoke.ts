@@ -13,8 +13,8 @@ import {
   scanDue,
   trackColumnLine,
   validateLibraryRootPath,
-} from '../../src/lib/music-settings-depth';
-import { MUSIC_COMMANDS } from '../../src/lib/music-shell';
+} from '../../packages/client/src/lib/music-settings-depth';
+import { MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -62,9 +62,12 @@ check(
   `${MUSIC_COMMANDS.length} commands`,
 );
 
-const router = await readFile(join(process.cwd(), 'src/server/music.ts'), 'utf8');
+const router = await readFile(join(process.cwd(), 'packages/server/src/music.ts'), 'utf8');
 check('router composes settings-depth procedures', router.includes('musicSettingsDepthProcedures'));
-const server = await readFile(join(process.cwd(), 'src/server/music-settings-depth.ts'), 'utf8');
+const server = await readFile(
+  join(process.cwd(), 'packages/server/src/music-settings-depth.ts'),
+  'utf8',
+);
 check('libraryRootStatus host-gated', /libraryRootStatus: hostProcedure/.test(server));
 check('autoplaySimilar procedure present', server.includes('autoplaySimilar: protectedProcedure'));
 const settings = await readFile(join(process.cwd(), 'settings.yaml'), 'utf8');

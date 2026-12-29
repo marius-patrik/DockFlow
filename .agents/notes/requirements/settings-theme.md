@@ -28,7 +28,7 @@ responsiveness are user choices.
   terminal, browser, agent, document, diagram, database, keychain,
   clipboard, music, video, keybindings, context-menu, host-access,
   remote-servers, language-servers, history, JSON). The partition in
-  `src/lib/settings-surface.ts` is total and disjoint: no setting
+  `packages/client/src/lib/settings-surface.ts` is total and disjoint: no setting
   appears in both.
 - The system is schema-driven from `settings.yaml` with a custom
   renderer, in-panel section navigation, a JSON view, a pinned editor,

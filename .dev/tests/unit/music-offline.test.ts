@@ -11,7 +11,7 @@ import {
   portableExportPaths,
   sanitizePathSegment,
   summarizeCachedDownloads,
-} from '../../../src/lib/music-offline';
+} from '../../../packages/client/src/lib/music-offline';
 
 const tracks = [
   {

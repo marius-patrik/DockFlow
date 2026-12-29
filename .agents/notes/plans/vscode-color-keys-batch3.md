@@ -36,9 +36,9 @@ deleted `#c74e39`, untracked `#73c991`, ignored `#8c8c8c`, conflicting
 
 Explorer decoration letters map to the same vars (M/A/D/U/ignored/
 conflict), replacing the hardcoded emerald/amber utility colours.
-Each new var is registered in `src/lib/theme-registry.ts` with stock
+Each new var is registered in `packages/client/src/lib/theme-registry.ts` with stock
 dark/light defaults aliasing the replaced var, and declared in
-`src/index.css` dark + light blocks.
+`packages/client/src/index.css` dark + light blocks.
 
 ## Verification
 

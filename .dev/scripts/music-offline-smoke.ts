@@ -15,8 +15,11 @@ import {
   planEviction,
   portableExportPaths,
   summarizeCachedDownloads,
-} from '../../src/lib/music-offline';
-import { musicOfflineProcedures, transcodeCacheFile } from '../../src/server/music-offline';
+} from '../../packages/client/src/lib/music-offline';
+import {
+  musicOfflineProcedures,
+  transcodeCacheFile,
+} from '../../packages/server/src/music-offline';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

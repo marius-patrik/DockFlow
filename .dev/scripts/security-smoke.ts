@@ -10,19 +10,19 @@
  */
 import { mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { INTERNAL_TABLES, isInternalTable } from '../../src/server/database';
-import { createDriver } from '../../src/server/db-drivers';
-import { filterEnvFileDiffSections } from '../../src/server/git';
-import { fetchRemotePdf } from '../../src/server/pdf';
-import { countSqlStatements } from '../../src/server/sql/count-sql-statements';
-import { buildTerminalEnv } from '../../src/server/terminal-env';
-import { assertUpstreamUrlAllowed } from '../../src/server/upstream-url';
+import { INTERNAL_TABLES, isInternalTable } from '../../packages/server/src/database';
+import { createDriver } from '../../packages/server/src/db-drivers';
+import { filterEnvFileDiffSections } from '../../packages/server/src/git';
+import { fetchRemotePdf } from '../../packages/server/src/pdf';
+import { countSqlStatements } from '../../packages/server/src/sql/count-sql-statements';
+import { buildTerminalEnv } from '../../packages/server/src/terminal-env';
+import { assertUpstreamUrlAllowed } from '../../packages/server/src/upstream-url';
 import {
   assertWorkspacePathAllowed,
   isEnvFile,
   isInternalWorkspacePath,
   resolveWorkspacePath,
-} from '../../src/server/workspace-path';
+} from '../../packages/server/src/workspace-path';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -71,7 +71,10 @@ try {
 
   // App-internal directories: data/ (GitHub tokens), .git/, .postgres-data/.
   check('isInternalWorkspacePath data/gh', isInternalWorkspacePath('data/gh/u/hosts.yml'));
-  check('nested src/data is not internal', !isInternalWorkspacePath('src/data/fixtures.json'));
+  check(
+    'nested packages/client/src/data is not internal',
+    !isInternalWorkspacePath('packages/client/src/data/fixtures.json'),
+  );
   await rejects('requested data/gh hosts.yml refused', async () =>
     resolveWorkspacePath('data/gh/some-user/hosts.yml'),
   );
@@ -82,7 +85,8 @@ try {
   );
   check(
     'nested data folder resolves fine',
-    resolveWorkspacePath('src/data/fixtures.json').rel === 'src/data/fixtures.json',
+    resolveWorkspacePath('packages/client/src/data/fixtures.json').rel ===
+      'packages/client/src/data/fixtures.json',
   );
   await symlink(path.join(process.cwd(), 'data'), path.join(scratch, 'data-link'));
   await rejects('symlink into data/ refused (resolved target)', () =>
@@ -108,9 +112,9 @@ const diff = [
   '@@ -1 +1 @@',
   '-SECRET=old',
   '+SECRET=new',
-  'diff --git a/src/app.ts b/src/app.ts',
-  '--- a/src/app.ts',
-  '+++ b/src/app.ts',
+  'diff --git a/packages/client/src/app.ts b/packages/client/src/app.ts',
+  '--- a/packages/client/src/app.ts',
+  '+++ b/packages/client/src/app.ts',
   '@@ -1 +1 @@',
   '-a',
   '+b',
@@ -131,7 +135,7 @@ const diff = [
 const filtered = filterEnvFileDiffSections(diff);
 check('git diff drops .env section', !filtered.includes('SECRET=new'));
 check('git diff drops data/ section', !filtered.includes('oauth_token'));
-check('git diff keeps normal section', filtered.includes('src/app.ts'));
+check('git diff keeps normal section', filtered.includes('packages/client/src/app.ts'));
 check('git diff keeps .env.example section', filtered.includes('.env.example'));
 
 // --- 3. PTY env allowlist ----------------------------------------------------

@@ -20,7 +20,7 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
 <What exists when done, in user-visible terms. Non-goals listed too.>
 
 ## Ownership
-- Owned globs (may edit): <src/panels/X/**, src/server/x.ts, …>
+- Owned globs (may edit): <packages/client/src/panels/X/**, packages/server/src/x.ts, …>
 - Forbidden (never edit): gates/CI/frozen tests, <others>
 - Shared files (edit minimally, expect serial integration): <layout.ts…>
 

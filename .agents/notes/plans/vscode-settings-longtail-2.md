@@ -18,14 +18,14 @@ the mapping is non-trivial. No profile branches, no new dependencies.
 
 ## Pure engines
 
-- `src/lib/workbench-options/file-associations.ts`:
+- `packages/client/src/lib/workbench-options/file-associations.ts`:
   `parseFileAssociations(value): {pattern, language}[]` (comma list of
   `pattern=language`, trimmed, junk entries dropped, language ids
   lower-cased) and `associatedLanguage(path, associations): string | null`.
   Glob semantics match `files.exclude`: `**/` any depth, `*` within one
   segment, `?` one non-separator character; a pattern with no slash
   matches the basename. Later entries win over earlier ones.
-- `src/lib/workbench-options/file-nesting.ts`:
+- `packages/client/src/lib/workbench-options/file-nesting.ts`:
   `parseFileNestingPatterns(value): {parent, children[]}[]` — entries are
   `;`-separated `parentGlob = childGlob, childGlob…`; child globs may
   contain `${capture}` (the text the parent's single `*` matched).

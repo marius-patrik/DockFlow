@@ -4,18 +4,18 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { hostCapabilityGrants } from '../../../src/db/tables/host-capability-grants';
+import { hostCapabilityGrants } from '../../../packages/client/src/db/tables/host-capability-grants';
 import {
   planAccountOwnershipTransfer,
   planWorkspaceOwnershipTransfer,
-} from '../../../src/server/ownership-transfer';
+} from '../../../packages/server/src/ownership-transfer';
 import {
   capabilityAllows,
   ensureUserWorkspace,
   userWorkspaceDirName,
   userWorkspaceRoot,
   validateCapabilityGrant,
-} from '../../../src/server/user-workspace-data';
+} from '../../../packages/server/src/user-workspace-data';
 
 describe('per-user workspace data (TODO row 43)', () => {
   test('roots are per-account, deterministic and traversal-proof', () => {

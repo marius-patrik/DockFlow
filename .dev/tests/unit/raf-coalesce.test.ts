@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { rafCoalesce } from '../../../src/lib/drag/raf-coalesce';
+import { rafCoalesce } from '../../../packages/client/src/lib/drag/raf-coalesce';
 
 function fakeFrames() {
   let next = 1;

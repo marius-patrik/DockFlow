@@ -10,7 +10,7 @@ Step kinds: `insert-text`, `replace-all`, `toggle-mark`,
 Each maps to an ordinary editor command client-side and is equally
 runnable server-side against the document model. No `eval`, no shell,
 no client code execution; runs are capped at 500 steps and unknown
-steps are rejected before execution (`src/lib/document/macros.ts`).
+steps are rejected before execution (`packages/client/src/lib/document/macros.ts`).
 
 ## Word surface mapping
 

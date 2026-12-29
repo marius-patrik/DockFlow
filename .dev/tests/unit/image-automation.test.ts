@@ -14,7 +14,7 @@ import {
   playbackPlan,
   sampleActionSets,
   validatePluginManifest,
-} from '../../../src/lib/image-automation';
+} from '../../../packages/client/src/lib/image-automation';
 
 const summary = {
   width: 800,

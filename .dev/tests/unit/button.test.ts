@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buttonVariants } from '../../../src/components/ui/button';
+import { buttonVariants } from '../../../packages/client/src/components/ui/button';
 
 describe('canonical button system', () => {
   test('every variant and size shares the button radius token', () => {

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync('src/focus-ring.css', 'utf8');
-const entry = readFileSync('src/index.tsx', 'utf8');
-const shell = readFileSync('src/index.css', 'utf8');
+const css = readFileSync('packages/client/src/focus-ring.css', 'utf8');
+const entry = readFileSync('packages/client/src/index.tsx', 'utf8');
+const shell = readFileSync('packages/client/src/index.css', 'utf8');
 
 describe('field focus ring (UX §8, TODO row 42)', () => {
   test('fields get the shell ring; ring-utility fields keep theirs', () => {

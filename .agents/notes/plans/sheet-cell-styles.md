@@ -37,7 +37,7 @@ system section.
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`, additive; defaults keep old
+Model (`packages/client/src/lib/sheet-model.ts`, additive; defaults keep old
 snapshots valid):
 
 ```ts
@@ -50,14 +50,14 @@ SheetCellStyle = { name, builtIn?, format: SheetCellStyleFormat,
 
 `SheetCellStyleFormat` is the serialisable subset of slice 11's
 `SheetFormatPatch` (no deltas, no clearFormats). Built-ins live as
-data in `src/lib/sheet-cell-style-catalogue.ts` and materialise into
+data in `packages/client/src/lib/sheet-cell-style-catalogue.ts` and materialise into
 `cellStyles` on first modify/duplicate/apply so every operation
 works uniformly. Assignments are workbook-level (precedent:
 `customLists`, `definedNames`) because Univer owns the cell snapshot
 shape; the panel preserves workbook-level fields across Univer
 save/load in a sidecar ref.
 
-Pure engine `src/lib/sheet-cell-styles.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-cell-styles.ts` over `SheetWorkbook`
 (server-side processing rule: procedures run it, panel renders):
 
 ```ts
@@ -78,7 +78,7 @@ the assignment. Modify re-materialises onto all assigned cells.
 Style names are unique case-insensitively, trimmed, 1–255 chars, no
 leading/trailing spaces in storage.
 
-Procedures (`src/server/sheet-cell-style-procedures.ts`, spread into
+Procedures (`packages/server/src/sheet-cell-style-procedures.ts`, spread into
 the sheet router, auto-MCP): `sheet.cellStyleCatalogue`,
 `sheet.applyCellStyle`, `sheet.upsertCellStyle`,
 `sheet.deleteCellStyle`, `sheet.cellStyleFromSelection`,
@@ -147,13 +147,13 @@ Tools / Charts; renumber on integration if 12–14 land differently.
   round-trip through OOXML `xl/styles.xml`
   (`cellStyleXfs`/`cellStyles`, cell `xfId` linkage) written/read
   with JSZip post-/pre-processing in
-  `src/server/sheet-xlsx/cell-styles-xml.ts`.
+  `packages/server/src/sheet-xlsx/cell-styles-xml.ts`.
 Open after this slice (annotated in parity): Format as Table /
 custom table styles, PivotTable/slicer/timeline/chart styles (their
 models land with their sections), Conditional Formatting entry point
 flips with the CF section, theme-driven gallery recolouring and
 hover preview (Themes & Styles system section).
-Model (`src/lib/sheet-model.ts`, additive with defaults so older
+Model (`packages/client/src/lib/sheet-model.ts`, additive with defaults so older
 snapshots stay valid):
 cellStyles: SheetCellStyle[]                 // materialised defs, max 512
 deletedBuiltInCellStyles: string[]           // gallery tombstones

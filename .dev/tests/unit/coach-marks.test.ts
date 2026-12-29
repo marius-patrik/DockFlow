@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { COACH_MARKS } from '../../../src/lib/coach-marks/coach-mark-registry';
-import { markCoachMarkSeen } from '../../../src/lib/coach-marks/mark-coach-mark-seen';
-import { nextCoachMark } from '../../../src/lib/coach-marks/next-coach-mark';
-import { parseSeenCoachMarks } from '../../../src/lib/coach-marks/parse-seen-coach-marks';
-import { placeCoachMark } from '../../../src/lib/coach-marks/place-coach-mark';
+import { COACH_MARKS } from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
+import { markCoachMarkSeen } from '../../../packages/client/src/lib/coach-marks/mark-coach-mark-seen';
+import { nextCoachMark } from '../../../packages/client/src/lib/coach-marks/next-coach-mark';
+import { parseSeenCoachMarks } from '../../../packages/client/src/lib/coach-marks/parse-seen-coach-marks';
+import { placeCoachMark } from '../../../packages/client/src/lib/coach-marks/place-coach-mark';
 
 describe('coach marks', () => {
   test('registry covers omnibar, toolbar, pinned, context menus in order', () => {

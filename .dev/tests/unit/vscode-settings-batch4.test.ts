@@ -56,14 +56,14 @@ describe('settings batch 4 resolvers', () => {
     const exclude = '**/.git/objects/**,**/node_modules/*/**';
     expect(watcherChangeSurvives(exclude, ['node_modules/react/index.js'])).toBe(false);
     expect(watcherChangeSurvives(exclude, ['.git/objects/ab/cdef'])).toBe(false);
-    expect(watcherChangeSurvives(exclude, ['src/app.ts'])).toBe(true);
-    expect(watcherChangeSurvives(exclude, ['node_modules/react/index.js', 'src/app.ts'])).toBe(
-      true,
-    );
-    expect(watcherChangeSurvives('', ['src/app.ts'])).toBe(true);
+    expect(watcherChangeSurvives(exclude, ['packages/client/src/app.ts'])).toBe(true);
+    expect(
+      watcherChangeSurvives(exclude, ['node_modules/react/index.js', 'packages/client/src/app.ts']),
+    ).toBe(true);
+    expect(watcherChangeSurvives('', ['packages/client/src/app.ts'])).toBe(true);
     expect(watcherChangeSurvives(exclude, [])).toBe(false);
     expect(watcherChangeSurvives(exclude, undefined)).toBe(true);
-    expect(watcherChangeSurvives(42, ['src/app.ts'])).toBe(true);
+    expect(watcherChangeSurvives(42, ['packages/client/src/app.ts'])).toBe(true);
   });
   test('schema/defaults/theme-managed contract', () => {
     const fields = new Map<string, { default: unknown }>();

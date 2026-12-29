@@ -22,7 +22,7 @@ the mapping is non-trivial. No profile branches, no new dependencies.
 
 - `resolveEditorSettingsOptions` gains `cursorStyle` / `cursorBlinking`
   (junk → stock).
-- `src/lib/workbench-options/match-files-exclude.ts`:
+- `packages/client/src/lib/workbench-options/match-files-exclude.ts`:
   `parseFilesExclude(value): string[]` (comma list, trimmed, junk-tolerant)
   and `isExcludedPath(path, patterns): boolean`. Glob semantics:
   `**/` prefix matches at any depth, `/**` suffix matches everything under,
@@ -30,7 +30,7 @@ the mapping is non-trivial. No profile branches, no new dependencies.
   pattern with no slash matches the basename at any depth. Matching is
   against the workspace-relative POSIX path; a directory match hides the
   whole subtree because children are only listed through it.
-- `src/lib/workbench-options/compact-folder-chain.ts`:
+- `packages/client/src/lib/workbench-options/compact-folder-chain.ts`:
   `compactFolderChain(entries)` returns the single directory entry when a
   folder contains exactly one entry and it is a directory, else null —
   the tree walks the chain and labels the row with the joined names.

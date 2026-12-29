@@ -11,9 +11,13 @@ import {
   importCamTools,
   offsetPolygon,
   resolveStockBounds,
-} from '../../../src/lib/cad/cam';
-import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../../../src/lib/cad/cam-post';
-import type { CadCamSetup, CadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/cam';
+import {
+  camSetupSheet,
+  postProcessCam,
+  simulateCamToolpaths,
+} from '../../../packages/client/src/lib/cad/cam-post';
+import type { CadCamSetup, CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const design: CadDesign = { version: 1, units: 'mm', features: [] };
 const modelBounds = {

@@ -23,7 +23,7 @@ construction.
 
 ## Contract
 
-- **Pure engine** `src/lib/help-search/` (one function per file):
+- **Pure engine** `packages/client/src/lib/help-search/` (one function per file):
   - `buildHelpSearchIndex(translate)` assembles entries from shipped
     content only: the six Help sections (with English keyword
     synonyms, so "bug" finds Report a problem in any locale), the

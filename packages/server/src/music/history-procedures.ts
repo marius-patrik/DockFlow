@@ -1,0 +1,123 @@
+import { musicHistory } from '@dockflow/client/db/schema';
+import {
+  exportMusicHistory,
+  filterMusicHistory,
+  MUSIC_STATS_PERIODS,
+} from '@dockflow/client/lib/music-stats';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, gte, lt } from 'drizzle-orm';
+import { z } from 'zod';
+import { emitMusicAutomationEvent } from '../music-automation';
+import { protectedProcedure, requireDb } from '../procedure';
+
+/** Play recording, history listing/export/deletion procedures. */
+export const musicHistoryProcedures = {
+  recordPlay: protectedProcedure
+    .input(
+      z.object({
+        trackId: z.number().int().nullable().default(null),
+        title: z.string().min(1).max(500),
+        artist: z.string().max(500).default(''),
+        album: z.string().max(500).default(''),
+        artworkUrl: z.string().max(2000).nullable().default(null),
+        contextLabel: z.string().max(200).default(''),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .insert(musicHistory)
+        .values({ userId: ctx.session.user.id, ...input })
+        .returning();
+      if (row) {
+        emitMusicAutomationEvent(ctx.session.user.id, 'track.change', {
+          trackId: row.trackId,
+          title: row.title,
+          artist: row.artist,
+          album: row.album,
+          contextLabel: row.contextLabel,
+        });
+      }
+      return row;
+    }),
+  history: protectedProcedure
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).default(50),
+          query: z.string().max(200).default(''),
+          period: z.enum(MUSIC_STATS_PERIODS).default('all'),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicHistory)
+        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .orderBy(desc(musicHistory.playedAt))
+        .limit(5000);
+      return filterMusicHistory(rows, {
+        period: input?.period ?? 'all',
+        query: input?.query ?? '',
+      }).slice(0, input?.limit ?? 50);
+    }),
+  exportHistory: protectedProcedure
+    .input(
+      z.object({
+        format: z.enum(['csv', 'json']).default('json'),
+        query: z.string().max(200).default(''),
+        period: z.enum(MUSIC_STATS_PERIODS).default('all'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicHistory)
+        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .orderBy(desc(musicHistory.playedAt))
+        .limit(20000);
+      const scoped = filterMusicHistory(rows, { period: input.period, query: input.query });
+      return {
+        filename: `dockflow-history.${input.format}`,
+        count: scoped.length,
+        content: exportMusicHistory(scoped, input.format),
+      };
+    }),
+  deleteHistory: protectedProcedure
+    .input(
+      z.object({
+        scope: z.enum(['all', 'before', 'range']),
+        before: z.string().datetime().optional(),
+        from: z.string().datetime().optional(),
+        to: z.string().datetime().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const userId = ctx.session.user.id;
+      let condition = eq(musicHistory.userId, userId);
+      if (input.scope === 'before') {
+        if (!input.before) throw new TRPCError({ code: 'BAD_REQUEST', message: 'before required' });
+        condition = and(condition, lt(musicHistory.playedAt, new Date(input.before))) ?? condition;
+      }
+      if (input.scope === 'range') {
+        if (!input.from || !input.to) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'from and to required' });
+        }
+        condition =
+          and(
+            condition,
+            gte(musicHistory.playedAt, new Date(input.from)),
+            lt(musicHistory.playedAt, new Date(input.to)),
+          ) ?? condition;
+      }
+      const deleted = await db
+        .delete(musicHistory)
+        .where(condition)
+        .returning({ id: musicHistory.id });
+      return { deleted: deleted.length };
+    }),
+};

@@ -6,9 +6,9 @@ import {
   evaluateCurve,
   evaluateExpression,
   normalizeAnimation,
-} from '../../../src/lib/blender/animation';
-import type { BlenderFCurve } from '../../../src/lib/blender/scene-types';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/animation';
+import type { BlenderFCurve } from '../../../packages/client/src/lib/blender/scene-types';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 
 function curve(partial: Partial<BlenderFCurve> = {}): BlenderFCurve {
   return {

@@ -7,7 +7,7 @@ absolute tooltip; timezone shown where ambiguous."
 ## Problem
 
 The one relative-time formatter in the app
-(`src/components/github/shared.tsx`) hard-codes English compact
+(`packages/client/src/components/github/shared.tsx`) hard-codes English compact
 strings ("just now", "3h ago", "2mo ago") and the one file-size
 formatter hard-codes English unit labels with a dot decimal, so
 Czech/Slovak users read English fragments inside otherwise
@@ -18,7 +18,7 @@ and no timezone is ever shown.
 
 ## Contract
 
-- **Pure engine** `src/lib/date-time/` (one function per file):
+- **Pure engine** `packages/client/src/lib/date-time/` (one function per file):
   - `formatRelativeTime(value, locale, now?)` — `Intl.
     RelativeTimeFormat` (numeric auto, so "now"/"yesterday"/
     "tomorrow" where the locale has them), unit chosen by
@@ -32,7 +32,7 @@ and no timezone is ever shown.
     and grouping; negative/non-finite input clamps to 0 B.
   Locale is a parameter, never read from a singleton in the pure
   layer, so tests pin exact output per locale.
-- **Component** `RelativeTime` (`src/components/RelativeTime.tsx`):
+- **Component** `RelativeTime` (`packages/client/src/components/RelativeTime.tsx`):
   renders `<time dateTime>` with the relative label and the
   shared custom tooltip carrying the absolute localised
   date-time with timezone (never native `title=`). Locale from

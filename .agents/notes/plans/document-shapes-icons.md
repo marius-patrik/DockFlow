@@ -5,7 +5,7 @@ rows of `.agents/notes/requirements/document.md` §3. No new dependencies: shape
 render as inline SVG from a pure engine; icons are a built-in
 stroke-icon catalogue defined as SVG path data (no icon service).
 
-## Engine — `src/lib/document/shapes.ts` (pure, no tiptap imports)
+## Engine — `packages/client/src/lib/document/shapes.ts` (pure, no tiptap imports)
 
 Shared by the editor Shapes bar, the shape node view and the server
 `document.insert.*` procedures (auto-MCP), same pattern as
@@ -52,7 +52,7 @@ Shared by the editor Shapes bar, the shape node view and the server
 ## Document model
 
 - Block atom node `documentShape`
-  (`src/components/document/shape-extension.ts`), one `shape`
+  (`packages/client/src/components/document/shape-extension.ts`), one `shape`
   attribute (the normalised model), `data-document-shape` JSON in
   HTML, node view renders `shapeSvg` at width/height cm with
   rotation/flips. Selected shape is edited from the Shapes bar.
@@ -68,7 +68,7 @@ Shared by the editor Shapes bar, the shape node view and the server
   (agents insert shapes with the identical engine the UI runs).
 - `icons` — search the icon catalogue.
 
-## UI — `src/components/document/DocumentShapesBar.tsx`
+## UI — `packages/client/src/components/document/DocumentShapesBar.tsx`
 
 Transient bar (picture/insert-bar pattern, no in-panel toolbar),
 opened by the Insert > Shapes / Icons actions.

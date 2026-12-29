@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { CSSProperties } from 'react';
-import { iconStrokeStyle } from '../../../src/lib/icon-stroke-style';
+import { iconStrokeStyle } from '../../../packages/client/src/lib/icon-stroke-style';
 
 describe('icon stroke style', () => {
   test('numeric and string widths carry through as the CSS variable', () => {

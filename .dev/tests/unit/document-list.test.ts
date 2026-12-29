@@ -6,8 +6,8 @@ import {
   toAlpha,
   toRoman,
   typstListSetRule,
-} from '../../../src/lib/document/list-format';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+} from '../../../packages/client/src/lib/document/list-format';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 const para = (text: string) => ({
   type: 'paragraph',

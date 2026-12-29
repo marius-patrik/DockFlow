@@ -4,7 +4,7 @@ import {
   parseM3u,
   parseVideoFilename,
   serializeM3u,
-} from '../../../src/lib/video-library';
+} from '../../../packages/client/src/lib/video-library';
 
 describe('parseVideoFilename', () => {
   test('show episode', () => {

@@ -38,7 +38,7 @@ list the editor shows.
 
 - Data comes from tRPC `lsp.diagnostics` — the same procedure agents
   call as an MCP tool (ADR-0028) — served by the one server-side LSP
-  host (`src/server/lsp/`): one process per (user, host, workspace
+  host (`packages/server/src/lsp/`): one process per (user, host, workspace
   root, server), owning the open-document registry and the diagnostics
   cache (push and pull). The panel holds no diagnostic state of its
   own; filter and search are transient view state.

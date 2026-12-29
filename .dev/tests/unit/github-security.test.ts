@@ -6,7 +6,7 @@ import {
   parseSbom,
   summariseDependencyChanges,
   validateDependabotConfig,
-} from '../../../src/lib/github-security';
+} from '../../../packages/client/src/lib/github-security';
 
 describe('dependabot config validation', () => {
   test('starter config is valid', () => {

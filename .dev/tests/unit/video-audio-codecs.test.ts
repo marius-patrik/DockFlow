@@ -10,7 +10,7 @@ import {
   replayGainPlan,
   sampleFmtFacts,
   selectAudioTrack,
-} from '../../../src/lib/video-audio-codecs';
+} from '../../../packages/client/src/lib/video-audio-codecs';
 
 describe('audio codecs & tracks (slice 39, §4)', () => {
   test('catalogue covers every §4 codec family', () => {

@@ -78,11 +78,11 @@ export function parseNumstat(text: string): BundleFile[] {
 }
 
 function areaOf(path: string): string {
-  if (path.startsWith('src/panels/')) return 'panels';
-  if (path.startsWith('src/components/')) return 'components';
-  if (path.startsWith('src/server/')) return 'server';
-  if (path.startsWith('src/lib/')) return 'lib';
-  if (path.startsWith('src/')) return 'src-other';
+  if (path.startsWith('packages/client/src/panels/')) return 'panels';
+  if (path.startsWith('packages/client/src/components/')) return 'components';
+  if (path.startsWith('packages/server/src/')) return 'server';
+  if (path.startsWith('packages/client/src/lib/')) return 'lib';
+  if (path.startsWith('packages/client/src/')) return 'src-other';
   if (path.startsWith('.dev/tests/')) return 'tests';
   if (path.startsWith('.dev/scripts/')) return 'scripts';
   if (path.startsWith('.agents/') || ['.agents/PLAN.md', 'PLAN.md'].includes(path)) return 'docs';
@@ -137,7 +137,9 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
   });
   const checks: BundleCheck[] = [];
   const codeChanged = paths.some(
-    (p) => (p.startsWith('src/') || p.startsWith('.dev/scripts/')) && /\.(ts|tsx)$/.test(p),
+    (p) =>
+      (p.startsWith('packages/client/src/') || p.startsWith('.dev/scripts/')) &&
+      /\.(ts|tsx)$/.test(p),
   );
   const testsTouched = paths.some((p) => p.startsWith('.dev/tests/') || /-smoke\.ts$/.test(p));
   checks.push({

@@ -4,7 +4,7 @@ Status: partial (PRD §5.8); open gaps: live model replies need a
 provider key configured on the host, real coding-agent runs depend
 on the host's installed CLIs and keys, and per-user provider keys in
 the Keychain are backlog direction. Panel id `agent` in the
-`PANEL_IDS` registry (`src/lib/layout/panel-ids.ts`).
+`PANEL_IDS` registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 

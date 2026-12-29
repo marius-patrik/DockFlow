@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { isDocumentPath } from '../../../src/lib/document';
-import { collectFormErrors } from '../../../src/lib/form-errors/collect-form-errors';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
+import { isDocumentPath } from '../../../packages/client/src/lib/document';
+import { collectFormErrors } from '../../../packages/client/src/lib/form-errors/collect-form-errors';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
 
 describe('misc shell/panels form adoption', () => {
   test('file dialog submits with a name', () => {

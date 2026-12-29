@@ -10,7 +10,7 @@ import {
   sanitiseOrgPrivilegePatch,
   summariseAuditEntry,
   summariseSamlState,
-} from '../../../src/lib/github-org-settings';
+} from '../../../packages/client/src/lib/github-org-settings';
 
 describe('org privileges', () => {
   test('catalogue keys are unique', () => {

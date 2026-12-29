@@ -6,7 +6,7 @@ Status: built 2026-12-27 (§5 complete, 163 checked / 626 remain). Parity: `.age
 ## Model
 
 `PageSetup.design?: DocumentDesign` (types in
-`src/lib/document-types.ts`, engine `src/lib/document/design.ts`) so
+`packages/client/src/lib/document-types.ts`, engine `packages/client/src/lib/document/design.ts`) so
 the design persists with the existing document state (Postgres +
 localStorage mirror) and reaches the server Typst preamble through
 the existing page-setup wire shape. Absent design = stock document,
@@ -35,7 +35,7 @@ All fields junk-repair normalised (`normalizeDocumentDesign`):
 colours are `#rrggbb`, numbers clamped, picture data URLs capped and
 restricted to `data:image/…`, unknown ids fall back to stock.
 
-## Engine (`src/lib/document/design.ts`, pure)
+## Engine (`packages/client/src/lib/document/design.ts`, pure)
 
 - Catalogues as data: 8 built-in themes (Office, Facet, Integral,
   Ion, Organic, Retrospect, Slice, Vapor Trail — colour/font/effects

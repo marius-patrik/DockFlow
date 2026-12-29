@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildRowsWhere } from '../../../src/server/db-drivers/build-rows-where';
+import { buildRowsWhere } from '../../../packages/server/src/db-drivers/build-rows-where';
 
 const pg = {
   quote: (identifier: string) => `"${identifier}"`,

@@ -7,7 +7,7 @@ anyone invites are not approved — host login is the gate and the invite
 mechanism is to be rethought.
 
 - Per-user workspace roots and data directories
-  (`src/server/user-workspace-data.ts`: configurable
+  (`packages/server/src/user-workspace-data.ts`: configurable
   `DOCKFLOW_USER_WORKSPACE_DIR`, `<base>/<sha256(userId)[:32]>/{files,
   data,cache}` at 0700, `workspaces.myData`), with capability grants
   per host/path (`host_capability_grants`, `admin.grantCapability` /

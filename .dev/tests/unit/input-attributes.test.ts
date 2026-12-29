@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { fieldNameTokens } from '../../../src/lib/input-attributes/field-name-tokens';
-import { resolveInputAttributes } from '../../../src/lib/input-attributes/resolve-input-attributes';
+import { fieldNameTokens } from '../../../packages/client/src/lib/input-attributes/field-name-tokens';
+import { resolveInputAttributes } from '../../../packages/client/src/lib/input-attributes/resolve-input-attributes';
 
 const HYGIENE = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } as const;
 

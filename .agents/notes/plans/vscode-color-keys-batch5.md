@@ -42,11 +42,11 @@ merge headers).
 inactive. The stock default aliases `--titlebar-background`, so the
 inactive state is invisible until a profile sets a distinct value.
 
-Each new var is registered in `src/lib/theme-registry.ts` (Editor
+Each new var is registered in `packages/client/src/lib/theme-registry.ts` (Editor
 group for the Monaco keys, Shell group for the title bar) with stock
 dark/light defaults aliasing the replaced derivation, and declared in
-`src/index.css` dark + light blocks. The Monaco palette
-(`src/lib/monaco-theme-palette.ts`) exposes the six editor keys;
+`packages/client/src/index.css` dark + light blocks. The Monaco palette
+(`packages/client/src/lib/monaco-theme-palette.ts`) exposes the six editor keys;
 `build-monaco-widget-colors.ts` consumes the palette fields instead
 of inline derivations for these keys. Registry labels follow the
 existing plain-label convention of batches 2–4 (theme-editor metadata,

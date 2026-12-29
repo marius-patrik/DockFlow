@@ -10,8 +10,8 @@ import {
   normalizeCadVersionInfo,
   normalizeCadVersioning,
   parseCadVersionRowName,
-} from '../../../src/lib/cad/versioning';
-import type { CadDesign, CadFeature } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/versioning';
+import type { CadDesign, CadFeature } from '../../../packages/client/src/lib/cad-types';
 
 const box = (id: string, width: number): CadFeature =>
   ({ id, kind: 'box', name: id, width, depth: 10, height: 5 }) as unknown as CadFeature;

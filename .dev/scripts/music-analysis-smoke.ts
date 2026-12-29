@@ -4,8 +4,12 @@
  * loudnorm JSON parsing, Camelot compatibility, smart-playlist
  * analysis fields, and MCP projection of the analysis procedures.
  */
-import { analyzePcm, camelotCompatible, parseLoudnormJson } from '../../src/lib/music-analysis';
-import { evaluateSmartPlaylist } from '../../src/lib/music-smart-playlist';
+import {
+  analyzePcm,
+  camelotCompatible,
+  parseLoudnormJson,
+} from '../../packages/client/src/lib/music-analysis';
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -111,7 +115,7 @@ const loud = evaluateSmartPlaylist(tracks, {
 check('smart field loudness filters', loud.length === 1 && loud[0]?.id === 1);
 
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );

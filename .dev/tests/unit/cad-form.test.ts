@@ -26,7 +26,7 @@ import {
   thickenForm,
   validateForm,
   weldFormVertices,
-} from '../../../src/lib/cad/form';
+} from '../../../packages/client/src/lib/cad/form';
 
 describe('cad form / T-spline sculpting (slice 33)', () => {
   test('catalogue lists primitives, modes, operations', () => {

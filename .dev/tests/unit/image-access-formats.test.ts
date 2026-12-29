@@ -41,7 +41,7 @@ import {
   rtlPlan,
   serializeCubeLut,
   toolTooltip,
-} from '../../../src/lib/image-access-formats';
+} from '../../../packages/client/src/lib/image-access-formats';
 
 const img = (
   w: number,

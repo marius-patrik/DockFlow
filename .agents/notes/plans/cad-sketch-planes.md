@@ -15,7 +15,7 @@ the active sketch. Tangent/smooth/curvature constraints, relax-mode
 dragging, dimension depth and 3D sketch mode stay open for the
 solver follow-up.
 
-## Model (`src/lib/cad-types.ts`, all optional — old saves valid)
+## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid)
 
 - `CadSketchFeature.plane` widens `'XY'` → `'XY' | 'XZ' | 'YZ'`
   (origin-plane host). `planeId` (construction plane) still wins
@@ -52,7 +52,7 @@ solver follow-up.
   (`point` / `line` / `polyline` with 3D points) kept with the
   sketch for projection.
 
-## Engine (`src/lib/cad/sketch-planes.ts`, pure)
+## Engine (`packages/client/src/lib/cad/sketch-planes.ts`, pure)
 
 - `resolveSketchFrame(sketch, constructionFrames?)` → origin,
   xAxis, yAxis, normal for every host + orientation; junk-tolerant
@@ -73,14 +73,14 @@ solver follow-up.
 - `importCurvesIntoSketch(format, text)` — DXF/SVG via the
   existing `cad/import` parsers, entities ready to append.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 `sketch_frame` resolves origin planes, planar-face and
 tangent-cylinder hosts and orientation exactly as the engine;
 profile faces/wires skip non-normal entities. Extrude direction
 follows the resolved normal (already frame-aware).
 
-## Server (`src/server/cad-sketch.ts`, auto-MCP)
+## Server (`packages/server/src/cad-sketch.ts`, auto-MCP)
 
 New `cad.sketch.*`: `frame`, `lifecycle`, `roles`, `text`
 (explode), `project`, `intersect`, `importCurves`. Bounded zod

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { errorCopy } from '../../../src/lib/microcopy/error-copy';
-import { errorReason } from '../../../src/lib/microcopy/error-reason';
+import { errorCopy } from '../../../packages/client/src/lib/microcopy/error-copy';
+import { errorReason } from '../../../packages/client/src/lib/microcopy/error-reason';
 
 describe('errorReason', () => {
   test('reads the message from errors, strings and message records', () => {

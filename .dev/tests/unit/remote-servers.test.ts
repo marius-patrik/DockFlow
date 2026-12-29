@@ -1,26 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSshLoginTarget } from '../../../src/lib/remote-servers/build-ssh-login-target';
-import { normalizeRemoteServerEntry } from '../../../src/lib/remote-servers/normalize-remote-server-entry';
-import { normalizeRemoteServerRegistry } from '../../../src/lib/remote-servers/normalize-remote-server-registry';
-import { probeRemoteServer } from '../../../src/lib/remote-servers/probe-remote-server';
+import { buildSshLoginTarget } from '../../../packages/client/src/lib/remote-servers/build-ssh-login-target';
+import { normalizeRemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-entry';
+import { normalizeRemoteServerRegistry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-registry';
+import { probeRemoteServer } from '../../../packages/client/src/lib/remote-servers/probe-remote-server';
 import {
   activeRemoteServer,
   moveRemoteServer,
   removeRemoteServer,
   selectRemoteServer,
   upsertRemoteServer,
-} from '../../../src/lib/remote-servers/remote-server-registry-ops';
+} from '../../../packages/client/src/lib/remote-servers/remote-server-registry-ops';
 import {
   newRemoteServerSession,
   planRemoteServerLogin,
   teardownRemoteServerSession,
   transitionRemoteServerSession,
-} from '../../../src/lib/remote-servers/remote-server-session';
+} from '../../../packages/client/src/lib/remote-servers/remote-server-session';
 import {
   loadRemoteServerRegistry,
   saveRemoteServerRegistry,
-} from '../../../src/lib/remote-servers/remote-server-store';
-import { resolveRemoteServerEndpoints } from '../../../src/lib/remote-servers/resolve-remote-server-endpoints';
+} from '../../../packages/client/src/lib/remote-servers/remote-server-store';
+import { resolveRemoteServerEndpoints } from '../../../packages/client/src/lib/remote-servers/resolve-remote-server-endpoints';
 
 const entry = {
   id: 'mac',

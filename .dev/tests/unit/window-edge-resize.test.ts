@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { snapWindowRect } from '../../../src/lib/snap-window-rect';
-import { windowResizeDirection } from '../../../src/lib/window-resize-direction';
+import { snapWindowRect } from '../../../packages/client/src/lib/snap-window-rect';
+import { windowResizeDirection } from '../../../packages/client/src/lib/window-resize-direction';
 
 describe('windowResizeDirection', () => {
   const size = { width: 1280, height: 800 };

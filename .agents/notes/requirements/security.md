@@ -21,8 +21,8 @@ hard wall.
 ## Behaviour and interfaces
 
 - Path and SSRF guards are shared, never re-implemented per panel:
-  `src/server/workspace-path.ts` (requested and symlink-resolved
-  targets) and `src/server/upstream-url.ts` (per-hop SSRF policy) are
+  `packages/server/src/workspace-path.ts` (requested and symlink-resolved
+  targets) and `packages/server/src/upstream-url.ts` (per-hop SSRF policy) are
   the only implementations. The browser proxy refuses loopback and
   metadata addresses, and its transport and fetch routes are
   auth-gated.

@@ -34,7 +34,7 @@ Data Tools + Calculation Data Table recalculation integration.
 
 ## Architecture
 
-- All processing server-side (`src/server/sheet-what-if.ts`); procedures in
+- All processing server-side (`packages/server/src/sheet-what-if.ts`); procedures in
   `sheet-what-if-procedures.ts` spread into the sheet router, auto-MCP.
 - Client: `sheet-what-if-section.tsx` sidebar section (inputs + buttons +
   result line), wired in `SheetPanel.tsx`, i18n en/cs/sk `sheet.whatIf`.

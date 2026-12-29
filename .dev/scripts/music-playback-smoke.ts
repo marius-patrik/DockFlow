@@ -11,13 +11,13 @@ import {
   sleepTimerExpired,
   sleepTimerFromMinutes,
   sleepTimerRemainingMs,
-} from '../../src/lib/music-playback';
+} from '../../packages/client/src/lib/music-playback';
 import {
   playbackRecoveryPlan,
   resolvePlaybackGain,
   seekBarModel,
-} from '../../src/lib/music-playback-engine';
-import { musicPlaybackProcedures } from '../../src/server/music-playback';
+} from '../../packages/client/src/lib/music-playback-engine';
+import { musicPlaybackProcedures } from '../../packages/server/src/music-playback';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

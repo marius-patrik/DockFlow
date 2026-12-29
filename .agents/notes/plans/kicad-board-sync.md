@@ -14,7 +14,7 @@ the approved stack (custom engine, s-expression round-trip) covers it.
   power symbols (`#…`), symbols without a footprint, and
   `onBoard: false` symbols stay off the board and are reported.
 
-## Engine (`src/lib/kicad/board-sync.ts`, pure)
+## Engine (`packages/client/src/lib/kicad/board-sync.ts`, pure)
 
 - `planForwardAnnotation(board, schematic, options)` → `SyncReport`
   without mutating: `added`, `removed`, `changed[]`
@@ -40,7 +40,7 @@ the approved stack (custom engine, s-expression round-trip) covers it.
   delegates to `applyForwardAnnotation` with KiCad defaults
   (match by reference, reassign, delete extra).
 
-## Server (`src/server/kicad-board-sync.ts`, auto-MCP)
+## Server (`packages/server/src/kicad-board-sync.ts`, auto-MCP)
 
 `kicad.boardSync.*`: `planForward` (preview), `applyForward`,
 `backAnnotate`, `crossProbe` (symbol uuid or footprint uuid →

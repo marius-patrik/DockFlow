@@ -20,7 +20,7 @@ import {
   searchChapters,
   selectEdition,
   upsertSkipMarker,
-} from '../../../src/lib/video-chapters';
+} from '../../../packages/client/src/lib/video-chapters';
 
 const RAW = [
   { startSec: 720, title: 'Act one' },

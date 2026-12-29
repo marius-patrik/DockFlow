@@ -18,7 +18,7 @@ import {
   parseReleaseGroups,
   toggleFollowedArtist,
   trackPopularity,
-} from '../../src/lib/music-enrichment';
+} from '../../packages/client/src/lib/music-enrichment';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -112,7 +112,7 @@ const popular = trackPopularity(library, plays);
 check('popularity', popular[0]?.track.id === 1 && popular[0]?.badge === 'explicit');
 
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );

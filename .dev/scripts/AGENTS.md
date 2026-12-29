@@ -15,9 +15,9 @@ This file adds only script-local gotchas; keep it short.
 `.dev/scripts/` is dev/CI tooling: verify gates and audits, the
 `*-smoke.ts` suite, e2e/client evidence, landing/branch/agent
 infrastructure, and release/build generators. Nothing under
-`src/` imports or spawns a path under `.dev/scripts/` (guarded by
+`packages/client/src/` imports or spawns a path under `.dev/scripts/` (guarded by
 `.dev/tests/unit/runtime-files.test.ts`); runtime code the server
-spawns as a process lives under `src/server/` and ships in the
+spawns as a process lives under `packages/server/src/` and ships in the
 server archive (`.dev/scripts/package-server.ts` `RUNTIME_FILES`:
 CAD kernel, mock ACP agent).
 

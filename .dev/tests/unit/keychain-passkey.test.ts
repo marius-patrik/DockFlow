@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { base64UrlToBytes } from '../../../src/lib/keychain-crypto';
+import { base64UrlToBytes } from '../../../packages/client/src/lib/keychain-crypto';
 import {
   buildPasskeyInjectionScript,
   createPasskeyCredential,
@@ -7,7 +7,7 @@ import {
   getPasskeyAssertion,
   isKeychainBridgeMessage,
   parseAuthenticatorData,
-} from '../../../src/lib/keychain-passkey';
+} from '../../../packages/client/src/lib/keychain-passkey';
 
 describe('passkey authenticator (barrel)', () => {
   test('create then assert round-trips with counter increment', async () => {

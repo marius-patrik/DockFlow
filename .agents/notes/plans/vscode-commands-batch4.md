@@ -10,26 +10,26 @@ whole remaining §30 tail after this batch.
 
 ## General mechanisms (usable by every profile)
 
-1. **Palette open-with-query** (`src/lib/palette/palette-open-request.ts`):
+1. **Palette open-with-query** (`packages/client/src/lib/palette/palette-open-request.ts`):
    any command can open the command palette prefilled with a query
    (sessionStorage park + window event, same shape as the settings
    field deep-link). The palette consumes the query on open instead
    of clearing its input.
-2. **Dynamic palette commands** (`src/lib/palette/replace-dynamic-commands.ts`):
+2. **Dynamic palette commands** (`packages/client/src/lib/palette/replace-dynamic-commands.ts`):
    a named group of commands registered at runtime (tasks, workspace
    symbols) replaces its previous registration wholesale, so stale
    entries never accumulate. Entries are ordinary keybinding-registry
    commands: palette-visible, rebindable, aliasable.
-3. **Workspace tasks** (`src/lib/tasks/parse-workspace-tasks.ts`):
+3. **Workspace tasks** (`packages/client/src/lib/tasks/parse-workspace-tasks.ts`):
    pure parser over `package.json` scripts (`bun run <script>`) and
    `.vscode/tasks.json` (`label` + `command` + `args`, shell-quoted).
    Junk/missing files yield no tasks, never throw.
-4. **User snippets** (`src/lib/snippets/parse-code-snippets.ts` +
+4. **User snippets** (`packages/client/src/lib/snippets/parse-code-snippets.ts` +
    `register-snippet-completions.ts`): VS Code-format
    `.vscode/dockflow.code-snippets` in the active workspace, parsed
    purely (name/prefix/body/description/scope) and offered as Monaco
    snippet completions in every editor, scope-filtered by language.
-5. **Workspace symbols** (`src/lib/symbols/parse-workspace-symbol-results.ts`):
+5. **Workspace symbols** (`packages/client/src/lib/symbols/parse-workspace-symbol-results.ts`):
    definition lines from the existing server ripgrep search
    (`files.search`, regex mode) parsed with the shared outline
    scanner into name/kind/path/line entries.

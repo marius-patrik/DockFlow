@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { applyReplacement } from '../../../src/lib/workspace-search/apply-replacement';
-import { groupSearchResults } from '../../../src/lib/workspace-search/group-search-results';
-import { highlightSegments } from '../../../src/lib/workspace-search/highlight-segments';
-import { parseGlobList } from '../../../src/lib/workspace-search/parse-glob-list';
+import { applyReplacement } from '../../../packages/client/src/lib/workspace-search/apply-replacement';
+import { groupSearchResults } from '../../../packages/client/src/lib/workspace-search/group-search-results';
+import { highlightSegments } from '../../../packages/client/src/lib/workspace-search/highlight-segments';
+import { parseGlobList } from '../../../packages/client/src/lib/workspace-search/parse-glob-list';
 
 describe('parseGlobList', () => {
   test('splits commas but keeps brace groups together', () => {
-    expect(parseGlobList('src/**, *.{ts,tsx} ,docs/*.md')).toEqual([
-      'src/**',
+    expect(parseGlobList('packages/client/src/**, *.{ts,tsx} ,docs/*.md')).toEqual([
+      'packages/client/src/**',
       '*.{ts,tsx}',
       'docs/*.md',
     ]);
@@ -66,10 +66,10 @@ describe('highlightSegments', () => {
   });
 });
 
-import { applyReplacementOnLine } from '../../../src/lib/workspace-search/apply-replacement-on-line';
-import { effectiveCaseSensitive } from '../../../src/lib/workspace-search/effective-case-sensitive';
-import { filterOpenEditors } from '../../../src/lib/workspace-search/filter-open-editors';
-import { resolveSearchSettings } from '../../../src/lib/workspace-search/resolve-search-settings';
+import { applyReplacementOnLine } from '../../../packages/client/src/lib/workspace-search/apply-replacement-on-line';
+import { effectiveCaseSensitive } from '../../../packages/client/src/lib/workspace-search/effective-case-sensitive';
+import { filterOpenEditors } from '../../../packages/client/src/lib/workspace-search/filter-open-editors';
+import { resolveSearchSettings } from '../../../packages/client/src/lib/workspace-search/resolve-search-settings';
 
 describe('resolveSearchSettings', () => {
   test('stock defaults and junk tolerance', () => {
@@ -133,18 +133,18 @@ describe('filterOpenEditors', () => {
     const results = [
       { path: 'a.ts', line: 1, preview: 'x' },
       { path: 'b.ts', line: null, preview: 'b.ts' },
-      { path: 'src/a.ts', line: 2, preview: 'y' },
+      { path: 'packages/client/src/a.ts', line: 2, preview: 'y' },
     ];
     expect(filterOpenEditors(results, ['a.ts']).map((r) => r.path)).toEqual(['a.ts']);
     expect(filterOpenEditors(results, [])).toEqual([]);
   });
 });
 
-import { findMatchRanges } from '../../../src/lib/workspace-search/find-match-ranges';
-import { normalizeSearchEditorSpec } from '../../../src/lib/workspace-search/normalize-search-editor-spec';
-import { parseRemoteSearchOutput } from '../../../src/lib/workspace-search/parse-remote-search-output';
-import { parseRipgrepSearchOutput } from '../../../src/lib/workspace-search/parse-ripgrep-search-output';
-import { searchEditorTitle } from '../../../src/lib/workspace-search/search-editor-title';
+import { findMatchRanges } from '../../../packages/client/src/lib/workspace-search/find-match-ranges';
+import { normalizeSearchEditorSpec } from '../../../packages/client/src/lib/workspace-search/normalize-search-editor-spec';
+import { parseRemoteSearchOutput } from '../../../packages/client/src/lib/workspace-search/parse-remote-search-output';
+import { parseRipgrepSearchOutput } from '../../../packages/client/src/lib/workspace-search/parse-ripgrep-search-output';
+import { searchEditorTitle } from '../../../packages/client/src/lib/workspace-search/search-editor-title';
 
 describe('search editor spec', () => {
   test('junk becomes a blank editor, context clamps', () => {
@@ -200,15 +200,15 @@ describe('parseRipgrepSearchOutput', () => {
 describe('parseRemoteSearchOutput', () => {
   test('rg/grep -C format with separators', () => {
     const output = [
-      'src/my-file.ts-1-before',
-      'src/my-file.ts:2:foo',
-      'src/my-file.ts-3-after',
+      'packages/client/src/my-file.ts-1-before',
+      'packages/client/src/my-file.ts:2:foo',
+      'packages/client/src/my-file.ts-3-after',
       '--',
       'b.ts:9:foo',
     ].join('\n');
     const results = parseRemoteSearchOutput(output, 10, 1, () => true);
     expect(results).toHaveLength(2);
-    expect(results[0]!.path).toBe('src/my-file.ts');
+    expect(results[0]!.path).toBe('packages/client/src/my-file.ts');
     expect(results[0]!.contextBefore).toEqual([{ line: 1, preview: 'before' }]);
     expect(results[0]!.contextAfter).toEqual([{ line: 3, preview: 'after' }]);
     expect(results[1]!.contextBefore).toBeUndefined();

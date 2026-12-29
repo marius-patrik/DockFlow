@@ -68,7 +68,7 @@ function Start-Stack {
   Ensure-Tools
   Start-One 'db' @('run','.dev/scripts/db-embedded.ts')
   Start-Sleep 5
-  Start-One 'api' @('run','src/server/index.ts')
+  Start-One 'api' @('run','packages/server/src/index.ts')
   Start-One 'dev' @('run','dev')
 }
 function Stop-Stack { Stop-One 'dev'; Stop-One 'api'; Stop-One 'db' }

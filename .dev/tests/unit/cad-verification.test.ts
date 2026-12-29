@@ -10,8 +10,8 @@ import {
   runPureVerification,
   verificationCatalogue,
   verificationReport,
-} from '../../../src/lib/cad/verification';
-import type { CadMassProperties } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/verification';
+import type { CadMassProperties } from '../../../packages/client/src/lib/cad-types';
 
 const massOf = (fixture: (typeof CAD_FIXTURES)[number]): CadMassProperties => ({
   volume: fixture.reference.volume,

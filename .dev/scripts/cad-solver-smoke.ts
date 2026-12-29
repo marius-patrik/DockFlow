@@ -5,12 +5,16 @@
  * Run: bun run .dev/scripts/cad-solver-smoke.ts
  */
 
-import { solveSketch } from '../../src/lib/cad/solve-sketch';
-import type { CadConstraint, CadDesign, CadSketchEntity } from '../../src/lib/cad-types';
-import { defaultCadDesign } from '../../src/lib/cad-types';
-import { cadKernelInstalled, callCadKernel } from '../../src/server/cad-kernel';
-import { buildToolRegistry } from '../../src/server/mcp/build-tool-registry';
-import { appRouter } from '../../src/server/trpc';
+import { solveSketch } from '../../packages/client/src/lib/cad/solve-sketch';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadSketchEntity,
+} from '../../packages/client/src/lib/cad-types';
+import { defaultCadDesign } from '../../packages/client/src/lib/cad-types';
+import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
+import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
+import { appRouter } from '../../packages/server/src/trpc';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {
