@@ -10,6 +10,13 @@ const GATED_PATHS = new Set([
   'mcp.createToken',
   'workspaces.createInvite',
   'workspaces.acceptInvite',
+  // Ownership transfer + capability grants change who controls the
+  // install/workspace/host paths: two-step confirmation (rows 43/45).
+  'admin.transferOwnership',
+  'workspaces.transferOwnership',
+  'admin.grantCapability',
+  'admin.setRole',
+  'admin.setHostAccess',
   'music.updateTrackMetadata',
   'music.setPlaylistTracks',
   'music.mergePlaylists',
