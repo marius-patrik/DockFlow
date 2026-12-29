@@ -3023,6 +3023,29 @@ sections:
             value: white
           - label: Black
             value: black
+      - key: diagram.stylePreset
+        label: Default style preset
+        description: Style preset applied to new diagrams created from the template gallery.
+        type: select
+        default: theme
+        options:
+          - label: Theme
+            value: theme
+          - label: Ocean
+            value: ocean
+          - label: Forest
+            value: forest
+          - label: Sunset
+            value: sunset
+          - label: Mono
+            value: mono
+          - label: Blueprint
+            value: blueprint
+      - key: diagram.showResolvedComments
+        label: Show resolved comments
+        description: Resolved diagram comments stay visible in the comments dialog.
+        type: boolean
+        default: true
   - id: database
     title: Database
     description: Database client preferences.
