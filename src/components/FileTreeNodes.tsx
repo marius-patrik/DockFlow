@@ -1,3 +1,4 @@
+import { ChunkedRows } from '@/components/ChunkedRows';
 import { Button } from '@/components/ui/button';
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
@@ -244,7 +245,7 @@ export function DirectoryNode({
         ) : null}
         {decoration ? (
           <span
-            className="ml-auto shrink-0 font-mono text-mini"
+            className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
             style={{ color: GIT_DECORATION_COLORS[decoration] }}
           >
             {decoration}
@@ -294,10 +295,12 @@ export function DirectoryNode({
   ) : (
     <>
       {createNode}
-      {groupNestedEntries(
-        sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
-        nestingPatterns,
-      ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))}
+      <ChunkedRows
+        rows={groupNestedEntries(
+          sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
+          nestingPatterns,
+        ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))}
+      />
     </>
   );
 
@@ -350,7 +353,9 @@ export function NestedFileNode({
   return (
     <div className="min-w-0">
       {children(open, () => setOpen((value) => !value))}
-      {open ? nested.map((node) => renderEntry(node.entry, depth + 1, node.nested)) : null}
+      {open ? (
+        <ChunkedRows rows={nested.map((node) => renderEntry(node.entry, depth + 1, node.nested))} />
+      ) : null}
     </div>
   );
 }

@@ -77,3 +77,16 @@ html,
     transparent
   );
 }
+
+/*
+ * Explorer tree rows render-virtualised (UX checklist §10):
+ * offscreen rows skip layout/paint via content-visibility while
+ * staying in the DOM for keyboard, find and context menus;
+ * contain-intrinsic-size:auto remembers each row's real height
+ * after first render, so the scrollbar stays stable. Mounting is
+ * bounded separately by ChunkedRows.
+ */
+[data-tree-row] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 28px;
+}

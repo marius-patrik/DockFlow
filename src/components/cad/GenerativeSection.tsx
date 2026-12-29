@@ -3,6 +3,7 @@ import { Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { HonestProgress } from '@/components/ui/progress';
 import { GENERATIVE_METHODS } from '@/lib/cad/generative';
 import { PHYSICAL_MATERIAL_LIBRARY } from '@/lib/cad/materials';
 import type {
@@ -445,12 +446,12 @@ export function GenerativeSection({
             <div className="text-xs text-muted-foreground">
               Job {job.data.status}: {job.data.done}/{job.data.total} outcomes
               {job.data.error ? ` — ${job.data.error}` : ''}
-              <div className="mt-1 h-1.5 rounded bg-muted">
-                <div
-                  className="h-1.5 rounded bg-primary"
-                  style={{ width: `${Math.round((job.data.progress ?? 0) * 100)}%` }}
-                />
-              </div>
+              <HonestProgress
+                className="mt-1"
+                done={job.data.done}
+                total={job.data.total > 0 ? job.data.total : undefined}
+                stage={`Job ${job.data.status}`}
+              />
             </div>
           )}
           {outcomes.length > 0 && (
@@ -500,6 +501,7 @@ export function GenerativeSection({
                     size="icon-sm"
                     key={outcome.id}
                     type="button"
+                    aria-label={`${outcome.materialName} · ${outcome.method}`}
                     className={`rounded-md border p-1 text-left text-xs ${
                       detail?.id === outcome.id ? 'border-primary' : 'border-border'
                     }`}

@@ -18,6 +18,7 @@ import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agen
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
+import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import { type Conversation, useConversationHistory } from './api';
@@ -194,7 +195,23 @@ export function AssistantView({
     const chips = useContextBus.getState().chips;
     if ((!trimmed && chips.length === 0) || poll.kind === 'polling' || !available) return;
     if (chips.length > 0) {
+      // Optimistic echo (§10): the message shows instantly; the
+      // server-rendered context reconciles into the same row, and a
+      // refused send rolls the echo back and restores the draft
+      // (chips stay attached) with the reason.
+      const optimisticId = `local-${Date.now()}`;
       setDraft('');
+      setMessages((current) => [
+        ...current,
+        {
+          id: optimisticId,
+          role: 'user',
+          parts: [
+            { type: 'text', text: trimmed },
+            { type: 'data-context', data: { items: chips } },
+          ],
+        },
+      ]);
       try {
         const result = await client.context.send.mutate({
           destination: { kind: 'assistant', conversationId: conversation.id },
@@ -202,20 +219,22 @@ export function AssistantView({
           items: chips,
         });
         useContextBus.getState().clearChips();
-        setMessages((current) => [
-          ...current,
-          {
-            id: `local-${Date.now()}`,
-            role: 'user',
-            parts: [
-              {
-                type: 'text',
-                text: result.rendered ? `${trimmed}\n\n${result.rendered}` : trimmed,
-              },
-              { type: 'data-context', data: { items: chips } },
-            ],
-          },
-        ]);
+        setMessages((current) =>
+          current.map((message) =>
+            message.id === optimisticId
+              ? {
+                  ...message,
+                  parts: [
+                    {
+                      type: 'text',
+                      text: result.rendered ? `${trimmed}\n\n${result.rendered}` : trimmed,
+                    },
+                    { type: 'data-context', data: { items: chips } },
+                  ],
+                }
+              : message,
+          ),
+        );
         if ('bridgeId' in result && result.bridgeId) {
           setPoll({
             kind: 'polling',
@@ -226,6 +245,8 @@ export function AssistantView({
         }
         onPersistedRef.current();
       } catch (sendError) {
+        setMessages((current) => removeOptimisticMessage(current, optimisticId));
+        setDraft(trimmed);
         toast.add({
           title: 'Could not send context to Assistant',
           description: sendError instanceof Error ? sendError.message : undefined,
@@ -233,11 +254,12 @@ export function AssistantView({
       }
       return;
     }
+    const optimisticId = `local-${Date.now()}`;
     setDraft('');
     setMessages((current) => [
       ...current,
       {
-        id: `local-${Date.now()}`,
+        id: optimisticId,
         role: 'user',
         parts: [{ type: 'text', text: trimmed }],
       },
@@ -250,10 +272,15 @@ export function AssistantView({
       });
       onPersistedRef.current();
     } catch (persistError) {
+      // Rollback (§10): an unsaved message is not sent onward; the
+      // echo leaves the transcript and the draft comes back.
+      setMessages((current) => removeOptimisticMessage(current, optimisticId));
+      setDraft(trimmed);
       toast.add({
         title: 'Could not save your message',
         description: persistError instanceof Error ? persistError.message : undefined,
       });
+      return;
     }
     await sendToAssistant(trimmed);
   };

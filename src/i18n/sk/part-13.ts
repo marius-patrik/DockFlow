@@ -449,6 +449,7 @@ export default {
     empty:
       'Zatiaľ nie sú zaznamenané žiadne zmeny nastavení. Zmeny, ktoré vykonáte, sa objavia tu.',
     revert: 'Vrátiť',
+    layer: { default: 'Predvolená vrstva', profile: 'Vrstva profilu', user: 'Vaša úprava' },
     source: { preferences: 'Predvoľby', app: 'V aplikácii' },
   },
   sessionExpiry: {
