@@ -41,10 +41,10 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 61 checked / 130 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
-Per section (checked/open): §1 9/25 · §2 3/7 · §3 6/3 · §4 4/1 ·
+**Counts (measured 2026-12-29): 64 checked / 127 open / 191 total.** Foundations merged since the audit (workspace/role/invite schema, `packages/server/src/db/migrations/` migrations, backup/restore, audit/outbox/blob foundations) keep their boxes open until wired + verified end-to-end.
+Per section (checked/open): §1 9/25 · §2 3/7 · §3 6/3 · §4 5/0 ·
 §5 2/9 · §6 4/4 · §7 3/0 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
-§12 2/3 · §13 4/2 · §14 6/4 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
+§12 2/3 · §13 4/2 · §14 7/3 · §15 0/8 · §16 5/0 · §17 4/0 · §18 0/6 ·
 §19 2/2 · §20 0/7 · §21 1/4 · §22 3/7 · §23 0/12. The checked core is
 the single-user foundation (plain Postgres + Drizzle, owner-scoped
 queries, JSONB payloads with bounded validation, timestamptz app tables,
@@ -222,7 +222,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Natural-key uniques: podcast episode `(podcast_id, guid)`, browser history `(user_id, url)`, clipboard `(user_id, hash)`, music station `(user_id, source, external_id)` partial on non-empty external id, share token unique — migration `0015_constraints_indexes` dedupes existing rows (history visit counts summed) before creating the uniques, station add resolves by external id, gate `db-constraints-indexes.test.ts`, 2026-12-29
 - [ ] `EXCLUDE` (btree_gist) for overlapping ranges/bookings when such domains land
 - [x] SQLSTATE + constraint-name mapping to API errors (23505/23503/23514/23P01), no message parsing — `packages/server/src/map-db-error.ts` classifies by SQLSTATE + structured constraint field through the Drizzle cause chain, wired into `protectedProcedure` (typed CONFLICT/BAD_REQUEST, unknown errors rethrow) and the workspace slug-conflict path, gate `db-constraints-indexes.test.ts`, 2026-12-29
-- [ ] `idempotency_keys(actor_id, key, request_hash, response, expires_at)` for API/MCP mutations + upload completion — table + decision logic + expiry sweep landed (`packages/server/src/idempotency.ts`); wiring claims into API/MCP mutations and upload completion remains
+- [x] `idempotency_keys(actor_id, key, request_hash, response, expires_at)` for API/MCP mutations + upload completion — every protected tRPC mutation accepts an `Idempotency-Key` header and every MCP mutation tool an `_idempotencyKey` argument (upload completion included, as an ordinary protected mutation); first call claims `(actor_id, key)` per account, executes and stores the response, identical replay returns it without re-executing, key reuse for a different request is a typed conflict, in-flight duplicates refuse, failed executions release the claim, secret-bearing responses are never stored, expiry sweep + `DOCKFLOW_IDEMPOTENCY_TTL_HOURS` window (default 24 h), gate `idempotency.test.ts`, 2026-12-29
 
 ## 15. RLS
 
@@ -294,7 +294,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Per-user/workspace API tokens: SHA-256 hash + display prefix only, scopes (read/write/delete), expiry, `last_used_at`, revocation; shown once; never exceed the user's permissions; die with membership; only interactive sessions mint/revoke (per-user `dfmcp_` tokens land hash/prefix/expiry/revocation/last_used; scopes + workspace binding + membership death remain)
 - [x] Every MCP write audited with `actor_type='token'` + token id (§10) — `callDockflowTool` audits write/gated tools after success, token sessions as `actor_type='token'` (`packages/server/src/mcp/mcp-actor.ts`), interactive as user, gate `db-realtime-mcp.test.ts`, 2026-12-29
 - [ ] OAuth grants if MCP OAuth lands: short access tokens, rotating refresh with reuse detection, hashed storage
-- [ ] Cursor (keyset) pagination on all list APIs; idempotency keys on mutations (§14); optimistic `version` on editable resources (§10)
+- [ ] Cursor (keyset) pagination on all list APIs; optimistic `version` on editable resources (§10) — idempotency keys on mutations landed (§14)
 - [x] Rate-limit counters outside main tables (Redis or PG unlogged) — in-process token bucket per actor in `callDockflowTool` (`packages/server/src/create-rate-limiter.ts`, `DOCKFLOW_MCP_RATE_PER_MINUTE`), same shape as a Redis/unlogged counter when multi-instance measurement demands it, 2026-12-29
 
 ## 23. Concrete schema sketch (target tables)

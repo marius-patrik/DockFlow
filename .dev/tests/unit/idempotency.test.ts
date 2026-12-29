@@ -3,11 +3,23 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import { idempotencyKeys } from '../../../packages/client/src/db/idempotency-schema';
 import {
   decideIdempotency,
+  hashIdempotentProcedureRequest,
   hashIdempotentRequest,
+  type IdempotencyClaim,
+  IdempotencyConflictError,
+  IdempotencyInProgressError,
+  IdempotencyReplayUnavailableError,
+  type IdempotencyStore,
   idempotencyExpiry,
+  idempotencyRefusalReason,
+  resolveIdempotencyTtlMs,
+  runIdempotent,
+  type StoredIdempotencyKey,
   sweepExpiredIdempotencyKeys,
   validateIdempotencyClaim,
 } from '../../../packages/server/src/idempotency';
+import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-registry';
+import { t } from '../../../packages/server/src/procedure';
 
 const hash = hashIdempotentRequest('{"a":1}');
 const claim = { actorId: 'user-1', key: 'req-1', requestHash: hash };
@@ -75,5 +87,205 @@ describe('idempotency decision', () => {
     expect(config.primaryKeys[0]?.columns.map((c) => c.name)).toEqual(['actor_id', 'key']);
     expect(config.indexes.map((i) => i.config.name)).toContain('idempotency_keys_expires_idx');
     expect(config.checks.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+/** In-memory store with the Postgres store's claim semantics. */
+function memoryStore(): IdempotencyStore & { rows: Map<string, StoredIdempotencyKey> } {
+  const rows = new Map<string, StoredIdempotencyKey>();
+  const id = (actorId: string, key: string) => `${actorId}\0${key}`;
+  return {
+    rows,
+    async claim(claim: IdempotencyClaim, expiresAt: Date) {
+      const rowId = id(claim.actorId, claim.key);
+      if (rows.has(rowId)) return 'exists';
+      rows.set(rowId, {
+        requestHash: claim.requestHash,
+        status: 'in_progress',
+        response: null,
+        expiresAt,
+      });
+      return 'claimed';
+    },
+    async get(actorId: string, key: string) {
+      return rows.get(id(actorId, key)) ?? null;
+    },
+    async complete(claim: IdempotencyClaim, response: unknown) {
+      const row = rows.get(id(claim.actorId, claim.key));
+      if (!row || row.requestHash !== claim.requestHash || row.status !== 'in_progress') {
+        return false;
+      }
+      row.status = 'completed';
+      row.response = response;
+      return true;
+    },
+    async release(claim: IdempotencyClaim) {
+      const row = rows.get(id(claim.actorId, claim.key));
+      if (row?.requestHash === claim.requestHash && row.status === 'in_progress') {
+        rows.delete(id(claim.actorId, claim.key));
+      }
+    },
+    async deleteExpired(claim: IdempotencyClaim, now: Date) {
+      const row = rows.get(id(claim.actorId, claim.key));
+      if (!row || row.expiresAt.getTime() > now.getTime()) return false;
+      rows.delete(id(claim.actorId, claim.key));
+      return true;
+    },
+  };
+}
+
+const procedureClaim = (actorId: string, key: string, input: unknown) => ({
+  actorId,
+  key,
+  requestHash: hashIdempotentProcedureRequest('notes.create', input),
+});
+
+describe('idempotent execution (API/MCP wiring)', () => {
+  test('first call executes and stores; identical replay returns stored result', async () => {
+    const store = memoryStore();
+    let executions = 0;
+    const execute = async () => {
+      executions += 1;
+      return { id: `note-${executions}`, tags: ['a'] };
+    };
+    const first = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'k1', { title: 'x' }),
+      execute,
+    );
+    expect(first).toEqual({ result: { id: 'note-1', tags: ['a'] }, replayed: false });
+    // Key order in the input object does not change the request.
+    const replay = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'k1', { title: 'x' }),
+      execute,
+    );
+    expect(replay).toEqual({ result: { id: 'note-1', tags: ['a'] }, replayed: true });
+    expect(executions).toBe(1);
+  });
+
+  test('same key with a different request is a typed conflict', async () => {
+    const store = memoryStore();
+    await runIdempotent(store, procedureClaim('user-1', 'k2', { title: 'x' }), async () => 'done');
+    await expect(
+      runIdempotent(store, procedureClaim('user-1', 'k2', { title: 'y' }), async () => 'again'),
+    ).rejects.toBeInstanceOf(IdempotencyConflictError);
+  });
+
+  test('keys are scoped per account: another account executes independently', async () => {
+    const store = memoryStore();
+    const mine = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'shared-key', { title: 'x' }),
+      async () => 'mine',
+    );
+    const theirs = await runIdempotent(
+      store,
+      procedureClaim('user-2', 'shared-key', { title: 'y' }),
+      async () => 'theirs',
+    );
+    expect(mine).toEqual({ result: 'mine', replayed: false });
+    expect(theirs).toEqual({ result: 'theirs', replayed: false });
+  });
+
+  test('a failed execution releases the claim so the same key retries', async () => {
+    const store = memoryStore();
+    await expect(
+      runIdempotent(store, procedureClaim('user-1', 'k3', { title: 'x' }), async () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    const retry = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'k3', { title: 'x' }),
+      async () => 'recovered',
+    );
+    expect(retry).toEqual({ result: 'recovered', replayed: false });
+  });
+
+  test('an in-flight claim refuses a concurrent duplicate', async () => {
+    const store = memoryStore();
+    const claim = procedureClaim('user-1', 'k4', { title: 'x' });
+    await store.claim(claim, new Date(Date.now() + 60_000));
+    await expect(runIdempotent(store, claim, async () => 'second')).rejects.toBeInstanceOf(
+      IdempotencyInProgressError,
+    );
+  });
+
+  test('an expired claim is taken over and executes fresh', async () => {
+    const store = memoryStore();
+    const now = new Date();
+    await runIdempotent(store, procedureClaim('user-1', 'k5', { title: 'x' }), async () => 'old', {
+      now: new Date(now.getTime() - 120_000),
+      ttlMs: 60_000,
+    });
+    const fresh = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'k5', { title: 'y' }),
+      async () => 'fresh',
+      { now },
+    );
+    expect(fresh).toEqual({ result: 'fresh', replayed: false });
+  });
+
+  test('an oversized response blocks re-execution instead of duplicating', async () => {
+    const store = memoryStore();
+    const big = 'x'.repeat(1024 * 1024 + 1);
+    const first = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'k6', { title: 'x' }),
+      async () => big,
+    );
+    expect(first.result).toBe(big);
+    let executions = 0;
+    await expect(
+      runIdempotent(store, procedureClaim('user-1', 'k6', { title: 'x' }), async () => {
+        executions += 1;
+        return big;
+      }),
+    ).rejects.toBeInstanceOf(IdempotencyReplayUnavailableError);
+    expect(executions).toBe(0);
+  });
+
+  test('request hash binds path and canonical input; secret paths refuse keys', () => {
+    expect(hashIdempotentProcedureRequest('a.b', { x: 1, y: [2, 3] })).toBe(
+      hashIdempotentProcedureRequest('a.b', { y: [2, 3], x: 1 }),
+    );
+    expect(hashIdempotentProcedureRequest('a.b', { x: 1 })).not.toBe(
+      hashIdempotentProcedureRequest('a.c', { x: 1 }),
+    );
+    expect(idempotencyRefusalReason('keychain.getVault')).toContain('never stored for replay');
+    expect(idempotencyRefusalReason('mcp.createToken')).toContain('never stored for replay');
+    expect(idempotencyRefusalReason('notes.create')).toBeNull();
+  });
+
+  test('replay window is configurable and invalid values fail closed', () => {
+    expect(resolveIdempotencyTtlMs({})).toBe(24 * 60 * 60 * 1000);
+    expect(resolveIdempotencyTtlMs({ DOCKFLOW_IDEMPOTENCY_TTL_HOURS: '48' })).toBe(
+      48 * 60 * 60 * 1000,
+    );
+    expect(() => resolveIdempotencyTtlMs({ DOCKFLOW_IDEMPOTENCY_TTL_HOURS: '0' })).toThrow(
+      'DOCKFLOW_IDEMPOTENCY_TTL_HOURS',
+    );
+    expect(() => resolveIdempotencyTtlMs({ DOCKFLOW_IDEMPOTENCY_TTL_HOURS: 'soon' })).toThrow(
+      'DOCKFLOW_IDEMPOTENCY_TTL_HOURS',
+    );
+  });
+
+  test('MCP registry advertises _idempotencyKey on mutations and UI writes', () => {
+    const router = t.router({
+      notes: t.router({
+        create: t.procedure.mutation(async () => ({ title: 'x' })),
+        list: t.procedure.query(async () => []),
+      }),
+    });
+    const tools = buildToolRegistry(router);
+    const create = tools.find((tool) => tool.path === 'notes.create');
+    const list = tools.find((tool) => tool.path === 'notes.list');
+    const uiOpen = tools.find((tool) => tool.path === 'ui.openPanel');
+    expect(Object.keys(create?.inputSchema.shape ?? {})).toContain('_idempotencyKey');
+    expect(Object.keys(uiOpen?.inputSchema.shape ?? {})).toContain('_idempotencyKey');
+    expect(list?.type).toBe('query');
+    expect(create?.description).toContain('_idempotencyKey');
   });
 });

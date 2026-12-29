@@ -64,9 +64,24 @@ path, query vs mutation, and gate class. Annotations: queries are
 
 Input schema: the procedure's own zod input, flattened when it is a
 zod object (the common case), plus the reserved optional `_confirm`
-string (see gates). Non-object inputs are wrapped as `{ value }`;
-no-input procedures take `{}`. Input is validated by the procedure's
-schema again inside tRPC — the MCP layer never bypasses validation.
+string (see gates) and, on mutations, the reserved optional
+`_idempotencyKey` string. Non-object inputs are wrapped as
+`{ value }`; no-input procedures take `{}`. Input is validated by
+the procedure's schema again inside tRPC — the MCP layer never
+bypasses validation.
+
+Idempotency (database contracts §8): a mutation called with
+`_idempotencyKey` claims the key per account after the confirmation
+gate, executes once and stores its result; an identical retry
+returns the stored result without re-executing (and without a
+second audit row), key reuse for a different call is a conflict,
+and a concurrent duplicate refuses while the first is in flight.
+The same mechanism serves the tRPC HTTP surface via the
+`Idempotency-Key` header. Secret-bearing tools
+(`keychain.*`/`githubAuth.*`/`clipboard.*`) refuse keys: their
+responses are never stored for replay. Replay window is
+`DOCKFLOW_IDEMPOTENCY_TTL_HOURS` (default 24 h), swept by DB
+maintenance.
 
 Output: JSON text content + `structuredContent` when the result is a
 plain object. Results over 256 KiB are truncated with an explicit

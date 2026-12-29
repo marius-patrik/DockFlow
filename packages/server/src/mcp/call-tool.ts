@@ -2,6 +2,12 @@ import { getDb } from '@dockflow/client/db/index';
 import { writeAuditAndOutbox } from '../audit-outbox';
 import { createRateLimiter } from '../create-rate-limiter';
 import { hasHostAccess } from '../host-access';
+import {
+  createIdempotencyStore,
+  hashIdempotentProcedureRequest,
+  idempotencyRefusalReason,
+  runIdempotent,
+} from '../idempotency';
 import type { Context } from '../procedure';
 import { confirmationGate } from './confirmation-gate';
 import { mcpActor } from './mcp-actor';
@@ -63,9 +69,29 @@ export async function callDockflowTool(
       error: `MCP rate limit exceeded; retry after ${Math.ceil(rate.retryAfterMs / 1000)}s`,
     };
   }
-  const { _confirm, ...rest } = args ?? {};
+  const { _confirm, _idempotencyKey, ...rest } = args ?? {};
   const input =
     tool.inputKind === 'none' ? undefined : tool.inputKind === 'value' ? rest.value : rest;
+
+  // Idempotency (database contracts §8): mutations accept
+  // `_idempotencyKey`; the claim happens after the confirmation gate
+  // below, so an unconfirmed gated call claims nothing, and a replay
+  // still passes host-access + confirmation before returning the
+  // stored result. A key on a read or a secret-bearing tool is
+  // refused, never silently ignored.
+  let idempotencyKey: string | null = null;
+  if (_idempotencyKey !== undefined) {
+    if (typeof _idempotencyKey !== 'string' || !_idempotencyKey.trim()) {
+      return { ok: false, error: 'idempotency: _idempotencyKey must be a non-empty string' };
+    }
+    if (tool.type !== 'mutation') {
+      return { ok: false, error: 'idempotency: _idempotencyKey is only accepted on mutations' };
+    }
+    const refusal = idempotencyRefusalReason(tool.path);
+    if (refusal) return { ok: false, error: refusal };
+    if (!actor) return { ok: false, error: 'Sign in required' };
+    idempotencyKey = _idempotencyKey.trim();
+  }
 
   if (tool.toolClass === 'gated') {
     const userId = ctx.session?.user.id;
@@ -86,13 +112,37 @@ export async function callDockflowTool(
   }
 
   try {
-    const result = await tool.execute(ctx, input);
+    let replayed = false;
+    let result: unknown;
+    if (idempotencyKey && actor) {
+      const db = getDb();
+      if (!db) {
+        return {
+          ok: false,
+          error: 'idempotency: DATABASE_URL is not configured; key cannot be honoured',
+        };
+      }
+      const run = await runIdempotent(
+        createIdempotencyStore(db),
+        {
+          actorId: actor.userId,
+          key: idempotencyKey,
+          requestHash: hashIdempotentProcedureRequest(tool.path, input),
+        },
+        () => tool.execute(ctx, input),
+      );
+      result = run.result;
+      replayed = run.replayed;
+    } else {
+      result = await tool.execute(ctx, input);
+    }
     // Every MCP write audits (database.md §22): token actors as
     // actor_type='token' + token id, interactive sessions as the
     // user. The audit row + outbox poke land after the write; an
     // audit failure is logged loudly rather than failing a write
     // that already committed (a retry would duplicate it).
-    if (tool.toolClass !== 'read' && actor) {
+    // A replay executed nothing, so it writes no second audit row.
+    if (tool.toolClass !== 'read' && actor && !replayed) {
       const db = getDb();
       if (db) {
         await db

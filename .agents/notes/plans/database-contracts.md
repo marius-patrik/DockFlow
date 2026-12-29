@@ -499,8 +499,16 @@ api_tokens(id uuid PK, user_id text FK, workspace_id uuid FK,
   Retention is decision D10 (proposed: 1 year hot, then monthly
   partition drop when partitioning arrives).
 - Idempotency: MCP/API mutations and upload completion accept an
-  idempotency key; `(actor_id, key)` uniqueness + `request_hash`
-  mismatch = typed conflict. API tokens store SHA-256 hash + display
+  idempotency key (`_idempotencyKey` tool argument /
+  `Idempotency-Key` tRPC header, claimed generically in
+  `mcp/call-tool.ts` + `procedure.ts`, executor
+  `packages/server/src/idempotency.ts`); `(actor_id, key)` uniqueness
+  (actor = account) + `request_hash` over procedure path + canonical
+  input, mismatch = typed conflict, identical replay returns the
+  stored response without re-executing, in-flight duplicates refuse,
+  failed executions release the claim, secret-bearing responses are
+  never stored, window `DOCKFLOW_IDEMPOTENCY_TTL_HOURS` (default
+  24 h) with the maintenance expiry sweep. API tokens store SHA-256 hash + display
   prefix only, are workspace-bound, scoped (`read`/`write`/`delete`
   separate), expire, soft-revoke (audit survives), never exceed
   their user's permissions, die with membership, and are minted/
