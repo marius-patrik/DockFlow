@@ -49,9 +49,8 @@ Measured by `bun scripts/production-bar.ts` (verify static report;
 `--strict` exits 1 until every criterion's sections are fully
 checked). A box flips when its sections are fully checked and its
 own accept evidence exists; the first-success box additionally
-needs the guided human run. Current: script reports 7/8 criteria
-met, 6/8 boxes checked — first success (human run) and one voice
-(§19) remain.
+needs the guided human run. Current: script reports 8/8 criteria
+met, 7/8 boxes checked — first success human run remains.
 
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
@@ -81,10 +80,10 @@ met, 6/8 boxes checked — first success (human run) and one voice
   medians, frame gaps and CLS in verify; specimen report screenshot
   `~/workspace/screenshots/todo15-production-bar/specimen-production-bar.png`,
   §10 specimen `~/workspace/screenshots/todo-ux-perf-perception/specimen.png`.)
-- [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
-  (Open: §4 fully checked 9/9; §19 i18n has 1 open box, 5/6
-  checked — EN/CS/SK completeness: gender audit, remaining
-  single-form count strings and the per-locale screenshot pass.)
+- [x] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
+  (§4 fully checked 9/9; §19 fully checked — all count strings are
+  CLDR plural forms in EN/CS/SK, leakage gated, per-locale specimen
+  `~/workspace/screenshots/todo-final-b/specimen-wide.png`.)
 - [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
   (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
