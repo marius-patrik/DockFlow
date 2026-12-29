@@ -1,4 +1,4 @@
-import type { Component, Context, Disposable, Effect, Fiber, Inject } from 'cordis';
+import type { Component, Context, Disposable, Effect, Fiber, FiberState, Inject } from 'cordis';
 
 /**
  * The context a Dockflow plugin interacts with. This is the Cordis
@@ -25,17 +25,20 @@ export type DockflowPlugin<Config = void> = Component.Object<Config>;
 
 /**
  * Lifecycle states of a plugin handle. String-valued, mirroring the
- * underlying fiber states behind the facade.
+ * underlying fiber states behind the facade. Cordis declares
+ * `FiberState` as an ambient const enum, so its members cannot be
+ * referenced as values under `verbatimModuleSyntax`; the literals
+ * below carry the enum type directly.
  */
 export const PluginState = {
-  pending: 'PENDING',
-  validating: 'VALIDATING',
-  loading: 'LOADING',
-  active: 'ACTIVE',
-  updating: 'UPDATING',
-  unloading: 'UNLOADING',
-  failed: 'FAILED',
-  disposed: 'DISPOSED',
+  pending: 'PENDING' as FiberState,
+  validating: 'VALIDATING' as FiberState,
+  loading: 'LOADING' as FiberState,
+  active: 'ACTIVE' as FiberState,
+  updating: 'UPDATING' as FiberState,
+  unloading: 'UNLOADING' as FiberState,
+  failed: 'FAILED' as FiberState,
+  disposed: 'DISPOSED' as FiberState,
 } as const;
 
-export type PluginState = (typeof PluginState)[keyof typeof PluginState];
+export type PluginState = FiberState;
