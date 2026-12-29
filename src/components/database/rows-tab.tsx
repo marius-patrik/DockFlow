@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { flexRender } from '@tanstack/react-table';
 import {
   getCoreRowModel,
@@ -42,14 +42,21 @@ import { useContextActions } from '@/lib/context-target';
 import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
 import { rowsToCsv } from '@/lib/database/rows-to-csv';
 import { formatCount } from '@/lib/number-format/format-count';
+import { exportScheduleNextRun } from '@/lib/panel-ux/export-schedule-next-run';
+import type { ExportSchedule } from '@/lib/panel-ux/export-schedule-types';
 import {
   formatRowCopy,
   ROW_COPY_FORMATS,
   type RowCopyFormat,
 } from '@/lib/panel-ux/format-row-copy';
 import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
+import { nextGridCell } from '@/lib/panel-ux/next-grid-cell';
+import { parseExportSchedules } from '@/lib/panel-ux/parse-export-schedules';
+import { removeExportSchedule } from '@/lib/panel-ux/remove-export-schedule';
 import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
+import { upsertExportSchedule } from '@/lib/panel-ux/upsert-export-schedule';
+import { wholeTableExportFileName } from '@/lib/panel-ux/whole-table-export-file-name';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -123,6 +130,7 @@ export function RowsTab({
   table: string;
 }) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   // useInvalidateDb returns a fresh closure per render; route it through
   // a latest-ref so callbacks below (and the column memo) stay stable.
   const invalidateDb = useInvalidateDb();
@@ -148,6 +156,18 @@ export function RowsTab({
     null,
   );
   const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
+  const [exportProgress, setExportProgress] = useState<{ done: number; total: number } | null>(
+    null,
+  );
+  const exportCancelRef = useRef(false);
+  const editCancelRef = useRef(false);
+  const [schedules, setSchedules] = useState<ExportSchedule[]>(() =>
+    parseExportSchedules(localStorage.getItem('dockflow-db-export-schedules')),
+  );
+  const persistSchedules = useCallback((next: ExportSchedule[]) => {
+    setSchedules(next);
+    localStorage.setItem('dockflow-db-export-schedules', JSON.stringify(next));
+  }, []);
   const setConfirm = useCallback((next: ConfirmState | null) => {
     if (next && !confirmDestructiveEnabled()) next.run();
     else setConfirmState(next);
@@ -286,10 +306,144 @@ export function RowsTab({
     invalidate,
   ]);
 
+  const focusGridCell = useCallback((rowIndex: number, columnName: string) => {
+    requestAnimationFrame(() => {
+      gridRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-db-cell-row="${rowIndex}"][data-db-cell-column="${CSS.escape(columnName)}"]`,
+        )
+        ?.focus();
+    });
+  }, []);
+
+  // Whole-table export (§20 Database): page through the rows procedure
+  // in 500-row chunks with visible progress and cancel, respecting the
+  // applied filters/order unless `unfiltered` (scheduled exports).
+  const exportWholeTable = useCallback(
+    async (format: RowsExportFormat, unfiltered = false): Promise<boolean> => {
+      const columns = columnsMeta.map((column) => column.name);
+      if (columns.length === 0 || exportProgress) return false;
+      exportCancelRef.current = false;
+      const parts: string[] = [];
+      let done = 0;
+      let total = Number.POSITIVE_INFINITY;
+      setExportProgress({ done: 0, total: 0 });
+      try {
+        while (done < total) {
+          if (exportCancelRef.current) {
+            toast.add({ title: i18n.t('panelUx.exportWholeCancelled', { count: done }) });
+            return false;
+          }
+          const page = await queryClient.fetchQuery(
+            trpc.db.rows.queryOptions({
+              connectionId,
+              schema,
+              table,
+              limit: 500,
+              offset: done,
+              orderBy,
+              orderDir,
+              filter: !unfiltered && appliedFilter ? appliedFilter : undefined,
+              conditions:
+                !unfiltered && appliedConditions.length > 0 ? appliedConditions : undefined,
+              rawWhere: !unfiltered && appliedRawWhere ? appliedRawWhere : undefined,
+            }),
+          );
+          total = page.total;
+          if (page.rows.length === 0) break;
+          const chunk = formatRowsExport(columns, page.rows, format);
+          if (format === 'csv') {
+            // Header once: later chunks drop their first line.
+            parts.push(done === 0 ? chunk : chunk.slice(chunk.indexOf('\r\n') + 2));
+          } else {
+            // Stitch JSON arrays without holding every row object.
+            const inner = chunk.slice(1, -1).trim();
+            if (inner) parts.push(inner);
+          }
+          done += page.rows.length;
+          setExportProgress({ done, total });
+        }
+        const body = format === 'csv' ? parts.join('\r\n') : `[\n${parts.join(',\n')}\n]`;
+        const file = wholeTableExportFileName(table, format);
+        const url = URL.createObjectURL(
+          new Blob([body], {
+            type: format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8',
+          }),
+        );
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file;
+        link.click();
+        URL.revokeObjectURL(url);
+        toast.success(i18n.t('panelUx.exportWholeDone', { count: done, file }));
+        return true;
+      } catch (error) {
+        toast.add({
+          title: i18n.t('panelUx.exportWholeFailed'),
+          description: error instanceof Error ? error.message : String(error),
+        });
+        return false;
+      } finally {
+        setExportProgress(null);
+      }
+    },
+    [
+      columnsMeta,
+      exportProgress,
+      queryClient,
+      trpc,
+      connectionId,
+      schema,
+      table,
+      orderBy,
+      orderDir,
+      appliedFilter,
+      appliedConditions,
+      appliedRawWhere,
+    ],
+  );
+
+  const currentSchedule = schedules.find(
+    (schedule) =>
+      schedule.connectionId === connectionId &&
+      schedule.schema === schema &&
+      schedule.table === table &&
+      schedule.format === 'csv',
+  );
+
+  // Scheduled export runner: checked on open and every 30 s while this
+  // table is open; a due schedule exports the whole unfiltered table
+  // and records the run, collapsing missed intervals into one run.
+  const exportWholeRef = useRef(exportWholeTable);
+  exportWholeRef.current = exportWholeTable;
+  const scheduleAttemptRef = useRef(0);
+  useEffect(() => {
+    if (!currentSchedule) return;
+    let cancelled = false;
+    const check = async () => {
+      const nextRun = exportScheduleNextRun(currentSchedule);
+      if (cancelled || Date.now() < nextRun || scheduleAttemptRef.current === nextRun) return;
+      scheduleAttemptRef.current = nextRun;
+      const ok = await exportWholeRef.current('csv', true);
+      if (ok && !cancelled) {
+        persistSchedules(
+          upsertExportSchedule(schedules, { ...currentSchedule, lastRunAt: Date.now() }),
+        );
+      }
+    };
+    void check();
+    const timer = setInterval(() => void check(), 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+    // schedules identity changes after a run, which re-arms the timer.
+  }, [currentSchedule, schedules, persistSchedules]);
+
   const columns = useMemo<LegacyColumnDef<Row>[]>(
     () => [
       ...columnsMeta.map(
-        (column): LegacyColumnDef<Row> => ({
+        (column, columnIndex): LegacyColumnDef<Row> => ({
           id: column.name,
           accessorKey: column.name,
           header: () => (
@@ -336,10 +490,38 @@ export function RowsTab({
                   value={editing.draft}
                   onChange={(event) => setEditing({ ...editing, draft: event.target.value })}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') saveCell();
-                    if (event.key === 'Escape') setEditing(null);
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      saveCell();
+                      focusGridCell(row.index, column.name);
+                    } else if (event.key === 'Escape') {
+                      // Cancel must not fall through to the blur-save.
+                      editCancelRef.current = true;
+                      setEditing(null);
+                      focusGridCell(row.index, column.name);
+                    } else if (event.key === 'Tab') {
+                      const next = nextGridCell(
+                        { row: row.index, column: columnIndex },
+                        'Tab',
+                        rows.length,
+                        columnsMeta.length,
+                        { shift: event.shiftKey },
+                      );
+                      if (next) {
+                        event.preventDefault();
+                        saveCell();
+                        const target = columnsMeta[next.column];
+                        if (target) focusGridCell(next.row, target.name);
+                      }
+                    }
                   }}
-                  onBlur={saveCell}
+                  onBlur={() => {
+                    if (editCancelRef.current) {
+                      editCancelRef.current = false;
+                      return;
+                    }
+                    saveCell();
+                  }}
                   className="h-7 min-w-32 font-mono text-xs"
                 />
               );
@@ -357,6 +539,26 @@ export function RowsTab({
                     value === null ? 'text-muted-foreground italic' : ''
                   }`}
                   onClick={() => setFocusedCell({ row: row.original, column: column.name })}
+                  onFocus={() => setFocusedCell({ row: row.original, column: column.name })}
+                  onKeyDown={(event) => {
+                    if ((event.key === 'Enter' || event.key === 'F2') && hasPk) {
+                      event.preventDefault();
+                      setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
+                      return;
+                    }
+                    const next = nextGridCell(
+                      { row: row.index, column: columnIndex },
+                      event.key,
+                      rows.length,
+                      columnsMeta.length,
+                      { shift: event.shiftKey, ctrlOrMeta: event.ctrlKey || event.metaKey },
+                    );
+                    if (next) {
+                      event.preventDefault();
+                      const target = columnsMeta[next.column];
+                      if (target) focusGridCell(next.row, target.name);
+                    }
+                  }}
                   onDoubleClick={() => {
                     if (hasPk) {
                       setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
@@ -422,6 +624,8 @@ export function RowsTab({
       saveCell,
       deleteWithUndo,
       setConfirm,
+      rows.length,
+      focusGridCell,
     ],
   );
 
@@ -624,6 +828,62 @@ export function RowsTab({
               ),
           },
           {
+            id: 'db.export-whole-csv',
+            label: i18n.t('panelUx.exportWholeCsv'),
+            icon: Download,
+            disabled: total === 0 || exportProgress !== null,
+            disabledReason: exportProgress ? 'Export already running' : 'Table is empty',
+            onSelect: () => void exportWholeTable('csv'),
+          },
+          {
+            id: 'db.export-whole-json',
+            label: i18n.t('panelUx.exportWholeJson'),
+            icon: Download,
+            disabled: total === 0 || exportProgress !== null,
+            disabledReason: exportProgress ? 'Export already running' : 'Table is empty',
+            onSelect: () => void exportWholeTable('json'),
+          },
+          ...([1, 24, 24 * 7] as const).map((intervalHours) => ({
+            id: `db.export-schedule-${intervalHours}`,
+            label: i18n.t(
+              intervalHours === 1
+                ? 'panelUx.exportScheduleHourly'
+                : intervalHours === 24
+                  ? 'panelUx.exportScheduleDaily'
+                  : 'panelUx.exportScheduleWeekly',
+            ),
+            checked: currentSchedule?.intervalHours === intervalHours,
+            onSelect: () =>
+              persistSchedules(
+                upsertExportSchedule(schedules, {
+                  connectionId,
+                  schema,
+                  table,
+                  format: 'csv',
+                  intervalHours,
+                  createdAt: currentSchedule?.createdAt ?? Date.now(),
+                  lastRunAt: currentSchedule?.lastRunAt ?? null,
+                }),
+              ),
+          })),
+          ...(currentSchedule
+            ? [
+                {
+                  id: 'db.export-schedule-stop',
+                  label: i18n.t('panelUx.exportScheduleStop'),
+                  onSelect: () =>
+                    persistSchedules(
+                      removeExportSchedule(schedules, {
+                        connectionId,
+                        schema,
+                        table,
+                        format: 'csv',
+                      }),
+                    ),
+                },
+              ]
+            : []),
+          {
             id: 'db.export-page-json',
             label: i18n.t('panelUx.exportPageJson'),
             icon: Download,
@@ -706,6 +966,39 @@ export function RowsTab({
           {formatCount(total, i18n.language)} rows
         </span>
       </div>
+
+      {exportProgress ? (
+        <div className="flex items-center gap-2 px-2 pb-1 text-xs text-muted-foreground">
+          <span>
+            {i18n.t('panelUx.exportWholeProgress', {
+              done: exportProgress.done,
+              total: exportProgress.total || total,
+            })}
+          </span>
+          <progress
+            className="h-1.5 flex-1"
+            value={exportProgress.done}
+            max={Math.max(1, exportProgress.total || total)}
+            aria-label={i18n.t('panelUx.exportWholeCsv')}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-6 px-1.5 text-xs"
+            onClick={() => {
+              exportCancelRef.current = true;
+            }}
+          >
+            {i18n.t('panelUx.exportCancel')}
+          </Button>
+        </div>
+      ) : currentSchedule ? (
+        <p className="px-2 pb-1 text-xs text-muted-foreground">
+          {i18n.t('panelUx.exportScheduleActive', {
+            when: new Date(exportScheduleNextRun(currentSchedule)).toLocaleString(i18n.language),
+          })}
+        </p>
+      ) : null}
 
       {filterOpen ? (
         <FilterBuilder
