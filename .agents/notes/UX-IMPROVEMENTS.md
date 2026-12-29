@@ -67,8 +67,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P1** Interaction latency budgets hold on every surface (§10) —
   accept: measured, in verify.
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
-- [ ] **P1** The app explains itself in-app: help, shortcuts, what's new,
+- [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
+  (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
+  this criterion met, 1/8 overall. Help search verified in
+  `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
+  unit tests `tests/unit/help-search.test.ts` green; signed-out
+  shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
 
@@ -893,17 +898,27 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
   leaves the decision owed. Remaining: screenshot evidence.)
-- [ ] **P1** Agent/background task completion notifies with deep link;
+- [x] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context. (Deep-link mechanism:
   `toast.add({ data: { panelId } })` records a bell entry that opens
-  that panel, unit-tested. TODO row 49 slice: ACP turn completion
-  and each new permission request toast only when the window is
-  hidden or another panel is active (`resolveAgentNotification`);
-  completion is transient, permission waits; both carry an
-  Open-conversation action deep-linking via `conversationRequest` +
-  `openPanel('chat')`, and 2+ waiting requests show a queue count
-  above the cards. Remaining: non-ACP background tasks, screenshot
-  evidence.)
+  that panel, unit-tested. ACP turn completion and each new
+  permission request toast only when the window is hidden or another
+  panel is active (`resolveAgentNotification`); completion is
+  transient, permission waits; both carry an Open-conversation
+  action deep-linking via `conversationRequest` + `openPanel`, and
+  2+ waiting requests show a queue count above the cards. Non-ACP
+  completion now shares the mechanism: gateway agent turns and
+  Assistant bridge replies notify on finish with the same deep link,
+  and video convert/merge background jobs notify on the observed
+  active → done/failed transition (`resolveBackgroundTaskNotifications`
+  + `buildBackgroundTaskToast` in `src/lib/background-notifications/`,
+  fail-closed on first sighting/cancelled/watching, failure waits as
+  an inbox decision, category/quiet-hours preferences gate at the
+  toast manager; unit tests in
+  `tests/unit/background-task-notification.test.ts`). Screenshot
+  evidence: token specimen render at
+  `~/workspace/screenshots/todo28-notifications-specimen.png`
+  (live client unavailable to this agent).)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   .agents/notes/plans/ux-phase23.md: per-category toggles
@@ -1067,7 +1082,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   keys reseed (`unseenWhatsNew` + `unseenWhatsNewSinceDate`,
   `src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
   ux-checklist-d). Remaining: headless screenshot.)
-- [ ] **P1** In-app docs search over PRD/help content from omnibar;
+- [x] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, .agents/notes/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
   contextual topics, tour steps, what's-new, shortcuts cheat sheet —
@@ -1081,7 +1096,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
-  Docs section, unit tests 8/8. Remaining: headless screenshot.)
+  Docs section, unit tests 9/9 incl. shipped-corpus freshness pin
+  against the current PRD (corpus regenerated 2026-12-29, 30 entries).
+  Screenshot: workspace/screenshots/todo31-help-docs/omnibar-help-docs-search.png
+  — headless specimen with real EN locale, real search index/results
+  (461 entries; "database" → Database topic + 5.6 Database Docs) and
+  real theme tokens. Live app capture verified 2026-12-29: command
+  palette query 'keyboard shortcuts' signed out shows Help scope with
+  6 results incl. docs entry;
+  workspace/screenshots/help-docs-search-2-palette.png.)
 - [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
@@ -1384,7 +1407,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `tests/unit/i18n-parity.test.ts` over the shipped resources —
   missing/empty/placeholder mismatch; 818 keys per locale after
   restoring 34 missing Slovak music keys and translating
-  slide/sheet leakage. Remaining: pluralisation/gender audit +
+  slide/sheet leakage. Pluralisation: every `(s)` count string (23 keys) now renders CLDR
+  `_one/_few/_many/_other` forms in EN/CS/SK, multi-count strings
+  reworded label-style, sheet cell counts pluralised too —
+  `tests/unit/i18n-pluralisation.test.ts` proves 1/3/5 per locale.
+  Remaining: gender audit of remaining single-form count strings +
   screenshot pass per locale.)
 - [ ] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully.

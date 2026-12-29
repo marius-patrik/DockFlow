@@ -43,8 +43,8 @@ export function useRemotePanel() {
   });
   const hosts = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
   const invalidate = () => {
-    queryClient.invalidateQueries(trpc.remote.pathFilter());
-    queryClient.invalidateQueries(trpc.hosts.pathFilter());
+    void queryClient.invalidateQueries(trpc.remote.pathFilter());
+    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
   };
   const onError = (error: { message: string }) => toast.add({ title: error.message });
   const install = useMutation(
@@ -223,7 +223,7 @@ export function useRemotePanel() {
     trpc.hosts.setActive.mutationOptions({
       onSuccess: () => {
         invalidate();
-        queryClient.invalidateQueries();
+        void queryClient.invalidateQueries();
       },
       onError,
     }),
