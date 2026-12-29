@@ -123,6 +123,23 @@ export default {
     transferAction: 'Transfer ownership',
     transferCancel: 'Keep ownership',
   },
+  accountErasure: {
+    title: 'Erase this account',
+    description:
+      'Permanently deletes this account, its personal workspace, sessions, API tokens and Keychain secrets. Shared workspaces you own transfer to a member you choose — they are never deleted under other people. This cannot be undone.',
+    loading: 'Loading account…',
+    loadError: 'Could not load account',
+    transferLabel: 'Transfer workspace {{slug}} to',
+    transferPlaceholder: 'Choose a member',
+    transferRequired: 'Choose who receives each shared workspace first.',
+    installOwnerBlocked:
+      'You own this install. Transfer ownership to another account before erasing yours.',
+    emailLabel: 'Type {{email}} to confirm',
+    emailRequired: 'Type {{email}} exactly to enable erasure.',
+    action: 'Erase my account',
+    erasing: 'Erasing…',
+    done: 'Account erased',
+  },
   remote: {
     verifyTitle: 'Login and serve verification',
     verifyVerified: 'verified from Tailscale status',

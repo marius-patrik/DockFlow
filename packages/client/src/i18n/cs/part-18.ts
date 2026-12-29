@@ -123,6 +123,23 @@ export default {
     transferAction: 'Převést vlastnictví',
     transferCancel: 'Ponechat vlastnictví',
   },
+  accountErasure: {
+    title: 'Smazat tento účet',
+    description:
+      'Trvale smaže tento účet, jeho osobní pracovní prostor, relace, API tokeny a tajemství Keychainu. Sdílené pracovní prostory, které vlastníte, se převedou na zvoleného člena — nikdy se nesmažou ostatním. Tuto akci nelze vrátit.',
+    loading: 'Načítání účtu…',
+    loadError: 'Účet se nepodařilo načíst',
+    transferLabel: 'Převést pracovní prostor {{slug}} na',
+    transferPlaceholder: 'Vyberte člena',
+    transferRequired: 'Nejprve zvolte, kdo převezme každý sdílený pracovní prostor.',
+    installOwnerBlocked:
+      'Vlastníte tuto instalaci. Před smazáním svého účtu převeďte vlastnictví na jiný účet.',
+    emailLabel: 'Pro potvrzení napište {{email}}',
+    emailRequired: 'Pro povolení smazání napište přesně {{email}}.',
+    action: 'Smazat můj účet',
+    erasing: 'Mazání…',
+    done: 'Účet smazán',
+  },
   remote: {
     verifyTitle: 'Ověření přihlášení a serve',
     verifyVerified: 'ověřeno ze stavu Tailscale',

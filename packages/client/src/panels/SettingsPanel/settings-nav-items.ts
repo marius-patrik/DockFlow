@@ -131,6 +131,13 @@ export function settingsNavItems({
         ]
       : []),
     {
+      id: 'view-account',
+      group: 'Advanced',
+      label: 'Account',
+      active: tab === 'account',
+      onSelect: () => setTab('account'),
+    },
+    {
       id: 'view-remote-servers',
       group: 'Advanced',
       label: 'Remote servers',
