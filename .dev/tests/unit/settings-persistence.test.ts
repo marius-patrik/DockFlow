@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_KEY_ALIASES } from '@/lib/setting-key-aliases';
 import {
   clearSettingsServerUpdatedAt,
@@ -7,7 +8,9 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { isCalendarDate, validateSettings } from '@/lib/settings-validation';
-import schemaJson from '../../../settings.json';
+import schemaYaml from '../../../settings.yaml';
+
+const schemaJson = parseYaml(schemaYaml);
 
 describe('migrateSettingKeys data-loss guards', () => {
   test('explicit undefined current key does not shadow the alias value', () => {
