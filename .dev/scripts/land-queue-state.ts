@@ -36,7 +36,7 @@ export const emptyState = (): QueueState => ({ entries: [], updatedAt: new Date(
 
 /** Fix-forward work lands first when dev is red or a fix is waiting. */
 export function queuePriority(branch: string): number {
-  return /(^|\/)(ci|fix)|ci-fix|fix-/.test(branch) ? 0 : 1;
+  return /(^|\/)(ci|fix|efficiency|land-queue)|ci-fix|fix-/.test(branch) ? 0 : 1;
 }
 
 export function sortQueue(entries: QueueEntry[]): QueueEntry[] {
