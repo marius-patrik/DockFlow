@@ -70,7 +70,7 @@ updated: 2026-12-29
 | 34. Close UX checklist section: Source Control panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
 | 35. Close UX checklist section: GitHub panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
 | 36. Close UX checklist section: Terminal panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
-| 37. Close UX checklist section: Database panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 3 open boxes, screenshot evidence per flip · Issue #206 |
+| 37. Close UX checklist section: Database panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes (P2 data diff/scheduled exports: new implementation, freeze), screenshot evidence per flip · Issue #206 |
 | 38. Close UX checklist section: Diagram panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 39. Close UX checklist section: Agent panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
 | 40. Close UX checklist section: Browser panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |

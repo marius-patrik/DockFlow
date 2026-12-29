@@ -1596,7 +1596,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   state explicit in the sidebar (`databaseConnectionState`:
   connecting/failed/connected + SSL in every state, built-in named,
   EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
-- [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
+- [x] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
   EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
@@ -1607,9 +1607,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   clear-all; server validates columns, binds every value, refuses
   multi-statement raw WHERE and raw WHERE on the built-in database
   while internal tables are hidden; EN/CS/SK, `buildRowsWhere`
-  unit-tested across dialects. Remaining: keyboard-editing audit,
-  whole-table export with progress.)
-- [ ] **P1** Schema browser search, ER diagram, query history + saved
+  unit-tested across dialects. Keyboard editing: roving-tabindex
+  cells, arrows/Home/End/Ctrl+Home/Ctrl+End/PageUp/PageDown move,
+  Enter/F2 edits, Tab commits and moves, Escape cancels without
+  saving (settled-edit guard stops the blur re-saving) —
+  `src/lib/panel-ux/grid-cell-target.ts`, unit tests. Whole-table
+  export: Export all rows (CSV/JSON) pages the filtered/sorted rows
+  query in 500-row chunks with determinate progress + cancel in the
+  grid footer, EN/CS/SK — `exportProgress` unit-tested; duplicate
+  hardcoded page-export menu items removed.)
+- [x] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (Schema search is tokenised,
   diacritics-folded, `_`/`-`/space-equivalent and matches entry type,
   EN/CS/SK copy, empty state only when tables loaded. Query history +
@@ -1621,17 +1628,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
   never executed, always read-only;
   `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
-  unit tests. Remaining: ER diagram.)
-  queries, explain-plan viewer. (TODO row 61: schema search is
-  tokenised, diacritics-folded, `_`/`-`/space-equivalent and matches
-  entry type, EN/CS/SK copy, empty state only when tables loaded.
-  Explain-plan viewer: Explain plan action in Database menu/toolbar,
-  plain EXPLAIN per engine — Postgres FORMAT JSON tree with
-  cost/rows, SQLite QUERY PLAN nesting, statement never executed,
-  always read-only; `src/lib/panel-ux/explain-plan-sql.ts` +
-  `parse-explain-plan.ts`, unit tests. Remaining: ER diagram,
-  query history/saved queries.)
+  unit tests. ER diagram: Database view → ER diagram renders one
+  card per table (columns, primary/foreign keys) plus every
+  relationship as a named edge, external targets named, selecting a
+  card opens its rows, EN/CS/SK — `erEdges`/`parseForeignKey`
+  unit-tested, `src/components/database/er-diagram-tab.tsx`.)
 - [ ] **P2** Data diff between environments; scheduled exports.
+  (New implementation — cross-environment comparison and a scheduler
+  do not exist yet; stays open under the TODO freeze.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
