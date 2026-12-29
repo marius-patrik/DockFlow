@@ -125,7 +125,8 @@ describe('blender workspaces', () => {
     expect(dup.output).toEqual(['p1']);
     expect(normalizeWorkspaces(document).panels.some((p) => p.id === 'p1')).toBe(true);
 
-    expect(propertiesTabsFor('camera')).not.toContain('modifiers');
+    expect(propertiesTabsFor('camera').filter((t) => t === 'modifiers')).toEqual([]);
+    expect(propertiesTabsFor('camera')).toContain('render');
     expect(propertiesTabsFor('mesh')).toContain('material');
     expect(propertiesTabsFor(undefined)).toContain('world');
     applyWorkspacesOperator(document, { operator: 'setPropertiesTab', tab: 'render' });
@@ -202,7 +203,9 @@ describe('blender workspaces', () => {
       key: 'mesh.bevel',
       mode: 'edit',
     });
-    expect(normalizeWorkspaces(document).quickFavourites.edit).not.toContain('mesh.bevel');
+    expect(
+      normalizeWorkspaces(document).quickFavourites.edit.filter((f) => f === 'mesh.bevel'),
+    ).toEqual([]);
     applyWorkspacesOperator(document, { operator: 'setFavouritesMode', mode: 'edit' });
     expect(normalizeWorkspaces(document).favouritesMode).toBe('edit');
 

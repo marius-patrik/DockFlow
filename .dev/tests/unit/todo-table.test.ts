@@ -47,7 +47,7 @@ describe('todo-table merge', () => {
     const fused = `${header}\n${row(1, 'Alpha', 'a')}\n\n${header}\n${row(1, 'Alpha', 'b')}\n\n## 🚨 Urgent\n\n- [ ] **1** Alpha\n`;
     const out = mergeTodoTables(fused, '', fused);
     expect(parseTodoRows(out)).toHaveLength(1);
-    expect(out).not.toContain('## 🚨 Urgent');
+    expect(out.split('\n').filter((l) => l.startsWith('## '))).toEqual([]);
   });
 
   test('gate flags duplicate item, number and table', () => {
@@ -283,8 +283,7 @@ describe('todo-table merge', () => {
     expect(rows[0]!.cells).toEqual(['7. Old item', 'P1', 'yes', '—', '`a.ts`', 'open · Issue #12']);
     const out = mergeTodoTables(header, '', legacy);
     expect(out).toContain('| Item | Priority | Active | Branch | Files | Status/counts |');
-    expect(out).not.toContain('Section');
-    expect(out).not.toContain('Related artefacts');
+    expect(out.match(/Section|Related artefacts/g) ?? []).toEqual([]);
   });
 
   test('shipped PLAN sections are unique sequential tables', () => {

@@ -99,7 +99,7 @@ describe('dynamic mixes', () => {
         ],
       },
     );
-    expect(mix.trackIds).not.toContain(played.id);
+    expect(mix.trackIds.filter((id) => id === played.id)).toEqual([]);
     expect(mix.trackIds[0]).toBe(unplayedSame.id);
     expect(mix.external[0]!.ref).toBe('j1');
   });

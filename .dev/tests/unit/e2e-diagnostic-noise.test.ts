@@ -13,9 +13,9 @@ describe('e2e diagnostic noise', () => {
     expect(source).toContain(
       'if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);',
     );
-    expect(source).not.toContain('FAIL diagnostic sign-in-buttons');
-    expect(source).not.toContain('FAIL diagnostic auth-filled');
-    expect(source).not.toContain('FAIL diagnostic auth-after-submit');
+    expect(
+      source.match(/FAIL diagnostic (sign-in-buttons|auth-filled|auth-after-submit)/g) ?? [],
+    ).toEqual([]);
   });
 
   test('every remaining FAIL diagnostic print sits in a failure branch', () => {

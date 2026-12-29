@@ -4,8 +4,9 @@ import { PANEL_IDS } from '@/lib/layout/panel-registry';
 
 describe('chat -> agent rename migration', () => {
   test('panel id is agent', () => {
-    expect(PANEL_IDS).toContain('agent');
-    expect(PANEL_IDS).not.toContain('chat' as never);
+    expect(PANEL_IDS.filter((id) => id === 'agent' || (id as string) === 'chat')).toEqual([
+      'agent',
+    ]);
   });
   test('saved layout with legacy chat panel migrates to agent', () => {
     const layout = {

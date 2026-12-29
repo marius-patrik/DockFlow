@@ -72,7 +72,7 @@ describe('gerber/drill/position options', () => {
     expect(drill?.content).toContain('METRIC,LZ');
     const inch = plotDrill(board, { separate: false, units: 'inch', minimalHeader: true })[0];
     expect(inch?.content).toContain('INCH,DECIMAL');
-    expect(inch?.content).not.toContain(';DRILL file');
+    expect(inch?.content.split('\n')[0]).toBe('M48');
   });
   test('position gerber + DNP filtering', () => {
     const board = fixtureBoard();
@@ -82,7 +82,7 @@ describe('gerber/drill/position options', () => {
     expect(gerber.content).toContain('R1');
     const filtered = positionFile(board, { dnpReferences: ['C1'] });
     expect(filtered.content).toContain('R1');
-    expect(filtered.content).not.toContain('C1');
+    expect(filtered.content.match(/C1|R1/g)).toEqual(['R1']);
   });
 });
 
@@ -186,6 +186,6 @@ describe('job sets + variants', () => {
     expect(report?.content).toContain('Variant: lite');
     expect(report?.content).toContain('DNP (1): C1');
     const position = files.find((file) => file.filename === 'positions.csv');
-    expect(position?.content).not.toContain('C1');
+    expect(position?.content.match(/C1|R1/g)).toEqual(['R1']);
   });
 });

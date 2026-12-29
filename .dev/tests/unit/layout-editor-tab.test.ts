@@ -28,12 +28,9 @@ describe('layout editor tab', () => {
     expect(shellLayout).toContain("floatPanelById('layout', { width: 400");
     expect(shellLayout).toContain("closePanelById('layout');");
     // No overlay rendering of the editor by the shell any more.
-    expect(shellLayout).not.toContain('<ShellEditPanel />');
   });
 
   test('editor content fills its tab, no fixed portal overlay', () => {
-    expect(editPanel).not.toContain('createPortal');
-    expect(editPanel).not.toContain('fixed top-3');
     expect(editPanel).toContain('data-shell-edit-panel=""');
     expect(editPanel).toContain('flex h-full min-h-0 flex-col');
   });

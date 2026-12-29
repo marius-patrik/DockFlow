@@ -14,6 +14,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 /** Brushes panel (parity §11). Actions call the same pure lib the
@@ -51,8 +52,8 @@ export function BrushesPanel({
     });
     onStatus(`${current.name} updated — strokes using it re-render live`);
   };
-  const newBrush = (kind: BrushKind) => {
-    const name = window.prompt('Brush name', `New ${kind} brush`);
+  const newBrush = async (kind: BrushKind) => {
+    const name = await promptText({ title: 'Brush name', initialValue: `New ${kind} brush` });
     if (!name) return;
     const result = createBrush(
       doc,
@@ -215,7 +216,7 @@ export function BrushesPanel({
         <p className={panelHeading}>New brush</p>
         <div className="mt-1 flex flex-wrap gap-1">
           {(['calligraphic', 'bristle', 'scatter', 'art', 'pattern'] as BrushKind[]).map((kind) => (
-            <Button key={kind} size="sm" variant="outline" onClick={() => newBrush(kind)}>
+            <Button key={kind} size="sm" variant="outline" onClick={() => void newBrush(kind)}>
               {kind}
             </Button>
           ))}
@@ -420,8 +421,8 @@ export function BrushesPanel({
             size="sm"
             variant="ghost"
             disabled={selection.length === 0}
-            onClick={() => {
-              const name = window.prompt('Width profile name');
+            onClick={async () => {
+              const name = await promptText({ title: 'Width profile name' });
               const points = selection[0]?.appearance.items.find((i) => i.kind === 'stroke')?.stroke
                 ?.widthPoints;
               if (name && points) {

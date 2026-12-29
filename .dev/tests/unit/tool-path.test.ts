@@ -10,7 +10,12 @@ describe('tool-path (anyone)', () => {
     expect(candidates[0]).toBe('/srv/dockflow/tools/music/yt-dlp');
     expect(candidates).toContain('/srv/dockflow/tools/music/yt-dlp');
     expect(candidates).toContain('/home/someone/workspace/tools/music/yt-dlp');
-    expect(candidates.join(' ')).not.toContain('hatch');
+    expect(candidates).toEqual([
+      '/srv/dockflow/tools/music/yt-dlp',
+      '/tools/music/yt-dlp',
+      '/home/someone/workspace/tools/music/yt-dlp',
+      '/home/someone/.dockflow/tools/music/yt-dlp',
+    ]);
   });
   test('DOCKFLOW_TOOLS_DIR and explicit binary override win', () => {
     expect(toolCandidates(['x'], { ...env, toolsDir: '/opt/tools' })[0]).toBe('/opt/tools/x');

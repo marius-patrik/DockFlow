@@ -19,7 +19,12 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     expect(css).toMatch(
       /\*::-webkit-scrollbar:hover \{\s*width: var\(--scrollbar-width\);\s*height: var\(--scrollbar-width\);/,
     );
-    expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('--scrollbar-hover-width');
+    expect(
+      css
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .match(/--scrollbar-[\w-]+/g)
+        ?.filter((v) => v === '--scrollbar-hover-width'),
+    ).toEqual([]);
   });
 
   test('scrollbars.css loads after index.css so overrides win', () => {

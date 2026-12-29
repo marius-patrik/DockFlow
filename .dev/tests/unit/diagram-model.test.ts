@@ -130,7 +130,7 @@ describe('generateMermaid round-trip', () => {
       height: 52,
     });
     const code = generateMermaid(model);
-    expect(code).not.toContain('say "hi"');
+    expect(code).toContain('say #quot;hi#quot; #124; now');
     expect(flowchart(code).model.nodes).toHaveLength(1);
   });
 });

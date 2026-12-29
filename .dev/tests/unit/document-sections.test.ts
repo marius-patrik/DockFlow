@@ -179,7 +179,9 @@ describe('document sections (§12)', () => {
       para('c'),
     );
     const sections = collectSections(d, DEFAULT_PAGE_SETUP);
-    expect(sectionTypstClause(sections[1] as never)).not.toContain('#pagebreak');
+    expect(sectionTypstClause(sections[1] as never)).toBe(
+      '#set page(width: 21cm, height: 29.7cm, margin: 2.5cm)',
+    );
     expect(sectionTypstClause(sections[2] as never)).toContain('#pagebreak(to: "odd")');
   });
 

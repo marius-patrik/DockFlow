@@ -12,7 +12,7 @@ describe('canonical Button row alignment', () => {
       const classes = rendered({ variant, size: 'none' });
       expect(classes).toContain('justify-start');
       expect(classes).toContain('text-left');
-      expect(classes).not.toContain('justify-center');
+      expect(classes.filter((c) => c.startsWith('justify-'))).toEqual(['justify-start']);
     }
   });
 
@@ -24,6 +24,6 @@ describe('canonical Button row alignment', () => {
       className: 'justify-center text-center',
     });
     expect(centred).toContain('justify-center');
-    expect(centred).not.toContain('justify-start');
+    expect(centred.filter((c) => c.startsWith('justify-'))).toEqual(['justify-center']);
   });
 });

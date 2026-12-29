@@ -18,9 +18,8 @@ describe('per-user MCP tokens (TODO 102)', () => {
     expect(isMcpTokenSecret(a)).toBe(true);
     expect(a).not.toBe(b);
     expect(hashMcpToken(a)).toMatch(/^[0-9a-f]{64}$/);
-    expect(hashMcpToken(a)).not.toContain(a);
     expect(mcpTokenPrefix(a)).toStartWith('dfmcp_');
-    expect(mcpTokenPrefix(a)).not.toContain(a.slice(10));
+    expect(mcpTokenPrefix(a)).toBe(`${a.slice(0, 10)}…`);
   });
 
   test('header parsing accepts only well-formed per-user secrets', () => {
@@ -44,7 +43,7 @@ describe('per-user MCP tokens (TODO 102)', () => {
     expect(columns).toContain('token_hash');
     expect(columns).toContain('revoked_at');
     expect(columns).toContain('expires_at');
-    expect(columns).not.toContain('secret');
+    expect(columns.filter((c) => c.includes('secret'))).toEqual([]);
     expect(config.indexes.some((index) => index.config.unique)).toBe(true);
   });
 

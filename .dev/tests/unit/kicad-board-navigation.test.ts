@@ -158,7 +158,7 @@ describe('box select + click cycling', () => {
     const all = normalizeSelectionFilter(null);
     const rect = { minX: 12, minY: 12, maxX: 8, maxY: 8 };
     expect(boxSelect(b, rect, all, 'intersect')).toContain('fp1');
-    expect(boxSelect(b, rect, all, 'contain')).not.toContain('z1');
+    expect(boxSelect(b, rect, all, 'contain').filter((id) => id === 'z1')).toEqual([]);
     expect(boxSelect(b, rect, normalizeSelectionFilter({ kinds: ['via'] }))).toEqual([]);
   });
 

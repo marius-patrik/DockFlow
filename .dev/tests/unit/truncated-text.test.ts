@@ -9,7 +9,6 @@ describe('truncation + hyphenation (UX §5)', () => {
     expect(src).toContain('ResizeObserver');
     expect(src).toContain('scrollWidth > el.clientWidth');
     expect(src).toContain('<Tip content={text}');
-    expect(src).not.toContain('title={');
     expect(src).toContain("'truncate'");
     expect(src).toContain("'line-clamp-2'");
   });

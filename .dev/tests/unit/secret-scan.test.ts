@@ -16,7 +16,8 @@ describe('secret-scan', () => {
     const token = fake('gh', 'p_', 'A1b2C3d4'.repeat(5));
     const findings = scanText('src/x.ts', `const t = '${token}';`);
     expect(findings.map((f) => f.rule)).toContain('github-token');
-    expect(JSON.stringify(findings)).not.toContain(token);
+    expect(findings.map((f) => f.rule)).toEqual(['github-token']);
+    expect(JSON.stringify(findings).split(token)).toHaveLength(1);
     expect(findingKey(findings[0]!)).toMatch(/^github-token:src\/x\.ts:[0-9a-f]{12}$/);
   });
 

@@ -196,7 +196,7 @@ describe('schematic graphics slice 32', () => {
     const colour = plotSchematic(s, { format: 'svg', colour: true })[0]!.content;
     const bw = plotSchematic(s, { format: 'svg', colour: false })[0]!.content;
     expect(colour).toContain('#ff0000');
-    expect(bw).not.toContain('#ff0000');
+    expect(bw.match(/#[0-9a-f]{6}/gi)?.filter((c) => c.toLowerCase() === '#ff0000')).toEqual([]);
     expect(plotSchematic(s, { format: 'pdf' })[0]!.content.startsWith('%PDF')).toBe(true);
     expect(plotSchematic(s, { format: 'dxf' })[0]!.content).toContain('ENTITIES');
     expect(plotSchematic(s, { format: 'hpgl' })[0]!.content).toContain('IN;');

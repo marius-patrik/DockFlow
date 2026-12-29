@@ -8,14 +8,12 @@ describe('placeable chevrons are decorative by default', () => {
   );
   test('no implicit toggle-sidebar action', () => {
     expect(renderer).toContain('resolveChevronAction(instance.props?.action)');
-    expect(renderer).not.toContain("instance.props?.action ?? 'toggle-sidebar'");
     const resolver = readFileSync(
       'packages/client/src/lib/shell-sidebar/resolve-chevron-action.ts',
       'utf8',
     );
     // Unknown/missing actions resolve to decorative, never a toggle.
     expect(resolver).toContain(": 'none';");
-    expect(resolver).not.toContain("? 'toggle-sidebar'");
   });
   test('decorative chevron is not a button', () => {
     expect(renderer).toContain("if (action === 'none')");

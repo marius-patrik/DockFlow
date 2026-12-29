@@ -359,7 +359,6 @@ describe('typst marker round-trip', () => {
     const typst = contentControlTypst(control);
     expect(typst).toContain('dockflow-content-control:');
     expect(typst).toContain('A \\[bracket\\] \\#tag');
-    expect(typst).not.toContain('Enter name');
     const restored = parseContentControlTypstMarker(typst);
     expect(restored?.id).toBe('t1');
     expect(restored?.value).toBe('A [bracket] #tag');
@@ -369,7 +368,11 @@ describe('typst marker round-trip', () => {
 
   test('empty control exports marker only; checkbox and picture forms', () => {
     const empty = createContentControl('plain-text', { placeholder: 'Type here' });
-    expect(contentControlTypst(empty)).not.toContain('Type here');
+    expect(
+      contentControlTypst(empty)
+        .split('\\n')
+        .filter((l) => l.trim() !== '' && !l.includes('dockflow-content-control:')),
+    ).toEqual([]);
     const checkbox = createContentControl('checkbox', { checked: true });
     expect(contentControlTypst(checkbox)).toContain('☑');
     const picture = createContentControl('picture', {

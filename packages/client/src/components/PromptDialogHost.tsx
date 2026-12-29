@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -40,11 +41,16 @@ export function PromptDialogHost() {
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{request.title}</DialogTitle>
+          {request.description ? (
+            <DialogDescription>{request.description}</DialogDescription>
+          ) : null}
         </DialogHeader>
         <Input
           autoFocus
           value={value}
           aria-label={request.title}
+          placeholder={request.placeholder}
+          inputMode={request.inputMode}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
@@ -56,7 +62,7 @@ export function PromptDialogHost() {
         />
         <DialogFooter>
           <Button variant="outline" onClick={cancel}>
-            {t('promptDialog.cancel')}
+            {request.cancelLabel ?? t('promptDialog.cancel')}
           </Button>
           <Button onClick={confirm}>{request.confirmLabel ?? t('promptDialog.confirm')}</Button>
         </DialogFooter>

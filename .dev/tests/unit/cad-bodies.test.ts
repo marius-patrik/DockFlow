@@ -151,7 +151,11 @@ describe('cad bodies & components (§4)', () => {
     expect(stamped.features.at(-1)?.componentId).toBe('plate-1');
     const entries = timelineEntries(stamped, 'plate-1').map((entry) => entry.id);
     expect(entries).toContain('d');
-    expect(timelineEntries(stamped).map((entry) => entry.id)).not.toContain('d');
+    expect(
+      timelineEntries(stamped)
+        .map((entry) => entry.id)
+        .filter((id) => id === 'd'),
+    ).toEqual([]);
     expect(activateComponent(active, 'root').activeComponentId).toBeUndefined();
     expect(() => activateComponent(base(), 'ghost')).toThrow('unknown');
   });

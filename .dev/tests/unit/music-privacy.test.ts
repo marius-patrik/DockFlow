@@ -156,8 +156,7 @@ describe('data export', () => {
     });
     expect(out.format).toBe('dockflow-music-export');
     expect(out.counts).toMatchObject({ tracks: 2, favourites: 1, playlists: 1, history: 1 });
-    expect(JSON.stringify(out)).not.toContain('/srv/objects');
-    expect(JSON.stringify(out)).not.toContain('userId');
+    expect(JSON.stringify(out).match(/\/srv\/objects|userId/g) ?? []).toEqual([]);
     expect(out.favourites).toHaveLength(1);
   });
   test('deletion order ends with tracks', () => {

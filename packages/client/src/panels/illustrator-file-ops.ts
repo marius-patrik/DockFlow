@@ -8,6 +8,7 @@ import {
   type SaveOptions,
 } from '@/lib/illustrator/lifecycle';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
+import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 
 /** Save/open/export/import, recolor, undo/redo and type server operations.
@@ -271,9 +272,13 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
         setStatus('Created outlines');
         return;
       }
-      const find = op === 'find-replace' ? window.prompt('Find') : null;
+      const find =
+        op === 'find-replace' ? await promptText({ title: 'Find', inputMode: 'search' }) : null;
       if (op === 'find-replace' && !find) return;
-      const replace = op === 'find-replace' ? (window.prompt('Replace with') ?? '') : undefined;
+      const replace =
+        op === 'find-replace'
+          ? ((await promptText({ title: 'Replace with', initialValue: '' })) ?? '')
+          : undefined;
       const result = await client.illustrator.textOp.mutate({
         document: doc as never,
         op,

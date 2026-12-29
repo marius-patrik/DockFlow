@@ -33,7 +33,7 @@ describe('files helpers', () => {
 
   test('ripgrep exclusions scope data/ to the app root', () => {
     expect(ripgrepExclusions(WORKSPACE_ROOT)).toContain('!/data/**');
-    expect(ripgrepExclusions('/some/repo')).not.toContain('!/data/**');
+    expect(ripgrepExclusions('/some/repo').filter((g) => g.includes('/data'))).toEqual([]);
     expect(ripgrepExclusions('/some/repo')).toContain('!.env.*');
   });
 

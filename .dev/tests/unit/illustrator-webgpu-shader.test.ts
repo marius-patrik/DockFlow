@@ -36,6 +36,6 @@ describe('illustrator WebGPU shader', () => {
 
   test('mask loop reads edge metadata through a non-reserved local', () => {
     expect(SHADER).toContain('let edgeInfo = edgeMeta[start + i];');
-    expect(SHADER).not.toMatch(/\blet meta\b/);
+    expect(SHADER.match(/\blet \w+/g)?.filter((d) => d === 'let meta')).toEqual([]);
   });
 });

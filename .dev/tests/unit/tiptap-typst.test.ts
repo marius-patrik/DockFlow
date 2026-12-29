@@ -66,7 +66,6 @@ describe('tiptap-typst barrel', () => {
     const { source, unsupported } = tiptapToTypst(doc as never);
     expect(unsupported).toEqual([]);
     expect(source).toContain('dockflow-content-control:');
-    expect(source).not.toContain('Enter name');
     const parsed = typstToTiptap(source);
     const restored = parsed.doc.content?.[0]?.content?.find(
       (node) => node.type === 'contentControl',

@@ -84,7 +84,10 @@ describe('buildBundle', () => {
       diff: `+const t = '${token}';\n`,
     });
     expect(bundle.mergeReady).toBe(false);
-    expect(JSON.stringify(bundle)).not.toContain(token);
+    expect(bundle.checks.filter((c) => c.status === 'block').map((c) => c.name)).toEqual([
+      'no secrets in added lines',
+    ]);
+    expect(JSON.stringify(bundle).split(token)).toHaveLength(1);
   });
 
   test('no commits blocks; docs-only is tier 0', () => {

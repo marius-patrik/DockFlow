@@ -77,12 +77,12 @@ describe('built-in catalogue (§13)', () => {
   test('latent styles hide until used, then surface in Recommended', () => {
     const catalogue = styleCatalogue([]);
     const before = visibleStyles(catalogue, 'recommended', new Set()).map((s) => s.id);
-    expect(before).not.toContain('toc-1');
+    expect(before.filter((id) => id === 'toc-1' || id === 'heading-1')).toEqual(['heading-1']);
     expect(before).toContain('heading-1');
     const after = visibleStyles(catalogue, 'recommended', new Set(['toc-1'])).map((s) => s.id);
     expect(after).toContain('toc-1');
     const gallery = visibleStyles(catalogue, 'gallery', new Set(['toc-1'])).map((s) => s.id);
-    expect(gallery).not.toContain('toc-1'); // latent, not show-in-gallery
+    expect(gallery.filter((id) => id === 'toc-1')).toEqual([]); // latent, not show-in-gallery
     expect(gallery).toContain('quote');
     expect(visibleStyles(catalogue, 'all', new Set()).length).toBe(catalogue.length);
   });
@@ -96,7 +96,7 @@ describe('built-in catalogue (§13)', () => {
     );
     const gallery = visibleStyles(catalogue, 'gallery', new Set());
     expect(gallery[0]!.id).toBe('title');
-    expect(gallery.map((s) => s.id)).not.toContain('quote');
+    expect(gallery.map((s) => s.id).filter((id) => id === 'quote')).toEqual([]);
     expect(visibleStyles(catalogue, 'all', new Set()).map((s) => s.id)).toContain('quote');
   });
 
@@ -168,7 +168,7 @@ describe('style sets', () => {
     // Switching sets replaces built-in overrides, no residue.
     const switched = styleCatalogue(applyStyleSet(applied, setById('perspective')));
     expect(paragraphStyleCss('heading-1', switched)).toContain('#b84a12');
-    expect(paragraphStyleCss('heading-1', switched)).not.toContain('small-caps');
+    expect(paragraphStyleCss('heading-1', switched).match(/font-variant:[^;]+/g) ?? []).toEqual([]);
     // Default restores baseline.
     const restored = applyStyleSet(applied, setById('default'));
     expect(restored.map((style) => style.id)).toEqual(['user-mine-1']);

@@ -175,8 +175,7 @@ describe('command aliases', () => {
       expect(ids).toContain(id);
     }
     // No-handler commands are not faked (no debug-adapter surface).
-    expect(ids).not.toContain('workbench.action.debug.start');
-    expect(ids).not.toContain('workbench.view.debug');
+    expect(ids.filter((id) => id.includes('debug'))).toEqual([]);
   });
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {

@@ -100,7 +100,7 @@ describe('schematic editor items + box select', () => {
     const schematic = fixture();
     const aroundR1 = { minX: 15, minY: 15, maxX: 36, maxY: 36 };
     expect(boxSelect(schematic, aroundR1, 'contain')).toContain('r1');
-    expect(boxSelect(schematic, aroundR1, 'contain')).not.toContain('r2');
+    expect(boxSelect(schematic, aroundR1, 'contain').filter((id) => id === 'r2')).toEqual([]);
     expect(boxSelect(schematic, aroundR1, 'intersect')).toContain('w1');
     expect(boxSelect(schematic, aroundR1, 'intersect', ['symbol'])).toEqual(['r1']);
     expect(normalizeSelectionFilter(['symbol', 'junk', 'symbol'])).toEqual(['symbol']);

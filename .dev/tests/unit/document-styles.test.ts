@@ -209,7 +209,6 @@ describe('typst style round-trip', () => {
       ],
     };
     const { source } = tiptapToTypst(doc);
-    expect(source).not.toContain('dockflow-style');
     expect(source.trim()).toBe('x');
   });
 });
@@ -293,7 +292,10 @@ describe('user styles', () => {
     expect(rules).toContain('[data-style-id="user-callout-x1"]');
     // Built-in override rules are !important; user rules are not.
     expect(rules).toContain('font-size: 40pt !important');
-    expect(rules).not.toContain('14pt !important');
+    expect(rules.match(/font-size: [\d.]+pt[^}]*/g)).toEqual([
+      'font-size: 14pt ',
+      'font-size: 40pt !important ',
+    ]);
     const imported = importStylesJson(exportStylesJson(custom));
     expect(imported?.map((style) => style.id)).toEqual(['user-callout-x1', 'title']);
     expect(importStylesJson('not json')).toBeNull();

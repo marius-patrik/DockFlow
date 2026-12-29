@@ -123,7 +123,11 @@ describe('netlist generation', () => {
     const result = buildSpiceNetlist(dividerSchematic(), {
       directives: ['.control', '.tran 1u 1m'],
     });
-    expect(result.netlist).not.toContain('.control');
+    expect(result.netlist.split('\n').filter((l) => l.startsWith('.'))).toEqual([
+      '.tran 1u 1m',
+      '.op',
+      '.end',
+    ]);
     expect(result.netlist).toContain('.tran 1u 1m');
   });
   test('directive parsing from schematic text', () => {

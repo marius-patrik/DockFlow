@@ -105,7 +105,7 @@ describe('document equations (§16)', () => {
     expect(mathMl).toContain('display="block"');
     expect(mathMlToEquation(mathMl)).toContain('\\sqrt{x}');
     expect(mathMlToEquation(mathMl)).toContain('y_{1}');
-    expect(equationToOmml('a < b & c')).not.toContain('a < b');
+    expect(equationToOmml('a < b & c')).toContain('a &lt; b &amp; c');
   });
 
   test('LaTeX input conversion', () => {

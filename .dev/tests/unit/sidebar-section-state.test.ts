@@ -81,7 +81,7 @@ describe('sidebar section memory', () => {
     const ids = Object.keys(state);
     expect(ids).toHaveLength(SIDEBAR_SECTION_WORKSPACE_CAP);
     expect(ids.at(-1)).toBe(`repo:${SIDEBAR_SECTION_WORKSPACE_CAP + 2}`);
-    expect(ids).not.toContain('repo:0');
+    expect(ids[0]).toBe('repo:3');
   });
 });
 

@@ -94,7 +94,11 @@ describe('loudness + dialogue', () => {
   test('dialogue filter centre-boosts surround only', () => {
     expect(dialogueEnhanceFilter(6)).toContain('pan=stereo');
     expect(dialogueEnhanceFilter(6)).toContain('1.4*c2');
-    expect(dialogueEnhanceFilter(2)).not.toContain('pan=');
+    expect(
+      dialogueEnhanceFilter(2)
+        .split(',')
+        .filter((f) => f.startsWith('pan=')),
+    ).toEqual([]);
     expect(dialogueEnhanceFilter(null)).toContain('acompressor');
   });
 });

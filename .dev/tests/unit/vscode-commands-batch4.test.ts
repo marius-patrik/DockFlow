@@ -34,7 +34,7 @@ describe('vscode commands batch 4', () => {
       'workbench.action.debug.stepInto',
       'workbench.action.debug.stepOut',
     ]) {
-      expect(ids).not.toContain(id);
+      expect(ids.filter((candidate) => candidate === id)).toEqual([]);
     }
   });
 
