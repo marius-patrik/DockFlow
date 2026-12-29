@@ -273,9 +273,11 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(read('src/components/ui/alert-dialog.tsx')).toContain('rounded-b-(--dialog-radius)');
     expect(read('src/components/ui/sidebar.tsx')).toContain('rounded-(--panel-menu-row-radius)');
     // Density: terminal search fields are the shared Input (h-7 maps
-    // onto the density scale); the slide insert label rides the token.
+    // onto the density scale); slide insert is the shared Button.
     expect(read('src/panels/TerminalPanel.tsx')).toContain('<Input');
     expect(read('src/panels/terminal-panel/CommandHistoryOverlay.tsx')).toContain('<Input');
-    expect(read('src/panels/SlidePanel.tsx')).toContain('h-(--density-control-height-sm)');
+    expect(read('src/panels/SlidePanel.tsx')).toContain(
+      "document.getElementById('slide-insert-image')",
+    );
   });
 });
