@@ -123,7 +123,7 @@ export function DeclarativeLayoutEditor() {
         your account.
       </p>
       <div className="max-h-96 overflow-auto rounded-lg border border-border p-2">
-        <div className="min-w-[720px]">
+        <div className="min-w-(--layout-declarative-tree-min-width)">
           <LayoutNodeView
             node={document.root}
             editMode
