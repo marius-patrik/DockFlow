@@ -11,7 +11,7 @@ import {
   promoteDemote,
   removeListStyle,
   upsertListStyle,
-} from '../../../src/lib/document/lists';
+} from '../../../packages/client/src/lib/document/lists';
 
 describe('document lists §15', () => {
   test('gallery 9 levels, legal zero-padded marker', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { SETTING_DEFAULTS } from '../../../src/lib/settings-defaults';
-import { ALL_FIELDS } from '../../../src/lib/settings-schema';
+import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
+import { ALL_FIELDS } from '../../../packages/client/src/lib/settings-schema';
 
 describe('settings defaults', () => {
   test('generated defaults match settings.yaml schema exactly', () => {

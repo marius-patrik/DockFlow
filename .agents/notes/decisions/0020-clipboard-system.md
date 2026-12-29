@@ -9,7 +9,7 @@ Right-click menus lacked clipboard functions; ad-hoc `navigator.clipboard` calls
 
 ## Decision
 
-One API `src/lib/clipboard.ts` (text/rich/image, execCommand fallback for non-secure contexts, permission-denied toasts); context-menu clipboard section everywhere with per-surface providers (Monaco, xterm, DB grid, file tree, browser iframe bridge); history localStorage + Postgres (`clipboard_items`), manager dialog + shell element + `mod+shift+v`, pin/search/delete; sensitive copies (keychain, password fields, `[data-clipboard-sensitive]`) never enter history.
+One API `packages/client/src/lib/clipboard.ts` (text/rich/image, execCommand fallback for non-secure contexts, permission-denied toasts); context-menu clipboard section everywhere with per-surface providers (Monaco, xterm, DB grid, file tree, browser iframe bridge); history localStorage + Postgres (`clipboard_items`), manager dialog + shell element + `mod+shift+v`, pin/search/delete; sensitive copies (keychain, password fields, `[data-clipboard-sensitive]`) never enter history.
 
 ## Consequences
 

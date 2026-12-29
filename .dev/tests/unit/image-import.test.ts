@@ -11,8 +11,8 @@ import {
   rasterisePlan,
   scannerStatus,
   searchImportSources,
-} from '../../../src/lib/image-import';
-import { createDocument } from '../../../src/server/image-core';
+} from '../../../packages/client/src/lib/image-import';
+import { createDocument } from '../../../packages/server/src/image-core';
 import {
   decodeImportSource,
   importFromUrl,
@@ -20,7 +20,7 @@ import {
   placeIntoDocument,
   replacePlacedContents,
   verifyImportWorkflows,
-} from '../../../src/server/image-import';
+} from '../../../packages/server/src/image-import';
 
 const solid = (w: number, h: number, r: number, g: number, b: number) =>
   sharp({ create: { width: w, height: h, channels: 4, background: { r, g, b, alpha: 1 } } })

@@ -8,7 +8,7 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   applySavedSelection,
   copyNodes,
@@ -33,7 +33,7 @@ import {
   selectSame,
   showAll,
   unlockAll,
-} from '../../../src/lib/illustrator/selection';
+} from '../../../packages/client/src/lib/illustrator/selection';
 import {
   applyTransformSpec,
   boundingBoxHandles,
@@ -51,7 +51,7 @@ import {
   setSelectionTransform,
   smartSnap,
   zoomToSelection,
-} from '../../../src/lib/illustrator/selection-transform';
+} from '../../../packages/client/src/lib/illustrator/selection-transform';
 
 const rect = (id: string, x: number, y: number, fill = '#e03131'): VectorNode => ({
   kind: 'shape',

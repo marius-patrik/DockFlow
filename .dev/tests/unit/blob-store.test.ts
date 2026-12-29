@@ -9,7 +9,7 @@ import {
   isSha256,
   LocalBlobStore,
   sha256Hex,
-} from '../../../src/server/blob-store';
+} from '../../../packages/server/src/blob-store';
 import { auditDbSources } from '../../scripts/db-audit';
 
 describe('blob store (DB-8)', () => {
@@ -105,7 +105,17 @@ describe('blob store (DB-8)', () => {
 
   test('blob schema passes db-audit scoping (global blobs, scoped references)', async () => {
     const src = await readFile(
-      path.resolve(import.meta.dir, '..', '..', '..', 'src', 'db', 'blob-schema.ts'),
+      path.resolve(
+        import.meta.dir,
+        '..',
+        '..',
+        '..',
+        'packages',
+        'client',
+        'src',
+        'db',
+        'blob-schema.ts',
+      ),
       'utf8',
     );
     const result = auditDbSources([{ file: 'blob-schema.ts', src }], []);

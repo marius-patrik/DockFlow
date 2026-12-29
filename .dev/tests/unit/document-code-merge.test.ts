@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { migratePinnedPanels } from '../../../src/lib/migrate-pinned-panels';
-import { resolveDocumentAppMode } from '../../../src/lib/resolve-document-app-mode';
+import { migratePinnedPanels } from '../../../packages/client/src/lib/migrate-pinned-panels';
+import { resolveDocumentAppMode } from '../../../packages/client/src/lib/resolve-document-app-mode';
 
 describe('resolveDocumentAppMode', () => {
   test('legacy Code panel restores in code mode', () => {

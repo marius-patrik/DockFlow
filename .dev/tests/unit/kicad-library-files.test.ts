@@ -15,8 +15,8 @@ import {
   serializeTitleBlock,
   serializeWorksheet,
   validateDesignRules,
-} from '../../../src/lib/kicad/library-files';
-import { BUILTIN_SYMBOLS } from '../../../src/lib/kicad/symbol-library';
+} from '../../../packages/client/src/lib/kicad/library-files';
+import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
 
 describe('kicad library files', () => {
   test('.kicad_sym round-trips builtin symbols', () => {

@@ -8,16 +8,16 @@ import {
   sampleStoryboard,
   storyboardFrameTimes,
   trailSegments,
-} from '../../../src/lib/cad/animation';
+} from '../../../packages/client/src/lib/cad/animation';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,
   normalizeRenderScene,
   renderCadScene,
   turntableAzimuths,
-} from '../../../src/lib/cad/render';
-import type { CadDesign } from '../../../src/lib/cad-types';
-import { defaultCadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/render';
+import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
 
 /** Unit cube mesh centred at origin, 20 mm. */
 function cubeMesh(size = 20) {

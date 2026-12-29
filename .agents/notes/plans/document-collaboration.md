@@ -5,7 +5,7 @@ Form follows function.
 ## Model
 
 Server-authoritative collaboration semantics live in pure functions
-(`src/lib/document/collaboration.ts`) so client and server resolve
+(`packages/client/src/lib/document/collaboration.ts`) so client and server resolve
 identically; the websocket diff transport plugs into them.
 
 - **Presence**: sessions join/heartbeat/leave, stale after 30s; mode

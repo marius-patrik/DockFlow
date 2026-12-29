@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { clearClipboardHistory } from '../../../src/lib/clipboard/clear-clipboard-history';
-import { clipboardHistoryState } from '../../../src/lib/clipboard/clipboard-history-state';
-import type { ClipboardHistoryItem } from '../../../src/lib/clipboard/clipboard-types';
-import { reconcileClipboardSync } from '../../../src/lib/clipboard/reconcile-clipboard-sync';
-import { removeClipboardItem } from '../../../src/lib/clipboard/remove-clipboard-item';
-import { setClipboardPinned } from '../../../src/lib/clipboard/set-clipboard-pinned';
+import { clearClipboardHistory } from '../../../packages/client/src/lib/clipboard/clear-clipboard-history';
+import { clipboardHistoryState } from '../../../packages/client/src/lib/clipboard/clipboard-history-state';
+import type { ClipboardHistoryItem } from '../../../packages/client/src/lib/clipboard/clipboard-types';
+import { reconcileClipboardSync } from '../../../packages/client/src/lib/clipboard/reconcile-clipboard-sync';
+import { removeClipboardItem } from '../../../packages/client/src/lib/clipboard/remove-clipboard-item';
+import { setClipboardPinned } from '../../../packages/client/src/lib/clipboard/set-clipboard-pinned';
 
 function item(localId: string, pinned = false): ClipboardHistoryItem {
   return {

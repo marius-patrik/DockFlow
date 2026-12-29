@@ -12,8 +12,8 @@ import {
   retentionPlan,
   searchTranscript,
   speechPlaybackPlan,
-} from '../../src/lib/music-podcast-depth';
-import { musicPodcastDepthProcedures } from '../../src/server/music-podcast-depth';
+} from '../../packages/client/src/lib/music-podcast-depth';
+import { musicPodcastDepthProcedures } from '../../packages/server/src/music-podcast-depth';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

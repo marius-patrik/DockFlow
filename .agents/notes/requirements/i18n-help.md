@@ -20,7 +20,7 @@ product settings.
 
 ## Behaviour and interfaces
 
-- Languages EN/CS/SK ship from `src/i18n/` (i18next), with a
+- Languages EN/CS/SK ship from `packages/client/src/i18n/` (i18next), with a
   language-button location setting and immediate application. New
   strings land in all three locales together; count strings use CLDR
   plural forms, and microcopy follows one voice across locales.
@@ -68,7 +68,7 @@ the VS Code localisation format extended: translations live inside
 each resource pack under `.data/resourcepacks/<pack>/languages/`,
 runtime-editable with no compile step, import/export lossless, and no
 profile special cases. Until that migration lands, every pack's
-`languages/` folder is empty and `src/i18n/` is the source.
+`languages/` folder is empty and `packages/client/src/i18n/` is the source.
 
 ## Invariants and security
 

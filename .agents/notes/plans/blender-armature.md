@@ -28,7 +28,7 @@ An armature is a data-block optionally bound to an object:
   groups (paint data, slice 17) named after deform bones — one
   weight store, as in Blender.
 
-## Engine (`src/lib/blender/armature.ts`, pure, shared)
+## Engine (`packages/client/src/lib/blender/armature.ts`, pure, shared)
 
 - `normalizeArmatures(document)`: junk repair — dedupe ids/names,
   break parent cycles, clamp numerics, drop unknown collections.

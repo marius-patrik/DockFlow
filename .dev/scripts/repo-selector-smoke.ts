@@ -3,8 +3,11 @@ import {
   isValidOwnerRepo,
   listLocalRepos,
   resolveRepoRoot,
-} from '../../src/server/active-repo';
-import { isInternalWorkspacePath, resolveWorkspacePath } from '../../src/server/workspace-path';
+} from '../../packages/server/src/active-repo';
+import {
+  isInternalWorkspacePath,
+  resolveWorkspacePath,
+} from '../../packages/server/src/workspace-path';
 
 let passed = 0;
 let failed = 0;
@@ -44,8 +47,8 @@ check(
 );
 
 // Path resolution honours an explicit root and still blocks escapes/env.
-const other = resolveWorkspacePath('src/index.ts', '/tmp/some-other-repo');
-check('explicit root resolves', other.abs === '/tmp/some-other-repo/src/index.ts');
+const other = resolveWorkspacePath('packages/client/src/index.ts', '/tmp/some-other-repo');
+check('explicit root resolves', other.abs === '/tmp/some-other-repo/packages/client/src/index.ts');
 let escapeBlocked = false;
 try {
   resolveWorkspacePath('../secret.txt', '/tmp/some-other-repo');

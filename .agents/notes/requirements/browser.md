@@ -3,7 +3,7 @@
 Status: partial (PRD §5.9); open gaps: buffered transport (no
 streaming), blob URLs, and some download interception. A companion
 browser extension is later direction. Panel id `browser` in the
-`PANEL_IDS` registry (`src/lib/layout/panel-ids.ts`).
+`PANEL_IDS` registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 

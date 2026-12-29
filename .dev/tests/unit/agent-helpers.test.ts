@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { conversationAutoTitle } from '../../../src/server/agent/conversation-auto-title';
-import { firstTextPart } from '../../../src/server/agent/first-text-part';
-import { gatewayHeaders } from '../../../src/server/agent/gateway-headers';
-import { litellmBaseUrl } from '../../../src/server/agent/litellm-base-url';
-import { serializeConversation } from '../../../src/server/agent/serialize-conversation';
+import { conversationAutoTitle } from '../../../packages/server/src/agent/conversation-auto-title';
+import { firstTextPart } from '../../../packages/server/src/agent/first-text-part';
+import { gatewayHeaders } from '../../../packages/server/src/agent/gateway-headers';
+import { litellmBaseUrl } from '../../../packages/server/src/agent/litellm-base-url';
+import { serializeConversation } from '../../../packages/server/src/agent/serialize-conversation';
 
 describe('agent helpers', () => {
   test('litellmBaseUrl strips trailing slashes and defaults to loopback', () => {

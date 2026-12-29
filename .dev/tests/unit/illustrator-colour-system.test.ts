@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { paintBaseColor, usedColors } from '../../../src/lib/illustrator/appearance';
+import {
+  paintBaseColor,
+  usedColors,
+} from '../../../packages/client/src/lib/illustrator/appearance';
 import {
   colorValues,
   colourVariations,
@@ -27,7 +30,7 @@ import {
   setSwatchOptions,
   sortSwatches,
   webSafeHex,
-} from '../../../src/lib/illustrator/colour-system';
+} from '../../../packages/client/src/lib/illustrator/colour-system';
 import {
   createDocument,
   fillItem,
@@ -35,7 +38,7 @@ import {
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 
 const rect = (id: string, color: string, x = 0): VectorNode =>
   ({

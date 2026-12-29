@@ -10,7 +10,10 @@ import path from 'node:path';
  * shipped rules and assert the cursor each surface class resolves to.
  */
 const root = path.join(import.meta.dir, '../../..');
-const css = readFileSync(path.join(root, 'src/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  '',
+);
 
 /** Cursor declared by the rule whose selector list contains `selector`. */
 function cursorFor(selector: string): string {
@@ -57,7 +60,10 @@ describe('cursor affordances', () => {
     // pointer-events-none on a natively disabled control hides the
     // not-allowed cursor entirely; the disabled state itself already
     // blocks activation, so the shared primitives must not suppress it.
-    for (const file of ['src/components/ui/button.tsx', 'src/components/ui/input.tsx']) {
+    for (const file of [
+      'packages/client/src/components/ui/button.tsx',
+      'packages/client/src/components/ui/input.tsx',
+    ]) {
       const source = readFileSync(path.join(root, file), 'utf8');
       expect(source).toContain('disabled:cursor-not-allowed');
     }

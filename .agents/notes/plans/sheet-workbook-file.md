@@ -34,7 +34,7 @@ Backstage. Stacked on slice 5 (`agent/sheet-parity-slice5`).
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`, all optional with defaults so existing
+Model (`packages/client/src/lib/sheet-model.ts`, all optional with defaults so existing
 snapshots parse unchanged):
 
 ```ts
@@ -46,12 +46,12 @@ customProperties: [{ name, type: 'text'|'number'|'date'|'boolean', value }]
 final: boolean (default false)
 ```
 
-Pure engine `src/lib/sheet-workbook-file.ts` (one concern, unit-tested):
+Pure engine `packages/client/src/lib/sheet-workbook-file.ts` (one concern, unit-tested):
 `inspectWorkbook`, `removePersonalInfo`, `checkAccessibility`,
 `checkCompatibility`, `validateCustomProperties`. Server procedures in
-`src/server/sheet.ts` (auto-MCP): `sheet.inspect`, `sheet.accessibility`,
+`packages/server/src/sheet.ts` (auto-MCP): `sheet.inspect`, `sheet.accessibility`,
 `sheet.compatibility`, `sheet.removePersonalInfo`, `sheet.setFinal`,
-`sheet.saveAs`. Panel: `src/components/sheet/sheet-file-section.tsx`
+`sheet.saveAs`. Panel: `packages/client/src/components/sheet/sheet-file-section.tsx`
 sidebar section (properties editor, custom properties, final toggle,
 inspect/accessibility/compatibility reports, Save As name field).
 i18n EN/CS/SK under `sheet.file.*`.

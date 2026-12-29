@@ -9,7 +9,7 @@ import {
   pixFmtHasAlpha,
   VIDEO_CODECS,
   videoCodecPlan,
-} from '../../../src/lib/video-codecs';
+} from '../../../packages/client/src/lib/video-codecs';
 
 describe('video codecs (slice 38, §3)', () => {
   test('catalogue covers every §3 codec family', () => {

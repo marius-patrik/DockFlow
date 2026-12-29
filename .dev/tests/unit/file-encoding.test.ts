@@ -4,7 +4,7 @@ import {
   detectFileEncoding,
   encodeFileContent,
   FILE_ENCODINGS,
-} from '../../../src/server/file-encoding';
+} from '../../../packages/server/src/file-encoding';
 
 describe('file encoding codec', () => {
   test('every supported encoding round-trips Slovak text', () => {

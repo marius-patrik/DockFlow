@@ -1,0 +1,271 @@
+import { readFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { sshHosts, userActiveHost } from '@dockflow/client/db/schema';
+import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
+import { TRPCError } from '@trpc/server';
+import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { activeHost, hostInfo } from './hosts/active-host';
+import {
+  clearHostCredential,
+  getHostCredential,
+  setHostCredential,
+} from './hosts/credential-session';
+import { parseSshConfig } from './hosts/parse-ssh-config';
+import { listPortForwards, startPortForward, stopPortForward } from './hosts/port-forwards';
+import { runOnHost } from './hosts/run-on-host';
+import { shellQuote } from './hosts/ssh-args';
+import { hostProcedure, requireDb, t } from './procedure';
+
+const hostInput = z.object({
+  name: z.string().min(1).max(80),
+  hostname: z.string().min(1).max(255),
+  username: z.string().max(80).nullable().optional(),
+  port: z.number().int().min(1).max(65535).default(22),
+  identityFile: z.string().max(500).nullable().optional(),
+  proxyJump: z.string().max(255).nullable().optional(),
+  defaultPath: z.string().max(1000).nullable().optional(),
+  authMethod: z
+    .enum(['agent', 'identity-file', 'keychain-key', 'keychain-password'])
+    .default('agent'),
+  credentialItemId: z.string().max(200).nullable().optional(),
+});
+
+async function ownedHost(userId: string, id: number): Promise<HostInfo> {
+  const db = requireDb();
+  const [row] = await db
+    .select()
+    .from(sshHosts)
+    .where(and(eq(sshHosts.id, id), eq(sshHosts.userId, userId)))
+    .limit(1);
+  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Host not found' });
+  return hostInfo(row);
+}
+
+async function resolveHost(userId: string, hostId?: 'local' | number): Promise<HostInfo> {
+  if (hostId === 'local') return LOCAL_HOST;
+  if (typeof hostId === 'number') return ownedHost(userId, hostId);
+  return activeHost(userId);
+}
+
+const credentialFor = (userId: string, host: HostInfo) =>
+  typeof host.id === 'number' ? getHostCredential(userId, host.id) : null;
+
+const hostIdInput = z.union([z.literal('local'), z.number().int().positive()]).optional();
+
+/** SSH host registry + transport (.agents/notes/plans/ssh-hosts.md). */
+export const hostsRouter = t.router({
+  list: hostProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const rows = await db.select().from(sshHosts).where(eq(sshHosts.userId, ctx.session.user.id));
+    const active = await activeHost(ctx.session.user.id);
+    return { hosts: [LOCAL_HOST, ...rows.map(hostInfo)], activeId: active.id };
+  }),
+  active: hostProcedure.query(async ({ ctx }) => activeHost(ctx.session.user.id)),
+  create: hostProcedure.input(hostInput).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    const [row] = await db
+      .insert(sshHosts)
+      .values({ userId: ctx.session.user.id, source: 'manual', ...input })
+      .returning();
+    return hostInfo(row!);
+  }),
+  update: hostProcedure
+    .input(hostInput.extend({ id: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const { id, ...values } = input;
+      const [row] = await db
+        .update(sshHosts)
+        .set({ ...values, updatedAt: new Date() })
+        .where(and(eq(sshHosts.id, id), eq(sshHosts.userId, ctx.session.user.id)))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Host not found' });
+      return hostInfo(row);
+    }),
+  delete: hostProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await db
+        .delete(sshHosts)
+        .where(and(eq(sshHosts.id, input.id), eq(sshHosts.userId, ctx.session.user.id)));
+      return { ok: true };
+    }),
+  importSshConfig: hostProcedure.mutation(async ({ ctx }) => {
+    const db = requireDb();
+    const configPath = path.join(os.homedir(), '.ssh', 'config');
+    let text: string;
+    try {
+      text = await readFile(configPath, 'utf8');
+    } catch {
+      throw new TRPCError({ code: 'NOT_FOUND', message: `No ssh config at ${configPath}` });
+    }
+    const parsed = parseSshConfig(text);
+    const existing = await db
+      .select()
+      .from(sshHosts)
+      .where(eq(sshHosts.userId, ctx.session.user.id));
+    let imported = 0;
+    for (const entry of parsed) {
+      const values = {
+        userId: ctx.session.user.id,
+        name: entry.alias,
+        hostname: entry.hostname,
+        username: entry.username,
+        port: entry.port,
+        identityFile: entry.identityFile,
+        proxyJump: entry.proxyJump,
+        sshAlias: entry.alias,
+        source: 'ssh-config',
+        updatedAt: new Date(),
+      };
+      const match = existing.find((row) => row.sshAlias === entry.alias);
+      if (match) await db.update(sshHosts).set(values).where(eq(sshHosts.id, match.id));
+      else await db.insert(sshHosts).values(values);
+      imported++;
+    }
+    return { imported, aliases: parsed.map((entry) => entry.alias) };
+  }),
+  test: hostProcedure.input(z.object({ hostId: hostIdInput })).mutation(async ({ ctx, input }) => {
+    const host = await resolveHost(ctx.session.user.id, input.hostId);
+    const started = Date.now();
+    const result = await runOnHost(host, 'uname -a; hostname; pwd', {
+      timeoutMs: 15_000,
+      credential: credentialFor(ctx.session.user.id, host),
+    });
+    return {
+      ok: result.exitCode === 0,
+      latencyMs: Date.now() - started,
+      output: result.stdout.trim(),
+      error: result.exitCode === 0 ? null : result.stderr.trim() || `exit ${result.exitCode}`,
+    };
+  }),
+  setActive: hostProcedure
+    .input(z.object({ hostId: z.union([z.literal('local'), z.number().int().positive()]) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      if (input.hostId !== 'local') await ownedHost(ctx.session.user.id, input.hostId);
+      const hostId = input.hostId === 'local' ? null : input.hostId;
+      await db
+        .insert(userActiveHost)
+        .values({ userId: ctx.session.user.id, hostId, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: userActiveHost.userId,
+          set: { hostId, updatedAt: new Date() },
+        });
+      // LSP sessions belong to a host; switching tears the old ones down.
+      const { stopSessionsForUserExcept } = await import('./lsp/host');
+      await stopSessionsForUserExcept(ctx.session.user.id, input.hostId);
+      return { activeId: input.hostId };
+    }),
+  exec: hostProcedure
+    .input(
+      z.object({
+        hostId: hostIdInput,
+        command: z.string().min(1).max(8000),
+        timeoutMs: z.number().int().min(1000).max(120_000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const host = await resolveHost(ctx.session.user.id, input.hostId);
+      return runOnHost(host, input.command, {
+        timeoutMs: input.timeoutMs,
+        credential: credentialFor(ctx.session.user.id, host),
+      });
+    }),
+  listDir: hostProcedure
+    .input(z.object({ hostId: hostIdInput, path: z.string().max(1000).default('.') }))
+    .query(async ({ ctx, input }) => {
+      const host = await resolveHost(ctx.session.user.id, input.hostId);
+      const dir = input.path === '.' && host.defaultPath ? host.defaultPath : input.path;
+      const result = await runOnHost(
+        host,
+        `ls -la -- ${shellQuote(dir)} 2>/dev/null || ls -la ${shellQuote(dir)}`,
+      );
+      if (result.exitCode !== 0)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: result.stderr.trim() });
+      return { path: dir, listing: result.stdout };
+    }),
+  readFile: hostProcedure
+    .input(z.object({ hostId: hostIdInput, path: z.string().min(1).max(1000) }))
+    .query(async ({ ctx, input }) => {
+      if (/(^|\/)\.env(\.|$)/.test(input.path) && !input.path.endsWith('.env.example'))
+        throw new TRPCError({ code: 'FORBIDDEN', message: '.env files are not readable' });
+      const host = await resolveHost(ctx.session.user.id, input.hostId);
+      const result = await runOnHost(host, `head -c 1048576 -- ${shellQuote(input.path)} | base64`);
+      if (result.exitCode !== 0)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: result.stderr.trim() });
+      return { path: input.path, base64: result.stdout.replaceAll(/\s/g, '') };
+    }),
+  writeFile: hostProcedure
+    .input(
+      z.object({
+        hostId: hostIdInput,
+        path: z.string().min(1).max(1000),
+        base64: z.string().max(8 * 1024 * 1024),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const host = await resolveHost(ctx.session.user.id, input.hostId);
+      const result = await runOnHost(host, `base64 -d > ${shellQuote(input.path)}`, {
+        stdin: input.base64,
+      });
+      if (result.exitCode !== 0)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: result.stderr.trim() });
+      return { ok: true };
+    }),
+  setCredential: hostProcedure
+    .input(
+      z.object({
+        hostId: z.number().int().positive(),
+        kind: z.enum(['key', 'password']),
+        secret: z.string().min(1).max(20000),
+        passphrase: z.string().max(1000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ownedHost(ctx.session.user.id, input.hostId);
+      setHostCredential(ctx.session.user.id, input.hostId, {
+        kind: input.kind,
+        secret: input.secret,
+        passphrase: input.passphrase,
+      });
+      return { ok: true, expiresInMinutes: 15 };
+    }),
+  clearCredential: hostProcedure
+    .input(z.object({ hostId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      clearHostCredential(ctx.session.user.id, input.hostId);
+      return { ok: true };
+    }),
+  credentialStatus: hostProcedure
+    .input(z.object({ hostId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => ({
+      present: Boolean(getHostCredential(ctx.session.user.id, input.hostId)),
+    })),
+  forwardStart: hostProcedure
+    .input(
+      z.object({
+        hostId: z.number().int().positive(),
+        localPort: z.number().int().min(1024).max(65535),
+        remoteHost: z.string().min(1).max(255).default('127.0.0.1'),
+        remotePort: z.number().int().min(1).max(65535),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const host = await ownedHost(ctx.session.user.id, input.hostId);
+      return startPortForward(
+        ctx.session.user.id,
+        host,
+        input.localPort,
+        input.remoteHost,
+        input.remotePort,
+      );
+    }),
+  forwardStop: hostProcedure
+    .input(z.object({ id: z.string().max(200) }))
+    .mutation(async ({ ctx, input }) => ({ ok: stopPortForward(ctx.session.user.id, input.id) })),
+  forwardList: hostProcedure.query(async ({ ctx }) => listPortForwards(ctx.session.user.id)),
+});

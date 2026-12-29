@@ -24,7 +24,7 @@ order: session present; GitHub device-flow connection row (or linked
 GitHub account); LiteLLM gateway reachable (`fetchGatewayModels`, 1.5 s
 cap) and a provider key present in server env (presence only, names
 from `.dev/ops/litellm/config.yaml`); Scramjet assets present on disk
-(`public/scramjet/sw.js` + `inject.js`); keychain vault row for the
+(`packages/client/assets/scramjet/sw.js` + `inject.js`); keychain vault row for the
 account; newest file under `data/backups/` (mtime) when present;
 social providers configured (`configuredProviders`).
 
@@ -40,7 +40,7 @@ staleTime 30 s).
   badge = attention count; click opens the same checklist in a dialog.
   Shell-layout v5 migration appends it once to saved layouts.
 - `sync-status` shell element (status bar by default, movable):
-  saved / syncing / offline / conflict from `src/lib/sync-status.ts`.
+  saved / syncing / offline / conflict from `packages/client/src/lib/sync-status.ts`.
   Layout + settings save queues report start/success/failure; a
   `CONFLICT` tRPC error maps to conflict, other failures to offline.
   Browser online/offline events feed the same store. Shell-layout v6

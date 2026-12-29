@@ -4,7 +4,7 @@ import {
   foldText,
   mergeCatalogueTracks,
   searchCatalogue,
-} from '../../src/server/music-catalogue';
+} from '../../packages/server/src/music-catalogue';
 
 function assert(condition: unknown, label: string) {
   if (!condition) throw new Error(`music smoke failed: ${label}`);

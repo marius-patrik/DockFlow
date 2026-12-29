@@ -31,21 +31,21 @@ Form follows function.
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`), defaulted so old saves stay valid:
+Model (`packages/client/src/lib/sheet-model.ts`), defaulted so old saves stay valid:
 
 ```ts
 worksheet.showFormulas: boolean        // default false
 workbook.watches: { sheetId, ref }[]   // default [], max 256
 ```
 
-Engine (`src/server/sheet-audit.ts`, over SheetWorkbook + the
+Engine (`packages/server/src/sheet-audit.ts`, over SheetWorkbook + the
 existing parser/calculator): `tracePrecedents`, `traceDependents`,
 `errorCheck` (findings + cycles), `evaluateSteps`, `watchRows`,
 `addWatch`, `removeWatch`, `setShowFormulas`, `directPrecedents`
 (range-capped, defined-name resolving), `parseAuditRef`
 (`Sheet1!B2`, quoted sheet names, `$` refs).
 
-Procedures (`src/server/sheet-audit-procedures.ts`, spread into the
+Procedures (`packages/server/src/sheet-audit-procedures.ts`, spread into the
 sheet router, auto-MCP): `tracePrecedents`, `traceDependents`,
 `errorCheck`, `evaluateFormulaSteps`, `watches`, `addWatch`,
 `removeWatch`, `setShowFormulas`.

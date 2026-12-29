@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { markSurfaceIntroSeen } from '../../../src/lib/surface-intro/mark-surface-intro-seen';
-import { parseSeenSurfaceIntros } from '../../../src/lib/surface-intro/parse-seen-surface-intros';
+import { markSurfaceIntroSeen } from '../../../packages/client/src/lib/surface-intro/mark-surface-intro-seen';
+import { parseSeenSurfaceIntros } from '../../../packages/client/src/lib/surface-intro/parse-seen-surface-intros';
 
 describe('surface intro seen state', () => {
   test('parses known ids in canonical order, deduped', () => {

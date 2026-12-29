@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { parseSiteZoom } from '../../../src/lib/browser-zoom/parse-site-zoom';
-import { recordSiteZoom } from '../../../src/lib/browser-zoom/record-site-zoom';
-import { resolveSiteZoom } from '../../../src/lib/browser-zoom/resolve-site-zoom';
-import { siteOrigin } from '../../../src/lib/browser-zoom/site-origin';
+import { parseSiteZoom } from '../../../packages/client/src/lib/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '../../../packages/client/src/lib/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '../../../packages/client/src/lib/browser-zoom/resolve-site-zoom';
+import { siteOrigin } from '../../../packages/client/src/lib/browser-zoom/site-origin';
 
 describe('per-site browser zoom', () => {
   test('origin is scheme + host + port, web pages only', () => {

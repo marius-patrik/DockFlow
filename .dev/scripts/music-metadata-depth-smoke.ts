@@ -6,11 +6,11 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { normalizeExtendedMetadata } from '../../src/lib/music-metadata-depth';
-import { extractEmbeddedArtwork } from '../../src/server/music/artwork-store';
-import { OBJECTS_DIR } from '../../src/server/music/music-store-constants';
-import { probeAudio } from '../../src/server/music/probe-audio';
-import { runCommand } from '../../src/server/music/run-command';
+import { normalizeExtendedMetadata } from '../../packages/client/src/lib/music-metadata-depth';
+import { extractEmbeddedArtwork } from '../../packages/server/src/music/artwork-store';
+import { OBJECTS_DIR } from '../../packages/server/src/music/music-store-constants';
+import { probeAudio } from '../../packages/server/src/music/probe-audio';
+import { runCommand } from '../../packages/server/src/music/run-command';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -19,7 +19,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 process.env.DATABASE_URL ??= 'postgres://smoke:smoke@127.0.0.1:5432/smoke';
-const { remuxTrack } = await import('../../src/server/music/metadata-depth-procedures');
+const { remuxTrack } = await import('../../packages/server/src/music/metadata-depth-procedures');
 
 const dir = '/tmp/music-metadata-depth-smoke';
 await rm(dir, { recursive: true, force: true });

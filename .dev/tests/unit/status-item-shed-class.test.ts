@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { statusItemShedClass } from '../../../src/lib/status-item-shed-class';
+import { statusItemShedClass } from '../../../packages/client/src/lib/status-item-shed-class';
 
 describe('statusItemShedClass', () => {
   test('lowest priority sheds first, highest survives longest', () => {

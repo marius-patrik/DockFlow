@@ -17,7 +17,7 @@ in-panel bars. Plan + contract: `.agents/notes/plans/global-toolbar.md`.
 
 ## Decision
 
-One component, `GlobalToolbar` (`src/components/GlobalToolbar.tsx`),
+One component, `GlobalToolbar` (`packages/client/src/components/GlobalToolbar.tsx`),
 rendered by the `toolbar-actions` shell-layout element (id kept for
 persisted layouts, label "Global toolbar"). It sits at the right of
 the titlebar in the default layout and in every built-in profile, and
@@ -28,12 +28,12 @@ icon buttons with `Tip` tooltips, separators, checked = pressed state,
 submenu dropdowns, measured overflow into a "More actions" menu, and
 `general.toolbarLabels` (icons | icons-labels, theme-stack managed).
 
-Two contribution layers merge in `src/lib/toolbar.ts`:
+Two contribution layers merge in `packages/client/src/lib/toolbar.ts`:
 
 - Panel layer: `useToolbarContributions(panelId, …)` — the active
   panel's `actions` (toolbar), `menus`, `context`, `status`.
 - Focused-target layer: `useToolbarFocus({ panelId, key, type, label,
-  actions })` (`src/lib/toolbar-focus.ts`) from the component owning
+  actions })` (`packages/client/src/lib/toolbar-focus.ts`) from the component owning
   selection state. One target at a time (most recent identity wins),
   cleaned up on unmount/clear, invisible while its panel is inactive.
   Focused actions render first; an id in both layers renders once,

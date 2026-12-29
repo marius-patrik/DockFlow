@@ -66,7 +66,7 @@ export interface ArtefactFinding {
 /** Alias kept for the `find*`/`check*` API family; same shape. */
 export type MergeArtefactFinding = ArtefactFinding;
 
-export const WHATS_NEW_PATH = 'src/lib/help/whats-new.ts';
+export const WHATS_NEW_PATH = 'packages/client/src/lib/help/whats-new.ts';
 /** Entries live in part files under whats-new/ since the god-file split;
  * whats-new.ts only spreads them. Both are checked. */
 export const isWhatsNewPath = (relPath: string) =>

@@ -16,7 +16,7 @@ while another stays comfortable, whatever the global/surface presets say.
   `appearance.densityStatusbar`, `appearance.densityMain`.
   Values `inherit | compact | comfortable | spacious`; junk inherits.
   Profiles ship them as data like the surface densities.
-- Engine: `src/lib/density/resolve-region-density.ts` —
+- Engine: `packages/client/src/lib/density/resolve-region-density.ts` —
   `DENSITY_REGIONS`, `regionDensityKey`, `resolveRegionDensity`
   (reuses the §J `SurfaceDensity` type/resolver semantics).
 - Stamping: `applySettings` writes

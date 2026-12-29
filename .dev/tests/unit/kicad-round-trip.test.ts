@@ -8,7 +8,7 @@ import {
   semanticDiff,
   svgStructureDiff,
   upgradeReport,
-} from '../../../src/lib/kicad/round-trip';
+} from '../../../packages/client/src/lib/kicad/round-trip';
 
 describe('kicad round-trip fidelity (§14)', () => {
   test('detects every file kind, version and KiCad major', () => {

@@ -4,7 +4,7 @@ Status: built 2026-12-27 (parity 317 checked / 472 open); partials
 below remain open. No new dependencies, no profile special cases.
 
 Word section system for the Document panel: one shared engine
-(`src/lib/document/sections.ts`), a `sectionBreak` block atom in the
+(`packages/client/src/lib/document/sections.ts`), a `sectionBreak` block atom in the
 editor, Layout → Breaks controls, and `document.sections.*` tRPC
 procedures (auto-projected to MCP).
 
@@ -45,7 +45,7 @@ procedures (auto-projected to MCP).
   section-start page break (`next-page`/`even-page`/`odd-page`;
   continuous emits no break, only the column change).
 
-## Engine (`src/lib/document/sections.ts`)
+## Engine (`packages/client/src/lib/document/sections.ts`)
 
 Pure, junk-tolerant: `normalizeSectionProperties`,
 `collectSections(doc, baseSetup)` (index, start type, block range,

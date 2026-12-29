@@ -49,7 +49,7 @@ exclude / blame) branches.
 
 ## Pure engines
 
-`src/lib/workbench-options/` gains one-function-per-file resolvers:
+`packages/client/src/lib/workbench-options/` gains one-function-per-file resolvers:
 `resolve-menu-bar-visibility`, `resolve-tree-expand-mode`,
 `resolve-incremental-naming`, and `incremental-name` (simple-mode
 prefill + uniquify). Junk/missing values resolve to the stock

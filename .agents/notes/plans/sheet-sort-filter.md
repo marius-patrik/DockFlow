@@ -31,7 +31,7 @@ cases.
 
 ## Contract
 
-Pure engine `src/lib/sheet-sort-filter.ts` over `SheetWorkbook`
+Pure engine `packages/client/src/lib/sheet-sort-filter.ts` over `SheetWorkbook`
 (server-side processing rule: procedures run it; the panel renders
 options and applies the returned workbook):
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   defaultStrip,
   evaluateSequencer,
@@ -8,8 +8,8 @@ import {
   sequencerPlan,
   snapFrame,
   sourceFrameAt,
-} from '../../../src/lib/blender/sequencer';
-import { applySequencerOperator } from '../../../src/lib/blender/sequencer-operators';
+} from '../../../packages/client/src/lib/blender/sequencer';
+import { applySequencerOperator } from '../../../packages/client/src/lib/blender/sequencer-operators';
 
 describe('blender video sequencer', () => {
   test('normalize repairs junk and defaults strips', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { ACCENT_PRESETS } from '../../../src/lib/accessibility/accent-presets';
-import { resolveAccentPreset } from '../../../src/lib/accessibility/resolve-accent-preset';
-import { resolveFontSize } from '../../../src/lib/accessibility/resolve-font-size';
+import { ACCENT_PRESETS } from '../../../packages/client/src/lib/accessibility/accent-presets';
+import { resolveAccentPreset } from '../../../packages/client/src/lib/accessibility/resolve-accent-preset';
+import { resolveFontSize } from '../../../packages/client/src/lib/accessibility/resolve-font-size';
 
 describe('colour-blind-safe accent presets', () => {
   test('every preset is an Okabe-Ito hex, custom is null', () => {

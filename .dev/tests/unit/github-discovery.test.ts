@@ -8,7 +8,7 @@ import {
   topicSearchQuery,
   trendingQuery,
   validatePinnedSelection,
-} from '../../../src/lib/github-discovery';
+} from '../../../packages/client/src/lib/github-discovery';
 
 describe('github discovery', () => {
   test('trending query windows + language', () => {

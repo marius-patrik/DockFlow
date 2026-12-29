@@ -2,7 +2,7 @@
 
 Contract for the §18 Forms P0 remainder in `.agents/notes/requirements/ux.md`
 ("Remaining: the long tail of smaller forms"), after phase 30 built
-the shared `FormErrorSummary`/`RequiredMark` + `src/lib/form-errors/`
+the shared `FormErrorSummary`/`RequiredMark` + `packages/client/src/lib/form-errors/`
 engine and phases 31/45/46/47 adopted it elsewhere. This wave
 touches none of those files.
 

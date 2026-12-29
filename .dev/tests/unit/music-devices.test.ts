@@ -14,7 +14,7 @@ import {
   normalizeDeviceState,
   normalizeTransferPayload,
   sortDevices,
-} from '../../../src/lib/music-devices';
+} from '../../../packages/client/src/lib/music-devices';
 
 function record(partial: Partial<MusicDeviceRecord> = {}): MusicDeviceRecord {
   return {

@@ -10,7 +10,9 @@
     "noEmit": true,
     "resolveJsonModule": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./packages/client/src/*"],
+      "@dockflow/client/*": ["./packages/client/src/*"],
+      "@dockflow/server/*": ["./packages/server/src/*"]
     },
     "skipLibCheck": true,
     "strict": true,
@@ -20,6 +22,9 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", ".dev/scripts", ".dev/tests", "rsbuild.config.ts", "drizzle.config.ts"],
-  "exclude": ["src/components/hairline", "src/components/react-bits"]
+  "include": ["packages", ".dev/scripts", ".dev/tests", "rsbuild.config.ts", "drizzle.config.ts"],
+  "exclude": [
+    "packages/client/src/components/hairline",
+    "packages/client/src/components/react-bits"
+  ]
 }

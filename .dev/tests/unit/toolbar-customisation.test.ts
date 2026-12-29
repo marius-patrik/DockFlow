@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { applyToolbarCustomisation } from '../../../src/lib/toolbar-customisation/apply-toolbar-customisation';
-import { moveToolbarAction } from '../../../src/lib/toolbar-customisation/move-toolbar-action';
-import { resolveToolbarCustomisation } from '../../../src/lib/toolbar-customisation/resolve-toolbar-customisation';
-import { toggleToolbarActionHidden } from '../../../src/lib/toolbar-customisation/toggle-toolbar-action-hidden';
+import { applyToolbarCustomisation } from '../../../packages/client/src/lib/toolbar-customisation/apply-toolbar-customisation';
+import { moveToolbarAction } from '../../../packages/client/src/lib/toolbar-customisation/move-toolbar-action';
+import { resolveToolbarCustomisation } from '../../../packages/client/src/lib/toolbar-customisation/resolve-toolbar-customisation';
+import { toggleToolbarActionHidden } from '../../../packages/client/src/lib/toolbar-customisation/toggle-toolbar-action-hidden';
 
 const actions = [{ id: 'save' }, { id: 'undo' }, { id: 'redo' }, { id: 'find' }];
 

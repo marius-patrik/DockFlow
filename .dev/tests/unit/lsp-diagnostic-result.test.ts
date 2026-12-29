@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizeDiagnosticResult } from '@/server/lsp/normalize-diagnostic-result';
-import { lspWebSocketHandlers } from '@/server/lsp/websocket';
+import { normalizeDiagnosticResult } from '@dockflow/server/lsp/normalize-diagnostic-result';
+import { lspWebSocketHandlers } from '@dockflow/server/lsp/websocket';
 
 /**
  * Monaco's ModelDiagnosticProvider dereferences report.kind unguarded;

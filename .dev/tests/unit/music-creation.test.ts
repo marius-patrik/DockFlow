@@ -8,7 +8,7 @@ import {
   mixtapeFfmetadata,
   planClip,
   planMixtape,
-} from '../../../src/lib/music-creation';
+} from '../../../packages/client/src/lib/music-creation';
 
 describe('planClip', () => {
   test('ringtone caps at 40s', () => {

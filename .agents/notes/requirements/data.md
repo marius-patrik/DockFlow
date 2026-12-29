@@ -4,7 +4,7 @@ Status: partial (PRD §5.6), parity 33/191 in the requirements
 checklist; open gaps: live verification against a real
 MySQL/MariaDB server, and the database-foundations wiring programme
 that runs after TODO zero. Panel id `data` in the `PANEL_IDS`
-registry (`src/lib/layout/panel-ids.ts`).
+registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 

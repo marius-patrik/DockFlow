@@ -5,7 +5,7 @@ import {
   searchMenuItems,
   VIDEO_MENU_ITEMS,
   VIDEO_MENUS,
-} from '../../../src/lib/video-menus';
+} from '../../../packages/client/src/lib/video-menus';
 
 describe('video menus (§33)', () => {
   test('eight VLC menus, every item has section + command, ids unique', () => {

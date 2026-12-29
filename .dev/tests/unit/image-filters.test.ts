@@ -4,14 +4,14 @@ import {
   FILTER_GROUPS,
   filterCatalogueSummary,
   searchFilters,
-} from '../../../src/lib/image-filter-catalogue';
-import { GALLERY_FILTER_IDS } from '../../../src/server/image-filter-gallery';
+} from '../../../packages/client/src/lib/image-filter-catalogue';
+import { GALLERY_FILTER_IDS } from '../../../packages/server/src/image-filter-gallery';
 import {
   referenceImage,
   verifyFilter,
   verifyFilters,
-} from '../../../src/server/image-filter-verification';
-import { applyFilterRaw } from '../../../src/server/image-filters';
+} from '../../../packages/server/src/image-filter-verification';
+import { applyFilterRaw } from '../../../packages/server/src/image-filters';
 
 describe('image filter catalogue (§35)', () => {
   test('115 filters in 14 groups, unique ids, defaults on every entry', () => {

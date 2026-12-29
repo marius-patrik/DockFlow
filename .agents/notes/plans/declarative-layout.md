@@ -1,6 +1,6 @@
 # Declarative layout JSON — plan & contract
 
-Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `src/lib/declarative-layout/`, unit-tested) and slice 2 whole-shell tree landed (`whole-shell-layout-document.ts`: sidebar/secondary splits, pinned placements, inset/full bars, floating omnibar/dock, overlay layer, placement settings as recorded migration seeds, hidden surfaces detached losslessly). Remaining renderer/profiles/edit-mode work is PLAN TODO rows. The maintainer: "the layout should also be a json
+Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `packages/client/src/lib/declarative-layout/`, unit-tested) and slice 2 whole-shell tree landed (`whole-shell-layout-document.ts`: sidebar/secondary splits, pinned placements, inset/full bars, floating omnibar/dock, overlay layer, placement settings as recorded migration seeds, hidden surfaces detached losslessly). Remaining renderer/profiles/edit-mode work is PLAN TODO rows. The maintainer: "the layout should also be a json
 file allowing its composition to be fully declarable with the app just
 having the elements its made from."
 
@@ -19,7 +19,7 @@ different arrangement, it is a different tree, never a code branch
 (no-profile-special-cases rule, enforced by the existing grep gate).
 
 Today only three regions are declarative (`general.shellLayout` v8:
-titlebar / statusbar / sidebar element lists, `src/lib/shell-layout.ts`).
+titlebar / statusbar / sidebar element lists, `packages/client/src/lib/shell-layout.ts`).
 The rest of the composition is hardcoded or encoded indirectly in
 placement settings: sidebar side/width/collapsed, pinned placement
 (sidebar list vs activity bar vs floating dock vs edge dock), secondary
@@ -107,7 +107,7 @@ Rules:
   by the renderer, re-render on change. Anything richer is a new element
   or a new prop, i.e. a general capability.
 - **`when` clauses** reuse the keybinding when-clause language/context
-  keys (`src/lib/keybindings.ts`): `"sidebarVisible"`,
+  keys (`packages/client/src/lib/keybindings.ts`): `"sidebarVisible"`,
   `"activePanel == 'editor'"`, `"width < 900"`. One language everywhere.
 - **Breakpoint variants** replace today's imperative narrow-width
   collapsing (right sidebar -> icon rail, status bar shedding items):
@@ -127,7 +127,7 @@ Rules:
 ## Element registry (the app's side of the contract)
 
 One registry is the single source for renderer, edit mode, validation,
-docs and MCP. Extends today's `SHELL_ELEMENTS` (`src/lib/shell-layout.ts`):
+docs and MCP. Extends today's `SHELL_ELEMENTS` (`packages/client/src/lib/shell-layout.ts`):
 
 ```ts
 interface ElementDef {

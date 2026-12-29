@@ -20,7 +20,7 @@ import {
   sketchHealth,
   snapCandidates,
   trimExtendLine,
-} from '../../../src/lib/cad/sketch-geometry';
+} from '../../../packages/client/src/lib/cad/sketch-geometry';
 
 const close = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
 

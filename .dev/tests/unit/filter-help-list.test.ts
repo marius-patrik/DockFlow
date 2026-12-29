@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { filterHelpList } from '../../../src/lib/help/filter-help-list';
+import { filterHelpList } from '../../../packages/client/src/lib/help/filter-help-list';
 
 const entries = [
   { title: 'Průzkumník files', surface: 'Explorer', date: '2026-12-20' },

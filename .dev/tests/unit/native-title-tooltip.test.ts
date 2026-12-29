@@ -73,7 +73,7 @@ describe('native title= tooltips', () => {
 
   test('no native title= tooltip in src (vendor dirs excluded)', () => {
     const offenders: string[] = [];
-    for (const file of tsxFiles(path.join(root, 'src'))) {
+    for (const file of tsxFiles(path.join(root, 'packages/client/src'))) {
       const tags = nativeTitleTags(readFileSync(file, 'utf8'));
       if (tags.length) offenders.push(`${path.relative(root, file)}: ${tags.join(', ')}`);
     }

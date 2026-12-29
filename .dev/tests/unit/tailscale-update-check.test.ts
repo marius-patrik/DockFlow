@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTailscaleUpdateCheck } from '../../../src/lib/tailscale/parse-update-check';
-import { resolveTailscaleUpdateAction } from '../../../src/lib/tailscale/resolve-update-action';
+import { parseTailscaleUpdateCheck } from '../../../packages/client/src/lib/tailscale/parse-update-check';
+import { resolveTailscaleUpdateAction } from '../../../packages/client/src/lib/tailscale/resolve-update-action';
 
 describe('tailscale update check', () => {
   test('already latest', () => {

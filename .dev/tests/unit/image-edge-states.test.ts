@@ -15,15 +15,15 @@ import {
   parsePsdHeader,
   saveFailurePlan,
   searchEdgeCases,
-} from '../../../src/lib/image-edge-states';
-import { createDocument, savePsd } from '../../../src/server/image-core';
+} from '../../../packages/client/src/lib/image-edge-states';
+import { createDocument, savePsd } from '../../../packages/server/src/image-core';
 import {
   conflictPlanForDocs,
   edgeProbe,
   healthReport,
   recoverOpen,
   verifyEdgeStates,
-} from '../../../src/server/image-edge-states';
+} from '../../../packages/server/src/image-edge-states';
 
 describe('image edge-state catalogue (§39)', () => {
   test('cases cover the §39 surface, every case offers choices', () => {

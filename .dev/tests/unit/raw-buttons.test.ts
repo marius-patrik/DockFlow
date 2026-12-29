@@ -8,7 +8,7 @@ describe('canonical buttons', () => {
   test('every app button renders through the canonical Button component', () => {
     const offenders: string[] = [];
     let canonical = 0;
-    for (const file of globSync('src/**/*.tsx', { cwd: root })) {
+    for (const file of globSync('packages/client/src/**/*.tsx', { cwd: root })) {
       // Vendor UI is lint-exempt and owns its primitives; the canonical
       // Button itself wraps the Base UI primitive.
       if (file.includes('components/hairline/') || file.includes('components/react-bits/')) {

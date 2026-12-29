@@ -40,10 +40,10 @@ modified `#1b81a8`, added `#487e02`, deleted `#f14c4c`; minimap
 `#1f1f1f`, minimap slider `#79797933`; hover/suggest widget `#252526`,
 suggest selected `#04395e`.
 
-Each new var is registered in `src/lib/theme-registry.ts` (Editor group)
+Each new var is registered in `packages/client/src/lib/theme-registry.ts` (Editor group)
 with stock dark/light defaults aliasing the replaced derivation, and
-declared in `src/index.css` dark + light blocks. The Monaco palette
-(`src/lib/monaco-theme-palette.ts`) exposes them; theme builders consume
+declared in `packages/client/src/index.css` dark + light blocks. The Monaco palette
+(`packages/client/src/lib/monaco-theme-palette.ts`) exposes them; theme builders consume
 the palette fields instead of inline derivations for these keys.
 
 ## Verification

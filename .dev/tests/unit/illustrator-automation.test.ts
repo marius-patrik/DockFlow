@@ -11,14 +11,14 @@ import {
   playAction,
   runScript,
   transposeGraphData,
-} from '../../../src/lib/illustrator/automation';
+} from '../../../packages/client/src/lib/illustrator/automation';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   type VectorNode,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   attachToPlane,
   dimensionArtwork,
@@ -26,14 +26,14 @@ import {
   perspectiveGridLines,
   planePoint,
   planeQuad,
-} from '../../../src/lib/illustrator/perspective';
+} from '../../../packages/client/src/lib/illustrator/perspective';
 import {
   defaultTraceOptions,
   effectivePpi,
   maskBoundaryRings,
   quantizePalette,
   tracePixels,
-} from '../../../src/lib/illustrator/trace';
+} from '../../../packages/client/src/lib/illustrator/trace';
 
 function pixels(
   width: number,

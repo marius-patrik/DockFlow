@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveSessionExpiry } from '../../../src/lib/session-expiry/resolve-session-expiry';
+import { resolveSessionExpiry } from '../../../packages/client/src/lib/session-expiry/resolve-session-expiry';
 
 const NOW = Date.parse('2026-12-28T22:00:00Z');
 

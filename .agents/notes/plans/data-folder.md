@@ -12,7 +12,7 @@ resource packs — subfolders languages/layouts/profiles/icons
   windows-xp, zed), tracked in git:
   - `languages/` — the pack's translations (Decision:
     translations belong in resource packs; empty today, `.gitkeep`;
-    EN/CS/SK stay in `src/i18n/` until the language-pack migration,
+    EN/CS/SK stay in `packages/client/src/i18n/` until the language-pack migration,
     `.agents/notes/plans/language-pack-format.md` §7, moves them here).
   - `layouts/<pack>.json` — layout layer (`kind:'layout'`).
   - `profiles/<pack>.json` — profile manifest
@@ -25,9 +25,9 @@ resource packs — subfolders languages/layouts/profiles/icons
   - Files are named per pack. `<pack>.json` is the default option in
     each subfolder; a pack ships further options as
     `<pack>-<option>.json` beside it (multiple options each), wired in
-    `src/lib/theme-stack.ts` when a surface offers the choice.
+    `packages/client/src/lib/theme-stack.ts` when a surface offers the choice.
 - `.data/user-profiles/<userId>/<id>/` — server mirror of an account's
-  user profiles (`src/server/profiles.ts`), gitignored runtime data.
+  user profiles (`packages/server/src/profiles.ts`), gitignored runtime data.
   Kept apart from the shipped packs so a user id can never collide
   with or overwrite a built-in pack; the settings record (Postgres,
   per account) stays the sync source of truth.

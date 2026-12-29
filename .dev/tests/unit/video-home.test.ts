@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { continueWatchingRow, type HomeItem, storagePolicyPlan } from '../../../src/lib/video-home';
+import {
+  continueWatchingRow,
+  type HomeItem,
+  storagePolicyPlan,
+} from '../../../packages/client/src/lib/video-home';
 
 const item = (over: Partial<HomeItem>): HomeItem => ({
   id: 1,

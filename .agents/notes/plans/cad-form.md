@@ -16,7 +16,7 @@ and downstream features recompute from the finished body.
   optional `thickenMm` + `thickenDirection: 'inside'|'outside'|'both'`,
   `subdivision` (kernel smoothing levels, default 1), `operation`.
 
-## Engine (`src/lib/cad/form.ts`, pure, junk-tolerant)
+## Engine (`packages/client/src/lib/cad/form.ts`, pure, junk-tolerant)
 
 Primitives (box, cylinder, sphere, torus, quadball, plane, pipe) as
 quad nets; selection resolution (face/edge/vertex modes expand to
@@ -33,7 +33,7 @@ form, validation: star points / T-junctions (valence + non-manifold
 report), self-intersection warning (triangle-pair test on the
 triangulated net, bounding-box pruned), closed/open + Euler readout.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 `form` feature: Catmull-Clark subdivide `subdivision` levels
 (crease edges stay sharp), facet quads to triangular OCCT faces,

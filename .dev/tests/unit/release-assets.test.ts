@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { serveWebClient } from '../../../src/server/serve-web-client';
+import { serveWebClient } from '../../../packages/server/src/serve-web-client';
 import { clientAssetName } from '../../scripts/collect-client-assets';
 import { collectSidecarClosure } from '../../scripts/package-server';
 import { formatChecksumLine } from '../../scripts/release-checksums';

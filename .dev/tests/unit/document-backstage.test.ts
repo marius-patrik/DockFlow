@@ -34,7 +34,7 @@ import {
   validateCustomProperty,
   validatePdfExportOptions,
   versionById,
-} from '../../../src/lib/document/backstage';
+} from '../../../packages/client/src/lib/document/backstage';
 
 describe('backstage §1 recent documents', () => {
   test('pinned first, then most recent; push dedupes and caps', () => {

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { parsePersistedAttachments } from '../../../src/lib/agent-attachments/parse-persisted-attachments';
+import { parsePersistedAttachments } from '../../../packages/client/src/lib/agent-attachments/parse-persisted-attachments';
 import {
   readPersistedAttachments,
   writePersistedAttachments,
-} from '../../../src/lib/agent-attachments/persisted-attachments-storage';
-import { codeBlockRunCommand } from '../../../src/lib/panel-ux/code-block-run-command';
-import { conversationMarkdown } from '../../../src/lib/panel-ux/conversation-markdown';
-import { formatUsageLabel } from '../../../src/lib/panel-ux/format-usage-label';
-import { permissionDecisionRecord } from '../../../src/lib/panel-ux/permission-decision-record';
-import { agentMessageMetadata } from '../../../src/server/agent/agent-message-metadata';
+} from '../../../packages/client/src/lib/agent-attachments/persisted-attachments-storage';
+import { codeBlockRunCommand } from '../../../packages/client/src/lib/panel-ux/code-block-run-command';
+import { conversationMarkdown } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
+import { formatUsageLabel } from '../../../packages/client/src/lib/panel-ux/format-usage-label';
+import { permissionDecisionRecord } from '../../../packages/client/src/lib/panel-ux/permission-decision-record';
+import { agentMessageMetadata } from '../../../packages/server/src/agent/agent-message-metadata';
 
 describe('Agent panel UX completion (PLAN row 39)', () => {
   test('usage label shows model, tokens and reported cost', () => {

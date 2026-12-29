@@ -1,14 +1,14 @@
 # CAD draft / combine / move / align depth (parity §4, slice 31)
 
 Contract for the Fusion 360 §4 dress-up/modify remainder. No new
-dependencies; OCCT kernel (`src/server/cad/kernel.py`) stays geometry
-authority, `src/lib/cad/modify.ts` is the pure catalogue/resolution
+dependencies; OCCT kernel (`packages/server/src/cad/kernel.py`) stays geometry
+authority, `packages/client/src/lib/cad/modify.ts` is the pure catalogue/resolution
 engine shared by panel, `cad.modify.*` procedures (auto-MCP) and
 tests. Basic draft (vertical faces, +Z pull, base parting plane) and
 move (translate/rotate/copy) already landed; this slice completes
 the section boxes below.
 
-## Model (`src/lib/cad-types.ts`, all optional — old saves valid)
+## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid)
 
 - `CadDraftFeature` gains `pullAxis: x|y|z` (default z), `flip`
   (reverse pull direction), `partingOffset` (neutral/parting plane
@@ -31,7 +31,7 @@ the section boxes below.
   (face-to-plane / centre alignment; axis alignment via the
   centre mode on two axes).
 
-## Engine (`src/lib/cad/modify.ts`)
+## Engine (`packages/client/src/lib/cad/modify.ts`)
 
 - `modifyCatalogue()`: pull axes, combine operations, tool shapes,
   align faces as data.

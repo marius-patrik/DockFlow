@@ -164,7 +164,7 @@ session. Wired into `bun run verify` via the existing smoke glob.
 ## Slices
 
 1. This plan. ✅
-2. Registry + gates + UI-command queue (`src/server/mcp/`).
+2. Registry + gates + UI-command queue (`packages/server/src/mcp/`).
 3. HTTP endpoint + auth + `mcp` tRPC router + client command host.
 4. Chat meta-tools, ACP `mcpServers`, Assistant payload.
 5. Smoke test + AGENTS.md/PRD/ADR updates.

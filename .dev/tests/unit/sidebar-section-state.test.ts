@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { moveSidebarSection } from '../../../src/lib/sidebar-section-state/move-sidebar-section';
-import { orderSidebarSections } from '../../../src/lib/sidebar-section-state/order-sidebar-sections';
-import { resolveSidebarSectionState } from '../../../src/lib/sidebar-section-state/resolve-sidebar-section-state';
+import { moveSidebarSection } from '../../../packages/client/src/lib/sidebar-section-state/move-sidebar-section';
+import { orderSidebarSections } from '../../../packages/client/src/lib/sidebar-section-state/order-sidebar-sections';
+import { resolveSidebarSectionState } from '../../../packages/client/src/lib/sidebar-section-state/resolve-sidebar-section-state';
 import {
   SIDEBAR_SECTION_WORKSPACE_CAP,
   updateSidebarSectionState,
-} from '../../../src/lib/sidebar-section-state/update-sidebar-section-state';
+} from '../../../packages/client/src/lib/sidebar-section-state/update-sidebar-section-state';
 
 describe('sidebar section memory', () => {
   test('expansion and scroll round-trip per workspace', () => {

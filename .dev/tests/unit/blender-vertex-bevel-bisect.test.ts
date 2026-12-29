@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { applyMeshOperator, meshStatistics } from '../../../src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
-import type { BlenderMesh } from '../../../src/lib/blender/scene-types';
+import {
+  applyMeshOperator,
+  meshStatistics,
+} from '../../../packages/client/src/lib/blender/mesh-operators';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import type { BlenderMesh } from '../../../packages/client/src/lib/blender/scene-types';
 
 const cube = primitiveMesh('cube');
 

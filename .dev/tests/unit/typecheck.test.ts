@@ -16,18 +16,20 @@ describe('typecheck shards (same coverage as full tsc)', () => {
     const roots = Object.values(SHARDS).flat();
     expect(new Set(roots).size).toBe(roots.length);
     for (const inc of FULL_INCLUDE) {
-      if (inc === 'src') continue; // partitioned below
+      if (inc === 'packages') continue; // partitioned below
       expect(roots).toContain(inc);
     }
-    // Every src/ entry (dir or TS file) is in exactly one shard, so
+    // Every packages/client/src/ entry (dir or TS file) is in exactly one shard, so
     // a new src area cannot silently escape typechecking.
-    const srcRoots = roots.filter((r) => r.startsWith('src/')).map((r) => r.slice(4));
-    for (const entry of readdirSync(path.join(root, 'src'))) {
+    const srcRoots = roots
+      .filter((r) => r.startsWith('packages/client/src/'))
+      .map((r) => r.slice('packages/client/src/'.length));
+    for (const entry of readdirSync(path.join(root, 'packages/client/src'))) {
       if (entry.endsWith('.css')) continue;
       expect(srcRoots.filter((r) => r === entry)).toHaveLength(1);
     }
     expect(srcRoots).toHaveLength(
-      readdirSync(path.join(root, 'src')).filter((e) => !e.endsWith('.css')).length,
+      readdirSync(path.join(root, 'packages/client/src')).filter((e) => !e.endsWith('.css')).length,
     );
   });
   test('tsconfig.json include matches FULL_INCLUDE (drift guard)', () => {
@@ -52,7 +54,7 @@ describe('typecheck shards (same coverage as full tsc)', () => {
     }
   });
   test('diagnostics dedupe across shards, non-errors kept', () => {
-    const err = 'src/lib/x.ts(1,1): error TS2322: nope';
+    const err = 'packages/client/src/lib/x.ts(1,1): error TS2322: nope';
     expect(dedupeDiagnostics([err, err, 'note', 'note'])).toEqual([err, 'note', 'note']);
   });
 });

@@ -4,7 +4,7 @@ Status: implemented 2026-12-28 — the maintainer approved D1 (install
 `@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin). PLAN BACKLOG rows 111-112 (enrol/verify on desktop, optional): RP config also derives from the deployment's single https
 trusted origin (desktop Tailscale Serve origin enables passkeys with
 zero extra env) or a localhost PUBLIC_URL, explicit env validated
-fail-closed (`src/server/resolve-passkey-config.ts`); the client
+fail-closed (`packages/server/src/resolve-passkey-config.ts`); the client
 shows passkey UI only on origins the ceremony accepts. Enrol +
 verify ceremony on the desktop origin outstanding.
 2FA (TOTP + backup codes) is implemented on `agent/login-polish`
@@ -59,7 +59,7 @@ not be bespoke.
 
 ## Contract (build against this once D1/D2 are approved)
 
-### Server (`src/server/auth.ts`)
+### Server (`packages/server/src/auth.ts`)
 
 - `passkey({ rpID, rpName: 'Dockflow', origin })` added to
   `plugins` beside `twoFactor`, only when env config present (D2.1);
@@ -67,14 +67,14 @@ not be bespoke.
   never request-derived).
 - Rate limits: `/passkey/*` verify routes in `rateLimit.customRules`
   at the same strictness as TOTP verify (60s / 10).
-- Schema (`src/db/auth-schema.ts`): `passkey` table per plugin —
+- Schema (`packages/client/src/db/auth-schema.ts`): `passkey` table per plugin —
   id PK, name?, publicKey, userId FK cascade, credentialID,
   counter, deviceType, backedUp, transports?, createdAt, aaguid?.
   Additive; merge step `db:push`.
 - Algorithms: plugin defaults (EdDSA/ES256/RS256); no custom
   `supportedAlgorithmIDs` without a reason.
 
-### Client (`src/lib/auth-client.ts`)
+### Client (`packages/client/src/lib/auth-client.ts`)
 
 - `passkeyClient()` from `@better-auth/passkey/client`;
   export `passkey` alongside `twoFactor`.

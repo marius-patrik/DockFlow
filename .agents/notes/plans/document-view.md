@@ -2,7 +2,7 @@
 
 Contract for the View slice. No new dependencies; no profile special cases.
 
-- Shared engine `src/lib/document/view.ts`: view settings model
+- Shared engine `packages/client/src/lib/document/view.ts`: view settings model
   (junk-tolerant normalisation) covering modes (print, read, web,
   outline, draft, focus, immersive), page dark mode, rulers, gridlines
   (spacing/origin/snap), navigation pane (headings/pages/results),

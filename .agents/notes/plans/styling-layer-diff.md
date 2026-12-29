@@ -21,7 +21,7 @@ the default drops out of the net diff.
 
 ## Pure logic
 
-`src/lib/profile-diff/build-profile-diff.ts` — layers (in stack order,
+`packages/client/src/lib/profile-diff/build-profile-diff.ts` — layers (in stack order,
 with profile id, kind, label, settings) plus the defaults record in,
 sorted diff entries out. No profile identity is consulted; any stack
 of layers diffs the same way. `format-diff-value.ts` renders a value

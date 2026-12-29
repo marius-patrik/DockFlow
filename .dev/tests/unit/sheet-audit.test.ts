@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   addWatch,
   errorCheck,
@@ -8,7 +8,7 @@ import {
   setShowFormulas,
   traceDependents,
   tracePrecedents,
-} from '../../../src/server/sheet-audit';
+} from '../../../packages/server/src/sheet-audit';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Audit');

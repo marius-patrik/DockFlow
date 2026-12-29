@@ -3,7 +3,7 @@ import {
   parseServeStatus,
   parseTailscaleStatus,
   tailscaleShareUrl,
-} from '../../../src/lib/tailscale/parse-tailscale-status';
+} from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
 
 const status = {
   BackendState: 'Running',

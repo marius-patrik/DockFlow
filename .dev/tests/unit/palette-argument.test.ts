@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { registerCommand, runCommandById } from '../../../src/lib/keybindings';
-import { commandArgumentError } from '../../../src/lib/palette/command-argument-error';
+import { registerCommand, runCommandById } from '../../../packages/client/src/lib/keybindings';
+import { commandArgumentError } from '../../../packages/client/src/lib/palette/command-argument-error';
 
-const path = { prompt: 'File path', placeholder: 'src/App.tsx' };
+const path = { prompt: 'File path', placeholder: 'packages/client/src/App.tsx' };
 
 describe('commandArgumentError', () => {
   test('a filled required argument runs', () => {
-    expect(commandArgumentError(path, 'src/App.tsx')).toBeNull();
+    expect(commandArgumentError(path, 'packages/client/src/App.tsx')).toBeNull();
   });
 
   test('an empty required argument explains itself inline', () => {
@@ -29,8 +29,8 @@ describe('runCommandById argument', () => {
       argument: path,
       handler: (value) => seen.push(value),
     });
-    expect(runCommandById('test.open-by-path', '  src/App.tsx ')).toBe(true);
-    expect(seen).toEqual(['src/App.tsx']);
+    expect(runCommandById('test.open-by-path', '  packages/client/src/App.tsx ')).toBe(true);
+    expect(seen).toEqual(['packages/client/src/App.tsx']);
     dispose();
   });
 });

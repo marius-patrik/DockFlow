@@ -1,11 +1,11 @@
 # Layout editor — panel requirements
 
 Status: done (PRD §5.23, §4). Panel id `layout`, component
-`src/panels/LayoutEditorPanel.tsx` rendering `ShellEditPanel` inside
+`packages/client/src/panels/LayoutEditorPanel.tsx` rendering `ShellEditPanel` inside
 the shell-layout provider. The declarative whole-shell tree
-(`src/lib/declarative-layout/whole-shell-layout-document.ts`) expresses
-the full composition as data; renderer/profiles/edit-mode-on-tree are
-PLAN TODO plan work.
+(`packages/client/src/lib/declarative-layout/whole-shell-layout-document.ts`)
+expresses the full composition as data; renderer/profiles/
+edit-mode-on-tree are PLAN TODO plan work.
 
 ## Purpose
 
@@ -50,7 +50,7 @@ peers — one general layout system for every profile and user.
 ## API / data
 
 - Dockview layout blob: tRPC `layouts.get`/`layouts.save`
-  (`src/server/trpc.ts`) over the per-account `layouts` table,
+  (`packages/server/src/trpc.ts`) over the per-account `layouts` table,
   session-gated, optimistic concurrency via `baseUpdatedAt`,
   idempotent re-save; localStorage mirror, newer copy wins.
 - Shell layout elements persist in the settings record
@@ -58,7 +58,7 @@ peers — one general layout system for every profile and user.
   deterministic shell-layout ids keep saves stable.
 - Profile layout layers are YAML in resource packs
   (`.data/resourcepacks/<pack>/`) mirrored per user by the
-  `profiles` router (`src/server/profiles.ts`); the settings record
+  `profiles` router (`packages/server/src/profiles.ts`); the settings record
   is the sync source of truth.
 - Corrupt layout blobs are pruned, unknown panels skipped, reset
   closes all; saved pop-out layouts restore as floating windows.

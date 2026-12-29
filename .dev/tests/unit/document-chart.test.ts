@@ -18,9 +18,9 @@ import {
   removeChartCategory,
   removeChartSeries,
   setChartCell,
-} from '../../../src/lib/document/chart';
-import { chartSvg } from '../../../src/lib/document/chart-svg';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+} from '../../../packages/client/src/lib/document/chart';
+import { chartSvg } from '../../../packages/client/src/lib/document/chart-svg';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document chart engine', () => {
   test('catalogue covers the Word chart families', () => {

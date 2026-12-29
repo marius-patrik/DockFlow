@@ -16,7 +16,7 @@ import {
   mixtapeFfmetadata,
   planClip,
   planMixtape,
-} from '../../src/lib/music-creation';
+} from '../../packages/client/src/lib/music-creation';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -171,7 +171,7 @@ try {
 }
 
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { musicRouter } = await import('../../src/server/music');
+const { musicRouter } = await import('../../packages/server/src/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );

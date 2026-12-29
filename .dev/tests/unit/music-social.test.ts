@@ -12,7 +12,7 @@ import {
   shareCardSvg,
   topArtists,
   wrapCardText,
-} from '../../../src/lib/music-social';
+} from '../../../packages/client/src/lib/music-social';
 
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUv';
 

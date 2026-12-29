@@ -2,23 +2,23 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { setCurrentAccount } from '../../../src/lib/account-epoch';
-import { capScrollbackLines } from '../../../src/lib/terminal-scrollback/cap-scrollback-lines';
-import { parseScrollback } from '../../../src/lib/terminal-scrollback/parse-scrollback';
-import { serializeScrollback } from '../../../src/lib/terminal-scrollback/serialize-scrollback';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+import { capScrollbackLines } from '../../../packages/client/src/lib/terminal-scrollback/cap-scrollback-lines';
+import { parseScrollback } from '../../../packages/client/src/lib/terminal-scrollback/parse-scrollback';
+import { serializeScrollback } from '../../../packages/client/src/lib/terminal-scrollback/serialize-scrollback';
 import {
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
-} from '../../../src/lib/workbench-options/hot-exit-draft';
-import { isTrashEntryId } from '../../../src/server/file-trash/is-trash-entry-id';
-import { isTrashExpired } from '../../../src/server/file-trash/is-trash-expired';
-import { moveToTrash } from '../../../src/server/file-trash/move-to-trash';
-import { parseTrashMetadata } from '../../../src/server/file-trash/parse-trash-metadata';
-import { readTrashEntries } from '../../../src/server/file-trash/read-trash-entries';
-import { restoreTrashEntry } from '../../../src/server/file-trash/restore-trash-entry';
-import { snapshotToTrash } from '../../../src/server/file-trash/snapshot-to-trash';
-import { trashRootForUser } from '../../../src/server/file-trash/trash-root-for-user';
+} from '../../../packages/client/src/lib/workbench-options/hot-exit-draft';
+import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
+import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
+import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';
+import { parseTrashMetadata } from '../../../packages/server/src/file-trash/parse-trash-metadata';
+import { readTrashEntries } from '../../../packages/server/src/file-trash/read-trash-entries';
+import { restoreTrashEntry } from '../../../packages/server/src/file-trash/restore-trash-entry';
+import { snapshotToTrash } from '../../../packages/server/src/file-trash/snapshot-to-trash';
+import { trashRootForUser } from '../../../packages/server/src/file-trash/trash-root-for-user';
 
 describe('file trash (UX §12)', () => {
   test('ids, expiry and metadata parse fail closed', () => {
@@ -91,9 +91,9 @@ describe('terminal scrollback recovery (UX §12)', () => {
 describe('hot-exit buffers (UX §12)', () => {
   test('keys are account-scoped and drafts expire', () => {
     setCurrentAccount('user-one');
-    const first = hotExitStorageKey('src/a.ts');
+    const first = hotExitStorageKey('packages/client/src/a.ts');
     setCurrentAccount('user-two');
-    const second = hotExitStorageKey('src/a.ts');
+    const second = hotExitStorageKey('packages/client/src/a.ts');
     setCurrentAccount(null);
     expect(first).not.toBe(second);
     expect(first).toContain('user-one');

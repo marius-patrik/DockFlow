@@ -16,7 +16,7 @@ import {
   recordProvenance,
   segmentMask,
   verifyProvenance,
-} from '../../src/server/image-ai';
+} from '../../packages/server/src/image-ai';
 import {
   assignProfile,
   cmykToRgb,
@@ -33,7 +33,7 @@ import {
   runAction,
   saveForWeb,
   separations,
-} from '../../src/server/image-color';
+} from '../../packages/server/src/image-color';
 import {
   addLayerMask,
   adjustLayer,
@@ -61,26 +61,26 @@ import {
   selectionMask,
   transformLayer,
   trimDocument,
-} from '../../src/server/image-core';
+} from '../../packages/server/src/image-core';
 import {
   applyFilterToLayer,
   applyRetouchStroke,
   contentAwareFillLayer,
   patchLayer,
-} from '../../src/server/image-filters';
+} from '../../packages/server/src/image-filters';
 import {
   focusStackLayers,
   mergeHdrLayers,
   photomergeLayers,
   stackStatisticsLayers,
-} from '../../src/server/image-merge';
-import { developLayer, developRaw, whiteBalanceGains } from '../../src/server/image-raw';
+} from '../../packages/server/src/image-merge';
+import { developLayer, developRaw, whiteBalanceGains } from '../../packages/server/src/image-raw';
 import {
   BUILTIN_RAW_PRESETS,
   clippingStats,
   parseXmpSettings,
   settingsToXmp,
-} from '../../src/server/image-raw-presets';
+} from '../../packages/server/src/image-raw-presets';
 import {
   applyCaps,
   listFonts,
@@ -92,7 +92,7 @@ import {
   selectionToPath,
   shapePathData,
   wrapParagraph,
-} from '../../src/server/image-type-shape';
+} from '../../packages/server/src/image-type-shape';
 
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error(msg);
@@ -837,7 +837,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 // Slice 9: analysis + measurement + history brush + window/level + stack modes.
 {
   const { historyBrushStroke, measureSelection, samplerReadouts, windowLevelLayer } = await import(
-    '../../src/server/image-analysis'
+    '../../packages/server/src/image-analysis'
   );
   const doc = await createDocument('analysis', 40, 30, {
     background: 'color',
@@ -920,9 +920,9 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     normalMapFromLayer,
     probeVideo,
     renderFramePng,
-  } = await import('../../src/server/image-timeline');
+  } = await import('../../packages/server/src/image-timeline');
   const { clampTimeline, DEFAULT_TIMELINE, parseDataSetCsv } = await import(
-    '../../src/lib/image-timeline'
+    '../../packages/client/src/lib/image-timeline'
   );
   const doc = await createDocument('timeline', 32, 24, {
     background: 'color',
@@ -998,7 +998,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const obj = await heightfieldObj(doc, top, { depth: 1, step: 8 });
   assert(obj.includes('\nv ') && obj.includes('\nf '), 'heightfield obj vertices/faces');
   // Variables: text + visibility + pixel replacement via data sets.
-  const { renderTextLayer } = await import('../../src/server/image-type-shape');
+  const { renderTextLayer } = await import('../../packages/server/src/image-type-shape');
   const textParams = {
     text: 'Hello',
     x: 2,
@@ -1036,10 +1036,10 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 // Slice 11: actions / batch / scripts / plugins / contact sheet.
 {
   const { sampleActionSets, exportActionSetFile, importActionSetFile, validatePluginManifest } =
-    await import('../../src/lib/image-automation');
+    await import('../../packages/client/src/lib/image-automation');
   const { playAction, imageProcessor, contactSheet, picturePackage, pdfPresentation } =
-    await import('../../src/server/image-automation');
-  const { runImageScript, runPlugin } = await import('../../src/server/image-scripting');
+    await import('../../packages/server/src/image-automation');
+  const { runImageScript, runPlugin } = await import('../../packages/server/src/image-scripting');
   const sets = sampleActionSets();
   assert(
     importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions',
@@ -1112,8 +1112,8 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 12: workspace / preferences / performance / home.
 {
-  const lib = await import('../../src/lib/image-workspace');
-  const server = await import('../../src/server/image-workspace');
+  const lib = await import('../../packages/client/src/lib/image-workspace');
+  const server = await import('../../packages/server/src/image-workspace');
   assert(lib.BUILTIN_WORKSPACES.length === 7, 'seven builtin workspaces');
   assert(lib.IMAGE_PANELS.length >= 33, 'panel catalogue');
   let state = lib.defaultWorkspaceState();
@@ -1156,7 +1156,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 13: collaboration, cloud & sharing (§24) end-to-end via the router.
 {
-  const { imageRouter } = await import('../../src/server/image');
+  const { imageRouter } = await import('../../packages/server/src/image');
   const stamp = Date.now().toString(36);
   const callerFor = (id: string, email: string, name: string) =>
     imageRouter.createCaller({
@@ -1304,7 +1304,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 14: accessibility, i18n & formats (§25/§26) end-to-end via the router.
 {
-  const { imageRouter } = await import('../../src/server/image');
+  const { imageRouter } = await import('../../packages/server/src/image');
   const stamp = Date.now().toString(36);
   const caller = imageRouter.createCaller({
     session: { user: { id: `smoke-access-${stamp}`, email: 'access@example.com', name: 'Access' } },
@@ -1377,7 +1377,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 15: core engine, menus & shortcuts (§27/§28/§29) via the router.
 {
-  const { imageRouter } = await import('../../src/server/image');
+  const { imageRouter } = await import('../../packages/server/src/image');
   const stamp = Date.now().toString(36);
   const caller = imageRouter.createCaller({
     session: { user: { id: `smoke-engine-${stamp}`, email: 'engine@example.com', name: 'Engine' } },
@@ -1442,7 +1442,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 16: options bar & dialogs (§30/§31) via the router.
 {
-  const { imageRouter } = await import('../../src/server/image');
+  const { imageRouter } = await import('../../packages/server/src/image');
   const stamp = Date.now().toString(36);
   const caller = imageRouter.createCaller({
     session: {
@@ -1512,7 +1512,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 17: presets & content libraries (§32) via the router.
 {
-  const { imageRouter } = await import('../../src/server/image');
+  const { imageRouter } = await import('../../packages/server/src/image');
   const stamp = Date.now().toString(36);
   const caller = imageRouter.createCaller({
     session: {
@@ -2301,8 +2301,8 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
-const { appRouter } = await import('../../src/server/trpc');
-const { buildToolRegistry } = await import('../../src/server/mcp/build-tool-registry');
+const { appRouter } = await import('../../packages/server/src/trpc');
+const { buildToolRegistry } = await import('../../packages/server/src/mcp/build-tool-registry');
 const imageTools = buildToolRegistry(appRouter).filter((tool) =>
   tool.name.startsWith('dockflow_image_'),
 );

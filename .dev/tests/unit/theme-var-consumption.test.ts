@@ -18,9 +18,13 @@ describe('theme var consumption (P0 #26)', () => {
   });
 
   test('previously dead vars are wired at their surfaces', () => {
-    expect(read('src/components/AuthControls/part-01.tsx')).toContain('w-(--account-menu-width)');
-    expect(read('src/components/SetupChecklist.tsx')).toContain('var(--setup-checklist-gap)');
-    expect(read('src/lib/build-monaco-widget-colors.ts')).toContain(
+    expect(read('packages/client/src/components/AuthControls/part-01.tsx')).toContain(
+      'w-(--account-menu-width)',
+    );
+    expect(read('packages/client/src/components/SetupChecklist.tsx')).toContain(
+      'var(--setup-checklist-gap)',
+    );
+    expect(read('packages/client/src/lib/build-monaco-widget-colors.ts')).toContain(
       "'diffEditorGutter.insertedLineBackground': diffGutterInsert",
     );
   });

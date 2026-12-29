@@ -19,8 +19,8 @@ import {
   searchEmoji,
   setCommentResolved,
   symbolFromCode,
-} from '../../../src/lib/slide-comments-text';
-import { blankDeck, slideDeckSchema } from '../../../src/lib/slide-model';
+} from '../../../packages/client/src/lib/slide-comments-text';
+import { blankDeck, slideDeckSchema } from '../../../packages/client/src/lib/slide-model';
 
 describe('slide comments', () => {
   test('thread lifecycle on slide/object/text range', () => {

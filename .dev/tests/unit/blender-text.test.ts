@@ -7,9 +7,9 @@ import {
   textStatistics,
   textToCurve,
   wrapGlyphParagraph,
-} from '../../../src/lib/blender/evaluate-text';
-import { meshStatistics } from '../../../src/lib/blender/mesh-operators';
-import type { BlenderText } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/evaluate-text';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+import type { BlenderText } from '../../../packages/client/src/lib/blender/scene-types';
 
 const square = (x0: number, y0: number, x1: number, y1: number) => ({
   closed: true,

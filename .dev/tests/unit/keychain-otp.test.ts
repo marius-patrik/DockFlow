@@ -10,7 +10,7 @@ import {
   parseOtpAuthUri,
   parseOtpInput,
   verifyOtpCode,
-} from '../../../src/lib/keychain-otp';
+} from '../../../packages/client/src/lib/keychain-otp';
 
 const SECRET = 'JBSWY3DPEHPK3PXP';
 

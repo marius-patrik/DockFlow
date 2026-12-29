@@ -36,8 +36,11 @@ runs:
       id: node-modules
       uses: actions/cache/restore@v4
       with:
-        path: node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        path: |
+          node_modules
+          packages/client/node_modules
+          packages/server/node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
@@ -64,5 +67,8 @@ runs:
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
-        path: node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        path: |
+          node_modules
+          packages/client/node_modules
+          packages/server/node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}

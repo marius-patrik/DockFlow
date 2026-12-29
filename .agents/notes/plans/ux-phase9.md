@@ -24,7 +24,7 @@ dangerous.
   - `consequence` — one plain-language sentence naming what becomes
     possible / stops being protected, shown in the dialog. Positive,
     specific, no fear copy (§21).
-- **Pure decision logic** `src/lib/dangerous-setting/` (one function
+- **Pure decision logic** `packages/client/src/lib/dangerous-setting/` (one function
   per file): `dangerousSettingChange(field, previous, next)` returns
   the danger descriptor when the change enters the dangerous value,
   else `null`. No change (previous === next) never prompts, so

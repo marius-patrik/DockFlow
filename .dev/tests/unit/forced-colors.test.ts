@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.join(import.meta.dir, '../../..');
-const css = readFileSync(path.join(root, 'src/forced-colors.css'), 'utf8');
+const css = readFileSync(path.join(root, 'packages/client/src/forced-colors.css'), 'utf8');
 const indexCss =
-  readFileSync(path.join(root, 'src/index.css'), 'utf8') +
-  readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8');
-const entry = readFileSync(path.join(root, 'src/index.tsx'), 'utf8');
+  readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8') +
+  readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8');
+const entry = readFileSync(path.join(root, 'packages/client/src/index.tsx'), 'utf8');
 
 const SYSTEM =
   /^(Canvas|CanvasText|Highlight|HighlightText|ButtonFace|ButtonText|Field|GrayText|LinkText|transparent|none|0px|1|2px)$/;

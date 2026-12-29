@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { PlaceableItem } from '../../../src/lib/kicad/customisation';
+import type { PlaceableItem } from '../../../packages/client/src/lib/kicad/customisation';
 import {
   assignLayerColours,
   COLOURBLIND_PALETTE,
@@ -25,7 +25,7 @@ import {
   themeById,
   themeContrastReport,
   validateBinding,
-} from '../../../src/lib/kicad/customisation';
+} from '../../../packages/client/src/lib/kicad/customisation';
 
 describe('kicad customisation (slice 19)', () => {
   test('command catalogue covers every editor with unique ids', () => {

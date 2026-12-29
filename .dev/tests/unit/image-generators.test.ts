@@ -14,7 +14,7 @@ import {
   sanitizeExportBase,
   searchGeneratorCases,
   staleAssets,
-} from '../../../src/lib/image-generators';
+} from '../../../packages/client/src/lib/image-generators';
 
 describe('image generators catalogue', () => {
   test('10 cases, diacritics-folded search', () => {

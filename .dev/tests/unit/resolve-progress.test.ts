@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveProgress } from '../../../src/lib/perf/resolve-progress';
+import { resolveProgress } from '../../../packages/client/src/lib/perf/resolve-progress';
 
 describe('resolveProgress (progress honesty, UX §10)', () => {
   test('unknown total is indeterminate with no fabricated percent or ETA', () => {

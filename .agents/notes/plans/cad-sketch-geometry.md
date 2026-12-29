@@ -38,14 +38,14 @@ tangent/smooth/curvature constraints (solver follow-up),
 relax-mode dragging. Ellipse/spline/conic are sampled
 approximations at explicit resolution, never claimed exact.
 
-## Engine (`src/lib/cad/sketch-geometry.ts`, pure)
+## Engine (`packages/client/src/lib/cad/sketch-geometry.ts`, pure)
 
 Builders return `CadSketchEntity[]`; transforms take entities +
 parameters and return new entities (inputs never mutated);
 `sketchHealth(entities)` returns profiles + diagnostics;
 `snapCandidates(entities, point, options)` ranks snap points.
 
-## Server (`src/server/cad-sketch.ts`, auto-MCP)
+## Server (`packages/server/src/cad-sketch.ts`, auto-MCP)
 
 `cad.sketch.*`: `catalogue`, `build` (builder kind + points →
 entities), `transform` (op + entities → entities), `health`,

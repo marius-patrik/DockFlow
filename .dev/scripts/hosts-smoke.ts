@@ -1,8 +1,8 @@
-import { LOCAL_HOST } from '../../src/lib/host-types';
-import { defaultShellLayout, parseShellLayout } from '../../src/lib/shell-layout';
-import { parseSshConfig } from '../../src/server/hosts/parse-ssh-config';
-import { runOnHost } from '../../src/server/hosts/run-on-host';
-import { shellQuote, sshArgs } from '../../src/server/hosts/ssh-args';
+import { LOCAL_HOST } from '../../packages/client/src/lib/host-types';
+import { defaultShellLayout, parseShellLayout } from '../../packages/client/src/lib/shell-layout';
+import { parseSshConfig } from '../../packages/server/src/hosts/parse-ssh-config';
+import { runOnHost } from '../../packages/server/src/hosts/run-on-host';
+import { shellQuote, sshArgs } from '../../packages/server/src/hosts/ssh-args';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {
@@ -91,8 +91,8 @@ import {
   remoteRead,
   remoteSearch,
   remoteWrite,
-} from '../../src/server/hosts/remote-files';
-import { remoteGit, remoteGitStatus } from '../../src/server/hosts/remote-git';
+} from '../../packages/server/src/hosts/remote-files';
+import { remoteGit, remoteGitStatus } from '../../packages/server/src/hosts/remote-git';
 
 const ws = mkdtempSync(path.join(tmpdir(), 'dockflow-remote-'));
 writeFileSync(path.join(ws, 'hello.txt'), 'needle here\n');
@@ -139,8 +139,11 @@ import {
   listRemoteRepos,
   remoteRepoExists,
   remoteRepoRel,
-} from '../../src/server/hosts/remote-repos';
-import { diffWatchSnapshots, remoteWatchSnapshot } from '../../src/server/hosts/remote-watch';
+} from '../../packages/server/src/hosts/remote-repos';
+import {
+  diffWatchSnapshots,
+  remoteWatchSnapshot,
+} from '../../packages/server/src/hosts/remote-watch';
 
 mkdirSync(path.join(ws, 'proj-a', '.git'), { recursive: true });
 mkdirSync(path.join(ws, '.dockflow', 'repos', 'octo', 'demo'), { recursive: true });
@@ -166,12 +169,12 @@ console.log('hosts slice3 smoke ok');
 
 // Slice 4: Database forward contract + Document/Music/Video sources
 // (Local transport stands in for ssh, same scripts run remotely).
-import { isLoopbackDbHost } from '../../src/server/hosts/db-forward';
+import { isLoopbackDbHost } from '../../packages/server/src/hosts/db-forward';
 import {
   fetchRemoteToCache,
   remoteReadBytes,
   remoteWriteBytes,
-} from '../../src/server/hosts/remote-source';
+} from '../../packages/server/src/hosts/remote-source';
 
 check(
   'loopback db hosts route via forward',

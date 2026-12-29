@@ -76,7 +76,7 @@ Monaco (Code panel, diff, SQL, source editors)
   │  native monaco.lsp.MonacoLspClient (already in monaco-editor 0.58)
   │  raw JSON-RPC over WebSocket  /api/lsp/ws?server=<id>&workspace=<id>
   ▼
-Dockflow API server ── LSP host (src/server/lsp/)
+Dockflow API server ── LSP host (packages/server/src/lsp/)
   │  session auth + host-access gate, initialize rewriting,
   │  document registry (refcounted didOpen/didChange/didClose),
   │  diagnostics cache (push + pull), request router, applyEdit broker
@@ -87,7 +87,7 @@ Language server process, stdio JSON-RPC (Content-Length framing)
   SSH:    ssh <host> -- <command>  (system OpenSSH, ssh-args.ts)
 ```
 
-### Server host (`src/server/lsp/`, one function per file)
+### Server host (`packages/server/src/lsp/`, one function per file)
 
 - `registry.ts` — declarative server definitions (below).
 - `resolve-server.ts` — pick definition + command for
@@ -220,7 +220,7 @@ warm for the session, and pull fresh diagnostics after
 
 ## Server registry + install
 
-Declarative entries in `src/server/lsp/registry.ts` (data, not code
+Declarative entries in `packages/server/src/lsp/registry.ts` (data, not code
 paths): `id`, display name, languages + extensions, root markers,
 command candidates, version probe, install recipes per platform,
 default settings + settings schema, env, capability quirks

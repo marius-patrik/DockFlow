@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { lspRouter } from '../../../src/server/lsp/router';
-import { compactLocation } from '../../../src/server/lsp/router/compact-location';
-import { compactLocations } from '../../../src/server/lsp/router/compact-locations';
-import { compactSymbols } from '../../../src/server/lsp/router/compact-symbols';
-import { positionInput, rangeInput } from '../../../src/server/lsp/router/router-inputs';
+import { lspRouter } from '../../../packages/server/src/lsp/router';
+import { compactLocation } from '../../../packages/server/src/lsp/router/compact-location';
+import { compactLocations } from '../../../packages/server/src/lsp/router/compact-locations';
+import { compactSymbols } from '../../../packages/server/src/lsp/router/compact-symbols';
+import { positionInput, rangeInput } from '../../../packages/server/src/lsp/router/router-inputs';
 
 describe('lsp router helpers', () => {
   test('router procedure names and order are unchanged', () => {
@@ -34,11 +34,11 @@ describe('lsp router helpers', () => {
     expect(
       compactLocation('/ws', {
         uri: 'file:///ws/old.ts',
-        targetUri: 'file:///ws/src/a.ts',
+        targetUri: 'file:///ws/packages/client/src/a.ts',
         range: { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } },
         targetSelectionRange: range,
       }),
-    ).toEqual({ path: 'src/a.ts', range });
+    ).toEqual({ path: 'packages/client/src/a.ts', range });
     expect(compactLocation('/ws', {})).toEqual({ path: '', range: null });
   });
 

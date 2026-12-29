@@ -1,10 +1,10 @@
 # Agent requirements (`agent`)
 
 Status: partial (PRD §5.8); open gaps: live model replies need a
-provider key configured on the host, real coding-agent runs depend
-on the host's installed CLIs and keys, and per-user provider keys in
-the Keychain are backlog direction. Panel id `agent` in the
-`PANEL_IDS` registry (`src/lib/layout/panel-ids.ts`).
+provider key (the account's own in Keychain → Service keys, or the
+host gateway's), and real coding-agent runs depend on the host's
+installed CLIs and keys. Panel id `agent` in the
+`PANEL_IDS` registry (`packages/client/src/lib/layout/panel-ids.ts`).
 
 ## Purpose and scope
 
@@ -43,8 +43,10 @@ and confirmation gates as the UI.
 Preferences → Agent: `agent.*` (default model, system prompt,
 temperature, send key, composer layout, message alignment, inline
 assist). The Assistant display name and mailbox location are
-per-install configuration; provider keys are host configuration
-today, with per-user Keychain keys as direction (PRD §6).
+per-install configuration. Provider keys are per-account in
+Keychain → Service keys (provider, base URL, default model;
+encrypted per account, plan `service-keys.md`), with the host
+LiteLLM gateway as the fallback route (PRD §6).
 
 ## Invariants and security
 

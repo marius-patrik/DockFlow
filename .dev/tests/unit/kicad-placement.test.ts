@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, instantiateFootprint } from '../../../src/lib/kicad/board';
+import { emptyBoard, instantiateFootprint } from '../../../packages/client/src/lib/kicad/board';
 import {
   alignFootprints,
   arrangeCircle,
@@ -11,7 +11,7 @@ import {
   nextReference,
   setFootprintPosition,
   setFootprintsLocked,
-} from '../../../src/lib/kicad/placement';
+} from '../../../packages/client/src/lib/kicad/placement';
 
 function boardWith(refs: Array<[string, number, number]>) {
   const board = emptyBoard();
