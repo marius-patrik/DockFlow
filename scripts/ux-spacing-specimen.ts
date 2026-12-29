@@ -29,10 +29,6 @@ function panelSources(dir: string): { path: string; source: string }[] {
   return out;
 }
 
-function escapeHtml(text: string): string {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
-
 /** Specimen HTML: every §6 system on one measured page. */
 export function uxSpacingSpecimenHtml(): string {
   const density = panelDensityAudit(panelSources(path.join(process.cwd(), 'src/panels')));
