@@ -11,7 +11,20 @@ import {
 
 describe('starter workflows', () => {
   test('every starter is a valid workflow file', () => {
-    expect(STARTER_WORKFLOWS.length).toBeGreaterThanOrEqual(8);
+    const starterWorkflowsIds = STARTER_WORKFLOWS.map((entry) => entry.id);
+    expect(new Set(starterWorkflowsIds).size).toBe(starterWorkflowsIds.length);
+    expect([...starterWorkflowsIds].sort()).toEqual([
+      'bun-ci',
+      'codeql',
+      'docker-publish',
+      'go-ci',
+      'labeler',
+      'manual',
+      'node-ci',
+      'python-ci',
+      'rust-ci',
+      'stale',
+    ]);
     const filenames = new Set<string>();
     for (const starter of STARTER_WORKFLOWS) {
       expect(isWorkflowPath(`.github/workflows/${starter.filename}`)).toBe(true);

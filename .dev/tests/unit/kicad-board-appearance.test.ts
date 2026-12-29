@@ -20,7 +20,15 @@ import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/
 
 describe('kicad board appearance (slice 33)', () => {
   test('themes catalogue + export/import round-trip, junk refused', () => {
-    expect(BOARD_THEMES.length).toBeGreaterThanOrEqual(5);
+    const boardThemesIds = BOARD_THEMES.map((entry) => entry.id);
+    expect(new Set(boardThemesIds).size).toBe(boardThemesIds.length);
+    expect([...boardThemesIds].sort()).toEqual([
+      'colourblind-safe',
+      'dark',
+      'high-contrast',
+      'kicad-default',
+      'light',
+    ]);
     const setup = applyBoardTheme(defaultBoardDesignSetup(), BOARD_THEMES[1] as never);
     const theme = parseBoardTheme(exportBoardTheme(setup, 'Mine'));
     expect(theme.name).toBe('Mine');

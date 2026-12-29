@@ -43,7 +43,18 @@ describe('animated icon meanings', () => {
   });
 
   test('every built-in profile declares its egg as manifest data', () => {
-    expect(BUILTIN_PROFILES.length).toBeGreaterThan(0);
+    const builtinProfilesIds = BUILTIN_PROFILES.map((profile) => profile.manifest.id);
+    expect(new Set(builtinProfilesIds).size).toBe(builtinProfilesIds.length);
+    expect([...builtinProfilesIds].sort()).toEqual([
+      'chatgpt',
+      'claude',
+      'dockflow',
+      'macos',
+      'vscode',
+      'windows',
+      'windows-xp',
+      'zed',
+    ]);
     for (const profile of BUILTIN_PROFILES) {
       const egg = resolveProfileEgg(profile.manifest.id, BUILTIN_PROFILES);
       expect(egg?.id, profile.manifest.id).toBe(profile.manifest.id);

@@ -101,7 +101,18 @@ describe('explicit labelling', () => {
 
 describe('licences', () => {
   test('catalogue covers remote sources with attribution', () => {
-    expect(REMOTE_SOURCE_LICENCES.length).toBeGreaterThanOrEqual(8);
+    const remoteSourceLicencesIds = REMOTE_SOURCE_LICENCES.map((entry) => entry.id);
+    expect(new Set(remoteSourceLicencesIds).size).toBe(remoteSourceLicencesIds.length);
+    expect([...remoteSourceLicencesIds].sort()).toEqual([
+      'cc-catalogues',
+      'coverartarchive',
+      'deezer',
+      'itunes',
+      'lrclib',
+      'musicbrainz',
+      'podcast-feeds',
+      'radio-browser',
+    ]);
     for (const source of REMOTE_SOURCE_LICENCES) {
       expect(source.licence.length).toBeGreaterThan(3);
       expect(source.attribution.length).toBeGreaterThan(3);

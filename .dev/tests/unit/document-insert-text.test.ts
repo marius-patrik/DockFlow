@@ -49,11 +49,32 @@ describe('text object normalisation + galleries', () => {
   });
 
   test('gallery entries build distinct boxes; wordart styles apply', () => {
-    expect(TEXT_BOX_GALLERY.length).toBeGreaterThanOrEqual(6);
+    const textBoxGalleryIds = TEXT_BOX_GALLERY.map((entry) => entry.id);
+    expect(new Set(textBoxGalleryIds).size).toBe(textBoxGalleryIds.length);
+    expect([...textBoxGalleryIds].sort()).toEqual([
+      'callout',
+      'caption',
+      'quote',
+      'sidebar',
+      'simple',
+      'title',
+      'two-column',
+    ]);
     const sidebar = applyTextBoxGallery('sidebar');
     expect(sidebar.effect).toBe('shadow');
     expect(sidebar.widthCm).toBe(6);
-    expect(WORDART_GALLERY.length).toBeGreaterThanOrEqual(6);
+    const wordartGalleryIds = WORDART_GALLERY.map((entry) => entry.id);
+    expect(new Set(wordartGalleryIds).size).toBe(wordartGalleryIds.length);
+    expect([...wordartGalleryIds].sort()).toEqual([
+      'black-outline',
+      'blue-gradient',
+      'gold-bevel',
+      'green-solid',
+      'orange-gradient',
+      'purple-glow',
+      'red-shadow',
+      'teal-reflection',
+    ]);
     const art = applyWordArtStyle(defaultWordArt('Hello'), 'orange-gradient');
     expect(art.wordArtStyle).toBe('orange-gradient');
     expect(art.fill).toBe('#ed7d31');

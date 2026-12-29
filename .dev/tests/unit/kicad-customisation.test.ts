@@ -31,7 +31,83 @@ describe('kicad customisation (slice 19)', () => {
   test('command catalogue covers every editor with unique ids', () => {
     const ids = PCB_COMMANDS.map((command) => command.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(PCB_COMMANDS.length).toBeGreaterThanOrEqual(50);
+    const pcbCommandsIds = PCB_COMMANDS.map((entry) => entry.id);
+    expect(new Set(pcbCommandsIds).size).toBe(pcbCommandsIds.length);
+    expect([...pcbCommandsIds].sort()).toEqual([
+      'kicad.3d.resetView',
+      'kicad.annotate',
+      'kicad.archive',
+      'kicad.editor.3d',
+      'kicad.editor.calculators',
+      'kicad.editor.footprint',
+      'kicad.editor.libraries',
+      'kicad.editor.outputs',
+      'kicad.editor.pcb',
+      'kicad.editor.preferences',
+      'kicad.editor.schematic',
+      'kicad.editor.scripting',
+      'kicad.editor.simulation',
+      'kicad.editor.symbol',
+      'kicad.editor.transfer',
+      'kicad.footprint.addPad',
+      'kicad.footprint.check',
+      'kicad.help',
+      'kicad.pcb.delete',
+      'kicad.pcb.drc',
+      'kicad.pcb.export',
+      'kicad.pcb.fabrication',
+      'kicad.pcb.fillZones',
+      'kicad.pcb.flip',
+      'kicad.pcb.import',
+      'kicad.pcb.outline',
+      'kicad.pcb.rotate',
+      'kicad.pcb.route',
+      'kicad.pcb.select',
+      'kicad.pcb.via',
+      'kicad.pcb.zone',
+      'kicad.schematic.addSymbol',
+      'kicad.schematic.bom',
+      'kicad.schematic.copy',
+      'kicad.schematic.cut',
+      'kicad.schematic.delete',
+      'kicad.schematic.deleteTool',
+      'kicad.schematic.duplicate',
+      'kicad.schematic.editValue',
+      'kicad.schematic.erc',
+      'kicad.schematic.export',
+      'kicad.schematic.import',
+      'kicad.schematic.label',
+      'kicad.schematic.mirrorX',
+      'kicad.schematic.mirrorY',
+      'kicad.schematic.netlist',
+      'kicad.schematic.new',
+      'kicad.schematic.nudgeDown',
+      'kicad.schematic.nudgeLeft',
+      'kicad.schematic.nudgeRight',
+      'kicad.schematic.nudgeUp',
+      'kicad.schematic.paste',
+      'kicad.schematic.rotate',
+      'kicad.schematic.select',
+      'kicad.schematic.wire',
+      'kicad.schematic.zoomFit',
+      'kicad.schematic.zoomIn',
+      'kicad.schematic.zoomOut',
+      'kicad.scripting.run',
+      'kicad.simulation.run',
+      'kicad.symbol.addPin',
+      'kicad.symbol.check',
+      'kicad.updatePcb',
+    ]);
+    expect(
+      resolveKeymap('dockflow')
+        .map((binding) => binding.commandId)
+        .sort(),
+    ).toEqual([...pcbCommandsIds].sort());
+    expect(
+      resolveKeymap('kicad')
+        .map((binding) => binding.commandId)
+        .sort(),
+    ).toEqual([...pcbCommandsIds].sort());
     for (const editor of ['global', 'schematic', 'pcb', 'symbol', 'footprint', 'simulation']) {
       expect(PCB_COMMANDS.some((command) => command.editor === editor)).toBe(true);
     }

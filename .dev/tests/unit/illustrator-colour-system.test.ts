@@ -163,7 +163,19 @@ describe('swatch operations', () => {
 describe('libraries and groups', () => {
   test('built-in library opens deduped; export/import round-trips; junk refused', () => {
     const doc = createDocument('x');
-    expect(SWATCH_LIBRARIES.length).toBeGreaterThanOrEqual(8);
+    const swatchLibrariesIds = SWATCH_LIBRARIES.map((entry) => entry.id);
+    expect(new Set(swatchLibrariesIds).size).toBe(swatchLibrariesIds.length);
+    expect([...swatchLibrariesIds].sort()).toEqual([
+      'cmyk-book',
+      'earth',
+      'food',
+      'metallics',
+      'nature',
+      'neons',
+      'pastels',
+      'skin',
+      'web',
+    ]);
     const opened = openSwatchLibrary(doc, 'nature');
     expect(opened.swatches.length).toBe(doc.swatches.length + 10);
     expect(openSwatchLibrary(opened, 'nature').swatches.length).toBe(opened.swatches.length);

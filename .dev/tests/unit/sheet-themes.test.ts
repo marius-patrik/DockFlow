@@ -72,7 +72,34 @@ const styleOf = (wb: SheetWorkbook, col: string) =>
 
 describe('sheet themes', () => {
   test('gallery is complete: 12 slots, fonts, effects on every theme', () => {
-    expect(THEME_GALLERY.length).toBeGreaterThanOrEqual(20);
+    const themeGalleryIds = THEME_GALLERY.map((entry) => entry.name);
+    expect(new Set(themeGalleryIds).size).toBe(themeGalleryIds.length);
+    expect([...themeGalleryIds].sort()).toEqual([
+      'Banded',
+      'Basis',
+      'Berlin',
+      'Circuit',
+      'Damask',
+      'Dividend',
+      'Droplet',
+      'Facet',
+      'Frame',
+      'Gallery',
+      'Integral',
+      'Ion',
+      'Metropolitan',
+      'Office',
+      'Office 2007-2010',
+      'Organic',
+      'Parallax',
+      'Quotable',
+      'Retrospect',
+      'Savon',
+      'Slice',
+      'Vapor Trail',
+      'View',
+      'Wisp',
+    ]);
     expect(THEME_GALLERY[0]?.name).toBe('Office');
     for (const theme of THEME_GALLERY) {
       for (const slot of THEME_COLOR_SLOTS) expect(theme.colors[slot]).toMatch(/^#[0-9a-f]{6}$/);

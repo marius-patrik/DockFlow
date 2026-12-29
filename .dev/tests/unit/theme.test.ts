@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import {
   accentDerivedVars,
   EMPTY_THEME_OVERRIDES,
@@ -48,7 +49,16 @@ describe('theme apply/parse logic', () => {
   });
 
   test('registry is the single catalogue source', () => {
-    expect(THEME_VARIABLES.length).toBeGreaterThan(100);
+    // Exact ID set: registry names are exactly the variables the generated
+    // theme CSS defines, each resolving to a group and dark/light values.
+    const themeCss = readFileSync(
+      new URL('../../../packages/client/src/theme-defaults.generated.css', import.meta.url),
+      'utf8',
+    );
+    const cssVariableNames = [...new Set(themeCss.match(/--[a-z0-9-]+(?=\s*:)/g) ?? [])].sort();
+    expect(THEME_VARIABLES.map((variable) => variable.name).sort()).toEqual(cssVariableNames);
+    expect(THEME_VARIABLES.every((variable) => THEME_GROUPS.includes(variable.group))).toBe(true);
+    expect(THEME_VARIABLES.every((variable) => variable.dark && variable.light)).toBe(true);
     expect(THEME_GROUPS).toContain('Core');
     const names = THEME_VARIABLES.map((variable) => variable.name);
     expect(new Set(names).size).toBe(names.length);

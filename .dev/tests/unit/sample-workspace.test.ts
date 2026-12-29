@@ -51,7 +51,13 @@ describe('sample marker (chat + database table)', () => {
   test('seeded chat and table are clearly labelled sample content', () => {
     expect(SAMPLE_CHAT_TITLE.toLowerCase()).toContain('sample');
     expect(SAMPLE_TABLE.name).toContain('sample');
-    expect(SAMPLE_TABLE_ROWS.length).toBeGreaterThan(0);
+    const sampleTableRowsIds = SAMPLE_TABLE_ROWS.map((entry) => entry.task);
+    expect(new Set(sampleTableRowsIds).size).toBe(sampleTableRowsIds.length);
+    expect([...sampleTableRowsIds].sort()).toEqual([
+      'Sample task one',
+      'Sample task three',
+      'Sample task two',
+    ]);
     for (const row of SAMPLE_TABLE_ROWS) expect(row.task?.toLowerCase()).toContain('sample');
   });
 });
