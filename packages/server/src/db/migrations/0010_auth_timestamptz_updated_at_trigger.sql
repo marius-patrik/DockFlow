@@ -96,6 +96,9 @@ CREATE TRIGGER presentations_set_updated_at BEFORE UPDATE ON "presentations" FOR
 DROP TRIGGER IF EXISTS search_chunks_set_updated_at ON "search_chunks";
 CREATE TRIGGER search_chunks_set_updated_at BEFORE UPDATE ON "search_chunks" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
 --> statement-breakpoint
+DROP TRIGGER IF EXISTS service_keys_set_updated_at ON "service_keys";
+CREATE TRIGGER service_keys_set_updated_at BEFORE UPDATE ON "service_keys" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
+--> statement-breakpoint
 DROP TRIGGER IF EXISTS session_set_updated_at ON "session";
 CREATE TRIGGER session_set_updated_at BEFORE UPDATE ON "session" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
 --> statement-breakpoint

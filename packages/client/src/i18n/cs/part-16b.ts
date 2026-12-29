@@ -1,6 +1,37 @@
 /** Czech translations, part 16b (second half of part 16) — merged by ../cs.ts. */
 export default {
   keychain: {
+    serviceKeys: {
+      title: 'Klíče služeb',
+      description:
+        'API klíče, které server používá vaším jménem, šifrované pro váš účet a už nikdy nezobrazené. Uložení nahradí uložený klíč.',
+      loading: 'Načítám klíče služeb…',
+      configured: 'Uloženo {{hint}}',
+      keyLabel: 'API klíč',
+      placeholder: 'Vložte svůj API klíč',
+      replacePlaceholder: 'Vložte nový klíč pro nahrazení uloženého',
+      save: 'Uložit klíč',
+      replace: 'Nahradit klíč',
+      remove: 'Odstranit klíč',
+      saved: 'Klíč služby uložen',
+      removed: 'Klíč služby odstraněn',
+      'ai-provider': {
+        title: 'Poskytovatel AI',
+        description:
+          'Váš vlastní klíč poskytovatele pohání chat Agenta a inline pomoc místo hostitelské brány.',
+      },
+      acoustid: {
+        title: 'AcoustID (Chromaprint)',
+        description:
+          'Identifikuje skladby podle akustického otisku v Hudbě. Klíč zdarma z acoustid.org.',
+      },
+      aiProvider: {
+        provider: 'Poskytovatel',
+        baseUrl: 'Základní URL',
+        defaultModel: 'Výchozí model',
+        defaultModelPlaceholder: 'např. gpt-5',
+      },
+    },
     autofill: {
       confirmAction: 'Vyplnit přihlášení',
       confirmDescription: 'Vyplnit {{title}} ({{username}}) na {{host}}?',

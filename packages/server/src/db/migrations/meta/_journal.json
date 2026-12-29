@@ -61,22 +61,29 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1798552005708,
-      "tag": "0008_jsonb_guards",
+      "when": 1798552154413,
+      "tag": "0008_service-keys",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "7",
-      "when": 1798552005709,
-      "tag": "0009_auth_timestamptz_updated_at_trigger",
+      "when": 1798552005708,
+      "tag": "0009_jsonb_guards",
       "breakpoints": true
     },
     {
       "idx": 10,
       "version": "7",
+      "when": 1798552005709,
+      "tag": "0010_auth_timestamptz_updated_at_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
       "when": 1798552005710,
-      "tag": "0010_pg_stat_statements",
+      "tag": "0011_pg_stat_statements",
       "breakpoints": true
     }
   ]

@@ -64,4 +64,7 @@ ALTER TABLE "video_library_items" ADD CONSTRAINT "video_library_items_schema_ver
 ALTER TABLE "video_library_items" ADD CONSTRAINT "video_library_items_tags_size_cap" CHECK ("video_library_items"."tags" is null or pg_column_size("video_library_items"."tags") <= 262144);--> statement-breakpoint
 ALTER TABLE "video_playlists" ADD CONSTRAINT "video_playlists_schema_version_positive" CHECK ("video_playlists"."schema_version" >= 1);--> statement-breakpoint
 ALTER TABLE "video_playlists" ADD CONSTRAINT "video_playlists_item_ids_size_cap" CHECK ("video_playlists"."item_ids" is null or pg_column_size("video_playlists"."item_ids") <= 4194304);--> statement-breakpoint
-ALTER TABLE "video_playlists" ADD CONSTRAINT "video_playlists_smart_rules_size_cap" CHECK ("video_playlists"."smart_rules" is null or pg_column_size("video_playlists"."smart_rules") <= 262144);
+ALTER TABLE "video_playlists" ADD CONSTRAINT "video_playlists_smart_rules_size_cap" CHECK ("video_playlists"."smart_rules" is null or pg_column_size("video_playlists"."smart_rules") <= 262144);--> statement-breakpoint
+ALTER TABLE "service_keys" ADD COLUMN "schema_version" integer DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "service_keys" ADD CONSTRAINT "service_keys_schema_version_positive" CHECK ("service_keys"."schema_version" >= 1);--> statement-breakpoint
+ALTER TABLE "service_keys" ADD CONSTRAINT "service_keys_config_size_cap" CHECK ("service_keys"."config" is null or pg_column_size("service_keys"."config") <= 262144);

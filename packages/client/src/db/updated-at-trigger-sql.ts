@@ -36,6 +36,7 @@ export const UPDATED_AT_TABLES = [
   'pdf_annotations',
   'presentations',
   'search_chunks',
+  'service_keys',
   'session',
   'sheet_workbooks',
   'ssh_hosts',

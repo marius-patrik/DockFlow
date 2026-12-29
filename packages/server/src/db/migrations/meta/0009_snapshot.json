@@ -1,6 +1,6 @@
 {
-  "id": "9541101c-aabe-4f52-b80f-1e96bc7a1fc3",
-  "prevId": "3a626af4-1d55-469b-918b-0c8bc16b0750",
+  "id": "3a626af4-1d55-469b-918b-0c8bc16b0750",
+  "prevId": "e580a175-a3e4-4ea9-b0b6-d5af744fe7b8",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -80,6 +80,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -131,8 +138,12 @@
           "name": "audit_events_user_id_user_id_fk",
           "tableFrom": "audit_events",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -144,6 +155,14 @@
         "audit_events_actor_type": {
           "name": "audit_events_actor_type",
           "value": "\"audit_events\".\"actor_type\" in ('user', 'token', 'system')"
+        },
+        "audit_events_schema_version_positive": {
+          "name": "audit_events_schema_version_positive",
+          "value": "\"audit_events\".\"schema_version\" >= 1"
+        },
+        "audit_events_metadata_size_cap": {
+          "name": "audit_events_metadata_size_cap",
+          "value": "\"audit_events\".\"metadata\" is null or pg_column_size(\"audit_events\".\"metadata\") <= 262144"
         }
       },
       "isRLSEnabled": false
@@ -207,6 +226,13 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -247,8 +273,12 @@
           "name": "outbox_events_user_id_user_id_fk",
           "tableFrom": "outbox_events",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -260,6 +290,14 @@
         "outbox_events_attempts_nonnegative": {
           "name": "outbox_events_attempts_nonnegative",
           "value": "\"outbox_events\".\"attempts\" >= 0"
+        },
+        "outbox_events_schema_version_positive": {
+          "name": "outbox_events_schema_version_positive",
+          "value": "\"outbox_events\".\"schema_version\" >= 1"
+        },
+        "outbox_events_payload_size_cap": {
+          "name": "outbox_events_payload_size_cap",
+          "value": "\"outbox_events\".\"payload\" is null or pg_column_size(\"outbox_events\".\"payload\") <= 262144"
         }
       },
       "isRLSEnabled": false
@@ -460,8 +498,12 @@
           "name": "file_versions_blob_sha_blobs_sha256_fk",
           "tableFrom": "file_versions",
           "tableTo": "blobs",
-          "columnsFrom": ["blob_sha"],
-          "columnsTo": ["sha256"],
+          "columnsFrom": [
+            "blob_sha"
+          ],
+          "columnsTo": [
+            "sha256"
+          ],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -469,8 +511,12 @@
           "name": "file_versions_created_by_user_id_fk",
           "tableFrom": "file_versions",
           "tableTo": "user",
-          "columnsFrom": ["created_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -539,6 +585,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -611,8 +664,12 @@
           "name": "media_derivatives_blob_sha_blobs_sha256_fk",
           "tableFrom": "media_derivatives",
           "tableTo": "blobs",
-          "columnsFrom": ["blob_sha"],
-          "columnsTo": ["sha256"],
+          "columnsFrom": [
+            "blob_sha"
+          ],
+          "columnsTo": [
+            "sha256"
+          ],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -628,6 +685,14 @@
         "media_derivatives_recipe_positive": {
           "name": "media_derivatives_recipe_positive",
           "value": "\"media_derivatives\".\"recipe_version\" >= 1"
+        },
+        "media_derivatives_schema_version_positive": {
+          "name": "media_derivatives_schema_version_positive",
+          "value": "\"media_derivatives\".\"schema_version\" >= 1"
+        },
+        "media_derivatives_metadata_size_cap": {
+          "name": "media_derivatives_metadata_size_cap",
+          "value": "\"media_derivatives\".\"metadata\" is null or pg_column_size(\"media_derivatives\".\"metadata\") <= 262144"
         }
       },
       "isRLSEnabled": false
@@ -724,8 +789,12 @@
           "name": "browser_bookmarks_user_id_user_id_fk",
           "tableFrom": "browser_bookmarks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -837,8 +906,12 @@
           "name": "browser_downloads_user_id_user_id_fk",
           "tableFrom": "browser_downloads",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -960,8 +1033,12 @@
           "name": "browser_history_user_id_user_id_fk",
           "tableFrom": "browser_history",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1002,6 +1079,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {},
@@ -1010,8 +1094,12 @@
           "name": "browser_sessions_user_id_user_id_fk",
           "tableFrom": "browser_sessions",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1019,7 +1107,16 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "browser_sessions_schema_version_positive": {
+          "name": "browser_sessions_schema_version_positive",
+          "value": "\"browser_sessions\".\"schema_version\" >= 1"
+        },
+        "browser_sessions_tabs_size_cap": {
+          "name": "browser_sessions_tabs_size_cap",
+          "value": "\"browser_sessions\".\"tabs\" is null or pg_column_size(\"browser_sessions\".\"tabs\") <= 1048576"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.clipboard_items": {
@@ -1153,8 +1250,12 @@
           "name": "clipboard_items_user_id_user_id_fk",
           "tableFrom": "clipboard_items",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1285,8 +1386,12 @@
           "name": "document_states_user_id_user_id_fk",
           "tableFrom": "document_states",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1298,6 +1403,14 @@
         "document_states_schema_version_positive": {
           "name": "document_states_schema_version_positive",
           "value": "\"document_states\".\"schema_version\" >= 1"
+        },
+        "document_states_content_size_cap": {
+          "name": "document_states_content_size_cap",
+          "value": "\"document_states\".\"content\" is null or pg_column_size(\"document_states\".\"content\") <= 33554432"
+        },
+        "document_states_settings_size_cap": {
+          "name": "document_states_settings_size_cap",
+          "value": "\"document_states\".\"settings\" is null or pg_column_size(\"document_states\".\"settings\") <= 1048576"
         }
       },
       "isRLSEnabled": false
@@ -1349,6 +1462,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "auth_method": {
+          "name": "auth_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'device'"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1370,8 +1490,12 @@
           "name": "github_connections_user_id_user_id_fk",
           "tableFrom": "github_connections",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1429,6 +1553,13 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -1452,7 +1583,10 @@
       "compositePrimaryKeys": {
         "idempotency_keys_actor_id_key_pk": {
           "name": "idempotency_keys_actor_id_key_pk",
-          "columns": ["actor_id", "key"]
+          "columns": [
+            "actor_id",
+            "key"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -1481,6 +1615,14 @@
         "idempotency_keys_expiry_check": {
           "name": "idempotency_keys_expiry_check",
           "value": "\"idempotency_keys\".\"expires_at\" > \"idempotency_keys\".\"created_at\""
+        },
+        "idempotency_keys_schema_version_positive": {
+          "name": "idempotency_keys_schema_version_positive",
+          "value": "\"idempotency_keys\".\"schema_version\" >= 1"
+        },
+        "idempotency_keys_response_size_cap": {
+          "name": "idempotency_keys_response_size_cap",
+          "value": "\"idempotency_keys\".\"response\" is null or pg_column_size(\"idempotency_keys\".\"response\") <= 1048576"
         }
       },
       "isRLSEnabled": false
@@ -1580,6 +1722,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -1612,6 +1761,38 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "keychain_items_urls_gin_idx": {
+          "name": "keychain_items_urls_gin_idx",
+          "columns": [
+            {
+              "expression": "urls",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "jsonb_path_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "keychain_items_tags_gin_idx": {
+          "name": "keychain_items_tags_gin_idx",
+          "columns": [
+            {
+              "expression": "tags",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "jsonb_path_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -1619,8 +1800,12 @@
           "name": "keychain_items_vault_id_keychain_vaults_id_fk",
           "tableFrom": "keychain_items",
           "tableTo": "keychain_vaults",
-          "columnsFrom": ["vault_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "vault_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1628,8 +1813,12 @@
           "name": "keychain_items_user_id_user_id_fk",
           "tableFrom": "keychain_items",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1637,7 +1826,20 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "keychain_items_schema_version_positive": {
+          "name": "keychain_items_schema_version_positive",
+          "value": "\"keychain_items\".\"schema_version\" >= 1"
+        },
+        "keychain_items_urls_size_cap": {
+          "name": "keychain_items_urls_size_cap",
+          "value": "\"keychain_items\".\"urls\" is null or pg_column_size(\"keychain_items\".\"urls\") <= 262144"
+        },
+        "keychain_items_tags_size_cap": {
+          "name": "keychain_items_tags_size_cap",
+          "value": "\"keychain_items\".\"tags\" is null or pg_column_size(\"keychain_items\".\"tags\") <= 262144"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.keychain_shares": {
@@ -1774,8 +1976,12 @@
           "name": "keychain_shares_user_id_user_id_fk",
           "tableFrom": "keychain_shares",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1783,8 +1989,12 @@
           "name": "keychain_shares_item_id_keychain_items_id_fk",
           "tableFrom": "keychain_shares",
           "tableTo": "keychain_items",
-          "columnsFrom": ["item_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1794,7 +2004,9 @@
         "keychain_shares_token_hash_unique": {
           "name": "keychain_shares_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": ["token_hash"]
+          "columns": [
+            "token_hash"
+          ]
         }
       },
       "policies": {},
@@ -1860,6 +2072,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {},
@@ -1868,8 +2087,12 @@
           "name": "keychain_vaults_user_id_user_id_fk",
           "tableFrom": "keychain_vaults",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1879,11 +2102,22 @@
         "keychain_vaults_user_id_unique": {
           "name": "keychain_vaults_user_id_unique",
           "nullsNotDistinct": false,
-          "columns": ["user_id"]
+          "columns": [
+            "user_id"
+          ]
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "keychain_vaults_schema_version_positive": {
+          "name": "keychain_vaults_schema_version_positive",
+          "value": "\"keychain_vaults\".\"schema_version\" >= 1"
+        },
+        "keychain_vaults_kdf_params_size_cap": {
+          "name": "keychain_vaults_kdf_params_size_cap",
+          "value": "\"keychain_vaults\".\"kdf_params\" is null or pg_column_size(\"keychain_vaults\".\"kdf_params\") <= 262144"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.mcp_tokens": {
@@ -1983,8 +2217,12 @@
           "name": "mcp_tokens_user_id_user_id_fk",
           "tableFrom": "mcp_tokens",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2131,8 +2369,12 @@
           "name": "nodes_owner_id_user_id_fk",
           "tableFrom": "nodes",
           "tableTo": "user",
-          "columnsFrom": ["owner_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2140,8 +2382,12 @@
           "name": "nodes_parent_id_nodes_id_fk",
           "tableFrom": "nodes",
           "tableTo": "nodes",
-          "columnsFrom": ["parent_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2239,6 +2485,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -2269,8 +2522,12 @@
           "name": "pdf_annotations_user_id_user_id_fk",
           "tableFrom": "pdf_annotations",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2278,7 +2535,16 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "pdf_annotations_schema_version_positive": {
+          "name": "pdf_annotations_schema_version_positive",
+          "value": "\"pdf_annotations\".\"schema_version\" >= 1"
+        },
+        "pdf_annotations_rects_size_cap": {
+          "name": "pdf_annotations_rects_size_cap",
+          "value": "\"pdf_annotations\".\"rects\" is null or pg_column_size(\"pdf_annotations\".\"rects\") <= 262144"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.search_chunks": {
@@ -2433,8 +2699,12 @@
           "name": "search_chunks_user_id_user_id_fk",
           "tableFrom": "search_chunks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2494,6 +2764,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -2524,8 +2801,12 @@
           "name": "chat_messages_conversation_id_conversations_id_fk",
           "tableFrom": "chat_messages",
           "tableTo": "conversations",
-          "columnsFrom": ["conversation_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "conversation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2537,6 +2818,14 @@
         "chat_messages_seq_positive": {
           "name": "chat_messages_seq_positive",
           "value": "\"chat_messages\".\"seq\" is null or \"chat_messages\".\"seq\" > 0"
+        },
+        "chat_messages_schema_version_positive": {
+          "name": "chat_messages_schema_version_positive",
+          "value": "\"chat_messages\".\"schema_version\" >= 1"
+        },
+        "chat_messages_parts_size_cap": {
+          "name": "chat_messages_parts_size_cap",
+          "value": "\"chat_messages\".\"parts\" is null or pg_column_size(\"chat_messages\".\"parts\") <= 8388608"
         }
       },
       "isRLSEnabled": false
@@ -2619,8 +2908,12 @@
           "name": "blender_scenes_user_id_user_id_fk",
           "tableFrom": "blender_scenes",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2632,6 +2925,10 @@
         "blender_scenes_schema_version_positive": {
           "name": "blender_scenes_schema_version_positive",
           "value": "\"blender_scenes\".\"schema_version\" >= 1"
+        },
+        "blender_scenes_document_size_cap": {
+          "name": "blender_scenes_document_size_cap",
+          "value": "\"blender_scenes\".\"document\" is null or pg_column_size(\"blender_scenes\".\"document\") <= 33554432"
         }
       },
       "isRLSEnabled": false
@@ -2714,8 +3011,12 @@
           "name": "cad_designs_user_id_user_id_fk",
           "tableFrom": "cad_designs",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2727,6 +3028,10 @@
         "cad_designs_schema_version_positive": {
           "name": "cad_designs_schema_version_positive",
           "value": "\"cad_designs\".\"schema_version\" >= 1"
+        },
+        "cad_designs_document_size_cap": {
+          "name": "cad_designs_document_size_cap",
+          "value": "\"cad_designs\".\"document\" is null or pg_column_size(\"cad_designs\".\"document\") <= 33554432"
         }
       },
       "isRLSEnabled": false
@@ -2842,8 +3147,12 @@
           "name": "conversations_user_id_user_id_fk",
           "tableFrom": "conversations",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2967,8 +3276,12 @@
           "name": "db_connections_user_id_user_id_fk",
           "tableFrom": "db_connections",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3050,8 +3363,12 @@
           "name": "diagrams_user_id_user_id_fk",
           "tableFrom": "diagrams",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3182,8 +3499,12 @@
           "name": "host_capability_grants_user_id_user_id_fk",
           "tableFrom": "host_capability_grants",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3191,8 +3512,12 @@
           "name": "host_capability_grants_granted_by_user_id_fk",
           "tableFrom": "host_capability_grants",
           "tableTo": "user",
-          "columnsFrom": ["granted_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "granted_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3294,8 +3619,12 @@
           "name": "illustrator_documents_user_id_user_id_fk",
           "tableFrom": "illustrator_documents",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3307,6 +3636,10 @@
         "illustrator_documents_schema_version_positive": {
           "name": "illustrator_documents_schema_version_positive",
           "value": "\"illustrator_documents\".\"schema_version\" >= 1"
+        },
+        "illustrator_documents_document_size_cap": {
+          "name": "illustrator_documents_document_size_cap",
+          "value": "\"illustrator_documents\".\"document\" is null or pg_column_size(\"illustrator_documents\".\"document\") <= 33554432"
         }
       },
       "isRLSEnabled": false
@@ -3348,8 +3681,12 @@
           "name": "layouts_user_id_user_id_fk",
           "tableFrom": "layouts",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3361,6 +3698,10 @@
         "layouts_schema_version_positive": {
           "name": "layouts_schema_version_positive",
           "value": "\"layouts\".\"schema_version\" >= 1"
+        },
+        "layouts_data_size_cap": {
+          "name": "layouts_data_size_cap",
+          "value": "\"layouts\".\"data\" is null or pg_column_size(\"layouts\".\"data\") <= 4194304"
         }
       },
       "isRLSEnabled": false
@@ -3455,8 +3796,12 @@
           "name": "music_acquisitions_user_id_user_id_fk",
           "tableFrom": "music_acquisitions",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3540,8 +3885,12 @@
           "name": "music_blocks_user_id_user_id_fk",
           "tableFrom": "music_blocks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3549,8 +3898,12 @@
           "name": "music_blocks_blocked_user_id_user_id_fk",
           "tableFrom": "music_blocks",
           "tableTo": "user",
-          "columnsFrom": ["blocked_user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "blocked_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3634,8 +3987,12 @@
           "name": "music_follows_follower_id_user_id_fk",
           "tableFrom": "music_follows",
           "tableTo": "user",
-          "columnsFrom": ["follower_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "follower_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3643,8 +4000,12 @@
           "name": "music_follows_followee_id_user_id_fk",
           "tableFrom": "music_follows",
           "tableTo": "user",
-          "columnsFrom": ["followee_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "followee_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3746,8 +4107,12 @@
           "name": "music_history_user_id_user_id_fk",
           "tableFrom": "music_history",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3831,8 +4196,12 @@
           "name": "music_playlist_items_playlist_id_music_playlists_id_fk",
           "tableFrom": "music_playlist_items",
           "tableTo": "music_playlists",
-          "columnsFrom": ["playlist_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "playlist_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3840,8 +4209,12 @@
           "name": "music_playlist_items_track_id_music_tracks_id_fk",
           "tableFrom": "music_playlist_items",
           "tableTo": "music_tracks",
-          "columnsFrom": ["track_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "track_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3849,7 +4222,10 @@
       "compositePrimaryKeys": {
         "music_playlist_items_playlist_id_position_pk": {
           "name": "music_playlist_items_playlist_id_position_pk",
-          "columns": ["playlist_id", "position"]
+          "columns": [
+            "playlist_id",
+            "position"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -3924,6 +4300,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -3947,6 +4330,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "music_playlists_track_ids_gin_idx": {
+          "name": "music_playlists_track_ids_gin_idx",
+          "columns": [
+            {
+              "expression": "track_ids",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "jsonb_path_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -3954,8 +4353,12 @@
           "name": "music_playlists_user_id_user_id_fk",
           "tableFrom": "music_playlists",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3963,7 +4366,24 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "music_playlists_schema_version_positive": {
+          "name": "music_playlists_schema_version_positive",
+          "value": "\"music_playlists\".\"schema_version\" >= 1"
+        },
+        "music_playlists_track_ids_size_cap": {
+          "name": "music_playlists_track_ids_size_cap",
+          "value": "\"music_playlists\".\"track_ids\" is null or pg_column_size(\"music_playlists\".\"track_ids\") <= 4194304"
+        },
+        "music_playlists_rules_size_cap": {
+          "name": "music_playlists_rules_size_cap",
+          "value": "\"music_playlists\".\"rules\" is null or pg_column_size(\"music_playlists\".\"rules\") <= 262144"
+        },
+        "music_playlists_details_size_cap": {
+          "name": "music_playlists_details_size_cap",
+          "value": "\"music_playlists\".\"details\" is null or pg_column_size(\"music_playlists\".\"details\") <= 4194304"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.music_podcast_bookmarks": {
@@ -4047,8 +4467,12 @@
           "name": "music_podcast_bookmarks_user_id_user_id_fk",
           "tableFrom": "music_podcast_bookmarks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4056,8 +4480,12 @@
           "name": "music_podcast_bookmarks_episode_id_music_podcast_episodes_id_fk",
           "tableFrom": "music_podcast_bookmarks",
           "tableTo": "music_podcast_episodes",
-          "columnsFrom": ["episode_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "episode_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4219,8 +4647,12 @@
           "name": "music_podcast_episodes_podcast_id_music_podcasts_id_fk",
           "tableFrom": "music_podcast_episodes",
           "tableTo": "music_podcasts",
-          "columnsFrom": ["podcast_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "podcast_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4228,8 +4660,12 @@
           "name": "music_podcast_episodes_user_id_user_id_fk",
           "tableFrom": "music_podcast_episodes",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4339,8 +4775,12 @@
           "name": "music_podcasts_user_id_user_id_fk",
           "tableFrom": "music_podcasts",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4402,6 +4842,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {},
@@ -4410,8 +4857,12 @@
           "name": "music_queue_user_id_user_id_fk",
           "tableFrom": "music_queue",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4419,7 +4870,16 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "music_queue_schema_version_positive": {
+          "name": "music_queue_schema_version_positive",
+          "value": "\"music_queue\".\"schema_version\" >= 1"
+        },
+        "music_queue_items_size_cap": {
+          "name": "music_queue_items_size_cap",
+          "value": "\"music_queue\".\"items\" is null or pg_column_size(\"music_queue\".\"items\") <= 4194304"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.music_reports": {
@@ -4517,8 +4977,12 @@
           "name": "music_reports_reporter_id_user_id_fk",
           "tableFrom": "music_reports",
           "tableTo": "user",
-          "columnsFrom": ["reporter_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "reporter_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4526,8 +4990,12 @@
           "name": "music_reports_share_id_music_shares_id_fk",
           "tableFrom": "music_reports",
           "tableTo": "music_shares",
-          "columnsFrom": ["share_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "share_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4535,8 +5003,12 @@
           "name": "music_reports_comment_id_music_share_comments_id_fk",
           "tableFrom": "music_reports",
           "tableTo": "music_share_comments",
-          "columnsFrom": ["comment_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "comment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4633,8 +5105,12 @@
           "name": "music_share_comments_share_id_music_shares_id_fk",
           "tableFrom": "music_share_comments",
           "tableTo": "music_shares",
-          "columnsFrom": ["share_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "share_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4642,8 +5118,12 @@
           "name": "music_share_comments_user_id_user_id_fk",
           "tableFrom": "music_share_comments",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4727,8 +5207,12 @@
           "name": "music_share_likes_share_id_music_shares_id_fk",
           "tableFrom": "music_share_likes",
           "tableTo": "music_shares",
-          "columnsFrom": ["share_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "share_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4736,8 +5220,12 @@
           "name": "music_share_likes_user_id_user_id_fk",
           "tableFrom": "music_share_likes",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4842,6 +5330,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -4872,8 +5367,12 @@
           "name": "music_shares_user_id_user_id_fk",
           "tableFrom": "music_shares",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4883,11 +5382,22 @@
         "music_shares_token_unique": {
           "name": "music_shares_token_unique",
           "nullsNotDistinct": false,
-          "columns": ["token"]
+          "columns": [
+            "token"
+          ]
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "music_shares_schema_version_positive": {
+          "name": "music_shares_schema_version_positive",
+          "value": "\"music_shares\".\"schema_version\" >= 1"
+        },
+        "music_shares_tracks_size_cap": {
+          "name": "music_shares_tracks_size_cap",
+          "value": "\"music_shares\".\"tracks\" is null or pg_column_size(\"music_shares\".\"tracks\") <= 4194304"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.music_social_profiles": {
@@ -4949,8 +5459,12 @@
           "name": "music_social_profiles_user_id_user_id_fk",
           "tableFrom": "music_social_profiles",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5102,8 +5616,12 @@
           "name": "music_stations_user_id_user_id_fk",
           "tableFrom": "music_stations",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5340,6 +5858,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -5405,6 +5930,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "music_tracks_extended_metadata_gin_idx": {
+          "name": "music_tracks_extended_metadata_gin_idx",
+          "columns": [
+            {
+              "expression": "extended_metadata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "jsonb_path_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -5412,8 +5953,12 @@
           "name": "music_tracks_user_id_user_id_fk",
           "tableFrom": "music_tracks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5429,6 +5974,26 @@
         "music_tracks_rating_range": {
           "name": "music_tracks_rating_range",
           "value": "\"music_tracks\".\"rating\" between 0 and 5"
+        },
+        "music_tracks_schema_version_positive": {
+          "name": "music_tracks_schema_version_positive",
+          "value": "\"music_tracks\".\"schema_version\" >= 1"
+        },
+        "music_tracks_external_refs_size_cap": {
+          "name": "music_tracks_external_refs_size_cap",
+          "value": "\"music_tracks\".\"external_refs\" is null or pg_column_size(\"music_tracks\".\"external_refs\") <= 262144"
+        },
+        "music_tracks_extended_metadata_size_cap": {
+          "name": "music_tracks_extended_metadata_size_cap",
+          "value": "\"music_tracks\".\"extended_metadata\" is null or pg_column_size(\"music_tracks\".\"extended_metadata\") <= 1048576"
+        },
+        "music_tracks_file_metadata_size_cap": {
+          "name": "music_tracks_file_metadata_size_cap",
+          "value": "\"music_tracks\".\"file_metadata\" is null or pg_column_size(\"music_tracks\".\"file_metadata\") <= 1048576"
+        },
+        "music_tracks_analysis_size_cap": {
+          "name": "music_tracks_analysis_size_cap",
+          "value": "\"music_tracks\".\"analysis\" is null or pg_column_size(\"music_tracks\".\"analysis\") <= 1048576"
         }
       },
       "isRLSEnabled": false
@@ -5511,8 +6076,12 @@
           "name": "presentations_user_id_user_id_fk",
           "tableFrom": "presentations",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5524,6 +6093,130 @@
         "presentations_schema_version_positive": {
           "name": "presentations_schema_version_positive",
           "value": "\"presentations\".\"schema_version\" >= 1"
+        },
+        "presentations_deck_size_cap": {
+          "name": "presentations_deck_size_cap",
+          "value": "\"presentations\".\"deck\" is null or pg_column_size(\"presentations\".\"deck\") <= 33554432"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.service_keys": {
+      "name": "service_keys",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "service": {
+          "name": "service",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value_encrypted": {
+          "name": "value_encrypted",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hint": {
+          "name": "hint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "config": {
+          "name": "config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "service_keys_user_idx": {
+          "name": "service_keys_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "service_keys_user_id_user_id_fk": {
+          "name": "service_keys_user_id_user_id_fk",
+          "tableFrom": "service_keys",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "service_keys_user_service_unique": {
+          "name": "service_keys_user_service_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "service"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "service_keys_schema_version_positive": {
+          "name": "service_keys_schema_version_positive",
+          "value": "\"service_keys\".\"schema_version\" >= 1"
+        },
+        "service_keys_config_size_cap": {
+          "name": "service_keys_config_size_cap",
+          "value": "\"service_keys\".\"config\" is null or pg_column_size(\"service_keys\".\"config\") <= 262144"
         }
       },
       "isRLSEnabled": false
@@ -5606,8 +6299,12 @@
           "name": "sheet_workbooks_user_id_user_id_fk",
           "tableFrom": "sheet_workbooks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5619,6 +6316,10 @@
         "sheet_workbooks_schema_version_positive": {
           "name": "sheet_workbooks_schema_version_positive",
           "value": "\"sheet_workbooks\".\"schema_version\" >= 1"
+        },
+        "sheet_workbooks_workbook_size_cap": {
+          "name": "sheet_workbooks_workbook_size_cap",
+          "value": "\"sheet_workbooks\".\"workbook\" is null or pg_column_size(\"sheet_workbooks\".\"workbook\") <= 33554432"
         }
       },
       "isRLSEnabled": false
@@ -5745,8 +6446,12 @@
           "name": "ssh_hosts_user_id_user_id_fk",
           "tableFrom": "ssh_hosts",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5808,8 +6513,12 @@
           "name": "user_active_host_user_id_user_id_fk",
           "tableFrom": "user_active_host",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5817,8 +6526,12 @@
           "name": "user_active_host_host_id_ssh_hosts_id_fk",
           "tableFrom": "user_active_host",
           "tableTo": "ssh_hosts",
-          "columnsFrom": ["host_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "host_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5866,8 +6579,12 @@
           "name": "user_settings_user_id_user_id_fk",
           "tableFrom": "user_settings",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5879,6 +6596,10 @@
         "user_settings_schema_version_positive": {
           "name": "user_settings_schema_version_positive",
           "value": "\"user_settings\".\"schema_version\" >= 1"
+        },
+        "user_settings_data_size_cap": {
+          "name": "user_settings_data_size_cap",
+          "value": "\"user_settings\".\"data\" is null or pg_column_size(\"user_settings\".\"data\") <= 1048576"
         }
       },
       "isRLSEnabled": false
@@ -5954,8 +6675,12 @@
           "name": "video_bookmarks_user_id_user_id_fk",
           "tableFrom": "video_bookmarks",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6123,6 +6848,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -6146,6 +6878,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "video_library_items_tags_gin_idx": {
+          "name": "video_library_items_tags_gin_idx",
+          "columns": [
+            {
+              "expression": "tags",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "jsonb_path_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6153,8 +6901,12 @@
           "name": "video_library_items_user_id_user_id_fk",
           "tableFrom": "video_library_items",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6170,6 +6922,14 @@
         "video_library_items_rating_range": {
           "name": "video_library_items_rating_range",
           "value": "\"video_library_items\".\"rating\" between 0 and 5"
+        },
+        "video_library_items_schema_version_positive": {
+          "name": "video_library_items_schema_version_positive",
+          "value": "\"video_library_items\".\"schema_version\" >= 1"
+        },
+        "video_library_items_tags_size_cap": {
+          "name": "video_library_items_tags_size_cap",
+          "value": "\"video_library_items\".\"tags\" is null or pg_column_size(\"video_library_items\".\"tags\") <= 262144"
         }
       },
       "isRLSEnabled": false
@@ -6247,8 +7007,12 @@
           "name": "video_playlist_items_playlist_id_video_playlists_id_fk",
           "tableFrom": "video_playlist_items",
           "tableTo": "video_playlists",
-          "columnsFrom": ["playlist_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "playlist_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6256,8 +7020,12 @@
           "name": "video_playlist_items_item_id_video_library_items_id_fk",
           "tableFrom": "video_playlist_items",
           "tableTo": "video_library_items",
-          "columnsFrom": ["item_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6265,7 +7033,10 @@
       "compositePrimaryKeys": {
         "video_playlist_items_playlist_id_position_pk": {
           "name": "video_playlist_items_playlist_id_position_pk",
-          "columns": ["playlist_id", "position"]
+          "columns": [
+            "playlist_id",
+            "position"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -6326,6 +7097,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         }
       },
       "indexes": {
@@ -6349,6 +7127,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "video_playlists_item_ids_gin_idx": {
+          "name": "video_playlists_item_ids_gin_idx",
+          "columns": [
+            {
+              "expression": "item_ids",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "jsonb_path_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6356,8 +7150,12 @@
           "name": "video_playlists_user_id_user_id_fk",
           "tableFrom": "video_playlists",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6365,7 +7163,20 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "video_playlists_schema_version_positive": {
+          "name": "video_playlists_schema_version_positive",
+          "value": "\"video_playlists\".\"schema_version\" >= 1"
+        },
+        "video_playlists_item_ids_size_cap": {
+          "name": "video_playlists_item_ids_size_cap",
+          "value": "\"video_playlists\".\"item_ids\" is null or pg_column_size(\"video_playlists\".\"item_ids\") <= 4194304"
+        },
+        "video_playlists_smart_rules_size_cap": {
+          "name": "video_playlists_smart_rules_size_cap",
+          "value": "\"video_playlists\".\"smart_rules\" is null or pg_column_size(\"video_playlists\".\"smart_rules\") <= 262144"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.workspace_invites": {
@@ -6523,8 +7334,12 @@
           "name": "workspace_invites_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_invites",
           "tableTo": "workspaces",
-          "columnsFrom": ["workspace_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "workspace_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6532,8 +7347,12 @@
           "name": "workspace_invites_created_by_user_id_fk",
           "tableFrom": "workspace_invites",
           "tableTo": "user",
-          "columnsFrom": ["created_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6541,8 +7360,12 @@
           "name": "workspace_invites_accepted_by_user_id_fk",
           "tableFrom": "workspace_invites",
           "tableTo": "user",
-          "columnsFrom": ["accepted_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "accepted_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -6554,7 +7377,9 @@
           "name": "workspace_invites_admin_all",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": ["public"],
+          "to": [
+            "public"
+          ],
           "using": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_invites\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )",
           "withCheck": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_invites\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )"
         }
@@ -6647,8 +7472,12 @@
           "name": "workspace_members_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_members",
           "tableTo": "workspaces",
-          "columnsFrom": ["workspace_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "workspace_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6656,8 +7485,12 @@
           "name": "workspace_members_user_id_user_id_fk",
           "tableFrom": "workspace_members",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6665,7 +7498,10 @@
       "compositePrimaryKeys": {
         "workspace_members_workspace_id_user_id_pk": {
           "name": "workspace_members_workspace_id_user_id_pk",
-          "columns": ["workspace_id", "user_id"]
+          "columns": [
+            "workspace_id",
+            "user_id"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -6674,14 +7510,18 @@
           "name": "workspace_members_self_select",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": ["public"],
+          "to": [
+            "public"
+          ],
           "using": "\"workspace_members\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
         },
         "workspace_members_admin_all": {
           "name": "workspace_members_admin_all",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": ["public"],
+          "to": [
+            "public"
+          ],
           "using": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_members\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )",
           "withCheck": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspace_members\".\"workspace_id\"\n          and m.user_id = nullif(current_setting('app.user_id', true), '')\n          and m.role in ('owner', 'admin')\n      )"
         }
@@ -6786,8 +7626,12 @@
           "name": "workspaces_owner_id_user_id_fk",
           "tableFrom": "workspaces",
           "tableTo": "user",
-          "columnsFrom": ["owner_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6799,7 +7643,9 @@
           "name": "workspaces_owner_all",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": ["public"],
+          "to": [
+            "public"
+          ],
           "using": "\"workspaces\".\"owner_id\" = nullif(current_setting('app.user_id', true), '')",
           "withCheck": "\"workspaces\".\"owner_id\" = nullif(current_setting('app.user_id', true), '')"
         },
@@ -6807,7 +7653,9 @@
           "name": "workspaces_member_select",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": ["public"],
+          "to": [
+            "public"
+          ],
           "using": "exists (\n        select 1 from workspace_members m\n        where m.workspace_id = \"workspaces\".\"id\" and m.user_id = nullif(current_setting('app.user_id', true), '')\n      )"
         }
       },
@@ -6929,8 +7777,12 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7049,8 +7901,12 @@
           "name": "passkey_user_id_user_id_fk",
           "tableFrom": "passkey",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7137,8 +7993,12 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7148,7 +8008,9 @@
         "session_token_unique": {
           "name": "session_token_unique",
           "nullsNotDistinct": false,
-          "columns": ["token"]
+          "columns": [
+            "token"
+          ]
         }
       },
       "policies": {},
@@ -7241,8 +8103,12 @@
           "name": "two_factor_user_id_user_id_fk",
           "tableFrom": "two_factor",
           "tableTo": "user",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7347,7 +8213,9 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "nullsNotDistinct": false,
-          "columns": ["email"]
+          "columns": [
+            "email"
+          ]
         }
       },
       "policies": {},

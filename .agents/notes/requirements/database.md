@@ -107,10 +107,10 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Always `jsonb`, never `json` (27 `jsonb` columns, 0 `json`)
 - [x] Hot/filterable fields promoted to real columns, JSONB for sparse payload (music analysis columns + `analysis` JSONB; video tags are the remaining JSONB-only filter surface)
 - [x] Bounded JSON validation at the tRPC boundary (depth/key/string/array/node caps, serialized-byte caps — `packages/server/src/bounded-json.ts`; settings capped at 256 KB)
-- [x] `schema_version` on every evolving JSONB payload (all 23 JSONB-bearing tables carry `schema_version` + CHECK incl. auxiliary music/chat/keychain/browser/audit/outbox payloads, migration `0008_jsonb_guards`, gate `.dev/tests/unit/db-jsonb-guards.test.ts`, 2026-12-29)
+- [x] `schema_version` on every evolving JSONB payload (all 24 JSONB-bearing tables carry `schema_version` + CHECK incl. auxiliary music/chat/keychain/browser/audit/outbox payloads, migration `0009_jsonb_guards`, gate `.dev/tests/unit/db-jsonb-guards.test.ts`, 2026-12-29)
 - [ ] Zod validation on read as well as write + migration-on-read for old payload versions (today opaque blobs are trusted on read; normalizers exist only for music metadata/playlists)
-- [x] Size caps as DB `CHECK (pg_column_size(data) <= …)` in addition to app caps (tiered caps on all 31 JSONB columns via `packages/client/src/db/jsonb-size-check.ts`, migration `0008_jsonb_guards`, gate `db-jsonb-guards.test.ts`, 2026-12-29)
-- [x] GIN `jsonb_path_ops` indexes where containment queries exist; expression btree for hot JSONB keys (GIN on keychain urls/tags, music playlist track_ids, music extended_metadata, video tags, video playlist item_ids via `packages/client/src/db/jsonb-gin-index.ts`, migration `0008_jsonb_guards`, 2026-12-29)
+- [x] Size caps as DB `CHECK (pg_column_size(data) <= …)` in addition to app caps (tiered caps on all 32 JSONB columns via `packages/client/src/db/jsonb-size-check.ts`, migration `0009_jsonb_guards`, gate `db-jsonb-guards.test.ts`, 2026-12-29)
+- [x] GIN `jsonb_path_ops` indexes where containment queries exist; expression btree for hot JSONB keys (GIN on keychain urls/tags, music playlist track_ids, music extended_metadata, video tags, video playlist item_ids via `packages/client/src/db/jsonb-gin-index.ts`, migration `0009_jsonb_guards`, 2026-12-29)
 - [ ] MCP/API-queryable fields promoted to columns or projection tables (sheet cells, document plaintext, playlist membership)
 - [ ] Bun/Drizzle JSONB double-encode check: integration test querying inside JSONB (`->>`, `@>`) against live Postgres — unit test pins single-encoding + containment SQL on the `node-postgres` path (`db-schema-version.test.ts`); the live-DB integration run remains
 
@@ -128,7 +128,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Committed migration history: `packages/server/src/db/migrations/` directory with generated SQL reviewed + committed (foundation: committed `packages/server/src/db/migrations/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
-- [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY` (trigger + extension custom SQL landed: `0009_auth_timestamptz_updated_at_trigger`, `0010_pg_stat_statements`; RLS policies and concurrent indexes remain)
+- [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY` (trigger + extension custom SQL landed: `0010_auth_timestamptz_updated_at_trigger`, `0011_pg_stat_statements`; RLS policies and concurrent indexes remain)
 - [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — slice 1 (2026-12-28): `db.roleHealth` (host-access) classifies live `pg_roles`/`pg_class` facts (superuser/BYPASSRLS/CREATEROLE, owned-table count, migrator/panel presence, migration-vs-app URL user) into separated/partial/unseparated, shown as an adjustable Database-panel strip (EN/CS/SK); role names env-adjustable (`DATABASE_MIGRATOR_ROLE`/`DATABASE_APP_ROLE`/`DATABASE_PANEL_ROLE`); drizzle-kit now runs on `MIGRATION_DATABASE_URL` when set. Remaining to flip: provision the roles in the deployment, transfer table ownership to the migrator, point `DATABASE_URL` at the non-owner app role, verify live
 - [x] Session advisory lock around the migrator so concurrent deploys don't race (`bun run db:migrate` = `.dev/scripts/db-migrate.ts`, `pg_advisory_lock(hashtext('dockflow-migrator'))`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [ ] Expand–contract discipline for breaking changes (additive expand → dual-write/backfill → contract), `SET lock_timeout` on DDL
@@ -205,9 +205,9 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 13. Timestamps
 
 - [x] `timestamptz` on all app tables (71 columns, `withTimezone: true`)
-- [x] `timestamptz` on Better Auth tables too (all 14 auth timestamp columns `withTimezone: true`, migration `0009_auth_timestamptz_updated_at_trigger`, gate `db-timestamps.test.ts`, 2026-12-29)
+- [x] `timestamptz` on Better Auth tables too (all 14 auth timestamp columns `withTimezone: true`, migration `0010_auth_timestamptz_updated_at_trigger`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [x] Session `TimeZone='UTC'` for app/migrator roles (app pool + direct clients via startup parameters; drizzle-kit migrator via `packages/client/src/db/migrator-url.ts` options in `drizzle.config.ts`, 2026-12-29)
-- [x] `updated_at` maintained by DB trigger (shared `dockflow_set_updated_at()` stamps writers that leave `updated_at` unchanged, triggers on all 34 `updated_at` tables, migration `0009_auth_timestamptz_updated_at_trigger` applies on `db:migrate`, gate `db-timestamps.test.ts`, 2026-12-29)
+- [x] `updated_at` maintained by DB trigger (shared `dockflow_set_updated_at()` stamps writers that leave `updated_at` unchanged, triggers on all 35 `updated_at` tables, migration `0010_auth_timestamptz_updated_at_trigger` applies on `db:migrate`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters (chat per-conversation `seq` landed; other timestamp-ordered lists remain)
 - [ ] Wall-clock intent modelled as `timestamp` + zone-name column where it appears (calendar/reminders)
 
@@ -279,7 +279,7 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 21. Observability
 
 - [x] Health probe (`checkDatabase`: connected / not-configured / unreachable)
-- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time (compose deployment preloads it + sampled `auto_explain`, extension migration `0010_pg_stat_statements`, `db.observability` ranks top statements; serving-host Postgres config remains)
+- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time (compose deployment preloads it + sampled `auto_explain`, extension migration `0011_pg_stat_statements`, `db.observability` ranks top statements; serving-host Postgres config remains)
 - [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII (app sessions set `log_min_duration_statement` via `DATABASE_SLOW_QUERY_LOG_MS`; compose preloads sampled `auto_explain` with parameter logging off; serving-host preload remains)
 - [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio + replication lag, WAL archive failures, unused indexes/bytes, database size/workspace count; per-workspace storage growth and job queue depth remain)
 - [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct/migrator connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose/`dockflow-migrator`); panel name + end-to-end `request_id` propagation remain (audit/outbox rows carry `request_id` when writers pass it, MCP writes pass `x-request-id`)
