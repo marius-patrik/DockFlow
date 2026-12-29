@@ -226,6 +226,7 @@ describe('sheet helpers', () => {
     const client = workbookToClient({
       id: 7,
       userId: 'user-1',
+      workspaceId: null,
       name: 'Budget',
       workbook,
       schemaVersion: 1,

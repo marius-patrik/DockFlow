@@ -204,7 +204,7 @@ describe('blender workspaces', () => {
       mode: 'edit',
     });
     expect(
-      normalizeWorkspaces(document).quickFavourites.edit.filter((f) => f === 'mesh.bevel'),
+      (normalizeWorkspaces(document).quickFavourites.edit ?? []).filter((f) => f === 'mesh.bevel'),
     ).toEqual([]);
     applyWorkspacesOperator(document, { operator: 'setFavouritesMode', mode: 'edit' });
     expect(normalizeWorkspaces(document).favouritesMode).toBe('edit');
