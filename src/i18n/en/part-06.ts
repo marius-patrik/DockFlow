@@ -298,6 +298,9 @@ export default {
     filterAll: 'All',
     filterError: 'Errors',
     filterWarning: 'Warnings',
-    total: '{{count}} problems',
+    total_one: '{{count}} problem',
+    total_few: '{{count}} problems',
+    total_many: '{{count}} problems',
+    total_other: '{{count}} problems',
   },
 };

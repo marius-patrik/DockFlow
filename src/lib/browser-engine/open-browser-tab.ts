@@ -1,3 +1,4 @@
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { browserPanelId } from './browser-panel-id';
 import { dockviewApi } from './dockview-api';
 import { newBrowserTabId } from './new-browser-tab-id';
@@ -9,6 +10,16 @@ import type { OpenBrowserTabOptions } from './open-browser-tab-options';
  * (shell integration listens for it; see integration notes).
  */
 export function openBrowserTab(options: OpenBrowserTabOptions = {}): string {
+  // Closed-site recents for the MRU switcher (UX §2): real pages only,
+  // never private tabs or the new-tab page.
+  if (options.url && options.url !== 'about:newtab' && !options.private) {
+    recordRecentEntity({
+      kind: 'site',
+      id: options.url,
+      label: options.title?.trim() || options.url,
+      detail: options.url,
+    });
+  }
   const id = options.id ?? newBrowserTabId();
   const panelId = browserPanelId(id);
   const api = dockviewApi();

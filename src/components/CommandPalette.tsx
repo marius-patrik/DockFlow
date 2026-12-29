@@ -44,6 +44,7 @@ import { openPanel, PANEL_IDS, panelTitle } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
 import { nextPaletteScope } from '@/lib/palette/next-palette-scope';
 import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
@@ -668,6 +669,11 @@ export function CommandPalette({
                   onSelect={() =>
                     run(`conversation-${conversation.id}`, () => {
                       saveMirror({ selectedId: conversation.id });
+                      recordRecentEntity({
+                        kind: 'chat',
+                        id: String(conversation.id),
+                        label: conversation.title.trim() || `#${conversation.id}`,
+                      });
                       openPanel('agent');
                     })
                   }

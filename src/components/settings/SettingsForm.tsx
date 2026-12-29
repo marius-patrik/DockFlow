@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
+import { useContextActions } from '@/lib/context-target';
 import type { SettingsValues } from '@/lib/settings';
+import { buildSettingContextActions } from '@/lib/settings/build-setting-context-actions';
 import type { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 
 type SettingsSection = (typeof SETTINGS_SCHEMA.sections)[number];
@@ -33,6 +36,24 @@ export function SettingsForm({
   activeResultKey?: string | null;
 }) {
   const { t } = useTranslation();
+  // Context-menu leg of every setting (UX §2 three ways): right-click a
+  // setting row to reset it or copy its key, wherever the form renders
+  // (Preferences and Appearance share this form).
+  useContextActions(['setting'], (target) => {
+    const key = target.payload.key;
+    if (!key) return null;
+    return buildSettingContextActions({
+      key,
+      modified: isModified(key),
+      resetLabel: t('settingsForm.resetToDefault', { defaultValue: 'Reset to default' }),
+      alreadyDefaultLabel: t('settingsForm.alreadyDefault', {
+        defaultValue: 'Already at the default value',
+      }),
+      copyKeyLabel: t('settingsForm.copySettingKey', { defaultValue: 'Copy setting key' }),
+      onReset,
+      onCopyKey: (settingKey) => void writeClipboardText(settingKey),
+    });
+  });
   return (
     <ScrollArea className="min-h-0 flex-1">
       {/* w-full + min-w-0 + box-border: the column never exceeds
@@ -47,18 +68,18 @@ export function SettingsForm({
         {sections.length === 0 ? (
           <div role="status" className="flex flex-col items-start gap-2 py-10">
             <p className="text-sm font-medium">
-              {t('settings.noMatches', {
+              {t('settingsForm.noMatches', {
                 search,
                 defaultValue: 'No settings match “{{search}}”.',
               })}
             </p>
             <p className="text-sm text-muted-foreground">
-              {t('settings.noMatchesHint', {
+              {t('settingsForm.noMatchesHint', {
                 defaultValue: 'Try a different term, or clear the search.',
               })}
             </p>
             <Button type="button" size="sm" variant="outline" onClick={onClearSearch}>
-              {t('settings.clearSearch', { defaultValue: 'Clear search' })}
+              {t('settingsForm.clearSearch', { defaultValue: 'Clear search' })}
             </Button>
           </div>
         ) : null}

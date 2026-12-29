@@ -129,10 +129,12 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {!session ? (
           <Alert className="m-3 mb-0">
-            <AlertTitle>{t('settings.signedOut', { defaultValue: 'Signed out' })}</AlertTitle>
+            <AlertTitle>{t('settingsForm.signedOut', { defaultValue: 'Signed out' })}</AlertTitle>
             <AlertDescription>
-              {t('settings.signedOutDescription', {
-                defaultValue: `${title} are stored in this browser only. Sign in to sync them to your account.`,
+              {t('settingsForm.signedOutDescription', {
+                title,
+                defaultValue:
+                  '{{title}} are stored in this browser only. Sign in to sync them to your account.',
               })}
             </AlertDescription>
             <Button
@@ -186,11 +188,13 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
                     setSearch('');
                   }
                 }}
-                placeholder={t('settings.searchPlaceholder', {
-                  defaultValue: `Search all ${title.toLowerCase()}…`,
+                placeholder={t('settingsForm.searchPlaceholder', {
+                  title,
+                  defaultValue: 'Search all {{title}}…',
                 })}
-                aria-label={t('settings.searchPlaceholder', {
-                  defaultValue: `Search all ${title.toLowerCase()}`,
+                aria-label={t('settingsForm.searchPlaceholder', {
+                  title,
+                  defaultValue: 'Search all {{title}}',
                 })}
                 className="pl-8"
               />
@@ -199,8 +203,8 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
               <>
                 <span role="status" className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   {searchResultCount === 0
-                    ? t('settings.searchNoResults', { defaultValue: '0 results' })
-                    : t('settings.searchResultPosition', {
+                    ? t('settingsForm.searchNoResults', { defaultValue: '0 results' })
+                    : t('settingsForm.searchResultPosition', {
                         current: activeResultIndex + 1,
                         total: searchResultCount,
                         defaultValue: '{{current}} of {{total}}',
@@ -212,7 +216,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
                   variant="ghost"
                   className="size-7 shrink-0"
                   disabled={searchResultCount === 0}
-                  aria-label={t('settings.searchPrevious', { defaultValue: 'Previous result' })}
+                  aria-label={t('settingsForm.searchPrevious', { defaultValue: 'Previous result' })}
                   onClick={() => moveSearchResult(-1)}
                 >
                   <ChevronUp className="size-4" />
@@ -223,7 +227,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
                   variant="ghost"
                   className="size-7 shrink-0"
                   disabled={searchResultCount === 0}
-                  aria-label={t('settings.searchNext', { defaultValue: 'Next result' })}
+                  aria-label={t('settingsForm.searchNext', { defaultValue: 'Next result' })}
                   onClick={() => moveSearchResult(1)}
                 >
                   <ChevronDown className="size-4" />
@@ -233,7 +237,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
                   size="icon"
                   variant="ghost"
                   className="size-7 shrink-0"
-                  aria-label={t('settings.clearSearch', { defaultValue: 'Clear search' })}
+                  aria-label={t('settingsForm.clearSearch', { defaultValue: 'Clear search' })}
                   onClick={() => setSearch('')}
                 >
                   <X className="size-4" />

@@ -173,12 +173,14 @@ checked — that is the flip condition for these boxes).
 
 ## 2. Information architecture & discoverability
 
-- [ ] **P0** Every feature reachable three ways: visible UI, command
+- [x] **P0** Every feature reachable three ways: visible UI, command
   palette, context menu — accept: palette coverage audit lists zero
-  orphan features. (Palette leg audited: `paletteCoverageOrphans`
-  over every registered panel + settings field lists zero orphans,
-  blender/kicad/cad aliases added — `palette-coverage.test.ts`.
-  Remaining: visible-UI and context-menu legs per feature.)
+  orphan features. (All three legs audited with zero orphans:
+  `featureReachabilityOrphans` over every registered panel (visible
+  new-tab/menubar Panels menu, palette aliases, context View →
+  Panels) and every settings field (visible form row, palette
+  synonym haystack, context setting-row reset/copy-key actions) —
+  `tests/unit/feature-reachability.test.ts` + `palette-coverage.test.ts`.)
 - [x] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
@@ -227,13 +229,15 @@ checked — that is the flip condition for these boxes).
   workspace/search opens the palette, panel/folder/file/table focus
   their surface — `resolveLocationCrumbs`, unit-tested incl. the
   table trail; branch is the status-bar picker. TODO row 37.)
-- [ ] **P1** Recently used + favourites across panels (files, chats,
+- [x] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
-  (MRU hold switcher lists open panels most-recent-first; favourites
-  pin to the top in MRU order, toggled by star button or F while
-  open, persisted — `src/lib/switcher/`, unit-tested. Remaining:
-  closed-entity recents — files/chats/diagrams/tables/sites not
-  currently open as panels.)
+  (MRU hold switcher lists open panels most-recent-first, then a
+  Recent section of closed entities — files, chats, diagrams,
+  tables, sites — recorded at their open funnels and reopened from
+  the switcher; favourites pin in both sections, toggled by star
+  button or F while open, persisted; `general.switcherRecents`
+  caps or hides the recents section — `src/lib/switcher/`,
+  `tests/unit/switcher-recents.test.ts`.)
 - [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
@@ -1648,7 +1652,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   byte-identical to EN (75 multi-word each — the rest are largely
   cognates, product names and units) and 157 single-form
   `{{count}}` strings to pluralise or reword label-style, plus the
-  per-locale screenshot pass.)
+  per-locale screenshot pass. Batch3 lane C: multi-word English
+  leakage translated CS/SK (25 identical-by-design proper/technical
+  strings allowlisted in `tests/unit/i18n-leakage.test.ts`, which
+  gates new leakage), dead `settings.*` keys re-homed to translated
+  `settingsForm.*`, 31 simple count-noun keys converted to CLDR
+  plural forms; remaining: 137 single-form `{{count}}` strings to
+  pluralise or reword label-style, plus the per-locale screenshot
+  pass.)
 - [x] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully. (TODO rows 32/34:
   canonical Button/TabsTrigger/Select/Badge clip inside their box

@@ -36,10 +36,10 @@ updated: 2026-12-29
 |---|---|---|---|---|---|
 | 1. Clean merged branches and worktrees | P0 | no | — | open PRs into `dev`, `scripts/land-all.ts`, `scripts/branch-hygiene*.ts` | Local branches match GitHub after cleanup · Issue #279 |
 | 2. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 6 open boxes, screenshot evidence per flip · Issue #206 |
-| 3. Close UX checklist section: information architecture discoverability | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
+| 3. Close UX checklist section: information architecture discoverability | P0 | yes | `agent/todo-batch3-i18n-ia` | `.agents/notes/UX-IMPROVEMENTS.md`, `src/lib/switcher/`, `src/lib/feature-reachability/` | 0 open boxes on branch: three-ways audit zero orphans (panels + settings), closed-entity recents in MRU switcher · Issue #206 |
 | 4. Close UX checklist section: spacing layout consistency | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 6 open boxes, screenshot evidence per flip · Issue #206 |
 | 5. Close UX checklist section: responsive window behaviour | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 5 open boxes, screenshot evidence per flip · Issue #206 |
-| 6. Close UX checklist section: i18n localisation polish | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
+| 6. Close UX checklist section: i18n localisation polish | P0 | yes | `agent/todo-batch3-i18n-ia` | `.agents/notes/UX-IMPROVEMENTS.md`, `src/i18n/`, `tests/unit/i18n-leakage.test.ts` | 1 open box: leakage gated + translated, 31 count keys pluralised; remaining 137 single-form count strings + per-locale screenshot pass · Issue #206 |
 | 7. Close UX checklist section: Diagram panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 8. Close UX checklist section: Browser panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open box (P2 named tab groups), screenshot evidence per flip · Issue #206 |
 | 9. Close UX checklist section: Keychain panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |

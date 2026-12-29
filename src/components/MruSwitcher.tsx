@@ -1,15 +1,20 @@
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
+import { openBrowserTab } from '@/lib/browser-engine/open-browser-tab';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
-import { activatePanelById, panelTitle, pathFromPanelId } from '@/lib/layout';
+import { activatePanelById, openPanel, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { cycleMruIndex } from '@/lib/mru-tabs';
+import { useSetting } from '@/lib/settings';
+import { buildSwitcherEntries, type SwitcherEntry } from '@/lib/switcher/build-switcher-entries';
+import { loadRecentEntities } from '@/lib/switcher/load-recent-entities';
 import { loadSwitcherFavourites } from '@/lib/switcher/load-switcher-favourites';
 import { orderSwitcherCandidates } from '@/lib/switcher/order-switcher-candidates';
+import { resolveSwitcherRecentLimit } from '@/lib/switcher/resolve-switcher-recent-limit';
 import { saveSwitcherFavourites } from '@/lib/switcher/save-switcher-favourites';
 import { toggleSwitcherFavourite } from '@/lib/switcher/toggle-switcher-favourite';
 import { useAppStore } from '@/store/app-store';
@@ -20,13 +25,17 @@ import { useAppStore } from '@/store/app-store';
  * Tab to cycle the highlight through open panels most-recent-first;
  * releasing the modifier (or Enter / click) activates the highlighted
  * panel, Esc cancels. Favourites (star button or F while open) pin
- * to the top in MRU order and persist. Commands are rebindable in
- * Settings → Keybindings like every other command.
+ * to the top in MRU order and persist. Below the open panels, closed
+ * entities — files, chats, diagrams, tables, sites — reopen from the
+ * same switcher (`general.switcherRecents` caps or hides that
+ * section). Commands are rebindable in Settings → Keybindings like
+ * every other command.
  */
 export function MruSwitcher() {
   const { t } = useTranslation();
   const dirtyFiles = useAppStore((state) => state.dirtyFiles);
-  const [candidates, setCandidates] = useState<string[] | null>(null);
+  const [candidates, setCandidates] = useState<SwitcherEntry[] | null>(null);
+  const switcherRecents = useSetting<string>('general.switcherRecents');
   const [index, setIndex] = useState(0);
   const [favourites, setFavourites] = useState<string[]>(loadSwitcherFavourites);
   const stateRef = useRef({ candidates, index, favourites });
@@ -41,27 +50,63 @@ export function MruSwitcher() {
   const commit = useCallback(() => {
     const { candidates: list, index: selected } = stateRef.current;
     setCandidates(null);
-    const id = list?.[selected];
-    if (id) activatePanelById(id);
-  }, []);
-
-  const cycle = useCallback((delta: number) => {
-    const { candidates: list, index: selected } = stateRef.current;
-    if (list) {
-      setIndex(cycleMruIndex(selected, delta, list.length));
+    const entry = list?.[selected];
+    if (!entry) return;
+    if (entry.type === 'panel') {
+      activatePanelById(entry.id);
       return;
     }
     const store = useAppStore.getState();
-    const next = orderSwitcherCandidates(
-      store.panelIds,
-      store.panelMru,
-      store.activePanelId,
-      stateRef.current.favourites,
-    );
-    if (next.length === 0) return;
-    setCandidates(next);
-    setIndex(delta < 0 ? next.length - 1 : 0);
+    const { entity } = entry;
+    switch (entity.kind) {
+      case 'file':
+        store.openFile(entity.id);
+        break;
+      case 'chat':
+        store.requestConversation(Number(entity.id), entity.label);
+        openPanel('agent');
+        break;
+      case 'diagram':
+        store.requestDiagram(entity.id, entity.label);
+        openPanel('flow');
+        break;
+      case 'table':
+        store.requestDbTable(entity.detail ?? 'public', entity.label);
+        openPanel('data');
+        break;
+      case 'site':
+        openBrowserTab({ url: entity.id, title: entity.label });
+        break;
+    }
   }, []);
+
+  const cycle = useCallback(
+    (delta: number) => {
+      const { candidates: list, index: selected } = stateRef.current;
+      if (list) {
+        setIndex(cycleMruIndex(selected, delta, list.length));
+        return;
+      }
+      const store = useAppStore.getState();
+      const next = buildSwitcherEntries({
+        openCandidates: orderSwitcherCandidates(
+          store.panelIds,
+          store.panelMru,
+          store.activePanelId,
+          stateRef.current.favourites,
+        ),
+        recents: loadRecentEntities(),
+        recentFiles: store.recentFiles,
+        openFiles: store.openFiles,
+        favourites: stateRef.current.favourites,
+        recentLimit: resolveSwitcherRecentLimit(switcherRecents),
+      });
+      if (next.length === 0) return;
+      setCandidates(next);
+      setIndex(delta < 0 ? next.length - 1 : 0);
+    },
+    [switcherRecents],
+  );
 
   useKeyCommand({
     id: 'window.next-editor',
@@ -121,7 +166,7 @@ export function MruSwitcher() {
       } else if (event.key.toLowerCase() === 'f' && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
         event.stopPropagation();
-        const id = stateRef.current.candidates?.[stateRef.current.index];
+        const id = stateRef.current.candidates?.[stateRef.current.index]?.id;
         if (id) toggleFavourite(id);
       } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
@@ -146,57 +191,78 @@ export function MruSwitcher() {
       className="fixed left-1/2 top-[12%] z-[90] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[var(--palette-radius,var(--dialog-radius))] border border-border bg-popover text-popover-foreground shadow-[var(--palette-shadow,var(--dialog-shadow))]"
     >
       <ul className="max-h-[50vh] overflow-y-auto p-1">
-        {candidates.map((id, i) => {
-          const path = pathFromPanelId(id);
+        {candidates.map((entry, i) => {
+          const id = entry.id;
+          const path = entry.type === 'panel' ? pathFromPanelId(id) : null;
           const dirty = path ? Boolean(dirtyFiles[path]) : false;
           const favourite = favourites.includes(id);
+          const firstRecent = entry.type === 'recent' && candidates[i - 1]?.type !== 'recent';
           return (
-            <li
-              key={id}
-              data-highlight-active={i === index || undefined}
-              className="flex items-center rounded-[var(--menu-item-radius)]"
-            >
-              <Button
-                variant="plain"
-                size="none"
-                type="button"
-                aria-current={i === index || undefined}
-                data-mru-candidate={id}
-                className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-sm"
-                onMouseEnter={() => setIndex(i)}
-                onClick={commit}
+            <Fragment key={id}>
+              {firstRecent ? (
+                <li
+                  aria-hidden
+                  className="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground"
+                >
+                  {t('mruSwitcher.recent', { defaultValue: 'Recent' })}
+                </li>
+              ) : null}
+              <li
+                data-highlight-active={i === index || undefined}
+                className="flex items-center rounded-[var(--menu-item-radius)]"
               >
-                <TruncatedText text={panelTitle(id)} className="flex-1" />
-                {path ? (
+                <Button
+                  variant="plain"
+                  size="none"
+                  type="button"
+                  aria-current={i === index || undefined}
+                  data-mru-candidate={id}
+                  className="flex min-w-0 flex-1 items-center justify-start gap-2 px-2 py-1.5 text-left text-sm"
+                  onMouseEnter={() => setIndex(i)}
+                  onClick={commit}
+                >
                   <TruncatedText
-                    text={path}
-                    className="max-w-[55%] text-xs text-muted-foreground"
+                    text={entry.type === 'panel' ? panelTitle(id) : entry.entity.label}
+                    className="flex-1"
                   />
-                ) : null}
-                {dirty ? (
-                  <span className="size-2 shrink-0 rounded-full bg-current">
-                    <span className="sr-only">
-                      {t('mruSwitcher.unsaved', { defaultValue: 'Unsaved changes' })}
+                  {entry.type === 'recent' ? (
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {t(`mruSwitcher.kind.${entry.entity.kind}`, {
+                        defaultValue: entry.entity.kind,
+                      })}
                     </span>
-                  </span>
-                ) : null}
-              </Button>
-              <Button
-                variant="plain"
-                size="none"
-                type="button"
-                aria-pressed={favourite}
-                aria-label={t(favourite ? 'mruSwitcher.unfavourite' : 'mruSwitcher.favourite', {
-                  defaultValue: favourite ? 'Remove from favourites' : 'Add to favourites',
-                })}
-                data-mru-favourite={id}
-                className="shrink-0 rounded-[var(--menu-item-radius)] px-2 py-1.5"
-                onMouseEnter={() => setIndex(i)}
-                onClick={() => toggleFavourite(id)}
-              >
-                <Star aria-hidden className={cn('size-4', favourite && 'fill-current')} />
-              </Button>
-            </li>
+                  ) : null}
+                  {path || (entry.type === 'recent' && entry.entity.detail) ? (
+                    <TruncatedText
+                      text={path ?? (entry.type === 'recent' ? (entry.entity.detail ?? '') : '')}
+                      className="max-w-[55%] text-xs text-muted-foreground"
+                    />
+                  ) : null}
+                  {dirty ? (
+                    <span className="size-2 shrink-0 rounded-full bg-current">
+                      <span className="sr-only">
+                        {t('mruSwitcher.unsaved', { defaultValue: 'Unsaved changes' })}
+                      </span>
+                    </span>
+                  ) : null}
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
+                  type="button"
+                  aria-pressed={favourite}
+                  aria-label={t(favourite ? 'mruSwitcher.unfavourite' : 'mruSwitcher.favourite', {
+                    defaultValue: favourite ? 'Remove from favourites' : 'Add to favourites',
+                  })}
+                  data-mru-favourite={id}
+                  className="shrink-0 rounded-[var(--menu-item-radius)] px-2 py-1.5"
+                  onMouseEnter={() => setIndex(i)}
+                  onClick={() => toggleFavourite(id)}
+                >
+                  <Star aria-hidden className={cn('size-4', favourite && 'fill-current')} />
+                </Button>
+              </li>
+            </Fragment>
           );
         })}
       </ul>

@@ -108,6 +108,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.omnibarLocation': 'header',
   'general.omnibarLocationSelector': true,
   'general.appSearchInputs': 'auto',
+  'general.switcherRecents': 'recent-10',
   'general.locationSwitcherIconPosition': 'left',
   'general.toolbarLabels': 'icons',
   'general.appVersionFormat': 'name-version',

@@ -91,16 +91,16 @@ export function SettingsDialogs({
             <DialogTitle>
               {pendingDanger
                 ? pendingDanger.value === true
-                  ? t('settings.dangerTurnOn', {
+                  ? t('settingsForm.dangerTurnOn', {
                       label: pendingDanger.field.label,
                       defaultValue: 'Turn on “{{label}}”?',
                     })
                   : pendingDanger.value === false
-                    ? t('settings.dangerTurnOff', {
+                    ? t('settingsForm.dangerTurnOff', {
                         label: pendingDanger.field.label,
                         defaultValue: 'Turn off “{{label}}”?',
                       })
-                    : t('settings.dangerSetNever', {
+                    : t('settingsForm.dangerSetNever', {
                         label: pendingDanger.field.label,
                         defaultValue: 'Set “{{label}}” to never?',
                       })
@@ -109,13 +109,13 @@ export function SettingsDialogs({
           </DialogHeader>
           <p className="text-sm text-muted-foreground">{pendingDanger?.consequence}</p>
           <p className="text-sm text-muted-foreground">
-            {t('settings.dangerReversible', {
+            {t('settingsForm.dangerReversible', {
               defaultValue: 'You can change this back at any time.',
             })}
           </p>
           <DialogFooter>
             <Button variant="ghost" autoFocus onClick={() => setPendingDanger(null)}>
-              {t('settings.dangerCancel', { defaultValue: 'Cancel' })}
+              {t('settingsForm.dangerCancel', { defaultValue: 'Cancel' })}
             </Button>
             <Button
               variant="destructive"
@@ -125,10 +125,10 @@ export function SettingsDialogs({
               }}
             >
               {pendingDanger?.value === false
-                ? t('settings.dangerConfirmOff', { defaultValue: 'Turn it off' })
+                ? t('settingsForm.dangerConfirmOff', { defaultValue: 'Turn it off' })
                 : pendingDanger?.value === true
-                  ? t('settings.dangerConfirmOn', { defaultValue: 'Turn it on' })
-                  : t('settings.dangerConfirmNever', { defaultValue: 'Set to never' })}
+                  ? t('settingsForm.dangerConfirmOn', { defaultValue: 'Turn it on' })
+                  : t('settingsForm.dangerConfirmNever', { defaultValue: 'Set to never' })}
             </Button>
           </DialogFooter>
         </DialogContent>
