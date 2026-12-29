@@ -21,36 +21,41 @@ directory.
   release/version, profile and app master plans) stays while it
   governs, and is updated in the same change when reality moves.
 - A shipped slice plan stays only while code or artefacts link it as
-  the module contract. When that link is retired, the plan is
-  removed in the same change; git history is the record, and
-  current counts live in the parity checklist and PLAN, never in
-  slice-time status lines.
+  the module contract. When that link is retired — or the slice
+  record's behaviour is carried inline by its requirements
+  checklist and nothing links the plan — the plan is removed in
+  the same change, with any dangling references stripped; git
+  history is the record, and current counts live in the parity
+  checklist and PLAN, never in slice-time status lines.
+  Implemented plans that code links as the module contract, and
+  governing contracts, stay and are kept current.
 - Superseded plans are removed, with any still-live content merged
   into the governing plan first. Docs state what the system is
   and does now, with current facts and next actions.
 
-## Live plans (PLAN BACKLOG / DECISIONS)
+## Live plans (PLAN rows)
+
+Row numbers are PLAN positions at the last index update; PLAN is
+canonical when they move.
 
 | Plan | PLAN rows | Gate |
 | --- | --- | --- |
-| [autonomy.md](autonomy.md) | 59 | Stryker later (fast-check on dev) |
-| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 119 | companion extension later |
-| [cad-import.md](cad-import.md) | 64-66 | BACKLOG |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | 152-156 | reviewed, approval deferred |
-| [custom-links.md](custom-links.md) | 161 | deep links under review |
-| [database-design.md](database-design.md) | 2-53 | DB wiring after TODO clears |
-| [declarative-layout.md](declarative-layout.md) | 36-39 | BACKLOG |
-| [desktop-tiling.md](desktop-tiling.md) | 28 | BACKLOG |
-| [game-dev.md](game-dev.md) | 144-151 | deferred |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | 107-109 | all sign-in options decided |
-| [language-pack-format.md](language-pack-format.md) | 113-116 | approved, not implemented yet |
-| [layout-edit-everything.md](layout-edit-everything.md) | 22-25 | BACKLOG |
-| [multipackage-workspace.md](multipackage-workspace.md) | 135-139 | reviewed, approval deferred |
-| [project-management.md](project-management.md) | 143 | deferred |
-| [remote-tailscale.md](remote-tailscale.md) | 26-27 | BACKLOG |
-| [update-and-version-switching.md](update-and-version-switching.md) | 140-142 | host update under review |
-| [vscode-format-extended.md](vscode-format-extended.md) | 54-57 | approved, BACKLOG |
-| [vscode-theme-format.md](vscode-theme-format.md) | 54-57 programme | companion colour-theme plan |
+| [autonomy.md](autonomy.md) | 53 | Stryker dependency approval |
+| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 125 | companion extension later — BACKLOG |
+| [cad-import.md](cad-import.md) | 51 | proprietary-format status notes |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | 5-8, 60 | approved programme |
+| [custom-links.md](custom-links.md) | 80, 81, 135 | scheme approved; signed share links deferred |
+| [database-design.md](database-design.md) | 29, 32, 35 | DB wiring in TODO sequence |
+| [declarative-layout.md](declarative-layout.md) | 41 | TODO implementation |
+| [game-dev.md](game-dev.md) | 142-149 | approval deferred — DECISIONS |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | 3, 4 | all sign-in options decided |
+| [language-pack-format.md](language-pack-format.md) | 75, 76 | approved, runtime-editable locale files |
+| [layout-edit-everything.md](layout-edit-everything.md) | 44 | TODO implementation |
+| [multipackage-workspace.md](multipackage-workspace.md) | 59-61 | approved programme |
+| [project-management.md](project-management.md) | 141 | approval deferred — DECISIONS |
+| [update-and-version-switching.md](update-and-version-switching.md) | 9, 128 | manifest key TODO; auto-update defaults DECISIONS |
+| [vscode-format-extended.md](vscode-format-extended.md) | 45, 46 | approved direction |
+| [vscode-theme-format.md](vscode-theme-format.md) | 45, 46 programme | companion colour-theme plan |
 
 ## Governing entry points
 

@@ -368,8 +368,7 @@ Gradient to bands/rings. New Path sidebar tab; server
 averageReverse/splitIntoGrid/pathGuides/trimMarks/expandGradient`
 auto-MCP. §6 remainder: offset/outline live-effect depth, expand
 toggles, blend/envelope/rasterize/flatten (§14/§16/§17 surfaces).
-Slice 20 (§7 Appearance & Graphic Styles, parity 347/714, contract
-`.agents/notes/plans/vector-appearance-styles.md`): unified appearance rows
+Slice 20 (§7 Appearance & Graphic Styles, parity 347/714): unified appearance rows
 (`stackOrder` interleaves items/effects, opacity pinned bottom),
 drag/Alt-drag/keyboard reorder syncing evaluation order,
 object/group/layer targets with contained-artwork painting in
@@ -380,8 +379,7 @@ art. Server `illustrator.appearanceRows/appearanceRowOp/
 appearanceCopy/appearanceTarget/graphicStyleOp/graphicStyleLibrary/
 defaultAppearance` auto-MCP. §7 remainder: knockout interplay (§16),
 eyedropper tool (§8).
-Slice 21 (§8 Colour system depth, parity 361/714, contract
-`.agents/notes/plans/vector-colour-system.md`): colour definition in
+Slice 21 (§8 Colour system depth, parity 361/714): colour definition in
 CMYK/RGB/HSB/Web/Lab/Grayscale + gamut warning, spot alternates,
 tint/registration/None swatches, merge/duplicate/options, built-in
 + JSON swatch libraries with persistent pins, harmony-linked colour

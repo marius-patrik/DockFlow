@@ -80,9 +80,8 @@ controls.
 - Plan: [`../plans/blender-editor.md`](../plans/blender-editor.md)
   (slice plans alongside it: `blender-animation.md`,
   `blender-armature.md`, `blender-geometry-nodes.md`,
-  `blender-grease-pencil.md`, `blender-node-groups.md`,
-  `blender-particles.md`, `blender-physics.md`,
-  `blender-world-light.md`)
+  `blender-grease-pencil.md`, `blender-particles.md`,
+  `blender-physics.md`)
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
   [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)

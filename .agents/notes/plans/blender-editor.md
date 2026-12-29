@@ -26,7 +26,7 @@ groups and raycast/proximity remain. Verified unit tests 11/11 +
 blender-smoke geometry checks incl. MCP projection; the slice-26
 world/light smoke check fails on the slice-26 base too
 (pre-existing). Slice 26 implemented 2026-12-27 (§8 world + light shader
-nodes. Contract: `.agents/notes/plans/blender-world-light.md` — scene
+nodes: scene
 document `worlds` data-blocks + `activeWorldId` (multiple worlds,
 fake user, mist settings), Background/World Output + Light
 Output/Light Falloff/IES catalogue nodes, ray-path shading
@@ -39,8 +39,7 @@ lightEvaluate/lightTreeOperator` auto-MCP; World & light shader
 sidebar section with tree editors. IES external file parsing,
 volumetric path tracing and the mist render pass remain.
 Verified unit tests 11/11 + blender-smoke all ok incl. MCP
-projection). Slice 25 implemented 2026-12-27 (§8 shader node groups.
-Contract: `.agents/notes/plans/blender-node-groups.md` — scene document
+projection). Slice 25 implemented 2026-12-27 (§8 shader node groups: scene document
 `nodeGroups` data-blocks with typed interface (defaults/tooltips/
 panels/min-max), `group` instances resolved dynamically everywhere
 sockets validate/edit, recursive flattening
