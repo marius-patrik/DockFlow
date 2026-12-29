@@ -1,6 +1,37 @@
 /** English translations, part 16b (second part of part 16; continued in part-16c) — merged by ../en.ts. */
 export default {
   keychain: {
+    serviceKeys: {
+      title: 'Service keys',
+      description:
+        'API keys the server uses on your behalf, encrypted for your account and never shown again. Saving replaces the stored key.',
+      loading: 'Loading service keys…',
+      configured: 'Saved {{hint}}',
+      keyLabel: 'API key',
+      placeholder: 'Paste your API key',
+      replacePlaceholder: 'Paste a new key to replace the saved one',
+      save: 'Save key',
+      replace: 'Replace key',
+      remove: 'Remove key',
+      saved: 'Service key saved',
+      removed: 'Service key removed',
+      'ai-provider': {
+        title: 'AI provider',
+        description:
+          'Your own provider key powers Agent chat and inline assist instead of the host gateway.',
+      },
+      acoustid: {
+        title: 'AcoustID (Chromaprint)',
+        description:
+          'Identifies tracks by acoustic fingerprint in Music. Free key from acoustid.org.',
+      },
+      aiProvider: {
+        provider: 'Provider',
+        baseUrl: 'Base URL',
+        defaultModel: 'Default model',
+        defaultModelPlaceholder: 'e.g. gpt-5',
+      },
+    },
     autofill: {
       confirmAction: 'Fill login',
       confirmDescription: 'Fill {{title}} ({{username}}) on {{host}}?',

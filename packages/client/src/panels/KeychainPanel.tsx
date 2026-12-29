@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { Dices, Folder, Link2, RotateCcw, Star, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
 import {
@@ -38,6 +39,7 @@ import type { KeychainCategory } from '@/lib/keychain-vault';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
+import { ServiceKeysSection } from './KeychainPanel/service-keys-section';
 import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
 
 /**
@@ -51,6 +53,7 @@ import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
  */
 export function KeychainPanel() {
   const showSearchInput = useAppSearchInputVisible();
+  const [showServiceKeys, setShowServiceKeys] = useState(false);
   const core = useKeychainPanel();
   const {
     t,
@@ -261,6 +264,7 @@ export function KeychainPanel() {
         type="button"
         {...ctxAttrs('keychain-item', { id: record.id, label: record.title })}
         onClick={() => {
+          setShowServiceKeys(false);
           setSelectedId(record.id);
           setDraft(null);
         }}
@@ -292,7 +296,15 @@ export function KeychainPanel() {
   return (
     <div className="flex h-full bg-(--main-background)">
       {sidebarOpen ? (
-        <KeychainSidebar records={records} search={search} newItem={newItem} lock={lock} />
+        <KeychainSidebar
+          records={records}
+          search={search}
+          newItem={newItem}
+          lock={lock}
+          serviceKeysActive={showServiceKeys}
+          onServiceKeys={() => setShowServiceKeys(true)}
+          onNavigate={() => setShowServiceKeys(false)}
+        />
       ) : null}
 
       <section className="flex w-72 shrink-0 flex-col border-r border-border">
@@ -357,7 +369,9 @@ export function KeychainPanel() {
       </section>
 
       <section className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        {draft ? (
+        {showServiceKeys ? (
+          <ServiceKeysSection />
+        ) : draft ? (
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
             <div className="flex items-center gap-2">
               <ItemTypeIcon type={draft.type} className="size-5" />
