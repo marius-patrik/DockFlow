@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelError, PanelLoading } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +14,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { buildInviteLink } from '@/lib/invite-link/build-invite-link';
 import { parseInviteToken } from '@/lib/invite-link/parse-invite-token';
 import { useTRPC } from '@/lib/trpc';
@@ -47,7 +52,29 @@ export function WorkspaceInvites() {
   const [acceptInput, setAcceptInput] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<InviteRole>('member');
-  const [inviteDays, setInviteDays] = useState('7');
+  const [inviteDays, setInviteDays] = useState(7);
+  const [acceptSubmitted, setAcceptSubmitted] = useState(false);
+  const [createSubmitted, setCreateSubmitted] = useState(false);
+  const acceptErrors = acceptSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'workspace-accept-invite',
+          label: t('workspaces.acceptTitle'),
+          message: parseInviteToken(acceptInput) ? null : t('workspaces.acceptInvalid'),
+        },
+      ])
+    : [];
+  const createErrors = createSubmitted
+    ? validateRequiredText(
+        [
+          { fieldId: 'workspace-new-name', label: t('workspaces.name'), value: newName },
+          { fieldId: 'workspace-new-slug', label: t('workspaces.slug'), value: newSlug },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const createErrorFor = (fieldId: string) =>
+    createErrors.find((error) => error.fieldId === fieldId)?.message;
   const [createdLink, setCreatedLink] = useState<string | null>(null);
 
   const invalidate = () => {
@@ -62,6 +89,7 @@ export function WorkspaceInvites() {
         setSelectedId(workspace.id);
         setNewName('');
         setNewSlug('');
+        setCreateSubmitted(false);
       },
       onError,
     }),
@@ -71,6 +99,7 @@ export function WorkspaceInvites() {
       onSuccess: (result) => {
         invalidate();
         setAcceptInput('');
+        setAcceptSubmitted(false);
         toast.add({
           title: result.alreadyMember
             ? t('workspaces.alreadyMember', {
@@ -135,18 +164,41 @@ export function WorkspaceInvites() {
 
       <section className="grid gap-2">
         <h3 className="text-sm font-medium">{t('workspaces.acceptTitle')}</h3>
-        <div className="flex gap-2">
-          <Input
-            aria-label={t('workspaces.acceptTitle')}
-            placeholder={t('workspaces.acceptPlaceholder')}
-            value={acceptInput}
-            onChange={(event) => setAcceptInput(event.target.value)}
-          />
+        <FormErrorSummary errors={acceptErrors} />
+        <div className="flex items-end gap-2">
+          <label htmlFor="workspace-accept-invite" className="grid min-w-0 flex-1 gap-1 text-xs">
+            <span>
+              {t('workspaces.acceptTitle')}
+              <RequiredMark />
+            </span>
+            <Input
+              id="workspace-accept-invite"
+              aria-label={t('workspaces.acceptTitle')}
+              aria-required
+              aria-invalid={acceptErrors.length > 0 || undefined}
+              aria-describedby={
+                acceptErrors.length > 0 ? 'workspace-accept-invite-error' : undefined
+              }
+              placeholder={t('workspaces.acceptPlaceholder')}
+              value={acceptInput}
+              onChange={(event) => setAcceptInput(event.target.value)}
+            />
+            {acceptErrors[0] ? (
+              <span id="workspace-accept-invite-error" className="text-destructive">
+                {acceptErrors[0].message}
+              </span>
+            ) : null}
+          </label>
           <Button
-            disabled={acceptInvite.isPending || !parseInviteToken(acceptInput)}
+            disabled={acceptInvite.isPending}
             onClick={() => {
+              setAcceptSubmitted(true);
               const token = parseInviteToken(acceptInput);
-              if (token) acceptInvite.mutate({ token });
+              if (!token) {
+                focusFormField('workspace-accept-invite');
+                return;
+              }
+              acceptInvite.mutate({ token });
             }}
           >
             {t('workspaces.accept')}
@@ -185,25 +237,75 @@ export function WorkspaceInvites() {
             ))}
           </ul>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Input
-            aria-label={t('workspaces.name')}
-            placeholder={t('workspaces.name')}
-            value={newName}
-            onChange={(event) => {
-              setNewName(event.target.value);
-              setNewSlug(slugFromName(event.target.value));
-            }}
-          />
-          <Input
-            aria-label={t('workspaces.slug')}
-            placeholder={t('workspaces.slug')}
-            value={newSlug}
-            onChange={(event) => setNewSlug(event.target.value)}
-          />
+        <FormErrorSummary errors={createErrors} />
+        <div className="flex flex-wrap items-end gap-2">
+          <label htmlFor="workspace-new-name" className="grid min-w-0 gap-1 text-xs">
+            <span>
+              {t('workspaces.name')}
+              <RequiredMark />
+            </span>
+            <Input
+              id="workspace-new-name"
+              aria-label={t('workspaces.name')}
+              aria-required
+              aria-invalid={createErrorFor('workspace-new-name') ? true : undefined}
+              aria-describedby={
+                createErrorFor('workspace-new-name') ? 'workspace-new-name-error' : undefined
+              }
+              placeholder={t('workspaces.name')}
+              value={newName}
+              onChange={(event) => {
+                setNewName(event.target.value);
+                setNewSlug(slugFromName(event.target.value));
+              }}
+            />
+            {createErrorFor('workspace-new-name') ? (
+              <span id="workspace-new-name-error" className="text-destructive">
+                {createErrorFor('workspace-new-name')}
+              </span>
+            ) : null}
+          </label>
+          <label htmlFor="workspace-new-slug" className="grid min-w-0 gap-1 text-xs">
+            <span>
+              {t('workspaces.slug')}
+              <RequiredMark />
+            </span>
+            <Input
+              id="workspace-new-slug"
+              aria-label={t('workspaces.slug')}
+              aria-required
+              aria-invalid={createErrorFor('workspace-new-slug') ? true : undefined}
+              aria-describedby={
+                createErrorFor('workspace-new-slug') ? 'workspace-new-slug-error' : undefined
+              }
+              placeholder={t('workspaces.slug')}
+              value={newSlug}
+              onChange={(event) => setNewSlug(event.target.value)}
+            />
+            {createErrorFor('workspace-new-slug') ? (
+              <span id="workspace-new-slug-error" className="text-destructive">
+                {createErrorFor('workspace-new-slug')}
+              </span>
+            ) : null}
+          </label>
           <Button
-            disabled={createWorkspace.isPending || !newName.trim() || !newSlug.trim()}
-            onClick={() => createWorkspace.mutate({ name: newName.trim(), slug: newSlug.trim() })}
+            disabled={createWorkspace.isPending}
+            onClick={() => {
+              setCreateSubmitted(true);
+              const errors = validateRequiredText(
+                [
+                  { fieldId: 'workspace-new-name', label: t('workspaces.name'), value: newName },
+                  { fieldId: 'workspace-new-slug', label: t('workspaces.slug'), value: newSlug },
+                ],
+                t('formFieldRequired'),
+              );
+              const first = firstFormErrorFieldId(errors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
+              createWorkspace.mutate({ name: newName.trim(), slug: newSlug.trim() });
+            }}
           >
             {t('workspaces.create')}
           </Button>
@@ -270,14 +372,15 @@ export function WorkspaceInvites() {
                 </label>
                 <label htmlFor="workspace-invite-days" className="grid gap-1 text-xs">
                   {t('workspaces.inviteDays')}
-                  <Input
+                  <NumericInput
                     id="workspace-invite-days"
-                    type="number"
+                    aria-label={t('workspaces.inviteDays')}
                     min={1}
                     max={30}
+                    step={1}
                     className="w-24"
                     value={inviteDays}
-                    onChange={(event) => setInviteDays(event.target.value)}
+                    onChange={setInviteDays}
                   />
                 </label>
                 <Button
@@ -287,7 +390,7 @@ export function WorkspaceInvites() {
                       workspaceId: selected.id,
                       email: inviteEmail.trim() || null,
                       role: selectedRole === 'owner' ? inviteRole : 'member',
-                      expiresInDays: Math.min(30, Math.max(1, Number(inviteDays) || 7)),
+                      expiresInDays: inviteDays,
                     })
                   }
                 >

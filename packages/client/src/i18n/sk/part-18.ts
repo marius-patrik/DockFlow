@@ -161,9 +161,18 @@ export default {
     purged: 'Zmazané navždy',
     emptyAction: 'Vysypať kôš',
     emptyTitle: 'Vysypať kôš?',
-    emptyDescription:
+    emptyDescription_one:
+      '{{count}} položka z koša a všetko pod ňou sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_few:
+      '{{count}} položky z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_many:
       '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
-    emptied: 'Kôš vysypaný ({{count}} položiek)',
+    emptyDescription_other:
+      '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptied_one: 'Kôš vysypaný ({{count}} položka)',
+    emptied_few: 'Kôš vysypaný ({{count}} položky)',
+    emptied_many: 'Kôš vysypaný ({{count}} položiek)',
+    emptied_other: 'Kôš vysypaný ({{count}} položiek)',
     failed: 'Operácia s košom zlyhala',
     kind: {
       document: 'Dokument',
