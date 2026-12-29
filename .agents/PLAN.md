@@ -45,9 +45,9 @@ updated: 2026-12-29
 | 7. DB checklist: multi-tenancy isolation | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
 | 8. DB checklist: constraints | P1 | no | — | `.agents/notes/requirements/database.md` | 8 open boxes · Issue #224 |
 | 9. DB checklist: JSONB versus normalized | P1 | no | — | `.agents/notes/requirements/database.md` | 3 open boxes: Zod read validation, promoted MCP fields, live JSONB integration · Issue #224 |
-| 10. DB checklist: indexing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
+| 10. DB checklist: indexing | P1 | yes | `agent/annie-even-10-12` | `.agents/notes/requirements/database.md`, `.dev/scripts/db-audit.ts` | 3 open boxes: EXPLAIN ANALYZE on live volume, pg_trgm/GiST/BRIN/HNSW with their domains, representative-window unused-index audit; workspace_id-first index gate landed on branch · Issue #224 |
 | 11. DB checklist: timestamps | P1 | no | — | `.agents/notes/requirements/database.md` | 2 open boxes: seq ordering, wall-clock zone model · Issue #224 |
-| 12. DB checklist: UUID versus serial | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes · Issue #224 |
+| 12. DB checklist: UUID versus serial | P1 | yes | `agent/annie-even-10-12` | `.agents/notes/requirements/database.md`, `packages/client/src/db/tables/agent-messages.ts`, `packages/server/src/db/migrations/0021_chat_messages_uuidv7_expand.sql` | 3 open boxes; chat_messages UUIDv7 expand (migration 0021) on branch, contract/sender_id/send wiring remain · Issue #224 |
 | 13. DB checklist: DB testing | P1 | no | — | `.agents/notes/requirements/database.md` | 7 open boxes · Issue #224 |
 | 14. DB checklist: observability | P1 | no | — | `.agents/notes/requirements/database.md` | 4 open boxes: serving-host preload, per-workspace storage, job queue, panel name · Issue #224 |
 | 15. DB checklist: soft delete | P1 | no | — | `.agents/notes/requirements/database.md` | 5 open boxes · Issue #224 |

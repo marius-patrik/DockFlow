@@ -148,6 +148,13 @@
       "when": 1798574342556,
       "tag": "0020_outbox-relay",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798574486968,
+      "tag": "0021_chat_messages_uuidv7_expand",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pgTable, text } from 'drizzle-orm/pg-core';
+import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
 import { videoBookmarks } from '../../../packages/client/src/db/tables/video-bookmarks';
 import {
   isUuidv7,
@@ -155,6 +156,36 @@ export const grants = pgTable(
     expect(auditDbSources([{ file: 'schema.ts', src: uniqueFk }], []).errors).toEqual([]);
   });
 
+  test('workspaceIdColumn() FK needs a workspace-first index (§6)', () => {
+    const src = `
+export const widgets = pgTable(
+  'widgets',
+  {
+    id: uuidv7PrimaryKey(),
+    workspaceId: workspaceIdColumn(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('widgets_workspace_idx').on(table.workspaceId, table.userId),
+    index('widgets_user_idx').on(table.userId),
+  ],
+);
+`;
+    expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+    // workspace_id second in a composite does not satisfy the RLS
+    // policy-column rule; the helper FK was invisible to the audit
+    // before this gate.
+    const second = src.replace(
+      "index('widgets_workspace_idx').on(table.workspaceId, table.userId)",
+      "index('widgets_workspace_idx').on(table.userId, table.workspaceId)",
+    );
+    expect(auditDbSources([{ file: 'schema.ts', src: second }], []).errors).toEqual([
+      'widgets: workspace_id column workspaceId has no index starting with it ' +
+        '(RLS policy column, database.md §6)',
+    ]);
+  });
+
   test('real schema: 33/33 legacy serial PKs, zero errors', () => {
     const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
     const sources = [
@@ -232,5 +263,25 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     );
     expect(migration).toContain(uuidv7ExpandSql('video_bookmarks').split('\n')[0]!);
     expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx"');
+  });
+
+  test('chat_messages carries the expand column beside its serial PK', () => {
+    expect(agentMessages.id.columnType).toBe('PgSerial');
+    expect(agentMessages.id.primary).toBe(true);
+    expect(agentMessages.uuidId.columnType).toBe('PgUUID');
+    expect(agentMessages.uuidId.notNull).toBe(false);
+    expect(isUuidv7(String(agentMessages.uuidId.defaultFn?.()))).toBe(true);
+    const migration = readFileSync(
+      path.resolve(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0021_chat_messages_uuidv7_expand.sql',
+      ),
+      'utf8',
+    );
+    expect(migration).toContain(uuidv7ExpandSql('chat_messages').split('\n')[0] ?? '');
+    expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "chat_messages_uuid_id_idx"');
+    for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
+      expect(migration).not.toContain(destructive);
+    }
   });
 });

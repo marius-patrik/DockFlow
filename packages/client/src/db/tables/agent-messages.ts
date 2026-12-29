@@ -12,6 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { conversations } from './conversations';
 
 /**
@@ -22,12 +23,17 @@ import { conversations } from './conversations';
  * transaction. Nullable only for rows predating the column — they are
  * backfilled in id order on first access (see server/agent/agent-seq.ts),
  * after which every row carries a seq. History pages by keyset cursor on
- * (conversation_id, seq), never OFFSET.
+ * (conversation_id, seq), never OFFSET. Serial PK is legacy
+ * (database.md §12): `uuid_id` is the expand-phase UUIDv7
+ * (migration 0021 backfills it from `created_at`; new rows mint it
+ * app-side). The contract phase — NOT NULL, PK swap, serial drop —
+ * lands only after dual-write is verified in production.
  */
 export const agentMessages = pgTable(
   'chat_messages',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     conversationId: integer('conversation_id')
       .notNull()
       .references(() => conversations.id, { onDelete: 'cascade' }),
@@ -41,6 +47,7 @@ export const agentMessages = pgTable(
   },
   (table) => [
     uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
+    uniqueIndex('chat_messages_uuid_id_idx').on(table.uuidId),
     uniqueIndex('chat_messages_conversation_client_idx')
       .on(table.conversationId, table.clientId)
       .where(sql`${table.clientId} is not null`),
