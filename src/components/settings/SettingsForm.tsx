@@ -3,7 +3,6 @@ import { EditorSettingsPreview } from '@/components/settings/EditorSettingsPrevi
 import { SettingFieldControl } from '@/components/settings/SettingFieldControl';
 import { Button } from '@/components/ui/button';
 import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
 import { useContextActions } from '@/lib/context-target';
@@ -55,7 +54,7 @@ export function SettingsForm({
     });
   });
   return (
-    <ScrollArea className="min-h-0 flex-1">
+    <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
       {/* w-full + min-w-0 + box-border: the column never exceeds
           the scroll viewport, so the right padding (matching
           the left) always stays inside it instead of the switch
@@ -130,6 +129,6 @@ export function SettingsForm({
           </FieldSet>
         ))}
       </div>
-    </ScrollArea>
+    </div>
   );
 }
