@@ -22,7 +22,7 @@ symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
 - **Auth:** Better Auth (email + password and passkeys, Drizzle adapter on
   PostgreSQL, sessions gate the APIs and the terminal). GitHub connects
   with the `gh` CLI device flow (Connect GitHub in the account menu, no
-  OAuth app needed, ADR-0018); own-OAuth-app and PAT options are BACKLOG
+  OAuth app needed, ADR-0018); own-OAuth-app and PAT options are TODO
   work in `.agents/PLAN.md`, so GitHub sign-in supports all options.
   Google/Apple provider code enables when their OAuth credentials are set
   in `.env`, and configuring them is deferred (PLAN DECISIONS); OAuth
@@ -35,7 +35,7 @@ symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
   Bun PTY shell over WebSocket
 - **Animation:** Motion (`motion/react`)
 - **i18n:** i18next + react-i18next (EN / CS / SK in `packages/client/src/i18n/`;
-  runtime-editable language packs are approved BACKLOG work per
+  runtime-editable language packs are approved TODO work per
   `.agents/notes/plans/language-pack-format.md`)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
