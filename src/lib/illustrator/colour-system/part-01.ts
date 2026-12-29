@@ -605,11 +605,16 @@ export function colourVariations(base: string, kind: VariationKind): string[][] 
   const { h, s, b } = hexToHsb(base);
   const at = (dh: number, ds: number, db: number) =>
     hsbToHex({ h: h + dh, s: clamp(s + ds, 0, 100), b: clamp(b + db, 0, 100) });
-  if (kind === 'tints-shades')
-    return [0.25, 0.5, 0.75, 1].map((t) => [tintHex(base, t * 100), at(0, 0, -(1 - t) * 60)]);
-  if (kind === 'warm-cool')
-    return [-30, -15, 0, 15, 30].map((dh) => [at(dh, 0, 0), at(-dh, -10, 10)]);
-  return [-40, -20, 0, 20, 40].map((ds) => [at(0, ds, 0), at(0, ds, ds > 0 ? -10 : 15)]);
+  const rows =
+    kind === 'tints-shades'
+      ? [0.25, 0.5, 0.75, 1].map((t) => [tintHex(base, t * 100), at(0, 0, -(1 - t) * 60)])
+      : kind === 'warm-cool'
+        ? [-30, -15, 0, 15, 30].map((dh) => [at(dh, 0, 0), at(-dh, -10, 10)])
+        : [-40, -20, 0, 20, 40].map((ds) => [at(0, ds, 0), at(0, ds, ds > 0 ? -10 : 15)]);
+  // Rows render as colour-keyed swatches: the t=1 tints/shades row
+  // is [base, base], and clamped channels can collapse other rows
+  // too. A duplicate swatch carries no information; drop it.
+  return rows.map((row) => [...new Set(row)]);
 }
 export const labDistance = (a: string, b: string) => {
   const la = hexToLab(a);
@@ -619,8 +624,8 @@ export const labDistance = (a: string, b: string) => {
 /** Limit guide colours to the nearest swatch in the library. */
 export function limitToSwatches(colors: string[], swatches: Swatch[]): string[] {
   const solids = swatches.filter((s) => s.kind === 'process' || s.kind === 'spot');
-  if (solids.length === 0) return colors;
-  return colors.map((color) => {
+  if (solids.length === 0) return [...new Set(colors)];
+  const limited = colors.map((color) => {
     let best = solids[0]?.color ?? color;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const swatch of solids) {
@@ -632,6 +637,9 @@ export function limitToSwatches(colors: string[], swatches: Swatch[]): string[] 
     }
     return best;
   });
+  // Several guide colours can limit to the same swatch; rows render
+  // colour-keyed, so duplicates would collide.
+  return [...new Set(limited)];
 }
 
 // --- Recolor Artwork --------------------------------------------------------------
