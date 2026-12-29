@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FolderGit2, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronsUpDown, Clock, Download, Github, Lock } from '@/components/AnimatedIcon';
 import { LongWorkStatus } from '@/components/panel-states/LongWorkStatus';
+import { RepoIcon } from '@/components/RepoIcon';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -172,22 +173,26 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
       value={`${group} ${repo.fullName}`}
       onSelect={() => chooseGithub(repo)}
     >
-      <Github className="size-4 shrink-0" />
+      <Github className="size-(--icon-size) shrink-0" />
       <span className="min-w-0 flex-1 truncate">{repo.fullName}</span>
-      {repo.private ? <Lock className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+      {repo.private ? (
+        <Lock className="size-(--icon-size-sm) shrink-0 text-muted-foreground" />
+      ) : null}
       {repo.language ? (
         <span className="shrink-0 text-xs text-muted-foreground">{repo.language}</span>
       ) : null}
       {repo.stars > 0 ? (
         <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
-          <Star className="size-3" />
+          <Star className="size-(--icon-size-sm)" />
           {formatCount(repo.stars, i18n.language)}
         </span>
       ) : null}
       {repo.cloned || localFullNames.has(repo.fullName.toLowerCase()) ? (
         <Badge variant="secondary">cloned</Badge>
       ) : null}
-      {activeRepo.fullName === repo.fullName ? <Check className="size-4 shrink-0" /> : null}
+      {activeRepo.fullName === repo.fullName ? (
+        <Check className="size-(--icon-size) shrink-0" />
+      ) : null}
     </CommandItem>
   );
 
@@ -202,9 +207,9 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
       }
       aria-label={`Active repo: ${activeRepo.fullName ?? activeRepo.label}. Select repository`}
     >
-      <FolderGit2 className="size-4 shrink-0" />
+      <RepoIcon />
       <span className="min-w-0 truncate">{activeRepo.fullName ?? activeRepo.label}</span>
-      <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+      <ChevronsUpDown className="size-(--icon-size-sm) shrink-0 text-muted-foreground" />
     </Button>
   );
 
@@ -227,9 +232,11 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
           <div className="grid gap-3 p-4">
             <div className="grid gap-1">
               <div className="flex items-center gap-2 font-medium">
-                <Github className="size-4" />
+                <Github className="size-(--icon-size)" />
                 {pendingGithub.fullName}
-                {pendingGithub.private ? <Lock className="size-3.5 text-muted-foreground" /> : null}
+                {pendingGithub.private ? (
+                  <Lock className="size-(--icon-size-sm) text-muted-foreground" />
+                ) : null}
               </div>
               {pendingGithub.description ? (
                 <p className="text-sm text-muted-foreground">{pendingGithub.description}</p>
@@ -247,7 +254,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                   if (owner && repo) clone.mutate({ owner, repo });
                 }}
               >
-                <Download className="size-4" />
+                <Download className="size-(--icon-size)" />
                 {clone.isPending ? 'Cloning…' : 'Clone & open'}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => openInGithubTab(pendingGithub)}>
@@ -280,7 +287,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                       value={`recent ${repo.id}`}
                       onSelect={() => chooseLocal(repo.id)}
                     >
-                      <Clock className="size-4 shrink-0" />
+                      <Clock className="size-(--icon-size) shrink-0" />
                       <span className="min-w-0 flex-1 truncate">{repo.fullName ?? repo.label}</span>
                     </CommandItem>
                   ))}
@@ -294,12 +301,14 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                       value={`local ${repo.id}`}
                       onSelect={() => chooseLocal(repo.id)}
                     >
-                      <FolderGit2 className="size-4 shrink-0" />
+                      <RepoIcon />
                       <span className="min-w-0 flex-1 truncate">{repo.fullName ?? repo.label}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {repo.kind === 'clone' ? 'clone' : repo.isGit ? 'git' : 'folder'}
                       </span>
-                      {activeRepo.id === repo.id ? <Check className="size-4 shrink-0" /> : null}
+                      {activeRepo.id === repo.id ? (
+                        <Check className="size-(--icon-size) shrink-0" />
+                      ) : null}
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -307,7 +316,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
               {mine.isError || mine.data?.connected === false ? (
                 <CommandGroup heading="My GitHub repos">
                   <CommandItem disabled value="mine-error">
-                    <Github className="size-4 shrink-0" />
+                    <Github className="size-(--icon-size) shrink-0" />
                     <span className="truncate text-muted-foreground">
                       {mine.isError
                         ? 'GitHub repos could not be loaded.'

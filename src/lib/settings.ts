@@ -55,6 +55,7 @@ import {
 } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
+import { resolveTabBarVisibility } from '@/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-ms';
@@ -457,6 +458,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['workbench.editor.showTabs']
       : previousValues['workbench.editor.showTabs'];
   document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+  const tabBarVisibilityRaw =
+    'appearance.tabBarVisibility' in values
+      ? merged['appearance.tabBarVisibility']
+      : previousValues['appearance.tabBarVisibility'];
+  document.documentElement.dataset.tabBarVisibility = resolveTabBarVisibility(tabBarVisibilityRaw);
   document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
     merged['workbench.panel.alignment'],
   );

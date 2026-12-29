@@ -38,6 +38,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.sidebarPosition',
   'appearance.sidebarWidth',
   'appearance.tabDisplay',
+  'appearance.tabBarVisibility',
   'appearance.tabCloseVisibility',
   'appearance.toastPosition',
   'appearance.toastDuration',
@@ -571,14 +572,41 @@ export function resolveStack(state: ProfileState): Record<string, unknown> {
 export const sameValue = (a: unknown, b: unknown): boolean =>
   Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
 
-/** User layer: managed keys in `values` that differ from the stack base. */
+/**
+ * Whether the stored base covers every key the stack resolves. Every
+ * activation writes a complete base; an incomplete one is a legacy or
+ * pre-lazy-load record whose live values cannot be told apart from a
+ * previous profile's leftovers.
+ */
+export function baseCoversResolved(
+  base: Record<string, unknown>,
+  resolved: Record<string, unknown>,
+): boolean {
+  return Object.keys(resolved).every((key) => key in base);
+}
+
+/**
+ * User layer: managed keys in `values` that differ from the stack base.
+ *
+ * `resolved` is the active stack's own resolved settings. When the
+ * base does not cover the resolved stack, managed keys outside the
+ * base are unproven: the base is the only record of what the stack
+ * last applied, so without it a live value cannot be told apart from
+ * a previous profile's leftover (legacy records, a base written
+ * before lazy layers loaded). The stack wins for those keys — the
+ * active profile always renders as itself. A complete base proves
+ * every tweak, including on keys the stack never sets.
+ */
 export function userOverrides(
   values: Record<string, unknown>,
   base: Record<string, unknown>,
+  resolved?: Record<string, unknown>,
 ): Record<string, unknown> {
+  const unproven = resolved !== undefined && !baseCoversResolved(base, resolved);
   const overrides: Record<string, unknown> = {};
   for (const key of THEME_MANAGED_KEYS) {
     if (!(key in values)) continue;
+    if (unproven && !(key in base)) continue;
     if (key === 'appearance.themeVars' && isRecord(values[key])) {
       // Per-variable diff so a user colour tweak survives a profile switch
       // without pinning the whole previous colour theme.

@@ -2808,6 +2808,13 @@ html[data-show-tabs="none"] .dv-tabs-and-actions-container {
   overflow: hidden;
   border-bottom-width: 0;
 }
+/* Tab bar visibility (appearance.tabBarVisibility): auto-hide-empty
+   collapses a group's tab bar while the group has no tabs (the
+   Windows/macOS profile convention, shipped as profile data). The
+   group model is untouched, so the bar returns with the first tab. */
+html[data-tab-bar-visibility="auto-hide-empty"] .dv-tabs-and-actions-container:not(:has(.dv-tab)) {
+  display: none;
+}
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {
   background-color: var(--tab-group-header-background);
