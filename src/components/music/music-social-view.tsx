@@ -239,6 +239,7 @@ export function MusicSocialView() {
           value={privacy.bio}
           maxLength={280}
           placeholder={t('music.socialBio')}
+          aria-label={t('music.socialBio')}
           onChange={(event) => setPrivacy({ ...privacy, bio: event.target.value })}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
         />
@@ -319,6 +320,7 @@ export function MusicSocialView() {
           <input
             value={startAt}
             placeholder={t('music.socialStartAt')}
+            aria-label={t('music.socialStartAt')}
             onChange={(event) => setStartAt(event.target.value)}
             className="w-36 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
@@ -335,6 +337,7 @@ export function MusicSocialView() {
             value={expiryDays}
             inputMode="numeric"
             placeholder={t('music.socialExpiry')}
+            aria-label={t('music.socialExpiry')}
             onChange={(event) => setExpiryDays(event.target.value)}
             className="w-52 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
@@ -418,6 +421,7 @@ export function MusicSocialView() {
           <input
             value={openInput}
             placeholder={t('music.socialOpenPlaceholder')}
+            aria-label={t('music.socialOpenPlaceholder')}
             onChange={(event) => setOpenInput(event.target.value)}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
@@ -529,6 +533,7 @@ export function MusicSocialView() {
                 value={comment}
                 maxLength={500}
                 placeholder={t('music.socialCommentPlaceholder')}
+                aria-label={t('music.socialCommentPlaceholder')}
                 onChange={(event) => setComment(event.target.value)}
                 className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
               />

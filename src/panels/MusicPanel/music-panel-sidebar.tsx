@@ -57,6 +57,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search any song or artist…"
+          aria-label="Search any song or artist"
           className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
         <Button
@@ -78,6 +79,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           value={link}
           onChange={(event) => setLink(event.target.value)}
           placeholder="Magnet, YouTube, or free-provider link…"
+          aria-label="Magnet, YouTube, or free-provider link"
           className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
         />
         <label className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
@@ -99,7 +101,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               { input: link, attested: true },
               {
                 onSuccess: () => {
-                  toast.add({ type: 'success', title: 'Imported' });
+                  toast.successCopy({ done: t('music.importedToLibrary') });
                   void invalidateLibrary();
                 },
                 onError: (error) => toast.add({ type: 'error', title: error.message }),
@@ -199,6 +201,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           value={newPlaylist}
           onChange={(event) => setNewPlaylist(event.target.value)}
           placeholder={t('music.newPlaylist')}
+          aria-label={t('music.newPlaylist')}
           className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
         <Button

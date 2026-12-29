@@ -36,7 +36,7 @@ export default {
     repeat: 'Repeat',
     undoHistory: 'Undo history',
     currentState: 'Current state',
-    noHistory: 'No edits yet',
+    noHistory: 'No edits yet — make a change and it will appear here.',
     autoCorrect: 'AutoCorrect',
     spellcheck: 'Check spelling as you type',
     capitaliseSentences: 'Capitalise first letter of sentences',

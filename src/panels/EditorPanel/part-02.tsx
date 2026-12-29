@@ -94,7 +94,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
   const write = useMutation(
     trpc.files.write.mutationOptions({
       onSuccess: async (_data, variables) => {
-        toast.add({ title: 'Saved', description: variables.path });
+        toast.successCopy({ done: t('panelStates.fileSaved'), detail: variables.path });
         try {
           localStorage.removeItem(untitledStorageKey());
         } catch {

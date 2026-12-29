@@ -656,6 +656,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
             value={patternFilename}
             onChange={(event) => setPatternFilename(event.target.value)}
             placeholder={t('music.metadataFilenameParse')}
+            aria-label={t('music.metadataFilenameParse')}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           {filename.data?.parsed && (

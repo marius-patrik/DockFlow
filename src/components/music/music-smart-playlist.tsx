@@ -187,7 +187,7 @@ export function MusicSmartPlaylistBuilder({
               variant="ghost"
               size="default"
               type="button"
-              aria-label={t('music.remove')}
+              aria-label={t('music.removeRule')}
               disabled={rules.length === 1}
               onClick={() => {
                 setRules((list) => list.filter((_, i) => i !== index));

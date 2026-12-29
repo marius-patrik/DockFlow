@@ -162,6 +162,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.mediaUrl', { defaultValue: 'YouTube/Vimeo/media URL…' })}
+          aria-label={t('slide.mediaUrl', { defaultValue: 'YouTube/Vimeo/media URL…' })}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
         />
@@ -179,6 +180,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
       <input
         className={inputClass}
         placeholder={t('slide.mediaStock', { defaultValue: 'Search stock videos…' })}
+        aria-label={t('slide.mediaStock', { defaultValue: 'Search stock videos…' })}
         value={stockQuery}
         onChange={(e) => setStockQuery(e.target.value)}
       />
@@ -335,6 +337,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
               rows={3}
               value={selected.mediaCaptionsVtt}
               placeholder={'WEBVTT\n\n00:00.000 --> 00:02.000\nHello'}
+              aria-label="Captions (WebVTT)"
               onChange={(e) => patch({ mediaCaptionsVtt: e.target.value })}
             />
           </label>
@@ -346,6 +349,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
           <input
             className={inputClass}
             placeholder={t('slide.mediaAlt', { defaultValue: 'Alt text' })}
+            aria-label={t('slide.mediaAlt', { defaultValue: 'Alt text' })}
             value={selected.altText}
             onChange={(e) => patch({ altText: e.target.value })}
           />

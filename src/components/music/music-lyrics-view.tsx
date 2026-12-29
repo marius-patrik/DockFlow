@@ -84,6 +84,7 @@ export function MusicLyricsView() {
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={'[ti:Song]\n[00:01.00]<00:01.00>Word <00:01.50>by <00:02.00>word'}
+          aria-label={'[ti:Song]\n[00:01.00]<00:01.00>Word <00:01.50>by <00:02.00>word'}
         />
       </label>
 

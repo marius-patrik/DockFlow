@@ -250,7 +250,7 @@ export function DocumentTextBarObjects({
                 className="h-7 text-xs"
                 onClick={() => editor.chain().focus().deleteSelection().run()}
               >
-                {t('document.textDelete', 'Delete')}
+                {t('document.deleteSelection', 'Delete selection')}
               </Button>
             </div>
           ) : (

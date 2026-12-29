@@ -694,6 +694,7 @@ export function FilePanel({
           value={fontFrom}
           onChange={(e) => setFontFrom(e.target.value)}
           placeholder={fonts[0]?.family ?? ''}
+          aria-label={fonts[0]?.family ?? ''}
         />
       </label>
       <label className="block text-xs">
