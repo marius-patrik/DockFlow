@@ -126,11 +126,11 @@ function FilesEditor({
                 id={`gist-content-${file.key}`}
                 aria-required
                 value={file.content}
-              onChange={(event) => update(file.key, { content: event.target.value })}
-              placeholder={t('repository.gist.fileContent')}
-              aria-label={t('repository.gist.contentOf', {
-                filename: file.filename || t('repository.gist.newFile'),
-              })}
+                onChange={(event) => update(file.key, { content: event.target.value })}
+                placeholder={t('repository.gist.fileContent')}
+                aria-label={t('repository.gist.contentOf', {
+                  filename: file.filename || t('repository.gist.newFile'),
+                })}
                 rows={6}
                 className="min-w-0 font-mono text-xs"
               />

@@ -117,12 +117,7 @@ export function InlineAiAssist({
             >
               {t('inlineAssistAccept')}
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setSuggestion(null)}
-            >
+            <Button type="button" size="sm" variant="outline" onClick={() => setSuggestion(null)}>
               {t('inlineAssistReject')}
             </Button>
           </div>

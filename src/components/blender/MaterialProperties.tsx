@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RequiredMark } from '@/components/FormErrorSummary';
 import { ColorPicker } from '@/components/ColorPicker';
+import { RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BakeSettings, BakeType } from '@/lib/blender/baking';

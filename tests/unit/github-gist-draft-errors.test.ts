@@ -12,10 +12,7 @@ const copy = {
 describe('gist draft validation', () => {
   test('a complete draft submits with no errors', () => {
     expect(
-      gistDraftErrors(
-        [{ key: 'a', filename: 'notes.md', content: 'hello', removed: false }],
-        copy,
-      ),
+      gistDraftErrors([{ key: 'a', filename: 'notes.md', content: 'hello', removed: false }], copy),
     ).toEqual([]);
   });
 
@@ -24,10 +21,7 @@ describe('gist draft validation', () => {
       [{ key: 'a', filename: ' ', content: '', removed: false }],
       copy,
     );
-    expect(errors.map((error) => error.fieldId)).toEqual([
-      'gist-filename-a',
-      'gist-content-a',
-    ]);
+    expect(errors.map((error) => error.fieldId)).toEqual(['gist-filename-a', 'gist-content-a']);
   });
 
   test('duplicate filenames are explained on the later file; removed files skip', () => {
