@@ -108,9 +108,11 @@ export function outboxBackoffMs(
   eventId: number,
   config: Pick<OutboxRelayConfig, 'baseBackoffMs' | 'maxBackoffMs'>,
 ): number {
-  const exponent = Math.min(Math.max(attempt - 1, 0), 30);
+  const safeAttempt = Number.isFinite(attempt) ? Math.max(1, Math.trunc(attempt)) : 1;
+  const safeEventId = Number.isFinite(eventId) ? Math.trunc(eventId) : 0;
+  const exponent = Math.min(Math.max(safeAttempt - 1, 0), 30);
   const delay = Math.min(config.maxBackoffMs, config.baseBackoffMs * 2 ** exponent);
-  const hash = Math.abs((eventId * 2_654_435_761 + attempt * 40_503) % 1000) / 1000;
+  const hash = Math.abs((safeEventId * 2_654_435_761 + safeAttempt * 40_503) % 1000) / 1000;
   return Math.round(delay + delay * 0.25 * hash);
 }
 
@@ -132,16 +134,29 @@ export function validateOutboxConsumers(
 ): readonly OutboxConsumer[] {
   const names = new Set<string>();
   for (const consumer of consumers) {
-    const name = consumer.name.trim();
-    if (!name) throw new Error('outbox relay: consumer name must not be empty');
+    const name = consumer.name;
+    if (!name.trim()) throw new Error('outbox relay: consumer name must not be empty');
+    if (name !== name.trim()) {
+      throw new Error(`outbox relay: consumer name ${JSON.stringify(name)} has surrounding space`);
+    }
     if (names.has(name)) throw new Error(`outbox relay: duplicate consumer ${name}`);
     names.add(name);
     if (consumer.topics !== '*') {
       if (consumer.topics.length === 0) {
         throw new Error(`outbox relay: consumer ${name} subscribes to no topics`);
       }
+      const topics = new Set<string>();
       for (const topic of consumer.topics) {
         if (!topic.trim()) throw new Error(`outbox relay: consumer ${name} has an empty topic`);
+        if (topic !== topic.trim()) {
+          throw new Error(
+            `outbox relay: consumer ${name} topic ${JSON.stringify(topic)} has surrounding space`,
+          );
+        }
+        if (topics.has(topic)) {
+          throw new Error(`outbox relay: consumer ${name} subscribes to ${topic} twice`);
+        }
+        topics.add(topic);
       }
     }
   }
@@ -210,6 +225,9 @@ export async function runOutboxRelayOnce(
 ): Promise<OutboxRelayRunResult> {
   const config = validateOutboxRelayConfig(options.config ?? DEFAULT_OUTBOX_RELAY_CONFIG);
   validateOutboxConsumers(consumers);
+  if (!options.workerId.trim() || options.workerId !== options.workerId.trim()) {
+    throw new Error('outbox relay: workerId must be a non-empty exact identity');
+  }
   const result: OutboxRelayRunResult = {
     claimed: 0,
     delivered: 0,
@@ -529,6 +547,9 @@ export async function listOutboxAfter(
 ): Promise<{ events: OutboxEvent[]; nextCursor: number | null }> {
   if (!Number.isSafeInteger(input.afterId) || input.afterId < 0) {
     throw new Error('outbox-relay: afterId must be a non-negative integer');
+  }
+  if (input.limit !== undefined && !Number.isFinite(input.limit)) {
+    throw new Error('outbox-relay: limit must be a finite number');
   }
   const limit = Math.min(100, Math.max(1, Math.trunc(input.limit ?? 100)));
   const scope = input.userId

@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import {
+  decodeOpenSubtitlesCredential,
+  encodeOpenSubtitlesCredential,
+} from '../../../packages/client/src/lib/service-keys/opensubtitles-credential';
+import { resolveOpenSubtitlesConfig } from '../../../packages/client/src/lib/service-keys/resolve-opensubtitles-config';
 import { validateOpenSubtitlesCredentials } from '../../../packages/client/src/lib/service-keys/validate-opensubtitles-credentials';
 import { legacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/read-opensubtitles-credentials';
 import { removeLegacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/remove-legacy-opensubtitles-file';
@@ -45,6 +50,30 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
         password: 'x'.repeat(513),
       }),
     ).toThrow('looks wrong');
+  });
+
+  test('an over-long username is refused, never silently truncated', () => {
+    const longest = 'u'.repeat(200);
+    expect(resolveOpenSubtitlesConfig({ username: longest })).toEqual({ username: longest });
+    expect(() => resolveOpenSubtitlesConfig({ username: `${longest}u` })).toThrow('looks wrong');
+    expect(() =>
+      validateOpenSubtitlesCredentials({ username: `${longest}u`, password: 'test-pass' }),
+    ).toThrow('looks wrong');
+  });
+
+  test('stored credential decoding: pair round-trips, bare and quoted keys read as keys', () => {
+    const pair = { apiKey: 'test-key-123456', password: 'test-pass' };
+    expect(decodeOpenSubtitlesCredential(encodeOpenSubtitlesCredential(pair))).toEqual(pair);
+    expect(decodeOpenSubtitlesCredential('test-key-123456')).toEqual({
+      apiKey: 'test-key-123456',
+    });
+    expect(decodeOpenSubtitlesCredential('"test-key-123456"')).toEqual({
+      apiKey: 'test-key-123456',
+    });
+    expect(decodeOpenSubtitlesCredential('12345678')).toEqual({ apiKey: '12345678' });
+    for (const malformed of ['[]', 'null', 'true', '""', '']) {
+      expect(decodeOpenSubtitlesCredential(malformed)).toEqual({});
+    }
   });
 
   test('resolution reads the account key only: OPENSUBTITLES_* env is not a credential', async () => {
