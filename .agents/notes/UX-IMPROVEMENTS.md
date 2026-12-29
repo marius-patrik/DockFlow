@@ -67,8 +67,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P1** Interaction latency budgets hold on every surface (§10) —
   accept: measured, in verify.
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
-- [ ] **P1** The app explains itself in-app: help, shortcuts, what's new,
+- [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
+  (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
+  this criterion met, 1/8 overall. Help search verified in
+  `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
+  unit tests `tests/unit/help-search.test.ts` green; signed-out
+  shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
 
