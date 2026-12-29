@@ -292,7 +292,7 @@
   /* Omnibar */
   --omnibar-width-header: 24rem;
   --omnibar-width-statusbar: 18rem;
-  --omnibar-min-width: 0px;
+  --omnibar-min-width: 320px;
   --omnibar-max-width: 100%;
   --palette-width: 24rem;
   --palette-list-max-height: 18rem;

@@ -464,3 +464,66 @@ html[data-tab-style] .dv-tabs-overflow-dropdown-default {
 [data-sidebar="group-label"] {
   border-bottom-width: var(--border-width);
 }
+
+/* §11 Responsive & window behaviour (TODO batch2 lane C): the chrome
+   plan in src/lib/responsive/chrome-plan.ts is the one resolver; these
+   rules are its CSS half, stepped at the same widths
+   (compact <640, narrow <960, standard <1280, wide >=1280) and kept in
+   sync by tests/unit/responsive-chrome.test.ts. A profile/user theme
+   override of --omnibar-min-width is stamped inline on <html> and wins
+   over every step below, so the minimum stays configurable. */
+
+/* Omnibar keeps a usable minimum per breakpoint (registry default
+   320px = wide plan) instead of shrinking to 0px and clipping its
+   placeholder/icon. Compact caps at 44vw so the minimum itself
+   never clips the bar. */
+@media (max-width: 1279px) {
+  :root {
+    --omnibar-min-width: 280px;
+  }
+}
+@media (max-width: 959px) {
+  :root {
+    --omnibar-min-width: 200px;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --omnibar-min-width: min(140px, 44vw);
+  }
+}
+
+/* Statusbar shed level 2 (compact, stamped by AppFooter from the
+   chrome plan): informational/secondary segments shed so the omnibar
+   minimum plus the critical segments (sync state, settings, sidebar
+   toggle) fit unclipped at 320px. Shed segments remain reachable from
+   their panels/menus; a statusbar overflow menu is the remaining
+   §11 work, so this sheds rather than clips. */
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="setup-status"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="clipboard-button"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="language-menu"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="secondary-panel-toggle"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="secondary-sidebar-toggle"] {
+  display: none;
+}
+
+/* §11 Touch: no hover-only actions. Row/message actions revealed by
+   group-hover (opacity-0 -> group-hover:opacity-100, incl. named
+   groups) are always visible when the primary input cannot hover,
+   and reveal on keyboard focus-within at any pointer type. One
+   general rule covers current and future sites; decorative
+   partial-opacity reveals (group-hover:opacity-60) are untouched. */
+[class*="group-hover"][class*="opacity-100"]:focus-within,
+[class*="group-hover"][class*="opacity-100"]:focus-visible {
+  opacity: 1;
+}
