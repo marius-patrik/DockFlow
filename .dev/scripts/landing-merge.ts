@@ -1,0 +1,575 @@
+/**
+ * Shared landing mechanics for land-all.ts and merge-queue.ts
+ * (.agents/AGENTS.md § Landing): one designated integrator merges
+ * slice branches into `dev` locally, serially, 3-way, verifies the
+ * batch once, then pushes `dev` directly. Pull requests serve
+ * `dev`->`main` promotion, external contributions and risky
+ * changes needing review; external PRs are never auto-merged, so
+ * this module creates no PR and arms no auto-merge — flags asking
+ * for PR landing are refused with the route that applies.
+ *
+ * Conflict resolution is a real 3-way merge. Union is reserved for
+ * the named append-only files below and only when both sides are
+ * pure additions against the merge base; every other conflict
+ * (code, YAML, JSON scalars/arrays, Markdown, delete/modify,
+ * binary) stays a conflict: that tip is held, the merge is
+ * aborted, and the integrator resolves it once in the batch.
+ * The PLAN table is the one structured merge (todo-table.ts,
+ * keyed by item), never a line union.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import {
+  isTodoPath,
+  mergeTodoTables,
+  parseTodoRows,
+  todoItemKey,
+  todoRowNumber,
+} from './todo-table';
+
+/** Repo the integrator lands in (temp repos in tests override). */
+export function landingRoot(): string {
+  return process.env.DOCKFLOW_LAND_ROOT ?? path.resolve(import.meta.dir, '../..');
+}
+
+/** Remote `dev` is pushed to directly. */
+export function landingRemote(): string {
+  return process.env.DOCKFLOW_LAND_REMOTE ?? 'origin';
+}
+
+/**
+ * The named append-only files union may touch: the requests log
+ * (one append-only file per day) and the what's-new entry parts
+ * (entries only ever added). Everything else merges 3-way.
+ */
+export function isAppendOnlyPath(file: string): boolean {
+  return (
+    /^\.agents\/notes\/requests\/\d{4}-\d{2}-\d{2}\.md$/.test(file) ||
+    /^packages\/client\/src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(file)
+  );
+}
+
+const PR_LANDING_FLAGS = [
+  '--pr',
+  '--auto-merge',
+  '--batches',
+  '--parallel',
+  '--speculative',
+  '--no-speculative',
+  '--serial',
+  '--force-serial',
+];
+
+/**
+ * Refusal for arguments that ask this tooling to land through a
+ * PR (or a parallel/speculative batch train): `dev` lands by
+ * serial integrator direct-push; PRs are promotion, external and
+ * risky-review only, and external PRs merge only with the
+ * maintainer\'s approval. Returns null when the args are clean.
+ */
+export function prLandingRefusal(args: string[]): string | null {
+  const baseAt = args.indexOf('--base');
+  if (baseAt >= 0 && args[baseAt + 1] !== 'dev') {
+    return (
+      `--base ${args[baseAt + 1] ?? ''} refused: this tooling lands into dev only, by direct push. ` +
+      'main is promotion-only (PR dev -> main, maintainer merges); external and risky-review PRs ' +
+      'are merged by the maintainer, never auto-merged here.'
+    );
+  }
+  const flag = args.find((a) => PR_LANDING_FLAGS.some((f) => a === f || a.startsWith(`${f}=`)));
+  if (flag) {
+    return (
+      `${flag} refused: dev lands by serial integrator direct-push, not PR landing. ` +
+      'PRs serve dev->main promotion, external contributions and risky changes needing review; ' +
+      "external PRs are never auto-merged and merge only with the maintainer's approval."
+    );
+  }
+  return null;
+}
+
+// ---------- pure conflict resolution ----------
+
+export type ResolveResult =
+  { kind: 'resolved'; text: string; via: string } | { kind: 'conflict'; reason: string };
+
+const conflict = (reason: string): ResolveResult => ({ kind: 'conflict', reason });
+const resolved = (text: string, via: string): ResolveResult => ({ kind: 'resolved', text, via });
+
+/** `git merge-file` over the three stages; exit > 0 means conflicts remain. */
+function mergeFile(ours: string, base: string, theirs: string): ResolveResult {
+  const dir = path.join(tmpdir(), `dockflow-land-merge-${process.pid}-${Math.random()}`);
+  mkdirSync(dir, { recursive: true });
+  try {
+    const [o, b, t] = ['ours', 'base', 'theirs'].map((n) => path.join(dir, n));
+    writeFileSync(o!, ours);
+    writeFileSync(b!, base);
+    writeFileSync(t!, theirs);
+    let out: string;
+    try {
+      out = execFileSync('git', ['merge-file', '-p', o!, b!, t!], {
+        encoding: 'utf8',
+      });
+    } catch {
+      return conflict('both sides changed the same lines differently (3-way conflict)');
+    }
+    if (/^(<{7}|={7}|>{7}) /m.test(out)) {
+      return conflict('both sides changed the same lines differently (3-way conflict)');
+    }
+    return resolved(out, '3-way merge');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** Pure additions only: every base line survives, in order, at least as often. */
+function isPureAddition(base: string, side: string): boolean {
+  const baseLines = base.split('\n');
+  const sideLines = side.split('\n');
+  const counts = new Map<string, number>();
+  for (const line of sideLines) counts.set(line, (counts.get(line) ?? 0) + 1);
+  for (const line of baseLines) {
+    const left = counts.get(line) ?? 0;
+    if (left === 0) return false;
+    counts.set(line, left - 1);
+  }
+  let at = 0;
+  for (const line of sideLines) {
+    if (at < baseLines.length && line === baseLines[at]) at++;
+  }
+  return at === baseLines.length;
+}
+
+/**
+ * Append-only union at block level: each side's added lines are
+ * insertions anchored between base lines; both sides' blocks are
+ * kept intact (ours first at a shared anchor, an identical block
+ * kept once). Line-level union would fuse two entries inserted
+ * at the same spot into one corrupt entry.
+ */
+function appendUnion(base: string, ours: string, theirs: string): string {
+  const split = (text: string) => (text === '' ? [] : text.replace(/\n$/, '').split('\n'));
+  const baseLines = split(base);
+  const insertions = (side: string): Map<number, string[]> => {
+    const map = new Map<number, string[]>();
+    let at = 0;
+    for (const line of split(side)) {
+      if (at < baseLines.length && line === baseLines[at]) {
+        at++;
+      } else {
+        map.set(at, [...(map.get(at) ?? []), line]);
+      }
+    }
+    return map;
+  };
+  const oursAt = insertions(ours);
+  const theirsAt = insertions(theirs);
+  const out: string[] = [];
+  for (let anchor = 0; anchor <= baseLines.length; anchor++) {
+    const oursBlock = oursAt.get(anchor) ?? [];
+    const theirsBlock = theirsAt.get(anchor) ?? [];
+    out.push(...oursBlock);
+    if (JSON.stringify(theirsBlock) !== JSON.stringify(oursBlock)) out.push(...theirsBlock);
+    if (anchor < baseLines.length) out.push(baseLines[anchor]!);
+  }
+  return `${out.join('\n')}\n`;
+}
+
+const MISSING = Symbol('missing');
+type JsonMerge = { ok: true; value: unknown } | { ok: false };
+const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Structured JSON 3-way merge: objects merge key by key (a key
+ * deleted on one side and changed on the other conflicts);
+ * scalars and arrays changed differently on both sides conflict.
+ * Arrays are never unioned — order and duplicates are meaning.
+ */
+function mergeJsonValues(base: unknown, ours: unknown, theirs: unknown): JsonMerge {
+  if (eq(ours, theirs)) return { ok: true, value: ours };
+  if (eq(base, ours)) return { ok: true, value: theirs };
+  if (eq(base, theirs)) return { ok: true, value: ours };
+  const isObject = (v: unknown): v is Record<string, unknown> =>
+    typeof v === 'object' && v !== null && !Array.isArray(v);
+  if (isObject(ours) && isObject(theirs)) {
+    const b: Record<string, unknown> = isObject(base) ? base : {};
+    const out: Record<string, unknown> = {};
+    const keys = new Set([...Object.keys(b), ...Object.keys(ours), ...Object.keys(theirs)]);
+    for (const key of keys) {
+      const merged = mergeJsonValues(
+        key in b ? b[key] : MISSING,
+        key in ours ? ours[key] : MISSING,
+        key in theirs ? theirs[key] : MISSING,
+      );
+      if (!merged.ok) return merged;
+      if (merged.value !== MISSING) out[key] = merged.value;
+    }
+    return { ok: true, value: out };
+  }
+  return { ok: false };
+}
+
+/**
+ * Resolve one conflicted file from its three stages. Only the
+ * named append-only files union (pure additions on both sides);
+ * the PLAN table merges by item; JSON merges structurally;
+ * everything else is a plain 3-way merge. Anything that cannot
+ * merge cleanly that way is a conflict for the integrator.
+ */
+export function resolveConflict(
+  file: string,
+  base: string,
+  ours: string,
+  theirs: string,
+): ResolveResult {
+  if (ours === theirs) return resolved(ours, 'identical sides');
+  if (ours === base) return resolved(theirs, 'only theirs changed');
+  if (theirs === base) return resolved(ours, 'only ours changed');
+  if (isTodoPath(file)) return resolved(mergeTodoTables(ours, base, theirs), 'PLAN table merge');
+  if (isAppendOnlyPath(file)) {
+    if (!isPureAddition(base, ours) || !isPureAddition(base, theirs)) {
+      return conflict(
+        `${file} is append-only, but a side edited or deleted existing lines; union refused`,
+      );
+    }
+    return resolved(appendUnion(base, ours, theirs), 'append-only union');
+  }
+  if (file.endsWith('.json')) {
+    let parsed: [unknown, unknown, unknown];
+    try {
+      parsed = [base ? JSON.parse(base) : undefined, JSON.parse(ours), JSON.parse(theirs)];
+    } catch {
+      return conflict(`${file} does not parse as JSON on every side; integrator resolves it`);
+    }
+    const merged = mergeJsonValues(parsed[0], parsed[1], parsed[2]);
+    if (!merged.ok) {
+      return conflict(`${file}: both sides changed the same JSON value differently`);
+    }
+    return resolved(`${JSON.stringify(merged.value, null, 2)}\n`, 'JSON 3-way merge');
+  }
+  return mergeFile(ours, base, theirs);
+}
+
+// ---------- git plumbing ----------
+
+export interface GitResult {
+  code: number;
+  out: string;
+}
+
+export async function git(args: string[], cwd: string): Promise<GitResult> {
+  const proc = Bun.spawn(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const out = (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+  return { code: await proc.exited, out };
+}
+
+const lines = (s: string) =>
+  s
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+/**
+ * Integration lock: one serial integrator across coordinators.
+ * Returns the release function, or null while another integration
+ * holds it. A lock whose owner died is stolen.
+ */
+export function acquireIntegrationLock(): (() => void) | null {
+  const lockDir =
+    process.env.DOCKFLOW_LAND_LOCK ?? path.join(tmpdir(), 'dockflow-merge-queue.lock');
+  mkdirSync(path.dirname(lockDir), { recursive: true });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      mkdirSync(lockDir);
+      writeFileSync(path.join(lockDir, 'pid'), String(process.pid));
+      const release = () => rmSync(lockDir, { recursive: true, force: true });
+      process.on('exit', release);
+      return release;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+      let ownerAlive = true;
+      try {
+        process.kill(Number(readFileSync(path.join(lockDir, 'pid'), 'utf8')), 0);
+      } catch {
+        ownerAlive = false;
+      }
+      if (ownerAlive) return null;
+      rmSync(lockDir, { recursive: true, force: true });
+    }
+  }
+  return null;
+}
+
+/** A clean textual PLAN merge can still fuse duplicate rows; canonicalise. */
+async function canonicalisePlan(dir: string): Promise<void> {
+  const file = '.agents/PLAN.md';
+  const full = path.join(dir, file);
+  if (!existsSync(full)) return;
+  const text = readFileSync(full, 'utf8');
+  const rows = parseTodoRows(text);
+  const numbers = new Set(rows.map((r) => todoRowNumber(r.cells)));
+  const items = new Set(rows.map((r) => todoItemKey(r.cells[0]!)));
+  if (numbers.size === rows.length && items.size === rows.length) return;
+  const canonical = mergeTodoTables(text);
+  if (canonical === text) return;
+  writeFileSync(full, canonical);
+  await git(['add', file], dir);
+  await git(['commit', '--no-edit', '-m', 'docs(plan): canonicalise PLAN rows after merge'], dir);
+}
+
+export interface MergeOutcome {
+  ok: boolean;
+  /** Files auto-resolved by the rules above. */
+  resolvedFiles: string[];
+  /** Files left in conflict (merge aborted, tree untouched). */
+  conflictFiles: string[];
+}
+
+/**
+ * Merge one ref into the current branch of `dir`, 3-way. Clean
+ * merges and rule-resolved conflicts commit; any other conflict
+ * aborts the merge so the tree is exactly as before.
+ */
+export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> {
+  const merge = await git(['merge', '--no-edit', ref], dir);
+  if (merge.code === 0) {
+    await canonicalisePlan(dir);
+    return { ok: true, resolvedFiles: [], conflictFiles: [] };
+  }
+  const conflicted = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
+  if (conflicted.length === 0) {
+    await git(['merge', '--abort'], dir);
+    return { ok: false, resolvedFiles: [], conflictFiles: [merge.out.trim().slice(-300)] };
+  }
+  const stage = (n: number, file: string): string | null => {
+    try {
+      const buf = execFileSync('git', ['show', `:${n}:${file}`], { cwd: dir });
+      if (buf.includes(0)) return null;
+      return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+    } catch {
+      return null;
+    }
+  };
+  const writes: { file: string; text: string }[] = [];
+  const unresolved: string[] = [];
+  for (const file of conflicted) {
+    const [base, ours, theirs] = [stage(1, file), stage(2, file), stage(3, file)];
+    if (ours === null || theirs === null) {
+      // Delete/modify (or binary): a real decision, never auto-kept.
+      unresolved.push(file);
+      continue;
+    }
+    const result = resolveConflict(file, base ?? '', ours, theirs);
+    if (result.kind === 'conflict') unresolved.push(file);
+    else writes.push({ file, text: result.text });
+  }
+  if (unresolved.length > 0) {
+    await git(['merge', '--abort'], dir);
+    return { ok: false, resolvedFiles: [], conflictFiles: unresolved };
+  }
+  for (const { file, text } of writes) {
+    writeFileSync(path.join(dir, file), text);
+    await git(['add', file], dir);
+  }
+  const commit = await git(['commit', '--no-edit'], dir);
+  if (commit.code !== 0) {
+    await git(['merge', '--abort'], dir);
+    return { ok: false, resolvedFiles: [], conflictFiles: [commit.out.trim().slice(-300)] };
+  }
+  await canonicalisePlan(dir);
+  return { ok: true, resolvedFiles: writes.map((w) => w.file), conflictFiles: [] };
+}
+
+/** Batch verification: no conflict markers, JSON parses, Biome parses changed files. */
+export async function verifyTree(dir: string, fromRef: string): Promise<string | null> {
+  const changed = lines((await git(['diff', '--name-only', `${fromRef}..HEAD`], dir)).out);
+  for (const file of changed) {
+    const full = path.join(dir, file);
+    if (!existsSync(full)) continue;
+    const text = readFileSync(full, 'utf8');
+    if (/^(<{7}|={7}|>{7}) /m.test(text)) return `conflict markers left in ${file}`;
+    if (file.endsWith('.json')) {
+      try {
+        JSON.parse(text);
+      } catch {
+        return `invalid JSON in ${file}`;
+      }
+    }
+  }
+  const checkable = changed.filter(
+    (f) => /\.(ts|tsx|js|json|css)$/.test(f) && existsSync(path.join(dir, f)),
+  );
+  const biome = path.join(dir, 'node_modules', '.bin', 'biome');
+  if (checkable.length > 0 && existsSync(biome)) {
+    const proc = Bun.spawn(
+      [biome, 'check', '--no-errors-on-unmatched', ...checkable.slice(0, 200)],
+      {
+        cwd: dir,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    );
+    const out = (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+    if ((await proc.exited) !== 0 && /parse|syntax/i.test(out)) {
+      return `biome parse failure:\n${out.slice(0, 2000)}`;
+    }
+  }
+  return null;
+}
+
+// ---------- serial integrator landing ----------
+
+export interface LandResult {
+  landed: string[];
+  held: { branch: string; conflictFiles: string[] }[];
+  /** dev was pushed to the remote (false: local-only repo). */
+  pushed: boolean;
+  error: string | null;
+}
+
+export interface LandOptions {
+  root: string;
+  remote: string;
+  branches: string[];
+  skipVerify: boolean;
+  log: (message: string) => void;
+  /** Extra gates on the merged tree, before the push; return a failure or null. */
+  beforePush?: ((dir: string) => Promise<string | null>) | undefined;
+}
+
+/**
+ * Land branches into `dev` the integrator way: clean dev checkout,
+ * fetch, sync with the remote, merge each branch serially 3-way
+ * (conflicting tips held, merge aborted), verify the batch once,
+ * push `dev` directly. A rejected push (dev moved) re-fetches,
+ * merges the new dev 3-way, re-verifies and retries. Local dev
+ * ahead of the remote from an earlier interrupted batch is
+ * verified and pushed first, so recovery is the same command.
+ */
+export async function landBranches(opts: LandOptions): Promise<LandResult> {
+  const { root, remote, log } = opts;
+  const result: LandResult = { landed: [], held: [], pushed: false, error: null };
+  const fail = (error: string): LandResult => ({ ...result, error });
+
+  const current = (await git(['branch', '--show-current'], root)).out.trim();
+  if (current !== 'dev') {
+    return fail(`run from the dev checkout (currently on ${current || 'detached HEAD'})`);
+  }
+  const dirty = (await git(['status', '--porcelain'], root)).out.trim();
+  if (dirty) {
+    return fail(`dev checkout is dirty; slices land atomically from a clean tree:\n${dirty}`);
+  }
+  const hasRemote = (await git(['remote', 'get-url', remote], root)).code === 0;
+  const remoteDev = `${remote}/dev`;
+  if (hasRemote) {
+    const fetched = await git(['fetch', remote, 'dev'], root);
+    if (fetched.code !== 0) return fail(`fetch ${remote} dev failed: ${fetched.out.slice(-300)}`);
+  }
+  const hasRemoteDev =
+    hasRemote && (await git(['rev-parse', '--verify', '--quiet', remoteDev], root)).code === 0;
+  const batchBase = hasRemoteDev ? remoteDev : (await git(['rev-parse', 'dev'], root)).out.trim();
+
+  const pushDev = async (): Promise<string | null> => {
+    if (!hasRemote) {
+      log('no remote configured: dev landed locally only, nothing pushed');
+      return null;
+    }
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const push = await git(['push', remote, 'dev'], root);
+      if (push.code === 0) {
+        result.pushed = true;
+        return null;
+      }
+      log(`push dev rejected (attempt ${attempt}); fetching and merging ${remoteDev} 3-way`);
+      const fetched = await git(['fetch', remote, 'dev'], root);
+      if (fetched.code !== 0) return `fetch after rejected push failed: ${fetched.out.slice(-300)}`;
+      const merged = await mergeRef(root, remoteDev);
+      if (!merged.ok) {
+        return `${remoteDev} conflicts with the batch in ${merged.conflictFiles.join(', ')}; integrator resolves in dev, then re-runs`;
+      }
+      if (!opts.skipVerify) {
+        const problem = await verifyTree(root, remoteDev);
+        if (problem) return `verify after merging ${remoteDev}: ${problem}`;
+      }
+    }
+    return 'push dev kept being rejected (dev kept moving); re-run to retry';
+  };
+
+  if (hasRemoteDev) {
+    const localIsAncestor =
+      (await git(['merge-base', '--is-ancestor', 'dev', remoteDev], root)).code === 0;
+    const remoteIsAncestor =
+      (await git(['merge-base', '--is-ancestor', remoteDev, 'dev'], root)).code === 0;
+    if (localIsAncestor && !remoteIsAncestor) {
+      const ff = await git(['merge', '--ff-only', remoteDev], root);
+      if (ff.code !== 0)
+        return fail(`fast-forward dev to ${remoteDev} failed: ${ff.out.slice(-300)}`);
+      log(`dev fast-forwarded to ${remoteDev}`);
+    } else if (!localIsAncestor && !remoteIsAncestor) {
+      const merged = await mergeRef(root, remoteDev);
+      if (!merged.ok) {
+        return fail(
+          `local dev diverged from ${remoteDev} and conflicts in ${merged.conflictFiles.join(', ')}; integrator resolves in dev, then re-runs`,
+        );
+      }
+      log(`local dev merged ${remoteDev} 3-way (diverged integrator batch)`);
+    } else if (remoteIsAncestor && !localIsAncestor) {
+      log('local dev is ahead of the remote (earlier batch); verifying and pushing it first');
+      if (!opts.skipVerify) {
+        const problem = await verifyTree(root, remoteDev);
+        if (problem) return fail(`verify of ahead dev: ${problem}; fix in dev, then re-run`);
+      }
+      const pushError = await pushDev();
+      if (pushError) return fail(pushError);
+    }
+  }
+
+  for (const branch of opts.branches) {
+    const ahead = (await git(['rev-list', '--count', `dev..${branch}`], root)).out.trim();
+    if (ahead === '0') {
+      log(`${branch}: already integrated into dev`);
+      result.landed.push(branch);
+      continue;
+    }
+    const merged = await mergeRef(root, branch);
+    if (merged.ok) {
+      log(
+        `${branch}: merged into dev serially 3-way` +
+          (merged.resolvedFiles.length
+            ? ` (rule-resolved: ${merged.resolvedFiles.join(', ')})`
+            : ''),
+      );
+      result.landed.push(branch);
+    } else {
+      log(
+        `${branch}: HELD, conflicts in ${merged.conflictFiles.join(', ')} — merge aborted, ` +
+          'dev untouched; integrator resolves once in the batch',
+      );
+      result.held.push({ branch, conflictFiles: merged.conflictFiles });
+    }
+  }
+
+  if (result.landed.length > 0 || result.held.length > 0) {
+    if (!opts.skipVerify) {
+      const problem = await verifyTree(root, batchBase);
+      if (problem) {
+        return fail(
+          `batch verify failed: ${problem}; merged batch stays local and unpushed, fix in dev and re-run`,
+        );
+      }
+    }
+    if (opts.beforePush) {
+      const gateFailure = await opts.beforePush(root);
+      if (gateFailure) {
+        return fail(
+          `gate failed on the merged tree: ${gateFailure}; batch stays local and unpushed, fix or revert deliberately, then re-run`,
+        );
+      }
+    }
+    const pushError = await pushDev();
+    if (pushError) return fail(pushError);
+    if (result.pushed) log(`dev pushed directly to ${remote} (CI proves the dev push)`);
+  }
+  return result;
+}
