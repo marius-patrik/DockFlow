@@ -269,6 +269,50 @@ jobs:
       - name: Verify build shard (build + bundle measurement + smoke tests)
         run: bun .dev/scripts/verify.ts --shard=build
 
+  smoke-container:
+    name: Smoke (app container)
+    needs: changes
+    if: >-
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: dockflow
+          POSTGRES_PASSWORD: dockflow # test-only CI service credential
+          POSTGRES_DB: dockflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dockflow -d dockflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
+      BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Create database schema
+        run: |
+          bun install --frozen-lockfile
+          bun run db:push
+        timeout-minutes: 5
+
+      - name: Build app image and run smokes inside it
+        run: bun .dev/scripts/smoke-container.ts
+
   headless:
     name: Verify (headless e2e)
     needs: changes
