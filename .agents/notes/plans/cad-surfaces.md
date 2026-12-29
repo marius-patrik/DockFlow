@@ -3,13 +3,13 @@
 Contract for the Fusion 360 §5 boxes: sweep surface with rails, patch
 with tangent/curvature edge conditions, patch with internal guides,
 ruled surface direction types, trim, untrim, extend. No new
-dependencies; the OCCT kernel (`src/server/cad/kernel.py`) stays the geometry
-authority and `src/lib/cad/surfaces.ts` is the pure catalogue /
+dependencies; the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry
+authority and `packages/client/src/lib/cad/surfaces.ts` is the pure catalogue /
 resolution engine shared by panel, server procedures (auto-MCP) and
 tests. Based on `dev` (slice 31 has no branch/scope in the repo yet —
 TODO18 still reads "31 next"; this slice touches no §4 bodies boxes).
 
-## Model (`src/lib/cad-types.ts`, all optional — old saves valid)
+## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid)
 
 New feature kinds (append-only):
 
@@ -56,7 +56,7 @@ unchanged when absent):
 - `guides[]`: internal guide polylines; `guidePoints[]`: internal
   points the patch passes through (interior raised to them).
 
-## Engine (`src/lib/cad/surfaces.ts`)
+## Engine (`packages/client/src/lib/cad/surfaces.ts`)
 
 - `surfaceCatalogue()`: kinds, orientations, edge conditions,
   direction/extension types, keep sides, trim tools, extend edges.
@@ -69,7 +69,7 @@ unchanged when absent):
   `sweepSections(feature)` (section polylines the kernel lofts),
   `patchRingBlend(condition)` shared with tests.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 - Sweep: loft (`BRepOffsetAPI_ThruSections`, ruled) through the
   rail-blended sections.

@@ -30,7 +30,7 @@ the same variant next.
 ## Contract
 
 - `OptionalNumericInput` joins `NumericInput` in
-  `src/components/NumericInput.tsx`, sharing one implementation:
+  `packages/client/src/components/NumericInput.tsx`, sharing one implementation:
   same draft-until-commit, Esc undo, ArrowUp/Down stepping
   (Shift ×10), decimal comma/grouping, typed-unit conversion,
   clamp/step-snap, locale formatting and localised invalid

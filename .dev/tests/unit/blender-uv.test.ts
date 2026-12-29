@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
-import type { BlenderMesh } from '../../../src/lib/blender/scene-types';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import type { BlenderMesh } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -13,7 +13,7 @@ import {
   uvLayoutSvg,
   uvStatistics,
   uvTestGridSvg,
-} from '../../../src/lib/blender/uv-unwrap';
+} from '../../../packages/client/src/lib/blender/uv-unwrap';
 
 const activeUvs = (mesh: BlenderMesh) =>
   mesh.uv?.maps[mesh.uv.activeIndex]?.uvs as Array<Array<[number, number]>>;

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { buildConvertArgs, profileById } from '../../../src/lib/video-convert';
+import { buildConvertArgs, profileById } from '../../../packages/client/src/lib/video-convert';
 import {
   buildEncodingArgs,
   MUXERS,
   VIDEO_ENCODERS,
   validateEncodingOptions,
-} from '../../../src/lib/video-encoding';
+} from '../../../packages/client/src/lib/video-encoding';
 
 describe('video encoding matrix §35', () => {
   test('catalogue covers named muxers and encoders', () => {

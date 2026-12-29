@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { githubPatCreateUrl } from '../../../src/lib/github-pat/github-pat-create-url';
-import { normalizeGithubPat } from '../../../src/lib/github-pat/normalize-github-pat';
-import { aiProviderConfigRecord } from '../../../src/lib/service-keys/ai-provider-config-record';
-import { normalizeServiceKeyValue } from '../../../src/lib/service-keys/normalize-service-key-value';
-import { parseAcoustIdResponse } from '../../../src/lib/service-keys/parse-acoustid-response';
-import { parseFpcalcOutput } from '../../../src/lib/service-keys/parse-fpcalc-output';
-import { resolveAiProviderConfig } from '../../../src/lib/service-keys/resolve-ai-provider-config';
-import { serviceKeyHint } from '../../../src/lib/service-keys/service-key-hint';
-import { isServiceKeyService } from '../../../src/lib/service-keys/service-key-types';
+import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
+import { normalizeGithubPat } from '../../../packages/client/src/lib/github-pat/normalize-github-pat';
+import { aiProviderConfigRecord } from '../../../packages/client/src/lib/service-keys/ai-provider-config-record';
+import { normalizeServiceKeyValue } from '../../../packages/client/src/lib/service-keys/normalize-service-key-value';
+import { parseAcoustIdResponse } from '../../../packages/client/src/lib/service-keys/parse-acoustid-response';
+import { parseFpcalcOutput } from '../../../packages/client/src/lib/service-keys/parse-fpcalc-output';
+import { resolveAiProviderConfig } from '../../../packages/client/src/lib/service-keys/resolve-ai-provider-config';
+import { serviceKeyHint } from '../../../packages/client/src/lib/service-keys/service-key-hint';
+import { isServiceKeyService } from '../../../packages/client/src/lib/service-keys/service-key-types';
 
 describe('service key catalogue', () => {
   test('known services resolve, unknown names are refused', () => {

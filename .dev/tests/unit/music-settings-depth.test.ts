@@ -24,7 +24,7 @@ describe('library roots', () => {
     }
     expect(validateLibraryRootPath('.env').ok).toBe(false);
     expect(validateLibraryRootPath('data/music').ok).toBe(false);
-    expect(validateLibraryRootPath('src/data/music').ok).toBe(true);
+    expect(validateLibraryRootPath('packages/client/src/data/music').ok).toBe(true);
   });
 
   test('parse repairs junk, dedupes, caps', () => {

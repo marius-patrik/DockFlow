@@ -12,7 +12,7 @@ import {
   TokenBucket,
   validateClientRelPath,
   validateMusicUpload,
-} from '../../src/lib/music-privacy';
+} from '../../packages/client/src/lib/music-privacy';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -57,21 +57,27 @@ check(
   !JSON.stringify(exported).includes('/srv/x') && exported.counts.favourites === 1,
 );
 
-const router = await readFile(join(process.cwd(), 'src/server/music.ts'), 'utf8');
+const router = await readFile(join(process.cwd(), 'packages/server/src/music.ts'), 'utf8');
 check('privacy procedures composed into router', router.includes('musicPrivacyProcedures'));
-const privacy = await readFile(join(process.cwd(), 'src/server/music-privacy.ts'), 'utf8');
+const privacy = await readFile(join(process.cwd(), 'packages/server/src/music-privacy.ts'), 'utf8');
 for (const name of ['privacyCatalogue', 'exportMyData', 'deleteMyMusicData', 'validateUpload']) {
   check(`procedure ${name} present`, privacy.includes(name));
 }
-const classify = await readFile(join(process.cwd(), 'src/server/mcp/classify-tool.ts'), 'utf8');
+const classify = await readFile(
+  join(process.cwd(), 'packages/server/src/mcp/classify-tool.ts'),
+  'utf8',
+);
 check('deleteMyMusicData confirmation-gated', classify.includes('music.deleteMyMusicData'));
 const library = await readFile(
-  join(process.cwd(), 'src/server/music/library-procedures.ts'),
+  join(process.cwd(), 'packages/server/src/music/library-procedures.ts'),
   'utf8',
 );
 check('upload gate wired', library.includes('validateMusicUpload'));
 check('client path guard wired', library.includes('validateClientRelPath'));
-const catalogue = await readFile(join(process.cwd(), 'src/server/music-catalogue.ts'), 'utf8');
+const catalogue = await readFile(
+  join(process.cwd(), 'packages/server/src/music-catalogue.ts'),
+  'utf8',
+);
 check('catalogue rate-limited', catalogue.includes('musicRemoteFetchJson'));
 check('catalogue explicitness wired', catalogue.includes('trackExplicitness'));
 

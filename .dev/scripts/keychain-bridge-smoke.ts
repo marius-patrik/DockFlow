@@ -3,7 +3,7 @@
  * Contract: .agents/notes/plans/browser-keychain-trust-boundary.md
  */
 
-import { matchHost } from '../../src/lib/keychain-autofill';
+import { matchHost } from '../../packages/client/src/lib/keychain-autofill';
 import {
   isPublicSuffix,
   matchItemHostToPageHost,
@@ -11,8 +11,8 @@ import {
   registrableDomain,
   rpIdValidForHost,
   trustedPageUrl,
-} from '../../src/lib/keychain-bridge-validation';
-import { isKeychainBridgeMessage } from '../../src/lib/keychain-passkey';
+} from '../../packages/client/src/lib/keychain-bridge-validation';
+import { isKeychainBridgeMessage } from '../../packages/client/src/lib/keychain-passkey';
 
 let failures = 0;
 function check(name: string, actual: unknown, expected: unknown) {

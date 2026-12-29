@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { PDFArray, type PDFDict, PDFDocument, PDFName } from 'pdf-lib';
-import { createDocument, defaultAppearance } from '../../../src/lib/illustrator/model';
-import { addPdfLinkAnnotations } from '../../../src/lib/illustrator/pdf-links';
+import {
+  createDocument,
+  defaultAppearance,
+} from '../../../packages/client/src/lib/illustrator/model';
+import { addPdfLinkAnnotations } from '../../../packages/client/src/lib/illustrator/pdf-links';
 import {
   addSliceFromDrag,
   advanceBatchProgress,
@@ -13,7 +16,7 @@ import {
   normalizeHexColour,
   sliceFromDrag,
   updateSliceOptions,
-} from '../../../src/lib/illustrator/web-export';
+} from '../../../packages/client/src/lib/illustrator/web-export';
 
 function linkedDoc() {
   const doc = createDocument('Links');

@@ -4,11 +4,11 @@ import { parseTodoRows, planCapacity, slugify } from '../../scripts/capacity-wat
 const md = [
   '| Item | Priority | Active | Branch | Files | Status/counts |',
   '|---|---|---|---|---|---|',
-  '| 1. Client working | P0 | yes | `agent/client` | `src/App.tsx` | verifying |',
-  '| 2. UX forms | P0 | no | — | `src/forms.ts` | next |',
-  '| 3. Shell polish | P0 | no | — | `src/App.tsx` | next |',
+  '| 1. Client working | P0 | yes | `agent/client` | `packages/client/src/App.tsx` | verifying |',
+  '| 2. UX forms | P0 | no | — | `packages/client/src/forms.ts` | next |',
+  '| 3. Shell polish | P0 | no | — | `packages/client/src/App.tsx` | next |',
   '| 4. Cordis | P0 | no | — | `docs/x.md` | Needs maintainer approval — do not implement |',
-  '| 5. Parity thing | P2 | no | — | `src/y.ts` | frozen |',
+  '| 5. Parity thing | P2 | no | — | `packages/client/src/y.ts` | frozen |',
 ].join('\n');
 
 describe('capacity watchdog', () => {

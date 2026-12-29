@@ -17,12 +17,12 @@ import {
   themeToXml,
   visibleSlideShapes,
   withThemeColors,
-} from '../../../src/lib/slide-design';
+} from '../../../packages/client/src/lib/slide-design';
 import {
   blankDeck,
   slideBackgroundFillSchema,
   slideDeckSchema,
-} from '../../../src/lib/slide-model';
+} from '../../../packages/client/src/lib/slide-model';
 
 describe('slide design (slice 15)', () => {
   test('catalogue themes carry 12 colours; slots sync text/background/accent', () => {

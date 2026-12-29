@@ -4,8 +4,8 @@ import {
   goToSpecial,
   replaceInWorkbook,
   resolveGoTo,
-} from '../../../src/lib/sheet-find-replace';
-import { blankWorkbook, type SheetWorkbook } from '../../../src/lib/sheet-model';
+} from '../../../packages/client/src/lib/sheet-find-replace';
+import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 
 function fixture(): SheetWorkbook {
   const wb = blankWorkbook('Find');

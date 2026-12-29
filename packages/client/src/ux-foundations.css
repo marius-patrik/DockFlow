@@ -1,0 +1,529 @@
+/*
+ * UX foundations (checklist §§5/6/8/9, TODO row 42). Separate file
+ * imported after index.css: index.css is a god-file (row 28) and
+ * touching it trips the per-file line gate. Profile theme vars are
+ * stamped inline on <html>, so every default here yields to a profile
+ * that sets the same var.
+ */
+
+/* §6 Pixel-snapped hairline fallback (TODO row 41): one device pixel;
+   installPixelSnapVars restamps --df-hairline on the physical grid at
+   fractional scaling, and the registry's --border-width default
+   consumes it. */
+:root {
+  --df-hairline: 1px;
+}
+
+/* §5 Typography: optical sizing follows the rendered size (SF/Segoe/
+   Inter all ship optical axes); tracking tightens as size grows, per
+   type-scale step instead of one global value. */
+html {
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  /* §9: no grey tap flash, no double-tap-zoom delay on controls —
+     pressed feedback lands within the frame of the touch. */
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+[data-heading="1"] {
+  letter-spacing: -0.02em;
+}
+h2,
+[data-heading="2"] {
+  letter-spacing: -0.015em;
+}
+h3,
+[data-heading="3"] {
+  letter-spacing: -0.01em;
+}
+h4,
+h5,
+h6,
+[data-heading="4"] {
+  letter-spacing: 0;
+}
+/* §5: one heading scale (TODO row 41) — Chat markdown, Settings
+   section legends and Document headings read the same steps via
+   [data-heading] / [data-prose] instead of ad-hoc size classes.
+   Values mirror packages/client/src/lib/typography/heading-scale-step.ts. */
+html {
+  --heading-1-size: 1.25rem;
+  --heading-2-size: 1.125rem;
+  --heading-3-size: 1rem;
+  --heading-4-size: 0.875rem;
+  --heading-5-size: 0.875rem;
+  --heading-6-size: 0.75rem;
+  --heading-weight: 600;
+  --heading-1-line-height: 1.3;
+  --heading-2-line-height: 1.35;
+}
+[data-heading="1"],
+[data-prose] h1 {
+  font-size: var(--heading-1-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-1-line-height);
+}
+[data-heading="2"],
+[data-prose] h2 {
+  font-size: var(--heading-2-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-2-line-height);
+}
+[data-heading="3"],
+[data-prose] h3 {
+  font-size: var(--heading-3-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-ui);
+}
+[data-heading="4"],
+[data-prose] h4,
+[data-heading="5"],
+[data-prose] h5 {
+  font-size: var(--heading-4-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-list);
+}
+[data-heading="6"],
+[data-prose] h6 {
+  font-size: var(--heading-6-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-code);
+  letter-spacing: 0.04em;
+  font-variant-caps: small-caps;
+  color: var(--muted-foreground);
+}
+/* Small caps are a scale-defined label style, opted into explicitly —
+   never an ad-hoc uppercase transform on arbitrary text. */
+[data-caps="small"] {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+/* §5: prose measure capped so lines stay readable on wide panels;
+   chat/document surfaces opt in with data-prose. */
+[data-prose] {
+  max-width: 72ch;
+}
+
+/* §6: concentric nested radii — an inner surface inset by one spacing
+   step uses the outer radius minus that inset, floored at square. */
+html {
+  --radius-inner-sm: max(0px, calc(var(--radius-sm) - var(--spacing)));
+  --radius-inner-md: max(0px, calc(var(--radius-md) - var(--spacing)));
+  --radius-inner-lg: max(0px, calc(var(--radius-lg) - var(--spacing)));
+  --radius-inner-xl: max(0px, calc(var(--radius-xl) - var(--spacing)));
+}
+
+/* §6: scroll containers contain their overscroll — wheeling to the
+   end of a sidebar list must not chain into the panel behind it. */
+.overflow-y-auto,
+.overflow-auto,
+.overflow-x-auto,
+.overflow-scroll,
+.overflow-y-scroll,
+.overflow-x-scroll {
+  overscroll-behavior: contain;
+}
+
+/* §6: touch density auto on coarse pointers. The comfortable default
+   (or no explicit choice) adopts the spacious metrics; an explicit
+   compact/spacious choice in Preferences is respected, and Touch
+   mode Off (data-touch-mode="off", TODO row 41) opts out entirely. */
+@media (pointer: coarse) {
+  html[data-density="comfortable"]:not([data-touch-mode="off"]),
+  html[data-density="default"]:not([data-touch-mode="off"]),
+  html:not([data-density]):not([data-touch-mode="off"]) {
+    --density-pad: 1.25;
+    --density-control-height: 2.5rem;
+    --density-control-height-xs: 2rem;
+    --density-control-height-sm: 2.25rem;
+    --density-control-height-lg: 2.75rem;
+    --density-row-height: 2.5rem;
+    --density-row-height-sm: 2.25rem;
+    --density-row-height-lg: 3rem;
+  }
+}
+
+/* §8: a keyboard-focused element scrolled into view keeps clear of
+   sticky title/tab/status bars instead of hiding under them. */
+:focus-visible {
+  scroll-margin-block: 3rem;
+  scroll-margin-inline: 1rem;
+}
+/* §8: text-spacing overrides (WCAG 1.4.12) wrap instead of clipping
+   in prose-bearing elements. */
+li,
+td,
+th,
+dd,
+dt,
+figcaption,
+blockquote {
+  overflow-wrap: break-word;
+}
+
+/* §19: bidi-safe user text (chat markdown, document prose). Each
+   block takes its direction from its own first strong character, so
+   an Arabic/Hebrew paragraph inside an LTR chrome (or the reverse)
+   renders in its own order without dragging punctuation/numbers
+   across the boundary. Code stays LTR. */
+.bidi-plaintext,
+.bidi-plaintext :is(p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6),
+.dockflow-doc-editor .tiptap :is(p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.bidi-plaintext :is(code, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+/* §9: pressed feedback on every control kind, not just <button>.
+   --pressed-scale defaulted to 1 (no feedback at all); 0.97 is the
+   stock value now, profiles may still restyle or disable it inline. */
+html {
+  --pressed-scale: 0.97;
+}
+:is(button, a, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+  touch-action: manipulation;
+}
+:is(a, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active:not(
+  [aria-disabled="true"]
+) {
+  scale: var(--pressed-scale);
+}
+/* §9 drag feedback: the ghost lifts (scale + shadow + opacity, all
+   theme tokens) and never intercepts the pointer; drop targets ease
+   between states on the move tokens; validity is colour + style
+   (invalid = dashed destructive + not-allowed cursor, never colour
+   alone); insertion placement draws the line on the landing edge;
+   snap guides mark the edge a dragged panel/window will snap to.
+   Reduced-motion collapse in index.css zeroes these durations. */
+[data-drag-ghost] {
+  pointer-events: none;
+  opacity: var(--drag-ghost-opacity);
+  scale: var(--drag-lift-scale);
+  box-shadow: var(--drag-lift-shadow);
+  transition:
+    scale var(--motion-duration-move) var(--motion-ease-move),
+    opacity var(--motion-duration-move) var(--motion-ease-move);
+}
+[data-drop-indicator] {
+  transition:
+    box-shadow var(--motion-duration-move) var(--motion-ease-move),
+    background-color var(--motion-duration-move) var(--motion-ease-move);
+}
+[data-drop-indicator][data-drop-validity="invalid"] {
+  box-shadow: inset 0 0 0 var(--drop-indicator-width) var(--drop-invalid-color);
+  background-color: color-mix(in oklch, var(--drop-invalid-color) 12%, transparent);
+  outline: var(--drop-indicator-width) dashed var(--drop-invalid-color);
+  outline-offset: calc(-1 * var(--drop-indicator-width));
+  cursor: not-allowed;
+}
+[data-drop-indicator][data-drop-placement="before"] {
+  box-shadow: inset 0 var(--drag-insertion-width) 0 0 var(--drop-indicator-color);
+}
+[data-drop-indicator][data-drop-placement="after"] {
+  box-shadow: inset 0 calc(-1 * var(--drag-insertion-width)) 0 0 var(--drop-indicator-color);
+}
+[data-drop-indicator][data-drop-placement="before-inline"] {
+  box-shadow: inset var(--drag-insertion-width) 0 0 0 var(--drop-indicator-color);
+}
+[data-drop-indicator][data-drop-placement="after-inline"] {
+  box-shadow: inset calc(-1 * var(--drag-insertion-width)) 0 0 0 var(--drop-indicator-color);
+}
+[data-snap-guide] {
+  position: absolute;
+  z-index: 60;
+  pointer-events: none;
+  background-color: var(--snap-guide-color);
+  opacity: 0.9;
+}
+[data-snap-guide="top"],
+[data-snap-guide="bottom"] {
+  left: 0;
+  right: 0;
+  height: var(--snap-guide-width);
+}
+[data-snap-guide="top"] {
+  top: 0;
+}
+[data-snap-guide="bottom"] {
+  bottom: 0;
+}
+[data-snap-guide="left"],
+[data-snap-guide="right"] {
+  top: 0;
+  bottom: 0;
+  width: var(--snap-guide-width);
+}
+[data-snap-guide="left"] {
+  left: 0;
+}
+[data-snap-guide="right"] {
+  right: 0;
+}
+/* Dockview tab drag: ghost lifts like every other drag ghost, the
+   source tab dims, and the dropzone selection (the snap zone a panel
+   lands in) eases on opacity with a snap-guide edge instead of
+   transitioning layout properties. */
+.dv-tab-ghost-drag {
+  opacity: var(--drag-ghost-opacity);
+  scale: var(--drag-lift-scale);
+  box-shadow: var(--drag-lift-shadow);
+  pointer-events: none;
+}
+.dv-tab--dragging {
+  opacity: var(--drag-ghost-opacity);
+}
+.dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection {
+  transition: opacity var(--motion-duration-move) var(--motion-ease-move);
+  border: var(--snap-guide-width) solid var(--snap-guide-color);
+}
+
+/* §6 elevation/divider completion (TODO row 41): every floating
+   surface resolves its shadow from the per-surface token scale.
+   Preview cards are popovers, so they take the popover radius,
+   shadow and border style like popover/tooltip content in
+   index.css; the generic separator takes the one hairline system
+   (menu-separator height/colour) instead of a fixed 1px bg-border,
+   so profiles restyle every divider from the same tokens. */
+[data-slot="preview-card-content"] {
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+  border-style: var(--border-style);
+}
+[data-slot="separator"] {
+  background: var(--menu-separator-color);
+}
+[data-slot="separator"][data-orientation="horizontal"] {
+  height: var(--menu-separator-height);
+}
+[data-slot="separator"][data-orientation="vertical"] {
+  width: var(--menu-separator-height);
+}
+
+/* §6: density reaches every panel control, not just shell chrome.
+   Input/select height classes map onto the density control scale the
+   same way button heights already do in index.css (h-8 was the only
+   mapped input height, so h-7 NumericInputs and h-9 selects in panels
+   stayed fixed at every density); raw <select> elements get the same
+   mapping. List rows opt in with data-list-row instead of a fixed
+   height utility, so compact/comfortable/spacious and touch density
+   scale panel lists exactly like sidebar rows. */
+[data-slot="input"][class~="h-6"],
+[data-slot="native-select"][class~="h-6"],
+select[class~="h-6"] {
+  height: var(--density-control-height-xs);
+}
+[data-slot="input"][class~="h-7"],
+[data-slot="native-select"][class~="h-7"],
+[data-slot="input-group"][class~="h-7"]:not(:has(textarea)),
+select[class~="h-7"] {
+  height: var(--density-control-height-sm);
+}
+select[class~="h-8"] {
+  height: var(--density-control-height);
+}
+[data-slot="input"][class~="h-9"],
+[data-slot="native-select"][class~="h-9"],
+[data-slot="input-group"][class~="h-9"]:not(:has(textarea)),
+select[class~="h-9"] {
+  height: var(--density-control-height-lg);
+}
+[data-slot="input"][class~="h-10"],
+[data-slot="native-select"][class~="h-10"],
+select[class~="h-10"] {
+  height: calc(var(--density-control-height-lg) + var(--density-pad-y));
+}
+[data-list-row] {
+  height: var(--list-row-height);
+  padding-inline: var(--list-row-padding-x);
+  gap: var(--list-row-gap);
+}
+[data-list-row="sm"] {
+  height: var(--list-row-height-sm);
+}
+[data-list-row="lg"] {
+  height: var(--list-row-height-lg);
+}
+
+/* §6: the hairline is one configurable token. Tailwind's border
+   utilities hardcode 1px, so at fractional scaling (125%/150%) every
+   panel border rendered 1.25/1.5 device px and a profile setting
+   --border-width changed only shell chrome. The plain border/divide
+   utilities now consume --border-width (= one device pixel via
+   --df-hairline by default); explicit widths (border-2, border-0)
+   stay explicit. Same layer as the utilities, later file wins. */
+@layer utilities {
+  .border {
+    border-width: var(--border-width);
+  }
+  .border-x {
+    border-inline-width: var(--border-width);
+  }
+  .border-y {
+    border-block-width: var(--border-width);
+  }
+  .border-t {
+    border-top-width: var(--border-width);
+  }
+  .border-r {
+    border-right-width: var(--border-width);
+  }
+  .border-b {
+    border-bottom-width: var(--border-width);
+  }
+  .border-l {
+    border-left-width: var(--border-width);
+  }
+  .border-s {
+    border-inline-start-width: var(--border-width);
+  }
+  .border-e {
+    border-inline-end-width: var(--border-width);
+  }
+  .divide-x > :not(:last-child) {
+    border-inline-end-width: var(--border-width);
+  }
+  .divide-y > :not(:last-child) {
+    border-bottom-width: var(--border-width);
+  }
+}
+
+/* §11 touch: hover-only actions are visible where hover does not
+   exist. Row/message actions reveal on group-hover on fine pointers;
+   on coarse/no-hover pointers they stay painted (still focusable,
+   still named) instead of being undiscoverable. */
+@media (hover: none) {
+  [class*="group-hover"][class*="opacity-100"],
+  [class*="group-hover/"][class*="opacity-100"] {
+    opacity: 1;
+  }
+}
+
+/* §11 narrow windows: panels scroll internally instead of forcing
+   the shell wider; dialogs keep a spacing-token margin on every
+   side (transient caps in the ui primitives bound the rest). */
+@media (max-width: 639px) {
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
+    max-width: calc(100vw - 2 * var(--shell-spacing, 4px));
+    max-height: calc(100dvh - 2 * var(--shell-spacing, 4px));
+  }
+  .dv-groupview,
+  .dv-content-container {
+    min-width: 0;
+  }
+}
+
+/* §11 foldable: keep chrome clear of the hinge segment; the main
+   card pads past the fold instead of painting controls under it. */
+@media (horizontal-viewport-segments: 2) {
+  [data-window-backdrop] {
+    padding-inline: env(viewport-segment-left 0 0, 0px);
+  }
+}
+
+/* §11 ultrawide: the launchpad/welcome column is centred with a
+   capped measure (theme-overridable); centred-layout setting caps
+   the whole main area for prose-first work. */
+[data-empty-workspace] > div {
+  max-width: var(--launchpad-max-width, 42rem);
+  margin-inline: auto;
+}
+
+/* §6 pixel-snapping completion: the remaining hardcoded 1px borders
+   and outlines in index.css (pill tabs, tab strip, sidebar section
+   header, Monaco minimap/search match, keyboard-nav mark, tooltip
+   kbd) consume the same --border-width hairline token as the border
+   utilities above, so at 125%/150% scaling they render one device
+   pixel instead of 1.25/1.5, and a profile restyles every hairline
+   from the one token. Same selectors, later file wins. */
+[data-keyboard-nav-match] {
+  outline-width: var(--border-width);
+  outline-offset: calc(-1 * var(--border-width));
+}
+html[data-tab-style="pill"] .dv-tab,
+html[data-tab-style="pill"] .dv-tabs-and-actions-container [data-group-id] button,
+html[data-tab-style] .dv-tabs-overflow-dropdown-default,
+[data-slot="tooltip-kbd"] {
+  border-width: var(--border-width);
+}
+html[data-tab-style] .dv-tabs-overflow-dropdown-default {
+  padding-inline: calc(var(--tab-spacing) - var(--border-width));
+}
+.monaco-editor .dockflow-search-match {
+  outline-width: var(--border-width);
+}
+.monaco-editor .minimap {
+  border-left-width: var(--border-width);
+}
+.dv-tabs-and-actions-container,
+.dv-edge-group .dv-tab.dv-active-tab,
+[data-sidebar="group-label"] {
+  border-bottom-width: var(--border-width);
+}
+
+/* §11 Responsive & window behaviour (TODO batch2 lane C): the chrome
+   plan in packages/client/src/lib/responsive/chrome-plan.ts is the one resolver; these
+   rules are its CSS half, stepped at the same widths
+   (compact <640, narrow <960, standard <1280, wide >=1280) and kept in
+   sync by .dev/tests/unit/responsive-chrome.test.ts. A profile/user theme
+   override of --omnibar-min-width is stamped inline on <html> and wins
+   over every step below, so the minimum stays configurable. */
+
+/* Omnibar keeps a usable minimum per breakpoint (registry default
+   320px = wide plan) instead of shrinking to 0px and clipping its
+   placeholder/icon. Compact caps at 44vw so the minimum itself
+   never clips the bar. */
+@media (max-width: 1279px) {
+  :root {
+    --omnibar-min-width: 280px;
+  }
+}
+@media (max-width: 959px) {
+  :root {
+    --omnibar-min-width: 200px;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --omnibar-min-width: min(140px, 44vw);
+  }
+}
+
+/* Statusbar shed level 2 (compact, stamped by AppFooter from the
+   chrome plan): informational/secondary segments shed so the omnibar
+   minimum plus the critical segments (sync state, settings, sidebar
+   toggle) fit unclipped at 320px. Shed segments remain reachable from
+   their panels/menus; a statusbar overflow menu is the remaining
+   §11 work, so this sheds rather than clips. */
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="setup-status"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="clipboard-button"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="language-menu"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="secondary-panel-toggle"],
+footer[data-statusbar-shed-level="2"]
+  [data-shell-region="statusbar"]
+  > [data-shell-element="secondary-sidebar-toggle"] {
+  display: none;
+}
+
+/* §11 Touch: no hover-only actions. Row/message actions revealed by
+   group-hover (opacity-0 -> group-hover:opacity-100, incl. named
+   groups) are always visible when the primary input cannot hover,
+   and reveal on keyboard focus-within at any pointer type. One
+   general rule covers current and future sites; decorative
+   partial-opacity reveals (group-hover:opacity-60) are untouched. */
+[class*="group-hover"][class*="opacity-100"]:focus-within,
+[class*="group-hover"][class*="opacity-100"]:focus-visible {
+  opacity: 1;
+}

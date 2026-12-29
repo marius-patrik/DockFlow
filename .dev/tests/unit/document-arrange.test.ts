@@ -14,9 +14,9 @@ import {
   normalizeObjectArrange,
   resolveArrangeSize,
   rotateArrange,
-} from '../../../src/lib/document/arrange';
-import { blockToTypst } from '../../../src/server/tiptap-typst/block-to-typst';
-import { parseTypstDocument } from '../../../src/server/tiptap-typst/parse-typst-document';
+} from '../../../packages/client/src/lib/document/arrange';
+import { blockToTypst } from '../../../packages/server/src/tiptap-typst/block-to-typst';
+import { parseTypstDocument } from '../../../packages/server/src/tiptap-typst/parse-typst-document';
 
 describe('document arrange engine', () => {
   test('normalisation repairs junk to stock inline state', () => {

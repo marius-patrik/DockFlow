@@ -1,14 +1,14 @@
 # Import / migrate (UX §1)
 
 Contract for the welcome-surface import card
-(`src/components/ImportMigrateCard.tsx`, mounted in `EmptyWorkspace`
+(`packages/client/src/components/ImportMigrateCard.tsx`, mounted in `EmptyWorkspace`
 beside the sample-workspace card and setup checklist).
 
 ## Flows
 
 - **VS Code settings** — a `settings.json`/`settings.jsonc` file is
   parsed as JSONC (comments and trailing commas tolerated) by
-  `parseVscodeSettings` (`src/lib/import-migrate/`). Keys with a
+  `parseVscodeSettings` (`packages/client/src/lib/import-migrate/`). Keys with a
   Dockflow equivalent map to a settings patch; every other key is
   reported as skipped with a reason, never silently dropped.
   `workbench.colorCustomizations` converts through the existing

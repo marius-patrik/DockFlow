@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { createEditorScrollSync } from '../../../src/lib/editor-scroll-sync/create-editor-scroll-sync';
+import { createEditorScrollSync } from '../../../packages/client/src/lib/editor-scroll-sync/create-editor-scroll-sync';
 
 describe('createEditorScrollSync', () => {
   test('scrolling one split editor aligns the others showing the same file', () => {
     const sync = createEditorScrollSync();
     const applied: number[] = [];
-    const first = sync.register('src/app.ts', () => {});
-    sync.register('src/app.ts', (scrollTop) => applied.push(scrollTop));
-    sync.register('src/other.ts', (scrollTop) => applied.push(-scrollTop));
+    const first = sync.register('packages/client/src/app.ts', () => {});
+    sync.register('packages/client/src/app.ts', (scrollTop) => applied.push(scrollTop));
+    sync.register('packages/client/src/other.ts', (scrollTop) => applied.push(-scrollTop));
 
     first.publish(420);
     expect(applied).toEqual([420]);
@@ -16,8 +16,10 @@ describe('createEditorScrollSync', () => {
   test('the receiving editor echoing the applied position does not bounce back', () => {
     const sync = createEditorScrollSync();
     const back: number[] = [];
-    const first = sync.register('src/app.ts', (scrollTop) => back.push(scrollTop));
-    const second = sync.register('src/app.ts', (scrollTop) => second.publish(scrollTop));
+    const first = sync.register('packages/client/src/app.ts', (scrollTop) => back.push(scrollTop));
+    const second = sync.register('packages/client/src/app.ts', (scrollTop) =>
+      second.publish(scrollTop),
+    );
 
     first.publish(300);
     expect(back).toEqual([]);
@@ -30,8 +32,10 @@ describe('createEditorScrollSync', () => {
   test('disposing an editor removes it from its file group', () => {
     const sync = createEditorScrollSync();
     const applied: number[] = [];
-    const first = sync.register('src/app.ts', () => {});
-    const second = sync.register('src/app.ts', (scrollTop) => applied.push(scrollTop));
+    const first = sync.register('packages/client/src/app.ts', () => {});
+    const second = sync.register('packages/client/src/app.ts', (scrollTop) =>
+      applied.push(scrollTop),
+    );
 
     second.dispose();
     first.publish(128);

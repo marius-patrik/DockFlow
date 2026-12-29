@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { stripAnsiEscapes } from '../../../src/server/strip-ansi-escapes';
+import { stripAnsiEscapes } from '../../../packages/server/src/strip-ansi-escapes';
 
 describe('stripAnsiEscapes', () => {
   test('removes SGR colour sequences and keeps the text', () => {

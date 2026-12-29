@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { validateRequiredText } from '../../../src/lib/form-errors/validate-required-text';
+import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
 
 const required = 'This field is required.';
 

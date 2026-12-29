@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import type { ProbeInput, ProbeRect } from '../../../src/lib/geometry-probe/probe-types';
+import type {
+  ProbeInput,
+  ProbeRect,
+} from '../../../packages/client/src/lib/geometry-probe/probe-types';
 import {
   densitySeedSettings,
   evaluateProfileGeometry,

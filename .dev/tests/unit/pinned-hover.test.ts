@@ -78,7 +78,7 @@ describe('settings, profile data, theme vars', () => {
     expect(SETTING_DEFAULTS['general.pinnedHoverDelay']).toBe(600);
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverPreview');
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverDelay');
-    const shellLayout = readSourceWithParts('src/lib/shell-layout.ts');
+    const shellLayout = readSourceWithParts('packages/client/src/lib/shell-layout.ts');
     expect(shellLayout).toContain("'general.pinnedHoverPreview'");
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
@@ -93,7 +93,7 @@ describe('settings, profile data, theme vars', () => {
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {
-    const css = readFileSync('src/theme-defaults.generated.css', 'utf8');
+    const css = readFileSync('packages/client/src/theme-defaults.generated.css', 'utf8');
     for (const name of [
       '--pinned-hover-width',
       '--pinned-hover-radius',
@@ -109,7 +109,7 @@ describe('settings, profile data, theme vars', () => {
     }
   });
   test('button consumes vars', () => {
-    const source = readSourceWithParts('src/components/PinnedApps.tsx');
+    const source = readSourceWithParts('packages/client/src/components/PinnedApps.tsx');
     expect(source).toContain('var(--pinned-hover-width)');
     expect(source).toContain('data-pinned-hover-card');
   });

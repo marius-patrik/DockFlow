@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { cueDuration, cueForCategory } from '../../../src/lib/sound-cues/cue-for-category';
-import { resolveSoundPreferences } from '../../../src/lib/sound-cues/resolve-sound-preferences';
+import {
+  cueDuration,
+  cueForCategory,
+} from '../../../packages/client/src/lib/sound-cues/cue-for-category';
+import { resolveSoundPreferences } from '../../../packages/client/src/lib/sound-cues/resolve-sound-preferences';
 import {
   cueGain,
   shouldPlaySoundCue,
   soundEventForType,
-} from '../../../src/lib/sound-cues/should-play-sound-cue';
+} from '../../../packages/client/src/lib/sound-cues/should-play-sound-cue';
 import {
   DEFAULT_SOUND_PREFERENCES,
   type SoundPreferences,
-} from '../../../src/lib/sound-cues/sound-preferences';
+} from '../../../packages/client/src/lib/sound-cues/sound-preferences';
 
 const at = (hour: number, ms = 0) => new Date(2026, 11, 27, hour, 30, 0, ms);
 const on: SoundPreferences = { ...DEFAULT_SOUND_PREFERENCES, enabled: true };

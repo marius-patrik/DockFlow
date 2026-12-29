@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { audioDelayFilter } from '../../../src/server/video/audio-delay-filter';
-import { capabilitiesInput } from '../../../src/server/video/capabilities-input';
-import { decidePipeline } from '../../../src/server/video/decide-pipeline';
-import { filterChain } from '../../../src/server/video/filter-chain';
-import { isBitmapSubtitle } from '../../../src/server/video/is-bitmap-subtitle';
-import { ladderFor } from '../../../src/server/video/ladder-for';
-import { parseFrameRate } from '../../../src/server/video/parse-frame-rate';
-import { DEFAULT_VIDEO_OPTIONS, type VideoProbe } from '../../../src/server/video/video-types';
+import { audioDelayFilter } from '../../../packages/server/src/video/audio-delay-filter';
+import { capabilitiesInput } from '../../../packages/server/src/video/capabilities-input';
+import { decidePipeline } from '../../../packages/server/src/video/decide-pipeline';
+import { filterChain } from '../../../packages/server/src/video/filter-chain';
+import { isBitmapSubtitle } from '../../../packages/server/src/video/is-bitmap-subtitle';
+import { ladderFor } from '../../../packages/server/src/video/ladder-for';
+import { parseFrameRate } from '../../../packages/server/src/video/parse-frame-rate';
+import {
+  DEFAULT_VIDEO_OPTIONS,
+  type VideoProbe,
+} from '../../../packages/server/src/video/video-types';
 
 const probe: VideoProbe = {
   container: 'mov,mp4',

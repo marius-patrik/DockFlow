@@ -5,7 +5,7 @@ general mechanism other services join by adding one entry.
 
 ## Mechanism
 
-- `service_keys` table (`src/db/tables/service-keys.ts`): one row per
+- `service_keys` table (`packages/client/src/db/tables/service-keys.ts`): one row per
   (account, service), UUIDv7 id, owner-scoped with cascade delete.
   `value_encrypted` is AES-256-GCM ciphertext (the shared
   `encryptPassword` helper, same custody as GitHub connection tokens);
@@ -15,16 +15,16 @@ general mechanism other services join by adding one entry.
   procedure returns it, it never reaches the client bundle, logs, or
   chat. `.env` keeps server secrets only; a server-wide env key stays
   a fallback where a service already had one.
-- Catalogue + validation: `src/lib/service-keys.ts` — service ids,
+- Catalogue + validation: `packages/client/src/lib/service-keys/` — service ids,
   value normalisation (trimmed, no whitespace, bounded length), hint
   masking, AI provider presets and base-URL validation (https, or
   http on loopback for a local gateway).
 - API: `keychain.serviceKeys.list|set|remove`
-  (`src/server/keychain/service-key-procedures.ts`). List returns
+  (`packages/server/src/keychain/service-key-procedures.ts`). List returns
   status only (configured, hint, config, updated-at). The `keychain.`
   prefix makes every procedure MCP-gated (two-step confirmation).
   Server consumers call `getServiceKey(userId, service)`
-  (`src/server/keychain/get-service-key.ts`), which decrypts or
+  (`packages/server/src/keychain/get-service-key.ts`), which decrypts or
   returns null.
 - UI: Keychain panel → Service keys. Each service card shows status,
   a password field with inline validation, save/replace and remove;
@@ -34,7 +34,7 @@ general mechanism other services join by adding one entry.
 ## Consumers
 
 - AI provider (`ai-provider`): `resolveAiProvider(userId)`
-  (`src/server/agent/resolve-ai-provider.ts`) returns the account's
+  (`packages/server/src/agent/resolve-ai-provider.ts`) returns the account's
   own OpenAI-compatible endpoint + key when configured, else the
   LiteLLM gateway with its master key. Agent chat and inline assist
   share it; the gateway preflight runs only on the gateway route, and

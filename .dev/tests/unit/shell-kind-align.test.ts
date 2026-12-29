@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { detectShellKind } from '../../../src/lib/detect-shell-kind';
-import { defaultDictationLanguage } from '../../../src/lib/document/dictation';
+import { detectShellKind } from '../../../packages/client/src/lib/detect-shell-kind';
+import { defaultDictationLanguage } from '../../../packages/client/src/lib/document/dictation';
 import {
   defaultBinding,
   effectiveBinding,
   findShortcutConflicts,
   matchShortcut,
   shortcutById,
-} from '../../../src/lib/document/keyboard-shortcuts';
-import { paragraphAlignForKeyEvent } from '../../../src/lib/paragraph-align-for-key-event';
+} from '../../../packages/client/src/lib/document/keyboard-shortcuts';
+import { paragraphAlignForKeyEvent } from '../../../packages/client/src/lib/paragraph-align-for-key-event';
 
 describe('detectShellKind', () => {
   test('native only with the Tauri bridge present', () => {

@@ -9,7 +9,7 @@
 
 ## Decision
 
-Visual-first editor (lazy chunk): shape palette, drag-connect edges, styling, grouping, alignment, minimap, undo/redo; bidirectional sync with Mermaid source in `src/lib/diagram-model.ts` (flowchart subset); persisted source of truth stays Mermaid code with layout in a trailing `%% dockflow:visual` comment; non-flowchart types code+preview; unparsed lines preserved + warned.
+Visual-first editor (lazy chunk): shape palette, drag-connect edges, styling, grouping, alignment, minimap, undo/redo; bidirectional sync with Mermaid source in `packages/client/src/lib/diagram-model.ts` (flowchart subset); persisted source of truth stays Mermaid code with layout in a trailing `%% dockflow:visual` comment; non-flowchart types code+preview; unparsed lines preserved + warned.
 
 ## Consequences
 

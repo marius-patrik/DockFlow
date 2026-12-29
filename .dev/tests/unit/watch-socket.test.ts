@@ -66,7 +66,10 @@ describe('closeSocketQuietly', () => {
 });
 
 describe('useFileWatch wiring', () => {
-  const source = readFileSync(new URL('../../../src/lib/watch.ts', import.meta.url), 'utf8');
+  const source = readFileSync(
+    new URL('../../../packages/client/src/lib/watch.ts', import.meta.url),
+    'utf8',
+  );
 
   test('watcherExclude is read via ref, not an effect dep (no socket reopen)', () => {
     expect(source).toContain('watcherExcludeRef.current');
@@ -85,7 +88,10 @@ describe('useFileWatch wiring', () => {
 
 describe('dock error boundary', () => {
   test('both PinnedAppsHost mounts in App are wrapped compact', () => {
-    const app = readFileSync(new URL('../../../src/App.tsx', import.meta.url), 'utf8');
+    const app = readFileSync(
+      new URL('../../../packages/client/src/App.tsx', import.meta.url),
+      'utf8',
+    );
     const wraps = app.match(/<PanelErrorBoundary compact label="Dock">/g) ?? [];
     expect(wraps).toHaveLength(2);
   });
@@ -93,7 +99,7 @@ describe('dock error boundary', () => {
 
 describe('TerminalPanel socket wiring', () => {
   const source = readFileSync(
-    new URL('../../../src/panels/TerminalPanel.tsx', import.meta.url),
+    new URL('../../../packages/client/src/panels/TerminalPanel.tsx', import.meta.url),
     'utf8',
   );
 

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { PANEL_TUTORIALS } from '../../../src/lib/help/panel-tutorials';
-import { parseTutorialProgress } from '../../../src/lib/help/parse-tutorial-progress';
-import { toggleTutorialStep } from '../../../src/lib/help/toggle-tutorial-step';
-import { tutorialProgress } from '../../../src/lib/help/tutorial-progress';
-import { PANEL_IDS } from '../../../src/lib/layout/panel-ids';
+import { PANEL_TUTORIALS } from '../../../packages/client/src/lib/help/panel-tutorials';
+import { parseTutorialProgress } from '../../../packages/client/src/lib/help/parse-tutorial-progress';
+import { toggleTutorialStep } from '../../../packages/client/src/lib/help/toggle-tutorial-step';
+import { tutorialProgress } from '../../../packages/client/src/lib/help/tutorial-progress';
+import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 
 describe('panel tutorials', () => {
   test('every contextual surface gets a tutorial with steps', () => {

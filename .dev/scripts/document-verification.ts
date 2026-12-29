@@ -19,8 +19,8 @@ import {
   FIXTURE_CORPUS,
   fixtureCoverage,
   missingMarkers,
-} from '../../src/lib/document/verification';
-import { pandocConvert } from '../../src/server/document-tools';
+} from '../../packages/client/src/lib/document/verification';
+import { pandocConvert } from '../../packages/server/src/document-tools';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

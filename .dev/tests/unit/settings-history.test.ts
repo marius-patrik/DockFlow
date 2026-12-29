@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { extractProfileBase } from '../../../src/lib/settings-history/extract-profile-base';
-import { parseSettingsHistory } from '../../../src/lib/settings-history/parse-settings-history';
-import { recordSettingsChanges } from '../../../src/lib/settings-history/record-settings-changes';
-import { resolveWinningLayer } from '../../../src/lib/settings-history/resolve-winning-layer';
+import { extractProfileBase } from '../../../packages/client/src/lib/settings-history/extract-profile-base';
+import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/parse-settings-history';
+import { recordSettingsChanges } from '../../../packages/client/src/lib/settings-history/record-settings-changes';
+import { resolveWinningLayer } from '../../../packages/client/src/lib/settings-history/resolve-winning-layer';
 import {
   loadSettingsHistory,
   recordSettingsHistory,
-} from '../../../src/lib/settings-history/settings-history-store';
+} from '../../../packages/client/src/lib/settings-history/settings-history-store';
 
 describe('settings history', () => {
   test('records changed keys newest first with before/after and source', () => {

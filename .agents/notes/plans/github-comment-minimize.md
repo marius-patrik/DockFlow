@@ -9,14 +9,14 @@ way GitHub's own UI allows.
 
 ## Contract
 
-- Pure engine `src/lib/github-comment-minimize.ts`:
+- Pure engine `packages/client/src/lib/github-comment-minimize.ts`:
   `COMMENT_MINIMIZE_CLASSIFIERS` (GitHub `ReportedContentClassifiers`:
   `SPAM ABUSE OFF_TOPIC OUTDATED DUPLICATE RESOLVED`, canonical order),
   `normalizeMinimizedReason(value)` (case/space/hyphen tolerant, junk
   → null), `mapMinimizedState(node)` → `{ isMinimized,
   minimizedReason, viewerCanMinimize }` junk-tolerant, and
   `minimizedReasonKey(classifier)` naming the i18n key suffix.
-- Server state fetch `src/server/github-minimized-states.ts`:
+- Server state fetch `packages/server/src/github-minimized-states.ts`:
   `fetchCommentMinimizedStates(graphql, nodeIds)` batches ids 100 at a
   time through GraphQL `nodes(ids:)` with a `... on Minimizable`
   fragment; any failure yields an empty map so detail queries still
@@ -27,7 +27,7 @@ way GitHub's own UI allows.
   `nodeId`; `githubDiscussion` comments/replies select
   `isMinimized minimizedReason viewerCanMinimize` directly.
 - New procedures (auto-MCP, GraphQL, in
-  `src/server/github-comment-minimize.ts`, spread in `trpc.ts`):
+  `packages/server/src/github-comment-minimize.ts`, spread in `trpc.ts`):
   - `githubMinimizeComment { subjectId, classifier }` —
     `minimizeComment`, returns the normalised state.
   - `githubUnminimizeComment { subjectId }` — `unminimizeComment`,
@@ -36,7 +36,7 @@ way GitHub's own UI allows.
   with triage+); the UI offers the action only when
   `viewerCanMinimize` is true.
 - Panel: shared `CommentMinimize` component
-  (`src/components/github/comment-minimize.tsx`) used by issue/PR
+  (`packages/client/src/components/github/comment-minimize.tsx`) used by issue/PR
   threads, inline review comments and discussion comments/replies.
   A minimized comment renders collapsed — author, "hidden as
   <reason>", Show/Hide toggle to peek at the body, and Unhide when

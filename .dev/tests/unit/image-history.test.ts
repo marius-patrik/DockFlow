@@ -29,7 +29,7 @@ import {
   stepHistory,
   toggleUndoRedo,
   undoEdit,
-} from '../../../src/lib/image-history';
+} from '../../../packages/client/src/lib/image-history';
 
 const seeded = (options = {}) => {
   let machine = createHistoryMachine('open', 'Open', { autoFirstSnapshot: false, ...options });

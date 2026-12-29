@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parsePrdHelpCorpus } from '../../src/lib/help-search/parse-prd-help-corpus';
+import { parsePrdHelpCorpus } from '../../packages/client/src/lib/help-search/parse-prd-help-corpus';
 
 /**
  * Regenerate the shipped PRD help corpus (UX §16, TODO row 51) from
@@ -14,7 +14,7 @@ const body = entries
   )
   .join('\n');
 writeFileSync(
-  'src/lib/help-search/prd-help-corpus.ts',
+  'packages/client/src/lib/help-search/prd-help-corpus.ts',
   `import type { PrdHelpEntry } from './parse-prd-help-corpus';
 
 /**

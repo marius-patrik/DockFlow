@@ -2,8 +2,8 @@
 
 Contract for the Library residency parity section depth on top of
 slice 34 (`.agents/notes/plans/music-residency.md`). No new dependencies, no
-schema change. Pure logic in `src/lib/music-residency-depth.ts`;
-procedures in `src/server/music-residency-depth.ts` (auto-MCP);
+schema change. Pure logic in `packages/client/src/lib/music-residency-depth.ts`;
+procedures in `packages/server/src/music-residency-depth.ts` (auto-MCP);
 panel surface in the existing Residency view.
 
 ## Scope

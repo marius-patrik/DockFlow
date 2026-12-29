@@ -27,7 +27,7 @@ things without knowing the change is live and reversible.
   `surfaceIntro.{learnMore,gotIt}` in EN/CS/SK (parity-enforced).
 - **First open only, dismiss forever**: seen state persists in
   localStorage (`dockflow-surface-intros-v1`, a JSON array of surface
-  ids). Pure logic in `src/lib/surface-intro/` (one function per
+  ids). Pure logic in `packages/client/src/lib/surface-intro/` (one function per
   file): `parseSeenSurfaceIntros` tolerates junk/unknown ids,
   `markSurfaceIntroSeen` returns a new deduped list. Dismissing one
   surface never hides another; a dismissed intro never reappears.

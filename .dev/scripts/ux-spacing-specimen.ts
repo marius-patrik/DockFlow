@@ -16,9 +16,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { panelDensityAudit } from '../../src/lib/density/panel-density-audit';
-import { panelCatalogueIds } from '../../src/lib/discoverability/panel-catalogue-ids';
-import { buildSwitcherEntries } from '../../src/lib/switcher/build-switcher-entries';
+import { panelDensityAudit } from '../../packages/client/src/lib/density/panel-density-audit';
+import { panelCatalogueIds } from '../../packages/client/src/lib/discoverability/panel-catalogue-ids';
+import { buildSwitcherEntries } from '../../packages/client/src/lib/switcher/build-switcher-entries';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 
 function panelSources(dir: string): { path: string; source: string }[] {
@@ -53,7 +53,9 @@ export function uxSpacingSpecimenHtml(): string {
     favourites: ['table:public.tasks'],
     recentLimit: 10,
   });
-  const density = panelDensityAudit(panelSources(path.join(process.cwd(), 'src/panels')));
+  const density = panelDensityAudit(
+    panelSources(path.join(process.cwd(), 'packages/client/src/panels')),
+  );
   const bypasses = density.reduce((sum, verdict) => sum + verdict.fixedHeights, 0);
   const mapped = density.reduce((sum, verdict) => sum + verdict.mappedHeights, 0);
   const switcherRows = entries

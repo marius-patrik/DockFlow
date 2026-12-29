@@ -2,7 +2,7 @@
 
 Slice 33. No new dependencies, no profile special cases.
 
-Contract: pure engine `src/lib/illustrator/core-engine.ts` over the
+Contract: pure engine `packages/client/src/lib/illustrator/core-engine.ts` over the
 existing document model (junk-tolerant, bounded recursion), server
 procedures `illustrator.coreCatalogue` / `illustrator.coreOp`
 (auto-MCP), File panel "Core engine" section, EN/CS/SK keys.

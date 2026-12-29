@@ -9,18 +9,18 @@ never resetting.
   (3 + 6340 + 4 = 6347). Major increments on `main` promotion; dev
   merges increment minor or patch by PR tag; patch is the remainder
   so the parts always add up to the exact count
-  (`src/lib/help/version-for-commit-count.ts`).
+  (`packages/client/src/lib/help/version-for-commit-count.ts`).
 - The base version in `package.json` carries the chosen major/minor.
   Everything else is automatic.
 - **Exact at runtime, never committed:** committing a stamped count
   would self-increment and lag by one, so the count is derived:
   - Client: `rsbuild.config.ts` computes `git rev-list --count HEAD`
     at dev/build start and injects `__DOCKFLOW_APP_VERSION__`;
-    `src/lib/help/app-version.ts` (`APP_VERSION`, `APP_COMMIT_COUNT`)
+    `packages/client/src/lib/help/app-version.ts` (`APP_VERSION`, `APP_COMMIT_COUNT`)
     is the single source for Settings header, Dockflow title bar /
     VS Code status bar element, About and diagnostics
     (`.agents/notes/plans/app-version-display.md`).
-  - Server: `src/server/app-version.ts` derives the same count live
+  - Server: `packages/server/src/app-version.ts` derives the same count live
     for ACP/LSP/MCP client identities.
   - Merges/promotions restart dev + API, which recomputes the count —
     the displayed version updates on every merge with no manual step.
@@ -33,7 +33,7 @@ never resetting.
   for packaged builds. Run it when promoting `dev` -> `main`. The
   stamp lags by its own commit; live derivation stays exact.
   `bun run version:print` prints the current version.
-- **Pure logic:** `src/lib/help/version-for-commit-count.ts` +
+- **Pure logic:** `packages/client/src/lib/help/version-for-commit-count.ts` +
   `commit-count-from-version.ts`, junk-tolerant, unit-tested including
   the no-reset rule.
 

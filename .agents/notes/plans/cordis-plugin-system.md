@@ -97,12 +97,12 @@ exactly what a plugin added:
 
 | Service | Replaces today | Contribution |
 |---|---|---|
-| `ctx.panels` | `src/lib/layout/panel-registry.ts` (497 lines, hand-maintained) | panel id/title/icon/lazy component |
+| `ctx.panels` | `packages/client/src/lib/layout/panel-registry.ts` (497 lines, hand-maintained) | panel id/title/icon/lazy component |
 | `ctx.commands` | omnibar + editor-actions lists | command id/title/run/when |
-| `ctx.toolbar` | `src/lib/toolbar.ts` | titlebar actions, focus targets |
-| `ctx.contextMenu` | `src/lib/context-target.ts` | target-type action providers |
-| `ctx.keybindings` | `src/lib/keybindings.ts` | default bindings + when-clauses |
-| `ctx.omnibar` | `src/lib/omnibar.ts` | providers |
+| `ctx.toolbar` | `packages/client/src/lib/toolbar.ts` | titlebar actions, focus targets |
+| `ctx.contextMenu` | `packages/client/src/lib/context-target.ts` | target-type action providers |
+| `ctx.keybindings` | `packages/client/src/lib/keybindings.ts` | default bindings + when-clauses |
+| `ctx.omnibar` | `packages/client/src/lib/omnibar.ts` | providers |
 | `ctx.settings` | settings.yaml fragments by hand | namespaced schema fragment |
 | `ctx.i18n` | en/cs/sk key files by hand | namespace bundle per pack fallback |
 | `ctx.theme` | theme-var registry | namespaced theme vars |

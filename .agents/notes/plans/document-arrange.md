@@ -33,7 +33,7 @@ One model, one renderer, one bar — no per-kind arrange code.
 
 ## Contract
 
-`ObjectArrange` (`src/lib/document/arrange.ts`, pure, junk-repair
+`ObjectArrange` (`packages/client/src/lib/document/arrange.ts`, pure, junk-repair
 normalisation) is stored as the `arrange` attribute on each object
 node (absent = stock inline flow, old saves valid). Fields: `name`,
 `wrap`, `wrapSide`, `wrapPoints`, `distanceCm {top,bottom,left,right}`,

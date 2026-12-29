@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { motionAllowsAnimation } from '../../../src/lib/motion-preference/motion-allows-animation';
-import { resolveMotionPreference } from '../../../src/lib/motion-preference/resolve-motion-preference';
+import { motionAllowsAnimation } from '../../../packages/client/src/lib/motion-preference/motion-allows-animation';
+import { resolveMotionPreference } from '../../../packages/client/src/lib/motion-preference/resolve-motion-preference';
 
 describe('resolveMotionPreference', () => {
   test('full overrides the OS in both states', () => {

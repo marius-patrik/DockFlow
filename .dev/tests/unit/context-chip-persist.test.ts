@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { ContextItem } from '../../../src/lib/context-bus-core';
-import { parsePersistedChips } from '../../../src/lib/context-chips/parse-persisted-chips';
+import type { ContextItem } from '../../../packages/client/src/lib/context-bus-core';
+import { parsePersistedChips } from '../../../packages/client/src/lib/context-chips/parse-persisted-chips';
 import {
   type ChipStorage,
   loadPersistedChips,
   persistedChipsKey,
   savePersistedChips,
-} from '../../../src/lib/context-chips/persisted-chips-storage';
+} from '../../../packages/client/src/lib/context-chips/persisted-chips-storage';
 
 const NOW = Date.parse('2026-12-28T22:00:00.000Z');
 
@@ -16,7 +16,7 @@ function chip(overrides: Partial<ContextItem> = {}): ContextItem {
     kind: 'file',
     label: 'app.ts',
     source: { panelId: 'files', targetType: 'file' },
-    ref: { path: 'src/app.ts', range: { startLine: 3, endLine: 9 } },
+    ref: { path: 'packages/client/src/app.ts', range: { startLine: 3, endLine: 9 } },
     body: 'export const x = 1;',
     language: 'ts',
     capturedAt: '2026-12-28T21:00:00.000Z',

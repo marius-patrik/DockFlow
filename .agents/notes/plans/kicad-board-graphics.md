@@ -15,11 +15,11 @@ Status: slice 25, §5 "Board graphics and outline" (10 boxes).
   (font size/thickness/bold/italic, justify, mirror, angle), `dimension`
   (type, layer, pts, height, format units/precision, style), `image`
   (at/scale/layer/data), `table` (column_count, cells) parse and serialise
-  in `src/lib/kicad/board.ts`; unknown heads stay preserved verbatim.
+  in `packages/client/src/lib/kicad/board.ts`; unknown heads stay preserved verbatim.
   Barcodes serialise as the filled `gr_poly` module rectangles they are
   manufactured from, plus a `gr_text` caption, so any KiCad version plots
   them exactly; the editable payload stays in the board document.
-- Engine `src/lib/kicad/board-graphics.ts` (pure, junk-tolerant):
+- Engine `packages/client/src/lib/kicad/board-graphics.ts` (pure, junk-tolerant):
   graphic normalisation/creation for every kind on any layer; outline
   analysis (closed-loop detection over Edge.Cuts lines/arcs/circles/
   polygons/rects, area, perimeter, open-end report); outline sources

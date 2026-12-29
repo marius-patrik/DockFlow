@@ -3,26 +3,29 @@ import {
   defaultPreferences as blenderDefaults,
   blenderResolutionScale,
   blenderShowGizmos,
-} from '../../../src/lib/blender/workspaces';
+} from '../../../packages/client/src/lib/blender/workspaces';
 import {
   cadRecoveryIntervalMs,
   DEFAULT_CAD_PREFERENCES,
   snapSketchPoint,
-} from '../../../src/lib/cad/customisation';
+} from '../../../packages/client/src/lib/cad/customisation';
 import {
   loadVectorPreferences,
   nudgeDistance,
   vectorCanvasColor,
   vectorCanvasCursor,
-} from '../../../src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../src/lib/illustrator/workspace';
-import { imageWheelZooms, resolveImageCanvasColour } from '../../../src/lib/image-workspace';
+} from '../../../packages/client/src/lib/illustrator/preferences';
+import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
+import {
+  imageWheelZooms,
+  resolveImageCanvasColour,
+} from '../../../packages/client/src/lib/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,
   pcbTouchTargetMinHeightPx,
   resolvePcbReducedMotion,
-} from '../../../src/lib/kicad/customisation';
+} from '../../../packages/client/src/lib/kicad/customisation';
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

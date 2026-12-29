@@ -7,7 +7,7 @@ All procedures auto-project as MCP tools. CSS/AACS/BD+/BD-J are never
 circumvented or executed — navigation *data* (IFO/MPLS) is parsed and
 reported, unencrypted streams play.
 
-## Pure engine — `src/lib/video-disc-navigation.ts`
+## Pure engine — `packages/client/src/lib/video-disc-navigation.ts`
 
 Big-endian binary parsers, junk-tolerant (truncated/corrupt input
 returns `null` or partial structures, never throws):
@@ -42,7 +42,7 @@ returns `null` or partial structures, never throws):
   the selected-angle cell sector ranges in playback order.
 - `formatDiscTime(sec)` — `h:mm:ss` readout shared by panel/tests.
 
-## Server — `src/server/video-disc.ts` (extended)
+## Server — `packages/server/src/video-disc.ts` (extended)
 
 `inspectDisc` enriches folder + ISO inspections server-side:
 

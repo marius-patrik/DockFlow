@@ -30,7 +30,7 @@ Releases are reproducible, checksummed, and honest about signing.
   total commit count and only grow (commit 6347 can be 3.6340.4);
   the human/tag form is `v<count>`. Major increments on `main`
   promotion; `dev` merges choose minor or patch by PR tag.
-  `APP_VERSION` (`src/lib/help/app-version.ts`) is the single source
+  `APP_VERSION` (`packages/client/src/lib/help/app-version.ts`) is the single source
   for About, diagnostics, Preferences, and the placeable `app-version`
   shell element (`general.appVersionFormat`).
 - Releases publish from `main` promotion by dispatch or a `v<count>`

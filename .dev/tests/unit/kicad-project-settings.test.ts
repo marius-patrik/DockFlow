@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultNetClass } from '../../../src/lib/kicad/board-setup';
-import { defaultProject, parseProject, serializeProject } from '../../../src/lib/kicad/project';
+import { defaultNetClass } from '../../../packages/client/src/lib/kicad/board-setup';
+import {
+  defaultProject,
+  parseProject,
+  serializeProject,
+} from '../../../packages/client/src/lib/kicad/project';
 import {
   addFieldTemplate,
   libraryTablesView,
@@ -14,7 +18,7 @@ import {
   upsertNetClass,
   validateProjectSettings,
   writeProjectSettings,
-} from '../../../src/lib/kicad/project-settings';
+} from '../../../packages/client/src/lib/kicad/project-settings';
 
 describe('kicad project settings (slice 39)', () => {
   test('defaults round-trip through .kicad_pro text', () => {

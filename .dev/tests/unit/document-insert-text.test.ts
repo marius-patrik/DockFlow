@@ -197,7 +197,9 @@ describe('date/time, drop cap, horizontal line', () => {
 
 describe('typst round-trip', () => {
   test('text object and drop cap survive serialize/parse', async () => {
-    const { tiptapToTypst, typstToTiptap } = await import('../../../src/server/tiptap-typst');
+    const { tiptapToTypst, typstToTiptap } = await import(
+      '../../../packages/server/src/tiptap-typst'
+    );
     const object = normalizeTextObject({
       id: 'box-1',
       kind: 'textbox',

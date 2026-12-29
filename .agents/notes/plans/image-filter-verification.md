@@ -6,7 +6,7 @@ smart filter, and is verified against a deterministic reference image.
 
 ## Catalogue (client-safe data)
 
-`src/lib/image-filter-catalogue.ts` is the single source of truth:
+`packages/client/src/lib/image-filter-catalogue.ts` is the single source of truth:
 
 - `FILTER_GROUPS`: the 14 §35 groups (Blur, Blur Gallery, Distort, Noise,
   Pixelate, Render, Sharpen, Stylize, Other, Artistic, Brush Strokes,
@@ -18,11 +18,11 @@ smart filter, and is verified against a deterministic reference image.
 - `searchFilters(query)`, `filterCatalogueSummary()` for panel + MCP.
 
 The 47 classic filters from slice 4 keep their ids/engine
-(`src/server/image-filters.ts`). The 68 gallery filters added this slice
-live in `src/server/image-filter-gallery.ts`; `FilterId` is the union and
+(`packages/server/src/image-filters.ts`). The 68 gallery filters added this slice
+live in `packages/server/src/image-filter-gallery.ts`; `FilterId` is the union and
 `applyFilterRaw` delegates, so destructive apply, smart-filter stacks,
 actions, batch and the compositor all gain every filter unchanged.
-`filterIdInput` (zod) in `src/server/image.ts` lists the same ids.
+`filterIdInput` (zod) in `packages/server/src/image.ts` lists the same ids.
 
 ## Gallery engine
 
@@ -55,7 +55,7 @@ not pixel-identical output. Compound §35 boxes stay unchecked.
 
 ## Verification
 
-`src/server/image-filter-verification.ts`:
+`packages/server/src/image-filter-verification.ts`:
 
 - `referenceImage()`: 96×72 deterministic fixture (gradient, shapes,
   checker, seeded noise, opaque).

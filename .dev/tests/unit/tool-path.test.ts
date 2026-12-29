@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { resolveTool, toolCandidates } from '../../../src/server/tool-path';
+import { resolveTool, toolCandidates } from '../../../packages/server/src/tool-path';
 
 const env = { repoDir: '/srv/dockflow', home: '/home/someone' };
 

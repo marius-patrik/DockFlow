@@ -20,18 +20,18 @@ itself can load. One format, no translation layer as the source of truth.
   `{ kind:'color', settings:{ 'appearance.theme', 'appearance.accentColor',
   'appearance.themeVars': { dark:{ '--var': value }, light:{...} } } }`.
 - `profiles/vscode/color.json` pins ~410 CSS vars to Dark Modern values.
-  The registry (`src/lib/theme-registry.ts`, ~3.2k lines) defines every
+  The registry (`packages/client/src/lib/theme-registry.ts`, ~3.2k lines) defines every
   `--var` with group/default/editor metadata; defaults chain in
   `index.css`; profile layers override as data. No profile special cases.
 - VS Code theme **import exists but is lossy**: `vscodeThemeProfile()` in
-  `src/lib/theme-stack.ts` maps only **36** `colors` keys through
+  `packages/client/src/lib/theme-stack.ts` maps only **36** `colors` keys through
   `VSCODE_COLOR_MAP` into `--vars`, discards the other ~700 possible
   workbench keys, and drops `tokenColors` / `semanticTokenColors`
   entirely. No export. Imported themes become colour-only profiles.
 - Monaco syntax colours therefore do not follow imported themes;
   editor chrome vars (`--editor-*`) cover only the 36 mapped keys.
 - Zed theme JSON import and iTerm/Windows Terminal/Windows theme import
-  exist alongside (`src/lib/theme-import/`), all normalising into
+  exist alongside (`packages/client/src/lib/theme-import/`), all normalising into
   `--vars` profiles.
 
 So today VS Code format is an import source we sample from. This plan

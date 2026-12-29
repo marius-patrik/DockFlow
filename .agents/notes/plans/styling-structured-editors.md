@@ -6,7 +6,7 @@ theme editor; search already ships, where-used lands here).
 
 ## Contract
 
-Every registered theme variable (`src/lib/theme-registry.ts`) is edited
+Every registered theme variable (`packages/client/src/lib/theme-registry.ts`) is edited
 in Settings → Theme through a structured control matched to its value
 shape. Free text remains available for every variable behind a Raw
 toggle, so no value the CSS accepts becomes inexpressible
@@ -14,7 +14,7 @@ toggle, so no value the CSS accepts becomes inexpressible
 and changing nothing writes nothing; structured edits serialise to the
 same CSS value shapes the registry defaults already use.
 
-### Classification (pure, `src/lib/theme-var-editor/`)
+### Classification (pure, `packages/client/src/lib/theme-var-editor/`)
 
 `classifyThemeVar(variable)` derives the editor kind from the
 registered type + name conventions only — general mechanism, no
@@ -47,10 +47,10 @@ for round-trip on every registry default of the relevant kinds.
 
 ### Where used
 
-`.dev/scripts/theme-var-usage.ts` scans `src/` (vendor dirs excluded) for
+`.dev/scripts/theme-var-usage.ts` scans `packages/client/src/` (vendor dirs excluded) for
 `var(--name)` consumptions and writes the generated index
-`src/lib/theme-var-usage-data.ts`: per variable, consumption counts by
-area (top-level `src/` segment or `src/index.css`). A unit test
+`packages/client/src/lib/theme-var-usage-data.ts`: per variable, consumption counts by
+area (top-level `packages/client/src/` segment or `packages/client/src/index.css`). A unit test
 re-scans and fails when the index is stale, so it stays current;
 regenerate with `bun .dev/scripts/theme-var-usage.ts`. The theme editor
 row shows the total + areas in a tooltip, plus registry chaining:

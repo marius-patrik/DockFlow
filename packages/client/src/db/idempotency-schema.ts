@@ -1,0 +1,40 @@
+import { sql } from 'drizzle-orm';
+import { check, index, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+
+/**
+ * Idempotency keys for API/MCP mutations + upload completion
+ * (database contracts §8, TODO row 136 / issue #323).
+ *
+ * `(actor_id, key)` is the primary key: a replay with the same
+ * `request_hash` returns the stored `response`, a replay with a
+ * different hash is a typed conflict (see packages/server/src/idempotency.ts).
+ * `actor_id` is text, not an FK — actors are users today and API
+ * tokens later (contracts §8), and rows expire on their own schedule.
+ * `status` distinguishes an in-flight claim from a completed one so a
+ * concurrent duplicate never replays a half-written response.
+ */
+export const idempotencyKeys = pgTable(
+  'idempotency_keys',
+  {
+    actorId: text('actor_id').notNull(),
+    key: text('key').notNull(),
+    requestHash: text('request_hash').notNull(),
+    status: text('status').notNull().default('in_progress'),
+    response: jsonb('response'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.actorId, table.key] }),
+    index('idempotency_keys_expires_idx').on(table.expiresAt),
+    check('idempotency_keys_status_check', sql`${table.status} IN ('in_progress', 'completed')`),
+    check('idempotency_keys_actor_check', sql`length(${table.actorId}) > 0`),
+    check('idempotency_keys_key_check', sql`length(${table.key}) BETWEEN 1 AND 255`),
+    check('idempotency_keys_hash_check', sql`${table.requestHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'idempotency_keys_response_check',
+      sql`(${table.status} = 'completed') = (${table.response} IS NOT NULL)`,
+    ),
+    check('idempotency_keys_expiry_check', sql`${table.expiresAt} > ${table.createdAt}`),
+  ],
+);

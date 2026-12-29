@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import i18next from 'i18next';
-import cs from '../../../src/i18n/cs';
-import en from '../../../src/i18n/en';
-import sk from '../../../src/i18n/sk';
+import cs from '../../../packages/client/src/i18n/cs';
+import en from '../../../packages/client/src/i18n/en';
+import sk from '../../../packages/client/src/i18n/sk';
 
 // UX §19: count strings render the CLDR plural form for the locale —
 // 1 / 2–4 / 5+ in CS/SK, 1 / other in EN — never "(s)" placeholders.

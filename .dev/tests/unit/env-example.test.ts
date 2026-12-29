@@ -3,7 +3,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../../..');
-const vendor = ['src/components/hairline/', 'src/components/react-bits/'];
+const vendor = [
+  'packages/client/src/components/hairline/',
+  'packages/client/src/components/react-bits/',
+];
 
 // Operating-system / runtime variables the app reads but does not own:
 // operators never set these in .env, so they stay out of .env.example.
@@ -20,7 +23,7 @@ const systemVars = new Set([
 function sourceFiles(): string[] {
   // Env vars are read server-side; scanning all of src (vendor trees
   // included) is slow enough to time out under load.
-  return ['src/server', 'src/db']
+  return ['packages/server/src', 'packages/client/src/db']
     .flatMap((dir) =>
       readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' }).map((entry) =>
         path.join(dir, entry),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTerminalShell } from '@/server/resolve-terminal-shell';
+import { resolveTerminalShell } from '@dockflow/server/resolve-terminal-shell';
 
 describe('resolveTerminalShell', () => {
   test('Windows defaults to PowerShell with no interactive flag', () => {

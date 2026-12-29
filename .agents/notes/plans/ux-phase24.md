@@ -38,7 +38,7 @@ never announce a notification the user asked to suppress.
   - Not theme-managed: sound is a personal preference, not part of
     a profile's look, so it stays with the account across profile
     switches (same reasoning as phase 23).
-- **Pure engine** `src/lib/sound-cues/` (one function per file):
+- **Pure engine** `packages/client/src/lib/sound-cues/` (one function per file):
   - `sound-preferences.ts` — types + stock defaults (off, 50,
     every event on, no quiet window).
   - `resolve-sound-preferences(values)` — settings record → typed

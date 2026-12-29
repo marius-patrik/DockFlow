@@ -4,7 +4,7 @@ import { E2E_PANELS } from '../../scripts/e2e-panels';
 
 describe('e2e signed-in panel coverage', () => {
   test('covers every registered panel exactly once', () => {
-    const registry = readFileSync('src/lib/layout/panel-ids.ts', 'utf8');
+    const registry = readFileSync('packages/client/src/lib/layout/panel-ids.ts', 'utf8');
     const block = registry.match(/export const PANEL_IDS = \[([\s\S]*?)\] as const/);
     const registered = [...(block?.[1] ?? '').matchAll(/'([a-z]+)'/g)].flatMap((m) =>
       m[1] !== undefined ? [m[1]] : [],

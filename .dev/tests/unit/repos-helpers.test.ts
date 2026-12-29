@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { reposRouter } from '../../../src/server/repos';
-import { assertOwnerRepo } from '../../../src/server/repos/assert-owner-repo';
-import { ownerRepoInput } from '../../../src/server/repos/repos-inputs';
-import { runGithubOperation } from '../../../src/server/repos/run-github-operation';
-import { summariseGithubRepo } from '../../../src/server/repos/summarise-github-repo';
+import { reposRouter } from '../../../packages/server/src/repos';
+import { assertOwnerRepo } from '../../../packages/server/src/repos/assert-owner-repo';
+import { ownerRepoInput } from '../../../packages/server/src/repos/repos-inputs';
+import { runGithubOperation } from '../../../packages/server/src/repos/run-github-operation';
+import { summariseGithubRepo } from '../../../packages/server/src/repos/summarise-github-repo';
 
 describe('repos helpers', () => {
   test('router procedure names and order are unchanged', () => {

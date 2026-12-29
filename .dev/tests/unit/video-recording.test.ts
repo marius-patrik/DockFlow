@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildConvertArgs, profileById } from '../../../src/lib/video-convert';
+import { buildConvertArgs, profileById } from '../../../packages/client/src/lib/video-convert';
 import {
   buildOverlayFilterComplex,
   clampBehindLive,
@@ -12,7 +12,7 @@ import {
   timeshiftExportSegments,
   timeshiftSegmentWrap,
   validateCustomProfile,
-} from '../../../src/lib/video-recording';
+} from '../../../packages/client/src/lib/video-recording';
 
 const segments = Array.from({ length: 10 }, (_, i) => ({
   name: `seg-${String(i).padStart(5, '0')}.ts`,

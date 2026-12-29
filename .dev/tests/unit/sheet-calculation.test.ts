@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   calculateWorkbookNow,
   calculationStatus,
@@ -7,9 +7,9 @@ import {
   isDataTableFormula,
   isVolatileFormula,
   setCalculationSettings,
-} from '../../../src/server/sheet-calculation';
-import { workbookToXlsx } from '../../../src/server/sheet-xlsx/workbook-to-xlsx';
-import { xlsxToWorkbook } from '../../../src/server/sheet-xlsx/xlsx-to-workbook';
+} from '../../../packages/server/src/sheet-calculation';
+import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
+import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Calc');

@@ -55,12 +55,12 @@ navigation, each adjustable in a different place.
 
 ## Resolver
 
-`src/lib/shell-sidebar/resolve-shell-sidebar.ts` (pure, unit-tested)
+`packages/client/src/lib/shell-sidebar/resolve-shell-sidebar.ts` (pure, unit-tested)
 maps settings + secondary-open state to the primary
 `{ side, contentWidth, rail, railOnWindowEdge, content: 'shell' | 'hidden', expanded }`
 plus the independent secondary
 `{ secondarySide, secondaryContentWidth, secondaryOpen }`.
-`AppSidebar` consumes it; `src/lib/layout/edge-areas.ts` reads the
+`AppSidebar` consumes it; `packages/client/src/lib/layout/edge-areas.ts` reads the
 secondary side/width settings for the Dockview edge group.
 
 ## Migration

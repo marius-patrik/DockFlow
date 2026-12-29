@@ -11,7 +11,7 @@
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../../src/lib/parse-yaml';
+import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 
 export interface QuarantineEntry {
   /** Repo-relative test file, e.g. .dev/tests/unit/foo.test.ts */

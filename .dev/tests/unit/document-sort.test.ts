@@ -4,7 +4,7 @@ import {
   sortDateValue,
   sortIndices,
   sortNumberValue,
-} from '../../../src/lib/document/sort-paragraphs';
+} from '../../../packages/client/src/lib/document/sort-paragraphs';
 
 describe('sort paragraphs', () => {
   test('text sort is numeric-aware and diacritics-insensitive', () => {

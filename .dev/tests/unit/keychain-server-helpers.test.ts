@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { keychainRouter } from '../../../src/server/keychain';
-import { checkHibpRateLimit } from '../../../src/server/keychain/check-hibp-rate-limit';
-import { itemToClient } from '../../../src/server/keychain/item-to-client';
+import { keychainRouter } from '../../../packages/server/src/keychain';
+import { checkHibpRateLimit } from '../../../packages/server/src/keychain/check-hibp-rate-limit';
+import { itemToClient } from '../../../packages/server/src/keychain/item-to-client';
 import {
   base64Input,
   itemFields,
   kdfParamsInput,
-} from '../../../src/server/keychain/keychain-inputs';
-import { vaultToClient } from '../../../src/server/keychain/vault-to-client';
+} from '../../../packages/server/src/keychain/keychain-inputs';
+import { vaultToClient } from '../../../packages/server/src/keychain/vault-to-client';
 
 describe('keychain server helpers', () => {
   test('router procedure names and order are unchanged', () => {

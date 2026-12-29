@@ -3,13 +3,16 @@
  * (.agents/notes/plans/streaming-caps.md). No network: fetch is stubbed.
  */
 
-import { capRequestBody } from '../../src/server/cap-request-body';
-import { clampAcpOutputByteLimit } from '../../src/server/clamp-acp-output-byte-limit';
-import { clipboardItemInput } from '../../src/server/clipboard-item-input';
-import { decodeBase64WithCap } from '../../src/server/decode-base64-with-cap';
-import { fetchUpstream } from '../../src/server/fetch-upstream';
-import { PayloadTooLargeError, readBodyWithCap } from '../../src/server/read-body-with-cap';
-import { assertUpstreamUrlAllowed } from '../../src/server/upstream-url';
+import { capRequestBody } from '../../packages/server/src/cap-request-body';
+import { clampAcpOutputByteLimit } from '../../packages/server/src/clamp-acp-output-byte-limit';
+import { clipboardItemInput } from '../../packages/server/src/clipboard-item-input';
+import { decodeBase64WithCap } from '../../packages/server/src/decode-base64-with-cap';
+import { fetchUpstream } from '../../packages/server/src/fetch-upstream';
+import {
+  PayloadTooLargeError,
+  readBodyWithCap,
+} from '../../packages/server/src/read-body-with-cap';
+import { assertUpstreamUrlAllowed } from '../../packages/server/src/upstream-url';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

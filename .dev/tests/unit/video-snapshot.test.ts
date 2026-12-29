@@ -6,7 +6,7 @@ import {
   planFrameExtraction,
   sequentialSnapshotName,
   snapshotDimensions,
-} from '../../../src/lib/video-snapshot';
+} from '../../../packages/client/src/lib/video-snapshot';
 
 describe('snapshot options', () => {
   test('defaults are a clean original-resolution jpeg with adjustments+crop', () => {

@@ -6,8 +6,8 @@ import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve
 import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import type { SettingField } from '../../../src/lib/settings';
-import { SETTINGS_SCHEMA } from '../../../src/lib/settings-schema';
+import type { SettingField } from '../../../packages/client/src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import { readSourceWithParts } from './read-source-with-parts';
 
 const KEYS = [
@@ -87,11 +87,23 @@ describe('workbench behaviour settings contract', () => {
 
   test('consumers read the settings, no profile branches', () => {
     const read = readSourceWithParts;
-    expect(read('src/components/PinnedApps.tsx')).toContain('workbench.activityBarCompact');
-    expect(read('src/components/FileTree.tsx')).toContain('workbench.listKeyboardNavigation');
-    expect(read('src/App.tsx')).toContain('workbench.secondarySideBarDefaultVisibility');
-    expect(read('src/lib/settings.ts')).toContain('workbench.viewAlwaysShowHeaderActions');
-    expect(read('src/components/Omnibar.tsx')).toContain('chat.commandCenterEnabled');
-    expect(read('src/components/TitleBar.tsx')).toContain('window.customTitleBarVisibility');
+    expect(read('packages/client/src/components/PinnedApps.tsx')).toContain(
+      'workbench.activityBarCompact',
+    );
+    expect(read('packages/client/src/components/FileTree.tsx')).toContain(
+      'workbench.listKeyboardNavigation',
+    );
+    expect(read('packages/client/src/App.tsx')).toContain(
+      'workbench.secondarySideBarDefaultVisibility',
+    );
+    expect(read('packages/client/src/lib/settings.ts')).toContain(
+      'workbench.viewAlwaysShowHeaderActions',
+    );
+    expect(read('packages/client/src/components/Omnibar.tsx')).toContain(
+      'chat.commandCenterEnabled',
+    );
+    expect(read('packages/client/src/components/TitleBar.tsx')).toContain(
+      'window.customTitleBarVisibility',
+    );
   });
 });

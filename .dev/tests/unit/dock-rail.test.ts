@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { clampDockDelay } from '../../../src/lib/dock-rail/clamp-dock-delay';
-import { magnificationScaleAt } from '../../../src/lib/dock-rail/magnification-scale-at';
-import { partitionRailOverflow } from '../../../src/lib/dock-rail/partition-rail-overflow';
-import { resolveRailOverflow } from '../../../src/lib/dock-rail/resolve-rail-overflow';
+import { clampDockDelay } from '../../../packages/client/src/lib/dock-rail/clamp-dock-delay';
+import { magnificationScaleAt } from '../../../packages/client/src/lib/dock-rail/magnification-scale-at';
+import { partitionRailOverflow } from '../../../packages/client/src/lib/dock-rail/partition-rail-overflow';
+import { resolveRailOverflow } from '../../../packages/client/src/lib/dock-rail/resolve-rail-overflow';
 
 describe('dock rail styling', () => {
   test('magnification falloff spreads lift over falloff icon widths', () => {

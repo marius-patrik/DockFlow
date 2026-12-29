@@ -41,7 +41,7 @@ interface WindowRect { x: number; y: number; width: number; height: number }
 
 ## Tiling layouts
 
-Pure geometry engine (`src/lib/window-manager/`): given window count,
+Pure geometry engine (`packages/client/src/lib/window-manager/`): given window count,
 area rect, gap and main ratio, compute rects + a split tree Dockview can
 realise. Layouts: `columns`, `rows`, `grid`, `main-stack` (master +
 stack, ratio adjustable), `main-bottom` (master + bottom row),
@@ -118,7 +118,7 @@ floating groups with edge/corner resize + drag, edge groups, maximize,
 tab drag between groups with drop indicators, and serialisation. The
 missing desktop layer is geometry/policy (layouts, snap, focus, swap,
 workspaces, z-order) — pure functions over Dockview's API, which is
-exactly what `src/lib/window-manager/` is. A tiling library (e.g.
+exactly what `packages/client/src/lib/window-manager/` is. A tiling library (e.g.
 react-mosaic, golden-layout) would replace Dockview and lose edge
 groups/floating/serialisation compatibility; a WM library for floating
 (e.g. react-rnd) duplicates Dockview floating. Both rejected.

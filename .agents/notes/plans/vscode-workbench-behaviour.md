@@ -54,7 +54,7 @@ watcher exclude / blame) branches.
 
 ## Pure engines
 
-`src/lib/workbench-options/` gains one-function-per-file resolvers:
+`packages/client/src/lib/workbench-options/` gains one-function-per-file resolvers:
 `resolve-list-keyboard-navigation`,
 `resolve-secondary-sidebar-default-visibility`,
 `resolve-custom-title-bar-visibility`, and

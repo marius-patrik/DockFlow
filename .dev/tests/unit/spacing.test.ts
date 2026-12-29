@@ -12,8 +12,11 @@ import path from 'node:path';
 // Derived tokens live in index.css; registered defaults (e.g.
 // --tab-spacing) are generated from the registry.
 const css =
-  readFileSync(path.join(import.meta.dir, '../../../src/index.css'), 'utf8') +
-  readFileSync(path.join(import.meta.dir, '../../../src/theme-defaults.generated.css'), 'utf8');
+  readFileSync(path.join(import.meta.dir, '../../../packages/client/src/index.css'), 'utf8') +
+  readFileSync(
+    path.join(import.meta.dir, '../../../packages/client/src/theme-defaults.generated.css'),
+    'utf8',
+  );
 
 function tokenValue(name: string): string {
   const value = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'))?.[1];

@@ -1,14 +1,14 @@
 # CAD patterns & mirror depth (parity §4, slice 30)
 
 Contract for the Fusion 360 §4 "Patterns and mirror" boxes. No new
-dependencies; the OCCT kernel (`src/server/cad/kernel.py`) stays the geometry
-authority and `src/lib/cad/patterns.ts` is the pure catalogue /
+dependencies; the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry
+authority and `packages/client/src/lib/cad/patterns.ts` is the pure catalogue /
 instance-resolution engine shared by panel, server procedures
 (auto-MCP) and tests. Stacked on slice 29 (dress-up); merging the tip
 lands 26+27+28+29+30. Circular pattern + instance suppression already
 landed earlier; this slice completes the rest of the section.
 
-## Model (`src/lib/cad-types.ts`, all optional — old saves valid)
+## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid)
 
 `CadMirrorFeature` gains:
 
@@ -43,7 +43,7 @@ landed earlier; this slice completes the rest of the section.
   pattern) compose through the timeline; the engine's
   `composeInstances` multiplies instance transforms for readouts.
 
-## Engine (`src/lib/cad/patterns.ts`)
+## Engine (`packages/client/src/lib/cad/patterns.ts`)
 
 - `patternCatalogue()`: pattern types, spacing types, orientations,
   target/compute types, mirror faces as data for panel/MCP.
@@ -60,7 +60,7 @@ landed earlier; this slice completes the rest of the section.
 - `pathStations(path, count, spacingType, spacing)`: arc-length
   sampling shared with tests.
 
-## Kernel (`src/server/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`)
 
 - Mirror: arbitrary plane point/normal, bbox-face planes, legacy
   origin planes unchanged.

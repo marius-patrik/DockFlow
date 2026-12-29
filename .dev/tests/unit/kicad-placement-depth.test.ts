@@ -5,8 +5,8 @@ import {
   instantiateFootprint,
   parseBoard,
   serializeBoard,
-} from '../../../src/lib/kicad/board';
-import { editableFromBoardFootprint } from '../../../src/lib/kicad/footprint-editor';
+} from '../../../packages/client/src/lib/kicad/board';
+import { editableFromBoardFootprint } from '../../../packages/client/src/lib/kicad/footprint-editor';
 import {
   copyGroup,
   courtyardHalos,
@@ -18,7 +18,7 @@ import {
   setItemsLocked,
   swapFootprint,
   updateFootprintsFromLibrary,
-} from '../../../src/lib/kicad/placement-depth';
+} from '../../../packages/client/src/lib/kicad/placement-depth';
 
 function fixture() {
   const board = emptyBoard();

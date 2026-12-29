@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import i18next from 'i18next';
-import cs from '../../../src/i18n/cs';
-import en from '../../../src/i18n/en';
-import sk from '../../../src/i18n/sk';
+import cs from '../../../packages/client/src/i18n/cs';
+import en from '../../../packages/client/src/i18n/en';
+import sk from '../../../packages/client/src/i18n/sk';
 import {
   flattenTranslations,
   type TranslationTree,
-} from '../../../src/lib/i18n-parity/flatten-translations';
+} from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
 
 // UX §19 English-leakage gate: a CS/SK string byte-identical to EN
 // with two or more words is untranslated unless it is a proper name

@@ -11,13 +11,13 @@
  * Run: bun run .dev/scripts/document-smoke.ts
  */
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { DEFAULT_PAGE_SETUP } from '../../src/lib/document';
+import { DEFAULT_PAGE_SETUP } from '../../packages/client/src/lib/document';
 import {
   checkAccessibility,
   collectAltTextTargets,
   structureTree,
   validateCaptions,
-} from '../../src/lib/document/accessibility';
+} from '../../packages/client/src/lib/document/accessibility';
 import {
   applyMathAutoCorrect,
   equationToMathMl,
@@ -25,19 +25,19 @@ import {
   latexToEquation,
   mathMlToEquation,
   ommlToEquation,
-} from '../../src/lib/document/equations';
+} from '../../packages/client/src/lib/document/equations';
 import {
   bookletSides,
   parsePageRange as parsePrintRange,
   planPrintJob,
   printWhatContent,
-} from '../../src/lib/document/printing';
+} from '../../packages/client/src/lib/document/printing';
 import {
   convertToPdf,
   pandocConvert,
   toolVersions,
   typstCompile,
-} from '../../src/server/document-tools';
+} from '../../packages/server/src/document-tools';
 import {
   fillPdfForm,
   listPdfFormFields,
@@ -49,9 +49,16 @@ import {
   reorderPdfPages,
   rotatePdfPage,
   splitPdf,
-} from '../../src/server/pdf-operations';
-import { extractedTextToTiptap, extractPdfText } from '../../src/server/pdf-text-extraction';
-import { tiptapToTypst, typstToTiptap, withTypstPreamble } from '../../src/server/tiptap-typst';
+} from '../../packages/server/src/pdf-operations';
+import {
+  extractedTextToTiptap,
+  extractPdfText,
+} from '../../packages/server/src/pdf-text-extraction';
+import {
+  tiptapToTypst,
+  typstToTiptap,
+  withTypstPreamble,
+} from '../../packages/server/src/tiptap-typst';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {
@@ -389,7 +396,7 @@ check(
     normalizeTableProperties,
     resolveTableStyle,
     sortTable,
-  } = await import('../../src/lib/document/tables');
+  } = await import('../../packages/client/src/lib/document/tables');
   const tableGrid = normalizeGrid([
     ['Name', 'Qty'],
     ['Pears', '5'],

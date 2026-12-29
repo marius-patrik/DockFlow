@@ -18,7 +18,7 @@ import {
   thesaurusLookup,
   visibleRevisions,
   wordCountStats,
-} from '../../../src/lib/document/review';
+} from '../../../packages/client/src/lib/document/review';
 
 describe('document review', () => {
   test('word count stats with footnotes toggle', () => {

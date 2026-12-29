@@ -6,7 +6,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 import {
   addBusEntry,
   addWire,
@@ -25,7 +25,7 @@ import {
   snapEndpoint,
   toggleJunction,
   toggleNoConnect,
-} from '../../../src/lib/kicad/schematic-wiring';
+} from '../../../packages/client/src/lib/kicad/schematic-wiring';
 
 function base(): Schematic {
   const schematic = emptySchematic();

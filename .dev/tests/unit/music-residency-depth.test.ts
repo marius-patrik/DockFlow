@@ -3,7 +3,7 @@ import {
   locationsForTrack,
   resolvePlaybackLocation,
   withClientStateRef,
-} from '../../../src/lib/music-residency';
+} from '../../../packages/client/src/lib/music-residency';
 import {
   clientSourceCapability,
   copyMovePlan,
@@ -15,7 +15,7 @@ import {
   parseClientTrackName,
   planClientManifestSync,
   recoveryActionsFor,
-} from '../../../src/lib/music-residency-depth';
+} from '../../../packages/client/src/lib/music-residency-depth';
 
 describe('client source capability', () => {
   test('file system access with indexeddb persists and rescans', () => {

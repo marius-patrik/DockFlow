@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.19). Panel id `music`, component
-`src/panels/MusicPanel.tsx`. Parity 364/492 in
+`packages/client/src/panels/MusicPanel.tsx`. Parity 364/492 in
 [`music.md`](music.md); full MIDI
 parity is later direction. Parity work is deferred behind the
 client-working freeze.
@@ -37,14 +37,14 @@ discovery and listening history, for anyone.
 
 ### API / data
 
-- tRPC router `music` (`src/server/music.ts` plus the
-  `src/server/music-*.ts` procedure modules), session-gated and
+- tRPC router `music` (`packages/server/src/music.ts` plus the
+  `packages/server/src/music-*.ts` procedure modules), session-gated and
   owner-scoped; every procedure is auto-projected as an MCP tool.
 - Per-account Postgres tables: `music_tracks`, `music_playlists`,
   `music_playlist_items`, `music_queue`, `music_history`,
   `music_acquisitions`, `music_stations`, `music_podcasts`,
   `music_podcast_episodes`, `music_podcast_bookmarks` and the social
-  tables (`src/db/tables/music-*.ts`), with localStorage mirrors.
+  tables (`packages/client/src/db/tables/music-*.ts`), with localStorage mirrors.
 - Catalogue lookup, analysis, residency resolution and acquisition
   run server-side. Per-user service keys live in Keychain → Service
   keys, encrypted per account (`service_keys`, plan
@@ -597,7 +597,7 @@ discovery and listening history, for anyone.
 - [x] Loudness analysis (LUFS, true peak) for normalisation
 - [x] BPM detection
 - [x] Musical key detection (Camelot notation)
-- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `src/lib/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
+- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `packages/client/src/lib/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
 - [x] Waveform peaks generation (overview + detailed)
 - [ ] Fingerprinting for dedupe/identify
 - [ ] Stem separation (vocals/drums/bass/other) for karaoke/remix

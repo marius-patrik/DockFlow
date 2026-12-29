@@ -4,11 +4,14 @@ import {
   DENSITY_REGIONS,
   regionDensityKey,
   resolveRegionDensity,
-} from '../../../src/lib/density/resolve-region-density';
-import { SETTING_DEFAULTS } from '../../../src/lib/settings-defaults';
-import { THEME_MANAGED_KEYS } from '../../../src/lib/theme-stack';
+} from '../../../packages/client/src/lib/density/resolve-region-density';
+import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
+import { THEME_MANAGED_KEYS } from '../../../packages/client/src/lib/theme-stack';
 
-const css = readFileSync(new URL('../../../src/index.css', import.meta.url), 'utf8');
+const css = readFileSync(
+  new URL('../../../packages/client/src/index.css', import.meta.url),
+  'utf8',
+);
 const settings = readFileSync(new URL('../../../settings.yaml', import.meta.url), 'utf8');
 
 describe('per-region density (§B)', () => {

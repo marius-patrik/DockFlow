@@ -3,8 +3,8 @@ import {
   applyMeshOperator,
   meshEdges,
   meshStatistics,
-} from '../../../src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../src/lib/blender/primitive-mesh';
+} from '../../../packages/client/src/lib/blender/mesh-operators';
+import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 
 const cube = primitiveMesh('cube');
 

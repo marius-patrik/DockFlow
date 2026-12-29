@@ -6,8 +6,11 @@ import {
   placedPins,
   runErc,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
-import { annotateSchematic, runErcFull } from '../../../src/lib/kicad/schematic-checks';
+} from '../../../packages/client/src/lib/kicad/schematic';
+import {
+  annotateSchematic,
+  runErcFull,
+} from '../../../packages/client/src/lib/kicad/schematic-checks';
 import {
   applySymbolProperties,
   changeSymbol,
@@ -25,7 +28,7 @@ import {
   toggleFavouriteSymbol,
   unitSuffix,
   updateSymbolsFromLibrary,
-} from '../../../src/lib/kicad/schematic-symbols';
+} from '../../../packages/client/src/lib/kicad/schematic-symbols';
 import {
   BUILTIN_SYMBOLS,
   parseSymbolDef,
@@ -33,7 +36,7 @@ import {
   symbolDefToSexpr,
   symbolPinsFor,
   symbolUnitCount,
-} from '../../../src/lib/kicad/symbol-library';
+} from '../../../packages/client/src/lib/kicad/symbol-library';
 
 const def = (libId: string) => {
   const found = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === libId);

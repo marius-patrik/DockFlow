@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { requestConfirm } from '../../../src/lib/confirm/request-confirm';
-import { resetConfirmForTests } from '../../../src/lib/confirm/reset-confirm-for-tests';
-import { resolveConfirm } from '../../../src/lib/confirm/resolve-confirm';
-import { subscribeConfirm } from '../../../src/lib/confirm/subscribe-confirm';
+import { requestConfirm } from '../../../packages/client/src/lib/confirm/request-confirm';
+import { resetConfirmForTests } from '../../../packages/client/src/lib/confirm/reset-confirm-for-tests';
+import { resolveConfirm } from '../../../packages/client/src/lib/confirm/resolve-confirm';
+import { subscribeConfirm } from '../../../packages/client/src/lib/confirm/subscribe-confirm';
 
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
@@ -80,9 +80,9 @@ describe('requestConfirm', () => {
 describe('native confirm migration (row 42)', () => {
   test('shell surfaces use the in-app dialog, not window.confirm', () => {
     for (const path of [
-      'src/components/DockviewTab.tsx',
-      'src/components/GroupHeaderActions.tsx',
-      'src/components/SourceControl.tsx',
+      'packages/client/src/components/DockviewTab.tsx',
+      'packages/client/src/components/GroupHeaderActions.tsx',
+      'packages/client/src/components/SourceControl.tsx',
     ]) {
       const source = read(path);
       expect(source).not.toContain('window.confirm');
@@ -91,9 +91,11 @@ describe('native confirm migration (row 42)', () => {
   });
 
   test('host is mounted once in App and copy exists in EN/CS/SK', () => {
-    expect(read('src/App.tsx')).toContain('<ConfirmDialogHost />');
+    expect(read('packages/client/src/App.tsx')).toContain('<ConfirmDialogHost />');
     for (const locale of ['en', 'cs', 'sk']) {
-      const source = read(`src/i18n/${locale}/${locale === 'en' ? 'part-17' : 'part-17b'}.ts`);
+      const source = read(
+        `packages/client/src/i18n/${locale}/${locale === 'en' ? 'part-17' : 'part-17b'}.ts`,
+      );
       expect(source).toContain('confirmDialog:');
       expect(source).toContain('closeDirtyTitle');
       expect(source).toContain('syncTitle');
