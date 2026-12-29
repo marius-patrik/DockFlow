@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { Button } from '@/components/ui/button';
 import { type Board, FOOTPRINT_LIBRARY, LAYER_COLOURS, type ratsnest } from '@/lib/kicad/board';
 
 /** Layers / place-footprint / nets lists for the PCB editor sidebar. */
@@ -34,25 +35,31 @@ export function BoardSidebarLists({
         .filter((layer) => LAYER_COLOURS[layer.name] || copper.includes(layer.name))
         .map((layer) => (
           <div key={layer.name} className="flex items-center gap-2 text-sm">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={`Toggle ${layer.name}`}
               onClick={() => onToggleLayer(layer.name)}
               className={cn('size-3 rounded-sm border', hidden.has(layer.name) && 'opacity-30')}
               style={{ background: LAYER_COLOURS[layer.name] ?? '#b87333' }}
             />
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               onClick={() => copper.includes(layer.name) && onActiveLayer(layer.name)}
               className={cn('flex-1 text-left', activeLayer === layer.name && 'font-semibold')}
             >
               {layer.name}
-            </button>
+            </Button>
           </div>
         ))}
       <p className="mt-2 text-xs font-medium text-muted-foreground">Place footprint</p>
       {Object.keys(FOOTPRINT_LIBRARY).map((libId) => (
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           key={libId}
           type="button"
           onClick={() => onPlacing(libId)}
@@ -62,13 +69,15 @@ export function BoardSidebarLists({
           )}
         >
           {libId}
-        </button>
+        </Button>
       ))}
       <p className="mt-2 text-xs font-medium text-muted-foreground">Nets</p>
       {board.nets
         .filter((net) => net.id !== 0)
         .map((net) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={net.id}
             type="button"
             onClick={() => onHighlightNet(highlightNet === net.id ? null : net.id, net.name)}
@@ -78,7 +87,7 @@ export function BoardSidebarLists({
             )}
           >
             {net.name} · {nest.filter((line) => line.netId === net.id).length} unrouted
-          </button>
+          </Button>
         ))}
     </>
   );

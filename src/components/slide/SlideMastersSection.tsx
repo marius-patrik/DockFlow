@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { DESIGN_THEMES, resizeDeck, SLIDE_SIZE_PRESETS } from '@/lib/slide-design';
 import {
   applyLayoutDefToSlide,
@@ -101,31 +102,43 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
         onChange={(e) => apply(renameMaster(deck, master.id, e.target.value))}
       />
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} onClick={() => apply(insertMaster(deck))}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(insertMaster(deck))}
+        >
           {t('slide.mastersInsertMaster')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(duplicateMaster(deck, master.id))}
         >
           {t('slide.mastersDuplicate')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={master.preserve || deck.masters.length <= 1}
           onClick={() => apply(deleteMaster(deck, master.id))}
         >
           {t('slide.mastersDelete')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(deleteUnusedMasters(deck))}
         >
           {t('slide.mastersDeleteUnused')}
-        </button>
+        </Button>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input
@@ -136,33 +149,41 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
         {t('slide.mastersPreserve')}
       </label>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(applyMaster(deck, master.id, [props.slide.id]))}
         >
           {t('slide.mastersApplySlide')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(applyMaster(deck, master.id, null))}
         >
           {t('slide.mastersApplyAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(propagateMaster(deck, master.id))}
         >
           {t('slide.mastersPropagate')}
-        </button>
+        </Button>
       </div>
 
       <h4 className="text-sm font-medium">{t('slide.mastersLayouts')}</h4>
       <div className="grid grid-cols-3 gap-1">
         {master.layouts.map((l) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={l.id}
             type="button"
             className={`${buttonClass} ${l.id === layout.id ? 'bg-accent' : ''}`}
@@ -187,7 +208,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
               {l.name}
               {l.showInGallery ? '' : ' · hidden'}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <input
@@ -197,36 +218,46 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
         onChange={(e) => apply(renameLayout(deck, master.id, layout.id, e.target.value))}
       />
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(insertLayout(deck, master.id))}
         >
           {t('slide.mastersInsertLayout')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(duplicateLayout(deck, master.id, layout.id))}
         >
           {t('slide.mastersDuplicateLayout')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={master.layouts.length <= 1}
           onClick={() => apply(deleteLayout(deck, master.id, layout.id))}
         >
           {t('slide.mastersDeleteLayout')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(applyLayoutDefToSlide(deck, props.slideIndex, master.id, layout.id))}
         >
           {t('slide.mastersApplyLayout')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -241,7 +272,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
           }}
         >
           {t('slide.mastersNewSlideLayout')}
-        </button>
+        </Button>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input
@@ -266,25 +297,29 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => apply(insertPlaceholder(deck, master.id, layout.id, placeholderType))}
         >
           {t('slide.mastersInsertPlaceholder')}
-        </button>
+        </Button>
       </div>
       {layout.placeholders.map((p) => (
         <div key={p.id} className="flex flex-col gap-1 rounded-md border p-2">
           <div className="flex items-center justify-between text-sm">
             <span>{p.type}</span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => apply(removePlaceholder(deck, master.id, layout.id, p.id))}
             >
               {t('slide.mastersRemove')}
-            </button>
+            </Button>
           </div>
           <input
             className={inputClass}
@@ -332,7 +367,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       </select>
       <div className="grid grid-cols-6 gap-1">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((style) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={style}
             type="button"
             className={buttonClass}
@@ -340,7 +377,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
             onClick={() => apply(applyMasterBackgroundStyle(deck, master.id, style))}
           >
             {style}
-          </button>
+          </Button>
         ))}
       </div>
       <label className="flex flex-col gap-1 text-sm">
@@ -384,7 +421,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       ))}
       <div className="flex flex-wrap gap-1">
         {(['text', 'shape', 'line'] as const).map((kind) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={kind}
             type="button"
             className={buttonClass}
@@ -394,7 +433,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
             }}
           >
             {t('slide.mastersSetDefault')} {kind}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -426,7 +465,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       <p className="text-xs text-muted-foreground">
         {deck.notesMaster.placeholders.map((p) => p.prompt).join(' · ')}
       </p>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={buttonClass}
         onClick={() =>
@@ -439,7 +480,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
         }
       >
         {t('slide.mastersNotesTheme')}
-      </button>
+      </Button>
     </section>
   );
 }

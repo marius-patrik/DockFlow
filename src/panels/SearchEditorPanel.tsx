@@ -8,6 +8,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { NumericInput } from '@/components/NumericInput';
 import { SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
@@ -54,7 +55,9 @@ function Toggle({
 }) {
   return (
     <Tip content={title}>
-      <button
+      <Button
+        variant="secondary"
+        size="default"
         type="button"
         aria-pressed={active}
         onClick={onClick}
@@ -64,7 +67,7 @@ function Toggle({
         )}
       >
         {label}
-      </button>
+      </Button>
     </Tip>
   );
 }
@@ -265,14 +268,16 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
               aria-label={t('searchEditor.contextLines')}
             />
           </span>
-          <button
+          <Button
+            variant="default"
+            size="sm"
             type="button"
             disabled={search.isFetching}
             onClick={submitSearch}
             className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
           >
             {t('searchEditor.rerun')}
-          </button>
+          </Button>
           {query.length >= 2 && !search.isPending ? (
             <span className="ml-auto text-caption text-[var(--search-results-info-foreground,var(--muted-foreground))]">
               {t('searchView.summary', { count: matchCount, files: fileCount })}

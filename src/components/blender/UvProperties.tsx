@@ -175,35 +175,43 @@ export function UvProperties({
       <div className="space-y-1">
         {data.maps.map((entry, index) => (
           <div key={entry.name} className="flex items-center gap-1 text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className={index === data.activeIndex ? 'font-semibold' : 'text-muted-foreground'}
               onClick={() => onMapOperator('setActive', undefined, index)}
             >
               {entry.name}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className={index === data.renderIndex ? 'font-semibold' : 'text-muted-foreground'}
               onClick={() => onMapOperator('setRender', undefined, index)}
             >
               {index === data.renderIndex ? 'render' : 'set render'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="text-muted-foreground"
               onClick={() => onMapOperator('duplicate', undefined, index)}
             >
               duplicate
-            </button>
+            </Button>
             {data.maps.length > 1 && (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="text-muted-foreground"
                 onClick={() => onMapOperator('remove', undefined, index)}
               >
                 remove
-              </button>
+              </Button>
             )}
           </div>
         ))}

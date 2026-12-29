@@ -498,7 +498,9 @@ export function RenderSection({
                 <div className="flex items-center justify-between text-mini text-muted-foreground">
                   <span className="truncate">{entry.sceneName}</span>
                   {entry.dataUrl && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="default"
                       type="button"
                       aria-label={`Download ${entry.name}`}
                       onClick={() => {
@@ -509,7 +511,7 @@ export function RenderSection({
                       }}
                     >
                       <Download className="size-3" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -612,7 +614,9 @@ export function RenderSection({
                 <span className="truncate">
                   {action.kind} · {action.startSec.toFixed(1)}s + {action.durationSec.toFixed(1)}s
                 </span>
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={`Delete ${action.name}`}
                   onClick={() =>
@@ -623,7 +627,7 @@ export function RenderSection({
                   }
                 >
                   <Trash2 className="size-3" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

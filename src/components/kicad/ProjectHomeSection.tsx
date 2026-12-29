@@ -177,7 +177,9 @@ export function ProjectHomeSection({
         <ul className="space-y-1">
           {visibleRecent.map((entry) => (
             <li key={entry.path} className="flex flex-wrap items-center gap-2">
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 shrink truncate text-left underline-offset-2 hover:underline"
                 disabled={entry.missing}
@@ -188,7 +190,7 @@ export function ProjectHomeSection({
               >
                 {entry.pinned ? '📌 ' : ''}
                 {entry.name}
-              </button>
+              </Button>
               <span className="min-w-0 shrink truncate text-muted-foreground">{entry.path}</span>
               {entry.missing ? (
                 <span className="text-destructive">{t('kicadProjectHome.missing')}</span>
@@ -272,7 +274,9 @@ export function ProjectHomeSection({
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
           {gallery.cards.map((card) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={`${card.source}-${card.template.id}`}
               type="button"
               aria-pressed={templateId === card.template.id}
@@ -313,7 +317,7 @@ export function ProjectHomeSection({
                 {card.source === 'user' ? ` · ${t('kicadProjectHome.userTemplate')}` : ''}
               </span>
               <span className="block text-muted-foreground">{card.template.description}</span>
-            </button>
+            </Button>
           ))}
         </div>
         {scanReport ? (

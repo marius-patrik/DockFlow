@@ -242,7 +242,9 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
                     {t('recentFiles')}
                   </p>
                   {recentFiles.slice(0, 5).map((entry) => (
-                    <button
+                    <Button
+                      variant="row"
+                      size="sm"
                       key={entry}
                       type="button"
                       onClick={() => openFile(entry)}
@@ -251,7 +253,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
                     >
                       <FileText className="size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate">{entry}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               ) : null}

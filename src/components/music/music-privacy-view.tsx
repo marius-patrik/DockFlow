@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 
@@ -110,14 +111,16 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
             })}
           </p>
         )}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
           disabled={exportData.isFetching}
           onClick={() => void downloadExport()}
         >
           <Download className="size-4" /> {t('music.privacyExport')}
-        </button>
+        </Button>
         <p className="mt-3 mb-1 text-sm text-muted-foreground">{t('music.privacyDeleteHint')}</p>
         <div className="flex items-center gap-2">
           <input
@@ -127,7 +130,9 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
             aria-label={t('music.privacyDeleteConfirm')}
             className="w-32 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm text-destructive disabled:opacity-50"
             disabled={confirm !== 'DELETE' || deleteData.isPending}
@@ -152,7 +157,7 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
             }
           >
             <Trash2 className="size-4" /> {t('music.privacyDelete')}
-          </button>
+          </Button>
         </div>
       </section>
     </div>

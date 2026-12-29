@@ -1,6 +1,7 @@
 import { Star, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   commonMusicMetadata,
   MUSIC_METADATA_FIELDS,
@@ -89,9 +90,15 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
           {t('music.editMetadata')} · {tracks.length} {t('music.tracks')}
           {tracks.length === 1 ? ` · ${tracks[0]?.title}` : ''}
         </p>
-        <button type="button" aria-label={t('music.close')} onClick={onClose}>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          aria-label={t('music.close')}
+          onClick={onClose}
+        >
           <X className="size-4" />
-        </button>
+        </Button>
       </div>
       {tracks.length > 1 && (
         <p className="mb-3 text-xs text-muted-foreground">{t('music.batchMetadataHint')}</p>
@@ -130,7 +137,9 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
             ) : field === 'rating' ? (
               <span className="flex items-center gap-1 py-1">
                 {[1, 2, 3, 4, 5].map((rating) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     key={rating}
                     type="button"
                     aria-label={`${rating}/5`}
@@ -142,7 +151,7 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
                     <Star
                       className={`size-5 ${rating <= Number(values.rating) ? 'fill-current' : ''}`}
                     />
-                  </button>
+                  </Button>
                 ))}
               </span>
             ) : (
@@ -161,17 +170,25 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
         ))}
       </div>
       <div className="mt-3 flex gap-2">
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           disabled={saving || touched.size === 0}
           onClick={save}
           className="rounded-md border px-3 py-1.5 text-sm font-medium disabled:opacity-50"
         >
           {t('music.saveMetadata')}
-        </button>
-        <button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-sm">
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          onClick={onClose}
+          className="rounded-md px-3 py-1.5 text-sm"
+        >
           {t('music.close')}
-        </button>
+        </Button>
       </div>
     </section>
   );

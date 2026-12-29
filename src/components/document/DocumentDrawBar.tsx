@@ -558,7 +558,9 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
         <span className="text-xs text-muted-foreground">{t('document.shapes', 'Shapes')}</span>
         <div className="flex flex-wrap gap-1">
           {SHAPE_CATALOGUE.slice(0, 18).map((entry) => (
-            <button
+            <Button
+              variant="outline"
+              size="icon-sm"
               key={entry.id}
               type="button"
               aria-label={entry.id}
@@ -579,7 +581,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
                 className="h-full w-full"
                 src={`data:image/svg+xml;utf8,${encodeURIComponent(shapeSvg(defaultDocumentShape(entry.id)))}`}
               />
-            </button>
+            </Button>
           ))}
         </div>
       </div>

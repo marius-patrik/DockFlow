@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import { BUILTIN_TABLE_STYLES } from '@/lib/sheet-styles';
@@ -127,14 +128,16 @@ export function SheetTablesSection(props: Props) {
           aria-label={t('sheet.tables.name')}
           placeholder={t('sheet.tables.name')}
         />
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           type="button"
           className={`${btnCls} ${hasHeaders ? 'bg-accent' : ''}`}
           aria-pressed={hasHeaders}
           onClick={() => setHasHeaders((v) => !v)}
         >
           {t('sheet.tables.hasHeaders')}
-        </button>
+        </Button>
       </div>
       <select
         className={inputCls}
@@ -148,7 +151,9 @@ export function SheetTablesSection(props: Props) {
           </option>
         ))}
       </select>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -163,7 +168,7 @@ export function SheetTablesSection(props: Props) {
         }
       >
         {t('sheet.tables.create')}
-      </button>
+      </Button>
       {table ? (
         <>
           <select
@@ -179,7 +184,9 @@ export function SheetTablesSection(props: Props) {
             ))}
           </select>
           <div className="flex flex-wrap gap-1.5">
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               className={`${btnCls} ${table.headerRow ? 'bg-accent' : ''}`}
               aria-pressed={table.headerRow}
@@ -193,8 +200,10 @@ export function SheetTablesSection(props: Props) {
               }
             >
               {t('sheet.tables.headerRow')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               className={`${btnCls} ${table.totalRow ? 'bg-accent' : ''}`}
               aria-pressed={table.totalRow}
@@ -205,9 +214,11 @@ export function SheetTablesSection(props: Props) {
               }
             >
               {t('sheet.tables.totalRow')}
-            </button>
+            </Button>
             {optionToggles.map(({ key, label }) => (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 key={key}
                 type="button"
                 className={`${btnCls} ${table.options[key] ? 'bg-accent' : ''}`}
@@ -222,7 +233,7 @@ export function SheetTablesSection(props: Props) {
                 }
               >
                 {t(`sheet.tables.${label}`)}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex gap-1.5">
@@ -233,13 +244,15 @@ export function SheetTablesSection(props: Props) {
               aria-label={t('sheet.tables.renameTo')}
               placeholder={t('sheet.tables.renameTo')}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => run((wb) => props.renameTable(wb, table.name, renameTo))}
             >
               {t('sheet.tables.rename')}
-            </button>
+            </Button>
           </div>
           <div className="flex gap-1.5">
             <input
@@ -249,13 +262,15 @@ export function SheetTablesSection(props: Props) {
               aria-label={t('sheet.tables.resizeTo')}
               placeholder={table.range}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => run((wb) => props.resizeTable(wb, table.name, resizeTo))}
             >
               {t('sheet.tables.resize')}
-            </button>
+            </Button>
           </div>
           <select
             className={inputCls}
@@ -282,7 +297,9 @@ export function SheetTablesSection(props: Props) {
                 </option>
               ))}
             </select>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() =>
@@ -296,7 +313,7 @@ export function SheetTablesSection(props: Props) {
               }
             >
               {t('sheet.tables.setTotal')}
-            </button>
+            </Button>
           </div>
           <div className="flex gap-1.5">
             <input
@@ -306,7 +323,9 @@ export function SheetTablesSection(props: Props) {
               aria-label={t('sheet.tables.calculatedFormula')}
               placeholder={t('sheet.tables.calculatedFormula')}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() =>
@@ -330,10 +349,12 @@ export function SheetTablesSection(props: Props) {
               }
             >
               {t('sheet.tables.setCalculated')}
-            </button>
+            </Button>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() =>
@@ -348,14 +369,16 @@ export function SheetTablesSection(props: Props) {
               }
             >
               {t('sheet.tables.removeDuplicates')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => run((wb) => props.convertTableToRange(wb, table.name))}
             >
               {t('sheet.tables.convert')}
-            </button>
+            </Button>
           </div>
         </>
       ) : (

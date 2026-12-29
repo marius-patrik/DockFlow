@@ -3,6 +3,7 @@ import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   type CachedDownload,
@@ -339,7 +340,9 @@ export function MusicOfflineView() {
             })}`}
         </p>
         <div className="mt-2 flex gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => {
@@ -347,8 +350,10 @@ export function MusicOfflineView() {
             }}
           >
             {t('music.offlineClearDownloads')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() =>
@@ -363,14 +368,16 @@ export function MusicOfflineView() {
             }
           >
             {t('music.offlineClearTranscodeCache')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => void showSyncQr()}
           >
             <QrCode className="size-4" /> {t('music.offlineSyncPhone')}
-          </button>
+          </Button>
         </div>
         {qr && (
           <div className="mt-3">
@@ -400,7 +407,9 @@ export function MusicOfflineView() {
                   })}
                 </p>
               </div>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={busyRef !== null || collection.downloadableIds.length === 0}
@@ -408,15 +417,17 @@ export function MusicOfflineView() {
               >
                 <Download className="size-4" />
                 {busyRef === ref ? t('music.offlineDownloading') : t('music.offlineDownload')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={busyRef !== null || collection.downloadableIds.length === 0}
                 onClick={() => void exportPortable(collection.kind, collection.key)}
               >
                 {t('music.offlineExportZip')}
-              </button>
+              </Button>
             </div>
           );
         })}
@@ -441,7 +452,9 @@ export function MusicOfflineView() {
                   {formatOfflineBytes(download.bytes)}
                 </span>
               </p>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 aria-label={t('music.offlineRemove')}
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -450,7 +463,7 @@ export function MusicOfflineView() {
                 }}
               >
                 <Trash2 className="size-4" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -156,7 +157,9 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
     <section>
       <h3 className={headCls}>{t('sheet.review.title')}</h3>
       <div className="flex flex-wrap gap-1 px-1 pt-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={async () => {
@@ -165,8 +168,10 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.review.statistics')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={async () => {
@@ -181,8 +186,10 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.review.accessibility')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           disabled={!hasComments}
@@ -196,8 +203,10 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.review.previous')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           disabled={!hasComments}
@@ -209,7 +218,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.review.next')}
-        </button>
+        </Button>
       </div>
       {stats && (
         <dl aria-live="polite" className="grid grid-cols-2 gap-x-2 px-1 pt-1 text-xs">
@@ -340,20 +349,34 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-1">
-          <button type="button" className={btnCls} onClick={() => void submitAdd('addComment')}>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={btnCls}
+            onClick={() => void submitAdd('addComment')}
+          >
             {t('sheet.review.newComment')}
-          </button>
-          <button type="button" className={btnCls} onClick={() => void submitAdd('addNote')}>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={btnCls}
+            onClick={() => void submitAdd('addNote')}
+          >
             {t('sheet.review.newNote')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             disabled={!hasNotes}
             onClick={() => void act('convertNotes', {})}
           >
             {t('sheet.review.convertNotes')}
-          </button>
+          </Button>
         </div>
         <label className="flex items-center gap-2 text-xs">
           <input
@@ -432,14 +455,18 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-1 pt-1">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={btnCls}
                   onClick={() => void submitReply(comment.id)}
                 >
                   {t('sheet.review.reply')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={btnCls}
                   onClick={() =>
@@ -447,14 +474,16 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
                   }
                 >
                   {comment.resolved ? t('sheet.review.reopen') : t('sheet.review.resolve')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={btnCls}
                   onClick={() => void act('deleteComment', { id: comment.id })}
                 >
                   {t('sheet.review.delete')}
-                </button>
+                </Button>
               </div>
             </article>
           );
@@ -467,27 +496,33 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
             </header>
             <p className="pt-1">{note.text}</p>
             <div className="flex flex-wrap gap-1 pt-1">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnCls}
                 onClick={() => void act('editNote', { id: note.id, visible: !note.visible })}
               >
                 {note.visible ? t('sheet.review.hideNote') : t('sheet.review.showNote')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnCls}
                 onClick={() => void act('convertNotes', { id: note.id })}
               >
                 {t('sheet.review.convertNote')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnCls}
                 onClick={() => void act('deleteNote', { id: note.id })}
               >
                 {t('sheet.review.delete')}
-              </button>
+              </Button>
             </div>
           </article>
         ))}

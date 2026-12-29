@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
@@ -264,7 +265,9 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
               </span>
               <div className="flex flex-wrap gap-1">
                 {issue.suggestions.map((suggestion) => (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     key={suggestion}
                     type="button"
                     className={buttonClass}
@@ -273,33 +276,41 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
                     }
                   >
                     {suggestion}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-1">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() => setIgnoredOnce([...ignoredOnce, issue.word.toLowerCase()])}
                 >
                   {t('slide.reviewIgnoreOnce')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() => props.onReplaceDeck(ignoreWord(deck, issue.word, true))}
                 >
                   {t('slide.reviewIgnoreAll')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() => props.onReplaceDeck(addToDictionary(deck, issue.word))}
                 >
                   {t('slide.reviewAddDictionary')}
-                </button>
+                </Button>
                 {issue.suggestions[0] && (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className={buttonClass}
                     onClick={() =>
@@ -309,7 +320,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
                     }
                   >
                     {t('slide.reviewChangeAll')}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -364,7 +375,9 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -374,8 +387,10 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           }
         >
           {t('slide.reviewChangeAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -383,14 +398,16 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           }
         >
           {t('slide.reviewAutoCorrect')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(applyAutoCorrect(deck))}
         >
           {t('slide.reviewApplyAutoCorrect')}
-        </button>
+        </Button>
       </div>
 
       <h4 className="font-medium">{t('slide.reviewThesaurus')}</h4>
@@ -401,14 +418,16 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           )}
           <div className="flex flex-wrap gap-1">
             {thesaurus.synonyms.map((syn) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={syn}
                 type="button"
                 className={buttonClass}
                 onClick={() => props.onReplaceDeck(changeSpelling(deck, word, syn, false))}
               >
                 {syn}
-              </button>
+              </Button>
             ))}
           </div>
           {thesaurus.antonyms.length > 0 && (
@@ -454,7 +473,9 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
             </span>
             <span className="text-xs text-muted-foreground">{issue.fix}</span>
             {issue.kind === 'missing-alt-text' && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() =>
@@ -464,16 +485,18 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
                 }
               >
                 {t('slide.reviewAltText')}
-              </button>
+              </Button>
             )}
             {issue.kind === 'reading-order' && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() => props.onReplaceDeck(fixReadingOrder(deck, issue.slideIndex))}
               >
                 {t('slide.reviewReadingOrder')}
-              </button>
+              </Button>
             )}
           </div>
         ))
@@ -485,16 +508,24 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         {langSelect(t('slide.reviewTo'), s.translateTo, (v) => set({ translateTo: v }))}
       </div>
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} onClick={insertTranslation}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={insertTranslation}
+        >
           {t('slide.reviewTranslateSelection')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(translateDeck(deck, s.translateFrom, s.translateTo))}
         >
           {t('slide.reviewTranslateDeck')}
-        </button>
+        </Button>
       </div>
 
       <h4 className="font-medium">{t('slide.reviewLanguage')}</h4>
@@ -536,10 +567,19 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} disabled={!editable} onClick={submitComment}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          disabled={!editable}
+          onClick={submitComment}
+        >
           {t('slide.reviewNewComment')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -548,8 +588,10 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           }}
         >
           {t('slide.reviewPreviousComment')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -558,7 +600,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           }}
         >
           {t('slide.reviewNextComment')}
-        </button>
+        </Button>
       </div>
       {s.showComments &&
         props.slide.comments.map((comment) => (
@@ -569,7 +611,9 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
             <span>
               <strong>{comment.author}</strong>: {comment.body}
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() =>
@@ -577,7 +621,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
               }
             >
               {t('slide.reviewDeleteComment')}
-            </button>
+            </Button>
           </div>
         ))}
 
@@ -603,30 +647,42 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} onClick={runCompare}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={runCompare}
+        >
           {t('slide.reviewCompare')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(resolveAllRevisions(deck, true))}
         >
           {t('slide.reviewAcceptAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(resolveAllRevisions(deck, false))}
         >
           {t('slide.reviewRejectAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(endReview(deck))}
         >
           {t('slide.reviewEndReview')}
-        </button>
+        </Button>
       </div>
       {deck.reviewRevisions
         .filter((r) => r.status === 'pending')
@@ -637,20 +693,24 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
               {revision.kind} #{revision.slideIndex + 1}: {revision.before} → {revision.after}
             </span>
             <div className="flex gap-1">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() => props.onReplaceDeck(resolveRevision(deck, revision.id, true))}
               >
                 {t('slide.reviewAccept')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() => props.onReplaceDeck(resolveRevision(deck, revision.id, false))}
               >
                 {t('slide.reviewReject')}
-              </button>
+              </Button>
             </div>
           </div>
         ))}
@@ -658,20 +718,24 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
       <h4 className="font-medium">{t('slide.reviewInk')}</h4>
       {check(t('slide.reviewHideInk'), s.hideInk, 'hideInk')}
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(deleteReviewInk(deck, props.slideIndex))}
         >
           {t('slide.reviewDeleteInk')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(deleteReviewInk(deck))}
         >
           {t('slide.reviewDeleteAllInk')}
-        </button>
+        </Button>
       </div>
 
       <h4 className="font-medium">{t('slide.reviewRestrict')}</h4>
@@ -730,13 +794,15 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         {t('slide.reviewNotesWords')} · {inspect.hiddenSlides} {t('slide.reviewHiddenSlides')} ·{' '}
         {inspect.personalProperties} {t('slide.reviewPersonalProperties')}
       </p>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={buttonClass}
         onClick={() => props.onReplaceDeck(cleanDocument(deck))}
       >
         {t('slide.reviewCleanDocument')}
-      </button>
+      </Button>
     </section>
   );
 }

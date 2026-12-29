@@ -104,7 +104,9 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
             conversation.agentId)
           : null;
     return (
-      <button
+      <Button
+        variant="row"
+        size="sm"
         key={conversation.id}
         type="button"
         {...ctxAttrs('agent-conversation', { id: String(conversation.id), label: title })}
@@ -123,7 +125,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
             {subtitle}
           </span>
         ) : null}
-      </button>
+      </Button>
     );
   };
 

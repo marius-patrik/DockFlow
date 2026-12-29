@@ -86,6 +86,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
           ? t('panelUx.agentPermissionWaiting', { agent: agentLabel })
           : t('panelUx.agentTurnComplete', { agent: agentLabel }),
       description: kind === 'permission' ? (toolTitle ?? conversation.title) : conversation.title,
+      data: { panelId: 'agent' },
       actionProps: {
         children: t('panelUx.agentNotificationOpen'),
         onClick: () => {

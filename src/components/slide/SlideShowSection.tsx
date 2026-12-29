@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import type { Slide, SlideDeck, SlideShowSettings } from '@/lib/slide-model';
 import {
   clearTimings,
@@ -53,16 +54,36 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       <h3 className="font-medium">{t('slide.show', { defaultValue: 'Slide Show' })}</h3>
       <p className="text-xs text-muted-foreground">{showSummary(deck)}</p>
       <div className="grid grid-cols-2 gap-1">
-        <button type="button" className={buttonClass} onClick={() => props.onPresent(true)}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => props.onPresent(true)}
+        >
           {t('slide.showFromBeginning', { defaultValue: 'From beginning (F5)' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={() => props.onPresent(false)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => props.onPresent(false)}
+        >
           {t('slide.showFromCurrent', { defaultValue: 'From current (Shift+F5)' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={props.onRehearse}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={props.onRehearse}
+        >
           {t('slide.rehearseTimings', { defaultValue: 'Rehearse timings' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           aria-pressed={slide.hidden}
@@ -71,7 +92,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           {slide.hidden
             ? t('slide.unhideSlide', { defaultValue: 'Unhide slide' })
             : t('slide.hideSlide', { defaultValue: 'Hide slide' })}
-        </button>
+        </Button>
       </div>
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showType', { defaultValue: 'Show type' })}
@@ -255,7 +276,9 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           <span className="flex-1 truncate">
             {c.name} ({c.slideIds.length})
           </span>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() => {
@@ -264,21 +287,25 @@ export function SlideShowSection(props: SlideShowSectionProps) {
             }}
           >
             Show
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() => props.onReplaceDeck(copyCustomShow(deck, c.name))}
           >
             Copy
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() => props.onReplaceDeck(removeCustomShow(deck, c.name))}
           >
             Remove
-          </button>
+          </Button>
         </div>
       ))}
       <div className="flex gap-1">
@@ -288,7 +315,9 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           placeholder="New custom show name"
           onChange={(e) => setCustomName(e.target.value)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -301,15 +330,17 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           }}
         >
           Create
-        </button>
+        </Button>
       </div>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={buttonClass}
         onClick={() => props.onReplaceDeck(clearTimings(deck))}
       >
         {t('slide.clearTimings', { defaultValue: 'Clear timings on all slides' })}
-      </button>
+      </Button>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { Download, FileUp, GitMerge, ListMusic } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '@/lib/music-playlist-tools';
@@ -169,13 +170,15 @@ export function MusicPlaylistIoView() {
           <FileUp className="size-4" /> {t('music.playlistImport')}
         </h3>
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => fileRef.current?.click()}
           >
             {t('music.playlistChooseFile')}
-          </button>
+          </Button>
           {filename && <span className="text-sm text-muted-foreground">{filename}</span>}
           <input
             ref={fileRef}
@@ -242,22 +245,26 @@ export function MusicPlaylistIoView() {
           </label>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             disabled={preview.isPending}
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
             onClick={submitPreview}
           >
             {t('music.playlistPreview')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="default"
+            size="default"
             type="button"
             disabled={importFile.isPending}
             className="rounded-md bg-primary px-2 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
             onClick={submitImport}
           >
             {t('music.playlistImportAction')}
-          </button>
+          </Button>
         </div>
         {preview.data && (
           <div className="flex flex-col gap-2 text-sm">
@@ -326,7 +333,9 @@ export function MusicPlaylistIoView() {
                   </option>
                 ))}
               </select>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={selectedId == null || exportFile.isPending}
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -342,7 +351,7 @@ export function MusicPlaylistIoView() {
                 }}
               >
                 <Download className="size-4" /> {t('music.playlistExport')}
-              </button>
+              </Button>
             </div>
             {stats.data && (
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -365,7 +374,9 @@ export function MusicPlaylistIoView() {
               </div>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={selectedId == null || selected?.kind === 'smart' || dedupe.isPending}
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -387,7 +398,7 @@ export function MusicPlaylistIoView() {
                 }}
               >
                 {t('music.playlistDedupe')}
-              </button>
+              </Button>
               <select
                 aria-label={t('a11y.sortBy')}
                 value={sortField}
@@ -409,7 +420,9 @@ export function MusicPlaylistIoView() {
                 <option value="asc">{t('music.playlistSortAsc')}</option>
                 <option value="desc">{t('music.playlistSortDesc')}</option>
               </select>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={selectedId == null || selected?.kind === 'smart' || sort.isPending}
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -428,7 +441,7 @@ export function MusicPlaylistIoView() {
                 }}
               >
                 {t('music.playlistSortAction')}
-              </button>
+              </Button>
             </div>
             {selected?.kind === 'smart' && (
               <p className="text-sm text-muted-foreground">{t('music.playlistSmartNote')}</p>
@@ -499,14 +512,16 @@ export function MusicPlaylistIoView() {
                 </span>
               ))}
           </label>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             disabled={merge.isPending}
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
             onClick={submitMerge}
           >
             {t('music.playlistMergeAction')}
-          </button>
+          </Button>
         </div>
       </section>
     </div>

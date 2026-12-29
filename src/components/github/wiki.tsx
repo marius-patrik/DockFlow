@@ -319,7 +319,9 @@ export function WikiTab({ fullName }: { fullName: string }) {
                 </p>
               ) : (
                 searchResults.data?.hits.map((hit) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     key={hit.path}
                     type="button"
                     className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
@@ -332,7 +334,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                         {hit.excerpt}
                       </span>
                     ) : null}
-                  </button>
+                  </Button>
                 ))
               )}
             </div>
@@ -341,7 +343,9 @@ export function WikiTab({ fullName }: { fullName: string }) {
           <ScrollArea className="min-h-0 flex-1">
             <nav aria-label={t('repository.wiki.wikiPages')} className="grid gap-0.5">
               {pages.map((entry) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={entry.path}
                   type="button"
                   className={cn(
@@ -353,7 +357,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                   <BookOpen className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                   {entry.kind !== 'page' ? <Badge variant="secondary">{entry.kind}</Badge> : null}
-                </button>
+                </Button>
               ))}
             </nav>
             {renderedSidebar ? (
@@ -425,7 +429,9 @@ export function WikiTab({ fullName }: { fullName: string }) {
                 </p>
               ) : (
                 history.data?.entries.map((entry) => (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="default"
                     key={entry.sha}
                     type="button"
                     className={cn(
@@ -441,7 +447,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {entry.author} · {relativeTime(entry.date)}
                     </span>
-                  </button>
+                  </Button>
                 ))
               )}
             </div>

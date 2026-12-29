@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import { type OutlineAxis, outlineInfo, type SubtotalFunction } from '@/lib/sheet-outline';
@@ -99,7 +100,9 @@ export function SheetOutlineSection(props: Props) {
       <p className={headCls}>{t('sheet.outline.title')}</p>
       <div className="flex gap-1">
         {(['rows', 'columns'] as const).map((value) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={value}
             type="button"
             className={btnCls}
@@ -107,7 +110,7 @@ export function SheetOutlineSection(props: Props) {
             onClick={() => setAxis(value)}
           >
             {t(value === 'rows' ? 'sheet.outline.axisRows' : 'sheet.outline.axisColumns')}
-          </button>
+          </Button>
         ))}
       </div>
       <input
@@ -118,30 +121,42 @@ export function SheetOutlineSection(props: Props) {
         placeholder={t('sheet.outline.range')}
       />
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => props.group(wb, range, axis))}
         >
           {t('sheet.outline.group')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => props.ungroup(wb, range, axis))}
         >
           {t('sheet.outline.ungroup')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => run((wb) => props.autoOutline(wb))}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => run((wb) => props.autoOutline(wb))}
+        >
           {t('sheet.outline.autoOutline')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => props.clearOutline(wb))}
         >
           {t('sheet.outline.clear')}
-        </button>
+        </Button>
       </div>
       {groups.length === 0 ? (
         <p className="px-1 text-xs text-muted-foreground">{t('sheet.outline.empty')}</p>
@@ -153,14 +168,16 @@ export function SheetOutlineSection(props: Props) {
           <div className="flex flex-wrap items-center gap-1">
             <span className="text-xs text-muted-foreground">{t('sheet.outline.level')}</span>
             {Array.from({ length: maxLevel + 1 }, (_, i) => i + 1).map((level) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={level}
                 type="button"
                 className={btnCls}
                 onClick={() => run((wb) => props.showLevel(wb, axis, level))}
               >
                 {level}
-              </button>
+              </Button>
             ))}
           </div>
           {groups.map((group) => (
@@ -171,7 +188,9 @@ export function SheetOutlineSection(props: Props) {
               <span>
                 {group.detailStart + 1}–{group.detailEnd + 1} · L{group.level}
               </span>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnCls}
                 onClick={() =>
@@ -179,7 +198,7 @@ export function SheetOutlineSection(props: Props) {
                 }
               >
                 {t(group.collapsed ? 'sheet.outline.expand' : 'sheet.outline.collapse')}
-              </button>
+              </Button>
             </div>
           ))}
         </>
@@ -246,7 +265,9 @@ export function SheetOutlineSection(props: Props) {
         {t('sheet.outline.pageBreak')}
       </label>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -265,14 +286,16 @@ export function SheetOutlineSection(props: Props) {
           }
         >
           {t('sheet.outline.applySubtotals')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => props.removeSubtotals(wb))}
         >
           {t('sheet.outline.removeSubtotals')}
-        </button>
+        </Button>
       </div>
     </div>
   );

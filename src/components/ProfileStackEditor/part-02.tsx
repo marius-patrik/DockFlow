@@ -693,37 +693,43 @@ export function ProfileStackEditor() {
           {panelMatches.map((name) => {
             const Icon = PANEL_ICONS[PANEL_IDS.find((id) => id === name) ?? 'files'];
             return (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={name}
                 type="button"
                 className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
                 onClick={() => setMapIcon(name)}
               >
                 <Icon className="size-4" /> {name}
-              </button>
+              </Button>
             );
           })}
           {brandMatches.map(([name, icon]) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={name}
               type="button"
               className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
               onClick={() => setMapIcon(`brand:${name}`)}
             >
               <BrandIcon icon={icon} /> brand:{name}
-            </button>
+            </Button>
           ))}
           {customIcons
             .filter((entry) => !query || entry.id.includes(query))
             .map((entry) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={entry.id}
                 type="button"
                 className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
                 onClick={() => setMapIcon(`custom:${entry.id}`)}
               >
                 <CustomSvgIcon svg={entry.svg} /> custom:{entry.id}
-              </button>
+              </Button>
             ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">

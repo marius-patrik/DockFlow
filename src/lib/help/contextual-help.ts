@@ -29,6 +29,17 @@ export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
   { panelId: 'terminal', pointCount: 3 },
   { panelId: 'document', pointCount: 3 },
   { panelId: 'sheet', pointCount: 3 },
+  { panelId: 'image', pointCount: 3 },
+  { panelId: 'slide', pointCount: 3 },
+  { panelId: 'illustrator', pointCount: 3 },
+  { panelId: 'problems', pointCount: 3 },
+  { panelId: 'remote', pointCount: 3 },
+  { panelId: 'blender', pointCount: 3 },
+  { panelId: 'kicad', pointCount: 3 },
+  { panelId: 'cad', pointCount: 3 },
+  { panelId: 'music', pointCount: 3 },
+  { panelId: 'video', pointCount: 3 },
+  { panelId: 'layout', pointCount: 3 },
 ];
 
 /**

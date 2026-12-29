@@ -258,7 +258,9 @@ export function ThemeEditor() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex overflow-hidden rounded-md border border-border">
             {(['dark', 'light'] as const).map((entry) => (
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 key={entry}
                 type="button"
                 className={`px-3 py-1.5 text-sm capitalize ${
@@ -267,7 +269,7 @@ export function ThemeEditor() {
                 onClick={() => setMode(entry)}
               >
                 {entry}
-              </button>
+              </Button>
             ))}
           </div>
           <Button size="sm" variant="ghost" onClick={undo} disabled={history.past.length === 0}>
@@ -314,14 +316,16 @@ export function ThemeEditor() {
           <ul className="space-y-0.5">
             {contrastFailures.slice(0, 12).map((failure) => (
               <li key={`${failure.foreground} on ${failure.background}`}>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="font-mono text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => setSearch(failure.foreground)}
                 >
                   {failure.foreground} on {failure.background}: {failure.ratio}:1 &lt;{' '}
                   {failure.threshold}:1
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -369,7 +373,9 @@ export function ThemeEditor() {
           return (
             <div key={group} className="space-y-2">
               <div className="flex items-center justify-between">
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   aria-expanded={expanded}
                   className="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase hover:text-foreground"
@@ -383,7 +389,7 @@ export function ThemeEditor() {
                     ({variables.length}
                     {groupOverridden > 0 ? ` · ${groupOverridden} overridden` : ''})
                   </span>
-                </button>
+                </Button>
                 <Button
                   size="sm"
                   variant="ghost"

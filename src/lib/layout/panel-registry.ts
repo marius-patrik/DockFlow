@@ -18,6 +18,12 @@ import {
 } from '@/lib/document';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
+import {
+  isTerminalPanelId,
+  TERMINAL_SESSION_COMPONENT,
+  TERMINAL_SESSION_PREFIX,
+  terminalSessionNumber,
+} from '@/lib/terminal-sessions/is-terminal-panel-id';
 
 export { PANEL_IDS, type PanelId };
 
@@ -61,6 +67,8 @@ export const BROWSER_PAGE_COMPONENT = 'browser-page';
 /** Search editors are dynamic tabs: id `search:<id>`, spec in params. */
 export const SEARCH_EDITOR_PREFIX = 'search:';
 export const SEARCH_EDITOR_COMPONENT = 'search-editor';
+/** Extra terminal sessions: id `terminal:<n>`, one PTY per tab/split. */
+export { TERMINAL_SESSION_COMPONENT, TERMINAL_SESSION_PREFIX };
 
 export interface PanelDefinition extends PanelSource {
   id: PanelId;
@@ -252,6 +260,10 @@ const DYNAMIC_PANEL_SOURCES = {
       import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
+  terminalSession: {
+    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loadingLabel: 'Loading terminal…',
+  },
 } satisfies Record<string, PanelSource>;
 
 /**
@@ -273,6 +285,8 @@ function panelSourceForId(id: string): { source: PanelSource; boundaryLabel: str
     return { source: DYNAMIC_PANEL_SOURCES.browserPage, boundaryLabel: 'Panel' };
   if (documentPathFromPanelId(id))
     return { source: DYNAMIC_PANEL_SOURCES.documentFile, boundaryLabel: 'Panel' };
+  if (id.startsWith(TERMINAL_SESSION_PREFIX))
+    return { source: DYNAMIC_PANEL_SOURCES.terminalSession, boundaryLabel: panelTitle(id) };
   if (id === 'editor' || id === 'pdf')
     return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
   return null;
@@ -361,6 +375,7 @@ export const dockviewComponents: Record<
     'pdf',
     SEARCH_EDITOR_COMPONENT,
     EDITOR_FILE_COMPONENT,
+    TERMINAL_SESSION_COMPONENT,
   ].map((key) => [key, RegistryPanel]),
 );
 
@@ -459,6 +474,10 @@ export function panelTitle(id: string): string {
   if (docPath) return docPath.split('/').pop() ?? docPath;
   if (id.startsWith(BROWSER_PAGE_PREFIX)) return i18n.t('browser.title');
   if (id.startsWith(SEARCH_EDITOR_PREFIX)) return i18n.t('searchEditor.title');
+  if (isTerminalPanelId(id)) {
+    const number = terminalSessionNumber(id);
+    return number !== null && number >= 2 ? `${i18n.t('terminal')} ${number}` : i18n.t('terminal');
+  }
   if (id === 'editor') return i18n.t('document.title');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;

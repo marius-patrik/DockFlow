@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { type HyperlinkAction, listHyperlinks } from '@/lib/sheet-links';
 import type { SheetHyperlinkKind, SheetWorkbook } from '@/lib/sheet-model';
@@ -142,7 +143,9 @@ export function SheetLinksSection(props: Props) {
         />
       ) : null}
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -160,8 +163,10 @@ export function SheetLinksSection(props: Props) {
           }
         >
           {t('sheet.links.insert')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -172,8 +177,10 @@ export function SheetLinksSection(props: Props) {
           }
         >
           {t('sheet.links.remove')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -188,7 +195,7 @@ export function SheetLinksSection(props: Props) {
           }
         >
           {t('sheet.links.detect')}
-        </button>
+        </Button>
       </div>
       {links.length === 0 ? (
         <p className="px-1 text-xs text-muted-foreground">{t('sheet.links.empty')}</p>
@@ -201,7 +208,9 @@ export function SheetLinksSection(props: Props) {
             <span className="min-w-0 truncate">
               {link.sheet}!{link.ref} · {link.display ?? link.target}
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() =>
@@ -212,7 +221,7 @@ export function SheetLinksSection(props: Props) {
               }
             >
               {t('sheet.links.follow')}
-            </button>
+            </Button>
           </div>
         ))
       )}
@@ -228,7 +237,9 @@ export function SheetLinksSection(props: Props) {
         <div className="flex flex-wrap items-center gap-1 px-1">
           <span className="text-xs text-muted-foreground">{t('sheet.links.recent')}</span>
           {recent.map((symbol) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={symbol}
               type="button"
               className={btnCls}
@@ -240,13 +251,15 @@ export function SheetLinksSection(props: Props) {
               }
             >
               {symbol}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}
       <div className="flex flex-wrap gap-1">
         {symbols.map((symbol) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={`${symbol.subset}-${symbol.char}`}
             type="button"
             className={btnCls}
@@ -259,7 +272,7 @@ export function SheetLinksSection(props: Props) {
             }
           >
             {symbol.char}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

@@ -285,6 +285,7 @@
   --omnibar-radius: var(--input-radius);
   --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
   --omnibar-background: var(--background);
+  --omnibar-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --omnibar-border: var(--border);
   --omnibar-backdrop: var(--overlay);
   --omnibar-backdrop-filter: none;
@@ -607,6 +608,7 @@
   --menu-row-font-size: var(--text-sm);
   --menu-separator-spacing: 0.25rem;
   --menu-separator-height: 1px;
+  --separator-inset: var(--shell-spacing);
   --menu-separator-color: var(--border);
   --dialog-width-scale: 1;
   --dialog-padding: 1rem;

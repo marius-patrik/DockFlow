@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
@@ -45,7 +46,9 @@ function Toggle({
 }) {
   return (
     <Tip content={title}>
-      <button
+      <Button
+        variant="secondary"
+        size="default"
         type="button"
         aria-pressed={active}
         aria-label={title}
@@ -56,7 +59,7 @@ function Toggle({
         )}
       >
         {label}
-      </button>
+      </Button>
     </Tip>
   );
 }
@@ -301,53 +304,67 @@ export function SearchView() {
           </div>
         </div>
         <div className="flex items-center gap-1 text-caption text-muted-foreground">
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             className="rounded px-1 py-0.5 hover:bg-accent"
             aria-expanded={showReplace}
             onClick={() => setShowReplace(!showReplace)}
           >
             {t('searchView.replaceToggle', { defaultValue: 'Replace' })}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             className="rounded px-1 py-0.5 hover:bg-accent"
             aria-expanded={showFilters}
             onClick={() => setShowFilters(!showFilters)}
           >
             {t('searchView.filtersToggle', { defaultValue: 'Files to include/exclude' })}
-          </button>
+          </Button>
           {query.length >= 2 ? (
             <>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="rounded px-1 py-0.5 hover:bg-accent"
                 onClick={() => setCollapsed(new Set(results.map((result) => result.path)))}
               >
                 {t('searchCollapseAll', { defaultValue: 'Collapse all' })}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="rounded px-1 py-0.5 hover:bg-accent"
                 onClick={() => setCollapsed(new Set())}
               >
                 {t('searchExpandAll', { defaultValue: 'Expand all' })}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="rounded px-1 py-0.5 hover:bg-accent"
                 onClick={() => void search.refetch()}
               >
                 {t('searchRefresh', { defaultValue: 'Refresh' })}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="rounded px-1 py-0.5 hover:bg-accent"
                 onClick={clearSearch}
               >
                 {t('searchClear', { defaultValue: 'Clear search results' })}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="rounded px-1 py-0.5 hover:bg-accent"
                 onClick={() =>
@@ -362,7 +379,7 @@ export function SearchView() {
                 }
               >
                 {t('searchEditor.open')}
-              </button>
+              </Button>
             </>
           ) : null}
           {query.length >= 2 && !search.isPending ? (
@@ -386,22 +403,26 @@ export function SearchView() {
               aria-label={t('searchView.replacePlaceholder', { defaultValue: 'Replace…' })}
               className="h-8 min-w-0 flex-1 text-sm"
             />
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               disabled={query.length < 2 || replace.isPending}
               onClick={() => runReplace(true)}
               className="shrink-0 rounded-md px-2 py-1 text-xs hover:bg-accent disabled:opacity-50"
             >
               {t('searchView.preview', { defaultValue: 'Preview' })}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
               type="button"
               disabled={query.length < 2 || replace.isPending}
               onClick={() => runReplace(false)}
               className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
             >
               {t('searchView.replaceAll', { defaultValue: 'Replace all' })}
-            </button>
+            </Button>
           </div>
         ) : null}
         {showFilters ? (

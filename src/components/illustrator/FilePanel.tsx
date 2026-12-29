@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   CORE_CATALOGUE,
   deterministicExport,
@@ -286,9 +287,15 @@ export function FilePanel({
           })
         }
       />
-      <button type="button" className={btn} onClick={() => open(createFromSpec(spec), null)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        type="button"
+        className={btn}
+        onClick={() => open(createFromSpec(spec), null)}
+      >
         Create document
-      </button>
+      </Button>
 
       <h3 className={panelHeading}>Templates</h3>
       <Sel
@@ -304,7 +311,9 @@ export function FilePanel({
         {templates
           .filter((t) => category === 'All' || t.category === category)
           .map((template) => (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-sm"
               key={template.id}
               type="button"
               className="rounded border p-1 text-left text-xs hover:bg-accent"
@@ -320,10 +329,12 @@ export function FilePanel({
               </span>
               {template.name}
               <span className="block text-muted-foreground">{template.category}</span>
-            </button>
+            </Button>
           ))}
       </div>
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         onClick={() => {
@@ -332,7 +343,7 @@ export function FilePanel({
         }}
       >
         Save current as template
-      </button>
+      </Button>
 
       <h3 className={panelHeading}>Recent &amp; account documents</h3>
       {reconciled.length === 0 && (
@@ -348,47 +359,67 @@ export function FilePanel({
             {recent.name}
             {recent.missing ? ' (missing)' : ''}
           </span>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className={btn}
             onClick={() => setRecents(toggleRecentPin(recents, index))}
           >
             {recent.pinned ? 'Unpin' : 'Pin'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className={btn}
             onClick={() => setRecents(removeRecent(recents, index))}
           >
             Remove
-          </button>
+          </Button>
         </div>
       ))}
       {reconciled.length > 0 && (
-        <button type="button" className={btn} onClick={() => setRecents(clearRecents(recents))}>
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          className={btn}
+          onClick={() => setRecents(clearRecents(recents))}
+        >
           Clear recents (keep pinned)
-        </button>
+        </Button>
       )}
       {savedDocs.map((saved) => (
         <div key={saved.id} className="flex flex-wrap items-center gap-1 text-xs">
           <span className="min-w-0 flex-1 truncate">{saved.name}</span>
-          <button type="button" className={btn} onClick={() => open(saved.document, saved.id)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            className={btn}
+            onClick={() => open(saved.document, saved.id)}
+          >
             Open
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className={btn}
             onClick={() => open(saved.document, null, { isCopy: true })}
           >
             Copy
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className={btn}
             onClick={() => open(saved.document, saved.id, { readOnly: true })}
           >
             Read-only
-          </button>
+          </Button>
         </div>
       ))}
 
@@ -441,28 +472,34 @@ export function FilePanel({
         ))}
       </p>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           disabled={session.readOnly}
           onClick={() => onSave('save', saveOptions, saveName)}
         >
           Save
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           onClick={() => onSave('save-as', saveOptions, saveName)}
         >
           Save As
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           onClick={() => onSave('save-copy', saveOptions, saveName)}
         >
           Save a Copy
-        </button>
+        </Button>
       </div>
       <label className="flex items-center gap-2 text-xs">
         <input
@@ -480,7 +517,9 @@ export function FilePanel({
       />
 
       <h3 className={panelHeading}>Version history</h3>
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         onClick={() => {
@@ -489,7 +528,7 @@ export function FilePanel({
         }}
       >
         Snapshot version
-      </button>
+      </Button>
       {versions.map((version) => {
         const diff = compareVersions(version.document, doc);
         return (
@@ -501,13 +540,15 @@ export function FilePanel({
               {diff.addedNames.length ? ` · +${diff.addedNames.join(', ')}` : ''}
               {diff.removedNames.length ? ` · −${diff.removedNames.join(', ')}` : ''}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={`${btn} ml-1`}
               onClick={() => open(version.document, session.documentId)}
             >
               Restore
-            </button>
+            </Button>
           </div>
         );
       })}
@@ -600,7 +641,9 @@ export function FilePanel({
         Transparency grid
       </label>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           onClick={() => {
@@ -615,8 +658,10 @@ export function FilePanel({
           }}
         >
           Convert to {doc.colorMode === 'rgb' ? 'CMYK' : 'RGB'}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           onClick={() => {
@@ -631,7 +676,7 @@ export function FilePanel({
           }}
         >
           Assign {doc.colorMode === 'rgb' ? 'CMYK' : 'RGB'} profile
-        </button>
+        </Button>
       </div>
 
       <h3 className={panelHeading}>Document fonts</h3>
@@ -654,7 +699,9 @@ export function FilePanel({
         Replace with
         <input className={input} value={fontTo} onChange={(e) => setFontTo(e.target.value)} />
       </label>
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         disabled={!fontFrom || !fontTo}
@@ -665,7 +712,7 @@ export function FilePanel({
         }}
       >
         Replace font document-wide
-      </button>
+      </Button>
 
       <h3 className={panelHeading}>Formats &amp; round-trip</h3>
       <p className="text-xs text-muted-foreground">

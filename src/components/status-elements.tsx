@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, GitBranch } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -122,7 +123,9 @@ export function GitStatusElement({ region }: StatusElementProps) {
       <Tip content="Checkout branch">
         <DropdownMenuTrigger
           render={
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className={`${statusButtonClass(region)} max-shell:[&>span]:hidden`}
             />
@@ -205,7 +208,9 @@ export function ProblemsStatusElement({ region }: StatusElementProps) {
   );
   return (
     <Tip content="Problems">
-      <button
+      <Button
+        variant="ghost"
+        size="default"
         type="button"
         onClick={() => openPanel('problems')}
         className={statusButtonClass(region)}
@@ -214,7 +219,7 @@ export function ProblemsStatusElement({ region }: StatusElementProps) {
         {totals.errors}
         <TriangleAlert className="size-3.5 shrink-0" />
         {totals.warnings}
-      </button>
+      </Button>
     </Tip>
   );
 }
@@ -238,7 +243,9 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
         <Tip content={item.tooltip ?? item.label}>
           <DropdownMenuTrigger
             render={
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={item.label}
                 className={`${statusButtonClass(region)} ${shed}`}
@@ -275,7 +282,9 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
         <Tip content={item.tooltip ?? item.label}>
           <PopoverTrigger
             render={
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={item.label}
                 className={`${statusButtonClass(region)} ${shed}`}
@@ -303,13 +312,15 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
             </dl>
           ) : null}
           {item.onSelect ? (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               onClick={item.onSelect}
               className="self-start rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-accent"
             >
               {item.tooltip ?? item.label}
-            </button>
+            </Button>
           ) : null}
         </PopoverContent>
       </Popover>
@@ -318,14 +329,16 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
   if (item.onSelect) {
     return (
       <Tip content={item.tooltip ?? item.label}>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={item.label}
           onClick={item.onSelect}
           className={`${statusButtonClass(region)} ${shed}`}
         >
           {label}
-        </button>
+        </Button>
       </Tip>
     );
   }
@@ -378,7 +391,9 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
       <Tip content={doNotDisturb ? 'Notifications (do not disturb)' : 'Notifications'}>
         <DropdownMenuTrigger
           render={
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
               className={`${statusButtonClass(region)} relative`}

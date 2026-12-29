@@ -7,6 +7,7 @@ import {
   getStraightPath,
 } from '@xyflow/react';
 import { useContext, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { type DEdge, EditorContext } from './diagram-types';
 
 export function DiagramEdgeView(props: EdgeProps<DEdge>) {
@@ -97,7 +98,9 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
                 }}
               />
             ) : (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={`Edit edge label: ${data?.label ?? ''}`}
                 className="cursor-text rounded bg-background/85 px-1.5 py-0.5 text-xs text-foreground"
@@ -114,7 +117,7 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
                 }}
               >
                 {data?.label}
-              </button>
+              </Button>
             )}
           </div>
         </EdgeLabelRenderer>

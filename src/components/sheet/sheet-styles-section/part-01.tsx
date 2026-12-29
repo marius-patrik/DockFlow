@@ -1,6 +1,7 @@
 /** Part 1 of 2 — split from ../sheet-styles-section.tsx; entry re-exports all parts. */
 import { type CSSProperties, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetFormatPatch } from '@/lib/sheet-format';
 import type { SheetCellStyle, SheetWorkbook } from '@/lib/sheet-model';
@@ -326,13 +327,27 @@ export function SheetStylesSection(props: Props) {
         ))}
       </select>
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" className={btnCls} onClick={() => applyStyle(styleName)}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => applyStyle(styleName)}
+        >
           {t('sheet.styles.applyStyle')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => setRefresh((n) => n + 1)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => setRefresh((n) => n + 1)}
+        >
           {t('sheet.styles.refresh', { defaultValue: 'Refresh gallery' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -344,8 +359,10 @@ export function SheetStylesSection(props: Props) {
           }
         >
           {t('sheet.styles.duplicate')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -355,7 +372,7 @@ export function SheetStylesSection(props: Props) {
           }
         >
           {t('sheet.styles.delete')}
-        </button>
+        </Button>
       </div>
       <StyleGallery
         categories={categories}
@@ -374,7 +391,9 @@ export function SheetStylesSection(props: Props) {
           aria-label={t('sheet.styles.newStyleName')}
           placeholder={t('sheet.styles.newStyleName')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -386,7 +405,7 @@ export function SheetStylesSection(props: Props) {
           }
         >
           {t('sheet.styles.newFromSelection')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>
         {t('sheet.styles.editTitle', { defaultValue: 'Create / modify style' })}
@@ -444,15 +463,19 @@ export function SheetStylesSection(props: Props) {
       </div>
       <div className="flex flex-wrap gap-1.5">
         {actions ? (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() => run((wb) => actions.upsert(wb, name, formFormat(), { locked, hidden }))}
           >
             {t('sheet.styles.save', { defaultValue: 'Save style' })}
-          </button>
+          </Button>
         ) : null}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -464,7 +487,7 @@ export function SheetStylesSection(props: Props) {
           }
         >
           {t('sheet.styles.fromSelection', { defaultValue: 'New from selection' })}
-        </button>
+        </Button>
       </div>
       <MergeControls
         onConflict={onConflict}
@@ -561,7 +584,9 @@ export function TableStyleControls({
       </select>
       <div className="flex flex-wrap gap-1.5">
         {optionToggles.map(({ key, label }) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={key}
             type="button"
             className={`${btnCls} ${options[key] ? 'bg-accent' : ''}`}
@@ -569,16 +594,18 @@ export function TableStyleControls({
             onClick={() => setOptions((prev) => ({ ...prev, [key]: !prev[key] }))}
           >
             {t(`sheet.styles.${label}`)}
-          </button>
+          </Button>
         ))}
       </div>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() => run((wb) => applyTableStyle(wb, range, tableStyleId, options))}
       >
         {t('sheet.styles.formatAsTable')}
-      </button>
+      </Button>
       <input
         className={inputCls}
         value={customName}
@@ -603,7 +630,9 @@ export function TableStyleControls({
         />
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -618,14 +647,16 @@ export function TableStyleControls({
           }
         >
           {t('sheet.styles.saveTableStyle')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => deleteTableStyle(wb, customName))}
         >
           {t('sheet.styles.deleteTableStyle')}
-        </button>
+        </Button>
       </div>
     </>
   );

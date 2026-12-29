@@ -132,7 +132,9 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
         aria-label={t('document.coverPage', 'Cover page')}
       >
         {COVER_TEMPLATES.map((template) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={template.id}
             type="button"
             role="option"
@@ -155,7 +157,7 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
             <span className="text-muted-foreground">
               {t('document.coverTemplateSample', 'Title · Author · Date')}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex flex-wrap items-end gap-2">
@@ -192,7 +194,10 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
             </Button>
           </>
         ) : null}
-        <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+        <span
+          className="mx-1 h-4 w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
+          aria-hidden
+        />
         <Button
           size="sm"
           variant="ghost"

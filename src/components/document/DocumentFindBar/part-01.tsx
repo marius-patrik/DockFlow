@@ -428,7 +428,9 @@ export function FindResults({ results, current, onJump }: FindResultsProps) {
       aria-label={t('document.findResults', 'Find results')}
     >
       {results.slice(0, 200).map((match, index) => (
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           key={`${match.from}-${match.to}-${match.text}`}
           type="button"
           role="option"
@@ -443,7 +445,7 @@ export function FindResults({ results, current, onJump }: FindResultsProps) {
             {match.snippet.found}
           </mark>
           <span className="text-muted-foreground">{match.snippet.after}</span>
-        </button>
+        </Button>
       ))}
       {results.length > 200 ? (
         <div className="px-1 text-xs text-muted-foreground">

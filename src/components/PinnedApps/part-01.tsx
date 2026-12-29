@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -315,7 +316,9 @@ export function PinnedAppButton({
   const attention = resolveDockAttention(useSetting<string>('general.pinnedDockAttention'));
   const [attentionRun, setAttentionRun] = useState(0);
   const button = (
-    <button
+    <Button
+      variant="plain"
+      size="none"
       type="button"
       {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
       {...dragProps}
@@ -368,7 +371,7 @@ export function PinnedAppButton({
           }}
         />
       ) : null}
-    </button>
+    </Button>
   );
   if (hover.mode === 'off' || tooltipsEnabled === false) {
     return (
@@ -435,7 +438,9 @@ export function PinnedAppButton({
             }
           >
             {card.actions.map((action, actionIndex) => (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={action.id}
                 type="button"
                 role="menuitem"
@@ -445,7 +450,7 @@ export function PinnedAppButton({
                 className="rounded-sm px-2 py-1 text-left text-sm hover:bg-accent hover:text-accent-foreground"
               >
                 {action.label}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -471,7 +476,9 @@ export function ExtraButton({
 }) {
   return (
     <Tip content={label} side={tooltipSide}>
-      <button
+      <Button
+        variant="ghost"
+        size="default"
         type="button"
         aria-label={label}
         onClick={onClick}
@@ -483,7 +490,7 @@ export function ExtraButton({
         }
       >
         {children}
-      </button>
+      </Button>
     </Tip>
   );
 }
@@ -544,7 +551,9 @@ export function RailOverflowMenu({
       <Tip content={label} side={menuSide}>
         <DropdownMenuTrigger
           render={
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               data-rail-overflow-button=""
               aria-label={label}
@@ -555,7 +564,7 @@ export function RailOverflowMenu({
               <span className="absolute top-1 right-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
                 {overflow.length}
               </span>
-            </button>
+            </Button>
           }
         />
       </Tip>

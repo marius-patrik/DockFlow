@@ -4,6 +4,7 @@ import { List, Workflow } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { detectShellKind } from '@/lib/detect-shell-kind';
 import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
@@ -128,7 +129,9 @@ function Ruler({
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">Ruler (in) — click adds a tab stop</span>
-      <button
+      <Button
+        variant="secondary"
+        size="sm"
         type="button"
         aria-label="Ruler: click to add tab stop"
         className="relative h-7 w-full rounded-sm border bg-muted/40"
@@ -185,7 +188,7 @@ function Ruler({
             </span>
           </Tip>
         ))}
-      </button>
+      </Button>
       {selected.tabStops.length > 0 && (
         <div className="flex flex-col gap-1">
           {selected.tabStops.map((stop, i) => (
@@ -225,14 +228,16 @@ function Ruler({
                 <option value="dash">------</option>
                 <option value="underscore">______</option>
               </select>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnClass}
                 aria-label={`Remove tab stop ${stop.posIn}in`}
                 onClick={() => onShape({ tabStops: selected.tabStops.filter((_, j) => j !== i) })}
               >
                 ✕
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -299,7 +304,9 @@ function SmartArtConvertBlock({
           {smartArtLayoutSelect(selected.smartArtLayout || 'basic-list', (layoutId) =>
             onShape({ smartArtLayout: layoutId }),
           )}
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={`${btnClass} inline-flex items-center gap-1`}
             onClick={() => {
@@ -309,7 +316,7 @@ function SmartArtConvertBlock({
           >
             <List className="size-(--icon-size-sm)" />
             {t('slide.convertSmartArtToText', 'Convert back to text')}
-          </button>
+          </Button>
         </div>
       ) : canConvertToSmartArt(selected) && smartArtPreview ? (
         <div className="flex flex-col gap-2">
@@ -359,7 +366,9 @@ function SmartArtConvertBlock({
                 count: smartArtPreview.skippedLines,
               })}`}
           </p>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={`${btnClass} inline-flex items-center gap-1`}
             onClick={() => {
@@ -369,7 +378,7 @@ function SmartArtConvertBlock({
           >
             <Workflow className="size-(--icon-size-sm)" />
             {t('slide.convertToSmartArt', 'Convert to SmartArt')}
-          </button>
+          </Button>
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
@@ -518,45 +527,55 @@ export function SlideParagraphSection({
       <h4 className="font-medium">{t('slide.paragraph', 'Paragraph')}</h4>
       <SmartArtConvertBlock selected={selected} onShape={onShape} />
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           type="button"
           className={selected.listType === 'bullet' ? activeBtn : btnClass}
           aria-pressed={selected.listType === 'bullet'}
           onClick={() => onShape(toggleListType(selected, 'bullet'))}
         >
           {t('slide.bullets', 'Bullets')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           type="button"
           className={selected.listType === 'number' ? activeBtn : btnClass}
           aria-pressed={selected.listType === 'number'}
           onClick={() => onShape(toggleListType(selected, 'number'))}
         >
           {t('slide.numbering', 'Numbering')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnClass}
           aria-label="Level: decrease list level"
           onClick={() => onShape({ listLevels: shiftListLevels(selected, allLines, -1) })}
         >
           ⇤ Level
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnClass}
           aria-label="Level: increase list level"
           onClick={() => onShape({ listLevels: shiftListLevels(selected, allLines, 1) })}
         >
           Level ⇥
-        </button>
+        </Button>
       </div>
       {markers && <p className="text-xs text-muted-foreground">Markers: {markers}</p>}
       {selected.listType === 'bullet' && (
         <>
           <fieldset className="flex flex-wrap gap-1" aria-label="Bullet gallery">
             {BULLET_GALLERY.map((bullet) => (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 key={bullet.id}
                 type="button"
                 className={selected.bulletChar === bullet.char ? activeBtn : btnClass}
@@ -564,7 +583,7 @@ export function SlideParagraphSection({
                 onClick={() => onShape({ bulletChar: bullet.char, bulletImageDataUrl: undefined })}
               >
                 {bullet.char}
-              </button>
+              </Button>
             ))}
           </fieldset>
           <div className="grid grid-cols-2 gap-2">
@@ -597,13 +616,15 @@ export function SlideParagraphSection({
                 value={selected.bulletColor || selected.color}
                 onChange={(c) => onShape({ bulletColor: c })}
               />
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnClass}
                 onClick={() => onShape({ bulletColor: '' })}
               >
                 Follow text
-              </button>
+              </Button>
             </div>
           </Field>
           <Field label="Picture bullet">
@@ -621,13 +642,15 @@ export function SlideParagraphSection({
             />
           </Field>
           {selected.bulletImageDataUrl && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               onClick={() => onShape({ bulletImageDataUrl: undefined })}
             >
               Remove picture bullet
-            </button>
+            </Button>
           )}
         </>
       )}
@@ -684,7 +707,9 @@ export function SlideParagraphSection({
             ['distributed', 'Distributed'],
           ] as [SlideShape['align'], string][]
         ).map(([align, label]) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={align}
             type="button"
             className={selected.align === align ? activeBtn : btnClass}
@@ -692,7 +717,7 @@ export function SlideParagraphSection({
             onClick={() => onShape({ align })}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </fieldset>
       <div className="grid grid-cols-2 gap-2">
@@ -768,9 +793,15 @@ export function SlideParagraphSection({
         </Field>
       </div>
       {dialogControls}
-      <button type="button" className={btnClass} onClick={() => setDialogOpen(true)}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={btnClass}
+        onClick={() => setDialogOpen(true)}
+      >
         {t('slide.paragraphDialog', 'Paragraph dialog…')}
-      </button>
+      </Button>
       {dialogOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
@@ -785,9 +816,15 @@ export function SlideParagraphSection({
               {selected.lineSpacingMode}
             </p>
             {dialogControls}
-            <button type="button" className={btnClass} onClick={() => setDialogOpen(false)}>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={btnClass}
+              onClick={() => setDialogOpen(false)}
+            >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       )}

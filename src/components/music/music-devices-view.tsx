@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { isWirelessOutput, type MusicDeviceKind } from '@/lib/music-devices';
 import { useTRPC } from '@/lib/trpc';
@@ -94,38 +95,46 @@ export function MusicDevicesView(props: {
         </p>
         <p className="text-lg text-muted-foreground">{props.nowArtist}</p>
         <div className="flex items-center gap-6">
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={t('music.previous')}
             className="rounded-full border p-6"
             onClick={props.onLocalPrevious}
           >
             <SkipBack className="size-10" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
+            size="default"
             type="button"
             aria-label={props.playing ? t('music.devicesPause') : t('music.devicesPlay')}
             className="rounded-full border bg-muted p-8"
             onClick={props.onLocalToggle}
           >
             {props.playing ? <Pause className="size-14" /> : <Play className="size-14" />}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={t('music.next')}
             className="rounded-full border p-6"
             onClick={props.onLocalNext}
           >
             <SkipForward className="size-10" />
-          </button>
+          </Button>
         </div>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded-md border px-4 py-2 text-base"
           onClick={() => setCarMode(false)}
         >
           {t('music.devicesExitCarMode')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -146,7 +155,9 @@ export function MusicDevicesView(props: {
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           />
         </label>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded-md border px-3 py-1.5 text-sm"
           onClick={() => {
@@ -155,14 +166,16 @@ export function MusicDevicesView(props: {
           }}
         >
           {t('music.devicesRename')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm"
           onClick={() => setCarMode(true)}
         >
           <Car className="size-4" /> {t('music.devicesCarMode')}
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -184,7 +197,9 @@ export function MusicDevicesView(props: {
                   {device.online ? t('music.devicesOnline') : t('music.devicesOffline')}
                 </span>
                 {!isThis && (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     aria-label={t('music.devicesForget')}
                     className="text-muted-foreground hover:text-foreground"
@@ -193,7 +208,7 @@ export function MusicDevicesView(props: {
                     }
                   >
                     <Trash2 className="size-4" />
-                  </button>
+                  </Button>
                 )}
               </div>
               <p className="mt-1 truncate text-sm text-muted-foreground">
@@ -209,30 +224,36 @@ export function MusicDevicesView(props: {
               </p>
               {!isThis && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     aria-label={t('music.previous')}
                     className="rounded-md border p-1.5"
                     onClick={() => send(device.deviceId, { type: 'previous' })}
                   >
                     <SkipBack className="size-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     aria-label={state.playing ? t('music.devicesPause') : t('music.devicesPlay')}
                     className="rounded-md border p-1.5"
                     onClick={() => send(device.deviceId, { type: 'toggle' })}
                   >
                     {state.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     aria-label={t('music.next')}
                     className="rounded-md border p-1.5"
                     onClick={() => send(device.deviceId, { type: 'next' })}
                   >
                     <SkipForward className="size-4" />
-                  </button>
+                  </Button>
                   <label className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Volume2 className="size-4" />
                     <input
@@ -249,20 +270,24 @@ export function MusicDevicesView(props: {
                       }
                     />
                   </label>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                     onClick={() => props.onTransfer(props.deviceId, device.deviceId)}
                   >
                     {t('music.devicesTransferTo')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                     onClick={() => props.onTransfer(device.deviceId, props.deviceId)}
                   >
                     {t('music.devicesTransferHere')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

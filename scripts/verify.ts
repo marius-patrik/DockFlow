@@ -52,7 +52,7 @@ function record(name: string, status: Status, detail = '') {
 async function run(
   name: string,
   cmd: string[],
-  opts: { timeoutMs?: number; cwd?: string } = {},
+  opts: { timeoutMs?: number; cwd?: string; echo?: RegExp } = {},
 ): Promise<boolean> {
   const started = Date.now();
   try {
@@ -71,6 +71,14 @@ async function run(
     const secs = ((Date.now() - started) / 1000).toFixed(1);
     if (code === 0) {
       record(name, 'pass', `${secs}s`);
+      // Report-only checks (latency: measure and report real
+      // numbers, no budget) echo their measured lines on pass too,
+      // so CI logs carry the numbers, not just the verdict.
+      if (opts.echo) {
+        for (const line of `${out}\n${err}`.split('\n')) {
+          if (opts.echo.test(line)) console.log(`    ${line}`);
+        }
+      }
       return true;
     }
     record(name, 'fail', `exit ${code}, ${secs}s`);
@@ -119,7 +127,10 @@ if (inSection('docs')) {
 const biome = path.join(root, 'node_modules/.bin/biome');
 if (inSection('code')) {
   await run('format check', [biome, 'format', '.']);
-  await run('lint', [biome, 'check', '.']);
+  // Identical to CI's Lint job: biome check + type-aware
+  // noFloatingPromises (biome.type-aware.json), one definition in
+  // package.json so local verify and CI cannot drift.
+  await run('lint', ['bun', 'run', 'lint']);
   await run('typecheck', ['bun', 'run', 'typecheck']);
 }
 
@@ -342,6 +353,7 @@ if (inSection('headless') && noHeadless) {
     // missing targets still fail).
     await run('headless latency check', ['bun', 'run', 'scripts/latency-check.ts'], {
       timeoutMs: 300_000,
+      echo: /^(ok\s|FAIL|load shell|latency-check:)/,
     });
     // Geometry assertions (STYLING-ENGINE §Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock

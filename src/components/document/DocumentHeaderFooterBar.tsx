@@ -151,7 +151,10 @@ export function DocumentHeaderFooterBar({
         {tabButton('header', t('document.header', 'Header'))}
         {tabButton('footer', t('document.footer', 'Footer'))}
         {tabButton('page-number', t('document.hfPageNumber', 'Page number'))}
-        <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+        <span
+          className="mx-1 h-4 w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
+          aria-hidden
+        />
         {variantButton('primary', t('document.hfPrimary', 'Primary'), true)}
         {variantButton('first', t('document.hfFirstPage', 'First page'), config.differentFirstPage)}
         {variantButton('even', t('document.hfEvenPage', 'Even pages'), config.differentOddEven)}
@@ -175,7 +178,9 @@ export function DocumentHeaderFooterBar({
             aria-label={t('document.hfPageNumber', 'Page number')}
           >
             {PAGE_NUMBER_GALLERY.map((entry) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={entry.id}
                 type="button"
                 role="option"
@@ -188,7 +193,7 @@ export function DocumentHeaderFooterBar({
                 onClick={() => apply(applyPageNumberGallery(config, entry.id))}
               >
                 {t(`document.hfGallery.${entry.id}`, entry.label)}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex flex-wrap items-end gap-3">
@@ -338,7 +343,9 @@ export function DocumentHeaderFooterBar({
             }
           >
             {gallery.map((entry) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={entry.id}
                 type="button"
                 role="option"
@@ -354,7 +361,7 @@ export function DocumentHeaderFooterBar({
                     .filter(Boolean)
                     .join(' · ') || '—'}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex flex-wrap items-end gap-2">

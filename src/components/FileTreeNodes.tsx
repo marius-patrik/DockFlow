@@ -1,17 +1,21 @@
+import { Button } from '@/components/ui/button';
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
  */
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
+import { Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
 import { ChunkedEntryList } from '@/components/chunked-list/chunked-entry-list';
+import { Tip } from '@/components/Tip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import { FolderTypeIcon } from '@/lib/file-icons';
+import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useTRPC } from '@/lib/trpc';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
@@ -50,6 +54,11 @@ export function DirectoryNode({
   expandMode,
   horizontalScrolling,
   labelPrefix,
+  showHidden = true,
+  hoverPreview = false,
+  inlineEditor = null,
+  favourites = [],
+  fileTags = {},
 }: {
   entry: FileEntry;
   depth: number;
@@ -73,6 +82,15 @@ export function DirectoryNode({
   horizontalScrolling: boolean;
   /** explorer.compactFolders: joined names of the chain above this row. */
   labelPrefix?: string | undefined;
+  showHidden?: boolean;
+  hoverPreview?: boolean;
+  inlineEditor?: {
+    renamePath?: string | undefined;
+    createParentPath?: string | undefined;
+    node: React.ReactNode;
+  } | null;
+  favourites?: readonly string[];
+  fileTags?: Record<string, string[]>;
 }) {
   const { i18n } = useTranslation();
   const trpc = useTRPC();
@@ -84,13 +102,19 @@ export function DirectoryNode({
   useEffect(() => {
     if (autoRevealPath?.startsWith(`${entry.path}/`)) setOpen(true);
   }, [autoRevealPath, entry.path]);
+  // Inline create inside this folder expands it so the editor shows.
+  const creatingHere = inlineEditor?.createParentPath === entry.path;
+  useEffect(() => {
+    if (creatingHere) setOpen(true);
+  }, [creatingHere]);
   const children = useQuery({
     ...trpc.files.list.queryOptions({ path: entry.path }),
     // Compact folders must read the chain before the row can render.
     enabled: open || compactFolders,
   });
   const visibleChildren = (children.data?.entries ?? []).filter(
-    (child) => !isExcludedPath(child.path, excludePatterns),
+    (child) =>
+      (showHidden || !child.name.startsWith('.')) && !isExcludedPath(child.path, excludePatterns),
   );
 
   // explorer.compactFolders: a lone child folder joins this row's label
@@ -117,6 +141,11 @@ export function DirectoryNode({
           expandMode={expandMode}
           horizontalScrolling={horizontalScrolling}
           labelPrefix={labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name}
+          showHidden={showHidden}
+          hoverPreview={hoverPreview}
+          inlineEditor={inlineEditor}
+          favourites={favourites}
+          fileTags={fileTags}
         />
       );
     }
@@ -127,92 +156,136 @@ export function DirectoryNode({
   const isDropTarget = dragAndDrop.dropTargetPath === entry.path;
   const doubleClickExpand = expandMode === 'doubleClick';
 
-  const row = (
-    <button
-      type="button"
-      data-explorer-path={entry.path}
-      data-explorer-name={entry.name}
-      {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
-      data-tree-row
-      data-drop-indicator={isDropTarget || undefined}
-      data-compact={compact || undefined}
-      draggable
-      onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
-      onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
-      onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
-      onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
-      onMouseEnter={() =>
-        intentPrefetch.schedule(`folder:${entry.path}`, () =>
-          queryClient.prefetchQuery(trpc.files.list.queryOptions({ path: entry.path })),
-        )
-      }
-      onMouseLeave={() => intentPrefetch.cancel(`folder:${entry.path}`)}
-      onFocus={() =>
-        intentPrefetch.schedule(`folder:${entry.path}`, () =>
-          queryClient.prefetchQuery(trpc.files.list.queryOptions({ path: entry.path })),
-        )
-      }
-      onBlur={() => intentPrefetch.cancel(`folder:${entry.path}`)}
-      onClick={() => onFocusEntry(entry)}
-      onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
-      aria-expanded={open}
-      aria-label={label}
-      data-compact-folder={labelPrefix ? '' : undefined}
-      className={cn(
-        'flex w-full min-w-0 items-center text-left hover:bg-accent',
-        isDropTarget && 'text-accent-foreground',
-      )}
-      style={{
-        paddingLeft: `${depth * treeIndent + 8}px`,
-        ...treeGuideStyle(depth, treeIndent, treeGuides),
-      }}
-    >
-      {/* Twistie always toggles on single click, even in doubleClick mode. */}
-      <span
-        aria-hidden
-        onClick={
-          doubleClickExpand
-            ? (event) => {
-                event.stopPropagation();
-                setOpen((value) => !value);
-              }
-            : undefined
+  const row =
+    inlineEditor?.renamePath === entry.path ? (
+      inlineEditor.node
+    ) : (
+      <Button
+        variant="row"
+        size="sm"
+        type="button"
+        data-explorer-path={entry.path}
+        data-explorer-name={entry.name}
+        {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
+        data-tree-row
+        data-drop-indicator={isDropTarget || undefined}
+        data-compact={compact || undefined}
+        draggable
+        onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
+        onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
+        onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
+        onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
+        onMouseEnter={() =>
+          intentPrefetch.schedule(`folder:${entry.path}`, () =>
+            queryClient.prefetchQuery(trpc.files.list.queryOptions({ path: entry.path })),
+          )
         }
-        onDoubleClick={doubleClickExpand ? (event) => event.stopPropagation() : undefined}
-        className="shrink-0"
+        onMouseLeave={() => intentPrefetch.cancel(`folder:${entry.path}`)}
+        onFocus={() =>
+          intentPrefetch.schedule(`folder:${entry.path}`, () =>
+            queryClient.prefetchQuery(trpc.files.list.queryOptions({ path: entry.path })),
+          )
+        }
+        onBlur={() => intentPrefetch.cancel(`folder:${entry.path}`)}
+        onClick={() => onFocusEntry(entry)}
+        onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
+        aria-expanded={open}
+        aria-label={label}
+        data-compact-folder={labelPrefix ? '' : undefined}
+        className={cn(
+          'flex w-full min-w-0 items-center text-left hover:bg-accent',
+          isDropTarget && 'text-accent-foreground',
+        )}
+        style={{
+          paddingLeft: `${depth * treeIndent + 8}px`,
+          ...treeGuideStyle(depth, treeIndent, treeGuides),
+        }}
       >
-        <ChevronRight
-          className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-        />
-      </span>
-      <FolderTypeIcon name={entry.name} open={open} />
-      <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
-        {label}
-      </span>
-      {entry.symlink ? (
+        {/* Twistie always toggles on single click, even in doubleClick mode. */}
         <span
-          role="img"
-          className="ml-auto shrink-0 text-mini text-muted-foreground"
-          aria-label="Symbolic link"
+          aria-hidden
+          onClick={
+            doubleClickExpand
+              ? (event) => {
+                  event.stopPropagation();
+                  setOpen((value) => !value);
+                }
+              : undefined
+          }
+          onDoubleClick={doubleClickExpand ? (event) => event.stopPropagation() : undefined}
+          className="shrink-0"
         >
-          ↗
+          <ChevronRight
+            className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
+          />
         </span>
-      ) : null}
-      {decoration ? (
-        <span
-          className="ml-auto shrink-0 font-mono text-mini"
-          style={{ color: GIT_DECORATION_COLORS[decoration] }}
-        >
-          {decoration}
+        <FolderTypeIcon name={entry.name} open={open} />
+        <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
+          {label}
         </span>
-      ) : null}
-    </button>
-  );
+        {favourites.includes(entry.path) ? (
+          <Star className="ml-auto size-3 shrink-0 fill-current text-warning" />
+        ) : null}
+        {(fileTags[entry.path] ?? []).map((tag) => (
+          <span
+            key={tag}
+            className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-mini text-accent-foreground"
+          >
+            {tag}
+          </span>
+        ))}
+        {entry.symlink ? (
+          <span
+            role="img"
+            className="ml-auto shrink-0 text-mini text-muted-foreground"
+            aria-label="Symbolic link"
+          >
+            ↗
+          </span>
+        ) : null}
+        {decoration ? (
+          <span
+            className="ml-auto shrink-0 font-mono text-mini"
+            style={{ color: GIT_DECORATION_COLORS[decoration] }}
+          >
+            {decoration}
+          </span>
+        ) : null}
+      </Button>
+    );
+  const displayRow =
+    hoverPreview && inlineEditor?.renamePath !== entry.path ? (
+      <Tip
+        side="right"
+        content={
+          <span className="grid gap-0.5">
+            {fileHoverPreviewLines(
+              {
+                ...entry,
+                gitStatus: decoration,
+                tags: fileTags[entry.path],
+                favourite: favourites.includes(entry.path),
+              },
+              i18n.language,
+            ).map((line) => (
+              <span key={line} className="break-all">
+                {line}
+              </span>
+            ))}
+          </span>
+        }
+      >
+        {row as React.ReactElement}
+      </Tip>
+    ) : (
+      row
+    );
+  const createNode = creatingHere ? inlineEditor?.node : null;
   const content = children.isPending ? (
     <Skeleton className="mx-2 my-1 h-4 w-1/2" />
   ) : children.isError ? (
     <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
-  ) : visibleChildren.length === 0 ? (
+  ) : visibleChildren.length === 0 && !createNode ? (
     <p
       className="py-1 text-xs text-muted-foreground"
       style={{ paddingLeft: `${depth * treeIndent + 36}px` }}
@@ -220,27 +293,30 @@ export function DirectoryNode({
       empty
     </p>
   ) : (
-    <ChunkedEntryList
-      items={groupNestedEntries(
-        sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
-        nestingPatterns,
-      )}
-      resetKey={entry.path}
-      renderItem={({ entry: child, nested }) => renderEntry(child, depth + 1, nested)}
-    />
+    <>
+      {createNode}
+      <ChunkedEntryList
+        items={groupNestedEntries(
+          sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
+          nestingPatterns,
+        )}
+        resetKey={entry.path}
+        renderItem={({ entry: child, nested }) => renderEntry(child, depth + 1, nested)}
+      />
+    </>
   );
 
   if (doubleClickExpand) {
     return (
       <div className="min-w-0">
-        {row}
+        {displayRow}
         {open ? content : null}
       </div>
     );
   }
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
-      <CollapsibleTrigger render={row} />
+      <CollapsibleTrigger render={displayRow as React.ReactElement} />
       <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
     </Collapsible>
   );

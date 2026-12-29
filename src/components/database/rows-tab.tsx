@@ -296,7 +296,9 @@ export function RowsTab({
           accessorKey: column.name,
           header: () => (
             <Tip content={`${column.type}${column.primaryKey ? ' · primary key' : ''}`}>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="flex items-center gap-1 font-medium hover:text-foreground"
                 onClick={() => {
@@ -320,7 +322,7 @@ export function RowsTab({
                 ) : (
                   <ArrowUpDown className="size-3 opacity-40" />
                 )}
-              </button>
+              </Button>
             </Tip>
           ),
           cell: ({ row }) => {
@@ -346,7 +348,9 @@ export function RowsTab({
             }
             return (
               <Tip content={formatValue(value)}>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   data-db-cell-value={value === null ? '' : formatValue(value)}
                   data-db-cell-column={column.name}
@@ -362,7 +366,7 @@ export function RowsTab({
                   }}
                 >
                   {formatValue(value)}
-                </button>
+                </Button>
               </Tip>
             );
           },

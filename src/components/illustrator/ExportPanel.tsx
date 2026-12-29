@@ -204,7 +204,9 @@ export function ExportPanel(props: ExportPanelProps) {
                         {t('vectorWeb.showFile')}
                       </label>
                       {batch.phase !== 'done' && batch.phase !== 'failed' && (
-                        <button
+                        <Button
+                          variant="plain"
+                          size="none"
                           type="button"
                           className="underline"
                           onClick={() =>
@@ -215,7 +217,7 @@ export function ExportPanel(props: ExportPanelProps) {
                           }
                         >
                           {t('vectorWeb.cancel')}
-                        </button>
+                        </Button>
                       )}
                     </span>
                   </p>
@@ -381,13 +383,15 @@ export function ExportPanel(props: ExportPanelProps) {
                   {field('W', String(Math.round(slice.width)), 'width', 'number')}
                   {field('H', String(Math.round(slice.height)), 'height', 'number')}
                 </div>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-xs underline"
                   onClick={() => commitSlice({ delete: true })}
                 >
                   {t('vectorWeb.deleteSlice')}
-                </button>
+                </Button>
               </div>
             </details>
           );
@@ -496,7 +500,9 @@ export function ExportPanel(props: ExportPanelProps) {
               {entry.kind} · {entry.filenames.length} file(s) ·{' '}
               {(entry.totalBytes / 1024).toFixed(1)} kB
             </span>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="underline"
               onClick={() =>
@@ -512,7 +518,7 @@ export function ExportPanel(props: ExportPanelProps) {
               }
             >
               Re-export
-            </button>
+            </Button>
           </p>
         ))}
         {report.length > 0 && (

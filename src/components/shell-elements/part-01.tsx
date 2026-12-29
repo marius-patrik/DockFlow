@@ -696,7 +696,9 @@ export function DbHealthElement({ region }: ShellElementProps) {
     refetchInterval: 15_000,
   });
   return (
-    <button
+    <Button
+      variant="plain"
+      size="none"
       type="button"
       onClick={() => openPanel('data')}
       className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap hover:text-foreground ${
@@ -709,7 +711,7 @@ export function DbHealthElement({ region }: ShellElementProps) {
         : health.data
           ? `database: ${health.data.database}`
           : 'checking…'}
-    </button>
+    </Button>
   );
 }
 

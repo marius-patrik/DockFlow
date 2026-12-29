@@ -2,6 +2,7 @@
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { filterExplicit } from '@/lib/music-settings';
@@ -129,14 +130,18 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
         <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Sparkles className="size-4" />
           <span>{t('music.smartLive')}</span>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="text-xs underline"
             onClick={() => setSmartBuilder(activePlaylist.id)}
           >
             {t('music.smartEditRules')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="text-xs underline"
             onClick={() =>
@@ -147,7 +152,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
             }
           >
             {t('music.smartSnapshot')}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -205,7 +210,9 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
       {activePlaylist && (
         <div className="mb-4 flex gap-2">
           {(['m3u8', 'csv', 'json'] as const).map((format) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={format}
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
@@ -217,7 +224,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
               }
             >
               {t('music.exportPlaylist')} .{format}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -263,7 +270,9 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 </p>
               </div>
               {track.previewUrl && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label="Play preview"
                   onClick={() =>
@@ -276,24 +285,30 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                   }
                 >
                   <Play className="size-4" />
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label="Lyrics"
                 className="text-xs underline"
                 onClick={() => setLyricsFor({ artist: track.artist, title: track.title })}
               >
                 Lyrics
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label="Match on YouTube"
                 onClick={() => setYoutubeFor({ artist: track.artist, title: track.title })}
               >
                 <MonitorPlay className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.addToQueue')}
                 onClick={() =>
@@ -311,8 +326,10 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 }
               >
                 <ListPlus className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label="Add to library"
                 onClick={() =>
@@ -337,7 +354,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 }
               >
                 <Plus className="size-4" />
-              </button>
+              </Button>
             </div>
           ))}
       </div>
@@ -360,9 +377,15 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
               <a href={candidate.url} target="_blank" rel="noreferrer" className="underline">
                 Open
               </a>
-              <button type="button" className="underline" onClick={() => setLink(candidate.url)}>
+              <Button
+                variant="plain"
+                size="none"
+                type="button"
+                className="underline"
+                onClick={() => setLink(candidate.url)}
+              >
                 Import
-              </button>
+              </Button>
             </div>
           ))}
         </section>
@@ -377,7 +400,9 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
           {lyrics.data?.synced ? (
             <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
               {parseSyncedLyrics(lyrics.data.synced).map((line, index, lines) => (
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   key={`${line.atMs}-${line.text}`}
                   type="button"
                   className={`text-left text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
@@ -386,7 +411,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                   }}
                 >
                   {line.text || '♪'}
-                </button>
+                </Button>
               ))}
             </div>
           ) : lyrics.data?.plain ? (

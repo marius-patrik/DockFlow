@@ -185,7 +185,9 @@ export function MaterialProperties({
                 index === activeIndex ? 'border-primary' : 'border-border'
               }`}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 onClick={() => onSlot('setActive', index)}
@@ -196,7 +198,7 @@ export function MaterialProperties({
                 />
                 {slotMaterial?.name ?? '(empty slot)'}
                 <span className="text-muted-foreground"> · {faceCount} faces</span>
-              </button>
+              </Button>
               <Button size="sm" variant="ghost" onClick={() => onSlot('moveUp', index)}>
                 ↑
               </Button>

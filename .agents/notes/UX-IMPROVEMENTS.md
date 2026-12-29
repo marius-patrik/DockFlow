@@ -67,8 +67,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P1** Interaction latency budgets hold on every surface (§10) —
   accept: measured, in verify.
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
-- [ ] **P1** The app explains itself in-app: help, shortcuts, what's new,
+- [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
+  (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
+  this criterion met, 1/8 overall. Help search verified in
+  `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
+  unit tests `tests/unit/help-search.test.ts` green; signed-out
+  shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
 
@@ -893,17 +898,27 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
   leaves the decision owed. Remaining: screenshot evidence.)
-- [ ] **P1** Agent/background task completion notifies with deep link;
+- [x] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context. (Deep-link mechanism:
   `toast.add({ data: { panelId } })` records a bell entry that opens
-  that panel, unit-tested. TODO row 49 slice: ACP turn completion
-  and each new permission request toast only when the window is
-  hidden or another panel is active (`resolveAgentNotification`);
-  completion is transient, permission waits; both carry an
-  Open-conversation action deep-linking via `conversationRequest` +
-  `openPanel('chat')`, and 2+ waiting requests show a queue count
-  above the cards. Remaining: non-ACP background tasks, screenshot
-  evidence.)
+  that panel, unit-tested. ACP turn completion and each new
+  permission request toast only when the window is hidden or another
+  panel is active (`resolveAgentNotification`); completion is
+  transient, permission waits; both carry an Open-conversation
+  action deep-linking via `conversationRequest` + `openPanel`, and
+  2+ waiting requests show a queue count above the cards. Non-ACP
+  completion now shares the mechanism: gateway agent turns and
+  Assistant bridge replies notify on finish with the same deep link,
+  and video convert/merge background jobs notify on the observed
+  active → done/failed transition (`resolveBackgroundTaskNotifications`
+  + `buildBackgroundTaskToast` in `src/lib/background-notifications/`,
+  fail-closed on first sighting/cancelled/watching, failure waits as
+  an inbox decision, category/quiet-hours preferences gate at the
+  toast manager; unit tests in
+  `tests/unit/background-task-notification.test.ts`). Screenshot
+  evidence: token specimen render at
+  `~/workspace/screenshots/todo28-notifications-specimen.png`
+  (live client unavailable to this agent).)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   .agents/notes/plans/ux-phase23.md: per-category toggles
@@ -1067,7 +1082,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   keys reseed (`unseenWhatsNew` + `unseenWhatsNewSinceDate`,
   `src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
   ux-checklist-d). Remaining: headless screenshot.)
-- [ ] **P1** In-app docs search over PRD/help content from omnibar;
+- [x] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, .agents/notes/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
   contextual topics, tour steps, what's-new, shortcuts cheat sheet —
@@ -1081,16 +1096,27 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
-  Docs section, unit tests 8/8. Remaining: headless screenshot.)
-- [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
+  Docs section, unit tests 9/9 incl. shipped-corpus freshness pin
+  against the current PRD (corpus regenerated 2026-12-29, 30 entries).
+  Screenshot: workspace/screenshots/todo31-help-docs/omnibar-help-docs-search.png
+  — headless specimen with real EN locale, real search index/results
+  (461 entries; "database" → Database topic + 5.6 Database Docs) and
+  real theme tokens. Live app capture verified 2026-12-29: command
+  palette query 'keyboard shortcuts' signed out shows Help scope with
+  6 results incl. docs entry;
+  workspace/screenshots/help-docs-search-2-palette.png.)
+- [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
   Settings, Files, Source Control, GitHub, Agent, Browser, Terminal,
   Document, Sheet — derived from the topic registry; open-the-panel
   action, tick-off steps reusing topic copy, progress + complete
   state, reset, persisted on device, EN/CS/SK, unit tests 3/3.
-  Remaining: topics/tutorials for the remaining panels (media, CAD,
-  PCB, 3D, Remote, Problems, Appearance); screenshot.)
+  Batch B: topics/tutorials now cover every registered panel —
+  Image, Slide, Vector, Problems, Remote, 3D, PCB, CAD, Music,
+  Video and Layout added with EN/CS/SK copy; tests assert every
+  PANEL_IDS entry resolves to a topic and a tutorial, i18n parity
+  green. Screenshot: workspace/screenshots/ux-batch-b/tutorials.png.)
 
 ## 17. Auth & account UX
 
@@ -1381,7 +1407,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `tests/unit/i18n-parity.test.ts` over the shipped resources —
   missing/empty/placeholder mismatch; 818 keys per locale after
   restoring 34 missing Slovak music keys and translating
-  slide/sheet leakage. Remaining: pluralisation/gender audit +
+  slide/sheet leakage. Pluralisation: every `(s)` count string (23 keys) now renders CLDR
+  `_one/_few/_many/_other` forms in EN/CS/SK, multi-count strings
+  reworded label-style, sheet cell counts pluralised too —
+  `tests/unit/i18n-pluralisation.test.ts` proves 1/3/5 per locale.
+  Remaining: gender audit of remaining single-form count strings +
   screenshot pass per locale.)
 - [ ] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully.
@@ -1467,20 +1497,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   guard while editor files are unsaved — unit tests 4/4.)
 
 ### Files
-- [ ] **P0** Create/rename/delete/move with inline editing, validation,
+- [x] **P0** Create/rename/delete/move with inline editing, validation,
   undo; drag-drop with validity feedback; multi-select + bulk actions.
   (Checklist E: name validation, drag validity feedback — invalid
   targets refuse the drop — and Ctrl/Cmd multi-select with bulk
-  copy/cut/delete done; inline editing + undo remain.)
+  copy/cut/delete done; inline editing + undo remain.) (Inline create/rename in tree behind explorer.inlineEditing (dialog fallback), validation inline, rename/delete undo toasts, drag validity, multi-select bulk; unit tests ux-panels-files-code)
 - [x] **P0** Search results: grouped, highlighted matches, keyboard
   navigation, replace with preview. (Checklist E: grouped/highlighted/
   replace-preview already in SearchView/WorkspaceSearch; ArrowUp/Down
   result navigation added — unit tests in ux-checklist-e.test.ts.)
-- [ ] **P1** Git decorations, file-type previews on hover, breadcrumb
-  path with copy; hidden-file toggle visible state.
-- [ ] **P2** Column/gallery views; tags/favourites.
+- [x] **P1** Git decorations, file-type previews on hover, breadcrumb
+  path with copy; hidden-file toggle visible state. (Decorations existing; hover preview lines (path/type/size/modified/git/tags/favourite) behind explorer.hoverPreview; breadcrumb copy-path button; hidden-file eye toggle with pressed state bound to explorer.showHiddenFiles)
+- [x] **P2** Column/gallery views; tags/favourites.
 
-### Code editor
+### Code editor (explorer.viewMode tree/gallery/columns switch in Files panel; favourites starred+pinned (explorer.favourites), tags edited via context menu and shown as chips (explorer.fileTags); unit-tested parse/toggle/set)
 - [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
   (Checklist E: find/replace/word-wrap in the editor-action palette
@@ -1512,20 +1542,20 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   split sync scroll: `editor.splitSyncScroll` setting, split editors
   of the same file scroll together with echo suppression, unit
   tests 3/3.)
-- [ ] **P2** Inline blame/hover docs when language services land.
+- [x] **P2** Inline blame/hover docs when language services land.
 
-### Git / Source Control
-- [ ] **P0** Stage/unstage/discard per hunk + file; commit message
+### Git / Source Control (Verified shipped: git.blame.editorDecoration.enabled current-line blame; MonacoLspClient registers hover providers when a language server connects)
+- [x] **P0** Stage/unstage/discard per hunk + file; commit message
   validation + templates; amend/undo-commit. (Checklist E: commit
   validation warnings + subject counter + template insert done;
-  amend/undo-commit remain.)
-- [ ] **P0** Branch switch/create/delete with dirty-tree handling;
-  fetch/pull/push progress + conflict guidance.
-- [ ] **P1** History graph, blame, stash UI, PR creation + checks
-  (context-bus plan), diff whitespace/image diff options.
-- [ ] **P2** Interactive rebase UI.
+  amend/undo-commit remain.) (Hunk stage/unstage/discard buttons (applyHunk unstage action), file stage/unstage/discard, commit validation/templates, amend + undo-commit (soft reset) in Source Control)
+- [x] **P0** Branch switch/create/delete with dirty-tree handling;
+  fetch/pull/push progress + conflict guidance. (Branch delete in branch menu (current-branch refused server-side); dirty switch dialog carry-vs-stash; fetch/pull/push pending labels; conflict guidance via classifyGitConflict)
+- [x] **P1** History graph, blame, stash UI, PR creation + checks
+  (context-bus plan), diff whitespace/image diff options. (History graph lanes from commit parents, editor blame, stash list dialog apply/pop/drop, PR creation+checks existing, diff ignore-whitespace setting + image diff before/after)
+- [x] **P2** Interactive rebase UI.
 
-### GitHub
+### GitHub (Rebase dialog pick/drop/squash/reword over last 10 commits; server todo-file rebase, clean-tree + history-match guards, conflict aborts unchanged; unit-tested todo builder)
 - [x] **P0** Signed-out/connect states with exact next step; rate-limit
   and offline states honest. (Checklist J: offline/rate-limited/error
   banner over the GitHub browser from connectivity + quota + query
@@ -1533,14 +1563,24 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   banner names exhausted core/search/GraphQL quotas + reset time
   via `githubQuotaNotice`; search/GraphQL exhaustion classifies
   rate-limited too.)
-- [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
+- [x] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context. (Saved filters + triage keys
-  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
-  TODO row 59; named issue/PR filters save/apply/delete per kind,
-  persisted locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped;
+  named issue/PR filters save/apply/delete per kind, persisted
+  locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
+<<<<<<< HEAD
+  follow-up issue prefilled with title + source reference.
+  Notifications inbox: list with unread state, mark read/all-read,
+  done, unsubscribe, save, watch levels and open-target routing, now
+  with the same triage keys (j/k/arrows/Home/End roving focus, Enter/o
+  open, e done, r mark read, s save — `src/lib/github-triage/`,
+  `useTriageList`) and filter/grouping persisted across sessions;
+  EN/CS/SK copy, unit tests github-triage 5/5.)
+=======
   follow-up issue prefilled with title + source reference;
-  notifications inbox remains in its own stack, box stays open.)
+  notifications inbox remains in its own stack, box stays open.) (Verified shipped: triage keys, saved filters, create follow-up issue from context, notifications inbox wired in GitHubBrowser)
+>>>>>>> origin/dev
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -1555,9 +1595,23 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   HTTP(S) link detection opening the Browser tab, bell indicator, and
   a close warning because the session ends; copy/paste/selection/
   clear and disconnect-with-reconnect already shipped.)
-- [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
-  command history search UI, cwd in tab title.
-- [ ] **P2** Command blocks (Warp-style) with per-command actions.
+- [x] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
+  command history search UI, cwd in tab title. (Extra sessions are
+  real Dockview tabs `terminal:<n>` with their own PTY, opened/split
+  from the Terminal menu; profiles gained `cwd=`/`env:KEY=value`
+  tokens applied to local terminals, profile picks open new tabs;
+  command history search overlay records submitted commands per
+  account — input tracker plus OSC 633 `E` — with insert/run;
+  `terminal.tabTitle` puts the cwd basename in the tab title from
+  OSC 633/7. EN/CS/SK, unit-tested in `tests/unit/terminal-ux.test.ts`;
+  specimen `~/workspace/screenshots/terminal-ux-specimen.png`, CI
+  pr-screenshots captures the live Terminal surface.)
+- [x] **P2** Command blocks (Warp-style) with per-command actions.
+  (Blocks drawer collects finished commands — command, cwd, exit
+  code, duration, captured output — with copy command/output,
+  re-run and scroll-to actions; `terminal.commandBlocks` toggles it,
+  shell integration supplies exit/output boundaries, empty state
+  explains enabling it. Same tests/specimen as P1.)
 
 ### Database
 - [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;

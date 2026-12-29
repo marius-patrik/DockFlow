@@ -142,7 +142,9 @@ function TreeNode({
     const viewed =
       states[node.file.filename] === 'VIEWED' || states[node.file.filename] === 'DISMISSED';
     return (
-      <button
+      <Button
+        variant="secondary"
+        size="sm"
         type="button"
         onClick={() => onSelect(node.file?.filename ?? node.path)}
         aria-current={selected === node.file.filename || undefined}
@@ -161,12 +163,14 @@ function TreeNode({
           <span className="text-success">+{node.file.additions}</span>{' '}
           <span className="text-destructive">−{node.file.deletions}</span>
         </span>
-      </button>
+      </Button>
     );
   }
   return (
     <div>
-      <button
+      <Button
+        variant="row"
+        size="sm"
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -184,7 +188,7 @@ function TreeNode({
           <span className="text-success">+{node.additions}</span>{' '}
           <span className="text-destructive">−{node.deletions}</span>
         </span>
-      </button>
+      </Button>
       {open
         ? node.children.map((child) => (
             <TreeNode
@@ -255,7 +259,9 @@ export function PrFiles({
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex overflow-hidden rounded-md border border-border">
           {(['unified', 'split'] as const).map((value) => (
-            <button
+            <Button
+              variant="secondary"
+              size="default"
               key={value}
               type="button"
               aria-pressed={mode === value}
@@ -263,7 +269,7 @@ export function PrFiles({
               className={cn('px-2 py-1 hover:bg-accent', mode === value && 'bg-accent font-medium')}
             >
               {t(`repository.prFiles.${value}`)}
-            </button>
+            </Button>
           ))}
         </span>
         <label className="inline-flex items-center gap-1.5">
@@ -332,7 +338,9 @@ export function PrFiles({
                 className="grid min-w-0 gap-0 overflow-hidden rounded-md border border-border"
               >
                 <div className="flex min-w-0 items-center gap-2 border-b border-border bg-muted/40 px-3 py-1.5 text-xs">
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     aria-expanded={!isCollapsed}
                     aria-label={t(
@@ -351,7 +359,7 @@ export function PrFiles({
                     ) : (
                       <ChevronDown className="size-3.5" />
                     )}
-                  </button>
+                  </Button>
                   <FileDiff className="size-3.5 shrink-0" />
                   <span className="min-w-0 truncate font-mono">{file.filename}</span>
                   <Badge variant="outline">{prFileStatusLabel(t, file.status)}</Badge>

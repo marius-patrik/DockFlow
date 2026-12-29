@@ -2,6 +2,7 @@
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { ctxAttrs } from '@/lib/context-target';
@@ -59,9 +60,15 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           placeholder="Search any song or artist…"
           className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
-        <button type="submit" className="rounded-md border px-2" aria-label="Search">
+        <Button
+          variant="plain"
+          size="none"
+          type="submit"
+          className="rounded-md border px-2"
+          aria-label="Search"
+        >
           <Search className="size-4" />
-        </button>
+        </Button>
       </form>
 
       <div className="rounded-md border p-2">
@@ -82,7 +89,9 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           />
           I have the right to download and import this content.
         </label>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           disabled={!link || !attested || acquire.isPending}
           className="mt-2 flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -100,7 +109,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           }
         >
           <Download className="size-4" /> {acquire.isPending ? 'Downloading…' : 'Download + import'}
-        </button>
+        </Button>
         {acquire.isPending ? (
           <HonestProgress className="mt-2" stage="Downloading and importing…" />
         ) : null}
@@ -112,14 +121,16 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
         </p>
         <div className="flex gap-2 text-sm">
           {(['server', 'client'] as const).map((value) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={value}
               type="button"
               onClick={() => setResidency(value)}
               className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 ${residency === value ? 'bg-muted font-medium' : ''}`}
             >
               {value === 'server' ? 'Keep in DB' : 'Keep on this device'}
-            </button>
+            </Button>
           ))}
         </div>
         <input
@@ -130,13 +141,15 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           hidden
           onChange={(event) => void importFiles(event.target.files)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="mt-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           onClick={() => fileRef.current?.click()}
         >
           Choose audio files…
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-1">
@@ -145,26 +158,30 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           .filter((section) => section.visible)
           .map((section) => section.id as MusicSidebarSection)
           .map((section) => (
-            <button
+            <Button
+              variant="secondary"
+              size="default"
               key={section}
               type="button"
               onClick={() => setView(section)}
               className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
             >
               {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
-            </button>
+            </Button>
           ))}
       </div>
 
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{t('music.playlists')}</p>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 text-xs underline"
           onClick={() => setView('queue')}
         >
           <ListMusic className="size-4" /> {t('music.queue')} ({queue.items.length})
-        </button>
+        </Button>
       </div>
       <form
         className="flex gap-2"
@@ -188,15 +205,23 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           placeholder={t('music.newPlaylist')}
           className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
-        <button type="submit" className="rounded-md border px-2" aria-label={t('music.create')}>
+        <Button
+          variant="plain"
+          size="none"
+          type="submit"
+          className="rounded-md border px-2"
+          aria-label={t('music.create')}
+        >
           <Plus className="size-4" />
-        </button>
+        </Button>
       </form>
       <div className="flex flex-col gap-1">
         {(playlists.data ?? []).map((playlist) => {
           const ids = Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
           return (
-            <button
+            <Button
+              variant="secondary"
+              size="default"
               key={playlist.id}
               type="button"
               {...ctxAttrs(
@@ -226,13 +251,15 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               )}
               <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
               <span className="text-xs text-muted-foreground">{ids.length}</span>
-            </button>
+            </Button>
           );
         })}
         {playlists.data?.length === 0 && (
           <p className="text-sm text-muted-foreground">{t('music.noPlaylists')}</p>
         )}
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           onClick={() => setSmartBuilder('new')}
           className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
@@ -240,7 +267,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           <Sparkles className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{t('music.smartPlaylist')}</span>
           <Plus className="size-4" />
-        </button>
+        </Button>
         <MusicSmartPlaylistTemplates
           onCreate={(templateId, name) =>
             createSmartPlaylist.mutate(
