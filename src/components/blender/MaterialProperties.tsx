@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { RequiredMark } from '@/components/FormErrorSummary';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -149,7 +151,9 @@ export function MaterialProperties({
   onBake,
   onBakeAll,
 }: Props) {
+  const { t } = useTranslation();
   const [libraryName, setLibraryName] = useState('');
+  const [libraryError, setLibraryError] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const libraryId = useId();
   const materials = normalizeMaterials(document);
@@ -225,12 +229,18 @@ export function MaterialProperties({
       </div>
       <label htmlFor={libraryId} className="block text-xs text-muted-foreground">
         Material library
+        <RequiredMark />
         <span className="flex gap-1">
           <select
             id={libraryId}
             className={selectClass}
+            aria-required
+            aria-invalid={libraryError ? true : undefined}
             value={libraryName}
-            onChange={(e) => setLibraryName(e.target.value)}
+            onChange={(e) => {
+              setLibraryName(e.target.value);
+              setLibraryError('');
+            }}
           >
             <option value="">Choose a preset…</option>
             {materialLibrary().map((entry) => (
@@ -242,12 +252,23 @@ export function MaterialProperties({
           <Button
             size="sm"
             variant="outline"
-            disabled={!libraryName}
-            onClick={() => onCreate(libraryName)}
+            onClick={() => {
+              if (!libraryName) {
+                setLibraryError(t('materialPresetRequired'));
+                document.getElementById(libraryId)?.focus();
+                return;
+              }
+              onCreate(libraryName);
+            }}
           >
             Add
           </Button>
         </span>
+        {libraryError ? (
+          <span role="alert" className="block text-destructive">
+            {libraryError}
+          </span>
+        ) : null}
       </label>
 
       {activeSlot && (

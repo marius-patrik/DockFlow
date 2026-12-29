@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,12 +24,15 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { writeClipboardText } from '@/lib/clipboard';
+import { gistDraftErrors } from '@/lib/github-gist-draft-errors';
 import type { GitHubRoute } from '@/lib/github-route';
+import { suggestFileName } from '@/lib/smart-defaults/suggest-file-name';
 import { useTRPC } from '@/lib/trpc';
 import {
   CommentCard,
@@ -61,9 +65,11 @@ function newDraft(filename = '', content = '', original: string | null = null): 
 function FilesEditor({
   files,
   onChange,
+  errors = [],
 }: {
   files: FileDraft[];
   onChange: (files: FileDraft[]) => void;
+  errors?: ReturnType<typeof gistDraftErrors>;
 }) {
   const { t } = useTranslation();
   const update = (key: string, patch: Partial<FileDraft>) =>
@@ -72,8 +78,14 @@ function FilesEditor({
     <div className="grid gap-2">
       {files.map((file) => (
         <div key={file.key} className="grid gap-1.5 rounded-md border border-border p-2">
+          <Label htmlFor={`gist-filename-${file.key}`} className="text-xs">
+            {t('repository.gist.filename')}
+            <RequiredMark />
+          </Label>
           <span className="flex min-w-0 items-center gap-1.5">
             <Input
+              id={`gist-filename-${file.key}`}
+              aria-required
               value={file.filename}
               disabled={file.original !== null || file.removed}
               onChange={(event) => update(file.key, { filename: event.target.value })}
@@ -97,17 +109,39 @@ function FilesEditor({
               {file.removed ? t('repository.gist.undo') : t('repository.gist.remove')}
             </Button>
           </span>
+          {errors
+            .filter((error) => error.fieldId === `gist-filename-${file.key}`)
+            .map((error) => (
+              <p key={error.fieldId} role="alert" className="text-xs text-destructive">
+                {error.message}
+              </p>
+            ))}
           {!file.removed ? (
-            <Textarea
-              value={file.content}
+            <>
+              <Label htmlFor={`gist-content-${file.key}`} className="text-xs">
+                {t('repository.gist.fileContent')}
+                <RequiredMark />
+              </Label>
+              <Textarea
+                id={`gist-content-${file.key}`}
+                aria-required
+                value={file.content}
               onChange={(event) => update(file.key, { content: event.target.value })}
               placeholder={t('repository.gist.fileContent')}
               aria-label={t('repository.gist.contentOf', {
                 filename: file.filename || t('repository.gist.newFile'),
               })}
-              rows={6}
-              className="min-w-0 font-mono text-xs"
-            />
+                rows={6}
+                className="min-w-0 font-mono text-xs"
+              />
+              {errors
+                .filter((error) => error.fieldId === `gist-content-${file.key}`)
+                .map((error) => (
+                  <p key={error.fieldId} role="alert" className="text-xs text-destructive">
+                    {error.message}
+                  </p>
+                ))}
+            </>
           ) : null}
         </div>
       ))}
@@ -115,7 +149,16 @@ function FilesEditor({
         size="sm"
         variant="outline"
         className="h-7 justify-self-start"
-        onClick={() => onChange([...files, newDraft()])}
+        onClick={() =>
+          onChange([
+            ...files,
+            newDraft(
+              suggestFileName({
+                siblings: files.map((file) => ({ name: file.filename, type: 'file' as const })),
+              }),
+            ),
+          ])
+        }
       >
         <Plus className="size-3.5" /> {t('repository.gist.addFile')}
       </Button>
@@ -138,6 +181,7 @@ function CreateGistDialog({
   const [description, setDescription] = useState('');
   const [isPublic, setIsPublic] = useState(true);
   const [files, setFiles] = useState<FileDraft[]>(() => [newDraft()]);
+  const [errors, setErrors] = useState<ReturnType<typeof gistDraftErrors>>([]);
   const create = useMutation(
     trpc.integrations.githubCreateGist.mutationOptions({
       onSuccess: (data) => {
@@ -149,10 +193,27 @@ function CreateGistDialog({
       onError: githubErrorToast(t('repository.gist.couldNotCreate')),
     }),
   );
-  const valid =
-    files.length > 0 &&
-    files.every((file) => file.filename.trim() && file.content.trim()) &&
-    new Set(files.map((file) => file.filename.trim())).size === files.length;
+  const submit = () => {
+    const nextErrors = gistDraftErrors(files, {
+      filenameLabel: t('repository.gist.filename'),
+      contentLabel: t('repository.gist.fileContent'),
+      required: t('formFieldRequired'),
+      duplicate: t('repository.gist.duplicateFilename'),
+    });
+    setErrors(nextErrors);
+    if (nextErrors[0]) {
+      focusFormField(nextErrors[0].fieldId);
+      return;
+    }
+    create.mutate({
+      description: description.trim(),
+      public: isPublic,
+      files: files.map((file) => ({
+        filename: file.filename.trim(),
+        content: file.content,
+      })),
+    });
+  };
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
@@ -160,13 +221,19 @@ function CreateGistDialog({
           <DialogTitle>{t('repository.gist.newGist')}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
-          <Input
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder={t('repository.gist.descriptionOptional')}
-            aria-label={t('repository.description')}
-          />
-          <FilesEditor files={files} onChange={setFiles} />
+          <FormErrorSummary errors={errors} />
+          <div className="grid gap-1">
+            <Label htmlFor="gist-description" className="text-xs">
+              {t('repository.description')} ({t('formOptional')})
+            </Label>
+            <Input
+              id="gist-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder={t('repository.gist.descriptionOptional')}
+            />
+          </div>
+          <FilesEditor files={files} onChange={setFiles} errors={errors} />
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <input
               type="checkbox"
@@ -180,19 +247,7 @@ function CreateGistDialog({
           <Button variant="outline" onClick={onClose}>
             {t('repository.cancel')}
           </Button>
-          <Button
-            disabled={!valid || create.isPending}
-            onClick={() =>
-              create.mutate({
-                description: description.trim(),
-                public: isPublic,
-                files: files.map((file) => ({
-                  filename: file.filename.trim(),
-                  content: file.content,
-                })),
-              })
-            }
-          >
+          <Button disabled={create.isPending} onClick={submit}>
             {create.isPending
               ? t('repository.creating')
               : isPublic
@@ -347,6 +402,7 @@ export function GistDetail({
   const [editing, setEditing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [draftDescription, setDraftDescription] = useState('');
+  const [draftErrors, setDraftErrors] = useState<ReturnType<typeof gistDraftErrors>>([]);
   const [draftFiles, setDraftFiles] = useState<FileDraft[]>([]);
   const gist = useQuery(trpc.integrations.githubGist.queryOptions({ id }));
 
@@ -421,9 +477,27 @@ export function GistDetail({
     );
     setEditing(true);
   };
-  const draftValid =
-    draftFiles.some((file) => !file.removed) &&
-    draftFiles.every((file) => file.removed || (file.filename.trim() && file.content.trim()));
+  const saveDraft = () => {
+    const nextErrors = gistDraftErrors(draftFiles, {
+      filenameLabel: t('repository.gist.filename'),
+      contentLabel: t('repository.gist.fileContent'),
+      required: t('formFieldRequired'),
+      duplicate: t('repository.gist.duplicateFilename'),
+    });
+    setDraftErrors(nextErrors);
+    if (nextErrors[0]) {
+      focusFormField(nextErrors[0].fieldId);
+      return;
+    }
+    update.mutate({
+      id,
+      description: draftDescription.trim(),
+      files: draftFiles.map((file) => ({
+        filename: file.original ?? file.filename.trim(),
+        content: file.removed ? null : file.content,
+      })),
+    });
+  };
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -517,31 +591,24 @@ export function GistDetail({
 
           {editing ? (
             <div className="grid gap-2 rounded-md border border-border p-3">
-              <Input
-                value={draftDescription}
-                onChange={(event) => setDraftDescription(event.target.value)}
-                placeholder={t('repository.description')}
-                aria-label={t('repository.description')}
-              />
-              <FilesEditor files={draftFiles} onChange={setDraftFiles} />
+              <FormErrorSummary errors={draftErrors} />
+              <div className="grid gap-1">
+                <Label htmlFor="gist-edit-description" className="text-xs">
+                  {t('repository.description')} ({t('formOptional')})
+                </Label>
+                <Input
+                  id="gist-edit-description"
+                  value={draftDescription}
+                  onChange={(event) => setDraftDescription(event.target.value)}
+                  placeholder={t('repository.description')}
+                />
+              </div>
+              <FilesEditor files={draftFiles} onChange={setDraftFiles} errors={draftErrors} />
               <span className="flex justify-end gap-1.5">
                 <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
                   {t('repository.cancel')}
                 </Button>
-                <Button
-                  size="sm"
-                  disabled={!draftValid || update.isPending}
-                  onClick={() =>
-                    update.mutate({
-                      id,
-                      description: draftDescription.trim(),
-                      files: draftFiles.map((file) => ({
-                        filename: file.original ?? file.filename.trim(),
-                        content: file.removed ? null : file.content,
-                      })),
-                    })
-                  }
-                >
+                <Button size="sm" disabled={update.isPending} onClick={saveDraft}>
                   {update.isPending ? t('repository.saving') : t('repository.saveChanges')}
                 </Button>
               </span>

@@ -248,6 +248,7 @@ export default {
       couldNotCreate: 'Could not create gist',
       newGist: 'New gist',
       descriptionOptional: 'Description (optional)',
+      duplicateFilename: 'Each file needs a different filename.',
       publicGistNote: 'Public gist (anyone with the link can see a secret gist too)',
       createPublic: 'Create public gist',
       createSecret: 'Create secret gist',

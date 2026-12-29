@@ -250,6 +250,7 @@ export default {
       couldNotCreate: 'Gist se nepodařilo vytvořit',
       newGist: 'Nový gist',
       descriptionOptional: 'Popis (volitelné)',
+      duplicateFilename: 'Každý soubor potřebuje jiný název.',
       publicGistNote: 'Veřejný gist (tajný gist může vidět každý s odkazem)',
       createPublic: 'Vytvořit veřejný gist',
       createSecret: 'Vytvořit tajný gist',

@@ -7,6 +7,7 @@ import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
@@ -423,6 +424,7 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
   const invalidate = useInvalidateGitHub();
   const blocked = useQuery(trpc.integrations.githubBlockedUsers.queryOptions());
   const [draft, setDraft] = useState('');
+  const [blockErrors, setBlockErrors] = useState<ReturnType<typeof collectFormErrors>>([]);
   const block = useMutation(
     trpc.integrations.githubBlockUser.mutationOptions({
       onSuccess: () => {
@@ -475,22 +477,53 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
       ) : (
         <p className="text-sm text-muted-foreground">{t('repository.accountPage.noBlocked')}</p>
       )}
-      <div className="flex items-center gap-1.5">
-        <Input
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder={t('repository.accountPage.usernamePlaceholder')}
-          className="h-7 w-48 text-xs"
-          aria-label={t('repository.accountPage.usernameAria')}
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!/^[A-Za-z0-9-]{1,39}$/.test(draft.trim()) || block.isPending}
-          onClick={() => block.mutate({ login: draft.trim() })}
-        >
-          {t('repository.accountPage.blockUser')}
-        </Button>
+      <FormErrorSummary errors={blockErrors} />
+      <div className="grid gap-1">
+        <Label htmlFor="github-block-username" className="text-xs">
+          {t('repository.accountPage.usernameAria')}
+          <RequiredMark />
+        </Label>
+        <div className="flex items-center gap-1.5">
+          <Input
+            id="github-block-username"
+            aria-required
+            aria-invalid={blockErrors.length ? true : undefined}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t('repository.accountPage.usernamePlaceholder')}
+            className="h-7 w-48 text-xs"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={block.isPending}
+            onClick={() => {
+              const login = draft.trim();
+              const errors = collectFormErrors([
+                {
+                  fieldId: 'github-block-username',
+                  label: t('repository.accountPage.usernameAria'),
+                  message: /^[A-Za-z0-9-]{1,39}$/.test(login)
+                    ? null
+                    : t('repository.accountPage.usernameInvalid'),
+                },
+              ]);
+              setBlockErrors(errors);
+              if (errors[0]) {
+                focusFormField(errors[0].fieldId);
+                return;
+              }
+              block.mutate({ login });
+            }}
+          >
+            {t('repository.accountPage.blockUser')}
+          </Button>
+        </div>
+        {blockErrors.map((error) => (
+          <p key={error.fieldId} role="alert" className="text-xs text-destructive">
+            {error.message}
+          </p>
+        ))}
       </div>
     </SettingsSection>
   );
