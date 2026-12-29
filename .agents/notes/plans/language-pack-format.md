@@ -22,8 +22,18 @@ grouped `dockflow/<namespace>` by first key segment, sorted keys,
 `namespaces` projection, export from the language menu configurable via
 `general.languagePackPayload` (canonical|flat)
 (`packages/client/src/lib/language-pack/build-canonical-payload.ts`).
-Built-in-pack folder migration (§7.2) and RTL approach remain their own
-PLAN rows. Built-in packs land under
+RTL approach (§8.4) is implemented: `dockflow.localization.direction`
+is validated on import, stamped on export when absent and unanimous,
+and resolved for the active language with precedence user setting
+(`general.layoutDirection` auto|ltr|rtl) > serving pack's declared
+direction (later enabled packs win, §4.3 layering) > derivation from
+the BCP-47 id (explicit script subtag, maximised right-to-left
+script, `Intl.Locale` textInfo, primary-subtag table); the result
+applies to `<html dir>` alongside `lang` on language change, pack
+install and settings apply
+(`packages/client/src/lib/layout-direction/resolve-layout-direction.ts`,
+`packages/client/src/lib/language-pack/resolve-pack-direction.ts`).
+Built-in-pack folder migration (§7.2) remains its own PLAN row. Built-in packs land under
 `.data/resourcepacks/<pack>/languages/`, not a top-level
 `language-packs/` tree. Sibling plans cover themes, icon/file
 icon themes, settings, profiles and declarative layout in the same
@@ -412,9 +422,16 @@ working in EN/CS/SK throughout.
 3. **Distribution:** file/URL install baseline; a Dockflow pack
    gallery/marketplace later, or piggyback VS Code Marketplace
    conventions (publisher + `.vsix`) from day one?
-4. **RTL scope:** `dir` plumbing + logical CSS properties audit in the
-   first implementation slice, or metadata-only until an RTL pack
-   exists?
+4. **RTL scope (resolved, implemented):** `dir` plumbing plus the
+   logical-properties audit in the first slice. Audit result
+   (2026-12-29): flex/grid layout mirrors automatically under
+   `dir="rtl"`; component markup still carries ~1,500 physical
+   spacing/alignment utilities (`ml-`/`mr-`/`pl-`/`pr-`/`text-left`/
+   `text-right`) against ~30 logical ones (`ms-`/`me-`/`ps-`/`pe-`/
+   `text-start`/`text-end`), so surfaces convert to logical
+   properties incrementally as they are touched, with `dir` already
+   correct underneath. Directional icons and canvas/editor surfaces
+   stay physical by design.
 5. **ICU phase 2** as planned, or suffix-keys only indefinitely?
 
 ## 9. Verification (when built)

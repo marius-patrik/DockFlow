@@ -23,7 +23,7 @@ sections:
         placeholder: GB
       - key: general.layoutDirection
         label: Layout direction
-        description: Mirrored (right-to-left) chrome. Auto follows the interface language; force RTL to proof layouts for right-to-left locales.
+        description: Mirrored (right-to-left) chrome. Auto follows the active language pack's declared direction, then the interface language; force RTL to proof layouts for right-to-left locales.
         type: select
         default: auto
         options:

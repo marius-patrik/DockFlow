@@ -1,15 +1,16 @@
 ---
 title: Internationalisation and help requirements
-status: implemented for EN/CS/SK and in-app help; language packs are backlog
+status: implemented for EN/CS/SK, language packs and in-app help
 updated: 2026-12-29
 ---
 
 # Internationalisation and help
 
 Status: implemented. EN/CS/SK ship today through i18next, and the
-in-app help system is live (PRD §3–§4). Language packs as
-runtime-editable locale files inside resource packs are approved
-direction in the backlog, not yet implemented.
+in-app help system is live (PRD §3–§4). Language packs install,
+layer per key over the built-in locales and export losslessly;
+translations inside resource packs (§7.2 of the plan) are the
+remaining migration.
 
 ## Purpose
 
@@ -26,7 +27,11 @@ product settings.
   plural forms, and microcopy follows one voice across locales.
 - Layout direction is a setting (`general.layoutDirection`:
   auto/left-to-right/right-to-left) so chrome mirrors for
-  right-to-left locales.
+  right-to-left locales. Auto resolves the serving language pack's
+  declared `dockflow.localization.direction` first, then derives
+  direction from the locale id (script subtag, `Intl.Locale`
+  textInfo); `<html dir>` and `lang` follow the active language on
+  switch, pack install and settings apply.
 - First run is guided: a dismissible welcome surface, a setup
   checklist (account → profile/theme → GitHub connect → AI provider
   key → first file/chat/document) deep-linking to the exact control,
