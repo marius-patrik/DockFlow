@@ -68,6 +68,10 @@ const report: SmokeReport = {
 let where = 'shell';
 const block = (kind: SmokeBlocker['kind'], detail: string) =>
   report.blockers.push({ where, kind, detail: detail.slice(0, 300) });
+// Elapsed-time stamps on progress lines: a verify timeout kill must
+// be distinguishable from a hang on one button.
+const smokeStartedAt = Date.now();
+const elapsed = () => `${((Date.now() - smokeStartedAt) / 1000).toFixed(1)}s`;
 
 // Semicolon-separated: Chrome args themselves contain spaces
 // (e.g. --host-resolver-rules=MAP host 127.0.0.1 for the desktop tunnel).
@@ -242,7 +246,7 @@ try {
       'test account could not sign in (on the desktop owner server signup is closed; ' +
         'seed the test account or rely on CI where it is seeded)',
     );
-  console.log(`client-smoke: signedIn=${report.signedIn}`);
+  console.log(`client-smoke: signedIn=${report.signedIn} at ${elapsed()}`);
 
   // --- Every menubar menu opens, items enumerated -------------------------
   const menuTriggers = page.locator('[data-slot="menubar-trigger"]');
@@ -276,7 +280,9 @@ try {
     }
     await escapeOverlays();
   }
-  console.log(`client-smoke: menus=${report.menusOpened.join(',')} items=${report.menuItemsSeen}`);
+  console.log(
+    `client-smoke: menus=${report.menusOpened.join(',')} items=${report.menuItemsSeen} at ${elapsed()}`,
+  );
 
   // --- Panels + safe-click every labelled button --------------------------
   // Unpinned panels have no sidebar button: open through the command
@@ -390,6 +396,7 @@ try {
         continue;
       }
       where = `panel:${panelTitle} button:${control.label}`;
+      const clickStartedAt = Date.now();
       const clicked = await page
         .evaluate(
           (want: { label: string; scope: string; panelId: string }) => {
@@ -443,6 +450,12 @@ try {
         )
         .catch(() => false);
       if (overlayOpen) await escapeOverlays();
+      const clickMs = Date.now() - clickStartedAt;
+      if (clickMs > 5_000)
+        console.log(
+          `client-smoke: slow button panel:${panelTitle} "${control.label}" ` +
+            `${(clickMs / 1000).toFixed(1)}s at ${elapsed()}`,
+        );
       if (!page.url().startsWith(origin)) {
         block('network', `button navigated away to ${page.url()}`);
         await page.goto(url, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
