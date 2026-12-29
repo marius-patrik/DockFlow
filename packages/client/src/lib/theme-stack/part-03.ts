@@ -47,6 +47,9 @@ import {
 export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   'general.pinnedPanels': [...DEFAULT_PINNED_PANELS],
   'general.shellLayout': (dockflowLayout as ThemeLayerDoc).settings['general.shellLayout'],
+  // No stock tree: a profile without one derives it from its layer
+  // settings; null clears the outgoing profile's tree on switch.
+  'general.declarativeLayout': null,
   'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
   'keybindings.overrides': {},
   'keybindings.whenClauses': {},
