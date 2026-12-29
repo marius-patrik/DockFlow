@@ -217,7 +217,7 @@ discovery and listening history, for anyone.
 - [x] APE/Monkey's Audio via server transcode — auto-transcode on stream, scan/upload accept .ape (slice 28)
 - [ ] Musepack/WavPack/TAK/TTA via server transcode — Musepack/WavPack/TTA transcode routes live (slice 28); TAK decode depends on the ffmpeg build and is stated as status, never faked
 - [x] DSF/DFF (DSD) via server transcode to PCM — transcode route, scan/upload accept .dsf/.dff (slice 28)
-- [ ] MIDI file playback (server synth to audio) — catalogue `render` route stated plainly (slice 28); synth is a dependency decision
+- [ ] MIDI file playback (server synth to audio) — catalogue `render` route stated plainly (slice 28); synth is a dependency decision (slice PLAN 101: `music-midi.ts` SMF parser + tempo-map note timeline + sample-accurate render schedule with velocity gain; synth rendering remains)
 - [ ] Tracker modules (MOD/XM/IT/S3M) via server render — catalogue `render` route stated plainly (slice 28); renderer is a dependency decision
 - [ ] CUE sheet albums (single file + cue -> virtual tracks) — `music.parseCueSheet` virtual-track plan with pregap boundaries (slice 28); import wiring remains
 - [ ] Embedded chapters in audio files (seekable chapter list) — ffprobe chapters listed in Music → Formats (slice 28); click-to-seek remains

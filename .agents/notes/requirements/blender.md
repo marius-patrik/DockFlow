@@ -665,8 +665,8 @@ the editable mesh model; smoke-verified in `.dev/scripts/blender-smoke.ts`.
 - [ ] Material nodes: Set Material, Material Selection, Replace Material, Set Material Index
 - [ ] Texture nodes in geometry context: Image Texture, Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Environment
 - [ ] Utilities: Math, Vector Math, Boolean Math, Compare, Switch, Menu Switch, Index Switch, Random Value, Map Range, Clamp, Float/Vector/Colour Curves, Colour Ramp, Combine/Separate XYZ/Colour, Rotate Vector, Align Euler to Vector, Axes to Rotation, Invert Rotation, Multiply Matrices, Transform Point/Direction, Project Point, Sort Elements, Points of Curve, String nodes (join, slice, replace, length, to value, special characters) (slice 27: Math full set/Vector Math/Boolean Math/Compare/Switch/Random Value/Map Range/Clamp/Combine-Separate XYZ+Colour; curves/ramp/rotation/matrix/sort/string remain)
-- [ ] Simulation zone: simulation input/output, state items, bake simulation, frame stepping, substeps
-- [ ] Repeat zone: iterations, state items, inspection of intermediate iterations
+- [ ] Simulation zone: simulation input/output, state items, bake simulation, frame stepping, substeps (slice PLAN 99: pure engine `simulation-repeat-zones.ts` — typed state items validated per substep, frame stepping + substeps, input-keyed bake cache refusing stale frames; evaluator wiring + cache/bake UI remain)
+- [ ] Repeat zone: iterations, state items, inspection of intermediate iterations (slice PLAN 99: same engine — iteration cap, per-iteration state validation, intermediate snapshots; evaluator wiring remains)
 - [ ] Foreach geometry element zone: per-element processing with index/element outputs
 - [ ] Closure/bundle zones for reusable node sub-graphs with typed interfaces
 - [ ] Named attributes flow to shader (Attribute node), spreadsheet, and export
