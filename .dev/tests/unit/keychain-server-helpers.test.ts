@@ -25,6 +25,13 @@ describe('keychain server helpers', () => {
       'items.deleteForever',
       'items.emptyTrash',
       'hibp.range',
+      'serviceKeys.list',
+      'serviceKeys.set',
+      'serviceKeys.remove',
+      'shares.create',
+      'shares.list',
+      'shares.revoke',
+      'shares.redeem',
     ]);
   });
 

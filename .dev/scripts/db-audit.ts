@@ -102,12 +102,24 @@ function checkIdColumn(
 
 function checkScoping(table: string, block: string, isAuth: boolean, errors: string[]): void {
   const ownerCols = [...block.matchAll(/(\w+): (?:text|uuid)\('(\w+_id)'\)/g)].map((m) => m[1]);
+  // Tempered so a plain column (e.g. host text) is not captured as an
+  // FK just because a later column in the table has .references().
   const fkCols = [
-    ...block.matchAll(/(\w+): (?:text|integer|uuid)\('(\w+)'\)[^;]*?\.references\(/gs),
+    ...block.matchAll(
+      /(\w+): (?:text|integer|uuid)\('(\w+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.references\(/g,
+    ),
   ].map((m) => m[1]);
-  const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map((m) => m[1]),
-  );
+  const indexedFirst = new Set([
+    ...[...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map(
+      (m) => m[1],
+    ),
+    // A column-level .unique() creates a unique index on that column.
+    ...[
+      ...block.matchAll(
+        /(\w+): (?:text|integer|uuid)\('\w+'\)(?:(?!\n {4}\w+:)[\s\S])*?\.unique\(/g,
+      ),
+    ].map((m) => m[1]),
+  ]);
   const pkCols = new Set(
     [
       ...block.matchAll(

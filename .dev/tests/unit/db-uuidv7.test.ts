@@ -121,6 +121,25 @@ describe('db-audit UUIDv7 ratchet', () => {
     expect(v7.serialCount).toBe(0);
   });
 
+  test('plain column before an FK is not an FK; unique FK is indexed', () => {
+    const src = `
+export const grants = pgTable(
+  'grants',
+  {
+    id: uuidv7PrimaryKey(),
+    host: text('host').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (table) => [index('grants_host_idx').on(table.host)],
+);
+`;
+    const result = auditDbSources([{ file: 'schema.ts', src }], []);
+    expect(result.errors).toEqual([]);
+  });
+
   test('real schema: 33/33 legacy serial PKs, zero errors', () => {
     const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
     const sources = [

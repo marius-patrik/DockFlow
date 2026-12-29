@@ -150,13 +150,12 @@ async function ensureConfigDir(userId: string): Promise<string> {
 }
 
 /**
- * Outbound proxy for github.com. On Muse's VM direct egress TLS is
- * intercepted and fails ("tls: first record does not look like a TLS
- * handshake"); interactive shells get HTTPS_PROXY from the runtime but
- * the systemd API service inherits nothing, which broke device login
- * with a bare "GitHub CLI login failed". The units now set the proxy
- * (.dev/ops/systemd/), and this fallback covers runs without it. Override
- * with DOCKFLOW_EGRESS_PROXY; set it empty to disable the fallback.
+ * Outbound proxy for github.com. Direct outbound by default (the
+ * anyone-host case: desktop, LAN, VPS). Hosts behind an egress proxy
+ * set HTTPS_PROXY or DOCKFLOW_EGRESS_PROXY explicitly — systemd units
+ * render DOCKFLOW_EGRESS_PROXY from .dev/ops/defaults.sh (empty =
+ * direct). No host-specific proxy is baked in: an unresolvable
+ * fallback proxy would break GitHub login on every direct host.
  */
 function egressProxy(): string | null {
   const fromEnv =
@@ -167,7 +166,7 @@ function egressProxy(): string | null {
   if (fromEnv) return fromEnv;
   const override = process.env.DOCKFLOW_EGRESS_PROXY;
   if (override !== undefined) return override || null;
-  return 'http://hatch-egress-proxy:3128';
+  return null;
 }
 
 function ghEnv(configDir: string): NodeJS.ProcessEnv {

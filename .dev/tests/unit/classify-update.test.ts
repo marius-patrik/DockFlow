@@ -27,6 +27,8 @@ describe('classifyUpdate', () => {
     expect(classifyUpdate(['packages/client/src/db/schema.ts']).dbPush).toBe(true);
     expect(classifyUpdate(['packages/server/src/db/migrations/0006_next.sql']).dbPush).toBe(true);
     expect(classifyUpdate(['bun.lock']).install).toBe(true);
+    expect(classifyUpdate(['packages/client/package.json']).install).toBe(true);
+    expect(classifyUpdate(['packages/server/package.json']).apiRestart).toBe(true);
     expect(classifyUpdate(['rsbuild.config.ts']).devRestart).toBe(true);
   });
 });
