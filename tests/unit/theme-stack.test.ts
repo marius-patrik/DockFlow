@@ -545,4 +545,34 @@ describe('stack edits do not leak removed layers', () => {
     });
     expect(imported?.layers.color?.settings['appearance.theme']).toBe('dark');
   });
+
+  test('scheduled theme times are per-profile colour-layer settings (UX §7)', () => {
+    expect(THEME_MANAGED_KEYS).toContain('appearance.themeScheduleLightAt');
+    expect(THEME_MANAGED_KEYS).toContain('appearance.themeScheduleDarkAt');
+    const state = {
+      ...EMPTY_PROFILE_STATE,
+      activeProfileId: 'night-owl',
+      stack: [{ profileId: 'night-owl', kind: 'color' as const, enabled: true }],
+      userProfiles: [
+        {
+          manifest: { id: 'night-owl', label: 'Night owl', stack: ['color' as const] },
+          layers: {
+            color: {
+              kind: 'color' as const,
+              label: 'Night owl colour',
+              settings: {
+                'appearance.theme': 'scheduled',
+                'appearance.themeScheduleLightAt': '10:00',
+                'appearance.themeScheduleDarkAt': '22:30',
+              },
+            },
+          },
+        },
+      ],
+    };
+    const resolved = resolveStack(state);
+    expect(resolved['appearance.theme']).toBe('scheduled');
+    expect(resolved['appearance.themeScheduleLightAt']).toBe('10:00');
+    expect(resolved['appearance.themeScheduleDarkAt']).toBe('22:30');
+  });
 });
