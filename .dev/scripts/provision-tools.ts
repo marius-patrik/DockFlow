@@ -29,7 +29,15 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 export interface ProvisionArtifact {
@@ -475,7 +483,7 @@ function installFfmpegWinget(tool: ProvisionTool, toolsDir: string): void {
     );
     if (result.status !== 0 && !existsSync(wingetLinks)) {
       throw new Error(
-        `winget install ${tool.wingetId} failed (exit ${result.status}): ${result.stderr || result.stdout || 'no output'}`,
+        `winget install ${tool.wingetId} failed (exit ${result.status}): ${result.stderr || result.stdout || result.error?.message || 'no output'}`,
       );
     }
   }
