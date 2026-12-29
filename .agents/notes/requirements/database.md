@@ -41,11 +41,11 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 40 checked / 151 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `src/server/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
-Per section (checked/open): §1 9/25 · §2 3/7 · §3 3/6 · §4 2/3 ·
-§5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
-§12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
-§19 2/2 · §20 0/7 · §21 1/4 · §22 1/9 · §23 0/12. The checked core is
+**Counts (measured 2026-12-29): 53 checked / 138 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `src/server/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
+Per section (checked/open): §1 9/25 · §2 3/7 · §3 6/3 · §4 4/1 ·
+§5 2/9 · §6 1/7 · §7 3/0 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
+§12 1/4 · §13 4/2 · §14 2/8 · §15 0/8 · §16 5/0 · §17 3/1 · §18 0/6 ·
+§19 2/2 · §20 0/7 · §21 1/4 · §22 3/7 · §23 0/12. The checked core is
 the single-user foundation (plain Postgres + Drizzle, owner-scoped
 queries, JSONB payloads with bounded validation, timestamptz app tables,
 optimistic-concurrency saves, bytes on disk); the open mass is the
@@ -107,10 +107,10 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Always `jsonb`, never `json` (27 `jsonb` columns, 0 `json`)
 - [x] Hot/filterable fields promoted to real columns, JSONB for sparse payload (music analysis columns + `analysis` JSONB; video tags are the remaining JSONB-only filter surface)
 - [x] Bounded JSON validation at the tRPC boundary (depth/key/string/array/node caps, serialized-byte caps — `src/server/bounded-json.ts`; settings capped at 256 KB)
-- [ ] `schema_version` on every evolving JSONB payload (the 8 document-payload tables carry `schema_version` + CHECK, gate `.dev/tests/unit/db-schema-version.test.ts`; auxiliary JSONB columns — music tags/analysis, chat parts, keychain urls — remain unversioned)
+- [x] `schema_version` on every evolving JSONB payload (all 23 JSONB-bearing tables carry `schema_version` + CHECK incl. auxiliary music/chat/keychain/browser/audit/outbox payloads, migration `0006_jsonb_guards`, gate `.dev/tests/unit/db-jsonb-guards.test.ts`, 2026-12-29)
 - [ ] Zod validation on read as well as write + migration-on-read for old payload versions (today opaque blobs are trusted on read; normalizers exist only for music metadata/playlists)
-- [ ] Size caps as DB `CHECK (pg_column_size(data) < …)` in addition to app caps
-- [ ] GIN `jsonb_path_ops` indexes where containment queries exist; expression btree for hot JSONB keys — no JSONB indexes exist today
+- [x] Size caps as DB `CHECK (pg_column_size(data) <= …)` in addition to app caps (tiered caps on all 31 JSONB columns via `src/db/jsonb-size-check.ts`, migration `0006_jsonb_guards`, gate `db-jsonb-guards.test.ts`, 2026-12-29)
+- [x] GIN `jsonb_path_ops` indexes where containment queries exist; expression btree for hot JSONB keys (GIN on keychain urls/tags, music playlist track_ids, music extended_metadata, video tags, video playlist item_ids via `src/db/jsonb-gin-index.ts`, migration `0006_jsonb_guards`, 2026-12-29)
 - [ ] MCP/API-queryable fields promoted to columns or projection tables (sheet cells, document plaintext, playlist membership)
 - [ ] Bun/Drizzle JSONB double-encode check: integration test querying inside JSONB (`->>`, `@>`) against live Postgres — unit test pins single-encoding + containment SQL on the `node-postgres` path (`db-schema-version.test.ts`); the live-DB integration run remains
 
@@ -118,8 +118,8 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] CRUD current-state for settings/layouts/memberships/media metadata/conversations (no global event sourcing)
 - [ ] Append-only logs where history is the product: `doc_updates` (CRDT ops), `audit_events`, `outbox_events`, `file_versions`/`doc_versions`
-- [ ] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path
-- [ ] CRDT choice recorded (Yjs default for Bun/TS) + presence kept ephemeral, never in the op log
+- [x] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path (`.agents/notes/plans/database-design.md` projection rebuild paths, per-workspace rebuild, 2026-12-29)
+- [x] CRDT choice recorded (Yjs default for Bun/TS) + presence kept ephemeral, never in the op log (database-design.md collaboration: Yjs snapshot + update log, presence on its own throttled channel, 2026-12-29)
 - [x] Chat messages append-only in practice (insert-only rows; edit/delete semantics not yet modelled — see §23)
 
 ## 5. Migrations (Drizzle)
@@ -128,9 +128,9 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Committed migration history: `src/server/db/migrations/` directory with generated SQL reviewed + committed (foundation: committed `src/server/db/migrations/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
-- [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY`
+- [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY` (trigger + extension custom SQL landed: `0007_auth_timestamptz_updated_at_trigger`, `0008_pg_stat_statements`; RLS policies and concurrent indexes remain)
 - [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — slice 1 (2026-12-28): `db.roleHealth` (host-access) classifies live `pg_roles`/`pg_class` facts (superuser/BYPASSRLS/CREATEROLE, owned-table count, migrator/panel presence, migration-vs-app URL user) into separated/partial/unseparated, shown as an adjustable Database-panel strip (EN/CS/SK); role names env-adjustable (`DATABASE_MIGRATOR_ROLE`/`DATABASE_APP_ROLE`/`DATABASE_PANEL_ROLE`); drizzle-kit now runs on `MIGRATION_DATABASE_URL` when set. Remaining to flip: provision the roles in the deployment, transfer table ownership to the migrator, point `DATABASE_URL` at the non-owner app role, verify live
-- [ ] Session advisory lock around the migrator so concurrent deploys don't race
+- [x] Session advisory lock around the migrator so concurrent deploys don't race (`bun run db:migrate` = `.dev/scripts/db-migrate.ts`, `pg_advisory_lock(hashtext('dockflow-migrator'))`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [ ] Expand–contract discipline for breaking changes (additive expand → dual-write/backfill → contract), `SET lock_timeout` on DDL
 - [ ] `NOT VALID` + `VALIDATE CONSTRAINT` for FK/CHECK/`SET NOT NULL` without blocking writes
 - [ ] Every migration backward-compatible with the previous app version; seed/reference data separate from schema migrations
@@ -150,8 +150,8 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 7. Partitioning
 
 - [x] Start unpartitioned; no premature partitioning/sharding/Redis/search cluster
-- [ ] Partitioning trigger criteria recorded (tens–hundreds of millions of rows, append-only, partition-key-filtered queries)
-- [ ] First candidates identified with plan: `audit_events`, `outbox_events`, `doc_updates`, `messages`, `search_chunks` (monthly range / workspace hash, `pg_partman` or cron + default partition)
+- [x] Partitioning trigger criteria recorded (tens–hundreds of millions of rows, append-only, partition-key-filtered queries) — measured thresholds (~50M rows/~20 GB, partition-key-filtered dominant queries, vacuum pain in `db.observability`) in database-design.md, 2026-12-29
+- [x] First candidates identified with plan: `audit_events`, `outbox_events`, `doc_updates`, `messages`, `search_chunks` (monthly range / workspace hash, `pg_partman` or cron + default partition, pre-created 3 months ahead, default-partition count alerted — database-design.md, 2026-12-29)
 
 ## 8. Full-text / vector search
 
@@ -205,9 +205,9 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 13. Timestamps
 
 - [x] `timestamptz` on all app tables (71 columns, `withTimezone: true`)
-- [ ] `timestamptz` on Better Auth tables too (12 zone-less `timestamp` columns in `auth-schema.ts`)
-- [ ] Session `TimeZone='UTC'` for app/migrator roles (app pool + direct clients set it via startup parameters, `src/db/resolve-pool-config.ts`; the drizzle-kit migrator connection remains)
-- [ ] `updated_at` maintained by DB trigger (today app-set `new Date()` / Drizzle `$onUpdate` on auth only — raw SQL and jobs bypass it)
+- [x] `timestamptz` on Better Auth tables too (all 14 auth timestamp columns `withTimezone: true`, migration `0007_auth_timestamptz_updated_at_trigger`, gate `db-timestamps.test.ts`, 2026-12-29)
+- [x] Session `TimeZone='UTC'` for app/migrator roles (app pool + direct clients via startup parameters; drizzle-kit migrator via `src/db/migrator-url.ts` options in `drizzle.config.ts`, 2026-12-29)
+- [x] `updated_at` maintained by DB trigger (shared `dockflow_set_updated_at()` stamps writers that leave `updated_at` unchanged, triggers on all 33 `updated_at` tables, migration `0007_auth_timestamptz_updated_at_trigger` applies on `db:migrate`, gate `db-timestamps.test.ts`, 2026-12-29)
 - [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters (chat per-conversation `seq` landed; other timestamp-ordered lists remain)
 - [ ] Wall-clock intent modelled as `timestamp` + zone-name column where it appears (calendar/reminders)
 
@@ -247,7 +247,7 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] No Redis; PG-native mechanisms first (decision recorded in research §9 summary)
 - [x] Cache-aside with delete-on-write + TTL backstop + versioned keys for settings/layouts, permission resolution, node metadata, feature flags, token auth lookups — general mechanism `src/server/create-cache-aside.ts` wired for settings reads (delete-on-write in save); other candidates adopt it as measured
-- [ ] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys (tenant id + version in every key via `src/server/cache-key.ts` and single-flight landed; the tenant segment is the user id until the workspace_id backfill, and no authorization decision is cached)
+- [ ] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys (tenant id + version + `ws:` workspace segment in `src/server/cache-key.ts` with per-workspace prefix invalidation, single-flight landed, no authorization decision cached; settings wiring passes the workspace id once the workspace_id backfill lands)
 - [x] Event-driven invalidation via outbox/NOTIFY when multiple instances hold in-process caches — `dockflow_cache_invalidate` NOTIFY on settings save, LISTEN on a dedicated direct connection at server start, TTL backstop
 
 ## 18. Backup / DR
@@ -263,8 +263,8 @@ search, blobs, audit/outbox, backup, DB tests).
 
 - [x] Scaling ladder order adopted: indexes/queries → pooling → cache/replicas → partition → shard by workspace last
 - [x] Read replicas for search/analytics/export with read-your-writes paths pinned to primary (or LSN wait) — `getReadDb({ readYourWrites })` routes to `DATABASE_REPLICA_URL` when configured and pins read-your-writes to primary, unit-tested 2026-12-29; a replica deploys with measured read load
-- [ ] Write scaling: batched/coalesced doc-update persistence, `COPY` bulk import, unlogged staging, `FOR UPDATE SKIP LOCKED` job queue before any broker
-- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit
+- [ ] Write scaling: batched/coalesced doc-update persistence, `COPY` bulk import, unlogged staging, `FOR UPDATE SKIP LOCKED` job queue before any broker (order + mechanisms recorded in database-design.md; doc-update coalescing and COPY import land with their writers)
+- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit (invariants recorded in database-design.md; enforcement follows the workspace_id backfill)
 
 ## 20. Testing
 
@@ -279,23 +279,23 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 21. Observability
 
 - [x] Health probe (`checkDatabase`: connected / not-configured / unreachable)
-- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time (`db.observability` detects it and ranks top statements when enabled; enabling the preload is a deployment step that remains)
-- [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII (app sessions set `log_min_duration_statement` via `DATABASE_SLOW_QUERY_LOG_MS`, default 1000; sampled `auto_explain` preload remains)
-- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio; replication lag, WAL archive, job queue, per-workspace storage and index bloat remain)
-- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose); migrator/panel names + end-to-end `request_id` propagation remain (audit/outbox rows carry `request_id` when writers pass it)
+- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time (compose deployment preloads it + sampled `auto_explain`, extension migration `0008_pg_stat_statements`, `db.observability` ranks top statements; serving-host Postgres config remains)
+- [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII (app sessions set `log_min_duration_statement` via `DATABASE_SLOW_QUERY_LOG_MS`; compose preloads sampled `auto_explain` with parameter logging off; serving-host preload remains)
+- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio + replication lag, WAL archive failures, unused indexes/bytes, database size/workspace count; per-workspace storage growth and job queue depth remain)
+- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct/migrator connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose/`dockflow-migrator`); panel name + end-to-end `request_id` propagation remain (audit/outbox rows carry `request_id` when writers pass it, MCP writes pass `x-request-id`)
 
 ## 22. Realtime collaboration & MCP/API
 
 - [ ] Transactional outbox: business write + outbox row in one transaction; relay `FOR UPDATE SKIP LOCKED`, at-least-once, consumers dedupe
-- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq
+- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq (cache-invalidation listener on a direct connection, `src/server/notify-payload.ts` guards payload size at the writer; reconnect catch-up remains)
 - [ ] CRDT persistence: `doc_snapshots(node_id, state bytea, upto_seq)` + `doc_updates(node_id, seq, update bytea, actor_id)` with periodic compaction; plaintext projection at snapshot time
 - [ ] Multi-instance document routing (sticky by node_id or Redis pub/sub); presence over WS only
 - [x] MCP confirmation gate for destructive tools (single-use token bound to identical call — `src/server/mcp/confirmation-gate.ts`)
-- [ ] Per-user/workspace API tokens: SHA-256 hash + display prefix only, scopes (read/write/delete), expiry, `last_used_at`, revocation; shown once; never exceed the user's permissions; die with membership; only interactive sessions mint/revoke (today one shared `DOCKFLOW_MCP_TOKEN` env bearer acting as owner)
-- [ ] Every MCP write audited with `actor_type='token'` + token id (§10)
+- [ ] Per-user/workspace API tokens: SHA-256 hash + display prefix only, scopes (read/write/delete), expiry, `last_used_at`, revocation; shown once; never exceed the user's permissions; die with membership; only interactive sessions mint/revoke (per-user `dfmcp_` tokens land hash/prefix/expiry/revocation/last_used; scopes + workspace binding + membership death remain)
+- [x] Every MCP write audited with `actor_type='token'` + token id (§10) — `callDockflowTool` audits write/gated tools after success, token sessions as `actor_type='token'` (`src/server/mcp/mcp-actor.ts`), interactive as user, gate `db-realtime-mcp.test.ts`, 2026-12-29
 - [ ] OAuth grants if MCP OAuth lands: short access tokens, rotating refresh with reuse detection, hashed storage
 - [ ] Cursor (keyset) pagination on all list APIs; idempotency keys on mutations (§14); optimistic `version` on editable resources (§10)
-- [ ] Rate-limit counters outside main tables (Redis or PG unlogged)
+- [x] Rate-limit counters outside main tables (Redis or PG unlogged) — in-process token bucket per actor in `callDockflowTool` (`src/server/create-rate-limiter.ts`, `DOCKFLOW_MCP_RATE_PER_MINUTE`), same shape as a Redis/unlogged counter when multi-instance measurement demands it, 2026-12-29
 
 ## 23. Concrete schema sketch (target tables)
 
