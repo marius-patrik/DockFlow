@@ -1,6 +1,9 @@
 # CAD import breadth — contract (Fusion parity §1, slice 22)
 
-Status: built 2026-12-27, merge-pending stacked on slice 21 (collaboration). Parity 393 → 408/720.
+Status: built 2026-12-27. Remaining CAD import work is PLAN
+BACKLOG rows 67-69 (dwg2dxf provisioning/verification, proprietary
+format status notes); current parity counts live in
+`.agents/notes/parity/fusion360.md`.
 
 ## Scope
 

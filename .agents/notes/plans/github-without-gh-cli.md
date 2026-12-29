@@ -1,8 +1,8 @@
 # GitHub without the gh CLI — plan
 
-Status: **plan only, awaiting Patrik's approval** (requested 2026-12-28
-15:24 CET: "plan gh not reliant on gh cli"). No implementation yet.
-PLAN row 1. Planning is P0; implementation needs approval where marked.
+Status: plan; decided 2026-12-28 that GitHub sign-in supports all
+options (own OAuth public client_id, PAT, gh device flow).
+Implementation is PLAN BACKLOG rows 110-112.
 
 ## Goal
 

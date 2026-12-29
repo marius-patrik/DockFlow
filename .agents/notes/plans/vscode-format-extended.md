@@ -3,9 +3,11 @@
 Patrik, 2026-12-27 23:30–23:31: themes should be "just that format
 extended"; "same for icons and file icons"; "and settings and profiles".
 This plan extends the colour-theme plan to every customisation surface.
-**Planning only — nothing here is implemented yet.** Companion to the
-colour-theme plan; where they overlap (theme pointers in settings,
-profile packaging) this document is the authority.
+**Approved 2026-12-28; implementation is PLAN BACKLOG rows 54-57**
+(icons, settings, keybindings, profiles import/export). Companion
+to `vscode-theme-format.md` (colour themes); where they overlap
+(theme pointers in settings, profile packaging) this document is
+the authority.
 
 ## Principle
 

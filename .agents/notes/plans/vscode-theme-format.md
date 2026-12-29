@@ -1,6 +1,6 @@
 # VS Code theme format as Dockflow's theme format, extended
 
-Status: plan, awaiting Patrik's choices (D1–D7). Requested 2026-12-27 23:30:
+Status: plan, companion to `vscode-format-extended.md` (PLAN BACKLOG rows 54-57); choices D1-D7 settle with that programme. Requested 2026-12-27 23:30:
 "plan vscode theme support via our themes being just that format extended".
 
 ## Idea in one line

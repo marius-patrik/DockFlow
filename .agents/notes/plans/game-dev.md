@@ -1,6 +1,6 @@
 # Dockflow Game Development — Capability Plan
 
-Status: plan only, in repo 2026-12-28 (TODO row 148, Issue #302). No engine build authorised; decisions D1-D8 pending Patrik approval. Parity: `.agents/notes/parity/game.md`.
+Status: plan only, deferred (PLAN DECISIONS rows 147-154, Issue #302). No engine build authorised; decisions D1-D8 pending Patrik approval. Parity: `.agents/notes/parity/game.md`.
 Date: 2026-12-28
 
 ## 1. Principle

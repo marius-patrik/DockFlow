@@ -1,6 +1,6 @@
 # Declarative layout JSON — plan & contract
 
-Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `src/lib/declarative-layout/`, unit-tested; renderer not wired yet). Planning 2026-12-27. Patrik: "the layout should also be a json
+Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `src/lib/declarative-layout/`, unit-tested; renderer not wired yet). Remaining renderer/tree/profiles/edit-mode work is PLAN BACKLOG rows 36-39. Patrik: "the layout should also be a json
 file allowing its composition to be fully declarable with the app just
 having the elements its made from."
 

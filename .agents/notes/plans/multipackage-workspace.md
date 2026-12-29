@@ -1,11 +1,12 @@
 # Multipackage workspace — plan
 
-Status: **plan only, awaiting Patrik's approval to implement**
+Status: **plan only, reviewed 2026-12-28, approval deferred**
+(PLAN DECISIONS rows 138-142; do not implement until approved)
 (rewritten 2026-12-28 to Patrik's shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
-except `apps/native` (Tauri, moved 2026-12-28). Issue #319,
-DECISIONS row 61. Plugin runtime/lifecycle/cooperation contract:
-`cordis-plugin-system.md` (TODO row 45, issue #570) — core boots
+except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
+Plugin runtime/lifecycle/cooperation contract:
+`cordis-plugin-system.md` (PLAN DECISIONS rows 155-159, issue #570) — core boots
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 

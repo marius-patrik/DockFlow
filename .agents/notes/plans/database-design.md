@@ -1,6 +1,8 @@
 # Database design contract
 
-Binding summary: `.agents/AGENTS.md` § Database design. This file is the
+Status: governing contract; DB wiring is PLAN BACKLOG (rows 2-53)
+after TODO clears (Patrik 2026-12-29). Binding summary:
+`.agents/AGENTS.md` § Database design. This file is the
 full contract every schema change builds against. Source: deep research
 2026-12-27 (PostgreSQL + Drizzle + Bun/TypeScript for a multi-user
 desktop-style app: documents, sheets, music, video, CAD, git, chat,

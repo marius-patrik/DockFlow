@@ -5,14 +5,14 @@ want it to I want to always add up to the number of commits".
 
 ## Contract
 
-- **Version = `MAJOR.MINOR.<total git commit count>`**, e.g. `0.1.2314`
-  at commit 2314. The third number is the global commit count, not a
-  patch counter: it increments by exactly one per commit and **never
-  resets** — bumping the release line goes `0.1.2314` -> `1.0.2315`,
-  never `1.0.0`. Semver-shaped only so package.json/Tauri tooling
-  accepts it.
-- **MAJOR.MINOR** is the release line in `package.json`, bumped by hand
-  when Patrik calls a release. Everything else is automatic.
+- **Semver parts sum to the total git commit count, never resetting**
+  (Patrik 2026-12-29): commit 6347 can be `3.6340.4`
+  (3 + 6340 + 4 = 6347). Major increments on `main` promotion; dev
+  merges increment minor or patch by PR tag; patch is the remainder
+  so the parts always add up to the exact count
+  (`src/lib/help/version-for-commit-count.ts`).
+- The base version in `package.json` carries the chosen major/minor.
+  Everything else is automatic.
 - **Exact at runtime, never committed:** committing a stamped count
   would self-increment and lag by one, so the count is derived:
   - Client: `rsbuild.config.ts` computes `git rev-list --count HEAD`

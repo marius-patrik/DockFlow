@@ -1,10 +1,10 @@
 # Autonomy plan — agentic coding at maximum, self-maintaining long term
 
-Status: phase 1 implemented 2026-12-27; phase 2 (worktree-by-default
- dispatch enforcement, AGENTS.md split, strict-plus TS ratchet)
- implemented 2026-12-27 — Stryker/fast-check/type-aware lint still
- pending Patrik dependency picks (Patrik: "apply everything
-you've learned where relevant"). Source: three-track deep research
+Status: phases 1-2 implemented 2026-12-27. Remaining dependency
+work is in PLAN BACKLOG: fast-check (row 61, approved 2026-12-28)
+and Stryker mutation testing (row 62, later). Current gates require
+zero defects; ratchets and baselines are not the mechanism
+(Patrik 2026-12-29). Source: three-track deep research
 (orchestration / self-maintenance / context), report in Percy's
 research notes 2026-12-27; key evidence: DORA 2025 (AI amplifies,
 stability needs automated testing + fast feedback), Google 1,300+
