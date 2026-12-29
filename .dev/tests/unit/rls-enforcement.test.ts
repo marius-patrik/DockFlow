@@ -148,7 +148,7 @@ describe('rlsEnforcementSql', () => {
     const migration = readFileSync(
       path.join(
         import.meta.dir,
-        '../../../packages/server/src/db/migrations/0013_app_role_rls_enforcement.sql',
+        '../../../packages/server/src/db/migrations/0021_rls_enforcement_refresh.sql',
       ),
       'utf8',
     );

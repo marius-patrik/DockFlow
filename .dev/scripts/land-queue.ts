@@ -490,6 +490,15 @@ async function landClaimed(dir: string, claimed: QueueEntry[]): Promise<void> {
     return;
   }
   try {
+    // Remote-only branches (another coordinator's) get a local ref
+    // at the claimed SHA so the 3-way merge has something to merge.
+    for (const entry of claimed) {
+      const local = await git(
+        ['rev-parse', '--verify', '--quiet', `refs/heads/${entry.branch}`],
+        root,
+      );
+      if (local.code !== 0) await git(['branch', entry.branch, entry.sha], root);
+    }
     const attempt = async (branches: string[]) =>
       landBranches({
         root: integrator,
@@ -587,6 +596,16 @@ async function checkCi(dir: string): Promise<void> {
 
 async function cycle(dir: string): Promise<void> {
   await updateState(dir, (s) => requeueStaleClaims(s, pidAlive));
+  // Holds caused by a missing local ref (remote-only branch) are
+  // transient tooling failures, not conflicts: retry them.
+  await updateState(dir, (s) => ({
+    ...s,
+    entries: s.entries.map((e) =>
+      e.status === 'held' && e.reason?.includes('not something we can merge')
+        ? { ...e, status: 'queued' as QueueStatus, reason: undefined }
+        : e,
+    ),
+  }));
   await cleanupMerged();
   const discovered = await discover();
   if (discovered.length > 0) {
