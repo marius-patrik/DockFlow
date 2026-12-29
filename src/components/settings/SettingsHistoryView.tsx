@@ -49,8 +49,11 @@ export function SettingsHistoryView({
                 <p className="truncate font-mono text-sm">{entry.key}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatAbsoluteDateTime(entry.at, i18n.language)} ·{' '}
-                  {t(`settingsHistory.source.${entry.source}`, { defaultValue: entry.source })} ·{' '}
-                  {formatHistoryValue(entry.before)} → {formatHistoryValue(entry.after)}
+                  {t(`settingsHistory.source.${entry.source}`, { defaultValue: entry.source })}
+                  {entry.layer
+                    ? ` · ${t(`settingsHistory.layer.${entry.layer}`, { defaultValue: entry.layer })}`
+                    : ''}{' '}
+                  · {formatHistoryValue(entry.before)} → {formatHistoryValue(entry.after)}
                 </p>
               </div>
               <Button
