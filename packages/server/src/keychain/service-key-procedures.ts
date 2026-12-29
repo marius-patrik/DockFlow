@@ -108,7 +108,9 @@ function validatedValue(service: ServiceKeyService, raw: string): { value: strin
       ? normalizeServiceKeyValue(credential.sessionKey)
       : undefined;
     return {
-      value: encodeScrobbleCredential({ sharedSecret, sessionKey }),
+      value: encodeScrobbleCredential(
+        sessionKey ? { sharedSecret, sessionKey } : { sharedSecret },
+      ),
       hint: serviceKeyHint(sessionKey ?? sharedSecret),
     };
   }
