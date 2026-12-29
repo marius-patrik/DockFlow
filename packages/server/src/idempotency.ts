@@ -17,7 +17,12 @@ import type { requireDb } from './procedure';
  * (`_idempotencyKey` tool argument, `mcp/call-tool.ts`) — so every
  * mutating procedure, upload completion included, honours keys with
  * no per-panel code. `actor_id` is the account id, so keys are
- * scoped per account across transports.
+ * scoped per account across transports. A key that cannot be
+ * honoured is refused, never ignored: blank header, key on a query
+ * or public procedure, secret-bearing path, and a batched tRPC
+ * request under one header (`idempotency-batch-refusal.ts`).
+ * Behaviour through both real surfaces is proven by
+ * `.dev/scripts/idempotency-api-smoke.ts`.
  */
 
 export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;

@@ -63,7 +63,14 @@ import { musicRouter } from './music';
 import { pdfRouter } from './pdf';
 import { pluginsRouter } from './plugin-scope';
 import { presentationsRouter } from './presentations';
-import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
+import {
+  protectedProcedure,
+  providerAccessToken,
+  providerFetch,
+  publicProcedure,
+  requireDb,
+  t,
+} from './procedure';
 import { profilesRouter } from './profiles';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
@@ -78,12 +85,12 @@ import { workspacesRouter } from './workspaces';
 const MAX_LAYOUT_BYTES = 512 * 1024;
 
 export const appRouter = t.router({
-  health: t.procedure.query(async () => {
+  health: publicProcedure.query(async () => {
     const health = resolveHealth(await checkDatabase());
     return { ok: health.ok, database: health.database, time: new Date().toISOString() };
   }),
-  me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
-  authProviders: t.procedure.query(() => {
+  me: publicProcedure.query(({ ctx }) => ctx.session?.user ?? null),
+  authProviders: publicProcedure.query(() => {
     const passkey = getPasskeyConfig();
     return {
       ...configuredProviders,

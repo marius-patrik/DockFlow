@@ -32,7 +32,7 @@ import { eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput } from './cad-input';
 import { snapshotCadVersion } from './cad-versioning';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
 
 /**
  * Collaboration procedures (Fusion parity §1): share by email with
@@ -387,7 +387,7 @@ export const cadCollaborationRouter = t.router({
     }),
 
   /** Public/guest link opening: read-only summary, never the document. */
-  openLink: t.procedure
+  openLink: publicProcedure
     .input(
       z.object({
         id: z.number().int(),
