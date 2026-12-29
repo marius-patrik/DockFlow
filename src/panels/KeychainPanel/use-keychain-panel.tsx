@@ -19,6 +19,7 @@ import {
   unlockVault,
   unlockVaultWithRecoveryKey,
 } from '@/lib/keychain-crypto';
+import { buildKeychainShareLink, sealKeychainShare } from '@/lib/keychain-sharing/keychain-share';
 import {
   type DecryptedItem,
   emptyPayload,
@@ -60,6 +61,9 @@ export function useKeychainPanel() {
   const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [rotatedRecoveryKey, setRotatedRecoveryKey] = useState<string | null>(null);
   const [breachCounts, setBreachCounts] = useState<Record<string, number>>({});
+  const [shares, setShares] = useState<
+    Awaited<ReturnType<typeof client.keychain.shares.list.query>>
+  >([]);
   const [autoLockDeadline, setAutoLockDeadline] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => localStorage.getItem('dockflow-keychain-sidebar') !== 'closed',
@@ -544,6 +548,57 @@ export function useKeychainPanel() {
     deleteVault,
   });
 
+  // --- sharing with expiry (row 79) -------------------------------------------
+  const refreshShares = useCallback(async () => {
+    try {
+      setShares(await client.keychain.shares.list.query());
+    } catch {
+      setShares([]);
+    }
+  }, [client]);
+  useEffect(() => {
+    if (unlocked) void refreshShares();
+  }, [unlocked, refreshShares]);
+
+  const shareSelected = useCallback(async () => {
+    if (!selected) return;
+    const settings = getSettingsValues();
+    const defaultExpiryHours =
+      typeof settings['keychain.shareDefaultExpiryHours'] === 'number'
+        ? settings['keychain.shareDefaultExpiryHours']
+        : 24;
+    const defaultMaxViews =
+      typeof settings['keychain.shareMaxViews'] === 'number'
+        ? settings['keychain.shareMaxViews']
+        : 0;
+    const sealed = sealKeychainShare(JSON.stringify(selected.payload), selected.record.id);
+    const share = await client.keychain.shares.create.mutate({
+      itemId: selected.record.id,
+      token: sealed.token,
+      encryptedPayload: sealed.encryptedPayload,
+      defaultExpiryHours,
+      defaultMaxViews,
+    });
+    const link = buildKeychainShareLink(window.location.origin, sealed);
+    await navigator.clipboard.writeText(link).catch(() => undefined);
+    toast.success(
+      t('keychain.shareCreated', {
+        defaultValue: 'Share link copied — expires {{expiry}}',
+        expiry: new Date(share.expiresAt).toLocaleString(),
+      }),
+    );
+    await refreshShares();
+  }, [client, refreshShares, selected, t]);
+
+  const revokeShare = useCallback(
+    async (id: string) => {
+      await client.keychain.shares.revoke.mutate({ id });
+      toast.success(t('keychain.shareRevoked', { defaultValue: 'Share link revoked' }));
+      await refreshShares();
+    },
+    [client, refreshShares, t],
+  );
+
   // --- render ----------------------------------------------------------------------
   return {
     t,
@@ -604,5 +659,8 @@ export function useKeychainPanel() {
     undoImport,
     checkBreaches,
     checkPasswordBreach,
+    shares,
+    shareSelected,
+    revokeShare,
   };
 }

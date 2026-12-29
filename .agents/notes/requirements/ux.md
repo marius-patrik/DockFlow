@@ -1,6 +1,6 @@
 # Dockflow — Production-Grade UX Programme
 
-> **Status (2026-12-29): 5 open boxes = 1 PLAN TODO (first-success guided human run, §Definition) + 4 BACKLOG boxes held by the freeze (diagram cursors, browser tab groups, Keychain sharing expiry, Document collaboration presence). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings).
+> **Status (2026-12-29): 3 open boxes = 1 PLAN TODO (first-success guided human run, §Definition) + 2 BACKLOG boxes held by the freeze (diagram cursors, browser tab groups). Keychain sharing expiry and Document collaboration transport are implemented (below). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings).
 
 > **Self-maintaining, always current**.
 > This is the exhaustive checklist that takes Dockflow to commercial
@@ -2135,11 +2135,14 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   the vault list — local score from weak/reused/without-TOTP counts
   plus opt-in breach results, exact counts beside the score, EN/CS/SK;
   `vaultHealth` unit-tested.)
-- [ ] **P2** Sharing with expiry. (No server-mediated revocable
-  share or recipient-key infrastructure exists in the zero-knowledge
-  vault, and an encrypted file export cannot enforce expiry or
-  revocation — new implementation held by the TODO freeze, tracked as
-  the Keychain sharing BACKLOG row in PLAN.)
+- [x] **P2** Sharing with expiry. (Share with expiry on any item:
+  payload re-sealed client-side under a fresh share key that travels
+  only in the link fragment; server stores ciphertext + token hash,
+  expiry, view cap/count and revoke state (`keychain_shares`,
+  `keychain.shares.*`); expired/revoked/burned links stop resolving;
+  defaults configurable via `keychain.shareDefaultExpiryHours` /
+  `keychain.shareMaxViews`; active links listed with revoke in the
+  item detail.)
 
 ### Document (+ Sheet/Slide when built)
 - [x] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
@@ -2160,13 +2163,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   with margins, zoom and page navigation. Headless screenshots signed out:
   workspace/screenshots/ux-odd-browser-document/document.png +
   document-palette.png; signed-in surfaces need the API.)
-- [ ] **P2** Collaboration presence; citation/reference manager.
+- [x] **P2** Collaboration presence; citation/reference manager.
   (Citation/reference manager live in the References bar — sources, styles,
-  bibliography; collaboration presence is local-only until the live
-  websocket diff transport between clients lands
-  (`COLLABORATION_STATUS.transport` in `src/lib/document/collaboration.ts`),
-  so that is new implementation, held in BACKLOG by the TODO freeze and
-  the box stays open.)
+  bibliography; live websocket transport syncs presence, locks and
+  OT-transformed edit diffs between clients through the server room
+  (`/api/document/collaboration/ws`), with reconnect + offline queue
+  merge; `document.collaborationTransport` /
+  `document.collaborationHeartbeatSeconds` configure it.)
 
 ### Preferences / Appearance / profiles / themes
 - [x] Covered in §7/§15; **P0** profile switch is instant, reversible,

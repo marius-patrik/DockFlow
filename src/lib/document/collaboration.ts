@@ -5,7 +5,7 @@
  * paragraph/range locks, operational-transform of concurrent text ops,
  * share permissions, offline op queue with merge-on-reconnect, activity
  * feed, exclusive check-out and own-changes-only undo. The transport
- * (websocket diffs between live clients) plugs into these pure functions;
+ * (websocket diffs between live clients, collaboration-transport.ts) plugs into these pure functions;
  * conflict semantics live here so client and server resolve identically.
  * Contract: .agents/notes/plans/document-collaboration.md.
  * Form follows function.
@@ -467,7 +467,7 @@ export function activityFor(feed: ActivityEvent[], kind?: ActivityKind): Activit
 /** Honest status for surfaces Dockflow does not host. */
 export const COLLABORATION_STATUS = {
   transport:
-    'Presence, locks, permissions and op transform are modelled server-side; live websocket diff transport between clients is the remaining wiring.',
+    'Live websocket transport: presence, locks and OT-transformed edit diffs sync between clients through the server room (document.collaborationTransport).',
   guestLink:
     'Guest/anonymous link editing is permission-modelled (guestAllowed) but not exposed until link serving lands.',
   agentMeeting:

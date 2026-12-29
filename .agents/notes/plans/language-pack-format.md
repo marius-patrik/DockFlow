@@ -8,10 +8,15 @@ Settled: translations live inside each resourcepack — there are no
 separate en/cs/sk language packs — so the same key renders with the
 active pack's wording (VS Code profile says VS Code's words, macOS
 profile says macOS's words, Dockflow says Dockflow's). Approved 2026-12-29 as runtime-editable locale files with no
-compile step, in PLAN BACKLOG rows 113-116 and not implemented yet;
-nothing in this document is implemented yet — EN/CS/SK still ship from `src/i18n/`, and every
-pack's `.data/resourcepacks/<pack>/languages/` is empty (`.gitkeep`)
-until the migration in §7 lands. Built-in packs land under
+compile step. Implemented: the ICU MessageFormat approach (§3/§8.5 —
+parser, Intl-backed formatter, validator, configurable
+`general.icuMissingValue`, `src/lib/language-pack/`) and distribution
+(§5/§6 — `.vsix`/`.zip`/bare-file import with code-free + archive
+safety validation, `.vsix` export round-trip, installed-pack registry
+layering per key over built-in locales, install from file or
+`general.languagePackSourceUrl`, optional auto-update via pack
+`updateUrl`). EN/CS/SK still ship from `src/i18n/`; the canonical
+payload migration (§7) and RTL approach remain their own PLAN rows. Built-in packs land under
 `.data/resourcepacks/<pack>/languages/`, not a top-level
 `language-packs/` tree. Sibling plans cover themes, icon/file
 icon themes, settings, profiles and declarative layout in the same

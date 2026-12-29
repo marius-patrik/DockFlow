@@ -43,6 +43,13 @@
       "when": 1798503612476,
       "tag": "0005_conversation_trash",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798550994287,
+      "tag": "0006_keychain_shares",
+      "breakpoints": true
     }
   ]
 }

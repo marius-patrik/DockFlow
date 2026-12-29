@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Earth } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
@@ -18,11 +19,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
+import { toast } from '@/components/ui/toast';
 import { ensureLanguage } from '@/i18n';
 import {
   buildTranslationReportUrl,
   translationContributionUrl,
 } from '@/lib/i18n-polish/build-translation-report-url';
+import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
+import {
+  installedPackLanguages,
+  installLanguagePack,
+  loadLanguagePacks,
+} from '@/lib/language-pack/language-pack-registry';
 import { retitlePanels } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
@@ -35,6 +43,38 @@ export const LANGUAGES = [
   { code: 'cs', label: 'Čeština' },
   { code: 'sk', label: 'Slovenčina' },
 ] as const;
+
+/** Built-in locales plus every language an installed pack offers. */
+export function useAvailableLanguages(): { code: string; label: string }[] {
+  const [packLanguages, setPackLanguages] = useState(() =>
+    installedPackLanguages(loadLanguagePacks()),
+  );
+  const autoUpdate = useSetting<boolean>('general.languagePackAutoUpdate');
+  useEffect(() => {
+    if (autoUpdate) {
+      for (const pack of loadLanguagePacks()) {
+        const updateUrl = pack.manifest.dockflow?.localization?.updateUrl;
+        if (!updateUrl) continue;
+        void fetch(updateUrl)
+          .then(async (response) => {
+            if (!response.ok) return;
+            const fresh = await importLanguagePack(await response.blob(), updateUrl);
+            if (fresh.manifest.version !== pack.manifest.version) {
+              installLanguagePack(fresh);
+              window.dispatchEvent(new Event('dockflow-language-packs-changed'));
+            }
+          })
+          .catch(() => undefined);
+      }
+    }
+    const refresh = () => setPackLanguages(installedPackLanguages(loadLanguagePacks()));
+    window.addEventListener('dockflow-language-packs-changed', refresh);
+    return () => window.removeEventListener('dockflow-language-packs-changed', refresh);
+  }, [autoUpdate]);
+  const merged = new Map<string, string>(LANGUAGES.map((entry) => [entry.code, entry.label]));
+  for (const entry of packLanguages) merged.set(entry.code, entry.label);
+  return [...merged.entries()].map(([code, label]) => ({ code, label }));
+}
 
 export function useLanguageMenuLocation(): LanguageMenuLocation {
   const location = useSetting<string>('general.languageMenuLocation');
@@ -56,6 +96,7 @@ function useChangeLanguage() {
 
 function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
   const { t, i18n } = useTranslation();
+  const languages = useAvailableLanguages();
   const changeLanguage = useChangeLanguage();
   return (
     <span className="flex items-center gap-1.5">
@@ -69,7 +110,7 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent side={side} align="end">
-          {LANGUAGES.map((language) => (
+          {languages.map((language) => (
             <SelectItem key={language.code} value={language.code}>
               {language.label}
             </SelectItem>
@@ -83,9 +124,58 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
 /** Community translation flow (UX §19): report a string or contribute. */
 function TranslationFlowItems() {
   const { t, i18n } = useTranslation();
+  const sourceUrl = useSetting<string>('general.languagePackSourceUrl');
+  const changeLanguage = useChangeLanguage();
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
+  const install = async (blob: Blob, source: string) => {
+    try {
+      const pack = await importLanguagePack(blob, source);
+      installLanguagePack(pack);
+      window.dispatchEvent(new Event('dockflow-language-packs-changed'));
+      const languageId = pack.manifest.contributes.localizations[0]?.languageId ?? 'en';
+      toast.success(
+        t('languageMenu.packInstalled', { name: pack.manifest.name, language: languageId }),
+      );
+      changeLanguage(languageId);
+      await ensureLanguage(languageId);
+    } catch (error) {
+      toast.error(
+        t('languageMenu.packFailed', {
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      );
+    }
+  };
+  const installFromSource = () => {
+    if (sourceUrl?.trim()) {
+      void fetch(sourceUrl)
+        .then(async (response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          await install(await response.blob(), sourceUrl);
+        })
+        .catch((error: unknown) =>
+          toast.error(
+            t('languageMenu.packFailed', {
+              reason: error instanceof Error ? error.message : String(error),
+            }),
+          ),
+        );
+      return;
+    }
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.vsix,.zip,.i18n.json,.icu.json,.json';
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (file) void install(file, file.name);
+    };
+    input.click();
+  };
   return (
     <>
+      <DropdownMenuItem onClick={installFromSource}>
+        {t('languageMenu.installPack')}
+      </DropdownMenuItem>
       <DropdownMenuItem onClick={() => open(buildTranslationReportUrl({ locale: i18n.language }))}>
         {t('languageMenu.reportIssue')}
       </DropdownMenuItem>
@@ -109,8 +199,9 @@ export function AccountLanguageMenu() {
   const placed = useLanguageElementPlaced();
   const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
+  const languages = useAvailableLanguages();
   if (placed || location !== 'account') return null;
-  const current = LANGUAGES.find((language) => language.code === i18n.language);
+  const current = languages.find((language) => language.code === i18n.language);
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
@@ -118,7 +209,7 @@ export function AccountLanguageMenu() {
         <span className="ms-auto text-xs text-muted-foreground">{current?.label}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-max min-w-44 max-w-72">
-        {LANGUAGES.map((language) => (
+        {languages.map((language) => (
           <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
             {language.label}
             {i18n.language === language.code ? <Check className="ms-auto" /> : null}
@@ -136,8 +227,9 @@ export function SignedOutLanguageMenu() {
   const placed = useLanguageElementPlaced();
   const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
+  const languages = useAvailableLanguages();
   if (placed || location !== 'account') return null;
-  const current = LANGUAGES.find((language) => language.code === i18n.language);
+  const current = languages.find((language) => language.code === i18n.language);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -158,7 +250,7 @@ export function SignedOutLanguageMenu() {
         sideOffset={4}
         className="w-max min-w-44 max-w-72"
       >
-        {LANGUAGES.map((language) => (
+        {languages.map((language) => (
           <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
             {language.label}
             {i18n.language === language.code ? <Check className="ms-auto" /> : null}
@@ -174,8 +266,9 @@ export function SignedOutLanguageMenu() {
 export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
   const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
+  const languages = useAvailableLanguages();
   if (region === 'sidebar') {
-    const current = LANGUAGES.find((language) => language.code === i18n.language);
+    const current = languages.find((language) => language.code === i18n.language);
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -196,7 +289,7 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
           sideOffset={4}
           className="w-max min-w-44 max-w-72"
         >
-          {LANGUAGES.map((language) => (
+          {languages.map((language) => (
             <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
               {language.label}
               {i18n.language === language.code ? <Check className="ms-auto" /> : null}
