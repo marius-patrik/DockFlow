@@ -10,6 +10,7 @@ import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
+import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
 import { mapDbError } from './map-db-error';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -73,6 +74,37 @@ const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
 /** Postgres 23505 anywhere in the Drizzle/pg cause chain (§14 mapper). */
 function isUniqueViolation(error: unknown): boolean {
   return mapDbError(error)?.sqlstate === '23505';
+}
+
+/**
+ * Load an invite by token hash inside a transaction whose RLS
+ * principal is the token itself, plus the workspace and inviter for
+ * display. Under RLS enforcement a non-member cannot read the
+ * workspace row, so name/slug are null there and the client falls
+ * back to generic wording; the invite row is always exact.
+ */
+async function loadInviteByToken(
+  tx: Parameters<Parameters<Db['transaction']>[0]>[0],
+  tokenHash: string,
+) {
+  await setRlsInviteTokenHash(tx, tokenHash);
+  const [invite] = await tx
+    .select()
+    .from(workspaceInvites)
+    .where(eq(workspaceInvites.tokenHash, tokenHash))
+    .limit(1);
+  if (!invite) return null;
+  const [workspace] = await tx
+    .select({ name: workspaces.name, slug: workspaces.slug })
+    .from(workspaces)
+    .where(and(eq(workspaces.id, invite.workspaceId), isNull(workspaces.deletedAt)))
+    .limit(1);
+  const [inviter] = await tx
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, invite.createdBy))
+    .limit(1);
+  return { invite, workspace: workspace ?? null, inviterName: inviter?.name ?? null };
 }
 
 export const workspacesRouter = t.router({
@@ -347,6 +379,78 @@ export const workspacesRouter = t.router({
           alreadyMember: Boolean(existing),
         };
       });
+    }),
+
+  /**
+   * Public invite preview (PLAN row 61): the token is the credential.
+   * Shows what an invite link admits before sign-in/sign-up/accept,
+   * with the exact rejection reason when it is not usable.
+   */
+  invitePreview: t.procedure
+    .input(z.object({ token: z.string().min(20).max(200), email: z.string().max(320).nullish() }))
+    .query(async ({ input }) => {
+      const db = requireDb();
+      const tokenHash = hashWorkspaceInviteToken(input.token);
+      const loaded = await db.transaction((tx) => loadInviteByToken(tx, tokenHash));
+      if (!loaded) {
+        return {
+          usable: false,
+          rejection: 'not-found' as const,
+          role: null,
+          email: null,
+          expiresAt: null,
+          workspaceName: null,
+          workspaceSlug: null,
+          inviterName: null,
+        };
+      }
+      const { invite, workspace, inviterName } = loaded;
+      const rejection = workspaceInviteRejection(invite, input.email ?? invite.email ?? '');
+      return {
+        usable: rejection === null,
+        rejection,
+        role: invite.role,
+        email: invite.email,
+        expiresAt: invite.expiresAt,
+        workspaceName: workspace?.name ?? null,
+        workspaceSlug: workspace?.slug ?? null,
+        inviterName,
+      };
+    }),
+
+  /**
+   * Public sign-up admission claim (PLAN row 61): validate the invite
+   * for the email about to register and record a short-lived
+   * single-use grant the auth hooks consult. The invite itself is
+   * claimed only once the account exists.
+   */
+  claimInviteForSignup: t.procedure
+    .input(z.object({ token: z.string().min(20).max(200), email: z.string().min(3).max(320) }))
+    .mutation(async ({ input }) => {
+      const email = input.email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'A valid email is required' });
+      }
+      const db = requireDb();
+      const tokenHash = hashWorkspaceInviteToken(input.token);
+      const loaded = await db.transaction((tx) => loadInviteByToken(tx, tokenHash));
+      if (!loaded) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Invite not found' });
+      }
+      const rejection = workspaceInviteRejection(loaded.invite, email);
+      if (rejection) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: `Invite is ${rejection.replace('-', ' ')}`,
+        });
+      }
+      recordInviteSignupGrant({ email, tokenHash });
+      return {
+        ok: true,
+        role: loaded.invite.role,
+        workspaceName: loaded.workspace?.name ?? null,
+        grantExpiresInMinutes: INVITE_SIGNUP_GRANT_TTL_MS / 60000,
+      };
     }),
 
   /** Per-user workspace data root + scoped grants (TODO row 43). */
