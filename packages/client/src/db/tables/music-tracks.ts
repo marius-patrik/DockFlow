@@ -87,10 +87,7 @@ export const musicTracks = pgTable(
       table.residency,
       table.createdAt,
     ),
-    check(
-      'music_tracks_residency',
-      sql`${table.residency} in ('client', 'server', 'remote')`,
-    ),
+    check('music_tracks_residency', sql`${table.residency} in ('client', 'server', 'remote')`),
     check(
       'music_tracks_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

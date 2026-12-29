@@ -5,15 +5,15 @@ import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';
 import { browserDownloads, browserHistory } from '../../../packages/client/src/db/browser-schema';
 import { clipboardItems } from '../../../packages/client/src/db/clipboard-schema';
 import { keychainItems, keychainShares } from '../../../packages/client/src/db/keychain-schema';
-import { pdfAnnotations } from '../../../packages/client/src/db/pdf-schema';
 import { nodes } from '../../../packages/client/src/db/nodes-schema';
+import { pdfAnnotations } from '../../../packages/client/src/db/pdf-schema';
 import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
 import { conversations } from '../../../packages/client/src/db/tables/conversations';
-import { musicPodcastEpisodes } from '../../../packages/client/src/db/tables/music-podcast-episodes';
-import { musicReports } from '../../../packages/client/src/db/tables/music-reports';
 import { dbConnections } from '../../../packages/client/src/db/tables/db-connections';
 import { musicAcquisitions } from '../../../packages/client/src/db/tables/music-acquisitions';
 import { musicPlaylists } from '../../../packages/client/src/db/tables/music-playlists';
+import { musicPodcastEpisodes } from '../../../packages/client/src/db/tables/music-podcast-episodes';
+import { musicReports } from '../../../packages/client/src/db/tables/music-reports';
 import { musicShares } from '../../../packages/client/src/db/tables/music-shares';
 import { musicStations } from '../../../packages/client/src/db/tables/music-stations';
 import { musicTracks } from '../../../packages/client/src/db/tables/music-tracks';
@@ -215,10 +215,7 @@ describe('owner-first kind/status indexes (§6, PLAN row 12)', () => {
       'kind',
       'updated_at',
     ]);
-    expect(columnNames(keychainItems, 'keychain_items_user_type_idx')).toEqual([
-      'user_id',
-      'type',
-    ]);
+    expect(columnNames(keychainItems, 'keychain_items_user_type_idx')).toEqual(['user_id', 'type']);
     expect(columnNames(videoLibraryItems, 'video_library_items_user_kind_updated_idx')).toEqual([
       'user_id',
       'kind',
