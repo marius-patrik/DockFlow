@@ -156,7 +156,7 @@ export function DeclarativeLayoutEditor() {
       ) : null}
       {error ? <p className="text-caption text-destructive">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-1.5">
-        <Select value={elementToAdd} onValueChange={setElementToAdd}>
+        <Select value={elementToAdd} onValueChange={(value) => value && setElementToAdd(value)}>
           <SelectTrigger className="h-8 w-52 text-xs" aria-label="Element to add">
             <SelectValue />
           </SelectTrigger>
