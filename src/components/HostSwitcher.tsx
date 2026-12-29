@@ -20,6 +20,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -28,22 +31,24 @@ import { useSession } from '@/lib/auth-client';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { HostInfo } from '@/lib/host-types';
 import { openPanel } from '@/lib/layout';
+import { isShellElementVisible } from '@/lib/shell-layout';
 import { useTRPC } from '@/lib/trpc';
 import { validateHostDraft } from '@/lib/validate-host-draft';
+import { useAppStore } from '@/store/app-store';
 
 /**
- * Host switcher (shell element `host-switcher`, status bar by default):
+ * Host switcher (account menu by default; shell element `host-switcher`
+ * placeable in any bar instead):
  * one button + menu for the SSH host every host-bound feature follows
  * (docs/plans/ssh-hosts.md). Local is the built-in default; the menu's
  * Manage item configures hosts: add/edit/delete/test, import
  * ~/.ssh/config.
  */
-export function HostSwitcher() {
+function useHosts() {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const [manageOpen, setManageOpen] = useState(false);
   const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
   const invalidate = () => {
     void queryClient.invalidateQueries(trpc.hosts.pathFilter());
@@ -60,6 +65,12 @@ export function HostSwitcher() {
       onError: (error) => toast.add({ title: error.message }),
     }),
   );
+  return { t, session, list, setActive };
+}
+
+export function HostSwitcher() {
+  const { t, session, list, setActive } = useHosts();
+  const [manageOpen, setManageOpen] = useState(false);
   if (!session || !list.data) return null;
   const active = list.data.hosts.find((host) => host.id === list.data.activeId);
   return (
@@ -117,6 +128,64 @@ export function HostSwitcher() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <ManageHostsDialog open={manageOpen} onOpenChange={setManageOpen} hosts={list.data.hosts} />
+    </>
+  );
+}
+
+/**
+ * Host selector inside the account menu (Dockflow layout default,
+ * Patrik 2026-12-29). Hidden when the host-switcher shell element is
+ * placed in a visible region instead — one selector, configurable
+ * placement, never duplicated.
+ */
+export function AccountHostMenu() {
+  const { t, session, list, setActive } = useHosts();
+  const [manageOpen, setManageOpen] = useState(false);
+  const placedInBar = useAppStore((state) =>
+    isShellElementVisible(state.shellLayout, 'host-switcher'),
+  );
+  if (!session || !list.data || placedInBar) return null;
+  const active = list.data.hosts.find((host) => host.id === list.data.activeId);
+  return (
+    <>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          {active?.kind === 'ssh' ? <Server className="size-4" /> : <Monitor className="size-4" />}
+          {t('hosts.switch')}
+          <span className="ml-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuRadioGroup
+            value={String(list.data.activeId)}
+            onValueChange={(value) =>
+              setActive.mutate({ hostId: value === 'local' ? 'local' : Number(value) })
+            }
+          >
+            {list.data.hosts.map((host) => (
+              <DropdownMenuRadioItem key={String(host.id)} value={String(host.id)}>
+                {host.kind === 'ssh' ? <Server /> : <Monitor />}
+                {host.name}
+                {host.hostname ? (
+                  <span className="text-muted-foreground">
+                    {host.username ? `${host.username}@` : ''}
+                    {host.hostname}
+                  </span>
+                ) : null}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => openPanel('remote')}>
+            <Settings2 />
+            {t('remote.title')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setManageOpen(true)}>
+            <Settings2 />
+            {t('hosts.manage')}
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
       <ManageHostsDialog open={manageOpen} onOpenChange={setManageOpen} hosts={list.data.hosts} />
     </>
   );

@@ -19,6 +19,7 @@ import {
   pathFromPanelId,
   SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
+  TERMINAL_SESSION_COMPONENT,
 } from '@/lib/layout/panel-registry';
 import {
   closableTabIds,
@@ -28,6 +29,8 @@ import {
 } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues } from '@/lib/settings';
+import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
+import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -256,7 +259,7 @@ export function openPanelInGroup(id: PanelId, group: { id: string }) {
   if (targetArea && areaState(targetArea) !== 'open') revealArea(targetArea);
   const existing = api.getPanel(id);
   if (existing) {
-    existing.api.setTitle(panelTitle(id));
+    if (!isTerminalPanelId(id)) existing.api.setTitle(panelTitle(id));
     if (existing.group.id !== target.id) {
       existing.api.moveTo({ group: target });
     }
@@ -275,7 +278,7 @@ export function openPanel(id: PanelId) {
   if (!api) return;
   const existing = api.getPanel(id);
   if (existing) {
-    existing.api.setTitle(panelTitle(id));
+    if (!isTerminalPanelId(id)) existing.api.setTitle(panelTitle(id));
     revealPanel(existing);
     syncStore();
     return;
@@ -323,6 +326,40 @@ export function splitPanel(direction: 'right' | 'below', id?: PanelId): boolean 
   active.api.setActive();
   syncStore();
   return true;
+}
+
+/**
+ * Open an additional terminal session as a real Dockview tab
+ * (`terminal:<n>`, own PTY), in the group of `fromPanelId` (default:
+ * the active panel) or split `direction` from it. `profile` travels in
+ * Dockview params so the tab restores with its profile. The first
+ * session stays the plain `terminal` panel (openPanel).
+ */
+export function openTerminalSession(options?: {
+  direction?: 'right' | 'below' | undefined;
+  fromPanelId?: string | undefined;
+  profile?: string | undefined;
+}): string | null {
+  if (!api) return null;
+  const from =
+    (options?.fromPanelId ? api.getPanel(options.fromPanelId) : undefined) ?? api.activePanel;
+  const id = nextTerminalSessionId(api.panels.map((panel) => panel.id));
+  const position = from
+    ? options?.direction
+      ? { referencePanel: from, direction: options.direction }
+      : withinGroup(from.group)
+    : undefined;
+  api.addPanel({
+    id,
+    component: TERMINAL_SESSION_COMPONENT,
+    tabComponent: EDITOR_FILE_TAB,
+    title: panelTitle(id),
+    params: { profile: options?.profile },
+    ...(position ? { position } : {}),
+  });
+  api.getPanel(id)?.api.setActive();
+  syncStore();
+  return id;
 }
 
 /**

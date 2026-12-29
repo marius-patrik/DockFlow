@@ -68,6 +68,12 @@ Keep current same-change.
   (viewport) coordinates, or windows spawn under the titlebar.
 - `Bun.Terminal` does not setsid/TIOCSCTTY: spawn the shell via
   `setsid -c` on Linux or bash has no job control (Ctrl+Z/fg/bg).
+- Extra terminal sessions are dynamic tabs `terminal:<n>` (component
+  `terminal-session`, profile in Dockview params); the panel owns its
+  tab title (live cwd), so layout retitle/open paths skip terminal ids.
+  OSC 633/7 parsing is always on; `terminal.shellIntegration` only
+  controls hook injection. Profile `cwd=`/`env:` apply to local
+  terminals only, never SSH sessions.
 - Gap measurements: group boxes touch by design (half-gap padding
   inside each); measure card borders (header/content rects), which
   sit exactly `--main-gap` apart on every side.
