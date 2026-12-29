@@ -26,7 +26,9 @@ export function mountUniver(container: HTMLElement, workbook: SheetWorkbook): Un
   const { univer, univerAPI } = createUniver({
     locale: LocaleType.EN_US,
     locales: { [LocaleType.EN_US]: mergeLocales(UniverPresetSheetsCoreEnUS) },
-    presets: [UniverSheetsCorePreset({ container })],
+    // No vendor header/toolbar: tools live in the global toolbar and
+    // sheet sidebar sections. Formula bar + sheet tabs are content.
+    presets: [UniverSheetsCorePreset({ container, header: false, toolbar: false })],
   });
   let current = univerAPI.createWorkbook(workbook as never);
   return {

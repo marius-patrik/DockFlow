@@ -260,6 +260,7 @@ export default {
       reasonSubscribed: 'subscribed',
       reasonTeamMention: 'team mention',
       reasonApprovalRequested: 'approval requested',
+      triageHint: 'j/k move · Enter open · e done · r mark read · s save',
     },
     accountPage: {
       sshTitle: 'SSH keys',

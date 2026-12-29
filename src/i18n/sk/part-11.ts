@@ -260,6 +260,7 @@ export default {
       reasonSubscribed: 'odoberané',
       reasonTeamMention: 'zmienka tímu',
       reasonApprovalRequested: 'vyžiadané schválenie',
+      triageHint: 'j/k pohyb · Enter otvoriť · e hotovo · r označiť ako prečítané · s uložiť',
     },
     accountPage: {
       sshTitle: 'SSH kľúče',
