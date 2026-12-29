@@ -3309,6 +3309,32 @@ sections:
         danger:
           when: true
           consequence: Dockflow's own tables — accounts, keychain items, saved connections — become visible and editable in the Database panel, and raw SQL stops running under the restricted role.
+      - key: database.docSnapshotUpdateThreshold
+        label: Document snapshot after updates
+        description: Compact a document's update log into a snapshot once this many updates sit past the latest snapshot.
+        type: slider
+        unit: " updates"
+        default: 100
+        min: 1
+        max: 10000
+        step: 1
+      - key: database.docSnapshotByteThreshold
+        label: Document snapshot after bytes
+        description: Compact a document's update log into a snapshot once this many update bytes sit past the latest snapshot.
+        type: slider
+        unit: " bytes"
+        default: 1048576
+        min: 1024
+        max: 67108864
+        step: 1024
+      - key: database.docSnapshotPruneUpdates
+        label: Prune compacted document updates
+        description: Delete update-log rows a snapshot covers. Off keeps full document history; named versions are never pruned.
+        type: boolean
+        default: false
+        danger:
+          when: true
+          consequence: Covered update-log rows are deleted at compaction; the snapshot and named versions remain, per-update history does not.
   - id: keychain
     title: Keychain
     description: Password manager vault behaviour.
