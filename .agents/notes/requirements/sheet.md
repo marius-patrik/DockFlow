@@ -732,11 +732,11 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] What-If: Goal Seek (set cell, to value, by changing cell) (slice 20: sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated)
 - [x] What-If: Data Table (row/column input cells, one/two variable) (slice 20: sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas)
 - [x] Forecast Sheet (see Forecast) (slice 21)
-- [ ] Relationships (data model table relationships manage dialog)
-- [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar)
-- [ ] DAX measure creation/editing, check formula
-- [ ] Calculated columns in data model
-- [ ] Manage measures dialog
+- [ ] Relationships (data model table relationships manage dialog) — partial 2026-12-29: data-model engine `packages/client/src/lib/sheet-data-model.ts` (many-to-one relationships, active/inactive, cross-filter direction, one active relationship per pair, active-cycle refusal, directed filter-propagation paths, unit-tested); manage dialog remains
+- [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar) — partial 2026-12-29: model + validation engine `packages/client/src/lib/sheet-data-model.ts` (defensive normalise, named validation errors, unit-tested); Power Pivot window remains
+- [ ] DAX measure creation/editing, check formula — partial 2026-12-29: measure model with DAX reference-integrity check in `packages/client/src/lib/sheet-data-model.ts` (unknown table/column, empty/unbalanced expression, name collisions, unit-tested); editing UI and DAX evaluation remain
+- [ ] Calculated columns in data model — partial 2026-12-29: calculated-column model with the same DAX reference check in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; materialisation and editing UI remain
+- [ ] Manage measures dialog — partial 2026-12-29: measures registry model in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; dialog remains
 - [ ] CUBE functions against data model/OLAP (see Formulas)
 
 ### Forecast
