@@ -169,6 +169,20 @@
       "when": 1798581189551,
       "tag": "0023_diagrams_uuidv7_expand",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798582202230,
+      "tag": "0024_status_kind_checks_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798584058448,
+      "tag": "0025_search_projection_trgm",
+      "breakpoints": true
     }
   ]
 }

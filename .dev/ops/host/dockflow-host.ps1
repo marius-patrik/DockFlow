@@ -2,7 +2,20 @@
 # Usage: powershell -File .dev\ops\host\dockflow-host.ps1 <install|start|stop|restart|status|update|supervise|autostart|no-autostart>
 # install: deps + .env (generated secrets stay local) + db schema. Does not start.
 # autostart: Scheduled Tasks Dockflow (at logon, supervise) + Dockflow-Update (every 5 min, ff-only dev).
-param([string]$Command = 'status', [string]$Branch = 'dev')
+# Fail closed at parameter binding, before any side effect: an unknown
+# command (or extra argument) must never fall through to status.
+[CmdletBinding()]
+param(
+  [ValidateSet('install', 'start', 'stop', 'restart', 'status', 'update', 'supervise', 'autostart', 'no-autostart')]
+  [string]$Command = 'status',
+  [ValidateNotNullOrEmpty()]
+  [string]$Branch = 'dev'
+)
+if ([string]::IsNullOrWhiteSpace($Branch)) {
+  [Console]::Error.WriteLine('empty branch argument')
+  [Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|supervise|autostart|no-autostart> [branch]')
+  exit 2
+}
 $ErrorActionPreference = 'Continue'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 Set-Location $Root
@@ -145,9 +158,14 @@ switch ($Command) {
     Log 'autostart registered: Dockflow (logon supervise) + Dockflow-Update (5 min)'
   }
   'no-autostart' { Unregister-ScheduledTask -TaskName 'Dockflow','Dockflow-Update' -Confirm:$false -ErrorAction SilentlyContinue }
-  default {
+  'status' {
     git status -sb; git log --oneline -1
     Get-ScheduledTask -TaskName 'Dockflow*' -ErrorAction SilentlyContinue | Select-Object TaskName, State
     & $Bun run .dev/scripts/health-check.ts 'http://127.0.0.1:5173/api/health'
+  }
+  default {
+    [Console]::Error.WriteLine("unknown command: $Command")
+    [Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|supervise|autostart|no-autostart> [branch]')
+    exit 2
   }
 }

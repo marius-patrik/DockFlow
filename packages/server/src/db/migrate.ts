@@ -61,6 +61,31 @@ export function migrationHash(sql: string): string {
 }
 
 /**
+ * Hashes of earlier revisions of a migration file whose effect is
+ * identical to the current file. A database that recorded a
+ * superseded hash has the migration applied and must never re-run
+ * the edited file. Entries are added only when a checked-in
+ * migration is corrected in place (PLAN row 20: 0016 re-added
+ * `workspaces.kind`/`storage_bytes`/`workspaces_kind` already added
+ * by 0015, so fresh replay failed; the duplicates were removed).
+ */
+export const SUPERSEDED_MIGRATION_HASHES: Readonly<Record<string, readonly string[]>> = {
+  '0016_workspace-backfill-doc-log': [
+    'eeab24dbeb428f9ca0fb4b184a9193c2455943230791bdb87909dc9d4efed47d',
+  ],
+};
+
+/** True when the journal records this migration under any known hash. */
+export function migrationApplied(
+  tag: string,
+  sql: string,
+  appliedHashes: ReadonlySet<string>,
+): boolean {
+  if (appliedHashes.has(migrationHash(sql))) return true;
+  return (SUPERSEDED_MIGRATION_HASHES[tag] ?? []).some((hash) => appliedHashes.has(hash));
+}
+
+/**
  * Migrations still to apply, in journal order. Every journal entry
  * must have its SQL present — a partial archive fails closed here
  * rather than half-provisioning a database.
@@ -75,7 +100,7 @@ export function planMigrations(
     const sql = sqlByTag.get(entry.tag);
     if (sql === undefined) throw new Error(`migration ${entry.tag}: SQL file missing`);
     const hash = migrationHash(sql);
-    if (!appliedHashes.has(hash)) planned.push({ ...entry, hash, sql });
+    if (!migrationApplied(entry.tag, sql, appliedHashes)) planned.push({ ...entry, hash, sql });
   }
   return planned;
 }

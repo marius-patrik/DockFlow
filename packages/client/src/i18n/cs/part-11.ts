@@ -371,6 +371,12 @@ export default {
       noSocial: 'Žádné propojené sociální účty.',
       socialUrlAria: 'URL sociálního účtu',
       addLink: 'Přidat odkaz',
+      sessionsTitle: 'Relace a bezpečnostní záznam',
+      sessionsDescription: 'Kde GitHub zobrazuje přihlášené relace a bezpečnostní události účtu.',
+      sessionsNote:
+        'GitHub nemá API pro uživatelský token pro relace ani bezpečnostní záznam, takže je Dockflow zde nemůže vypsat ani odvolat. Otevřete je na {{hostname}} — odvolání relace tam dané zařízení odhlásí všude.',
+      sessionsOpen: 'Otevřít relace na GitHubu',
+      securityLogOpen: 'Otevřít bezpečnostní záznam na GitHubu',
       tokensNote:
         'Osobní přístupové tokeny a relace/bezpečnostní záznam nemají na GitHubu API pro uživatelský token, takže je zde nelze spravovat — Dockflow se připojuje tokenem device flow, který můžete odvolat odpojením GitHubu.',
     },

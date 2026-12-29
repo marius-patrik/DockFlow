@@ -1,4 +1,5 @@
 import type { OutboxConsumer } from './outbox-relay';
+import { deleteSearchChunks, replaceSearchChunks } from './search-projection';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
 /**
@@ -6,8 +7,10 @@ import { settingsCache, settingsCacheKey } from './settings-cache';
  * is idempotent and order-tolerant, as the relay's at-least-once
  * delivery requires. Topics without a consumer here stay pending in
  * `outbox_events` — visible, not dropped — until their owning slice
- * registers one (search projection, realtime fan-out, blob
- * scan/thumbnail): `blob.uploaded`, `mcp.write`, `mcp.token.changed`.
+ * registers one (realtime fan-out, blob scan/thumbnail):
+ * `blob.uploaded`, `mcp.write`, `mcp.token.changed`. Search
+ * projection rebuilds are consumed below (`search.reindex` /
+ * `search.remove`).
  */
 
 function payloadString(payload: Record<string, unknown>, key: string): string | null {
@@ -39,6 +42,45 @@ export const settingsCacheInvalidationConsumer: OutboxConsumer = {
   },
 };
 
+/**
+ * Search projection rebuilds (DB slice 7, issue #299): a business write
+ * enqueues `search.reindex` (full title/body payload) or `search.remove`
+ * in its own transaction; this consumer applies it idempotently in the
+ * relay transaction, so redelivery re-projects the same chunks and a
+ * trashed/purged entity's chunks clear with the event. Malformed
+ * payloads throw — the relay retries and dead-letters visibly instead
+ * of silently dropping an index update.
+ */
+export const searchProjectionConsumer: OutboxConsumer = {
+  name: 'search-projection',
+  topics: ['search.reindex', 'search.remove'],
+  handle: async (event, tx) => {
+    const payload = (event.payload ?? {}) as Record<string, unknown>;
+    const userId = payloadString(payload, 'userId') ?? event.userId;
+    const entityType = payloadString(payload, 'entityType');
+    const entityId = payloadString(payload, 'entityId');
+    if (!userId || !entityType || !entityId) {
+      throw new Error(
+        `search projection event ${event.id}: userId, entityType and entityId are required`,
+      );
+    }
+    if (event.topic === 'search.remove') {
+      await deleteSearchChunks(tx, { userId, entityType, entityId });
+      return;
+    }
+    await replaceSearchChunks(tx, {
+      userId,
+      entityType,
+      entityId,
+      title: typeof payload.title === 'string' ? payload.title : '',
+      body: typeof payload.body === 'string' ? payload.body : '',
+      workspaceId: payloadString(payload, 'workspaceId') ?? event.workspaceId,
+      nodeId: payloadString(payload, 'nodeId'),
+    });
+  },
+};
+
 export const builtInOutboxConsumers: readonly OutboxConsumer[] = [
   settingsCacheInvalidationConsumer,
+  searchProjectionConsumer,
 ];

@@ -60,6 +60,12 @@ const RemoteSessionDialogs = lazy(() =>
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
+const InviteAcceptDialog = lazy(() =>
+  import('@/components/InviteAcceptDialog').then((m) => ({ default: m.InviteAcceptDialog })),
+);
+const ManageHostsHost = lazy(() =>
+  import('@/components/HostSwitcher').then((m) => ({ default: m.ManageHostsHost })),
+);
 const ClipboardManagerDialog = lazy(() =>
   import('@/components/ClipboardManager').then((m) => ({ default: m.ClipboardManagerDialog })),
 );
@@ -740,6 +746,8 @@ function LazyDialogs({
       {everClipboard ? <ClipboardManagerDialog /> : null}
       {everPalette ? <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} /> : null}
       {everAuth ? <AuthDialog /> : null}
+      <InviteAcceptDialog />
+      <ManageHostsHost />
     </Suspense>
   );
 }

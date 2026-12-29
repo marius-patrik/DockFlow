@@ -1,41 +1,37 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { auditSourcePinFiles } from '../../scripts/source-pin-audit';
 
 /**
  * Burn-down gate for PLAN 34 (purge source-snippet test pins).
  * A source pin is a unit test that reads a file from disk and asserts
  * on text snippets of it instead of behaviour, a registry, or real
- * output. Measured 2026-12-29 before this slice: 676 pins in 80
- * files; after purging the settings-schema class: 671 in 79.
+ * output. The count comes from the source-pin classifier
+ * (.dev/scripts/source-pin-audit.ts): only assertions on source text
+ * count, so behavioural toContain on real output (SQL strings, audit
+ * errors, rendered text) never trips this gate, and pins written
+ * through a local `read()` helper count just like raw readFileSync.
+ * Measured 2026-12-30 with that classifier: 463 pins in 63 files.
  * The budget only ever goes down: replacing a class of pins lowers
- * both numbers in the same change, and new pins fail this gate.
+ * both numbers in the same change, and a new pin fails this gate.
+ * This file and source-pin-audit.test.ts are excluded: the audit
+ * test's fixture literals are example pins, not real ones.
  */
-const PIN_BUDGET = 671;
-const FILE_BUDGET = 79;
+const PIN_BUDGET = 463;
+const FILE_BUDGET = 63;
 
 const unitDir = import.meta.dir;
-
-function measureSourcePins(): { pins: number; files: number } {
-  let pins = 0;
-  let files = 0;
-  for (const name of readdirSync(unitDir)) {
-    if (!name.endsWith('.test.ts') || name === 'source-pin-budget.test.ts') continue;
-    const text = readFileSync(path.join(unitDir, name), 'utf8');
-    if (!text.includes('readFileSync')) continue;
-    const found = text.match(/\.(?:toContain|toMatch)\(/g)?.length ?? 0;
-    if (found > 0) {
-      files += 1;
-      pins += found;
-    }
-  }
-  return { pins, files };
-}
+const EXCLUDED = new Set(['source-pin-budget.test.ts', 'source-pin-audit.test.ts']);
 
 describe('source-snippet test pin budget (PLAN 34)', () => {
   test('pin count and file count stay at or below the burn-down budget', () => {
-    const measured = measureSourcePins();
-    expect(measured.pins).toBeLessThanOrEqual(PIN_BUDGET);
-    expect(measured.files).toBeLessThanOrEqual(FILE_BUDGET);
+    const files = readdirSync(unitDir)
+      .filter((name) => name.endsWith('.test.ts') && !EXCLUDED.has(name))
+      .sort()
+      .map((name) => ({ path: name, text: readFileSync(path.join(unitDir, name), 'utf8') }));
+    const audit = auditSourcePinFiles(files);
+    expect(audit.totals.snippetPins).toBeLessThanOrEqual(PIN_BUDGET);
+    expect(audit.totals.filesWithPins).toBeLessThanOrEqual(FILE_BUDGET);
   });
 });

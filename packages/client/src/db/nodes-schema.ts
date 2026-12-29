@@ -64,6 +64,18 @@ export const nodes = pgTable(
     index('nodes_live_parent_lower_name_idx')
       .on(table.ownerId, table.parentId, sql`lower(${table.name})`)
       .where(sql`${table.deletedAt} is null`),
+    // Trash bin listing: one owner's trashed rows, newest first (§11).
+    // Live queries filter `deleted_at is null` explicitly through the
+    // live partial indexes above — no `live_nodes` view (§11 decision:
+    // the explicit predicate keeps owner/workspace scoping visible at
+    // every call site instead of hiding it behind a view).
+    index('nodes_trashed_owner_deleted_idx')
+      .on(table.ownerId, table.deletedAt)
+      .where(sql`${table.deletedAt} is not null`),
+    // Retention purge scan: oldest trashed first across owners (§11).
+    index('nodes_trash_purge_idx')
+      .on(table.deletedAt, table.id)
+      .where(sql`${table.deletedAt} is not null`),
     check('nodes_kind_nonempty', sql`length(trim(${table.kind})) > 0`),
     check('nodes_version_positive', sql`${table.version} >= 1`),
     check(

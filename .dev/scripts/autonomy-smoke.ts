@@ -18,7 +18,7 @@ import { forecastBranch, pairwiseOverlap } from './merge-forecast';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
-import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
+import { decodePng, diffPng, encodePng, visualReport } from './visual-regression';
 import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
 import { evaluateGuard } from './worktree-guard';
 
@@ -197,8 +197,12 @@ check(
     [...decoded.data].every((v) => v === 255),
   );
   const drifted = { width: 2, height: 2, data: new Uint8Array(16).fill(0) };
-  check('visual drift fails verdict', !evaluateVisual(diffPng(frame, drifted)).ok);
-  check('visual identical passes verdict', evaluateVisual(diffPng(frame, frame)).ok);
+  check(
+    'visual drift is measured exactly',
+    diffPng(frame, drifted).changedPixels > 0 &&
+      visualReport(diffPng(frame, drifted)).includes('pixels changed'),
+  );
+  check('visual identical measures zero drift', diffPng(frame, frame).changedPixels === 0);
 }
 
 // Import boundaries (autonomy item 4): zones + type-only contract

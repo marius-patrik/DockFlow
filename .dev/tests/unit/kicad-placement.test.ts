@@ -6,6 +6,7 @@ import {
   arrangeGrid,
   arrayFootprint,
   distributeFootprints,
+  dragFootprintWithConnectedTracks,
   duplicateFootprint,
   footprintBounds,
   nextReference,
@@ -142,6 +143,57 @@ describe('kicad placement', () => {
     expect(
       circular.board.footprints.some((fp) => Math.abs(fp.x) < 1e-6 && Math.abs(fp.y - 20) < 1e-6),
     ).toBe(true);
+  });
+
+  test('drag with connected tracks stretches only coincident same-net endpoints', () => {
+    const board = boardWith([['R1', 10, 10]]);
+    const fp = board.footprints[0]!;
+    // R_0603 pads sit at x-0.8 / x+0.8, y=10 on F.Cu.
+    fp.pads[0]!.netId = 1;
+    fp.pads[1]!.netId = 2;
+    board.tracks = [
+      { uuid: 't-follow', start: [9.2, 10], end: [0, 10], width: 0.25, layer: 'F.Cu', netId: 1 },
+      {
+        uuid: 't-end-other-net',
+        start: [9.2, 10],
+        end: [10.8, 10],
+        width: 0.25,
+        layer: 'F.Cu',
+        netId: 1,
+      },
+      { uuid: 't-net', start: [10.8, 10], end: [20, 10], width: 0.25, layer: 'F.Cu', netId: 1 },
+      { uuid: 't-layer', start: [9.2, 10], end: [0, 0], width: 0.25, layer: 'B.Cu', netId: 1 },
+      {
+        uuid: 't-locked',
+        start: [9.2, 10],
+        end: [0, 20],
+        width: 0.25,
+        layer: 'F.Cu',
+        netId: 1,
+        locked: true,
+      },
+    ];
+    const result = dragFootprintWithConnectedTracks(board, fp.uuid, 2, -3);
+    expect(byRef(result.board, 'R1')).toMatchObject({ x: 12, y: 7 });
+    const track = (id: string) => result.board.tracks.find((t) => t.uuid === id)!;
+    expect(track('t-follow').start).toEqual([11.2, 7]);
+    expect(track('t-follow').end).toEqual([0, 10]);
+    // Start on pad 1 (net 1) follows; end sits on pad 2 but carries net 1, so it stays.
+    expect(track('t-end-other-net').start).toEqual([11.2, 7]);
+    expect(track('t-end-other-net').end).toEqual([10.8, 10]);
+    expect(track('t-net').start).toEqual([10.8, 10]);
+    expect(track('t-layer').start).toEqual([9.2, 10]);
+    expect(track('t-locked').start).toEqual([9.2, 10]);
+    expect(result.movedTrackEndpoints).toEqual([
+      { trackUuid: 't-follow', end: 'start' },
+      { trackUuid: 't-end-other-net', end: 'start' },
+    ]);
+    expect(result.skippedLockedTracks).toEqual(['t-locked']);
+    // Input board is untouched; locked footprint and bad deltas refuse by name.
+    expect(board.footprints[0]).toMatchObject({ x: 10, y: 10 });
+    const locked = setFootprintsLocked(board, [fp.uuid], true);
+    expect(() => dragFootprintWithConnectedTracks(locked.board, fp.uuid, 1, 0)).toThrow(/locked/);
+    expect(() => dragFootprintWithConnectedTracks(board, fp.uuid, Number.NaN, 0)).toThrow(/finite/);
   });
 
   test('exact position, any angle, lock guard', () => {

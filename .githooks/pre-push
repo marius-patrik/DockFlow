@@ -16,6 +16,6 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
     *[!0]*) ;;
     *) continue ;;
   esac
-  exec bun run .dev/scripts/preflight.ts
+  exec bun run .dev/scripts/preflight.ts --push
 done
 exit 0

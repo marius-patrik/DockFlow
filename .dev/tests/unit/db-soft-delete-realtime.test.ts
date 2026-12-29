@@ -1,7 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  docUpdates,
+  docVersions,
+  fileVersions,
+  mediaDerivatives,
+  nodes,
+  searchChunks,
+} from '../../../packages/client/src/db/schema';
+import {
+  listTrashedNodes,
   nodeTrashCutoff,
+  nodeTrashRetentionDays,
+  purgeAllTrashedNodes,
   purgeExpiredTrashedNodes,
+  purgeTrashedNode,
   restoreNode,
   trashNode,
 } from '../../../packages/server/src/node-trash';
@@ -94,9 +106,15 @@ describe('node trash (§11)', () => {
 
   test('purge deletes only the bounded expired batch, oldest first', async () => {
     const capture: ChainCapture = {};
+    const selects: unknown[] = [[{ id: 'old-1' }, { id: 'old-2' }], []];
+    const deletes: unknown[] = [[], [], [], [], [], [{ id: 'old-1' }, { id: 'old-2' }]];
+    const tx = {
+      execute: () => Promise.resolve({ rows: [] }),
+      delete: () => chain(deletes.shift()),
+    };
     const db = {
-      select: () => chain([{ id: 'old-1' }, { id: 'old-2' }], capture),
-      delete: () => chain([{ id: 'old-1' }, { id: 'old-2' }]),
+      select: () => chain(selects.shift(), capture),
+      transaction: (run: (txArg: typeof tx) => Promise<unknown>) => run(tx),
     };
     const now = new Date('2026-12-29T00:00:00Z');
     const result = await purgeExpiredTrashedNodes(db as never, {
@@ -104,12 +122,104 @@ describe('node trash (§11)', () => {
       retentionDays: 30,
       limit: 2,
     });
-    expect(result).toEqual({ purged: 2, cutoff: new Date('2026-11-29T00:00:00Z') });
+    expect(result.purged).toBe(2);
+    expect(result.cutoff).toEqual(new Date('2026-11-29T00:00:00Z'));
+    expect(result.cascade.nodes).toBe(2);
     expect(capture.limit).toBe(2);
     expect(nodeTrashCutoff(now, 30)).toEqual(new Date('2026-11-29T00:00:00Z'));
     expect(() => nodeTrashCutoff(now, 0)).toThrow('node-trash:');
     const empty = { select: () => chain([]) };
     expect((await purgeExpiredTrashedNodes(empty as never, { now })).purged).toBe(0);
+  });
+
+  test('list returns the owner trash newest first with retention config', async () => {
+    const deletedAt = new Date('2026-12-29T10:00:00Z');
+    const db = {
+      select: () =>
+        chain([
+          {
+            id: 'n1',
+            kind: 'sheet',
+            name: 'Budget',
+            parentId: null,
+            version: 3,
+            deletedAt,
+            updatedAt: deletedAt,
+          },
+        ]),
+    };
+    expect(await listTrashedNodes(db as never, { ownerId: 'u1' })).toEqual([
+      {
+        id: 'n1',
+        kind: 'sheet',
+        name: 'Budget',
+        parentId: null,
+        version: 3,
+        deletedAt,
+        updatedAt: deletedAt,
+      },
+    ]);
+    expect(nodeTrashRetentionDays(undefined)).toBe(30);
+    expect(nodeTrashRetentionDays('7')).toBe(7);
+    expect(nodeTrashRetentionDays('0')).toBe(30);
+    expect(nodeTrashRetentionDays('junk')).toBe(30);
+  });
+
+  test('delete-forever cascades subtree, search, versions and doc history', async () => {
+    // Selects: trashed root, its child, then no grandchildren.
+    const selects: unknown[] = [[{ id: 'root' }], [{ id: 'child' }], []];
+    const deletedTables: unknown[] = [];
+    const deleteResults: unknown[] = [
+      [{ id: 1 }, { id: 2 }],
+      [{ id: 'fv1' }],
+      [{ id: 'md1' }],
+      [{ id: 'dv1' }],
+      [{ id: 9 }],
+      [{ id: 'root' }, { id: 'child' }],
+    ];
+    const tx = {
+      execute: () => Promise.resolve({ rows: [] }),
+      delete: (table: unknown) => {
+        deletedTables.push(table);
+        return chain(deleteResults.shift());
+      },
+    };
+    const db = {
+      select: () => chain(selects.shift()),
+      transaction: (run: (txArg: typeof tx) => Promise<unknown>) => run(tx),
+    };
+    expect(await purgeTrashedNode(db as never, { ownerId: 'u1', nodeId: 'root' })).toEqual({
+      nodes: 2,
+      searchChunks: 2,
+      fileVersions: 1,
+      mediaDerivatives: 1,
+      docVersions: 1,
+      docUpdates: 1,
+    });
+    expect(deletedTables).toEqual([
+      searchChunks,
+      fileVersions,
+      mediaDerivatives,
+      docVersions,
+      docUpdates,
+      nodes,
+    ]);
+    const live = { select: () => chain([]) };
+    expect((await purgeTrashedNode(live as never, { ownerId: 'u1', nodeId: 'x' })).nodes).toBe(0);
+  });
+
+  test('empty trash purges every trashed root in one cascade', async () => {
+    const selects: unknown[] = [[{ id: 'a' }, { id: 'b' }], []];
+    const deleteResults: unknown[] = [[], [], [], [], [], [{ id: 'a' }, { id: 'b' }]];
+    const tx = {
+      execute: () => Promise.resolve({ rows: [] }),
+      delete: () => chain(deleteResults.shift()),
+    };
+    const db = {
+      select: () => chain(selects.shift()),
+      transaction: (run: (txArg: typeof tx) => Promise<unknown>) => run(tx),
+    };
+    expect((await purgeAllTrashedNodes(db as never, { ownerId: 'u1' })).nodes).toBe(2);
   });
 });
 

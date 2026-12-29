@@ -587,7 +587,7 @@ video-smoke all ok).
 
 - [x] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
 - [x] No telemetry; watch history local/account only, clearable
-- [x] Stream URL credentials never logged/shown in UI/history raw
+- [x] Stream URL credentials never logged/shown in UI/history raw (branch agent/annie-even-94-96 hardening: signed-URL X-Amz-*/X-Goog-* params, hyphenated/suffixed keys, fragment tokens, duplicate params preserved, Bearer/Basic in log text; unit-tested, live re-verification pending)
 - [x] SSRF guard on server stream fetching (private ranges, redirects, §28)
 - [x] Host-access gating: local files, recording, convert output, sout, DLNA serve
 - [x] Per-account isolation: library, history, playlists, jobs
