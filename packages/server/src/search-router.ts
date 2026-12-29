@@ -45,7 +45,7 @@ export const searchRouter = t.router({
         limit: input.limit,
         fuzzyThreshold: input.fuzzyThreshold,
         workspaceId: input.workspaceId ?? null,
-        entityTypes: input.entityTypes,
+        ...(input.entityTypes ? { entityTypes: input.entityTypes } : {}),
       });
       return { hits };
     }),

@@ -1,5 +1,5 @@
-import { searchChunks } from '@dockflow/client/db/search-schema';
-import { and, eq, sql } from 'drizzle-orm';
+import { type NewSearchChunk, searchChunks } from '@dockflow/client/db/search-schema';
+import { and, eq, type SQL, sql } from 'drizzle-orm';
 
 /**
  * Search projection writer + query (PLAN row 23, issue #299;
@@ -71,12 +71,17 @@ function optionalId(value: string | null | undefined, field: string): string | n
   return requireNonEmpty(value, field);
 }
 
+/**
+ * The slice of a Drizzle transaction this writer uses, typed with the
+ * real condition/row types so a `PgTransaction` satisfies it directly
+ * (an `unknown` parameter here is contravariantly unsatisfiable).
+ */
 type SearchTx = {
   delete: (table: typeof searchChunks) => {
-    where: (condition: unknown) => PromiseLike<unknown>;
+    where: (condition: SQL | undefined) => PromiseLike<unknown>;
   };
   insert: (table: typeof searchChunks) => {
-    values: (rows: Array<Record<string, unknown>>) => PromiseLike<unknown>;
+    values: (rows: NewSearchChunk[]) => PromiseLike<unknown>;
   };
 };
 
@@ -149,7 +154,7 @@ export interface SearchProjectionOptions {
 }
 
 type SearchDb = {
-  execute: (query: unknown) => Promise<{ rows: Array<Record<string, unknown>> }>;
+  execute: (query: SQL) => Promise<{ rows: Array<Record<string, unknown>> }>;
 };
 
 /** Ranked full-text + fuzzy-title search, hard-scoped to one user. */
