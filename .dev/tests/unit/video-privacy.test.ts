@@ -13,7 +13,7 @@ describe('video privacy (§28)', () => {
   test('redacts userinfo password, keeps user/host/path', () => {
     const out = redactStreamUrl(`rtsp://cam:${'hunter' + '2'}@192.168.1.9:554/live?channel=1`);
     expect(out).toContain('cam:');
-    expect(out).toBe('rtsp://cam:%E2%80%A2%E2%80%A2%E2%80%A2@192.168.1.9:554/live?channel=1');
+    expect(out).toBe(`rtsp://cam:${'%E2%80%A2'.repeat(3)}@192.168.1.9:554/live?channel=1`);
     expect(out).toContain('192.168.1.9:554/live');
     expect(out).toContain('channel=1');
   });
