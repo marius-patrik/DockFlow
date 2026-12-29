@@ -3,7 +3,7 @@
 An ultracustomizable workbench for anyone: one shell, every app,
 everything through the server. Dockflow is free software under
 AGPL-3.0-only (see Licence below), built for self-hosting — the server
-runs anywhere — with Patrik as its owner and first user. Form follows
+runs anywhere — for any owner, with the maintainer as first user. Form follows
 function, and everything is configurable through general mechanisms.
 Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as
 `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
@@ -91,9 +91,9 @@ API on port 3001.
 Self-hosting as a systemd stack (api/db/dev/tunnel/LiteLLM units) on
 any host: units are templates rendered from env vars by
 `ops/ensure-stack.sh` — see `ops/README.md` for every variable and its
-default, plus `BETTER_AUTH_URL` origin guidance. Patrik's live client
-serves from his Windows desktop over Tailscale and auto-updates to
-`dev`.
+default, plus `BETTER_AUTH_URL` origin guidance. A live client can
+serve from a configured host (`ops/host/`) over Tailscale and
+auto-update to `dev`.
 
 Database alternatives: `docker compose up -d` runs PostgreSQL 17 in Docker
 instead of the embedded cluster. Data for the embedded cluster persists in
@@ -190,7 +190,7 @@ API:
   `ops/litellm/config.yaml` to add/rename models. Conversations and
   messages persist per user (`conversations` / `chat_messages` tables,
   `chat.conversations` / `chat.messages` routers; `kind` is
-  `chat` | `acp` | `percy`).
+  `chat` | `acp` | `percy`, the legacy assistant-bridge kind).
 - **Coding agents (ACP).** The `acp` tRPC router spawns
   [Agent Client Protocol](https://agentclientprotocol.com) agents as stdio
   subprocesses on explicit user action only: Claude Code
@@ -220,7 +220,7 @@ created with `python3 -m venv .venv-litellm && .venv-litellm/bin/pip install 'li
 
 `dev` is the integration branch and integrates by direct-push batches;
 `main` is promoted from `dev` on demand. External contributions come
-through pull requests into `dev` and merge with Patrik's approval —
+through pull requests into `dev` and merge with the maintainer's approval —
 branch off `origin/dev`, keep the change scoped to one concern, and
 open the PR against `dev`. The pull request template
 (`.github/pull_request_template.md`) asks for the summary, scope, risk

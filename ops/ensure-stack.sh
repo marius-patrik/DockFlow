@@ -85,7 +85,7 @@ install_branch_timers() {
     rm -f "$tmp"
   done
   "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
-  # Capacity watchdog (Patrik 2026-12-28 21:23): 5-min timer writing
+  # Capacity watchdog: 5-min timer writing
   # .capacity-status.json with refill assignments; coordinators spawn
   # them and dispatch --check exits 1 while below cap.
   for unit in dockflow-capacity.service dockflow-capacity.timer; do
@@ -179,8 +179,8 @@ fi
 "$DOCKFLOW_SYSTEMCTL_BIN" enable --now $unit_files >/dev/null 2>&1 || \
   "$DOCKFLOW_SYSTEMCTL_BIN" start $unit_files
 
-# Local=remote enforcement + automatic branch hygiene timers
-# (Patrik 2026-12-28); see install_branch_timers above.
+# Local=remote enforcement + automatic branch hygiene timers;
+# see install_branch_timers above.
 install_branch_timers
 
 # Daily PostgreSQL backup (TODO row 65, #341): render/install the

@@ -7,7 +7,7 @@
      integration branch). PRs are for `dev` -> `main` promotion,
      external contributions, and risky schema/auth/deps/gate
      changes needing review. External PRs are never auto-merged
-     or batch-landed; Patrik approves any outside PR. -->
+     or batch-landed; the maintainer approves any outside PR. -->
 
 - TODO row / issue:
 - Base branch: `dev` (promotion PRs: `main`)

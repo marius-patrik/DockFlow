@@ -1,7 +1,6 @@
 #!/bin/sh
-# Local = remote, enforced (Patrik 2026-12-28: "local should always
-# match remote, every commit straight to GitHub; its supposed to be
-# enforced"). Every commit pushes its branch to origin immediately.
+# Local = remote, enforced: local always matches remote, every
+# commit straight to GitHub. Every commit pushes its branch to origin immediately.
 # Protected dev/main are PR-only and skipped. Opt out for a single
 # commit with DOCKFLOW_NO_AUTO_PUSH=1 (tests, offline work) — the
 # sync script (bun run github:sync) still fails on any mismatch.
