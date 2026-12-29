@@ -12,7 +12,7 @@ Existing base (§3 Symbols): inline atom node `equation`
 `equationTypst`, ink recognition, Alt+= opens the equation tab,
 Typst metadata round-trip.
 
-## Engine — `src/lib/document/equations.ts` (pure, server-usable)
+## Engine — `packages/client/src/lib/document/equations.ts` (pure, server-usable)
 
 - `EQUATION_STRUCTURES` — insertable templates by kind: fraction
   (stacked/skewed/linear/small), script (sub/superscript, both),

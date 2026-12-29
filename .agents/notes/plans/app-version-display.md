@@ -6,13 +6,13 @@ the title bar for the Dockflow profile; other profiles skip it.
 
 ## Contract
 
-- **Single source:** `APP_VERSION` in `src/lib/help/app-version.ts`,
+- **Single source:** `APP_VERSION` in `packages/client/src/lib/help/app-version.ts`,
   commit-count versioned (`0.1.<total commits>`, never resets;
   `.agents/notes/plans/commit-count-versioning.md`). About, diagnostics, Settings
   and the shell element read that constant; server client identities
   (ACP, LSP, MCP) derive the same count live.
 - **Shell element:** `app-version` in the shell element registry
-  (`src/lib/shell-layout.ts`), placeable in titlebar / statusbar / sidebar,
+  (`packages/client/src/lib/shell-layout.ts`), placeable in titlebar / statusbar / sidebar,
   movable and removable in shell layout edit mode like every element. No
   profile special-case code: placement is layer/default data only.
 - **Default placement (data only):**
@@ -27,7 +27,7 @@ the title bar for the Dockflow profile; other profiles skip it.
 - **Format setting:** `general.appVersionFormat`
   (`name-version` default | `version` | `plain` | `hidden`), theme-managed
   so profile layers can set it, owned by the element's Configure… keys.
-  Pure resolver `src/lib/help/format-app-version.ts` (junk → default).
+  Pure resolver `packages/client/src/lib/help/format-app-version.ts` (junk → default).
   `hidden` renders nothing, for users who keep the element placed but
   invisible; removing the element in edit mode also works.
 - **Settings:** the Settings panel header line shows

@@ -6,7 +6,7 @@ special cases. Stacked on slice 26 (23+24+25+26+27 land together).
 
 ## Contract
 
-Pure engine `src/lib/illustrator/align-system.ts`:
+Pure engine `packages/client/src/lib/illustrator/align-system.ts`:
 
 - `alignObjects(doc, nodeIds, mode, options)` — modes
   left/centre-x/right/top/centre-y/bottom; align-to

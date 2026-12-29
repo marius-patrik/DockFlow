@@ -52,7 +52,7 @@ Form follows function.
 
 ## Contract
 
-Model (`src/lib/sheet-model.ts`), defaulted so old saves stay valid:
+Model (`packages/client/src/lib/sheet-model.ts`), defaulted so old saves stay valid:
 
 ```ts
 workbook.calculation: {
@@ -67,7 +67,7 @@ workbook.calculation: {
 }
 ```
 
-Engine (`src/server/sheet-calculation.ts` over SheetWorkbook +
+Engine (`packages/server/src/sheet-calculation.ts` over SheetWorkbook +
 `SheetCalculator`): `calculationSettings`, `setCalculationSettings`,
 `calculationStatus` (mode, dirty/stale cells, volatile cells,
 circular cells, external links, prompt decision, dependency
@@ -76,12 +76,12 @@ trigger auto|now, progress + AbortSignal, returns workbook with
 computed `v` written plus stats), `isVolatileFormula`,
 `isDataTableFormula`, `dependencyOrder`.
 
-Calculator (`src/server/sheet-calc.ts`) gains options:
+Calculator (`packages/server/src/sheet-calc.ts`) gains options:
 `seed` values for iterative passes, `iterative` cycle handling
 (cycle reads the seed instead of throwing), `date1904` epoch
 shift, `precisionAsDisplayed` rounding from the cell pattern.
 
-Procedures (`src/server/sheet-calculation-procedures.ts`, spread
+Procedures (`packages/server/src/sheet-calculation-procedures.ts`, spread
 into the sheet router, auto-MCP): `calculationSettings`,
 `setCalculationSettings`, `calculationStatus`, `calculateNow`,
 `calculateSheet`, `calculateFull`.

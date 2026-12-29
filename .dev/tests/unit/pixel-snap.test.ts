@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { hairlineWidth } from '../../../src/lib/pixel-snap/hairline-width';
-import { pixelSnapVars } from '../../../src/lib/pixel-snap/pixel-snap-vars';
-import { snapToDevicePixel } from '../../../src/lib/pixel-snap/snap-to-device-pixel';
+import { hairlineWidth } from '../../../packages/client/src/lib/pixel-snap/hairline-width';
+import { pixelSnapVars } from '../../../packages/client/src/lib/pixel-snap/pixel-snap-vars';
+import { snapToDevicePixel } from '../../../packages/client/src/lib/pixel-snap/snap-to-device-pixel';
 
 describe('pixel snapping at fractional ratios (UX §6, row 41)', () => {
   test('a hairline is exactly one device pixel at every scaling', () => {

@@ -40,7 +40,7 @@ staleTime 30 s).
   badge = attention count; click opens the same checklist in a dialog.
   Shell-layout v5 migration appends it once to saved layouts.
 - `sync-status` shell element (status bar by default, movable):
-  saved / syncing / offline / conflict from `src/lib/sync-status.ts`.
+  saved / syncing / offline / conflict from `packages/client/src/lib/sync-status.ts`.
   Layout + settings save queues report start/success/failure; a
   `CONFLICT` tRPC error maps to conflict, other failures to offline.
   Browser online/offline events feed the same store. Shell-layout v6

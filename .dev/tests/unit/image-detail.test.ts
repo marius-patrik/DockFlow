@@ -32,8 +32,8 @@ import {
   symmetryTransforms,
   textOnPath,
   tileCachePlan,
-} from '../../../src/lib/image-detail';
-import { verifyDetail } from '../../../src/server/image-detail';
+} from '../../../packages/client/src/lib/image-detail';
+import { verifyDetail } from '../../../packages/server/src/image-detail';
 
 describe('image detail catalogue', () => {
   test('covers §41 groups with honest statuses', () => {

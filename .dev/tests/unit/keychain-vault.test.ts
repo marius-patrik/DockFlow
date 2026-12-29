@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { DecryptedItem, VaultItemRecord, VaultRecord } from '../../../src/lib/keychain-types';
+import type {
+  DecryptedItem,
+  VaultItemRecord,
+  VaultRecord,
+} from '../../../packages/client/src/lib/keychain-types';
 import {
   parseBitwardenJson,
   parseCsv,
@@ -7,7 +11,7 @@ import {
   parseImport,
   toPlaintextCsv,
   useVaultStore,
-} from '../../../src/lib/keychain-vault';
+} from '../../../packages/client/src/lib/keychain-vault';
 
 function resetStore() {
   useVaultStore.setState({

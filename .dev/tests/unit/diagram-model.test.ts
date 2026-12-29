@@ -6,7 +6,7 @@ import {
   generateMermaid,
   newNodeId,
   parseMermaid,
-} from '../../../src/lib/diagram-model';
+} from '../../../packages/client/src/lib/diagram-model';
 
 function flowchart(code: string) {
   const result = parseMermaid(code);

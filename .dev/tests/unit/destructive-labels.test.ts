@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import cs from '../../../src/i18n/cs';
-import en from '../../../src/i18n/en';
-import sk from '../../../src/i18n/sk';
+import cs from '../../../packages/client/src/i18n/cs';
+import en from '../../../packages/client/src/i18n/en';
+import sk from '../../../packages/client/src/i18n/sk';
 import {
   flattenTranslations,
   type TranslationTree,
-} from '../../../src/lib/i18n-parity/flatten-translations';
+} from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
 
 // UX §4 (TODO row 39): destructive labels name their object
 // ("Delete file", not "Delete") in every shipped locale.

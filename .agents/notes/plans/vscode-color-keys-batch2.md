@@ -40,9 +40,9 @@ border `#0078d4`; section header background `#181818`, foreground
 `#313131`, placeholder `#989898`; selection `#264f78`; error
 `#f85149`.
 
-Each new var is registered in `src/lib/theme-registry.ts` (ThemeEditor
+Each new var is registered in `packages/client/src/lib/theme-registry.ts` (ThemeEditor
 metadata) with stock dark/light defaults aliasing the replaced var, and
-declared in `src/index.css` dark + light blocks.
+declared in `packages/client/src/index.css` dark + light blocks.
 
 ## Verification
 

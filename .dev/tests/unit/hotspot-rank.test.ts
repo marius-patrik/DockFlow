@@ -27,12 +27,12 @@ describe('hotspot-rank', () => {
   });
 
   test('isRankable excludes vendor, tests, smoke and declarations', () => {
-    expect(isRankable('src/lib/x.ts')).toBe(true);
-    expect(isRankable('src/components/hairline/x.ts')).toBe(false);
-    expect(isRankable('src/components/react-bits/X.tsx')).toBe(false);
+    expect(isRankable('packages/client/src/lib/x.ts')).toBe(true);
+    expect(isRankable('packages/client/src/components/hairline/x.ts')).toBe(false);
+    expect(isRankable('packages/client/src/components/react-bits/X.tsx')).toBe(false);
     expect(isRankable('.dev/tests/unit/x.test.ts')).toBe(false);
     expect(isRankable('.dev/scripts/x-smoke.ts')).toBe(false);
-    expect(isRankable('src/x.d.ts')).toBe(false);
+    expect(isRankable('packages/client/src/x.d.ts')).toBe(false);
     expect(isRankable('docs/x.md')).toBe(false);
   });
 
@@ -44,35 +44,39 @@ describe('hotspot-rank', () => {
   test('scoreHotspots ranks churny branchy untested first, drops zero churn', () => {
     const ranked = scoreHotspots([
       {
-        path: 'src/calm.ts',
+        path: 'packages/client/src/calm.ts',
         lines: 500,
         branches: 100,
         churn: { commits: 1, changedLines: 10 },
         testReferenced: false,
       },
       {
-        path: 'src/hot.ts',
+        path: 'packages/client/src/hot.ts',
         lines: 500,
         branches: 100,
         churn: { commits: 20, changedLines: 2000 },
         testReferenced: false,
       },
       {
-        path: 'src/hot-tested.ts',
+        path: 'packages/client/src/hot-tested.ts',
         lines: 500,
         branches: 100,
         churn: { commits: 20, changedLines: 2000 },
         testReferenced: true,
       },
       {
-        path: 'src/untouched.ts',
+        path: 'packages/client/src/untouched.ts',
         lines: 500,
         branches: 100,
         churn: { commits: 0, changedLines: 0 },
         testReferenced: false,
       },
     ]);
-    expect(ranked.map((h) => h.path)).toEqual(['src/hot.ts', 'src/hot-tested.ts', 'src/calm.ts']);
+    expect(ranked.map((h) => h.path)).toEqual([
+      'packages/client/src/hot.ts',
+      'packages/client/src/hot-tested.ts',
+      'packages/client/src/calm.ts',
+    ]);
     expect(ranked[0]!.coverageGap).toBe(1);
     expect(ranked[1]!.coverageGap).toBe(0.35);
   });
@@ -80,7 +84,7 @@ describe('hotspot-rank', () => {
   test('formatHotspots names the gap plainly', () => {
     const hot = scoreHotspots([
       {
-        path: 'src/hot.ts',
+        path: 'packages/client/src/hot.ts',
         lines: 100,
         branches: 20,
         churn: { commits: 5, changedLines: 100 },
@@ -89,6 +93,6 @@ describe('hotspot-rank', () => {
     ])[0]!;
     const text = formatHotspots([hot], 30);
     expect(text).toContain('NO test reference');
-    expect(text).toContain('src/hot.ts');
+    expect(text).toContain('packages/client/src/hot.ts');
   });
 });

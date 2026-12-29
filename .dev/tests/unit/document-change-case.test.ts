@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { changeCase } from '../../../src/lib/document/change-case';
+import { changeCase } from '../../../packages/client/src/lib/document/change-case';
 
 describe('changeCase', () => {
   test('lower and upper', () => {

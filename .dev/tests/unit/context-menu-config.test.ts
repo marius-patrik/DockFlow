@@ -11,9 +11,9 @@ import {
   mergeContextMenuConfigs,
   parseContextMenuConfig,
   resolveContextMenuSections,
-} from '../../../src/lib/context-menu-config';
-import { parseYaml } from '../../../src/lib/parse-yaml';
-import type { ToolbarAction } from '../../../src/lib/toolbar';
+} from '../../../packages/client/src/lib/context-menu-config';
+import { parseYaml } from '../../../packages/client/src/lib/parse-yaml';
+import type { ToolbarAction } from '../../../packages/client/src/lib/toolbar';
 
 const actions: ToolbarAction[] = [
   { id: 'file.open', label: 'Open' },

@@ -5,7 +5,7 @@ import {
   flattenSubpath,
   nodeSubpaths,
   normalizeDocument,
-} from '../../../src/lib/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
 import {
   arrowAdjustShape,
   constrainAngle,
@@ -19,8 +19,8 @@ import {
   tildeDuplicateOffsets,
   transformLiveShape,
   updateLiveShape,
-} from '../../../src/lib/illustrator/shapes';
-import { exportSvg } from '../../../src/lib/illustrator/svg';
+} from '../../../packages/client/src/lib/illustrator/shapes';
+import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
 
 let seq = 0;
 const makeId = () => `shape-${++seq}`;

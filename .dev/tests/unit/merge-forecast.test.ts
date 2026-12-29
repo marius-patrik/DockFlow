@@ -9,12 +9,12 @@ import {
 
 describe('merge forecast', () => {
   test('hot files are the union-resolve set', () => {
-    expect(isHotFile('src/lib/help/whats-new.ts')).toBe(true);
+    expect(isHotFile('packages/client/src/lib/help/whats-new.ts')).toBe(true);
     expect(isHotFile('.agents/PLAN.md')).toBe(true);
-    expect(isHotFile('src/i18n/cs.ts')).toBe(true);
+    expect(isHotFile('packages/client/src/i18n/cs.ts')).toBe(true);
     expect(isHotFile('.agents/notes/requirements/github.md')).toBe(true);
-    expect(isHotFile('src/panels/MusicPanel.tsx')).toBe(false);
-    expect(isHotFile('src/lib/help/other.ts')).toBe(false);
+    expect(isHotFile('packages/client/src/panels/MusicPanel.tsx')).toBe(false);
+    expect(isHotFile('packages/client/src/lib/help/other.ts')).toBe(false);
   });
 
   test('clean when nothing overlaps', () => {
@@ -22,8 +22,8 @@ describe('merge forecast', () => {
       branch: 'agent/a',
       ahead: 2,
       behind: 10,
-      branchFiles: ['src/lib/a.ts'],
-      baseFilesSinceBase: ['src/lib/b.ts'],
+      branchFiles: ['packages/client/src/lib/a.ts'],
+      baseFilesSinceBase: ['packages/client/src/lib/b.ts'],
     });
     expect(f.risk).toBe('clean');
     expect(f.overlap).toEqual([]);
@@ -34,8 +34,16 @@ describe('merge forecast', () => {
       branch: 'agent/a',
       ahead: 2,
       behind: 10,
-      branchFiles: ['src/lib/a.ts', '.agents/PLAN.md', 'src/lib/help/whats-new.ts'],
-      baseFilesSinceBase: ['.agents/PLAN.md', 'src/lib/help/whats-new.ts', 'src/lib/c.ts'],
+      branchFiles: [
+        'packages/client/src/lib/a.ts',
+        '.agents/PLAN.md',
+        'packages/client/src/lib/help/whats-new.ts',
+      ],
+      baseFilesSinceBase: [
+        '.agents/PLAN.md',
+        'packages/client/src/lib/help/whats-new.ts',
+        'packages/client/src/lib/c.ts',
+      ],
     });
     expect(f.risk).toBe('low');
     expect(f.codeOverlap).toEqual([]);
@@ -47,8 +55,8 @@ describe('merge forecast', () => {
       branch: 'agent/a',
       ahead: 1,
       behind: 5,
-      branchFiles: ['src/lib/a.ts'],
-      baseFilesSinceBase: ['src/lib/a.ts'],
+      branchFiles: ['packages/client/src/lib/a.ts'],
+      baseFilesSinceBase: ['packages/client/src/lib/a.ts'],
     });
     expect(medium.risk).toBe('medium');
     const wide = forecastBranch({
@@ -83,15 +91,21 @@ describe('merge forecast', () => {
 
   test('pairwise overlap ignores hot files and sorts widest first', () => {
     const pairs = pairwiseOverlap([
-      { branch: 'agent/a', files: ['src/lib/x.ts', 'src/lib/y.ts', '.agents/PLAN.md'] },
-      { branch: 'agent/b', files: ['src/lib/x.ts', 'src/lib/y.ts', '.agents/PLAN.md'] },
-      { branch: 'agent/c', files: ['src/lib/x.ts', '.agents/PLAN.md'] },
+      {
+        branch: 'agent/a',
+        files: ['packages/client/src/lib/x.ts', 'packages/client/src/lib/y.ts', '.agents/PLAN.md'],
+      },
+      {
+        branch: 'agent/b',
+        files: ['packages/client/src/lib/x.ts', 'packages/client/src/lib/y.ts', '.agents/PLAN.md'],
+      },
+      { branch: 'agent/c', files: ['packages/client/src/lib/x.ts', '.agents/PLAN.md'] },
       { branch: 'agent/d', files: ['.agents/PLAN.md'] },
     ]);
     expect(pairs[0]).toEqual({
       a: 'agent/a',
       b: 'agent/b',
-      files: ['src/lib/x.ts', 'src/lib/y.ts'],
+      files: ['packages/client/src/lib/x.ts', 'packages/client/src/lib/y.ts'],
     });
     expect(pairs).toHaveLength(3);
     expect(pairs.some((p) => p.b === 'agent/d')).toBe(false);

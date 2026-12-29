@@ -1,11 +1,11 @@
-import type { MusicQueueItem } from '../../src/lib/music-queue';
+import type { MusicQueueItem } from '../../packages/client/src/lib/music-queue';
 import {
   buildContextQueue,
   insertQueuedItems,
   queueSummary,
   queueTiming,
-} from '../../src/lib/music-queue-depth';
-import { musicQueueDepthProcedures } from '../../src/server/music-queue-depth';
+} from '../../packages/client/src/lib/music-queue-depth';
+import { musicQueueDepthProcedures } from '../../packages/server/src/music-queue-depth';
 
 const item = (id: number): MusicQueueItem => ({
   trackId: id,

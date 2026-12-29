@@ -14,7 +14,7 @@ identical regression), the unit tests and `.dev/scripts/cad-smoke.ts`
 (which `.dev/scripts/verify.ts` runs with every other smoke — the
 regression-on-kernel/solver-change path).
 
-## Engine — `src/lib/cad/verification.ts` (pure, server-safe)
+## Engine — `packages/client/src/lib/cad/verification.ts` (pure, server-safe)
 
 Types:
 

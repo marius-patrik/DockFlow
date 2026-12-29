@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../src/lib/blender/materials';
+import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
 import {
   applyNodeGroupOperator,
   expandShaderTree,
   exportNodeGroup,
   nodeGroupUsers,
   normalizeNodeGroups,
-} from '../../../src/lib/blender/node-groups';
+} from '../../../packages/client/src/lib/blender/node-groups';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
-} from '../../../src/lib/blender/scene-types';
-import { evaluateShaderTree } from '../../../src/lib/blender/shader-evaluate';
+} from '../../../packages/client/src/lib/blender/scene-types';
+import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   normalizeShaderTree,
   shaderNodeDefFor,
-} from '../../../src/lib/blender/shader-nodes';
+} from '../../../packages/client/src/lib/blender/shader-nodes';
 
 function sceneWithMaterial(): { document: BlenderSceneDocument; materialId: string } {
   const document = defaultSceneDocument();

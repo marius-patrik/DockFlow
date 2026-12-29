@@ -12,7 +12,7 @@ import {
   parseCaptions,
   parseVoiceCommand,
   scrimOpacityForContrast,
-} from '../../src/lib/music-accessibility';
+} from '../../packages/client/src/lib/music-accessibility';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -39,10 +39,13 @@ check('contrast 21:1', Math.abs(contrastRatio('#000000', '#FFFFFF') - 21) < 0.1)
 check('scrim for grey', scrimOpacityForContrast('#8A8A8A', '#FFFFFF') > 0);
 check('okabe-ito sample', paletteColourAt('okabe-ito', 0) === '#E69F00');
 
-const routerSource = await readFile(join(import.meta.dir, '../../src/server/music.ts'), 'utf8');
+const routerSource = await readFile(
+  join(import.meta.dir, '../../packages/server/src/music.ts'),
+  'utf8',
+);
 check('procedures composed into router', routerSource.includes('musicAccessibilityProcedures'));
 const serverSource = await readFile(
-  join(import.meta.dir, '../../src/server/music-accessibility.ts'),
+  join(import.meta.dir, '../../packages/server/src/music-accessibility.ts'),
   'utf8',
 );
 for (const name of ['accessibilityCatalogue', 'episodeCaptions', 'parseCaptions', 'voiceCommand']) {

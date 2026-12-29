@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { dropIndicatorAttrs } from '../../../src/lib/accessibility/drop-indicator-attrs';
+import { dropIndicatorAttrs } from '../../../packages/client/src/lib/accessibility/drop-indicator-attrs';
 
 describe('dropIndicatorAttrs (TODO row 43 visible drop indicators)', () => {
   test('hovered target during a drag carries the indicator', () => {

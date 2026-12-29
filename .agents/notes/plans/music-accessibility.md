@@ -6,7 +6,7 @@ Scope: the Accessibility & input section of `.agents/notes/requirements/music.md
 (9 boxes). No new dependencies; no profile special cases — every
 surface below is general customisation/data usable by all profiles.
 
-## Pure engine — `src/lib/music-accessibility.ts`
+## Pure engine — `packages/client/src/lib/music-accessibility.ts`
 
 - `MusicAccessibilityPrefs` + `parseAccessibilityPrefs(raw)`:
   junk-tolerant localStorage prefs (`dockflow.music.accessibility`):
@@ -38,7 +38,7 @@ surface below is general customisation/data usable by all profiles.
   capped. `activeCueIndex(cues, positionSec)` binary search.
 - `reducedMotionDecision(pref, systemReduced)` → `{reduced, fpsCap}`.
 
-## Server — `src/server/music-accessibility.ts` (auto-MCP)
+## Server — `packages/server/src/music-accessibility.ts` (auto-MCP)
 
 - `music.accessibilityCatalogue` — palettes, voice-command examples,
   keyboard map, prefs defaults.

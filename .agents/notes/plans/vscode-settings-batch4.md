@@ -18,14 +18,14 @@ Stacked on `agent/vscode-next18` (colour keys batch 5, 370 checked /
 All six are theme-managed workspace setting keys (schema field in
 `settings.json`, default in `settings-defaults.ts`, listed in
 `WORKSPACE_SETTING_KEYS` + `THEME_MANAGED_KEYS`). Engines live in
-`src/lib/workbench-options/resolve-settings-batch4.ts`; junk resolves
+`packages/client/src/lib/workbench-options/resolve-settings-batch4.ts`; junk resolves
 to the stock default, never throws. Settings labels follow the
 existing plain-label convention of batches 2–3 (schema metadata, not
 i18n strings), so no locale keys change.
 
 ## Behaviour
 
-- **Watcher exclude**: the live file-watch client (`src/lib/watch.ts`)
+- **Watcher exclude**: the live file-watch client (`packages/client/src/lib/watch.ts`)
   drops change paths matching the globs (same glob engine as
   `files.exclude`) and only invalidates file-tree/git queries when at
   least one reported path survives; frames without a path list still

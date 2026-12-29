@@ -5,7 +5,7 @@
  * proxied worker) before page scripts. Creates the ScramjetClient,
  * installs hooks, and provides the Dockflow bridge used by the panel
  * and the keychain agent. Protocol is documented in
- * src/lib/browser-bridge.ts — keep the two in sync.
+ * packages/client/src/lib/browser-bridge.ts — keep the two in sync.
  */
 (() => {
   // The app origin, captured before Scramjet hooks `location`:
@@ -431,7 +431,7 @@
   // navigator.credentials override installation point (keychain agent).
   // Requests are forwarded to the parent panel, which relays them to the
   // keychain logic and posts back a serialisable result. See
-  // src/lib/browser-bridge.ts for the exact protocol.
+  // packages/client/src/lib/browser-bridge.ts for the exact protocol.
   var credentialRequests = {};
   function installCredentialsOverride() {
     if (self.__dockflowCredentialsInstalled) return true;

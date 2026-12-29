@@ -26,7 +26,7 @@ export function adoptedFlags(tsconfigText: string): Set<string> {
   return adopted;
 }
 
-/** Count tsc diagnostics in output (lines like `src/x.ts(1,2): error TS1234:`). */
+/** Count tsc diagnostics in output (lines like `packages/client/src/x.ts(1,2): error TS1234:`). */
 export function countDiagnostics(output: string): number {
   return output.match(/: error TS\d+:/g)?.length ?? 0;
 }
@@ -36,7 +36,7 @@ async function measure(flag: string): Promise<number> {
   // Single-threaded: parallel checkers OOM-kill tsc on the shared VM
   // (measured 2026-12-28, exit 137); one checker completes the tree.
   // noUncheckedIndexedAccess is measured on tsconfig.app.json: flag on
-  // for src/.dev/scripts/.dev/tests, vendored hairline/react-bits excluded
+  // for packages/client/src/.dev/scripts/.dev/tests, vendored hairline/react-bits excluded
   // (12,412 of 19,486 diagnostics; tsconfig.vendor.json checks them
   // without the flag). Other flags measure on the root config.
   const args =

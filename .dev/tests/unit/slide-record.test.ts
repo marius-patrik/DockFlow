@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { blankDeck, blankSlide, slideDeckSchema } from '../../../src/lib/slide-model';
+import {
+  blankDeck,
+  blankSlide,
+  slideDeckSchema,
+} from '../../../packages/client/src/lib/slide-model';
 import {
   addRecordStroke,
   captionsFromTranscript,
@@ -14,7 +18,7 @@ import {
   setCaptions,
   setNarration,
   teleprompterLines,
-} from '../../../src/lib/slide-record';
+} from '../../../packages/client/src/lib/slide-record';
 
 function deck2() {
   const deck = blankDeck();

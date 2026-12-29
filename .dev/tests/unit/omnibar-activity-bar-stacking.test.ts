@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..', '..', '..');
-const css = readFileSync(join(root, 'src/index.css'), 'utf8');
-const bar = readFileSync(join(root, 'src/components/PinnedApps/part-02.tsx'), 'utf8');
-const omnibar = readFileSync(join(root, 'src/components/Omnibar.tsx'), 'utf8');
+const css = readFileSync(join(root, 'packages/client/src/index.css'), 'utf8');
+const bar = readFileSync(
+  join(root, 'packages/client/src/components/PinnedApps/part-02.tsx'),
+  'utf8',
+);
+const omnibar = readFileSync(join(root, 'packages/client/src/components/Omnibar.tsx'), 'utf8');
 
 /**
  * Regression (2026-12-28 screenshot): typing in the bottom

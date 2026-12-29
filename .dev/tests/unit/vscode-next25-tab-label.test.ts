@@ -3,17 +3,25 @@ import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 
 describe('vscode next25 tab label disambiguation (§6)', () => {
   test('unique basename stays short', () => {
-    const open = ['src/App.tsx', 'src/lib/layout.ts'];
-    expect(disambiguatedTabLabel('src/App.tsx', open, 'short')).toBe('App.tsx');
-    expect(disambiguatedTabLabel('src/lib/layout.ts', open, 'short')).toBe('layout.ts');
+    const open = ['packages/client/src/App.tsx', 'packages/client/src/lib/layout.ts'];
+    expect(disambiguatedTabLabel('packages/client/src/App.tsx', open, 'short')).toBe('App.tsx');
+    expect(disambiguatedTabLabel('packages/client/src/lib/layout.ts', open, 'short')).toBe(
+      'layout.ts',
+    );
   });
 
   test('same basename prepends parent until unique', () => {
-    const open = ['src/components/index.ts', 'src/lib/index.ts', 'src/App.tsx'];
-    expect(disambiguatedTabLabel('src/components/index.ts', open, 'short')).toBe(
+    const open = [
+      'packages/client/src/components/index.ts',
+      'packages/client/src/lib/index.ts',
+      'packages/client/src/App.tsx',
+    ];
+    expect(disambiguatedTabLabel('packages/client/src/components/index.ts', open, 'short')).toBe(
       'components/index.ts',
     );
-    expect(disambiguatedTabLabel('src/lib/index.ts', open, 'short')).toBe('lib/index.ts');
+    expect(disambiguatedTabLabel('packages/client/src/lib/index.ts', open, 'short')).toBe(
+      'lib/index.ts',
+    );
   });
 
   test('deeper collision walks further up', () => {
@@ -23,12 +31,12 @@ describe('vscode next25 tab label disambiguation (§6)', () => {
   });
 
   test('medium and long formats pass through', () => {
-    const open = ['src/components/index.ts', 'src/lib/index.ts'];
-    expect(disambiguatedTabLabel('src/components/index.ts', open, 'medium')).toBe(
+    const open = ['packages/client/src/components/index.ts', 'packages/client/src/lib/index.ts'];
+    expect(disambiguatedTabLabel('packages/client/src/components/index.ts', open, 'medium')).toBe(
       'components/index.ts',
     );
-    expect(disambiguatedTabLabel('src/components/index.ts', open, 'long')).toBe(
-      'src/components/index.ts',
+    expect(disambiguatedTabLabel('packages/client/src/components/index.ts', open, 'long')).toBe(
+      'packages/client/src/components/index.ts',
     );
   });
 

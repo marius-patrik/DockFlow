@@ -9,7 +9,7 @@ import {
   QUICK_TABLES,
   tableBlockToText,
   textToTableRows,
-} from '../../../src/lib/document/insert-tables';
+} from '../../../packages/client/src/lib/document/insert-tables';
 
 describe('insert table spec', () => {
   test('defaults and clamps', () => {

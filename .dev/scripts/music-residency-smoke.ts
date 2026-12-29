@@ -8,8 +8,8 @@ import {
   normalizeManifest,
   residencyUsage,
   resolvePlaybackLocation,
-} from '../../src/lib/music-residency';
-import { musicResidencyProcedures } from '../../src/server/music-residency';
+} from '../../packages/client/src/lib/music-residency';
+import { musicResidencyProcedures } from '../../packages/server/src/music-residency';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

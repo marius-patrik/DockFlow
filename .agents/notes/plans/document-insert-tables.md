@@ -4,7 +4,7 @@ Status: implemented 2026-12-27. Contract for the Tables remainder of
 `.agents/notes/requirements/document.md` §3 (the grid picker already existed; the full
 §14 table feature set, Draw Table and embedded Excel objects stay open).
 
-## Engine — `src/lib/document/insert-tables.ts` (pure, no tiptap imports)
+## Engine — `packages/client/src/lib/document/insert-tables.ts` (pure, no tiptap imports)
 
 Operates on plain Tiptap JSON blocks, shared by the editor table bar and
 the server `document.insert.*` procedures (auto-MCP), same pattern as
@@ -44,7 +44,7 @@ the server `document.insert.*` procedures (auto-MCP), same pattern as
 
 Agents get the identical conversion the UI runs; no bespoke AI path.
 
-## UI — `src/components/document/DocumentTableBar.tsx`
+## UI — `packages/client/src/components/document/DocumentTableBar.tsx`
 
 Transient bar (find/insert-bar pattern, no in-panel toolbar), opened by
 the existing Insert table toolbar action; replaces the inline grid

@@ -83,7 +83,7 @@ definitions carry inline paths still imports what it can):
 
 ## Engine
 
-Pure module `src/lib/icon-pack/` (one function per file, no DOM):
+Pure module `packages/client/src/lib/icon-pack/` (one function per file, no DOM):
 
 - `parse-icon-pack.ts` — detect + parse native pack or VS Code theme
   from `{fileName, text}` inputs into

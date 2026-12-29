@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   consolidate,
   dataTable,
@@ -10,7 +10,7 @@ import {
   scenarioSummary,
   showScenario,
   upsertScenario,
-} from '../../../src/server/sheet-what-if';
+} from '../../../packages/server/src/sheet-what-if';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('WhatIf');

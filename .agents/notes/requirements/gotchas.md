@@ -21,7 +21,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   container, z 40 < menus/dialogs 50); positions serialize in viewport
   coords (`floatingCoords:'viewport'` in the blob; legacy main-area coords
   migrated on load). `addFloatingGroup` silently refuses edge groups —
-  float via `floatGroup()` in `src/lib/layout.ts`, which routes edge-area
+  float via `floatGroup()` in `packages/client/src/lib/layout.ts`, which routes edge-area
   panels through a fresh grid group and collapses the emptied area.
 - Edge-group `initialSize` lands off by the collapsed-strip share (35px)
   on right/bottom (280px left sidebar → 315px on the right); `ensureAreaGroup`
@@ -109,12 +109,12 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   handlers only when config actually changes, or trackedClients/
   history wipe mid-load.
   VM DNS resolves public hostnames to egress-proxy fake IPs
-  (198.18.0.0/15); the SSRF guard (`src/server/upstream-url.ts`) exempts
+  (198.18.0.0/15); the SSRF guard (`packages/server/src/upstream-url.ts`) exempts
   that exact shape (hostname, all answers fake-IP, proxy configured) or
   it blocks every site as "private".
 - `selectedFile` in the store is only ever set, never cleared on tab
   close/switch — file highlighting must derive from the active panel
-  id (`useActiveFilePath()` in `src/store/app-store.ts`), not
+  id (`useActiveFilePath()` in `packages/client/src/store/app-store.ts`), not
   `selectedFile`, or closed files stay highlighted.
 - Sidebar column sizing contract (`instanceStyle` in ShellLayout):
   fixed elements (Pinned, account) are intrinsic-height, shrink 0;
@@ -127,9 +127,9 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   min-content and rows clip off the right edge.
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
-  `src/server/workspace-path.ts` checks requested AND symlink-resolved
+  `packages/server/src/workspace-path.ts` checks requested AND symlink-resolved
   targets (`.env*` via symlink is refused; delete/rename of the link
-  itself uses `allowFinalSymlink`), `src/server/upstream-url.ts` is the
+  itself uses `allowFinalSymlink`), `packages/server/src/upstream-url.ts` is the
   SSRF policy for browser + PDF proxy (DNS answers checked, redirects
   followed manually per hop; metadata/link-local always blocked,
   loopback only with browser's explicit local opt-in, LAN only where
@@ -137,11 +137,11 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   wisp-js options are process-global: fixed strict, never mutated per
   connection — per-request policy lives in the fetch/WS transport, so
   wisp cannot reach private/loopback even with allowLocalNetwork on.
-  Terminal PTY env is an allowlist (`src/server/terminal-env.ts`),
+  Terminal PTY env is an allowlist (`packages/server/src/terminal-env.ts`),
   never `process.env`. Root internal dirs `data/` (GitHub tokens in
   `data/gh/*/hosts.yml`, profile mirrors, SQLite files), `.git/` and
   `.postgres-data/` are refused read+write by the shared guard
-  (requested and symlink-resolved; nested `src/data/` stays ordinary),
+  (requested and symlink-resolved; nested `packages/client/src/data/` stays ordinary),
   hidden in listings/search/watcher/git, and `data/` is gitignored.
   Built-in DB internal tables are hidden/blocked unless the owner
   account (Assistant-bridge rule) enables `database.showInternalTables`
@@ -157,7 +157,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
 - **Caps before buffering, one upstream fetch** (2026-12-27, plan
   `.agents/notes/plans/streaming-caps.md`): every server body read goes through
   `readBodyWithCap` (streaming counter, cancels producer at cap);
-  `fetchUpstream` (`src/server/fetch-upstream.ts`) is the one upstream
+  `fetchUpstream` (`packages/server/src/fetch-upstream.ts`) is the one upstream
   fetch — manual redirects, per-hop SSRF guard, `Authorization`/`Cookie`/
   URL userinfo stripped when a hop changes origin or downgrades
   https→http, declared content-length refused pre-read. Request bodies
@@ -168,7 +168,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   Teredo) by the embedded address. Clipboard item combined cap 2 MB,
   list byte budget 8 MB; ACP terminal output limit clamped 1 KB–4 MB
   with byte-counted tail. Checks: `.dev/scripts/streaming-caps-smoke.ts`.
-- `/api/watch` socket (`src/lib/watch.ts`): settings read via ref so a
+- `/api/watch` socket (`packages/client/src/lib/watch.ts`): settings read via ref so a
   `files.watcherExclude` change never reopens the socket; no `onerror`
   close (onclose owns reconnect); CONNECTING sockets close on open via
   `closeSocketQuietly` (immediate close logs "closed before the

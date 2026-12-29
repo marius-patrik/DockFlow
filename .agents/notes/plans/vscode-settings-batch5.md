@@ -10,7 +10,7 @@ Seven new general settings, theme-managed workspace keys (schema in
 `settings.json`, defaults in `settings-defaults.ts`,
 `WORKSPACE_SETTING_KEYS` + `THEME_MANAGED_KEYS`), VS Code profile ships
 VS Code defaults as layout data. Resolvers in
-`src/lib/workbench-options/resolve-settings-batch5.ts`; junk resolves
+`packages/client/src/lib/workbench-options/resolve-settings-batch5.ts`; junk resolves
 to stock default. Resolved values publish as `data-*` on `<html>`
 (batch-4 pattern): debug session, trust prompt, port forwarding,
 inline chat and simple dialog surfaces do not exist yet, so those

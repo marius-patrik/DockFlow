@@ -6,8 +6,8 @@ import {
   DEFAULT_SHEET_METAL_RULE,
   nestFlatPattern,
   sheetMetalFlatPattern,
-} from '../../../src/lib/cad/sheet-metal';
-import type { CadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/sheet-metal';
+import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const tray: CadDesign = {
   version: 1,

@@ -10,7 +10,7 @@ import {
   retentionPlan,
   searchTranscript,
   speechPlaybackPlan,
-} from '../../../src/lib/music-podcast-depth';
+} from '../../../packages/client/src/lib/music-podcast-depth';
 
 const ep = (over: Partial<RetentionEpisode>): RetentionEpisode => ({
   id: '1',

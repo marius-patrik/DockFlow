@@ -43,7 +43,7 @@ setting; a JSON object string is also accepted verbatim:
   (`editor.languageOverrides`) > `files.associations` > server-detected
   language.
 
-Engine: `src/lib/workbench-options/match-file-associations.ts`
+Engine: `packages/client/src/lib/workbench-options/match-file-associations.ts`
 (`parseFileAssociations`, `associatedLanguage`).
 
 ## `files.encoding`
@@ -54,7 +54,7 @@ UTF-8 fallback); any other value decodes opened files with that
 encoding unless the encoding picker reopens with an explicit choice.
 The save encoding follows the decoded encoding as before. Junk values
 resolve to `utf8`. Engine: `resolveFilesEncoding` in the same module
-family (`src/lib/workbench-options/resolve-files-encoding.ts`).
+family (`packages/client/src/lib/workbench-options/resolve-files-encoding.ts`).
 
 ## `window.titleBarStyle`
 
@@ -82,7 +82,7 @@ every `git.autofetchPeriod` seconds (clamped 30–3600, junk → 180) when
 `git.autofetch` is on; results invalidate git queries without toasts,
 errors stay silent (offline remotes must not spam). Manual fetch keeps
 its toast. Engine: `resolveAutofetchPeriodMs` in
-`src/lib/workbench-options/resolve-git-autofetch.ts`.
+`packages/client/src/lib/workbench-options/resolve-git-autofetch.ts`.
 
 ## Verification
 

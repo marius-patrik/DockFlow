@@ -4,7 +4,7 @@ import {
   effectiveAccountRole,
   roleChangeAllowed,
   storedAccountRole,
-} from '../../../src/server/account-role';
+} from '../../../packages/server/src/account-role';
 
 const first = { id: 'a', email: 'a@example.eu', role: 'member' };
 const second = { id: 'b', email: 'b@example.eu', role: 'member' };

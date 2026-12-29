@@ -2,7 +2,7 @@
 
 Contract for the Review slice. No new dependencies; no profile special cases.
 
-- Shared engine `src/lib/document/review.ts`: word-count statistics,
+- Shared engine `packages/client/src/lib/document/review.ts`: word-count statistics,
   thesaurus lookup, threaded-comment model (reply/resolve/reopen/delete/
   like/@mentions, prev/next), revision model (insert/delete/format/move,
   accept/reject single/all, markup display modes + filters, reviewing-pane

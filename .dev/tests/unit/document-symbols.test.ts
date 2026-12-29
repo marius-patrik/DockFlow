@@ -17,7 +17,7 @@ import {
   searchSymbols,
   symbolCatalogue,
 } from '@/lib/document/symbols';
-import { tiptapToTypst, typstToTiptap } from '../../../src/server/tiptap-typst';
+import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('symbol catalogue', () => {
   test('covers every subset with unique chars per subset', () => {

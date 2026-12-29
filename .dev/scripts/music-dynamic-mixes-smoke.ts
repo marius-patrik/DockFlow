@@ -8,8 +8,8 @@ import {
   generateDynamicMix,
   generateDynamicMixes,
   type MixTrackLike,
-} from '../../src/lib/music-dynamic-mixes';
-import { musicDynamicMixProcedures } from '../../src/server/music-dynamic-mixes';
+} from '../../packages/client/src/lib/music-dynamic-mixes';
+import { musicDynamicMixProcedures } from '../../packages/server/src/music-dynamic-mixes';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

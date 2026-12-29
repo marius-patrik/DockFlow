@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, parseBoard, serializeBoard } from '../../../src/lib/kicad/board';
+import {
+  emptyBoard,
+  parseBoard,
+  serializeBoard,
+} from '../../../packages/client/src/lib/kicad/board';
 import {
   analyseOutline,
   arcPoints,
@@ -16,7 +20,7 @@ import {
   outlineFromFootprint,
   outlineFromGraphics,
   stackupTable,
-} from '../../../src/lib/kicad/board-graphics';
+} from '../../../packages/client/src/lib/kicad/board-graphics';
 
 const rectOutline = () =>
   createGraphic({

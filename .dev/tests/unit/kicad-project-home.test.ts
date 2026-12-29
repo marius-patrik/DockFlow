@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, parseBoard, serializeBoard } from '../../../src/lib/kicad/board';
+import {
+  emptyBoard,
+  parseBoard,
+  serializeBoard,
+} from '../../../packages/client/src/lib/kicad/board';
 import {
   applyTitleBlockToBoard,
   applyTitleBlockToSchematic,
@@ -12,13 +16,13 @@ import {
   templateGallery,
   templatePreview,
   titleBlockDiff,
-} from '../../../src/lib/kicad/project-home';
-import { saveAsTemplate } from '../../../src/lib/kicad/project-templates';
+} from '../../../packages/client/src/lib/kicad/project-home';
+import { saveAsTemplate } from '../../../packages/client/src/lib/kicad/project-templates';
 import {
   emptySchematic,
   parseSchematic,
   serializeSchematic,
-} from '../../../src/lib/kicad/schematic';
+} from '../../../packages/client/src/lib/kicad/schematic';
 
 describe('kicad project home (slice 41)', () => {
   test('recent: junk-tolerant, dedupe, pinned first, missing recomputed', () => {

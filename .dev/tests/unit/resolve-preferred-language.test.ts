@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolvePreferredLanguage } from '../../../src/lib/resolve-preferred-language';
+import { resolvePreferredLanguage } from '../../../packages/client/src/lib/resolve-preferred-language';
 
 describe('resolvePreferredLanguage', () => {
   test('picks the first supported primary subtag', () => {

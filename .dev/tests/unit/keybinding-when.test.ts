@@ -37,7 +37,10 @@ describe('when-clause evaluation', () => {
   });
 
   test('regex match and membership', () => {
-    const context = { activePanelId: 'editor:/src/app.ts', openPanelIds: ['files', 'terminal'] };
+    const context = {
+      activePanelId: 'editor:/packages/client/src/app.ts',
+      openPanelIds: ['files', 'terminal'],
+    };
     expect(whenClauseMatches('activePanelId =~ /^editor:/', context)).toBe(true);
     expect(whenClauseMatches('activePanelId =~ /^TERMINAL$/i', context)).toBe(false);
     expect(whenClauseMatches("'terminal' in openPanelIds", context)).toBe(true);

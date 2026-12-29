@@ -1,0 +1,218 @@
+import { agentMessages, conversations } from '@dockflow/client/db/schema';
+import { branchTitle } from '@dockflow/client/lib/panel-ux/branch-title';
+import { TRPCError } from '@trpc/server';
+import { and, asc, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm';
+import { z } from 'zod';
+import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
+import { protectedProcedure, requireDb, t } from '../procedure';
+import { ownedConversation } from './owned-conversation';
+import { serializeConversation } from './serialize-conversation';
+
+export const conversationsRouter = t.router({
+  list: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const rows = await db
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.userId, ctx.session.user.id), isNull(conversations.deletedAt)))
+      .orderBy(desc(conversations.updatedAt), desc(conversations.id));
+    return rows.map(serializeConversation);
+  }),
+
+  create: protectedProcedure
+    .input(
+      z
+        .object({
+          title: z.string().max(200).optional(),
+          model: z.string().max(200).nullable().optional(),
+          kind: z.enum(['agent', 'acp', 'assistant']).optional(),
+          agentId: z.string().max(100).nullable().optional(),
+        })
+        .optional(),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .insert(conversations)
+        .values({
+          userId: ctx.session.user.id,
+          title: input?.title ?? '',
+          model: input?.model ?? null,
+          kind: input?.kind ?? 'agent',
+          agentId: input?.agentId ?? null,
+        })
+        .returning();
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      return serializeConversation(row);
+    }),
+
+  rename: protectedProcedure
+    .input(z.object({ id: z.number().int(), title: z.string().max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      await ownedConversation(ctx.session.user.id, input.id);
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ title: input.title, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
+  /**
+   * Branch a chat conversation from an earlier message: a new conversation
+   * with the same model carrying copies of the first `messageCount`
+   * persisted messages (seq renumbered from 1, read cursor at the tip), so
+   * the fork can diverge without touching the original. Chat kind only —
+   * Assistant is the single pinned bridge conversation and an ACP fork
+   * would copy a transcript the new agent session never saw.
+   */
+  branch: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int(),
+        messageCount: z.number().int().min(1).max(10_000),
+        titleSuffix: z.string().max(50).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const source = await ownedConversation(ctx.session.user.id, input.id);
+      if (source.kind !== 'chat') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Only chat conversations can branch',
+        });
+      }
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        const copied = await tx
+          .select()
+          .from(agentMessages)
+          .where(eq(agentMessages.conversationId, source.id))
+          .orderBy(asc(agentMessages.id))
+          .limit(input.messageCount);
+        if (copied.length === 0) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Nothing to branch: the conversation has no saved messages yet',
+          });
+        }
+        const [row] = await tx
+          .insert(conversations)
+          .values({
+            userId: ctx.session.user.id,
+            title: branchTitle(source.title, input.titleSuffix ?? '(branch)'),
+            model: source.model,
+            kind: 'chat',
+            agentId: null,
+            lastSeq: copied.length,
+            lastReadSeq: copied.length,
+          })
+          .returning();
+        if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        await tx.insert(agentMessages).values(
+          copied.map((message, index) => ({
+            conversationId: row.id,
+            seq: index + 1,
+            role: message.role,
+            parts: message.parts,
+          })),
+        );
+        return { ...serializeConversation(row), messageCount: copied.length };
+      });
+    }),
+
+  setArchived: protectedProcedure
+    .input(z.object({ id: z.number().int(), archived: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (owned.kind === 'assistant' || owned.kind === 'percy') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'The pinned Assistant conversation cannot be archived',
+        });
+      }
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ archivedAt: input.archived ? new Date() : null, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
+  /**
+   * Chat trash (§12): delete soft-deletes into the trash, restorable
+   * until the retention purge. The pinned Assistant never trashes.
+   */
+  delete: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (owned.kind === 'assistant' || owned.kind === 'percy') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'The pinned Assistant conversation cannot be deleted',
+        });
+      }
+      const db = requireDb();
+      await db
+        .update(conversations)
+        .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .where(eq(conversations.id, input.id));
+      return { id: input.id };
+    }),
+
+  /** Trashed conversations, purging any past the retention setting. */
+  trash: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const retentionDays = await trashRetentionDaysForUser(ctx.session.user.id);
+    const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+    await db
+      .delete(conversations)
+      .where(
+        and(
+          eq(conversations.userId, ctx.session.user.id),
+          isNotNull(conversations.deletedAt),
+          lt(conversations.deletedAt, cutoff),
+        ),
+      );
+    const rows = await db
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.userId, ctx.session.user.id), isNotNull(conversations.deletedAt)))
+      .orderBy(desc(conversations.deletedAt), desc(conversations.id));
+    return rows.map(serializeConversation);
+  }),
+
+  restore: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      await ownedConversation(ctx.session.user.id, input.id);
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ deletedAt: null, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
+  deleteForever: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (!owned.deletedAt) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Only trashed conversations can be deleted forever',
+        });
+      }
+      const db = requireDb();
+      await db.delete(conversations).where(eq(conversations.id, input.id));
+      return { id: input.id };
+    }),
+});

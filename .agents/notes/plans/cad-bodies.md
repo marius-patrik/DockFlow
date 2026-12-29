@@ -24,7 +24,7 @@ this slice is independent of both).
   `CadComponentDefinition.origin` (independent origin transform),
   `componentId` on every solid feature (sketches already had it) so
   the active component owns new timeline features.
-- Engine (`src/lib/cad/bodies.ts`, pure): reconcile body metadata
+- Engine (`packages/client/src/lib/cad/bodies.ts`, pure): reconcile body metadata
   with kernel solids, rename/material/visibility, body↔component
   conversion (features move with the body; reverse dissolves the
   instance and reports removed joints/groups), activate + stamp new
@@ -32,7 +32,7 @@ this slice is independent of both).
   applies one delta to every member, grounded member blocks),
   component origin planes/axes, per-body properties with material
   mass, validation diagnostics, catalogue.
-- Kernel (`src/server/cad/kernel.py`): `body_properties(shape)` splits the
+- Kernel (`packages/server/src/cad/kernel.py`): `body_properties(shape)` splits the
   recomputed compound into solids (shells/faces for sheets) and
   reports per-body volume/area/centroid/inertia/bbox; included in
   recompute + assembly instance results. Multiple disjoint solids
@@ -40,7 +40,7 @@ this slice is independent of both).
 - Assembly evaluation applies `definition.origin` inside the
   instance transform, so a component origin is genuinely
   independent of the root origin in placed geometry.
-- Server (`src/server/cad-bodies.ts`, `cad.bodies.*`, auto-MCP):
+- Server (`packages/server/src/cad-bodies.ts`, `cad.bodies.*`, auto-MCP):
   catalogue/list/validate + every document transform above;
   recompute results enriched with body name/component/material/mass.
 - Panel (`BodiesSection`): active-component picker, body list with

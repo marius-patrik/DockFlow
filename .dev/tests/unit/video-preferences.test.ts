@@ -19,7 +19,7 @@ import {
   searchVideoPreferences,
   VIDEO_PREFERENCE_AREAS,
   VIDEO_PREFERENCES,
-} from '../../../src/lib/video-preferences';
+} from '../../../packages/client/src/lib/video-preferences';
 
 describe('video preferences catalogue (§17)', () => {
   test('covers every VLC preference area with unique keys', () => {

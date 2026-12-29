@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { exportLanguagePack } from '../../../src/lib/language-pack/export-language-pack';
-import { formatIcuMessage } from '../../../src/lib/language-pack/format-icu-message';
+import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';
+import { formatIcuMessage } from '../../../packages/client/src/lib/language-pack/format-icu-message';
 import {
   formatPackMessage,
   packResourceBundle,
   setIcuMissingValue,
-} from '../../../src/lib/language-pack/format-pack-message';
-import { importLanguagePack } from '../../../src/lib/language-pack/import-language-pack';
+} from '../../../packages/client/src/lib/language-pack/format-pack-message';
+import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
 import {
   installedPackLanguages,
   installLanguagePack,
   loadLanguagePacks,
   removeLanguagePack,
   resolvePackMessage,
-} from '../../../src/lib/language-pack/language-pack-registry';
-import type { LanguagePack } from '../../../src/lib/language-pack/language-pack-types';
-import { parseIcuMessage } from '../../../src/lib/language-pack/parse-icu-message';
-import { validateIcuMessage } from '../../../src/lib/language-pack/validate-icu-message';
-import { validateLanguagePack } from '../../../src/lib/language-pack/validate-language-pack';
-import { zipFiles } from '../../../src/lib/profile-zip';
+} from '../../../packages/client/src/lib/language-pack/language-pack-registry';
+import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
+import { parseIcuMessage } from '../../../packages/client/src/lib/language-pack/parse-icu-message';
+import { validateIcuMessage } from '../../../packages/client/src/lib/language-pack/validate-icu-message';
+import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
+import { zipFiles } from '../../../packages/client/src/lib/profile-zip';
 
 const csPack: LanguagePack = {
   manifest: {

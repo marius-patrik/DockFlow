@@ -16,7 +16,7 @@ modifiers), drivers (type, expression, variables), NLA tracks/strips
 solo/lock), markers (camera bind), shape keys (basis + relative,
 value, mute, pin), user keying sets.
 
-## Engine (`src/lib/blender/animation.ts`, pure, shared)
+## Engine (`packages/client/src/lib/blender/animation.ts`, pure, shared)
 
 - `normalizeAnimation(document)`: junk repair, sort/dedupe keys.
 - F-curve evaluation: constant/linear/Bézier (handle solve) +

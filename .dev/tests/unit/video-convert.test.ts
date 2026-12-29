@@ -7,7 +7,7 @@ import {
   parseProgressSec,
   profileById,
   validateSoutUrl,
-} from '../../../src/lib/video-convert';
+} from '../../../packages/client/src/lib/video-convert';
 
 describe('video convert profiles/args', () => {
   test('mp4 h264 trim + faststart + loudnorm', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { typstPreamble } from '@dockflow/server/tiptap-typst/typst-preamble';
 import { DEFAULT_DOCUMENT_PAGE_SETUP } from '@/lib/document';
 import {
   COLUMN_PRESETS,
@@ -10,7 +11,6 @@ import {
 } from '@/lib/document/layout';
 import { applyPageSetupToTypstSource, normalizePageSetup } from '@/lib/document/page-setup';
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
-import { typstPreamble } from '@/server/tiptap-typst/typst-preamble';
 
 describe('document layout engine', () => {
   test('defaults resolve portrait single column', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { createContentControl } from '../../../src/lib/document/content-controls';
-import { DEFAULT_PAGE_SETUP } from '../../../src/lib/document-types';
+import { createContentControl } from '../../../packages/client/src/lib/document/content-controls';
+import { DEFAULT_PAGE_SETUP } from '../../../packages/client/src/lib/document-types';
 import {
   escapeTypst,
   parseTypstInlines,
@@ -8,7 +8,7 @@ import {
   typstPreamble,
   typstToTiptap,
   withTypstPreamble,
-} from '../../../src/server/tiptap-typst';
+} from '../../../packages/server/src/tiptap-typst';
 
 describe('tiptap-typst barrel', () => {
   test('escapeTypst escapes markup specials', () => {

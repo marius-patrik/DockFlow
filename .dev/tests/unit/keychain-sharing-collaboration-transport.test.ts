@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { applyOps } from '../../../src/lib/document/collaboration';
+import { applyOps } from '../../../packages/client/src/lib/document/collaboration';
 import {
   diffTextOps,
   parseCollaborationClientMessage,
-} from '../../../src/lib/document/collaboration-transport';
+} from '../../../packages/client/src/lib/document/collaboration-transport';
 import {
   buildKeychainShareLink,
   keychainShareStatus,
@@ -11,12 +11,12 @@ import {
   parseKeychainShareLink,
   resolveShareLimits,
   sealKeychainShare,
-} from '../../../src/lib/keychain-sharing/keychain-share';
+} from '../../../packages/client/src/lib/keychain-sharing/keychain-share';
 import {
   collaborationRoomStats,
   collaborationSocketData,
   documentCollaborationHandlers,
-} from '../../../src/server/document-collaboration/room-hub';
+} from '../../../packages/server/src/document-collaboration/room-hub';
 
 describe('keychain sharing with expiry (row 79)', () => {
   test('seal -> link -> open round-trips; key stays in the fragment', () => {

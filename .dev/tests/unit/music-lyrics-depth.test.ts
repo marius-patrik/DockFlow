@@ -12,7 +12,7 @@ import {
   serializeLyricsLrc,
   shareLyricSnippet,
   sidecarLyricsName,
-} from '../../../src/lib/music-lyrics-depth';
+} from '../../../packages/client/src/lib/music-lyrics-depth';
 
 const ENHANCED = [
   '[ti:Test Song]',

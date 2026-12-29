@@ -19,7 +19,7 @@ import {
   textureAlpha,
   tipAlpha,
   transferAlpha,
-} from '../../../src/lib/image-painting';
+} from '../../../packages/client/src/lib/image-painting';
 
 describe('image painting & brush verification (§49)', () => {
   test('catalogue search folds diacritics', () => {

@@ -13,8 +13,8 @@ import {
   planLyricsSave,
   romaniseLyrics,
   shareLyricSnippet,
-} from '../../src/lib/music-lyrics-depth';
-import { musicLyricsDepthProcedures } from '../../src/server/music-lyrics-depth';
+} from '../../packages/client/src/lib/music-lyrics-depth';
+import { musicLyricsDepthProcedures } from '../../packages/server/src/music-lyrics-depth';
 
 let failures = 0;
 function check(name: string, ok: boolean) {

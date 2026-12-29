@@ -1,6 +1,6 @@
 # Styling DRY audit E — typography / spacing / iconography + enforcement
 
-Audit at dev `ebd8889e` (2026-12-28). Scope: `src/**.{ts,tsx,css}`
+Audit at dev `ebd8889e` (2026-12-28). Scope: `packages/client/src/**.{ts,tsx,css}`
 minus vendored `hairline/` + `react-bits/` and i18n copy
 (2,061 files, 458 tsx). Gate: `.dev/scripts/styling-ratchet.ts`, wired
 into `.dev/scripts/verify.ts` next to the quality ratchets; baseline
@@ -9,7 +9,7 @@ into `.dev/scripts/verify.ts` next to the quality ratchets; baseline
 
 ## What is already DRY
 
-- Type scale in `@theme` (`src/index.css`): `--text-xs..display`
+- Type scale in `@theme` (`packages/client/src/index.css`): `--text-xs..display`
   (12/13/14/16/20/24/28/32/40px at 14px root) with paired
   line-heights; `--font-weight-normal/medium/semibold/bold`;
   `--tracking-*` incl. header/label/body; `--leading-ui/prose/
@@ -30,7 +30,7 @@ one `tracking-[0.2em]`.
 The bypass: `text-[Npx]` 331 (11px×216, 10px×72, 13px×26, 9px×13,
 7.5/8/6.5/6px×1 each) + `text-[0.85em]`×3. These break the stated
 12px minimum UI text, ignore `appearance.fontSize` scaling, and
-concentrate in `src/components/**` (316; panels 15, ui primitives
+concentrate in `packages/client/src/components/**` (316; panels 15, ui primitives
 0 — worst: cad/CustomisationSection 19, cad/AccessibilitySection
 15, document/DocumentSidebar 14). Leading: only 8 uses of the
 token steps (ui/prose/code/list ×2 each) vs 35

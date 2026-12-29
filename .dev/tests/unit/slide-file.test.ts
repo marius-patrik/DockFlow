@@ -5,8 +5,12 @@ import {
   shouldOfferRecovery,
   slideDeckInfo,
   sortRecentPresentations,
-} from '../../../src/lib/slide-file';
-import { blankDeck, makeSlideShape, slideDeckSchema } from '../../../src/lib/slide-model';
+} from '../../../packages/client/src/lib/slide-file';
+import {
+  blankDeck,
+  makeSlideShape,
+  slideDeckSchema,
+} from '../../../packages/client/src/lib/slide-model';
 
 function deckWithFindings() {
   const deck = blankDeck();

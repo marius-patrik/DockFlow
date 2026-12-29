@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { diffSettingsRecords } from '../../../src/lib/sync-conflict/diff-settings-records';
+import { diffSettingsRecords } from '../../../packages/client/src/lib/sync-conflict/diff-settings-records';
 import {
   clearPendingSyncConflict,
   pendingSyncConflict,
-} from '../../../src/lib/sync-conflict/pending-sync-conflict';
-import { saveSettingsWithConflictChoice } from '../../../src/lib/sync-conflict/save-settings-with-conflict-choice';
-import { summariseSettingValue } from '../../../src/lib/sync-conflict/summarise-setting-value';
+} from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
+import { saveSettingsWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-settings-with-conflict-choice';
+import { summariseSettingValue } from '../../../packages/client/src/lib/sync-conflict/summarise-setting-value';
 
 const conflictError = () =>
   Object.assign(new Error('Record changed since base'), { data: { code: 'CONFLICT' } });

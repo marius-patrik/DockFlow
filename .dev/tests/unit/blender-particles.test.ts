@@ -4,8 +4,8 @@ import {
   evaluateParticleSystem,
   normalizeParticleSystems,
   PARTICLE_CATALOGUE,
-} from '../../../src/lib/blender/particles';
-import { defaultSceneDocument } from '../../../src/lib/blender/scene-types';
+} from '../../../packages/client/src/lib/blender/particles';
+import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 
 function sceneWithEmitter(settings = {}) {
   const document = defaultSceneDocument();

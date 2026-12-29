@@ -7,7 +7,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { panelDensityAudit } from '../../src/lib/density/panel-density-audit';
+import { panelDensityAudit } from '../../packages/client/src/lib/density/panel-density-audit';
 
 function panelSources(dir: string): { path: string; source: string }[] {
   const out: { path: string; source: string }[] = [];
@@ -20,7 +20,7 @@ function panelSources(dir: string): { path: string; source: string }[] {
   return out;
 }
 
-const verdicts = panelDensityAudit(panelSources(join(process.cwd(), 'src/panels')));
+const verdicts = panelDensityAudit(panelSources(join(process.cwd(), 'packages/client/src/panels')));
 const bypasses = verdicts.filter((v) => v.fixedHeights > 0);
 const mapped = verdicts.reduce((sum, v) => sum + v.mappedHeights, 0);
 const fixed = verdicts.reduce((sum, v) => sum + v.fixedHeights, 0);

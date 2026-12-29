@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parsePlaybackPrefs } from '../../../src/lib/music-playback';
+import { parsePlaybackPrefs } from '../../../packages/client/src/lib/music-playback';
 import {
   dspSpec,
   introSkipDue,
@@ -13,7 +13,7 @@ import {
   seekBarModel,
   shouldResume,
   sleepStopOnTrackEnd,
-} from '../../../src/lib/music-playback-engine';
+} from '../../../packages/client/src/lib/music-playback-engine';
 
 describe('music playback engine (slice 32)', () => {
   test('replaygain track/album, peak limiting, loudness fallback, off', () => {

@@ -40,29 +40,43 @@ describe('version history ring (§12)', () => {
   });
 
   test('document, diagram and profile surfaces record and restore versions', () => {
-    expect(read('src/panels/document-save.ts')).toContain("recordVersion('document'");
-    expect(read('src/panels/DocumentPanel.tsx')).toContain('VersionHistoryDialog');
-    expect(read('src/panels/FlowPanel/part-01.tsx')).toContain("recordVersion('diagram'");
-    expect(read('src/components/flow/use-flow-contributions.ts')).toContain(
+    expect(read('packages/client/src/panels/document-save.ts')).toContain(
+      "recordVersion('document'",
+    );
+    expect(read('packages/client/src/panels/DocumentPanel.tsx')).toContain('VersionHistoryDialog');
+    expect(read('packages/client/src/panels/FlowPanel/part-01.tsx')).toContain(
+      "recordVersion('diagram'",
+    );
+    expect(read('packages/client/src/components/flow/use-flow-contributions.ts')).toContain(
       'mermaid.version-history',
     );
-    expect(read('src/components/profile-patch-undo.ts')).toContain("recordVersion('profile'");
-    expect(read('src/components/ProfileStackEditor/part-02.tsx')).toContain('VersionHistoryDialog');
-    expect(read('src/lib/version-history/version-history-store.ts')).toContain('accountMirrorKey');
+    expect(read('packages/client/src/components/profile-patch-undo.ts')).toContain(
+      "recordVersion('profile'",
+    );
+    expect(read('packages/client/src/components/ProfileStackEditor/part-02.tsx')).toContain(
+      'VersionHistoryDialog',
+    );
+    expect(read('packages/client/src/lib/version-history/version-history-store.ts')).toContain(
+      'accountMirrorKey',
+    );
   });
 });
 
 describe('chat trash (§12)', () => {
   test('delete soft-deletes, trash purges by retention, restore and delete-forever exist', () => {
-    const procedures = read('src/server/agent/conversation-procedures.ts');
+    const procedures = read('packages/server/src/agent/conversation-procedures.ts');
     expect(procedures).toContain('deletedAt: new Date()');
     expect(procedures).toContain('trashRetentionDaysForUser');
     expect(procedures).toContain('restore: protectedProcedure');
     expect(procedures).toContain('deleteForever: protectedProcedure');
-    expect(read('src/db/tables/conversations.ts')).toContain('deletedAt');
-    expect(read('src/server/db/migrations/0005_conversation_trash.sql')).toContain('deleted_at');
-    expect(read('src/components/agent/conversation-sidebar.tsx')).toContain('trashedConversations');
-    expect(read('src/panels/AgentPanel.tsx')).toContain('conversationTrashed');
+    expect(read('packages/client/src/db/tables/conversations.ts')).toContain('deletedAt');
+    expect(read('packages/server/src/db/migrations/0005_conversation_trash.sql')).toContain(
+      'deleted_at',
+    );
+    expect(read('packages/client/src/components/agent/conversation-sidebar.tsx')).toContain(
+      'trashedConversations',
+    );
+    expect(read('packages/client/src/panels/AgentPanel.tsx')).toContain('conversationTrashed');
   });
 });
 
@@ -86,29 +100,35 @@ describe('workspace backup (§12)', () => {
   });
 
   test('server export is owner-scoped and excludes credential tables', () => {
-    const server = read('src/server/backup.ts');
+    const server = read('packages/server/src/backup.ts');
     expect(server).toContain('exportWorkspace: protectedProcedure');
     expect(server).toContain('importWorkspace: protectedProcedure');
     expect(server).not.toContain('dbConnections');
     expect(server).not.toContain('sshHosts');
-    expect(read('src/components/HelpCenterDialog.tsx')).toContain('backup.exportWorkspace');
-    expect(read('src/components/HelpCenterDialog.tsx')).toContain('backup.importWorkspace');
+    expect(read('packages/client/src/components/HelpCenterDialog.tsx')).toContain(
+      'backup.exportWorkspace',
+    );
+    expect(read('packages/client/src/components/HelpCenterDialog.tsx')).toContain(
+      'backup.importWorkspace',
+    );
   });
 });
 
 describe('account mirror scoping (§12)', () => {
   test('content mirrors are account-scoped; UI prefs stay global', () => {
     for (const path of [
-      'src/components/flow/diagram-storage.ts',
-      'src/components/slide/load-local-slide-deck.ts',
-      'src/components/slide/persist-slide-deck.ts',
-      'src/panels/SheetPanel/use-sheet-panel.tsx',
-      'src/panels/illustrator-state.ts',
-      'src/panels/BlenderPanel.tsx',
-      'src/lib/settings-history/settings-history-store.ts',
+      'packages/client/src/components/flow/diagram-storage.ts',
+      'packages/client/src/components/slide/load-local-slide-deck.ts',
+      'packages/client/src/components/slide/persist-slide-deck.ts',
+      'packages/client/src/panels/SheetPanel/use-sheet-panel.tsx',
+      'packages/client/src/panels/illustrator-state.ts',
+      'packages/client/src/panels/BlenderPanel.tsx',
+      'packages/client/src/lib/settings-history/settings-history-store.ts',
     ]) {
       expect(read(path)).toContain('ScopedMirror');
     }
-    expect(read('src/lib/account-mirror/read-scoped-mirror.ts')).toContain('accountMirrorKey');
+    expect(read('packages/client/src/lib/account-mirror/read-scoped-mirror.ts')).toContain(
+      'accountMirrorKey',
+    );
   });
 });

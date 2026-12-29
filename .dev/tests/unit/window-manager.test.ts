@@ -240,12 +240,18 @@ describe('window rules', () => {
     const rules = [
       { match: 'editor:*', mode: 'tiled' as const },
       { match: '*', mode: 'floating' as const },
-      { match: 'editor:src/*', mode: 'floating' as const, snapZone: 'right-half' as const },
+      {
+        match: 'editor:packages/client/src/*',
+        mode: 'floating' as const,
+        snapZone: 'right-half' as const,
+      },
       { match: 'agent', mode: 'floating' as const },
     ];
     expect(matchWindowRule(rules, 'agent')?.mode).toBe('floating');
     expect(matchWindowRule(rules, 'editor:README.md')?.match).toBe('editor:*');
-    expect(matchWindowRule(rules, 'editor:src/App.tsx')?.snapZone).toBe('right-half');
+    expect(matchWindowRule(rules, 'editor:packages/client/src/App.tsx')?.snapZone).toBe(
+      'right-half',
+    );
     expect(matchWindowRule(rules, 'files')?.match).toBe('*');
     expect(matchWindowRule([], 'files')).toBeNull();
   });
@@ -353,7 +359,7 @@ describe('floating keyboard geometry', () => {
 describe('window rules editor helpers', () => {
   const rules = [
     { match: 'editor:*', mode: 'floating' as const },
-    { match: 'editor:src/App.tsx', mode: 'tiled' as const },
+    { match: 'editor:packages/client/src/App.tsx', mode: 'tiled' as const },
   ];
   test('validate: required, duplicate, snap needs floating; editing self ok', () => {
     expect(validateWindowRule({ match: ' ', mode: 'floating' }, rules)).toEqual(['match-required']);
@@ -377,11 +383,13 @@ describe('window rules editor helpers', () => {
       mode: 'floating',
       snapZone: 'right-half',
     });
-    expect(next.map((r) => r.match)).toEqual(['browser:*', 'editor:src/App.tsx']);
+    expect(next.map((r) => r.match)).toEqual(['browser:*', 'editor:packages/client/src/App.tsx']);
     expect(matchWindowRule(next, 'browser:1')?.snapZone).toBe('right-half');
   });
   test('move reorders within bounds only', () => {
-    expect(moveWindowRule(rules, 'editor:src/App.tsx', -1)[0]!.match).toBe('editor:src/App.tsx');
+    expect(moveWindowRule(rules, 'editor:packages/client/src/App.tsx', -1)[0]!.match).toBe(
+      'editor:packages/client/src/App.tsx',
+    );
     expect(moveWindowRule(rules, 'editor:*', -1)).toBe(rules);
     expect(moveWindowRule(rules, 'nope', 1)).toBe(rules);
   });

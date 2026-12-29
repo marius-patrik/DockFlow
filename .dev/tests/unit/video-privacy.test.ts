@@ -7,7 +7,7 @@ import {
   redactText,
   streamUrlHasCredentials,
   VIDEO_PRIVACY_CATALOGUE,
-} from '../../../src/lib/video-privacy';
+} from '../../../packages/client/src/lib/video-privacy';
 
 describe('video privacy (§28)', () => {
   test('redacts userinfo password, keeps user/host/path', () => {

@@ -9,7 +9,7 @@ quarantine list, per-source storage quota/usage, and backup/restore
 of the library database + playlists. No new dependencies; ffprobe and
 the content-addressed object store are already in the stack.
 
-## Pure engine — `src/lib/music-library-health.ts`
+## Pure engine — `packages/client/src/lib/music-library-health.ts`
 
 Input is a plain `HealthTrack` shape (id, title, artist, album,
 durationMs, isrc, residency, location, format, sizeBytes, source,
@@ -44,7 +44,7 @@ database.
   track (ISRC, else folded artist/title/duration key) and maps
   playlist track references onto existing or to-be-created tracks.
 
-## Server — `src/server/music-library-health.ts` (auto-MCP)
+## Server — `packages/server/src/music-library-health.ts` (auto-MCP)
 
 - `music.libraryHealth({ quotaBytes?, deepProbe? })` — scans the
   caller's tracks, stats server objects, lists orphan objects in the

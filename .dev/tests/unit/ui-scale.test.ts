@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { ALL_FIELDS } from '../../../src/lib/settings-schema';
+import { ALL_FIELDS } from '../../../packages/client/src/lib/settings-schema';
 import {
   resolveUiScale,
   UI_SCALE_MAX,
   UI_SCALE_MIN,
   UI_SCALE_STEPS,
-} from '../../../src/lib/ui-scale/resolve-ui-scale';
-import { stepUiScale } from '../../../src/lib/ui-scale/step-ui-scale';
+} from '../../../packages/client/src/lib/ui-scale/resolve-ui-scale';
+import { stepUiScale } from '../../../packages/client/src/lib/ui-scale/step-ui-scale';
 
 describe('ui scale', () => {
   test('resolve clamps to 50-200 and defaults junk to 100', () => {

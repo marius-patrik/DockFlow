@@ -19,8 +19,8 @@ import {
   normalizeCadLocale,
   stateDescriptor,
   viewportContrastCheck,
-} from '../../../src/lib/cad/accessibility';
-import { defaultCadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/accessibility';
+import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
 
 describe('cad accessibility prefs + alt text', () => {
   test('junk repair: palette/motion/scale/records', () => {

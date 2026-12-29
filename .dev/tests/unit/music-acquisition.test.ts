@@ -12,7 +12,7 @@ import {
   quotaCheck,
   resolveImportTarget,
   scoreYoutubeCandidates,
-} from '../../../src/lib/music-acquisition';
+} from '../../../packages/client/src/lib/music-acquisition';
 
 describe('classify', () => {
   test('magnet, youtube, playlist, provider, direct, junk', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { virtualWindow } from '../../../src/lib/perf/virtual-window';
+import { virtualWindow } from '../../../packages/client/src/lib/perf/virtual-window';
 import {
   chapterIndexAt,
   chapterMarkers,
@@ -18,7 +18,7 @@ import {
   serializeXspf,
   shufflePlaylistOrder,
   sortPlaylistRows,
-} from '../../../src/lib/video-playlist';
+} from '../../../packages/client/src/lib/video-playlist';
 
 function row(id: number, title: string, extra: Partial<PlaylistRow> = {}): PlaylistRow {
   return {

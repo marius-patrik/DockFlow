@@ -45,14 +45,14 @@ Status-only, stated plainly: SpaceMouse (no WebHID 3Dconnexion
 driver in the stack — dependency decision), lasso/paint selection,
 marking menu, curvature comb/zebra, undercut analysis.
 
-## Engine (`src/lib/cad/viewport.ts`, pure)
+## Engine (`packages/client/src/lib/cad/viewport.ts`, pure)
 
-Types in `src/lib/cad/viewport-types.ts`; `CadDesign.viewport?:
+Types in `packages/client/src/lib/cad/viewport-types.ts`; `CadDesign.viewport?:
 CadViewportState`. Junk-tolerant `normalizeCadViewport`. Camera math
 is direction/up/distance/target based so panel, server and agents
 share one model; the panel maps it onto three.js cameras.
 
-## Server (`src/server/cad-viewport.ts`, auto-MCP)
+## Server (`packages/server/src/cad-viewport.ts`, auto-MCP)
 
 `cad.viewport.*`: `catalogue`, `resolve` (normalise + camera pose +
 display resolution), `namedView` (save/update/delete/recall ops on

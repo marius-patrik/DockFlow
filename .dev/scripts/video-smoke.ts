@@ -6,63 +6,73 @@
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { classifyAccess, mapAccessError } from '../../src/lib/video-access';
-import { evaluateProfileDefaults, multiViewLayout } from '../../src/lib/video-and-more';
+import { classifyAccess, mapAccessError } from '../../packages/client/src/lib/video-access';
+import {
+  evaluateProfileDefaults,
+  multiViewLayout,
+} from '../../packages/client/src/lib/video-and-more';
 import {
   audioFilterChain,
   normalizeAudioEffects,
   parseReplayGain,
-} from '../../src/lib/video-audio';
+} from '../../packages/client/src/lib/video-audio';
 import {
   audioCodecPlan,
   audioCodecsCatalogue,
   selectAudioTrack,
-} from '../../src/lib/video-audio-codecs';
+} from '../../packages/client/src/lib/video-audio-codecs';
 import {
   buildRendererTranscodeArgs,
   buildSsdpSearch,
   decideRendererPlayback,
   parseSinkProtocolInfo,
   rendererProfileById,
-} from '../../src/lib/video-cast';
+} from '../../packages/client/src/lib/video-cast';
 import {
   chapterNavigation,
   editionCatalogue,
   normalizeChapters,
   orderedTimeline,
-} from '../../src/lib/video-chapters';
-import { classifyVideoCodec, codecsCatalogue, videoCodecPlan } from '../../src/lib/video-codecs';
+} from '../../packages/client/src/lib/video-chapters';
+import {
+  classifyVideoCodec,
+  codecsCatalogue,
+  videoCodecPlan,
+} from '../../packages/client/src/lib/video-codecs';
 import {
   classifyContainer,
   containerPlan,
   containersCatalogue,
-} from '../../src/lib/video-containers';
+} from '../../packages/client/src/lib/video-containers';
 import {
   buildConvertArgs,
   buildExtractArgs,
   profileById,
   validateSoutUrl,
-} from '../../src/lib/video-convert';
-import { DEFAULT_EFFECTS, normalizeEffects } from '../../src/lib/video-display';
-import { chainCost, VIDEO_EFFECTS } from '../../src/lib/video-effects';
-import { MUXERS, VIDEO_ENCODERS } from '../../src/lib/video-encoding';
+} from '../../packages/client/src/lib/video-convert';
+import { DEFAULT_EFFECTS, normalizeEffects } from '../../packages/client/src/lib/video-display';
+import { chainCost, VIDEO_EFFECTS } from '../../packages/client/src/lib/video-effects';
+import { MUXERS, VIDEO_ENCODERS } from '../../packages/client/src/lib/video-encoding';
 import {
   BUILTIN_EXTENSIONS,
   matchExtensions,
   resolvePlaylistWithExtension,
   validateExtensionManifest,
   validateFilterChain,
-} from '../../src/lib/video-extensions';
-import { assessHardLimits, VIDEO_HARD_LIMITS } from '../../src/lib/video-hard-limits';
-import { continueWatchingRow, storagePolicyPlan } from '../../src/lib/video-home';
-import { hotkeyConflicts, VIDEO_HOTKEYS } from '../../src/lib/video-hotkeys';
-import { evaluateMenus, VIDEO_MENUS } from '../../src/lib/video-menus';
+} from '../../packages/client/src/lib/video-extensions';
+import {
+  assessHardLimits,
+  VIDEO_HARD_LIMITS,
+} from '../../packages/client/src/lib/video-hard-limits';
+import { continueWatchingRow, storagePolicyPlan } from '../../packages/client/src/lib/video-home';
+import { hotkeyConflicts, VIDEO_HOTKEYS } from '../../packages/client/src/lib/video-hotkeys';
+import { evaluateMenus, VIDEO_MENUS } from '../../packages/client/src/lib/video-menus';
 import {
   classifyLibraryView,
   describeStream,
   groupShows,
   rankPosterCandidates,
-} from '../../src/lib/video-metadata';
+} from '../../packages/client/src/lib/video-metadata';
 import {
   buildClipArgs,
   parseCues,
@@ -70,25 +80,33 @@ import {
   parseSceneTimestamps,
   sceneChapters,
   searchTranscript,
-} from '../../src/lib/video-more';
-import { classifyStreamUrl, parseHlsPlaylist, parsePodcastFeed } from '../../src/lib/video-network';
+} from '../../packages/client/src/lib/video-more';
+import {
+  classifyStreamUrl,
+  parseHlsPlaylist,
+  parsePodcastFeed,
+} from '../../packages/client/src/lib/video-network';
 import {
   classifyPastedSource,
   classifySourceHealth,
   parsePlaylistText,
-} from '../../src/lib/video-open';
+} from '../../packages/client/src/lib/video-open';
 import {
   assessSamples,
   fairQueueOrder,
   ladderFallback,
   VIDEO_PERFORMANCE_CATALOGUE,
-} from '../../src/lib/video-performance';
+} from '../../packages/client/src/lib/video-performance';
 import {
   decidePipelineKind,
   resolveRangeRequest,
   VIDEO_PIPELINE_CATALOGUE,
-} from '../../src/lib/video-pipeline';
-import { liveDvr, nextQueueItem, stopPlan } from '../../src/lib/video-playback-depth';
+} from '../../packages/client/src/lib/video-pipeline';
+import {
+  liveDvr,
+  nextQueueItem,
+  stopPlan,
+} from '../../packages/client/src/lib/video-playback-depth';
 import {
   nextPlayIndex,
   parseBookmarks,
@@ -96,25 +114,29 @@ import {
   serializeXspf,
   shufflePlaylistOrder,
   sortPlaylistRows,
-} from '../../src/lib/video-playlist';
+} from '../../packages/client/src/lib/video-playlist';
 import {
   exportVideoPreferences,
   importVideoPreferences,
   normalizeVideoPreferences,
   searchVideoPreferences,
-} from '../../src/lib/video-preferences';
+} from '../../packages/client/src/lib/video-preferences';
 import {
   ratingLocked,
   redactStreamUrl,
   VIDEO_PRIVACY_CATALOGUE,
-} from '../../src/lib/video-privacy';
+} from '../../packages/client/src/lib/video-privacy';
 import {
   recordingFileStem,
   timeshiftBufferStats,
   timeshiftExportSegments,
   validateCustomProfile,
-} from '../../src/lib/video-recording';
-import { recoverSession, sleepTimerPlan, stateKeyFor } from '../../src/lib/video-session';
+} from '../../packages/client/src/lib/video-recording';
+import {
+  recoverSession,
+  sleepTimerPlan,
+  stateKeyFor,
+} from '../../packages/client/src/lib/video-session';
 import {
   applySoutUrlOptions,
   buildSapPacket,
@@ -122,14 +144,14 @@ import {
   buildTeeOutput,
   hardwareEncoderStatus,
   parseSapHeader,
-} from '../../src/lib/video-sout';
+} from '../../packages/client/src/lib/video-sout';
 import {
   analyzeCadence,
   classifyPageUrl,
   parseDidlLite,
   parseSapAnnouncement,
   selectQualityVariant,
-} from '../../src/lib/video-streaming';
+} from '../../packages/client/src/lib/video-streaming';
 import {
   decodeSubtitleBytes,
   mergeProviderCredentials,
@@ -137,7 +159,7 @@ import {
   providerConfigStatus,
   rankAutoLoadCandidates,
   resolveProviderCredentials,
-} from '../../src/lib/video-subtitles';
+} from '../../packages/client/src/lib/video-subtitles';
 import {
   audioDelayFilter,
   DEFAULT_VIDEO_OPTIONS,
@@ -152,21 +174,21 @@ import {
   takeSnapshot,
   videoFilterGraph,
   videoRouter,
-} from '../../src/server/video';
-import { scanReplayGainFile } from '../../src/server/video-audio';
-import { handleDlnaRequest } from '../../src/server/video-cast';
+} from '../../packages/server/src/video';
+import { scanReplayGainFile } from '../../packages/server/src/video-audio';
+import { handleDlnaRequest } from '../../packages/server/src/video-cast';
 import {
   discNavigationModel,
   extractDiscTitle,
   inspectDisc,
   startCapture,
-} from '../../src/server/video-disc';
-import { handleRemoteRequest } from '../../src/server/video-extensions';
-import { sha256File, thumbnailFor } from '../../src/server/video-metadata';
-import { buildRelayArgs, startRelay, stopRelay } from '../../src/server/video-network';
-import { resolveOpenTarget } from '../../src/server/video-open';
-import { signStreamToken, verifyStreamToken } from '../../src/server/video-pipeline';
-import { digestProbeUrl } from '../../src/server/video-streaming';
+} from '../../packages/server/src/video-disc';
+import { handleRemoteRequest } from '../../packages/server/src/video-extensions';
+import { sha256File, thumbnailFor } from '../../packages/server/src/video-metadata';
+import { buildRelayArgs, startRelay, stopRelay } from '../../packages/server/src/video-network';
+import { resolveOpenTarget } from '../../packages/server/src/video-open';
+import { signStreamToken, verifyStreamToken } from '../../packages/server/src/video-pipeline';
+import { digestProbeUrl } from '../../packages/server/src/video-streaming';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

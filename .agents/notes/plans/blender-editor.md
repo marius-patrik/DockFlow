@@ -55,7 +55,7 @@ Procedures `blender.nodeGroups/nodeGroupExport/nodeGroupOperator`
 auto-MCP. Canvas drag-link editing + asset-browser thumbnails +
 external re-link remain. Verified unit tests 8/8 + blender-smoke
 all ok incl. MCP projection). Slice 24 implemented 2026-12-27 (§8 baking. Contract:
-`src/lib/blender/baking.ts` — 14 bake types (combined/diffuse/
+`packages/client/src/lib/blender/baking.ts` — 14 bake types (combined/diffuse/
 glossy/transmission/emission/environment/shadow/AO/normal/
 roughness/metallic/UV/position/vector displacement) rasterised
 in UV space server-side from the evaluated shader graph + paint
@@ -85,7 +85,7 @@ then materialise packed). Materials carry
 `paintSlots: [{id,name,channel,imageId,blendMode,opacity,uvMap}]`
 + `activePaintSlot`, channels baseColor|roughness|metallic|
 normal|emission, blend mix|multiply|add|subtract|overlay|
-screen|darken|lighten. Engine `src/lib/blender/images.ts`:
+screen|darken|lighten. Engine `packages/client/src/lib/blender/images.ts`:
 junk-tolerant normalisation (unique ids/names, dangling paint
 slots nulled), generated pixel patterns, sampling with
 extension/interpolation/colour-space conversion, UV paint
@@ -105,7 +105,7 @@ Slice 22 implemented 2026-12-27 (§8 shader node graph
 core. Contract: `BlenderMaterial.nodeTree { nodes, links }` —
 typed sockets (shader/color/float/vector, implicit conversion
 between the value types), 60+ node catalogue as data
-(`src/lib/blender/shader-nodes.ts`: output, Principled + 16 BSDF/
+(`packages/client/src/lib/blender/shader-nodes.ts`: output, Principled + 16 BSDF/
 volume shaders, mix/add, input, procedural texture, colour,
 converter, vector, reroute/frame, script status), graph operators
 (add/remove/duplicate/mute/link/unlink/setInput/setProp/setStops/
@@ -132,7 +132,7 @@ index, line-art alpha, displacement method/midlevel/scale,
 viewport colour, preview type, fake user); objects carry
 `materialSlots: [{materialId, link}]` + `activeMaterialSlot`;
 meshes carry per-face `faceMaterialIndices`. Engine
-`src/lib/blender/materials.ts`: junk-tolerant normalisation
+`packages/client/src/lib/blender/materials.ts`: junk-tolerant normalisation
 (unique ids, dangling slots nulled, face indices aligned),
 14-preset material library, slot add/remove/move/assign/copy/
 link with face remapping, assign/select faces by slot,
@@ -155,7 +155,7 @@ editing core. Contract: `BlenderMesh.uv` holds
 pinned?: boolean[][] }], activeIndex, renderIndex,
 seams: [vertex, vertex][] }` — seams are mesh edge flags shared
 by every map, as in Blender; junk-tolerant normalisation repairs
-alignment on every operator. Engine `src/lib/blender/uv-unwrap.ts`
+alignment on every operator. Engine `packages/client/src/lib/blender/uv-unwrap.ts`
 runs server-side: seam-island rigid unfolding (angle-preserving
 per face, BFS across non-seam edges), smart UV project (normal-
 angle clusters, planar projection), cube/cylinder/sphere/project-

@@ -10,12 +10,12 @@ active pack's wording (VS Code profile says VS Code's words, macOS
 profile says macOS's words, Dockflow says Dockflow's). Approved 2026-12-29 as runtime-editable locale files with no
 compile step. Implemented: the ICU MessageFormat approach (§3/§8.5 —
 parser, Intl-backed formatter, validator, configurable
-`general.icuMissingValue`, `src/lib/language-pack/`) and distribution
+`general.icuMissingValue`, `packages/client/src/lib/language-pack/`) and distribution
 (§5/§6 — `.vsix`/`.zip`/bare-file import with code-free + archive
 safety validation, `.vsix` export round-trip, installed-pack registry
 layering per key over built-in locales, install from file or
 `general.languagePackSourceUrl`, optional auto-update via pack
-`updateUrl`). EN/CS/SK still ship from `src/i18n/`; the canonical
+`updateUrl`). EN/CS/SK still ship from `packages/client/src/i18n/`; the canonical
 payload migration (§7) and RTL approach remain their own PLAN rows. Built-in packs land under
 `.data/resourcepacks/<pack>/languages/`, not a top-level
 `language-packs/` tree. Sibling plans cover themes, icon/file
@@ -120,17 +120,17 @@ extension's bundle.
 
 ## 2. Where Dockflow stands today
 
-- i18next + react-i18next; EN in `src/i18n/index.ts` (initial chunk),
-  CS/SK lazy-loaded from `src/i18n/cs.ts` / `sk.ts` via
+- i18next + react-i18next; EN in `packages/client/src/i18n/index.ts` (initial chunk),
+  CS/SK lazy-loaded from `packages/client/src/i18n/cs.ts` / `sk.ts` via
   `ensureLanguage()`; ~18.7k lines across the three files, >700 keys
   (parity test floor), nested objects with some flat dotted keys mixed
   in, `{{name}}` interpolation, `fallbackLng: 'en'`.
-- `.dev/tests/unit/i18n-parity.test.ts` + `src/lib/i18n-parity/` enforce the
+- `.dev/tests/unit/i18n-parity.test.ts` + `packages/client/src/lib/i18n-parity/` enforce the
   shipped locales carry the union of all keys, non-empty, with matching
   `{{placeholder}}` names. This gate becomes the pack validator's core
   (§5).
 - Language selection is a hardcoded `LANGUAGES` array (en/cs/sk) in
-  `src/components/LanguageMenu.tsx`, persisted as `general.language`
+  `packages/client/src/components/LanguageMenu.tsx`, persisted as `general.language`
   (localStorage + Postgres per account), applied live with panel
   retitling and `<html lang>` sync. Several domain modules hardcode
   `'en' | 'cs' | 'sk'` unions (illustrator/cad/image/kicad locales,
@@ -312,7 +312,7 @@ Installing a pack runs the validator (also a CLI:
 - Archive safety: zip-slip/path traversal refused, entry count and
   uncompressed size capped, JSON parsed with duplicate-key detection,
   `__proto__`-class keys refused.
-- Message checks reusing `src/lib/i18n-parity/`: unknown keys reported
+- Message checks reusing `packages/client/src/lib/i18n-parity/`: unknown keys reported
   (kept, for forward compatibility), missing keys counted into
   coverage, placeholder-name mismatches are errors for the affected
   string (falls back to English, listed in the install report),
@@ -361,7 +361,7 @@ export → import → byte-stable messages, unknown fields preserved.
    source catalogue (keys, namespaces by first key segment refined by
    hand where a segment spans panels, placeholder inventory). Mixed
    flat/nested keys normalise to dotted ids; the flattening already
-   exists in `src/lib/i18n-parity/flatten-translations.ts`.
+   exists in `packages/client/src/lib/i18n-parity/flatten-translations.ts`.
 2. **Built-in packs.** CS/SK resources convert to the `dockflow`
    resourcepack's language folders
    (`.data/resourcepacks/dockflow/languages/cs/`, `.../sk/`, EN

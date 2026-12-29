@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { resolveTerminalFont } from '../../../src/lib/terminal-profiles/resolve-terminal-font';
+import { resolveTerminalFont } from '../../../packages/client/src/lib/terminal-profiles/resolve-terminal-font';
 
 const root = path.join(import.meta.dir, '../../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
-const css = read('src/ux-foundations.css');
+const css = read('packages/client/src/ux-foundations.css');
 // Registered theme defaults live in the generated sheet (registry →
 // theme-defaults.generated.css); index.css holds derivations + rules.
-const indexCss = read('src/index.css') + read('src/theme-defaults.generated.css');
-const entry = read('src/index.tsx');
+const indexCss =
+  read('packages/client/src/index.css') + read('packages/client/src/theme-defaults.generated.css');
+const entry = read('packages/client/src/index.tsx');
 
 describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   test('imported after index.css so defaults yield only to inline profile vars', () => {
@@ -31,7 +32,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(css).toContain('[data-caps="small"]');
     expect(css).toContain('font-variant-caps: small-caps');
     // Chat markdown opts into the prose measure.
-    expect(read('src/components/agent/markdown.tsx')).toContain('data-prose');
+    expect(read('packages/client/src/components/agent/markdown.tsx')).toContain('data-prose');
   });
 
   test('§5 every profile font stack ends in a metric-compatible generic family', () => {
@@ -82,8 +83,8 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(resolveTerminalFont('', 'JetBrains Mono', 'Menlo, monospace')).toBe('JetBrains Mono');
     expect(resolveTerminalFont('  ', undefined, 'Menlo, monospace')).toBe('Menlo, monospace');
     expect(resolveTerminalFont(null, null, '')).toBe('ui-monospace, monospace');
-    expect(read('src/panels/TerminalPanel.tsx')).toContain('resolveTerminalFont(');
-    expect(read('src/panels/TerminalPanel.tsx')).toContain("'editor.fontFamily'");
+    expect(read('packages/client/src/panels/TerminalPanel.tsx')).toContain('resolveTerminalFont(');
+    expect(read('packages/client/src/panels/TerminalPanel.tsx')).toContain("'editor.fontFamily'");
   });
 
   test('§6 concentric inner radii derive from the theme radius scale', () => {
@@ -108,7 +109,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     );
     expect(Math.max(0, 10 - 3)).toBe(7);
     // Pinned-hover thumbnail: preview radius minus preview padding.
-    expect(read('src/components/PinnedApps/part-01.tsx')).toContain(
+    expect(read('packages/client/src/components/PinnedApps/part-01.tsx')).toContain(
       'max(0px, calc(var(--pinned-hover-radius) - var(--pinned-hover-padding)))',
     );
     expect(Math.max(0, 12 - 8)).toBe(4);
@@ -161,12 +162,14 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   });
 
   test('§7 dirty state carries a name, git status carries a letter', () => {
-    const tab = read('src/components/DockviewTab.tsx');
+    const tab = read('packages/client/src/components/DockviewTab.tsx');
     expect(tab).toContain('aria-label="Unsaved changes"');
     // No native title= tooltip (native-title gate): the tab's Tip
     // carries the hover text, aria-label carries the name.
     expect(tab).not.toContain('title="Unsaved changes"');
-    expect(read('src/components/FileTreeShared.ts')).toContain('GIT_DECORATION_COLORS');
+    expect(read('packages/client/src/components/FileTreeShared.ts')).toContain(
+      'GIT_DECORATION_COLORS',
+    );
   });
 
   test('§8 focus scrolls clear of sticky chrome; prose elements wrap under text-spacing', () => {
@@ -199,7 +202,9 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(uses.length).toBeGreaterThan(20);
     // Menus/popovers/selects animate from their anchor origin.
     for (const ui of ['dropdown-menu', 'popover', 'select', 'tooltip']) {
-      expect(read(`src/components/ui/${ui}.tsx`)).toContain('origin-(--transform-origin)');
+      expect(read(`packages/client/src/components/ui/${ui}.tsx`)).toContain(
+        'origin-(--transform-origin)',
+      );
     }
   });
   test('§6 plain border/divide utilities consume the hairline token', () => {
@@ -215,24 +220,38 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   });
 
   test('§6 ui primitives consume semantic radius tokens, items concentric', () => {
-    expect(read('src/components/ui/dialog.tsx')).toContain('rounded-(--dialog-radius)');
-    expect(read('src/components/ui/popover.tsx')).toContain('rounded-(--popover-radius)');
-    expect(read('src/components/ui/dropdown-menu.tsx')).toContain('rounded-(--menu-radius)');
-    expect(read('src/components/ui/dropdown-menu.tsx')).toContain('rounded-(--menu-item-radius)');
-    expect(read('src/components/ui/input.tsx')).toContain('rounded-(--input-radius)');
-    expect(read('src/components/ui/toast.tsx')).toContain('rounded-(--toast-radius)');
-    expect(read('src/components/ui/command.tsx')).toContain('rounded-(--radius-inner-xl)');
+    expect(read('packages/client/src/components/ui/dialog.tsx')).toContain(
+      'rounded-(--dialog-radius)',
+    );
+    expect(read('packages/client/src/components/ui/popover.tsx')).toContain(
+      'rounded-(--popover-radius)',
+    );
+    expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+      'rounded-(--menu-radius)',
+    );
+    expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+      'rounded-(--menu-item-radius)',
+    );
+    expect(read('packages/client/src/components/ui/input.tsx')).toContain(
+      'rounded-(--input-radius)',
+    );
+    expect(read('packages/client/src/components/ui/toast.tsx')).toContain(
+      'rounded-(--toast-radius)',
+    );
+    expect(read('packages/client/src/components/ui/command.tsx')).toContain(
+      'rounded-(--radius-inner-xl)',
+    );
   });
 
   test('§8 focus ring width is the one configurable token on ui primitives', () => {
     for (const file of [
-      'src/components/ui/button.tsx',
-      'src/components/ui/input.tsx',
-      'src/components/ui/tabs.tsx',
-      'src/components/ui/switch.tsx',
+      'packages/client/src/components/ui/button.tsx',
+      'packages/client/src/components/ui/input.tsx',
+      'packages/client/src/components/ui/tabs.tsx',
+      'packages/client/src/components/ui/switch.tsx',
     ])
       expect(read(file)).toContain('focus-visible:ring-(length:--ring-width)');
-    expect(read('src/components/ui/command.tsx')).toContain(
+    expect(read('packages/client/src/components/ui/command.tsx')).toContain(
       'data-[selected=true]:bg-(--highlight-fill)',
     );
   });
@@ -251,32 +270,48 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(css).toContain('border-bottom-width: var(--border-width)');
     expect(css).toContain('outline-width: var(--border-width)');
     // Selection/page hairlines in components consume the token too.
-    expect(read('src/components/FileTree.tsx')).toContain('outline-(length:--border-width)');
-    expect(read('src/components/pdf/PdfPage.tsx')).toContain('ring-(length:--border-width)');
-    expect(read('src/components/DatePicker.tsx')).toContain('ring-(length:--border-width)');
+    expect(read('packages/client/src/components/FileTree.tsx')).toContain(
+      'outline-(length:--border-width)',
+    );
+    expect(read('packages/client/src/components/pdf/PdfPage.tsx')).toContain(
+      'ring-(length:--border-width)',
+    );
+    expect(read('packages/client/src/components/DatePicker.tsx')).toContain(
+      'ring-(length:--border-width)',
+    );
   });
 
   test('§6 floating overlays and ui radii resolve semantic tokens', () => {
     for (const file of [
-      'src/panels/TerminalPanel.tsx',
-      'src/panels/terminal-panel/CommandHistoryOverlay.tsx',
-      'src/panels/DiagramVisualEditor.tsx',
+      'packages/client/src/panels/TerminalPanel.tsx',
+      'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx',
+      'packages/client/src/panels/DiagramVisualEditor.tsx',
     ]) {
       expect(read(file)).toContain('rounded-(--popover-radius)');
       expect(read(file)).toContain('shadow-(--popover-shadow)');
     }
-    expect(read('src/panels/terminal-panel/CommandBlocksDrawer.tsx')).toContain(
+    expect(read('packages/client/src/panels/terminal-panel/CommandBlocksDrawer.tsx')).toContain(
       'shadow-(--sheet-shadow)',
     );
-    expect(read('src/components/ui/tooltip.tsx')).toContain('rounded-(--tooltip-radius)');
-    expect(read('src/components/ui/dialog.tsx')).toContain('rounded-b-(--dialog-radius)');
-    expect(read('src/components/ui/alert-dialog.tsx')).toContain('rounded-b-(--dialog-radius)');
-    expect(read('src/components/ui/sidebar.tsx')).toContain('rounded-(--panel-menu-row-radius)');
+    expect(read('packages/client/src/components/ui/tooltip.tsx')).toContain(
+      'rounded-(--tooltip-radius)',
+    );
+    expect(read('packages/client/src/components/ui/dialog.tsx')).toContain(
+      'rounded-b-(--dialog-radius)',
+    );
+    expect(read('packages/client/src/components/ui/alert-dialog.tsx')).toContain(
+      'rounded-b-(--dialog-radius)',
+    );
+    expect(read('packages/client/src/components/ui/sidebar.tsx')).toContain(
+      'rounded-(--panel-menu-row-radius)',
+    );
     // Density: terminal search fields are the shared Input (h-7 maps
     // onto the density scale); slide insert is the shared Button.
-    expect(read('src/panels/TerminalPanel.tsx')).toContain('<Input');
-    expect(read('src/panels/terminal-panel/CommandHistoryOverlay.tsx')).toContain('<Input');
-    expect(read('src/panels/SlidePanel.tsx')).toContain(
+    expect(read('packages/client/src/panels/TerminalPanel.tsx')).toContain('<Input');
+    expect(read('packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx')).toContain(
+      '<Input',
+    );
+    expect(read('packages/client/src/panels/SlidePanel.tsx')).toContain(
       "document.getElementById('slide-insert-image')",
     );
   });

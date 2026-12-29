@@ -25,13 +25,13 @@ Labels in the connection/table dialogs are also unassociated
 
 - **Pure validators** (one function per file, unit-tested), each
   returning ordered `FormFieldError[]` via `collectFormErrors`:
-  - `src/components/database/validate-connection-draft.ts` — name
+  - `packages/client/src/components/database/validate-connection-draft.ts` — name
     always; sqlite: file; otherwise host, port (integer 1–65535),
     database, username. Password stays optional (blank keeps the
     current one on edit; passwordless local servers exist).
-  - `src/components/database/validate-create-table-draft.ts` — table
+  - `packages/client/src/components/database/validate-create-table-draft.ts` — table
     name, then each blank column name in column order.
-  - `src/lib/validate-host-draft.ts` — name, hostname, port range.
+  - `packages/client/src/lib/validate-host-draft.ts` — name, hostname, port range.
   Messages come from the caller (localised), validators stay pure.
 - **Wiring** (same pattern as phase 30 auth): required markers +
   `aria-required` + associated labels/ids on required fields;

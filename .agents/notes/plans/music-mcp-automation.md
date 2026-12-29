@@ -12,7 +12,7 @@ special cases: every capability is a general `music.*` procedure, so
 the panel, chat agents, ACP agents and external MCP clients share one
 API, one permission model and one confirmation gate.
 
-## Pure logic — `src/lib/music-automation.ts`
+## Pure logic — `packages/client/src/lib/music-automation.ts`
 
 - `parseSmartPlaylistRequest(text)` — deterministic, explainable
   natural-language → `SmartPlaylistRules` parser (EN/CS/SK,
@@ -36,7 +36,7 @@ API, one permission model and one confirmation gate.
 - `summariseNowPlaying(queue, devices)` — queue current item plus the
   freshest device state, for the resource and the panel.
 
-## Server — `src/server/music-automation.ts`
+## Server — `packages/server/src/music-automation.ts`
 
 Procedures (all auto-MCP):
 
@@ -67,7 +67,7 @@ Event emission points: `recordPlay` → `track.change`; playlist
 create/smart-create/rename/delete/set-tracks/add → `playlist.*`;
 `playTracks` queue writes → `queue.changed`.
 
-## MCP surface — `src/server/mcp/create-mcp-server.ts`
+## MCP surface — `packages/server/src/mcp/create-mcp-server.ts`
 
 - Resources: `dockflow://state/music/now-playing`,
   `dockflow://state/music/queue`, `dockflow://state/music/stats`
@@ -78,7 +78,7 @@ create/smart-create/rename/delete/set-tracks/add → `playlist.*`;
   `music.previewSmartPlaylist` before creating, and to respect the
   confirmation gate.
 
-## Confirmation gating — `src/server/mcp/classify-tool.ts`
+## Confirmation gating — `packages/server/src/mcp/classify-tool.ts`
 
 Destructive music operations require the two-step confirmation:
 playlist/file deletion already matched the destructive pattern;

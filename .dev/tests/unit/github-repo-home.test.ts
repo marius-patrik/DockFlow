@@ -5,8 +5,8 @@ import {
   parseGeoJson,
   parseStl,
   parseTopics,
-} from '../../../src/lib/github-repo-home';
-import { parseGitHubUrl } from '../../../src/lib/github-route';
+} from '../../../packages/client/src/lib/github-repo-home';
+import { parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
 
 describe('parseGeoJson', () => {
   test('feature collection with polygon, line and point', () => {
@@ -148,11 +148,13 @@ describe('parseTopics', () => {
 
 describe('blob line anchor routing', () => {
   test('#L42 parses to a file route with line', () => {
-    expect(parseGitHubUrl('https://github.com/a/b/blob/main/src/index.ts#L42')).toEqual({
+    expect(
+      parseGitHubUrl('https://github.com/a/b/blob/main/packages/client/src/index.ts#L42'),
+    ).toEqual({
       kind: 'file',
       repo: 'a/b',
       ref: 'main',
-      path: 'src/index.ts',
+      path: 'packages/client/src/index.ts',
       line: 42,
     });
   });

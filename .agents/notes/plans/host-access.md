@@ -10,7 +10,7 @@ Host access is the permission to touch the machine Dockflow runs on.
   additional field (`input: false` — clients cannot set it at sign-up
   or profile update).
 - The flag is read fresh from Postgres on every gated call
-  (`src/server/host-access.ts`), so revoking it takes effect
+  (`packages/server/src/host-access.ts`), so revoking it takes effect
   immediately, without waiting for session refresh.
 
 ## Gated surfaces (`hostProcedure` / explicit check)

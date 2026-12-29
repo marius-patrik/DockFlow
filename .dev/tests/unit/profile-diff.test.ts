@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildProfileDiff,
   type ProfileDiffLayer,
-} from '../../../src/lib/profile-diff/build-profile-diff';
-import { formatDiffValue } from '../../../src/lib/profile-diff/format-diff-value';
+} from '../../../packages/client/src/lib/profile-diff/build-profile-diff';
+import { formatDiffValue } from '../../../packages/client/src/lib/profile-diff/format-diff-value';
 import {
   BUILTIN_PROFILES,
   PROFILE_EXTRA_DEFAULTS,
@@ -12,7 +12,7 @@ import {
   profileFromFiles,
   SCHEMA_DEFAULTS,
   THEME_MANAGED_KEYS,
-} from '../../../src/lib/theme-stack';
+} from '../../../packages/client/src/lib/theme-stack';
 
 const layer = (
   profileId: string,

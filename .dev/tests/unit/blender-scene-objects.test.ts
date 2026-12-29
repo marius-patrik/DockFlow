@@ -15,7 +15,7 @@ import {
   normalizeSpeaker,
   speakerGainAt,
   spotConeFactor,
-} from '../../../src/lib/blender/scene-objects';
+} from '../../../packages/client/src/lib/blender/scene-objects';
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 

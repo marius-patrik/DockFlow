@@ -5,11 +5,11 @@ import {
   parseAudiusTracks,
   REMOTE_SOURCES,
   unifyRemoteResults,
-} from '../../src/lib/music-remote-sources';
+} from '../../packages/client/src/lib/music-remote-sources';
 import {
   musicRemoteSourceProcedures,
   remoteSourceStatus,
-} from '../../src/server/music-remote-sources';
+} from '../../packages/server/src/music-remote-sources';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

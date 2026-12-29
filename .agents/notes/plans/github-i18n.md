@@ -8,12 +8,12 @@ preview upload, native convert-to-discussion) and stay annotated.
 ## Approach
 
 - One `repository.*` namespace in the existing i18n resources
-  (`src/i18n/index.ts` EN inline, `cs.ts`/`sk.ts` lazy), so the shipped
+  (`packages/client/src/i18n/index.ts` EN inline, `cs.ts`/`sk.ts` lazy), so the shipped
   parity gate (`.dev/tests/unit/i18n-parity.test.ts`) covers every new key:
   same keys, non-empty, same `{{placeholders}}` in all three locales.
 - Components read strings with `useTranslation()` and `t('repository.…')`;
   non-component helpers use the shared `i18n` instance, matching
-  `relativeTime`/`formatBytes` in `src/components/github/shared.tsx`.
+  `relativeTime`/`formatBytes` in `packages/client/src/components/github/shared.tsx`.
 - User/GitHub content (repo names, descriptions, topics, logins, branch
   names, markdown) is never translated; only Dockflow chrome copy is.
 - Counts use interpolation (`{{visible}}`, `{{total}}`, `{{count}}`) so

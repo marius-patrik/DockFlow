@@ -2,7 +2,7 @@
 
 Contract for slice 19. Form follows function.
 
-## Engine (`src/lib/document/keyboard-shortcuts.ts`, pure, server-usable)
+## Engine (`packages/client/src/lib/document/keyboard-shortcuts.ts`, pure, server-usable)
 
 - `DOCUMENT_SHORTCUTS`: catalogue of every Word §19 binding — id,
   category, label, Windows binding (`Ctrl+…`), command id. One entry
@@ -64,14 +64,14 @@ normalization/mac mapping, event binding, assign/remove/reset,
 conflicts, print listing, keytips. Scoped biome + unit run; full
 Verify after landing drain per the maintainer.
 # Document keyboard shortcuts (Word parity §19) — contract
-Canonical catalogue: `src/lib/document/keyboard-shortcuts.ts` — every §19
+Canonical catalogue: `packages/client/src/lib/document/keyboard-shortcuts.ts` — every §19
 command as data `{id, category, binding, labels{en,cs,sk}, native}`.
 Ids are `document.<slug>`; bindings use the shell registry format
 (`mod+shift+w`, `f12`, `alt+f4`) where `mod` is Ctrl on Windows/Linux
 and Cmd on macOS, so one catalogue serves both platforms and
 `formatShortcutBinding(binding, platform)` renders the platform label.
 Adjustability: commands register in the shell keybinding registry
-(`src/lib/keybindings.ts`) without handlers, so Settings → Keybindings
+(`packages/client/src/lib/keybindings.ts`) without handlers, so Settings → Keybindings
 lists, rebinds, removes and resets them through
 `keybindings.overrides` with its conflict detection. The editor owns
 dispatch: a capture-phase keydown listener on the editor DOM resolves

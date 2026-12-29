@@ -4,7 +4,7 @@ import {
   pathStations,
   resolveMirror,
   resolvePattern,
-} from '../../../src/lib/cad/patterns';
+} from '../../../packages/client/src/lib/cad/patterns';
 
 describe('cad patterns & mirror (slice 30)', () => {
   test('mirror arbitrary plane normalises, face and origin sources', () => {

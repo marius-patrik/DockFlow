@@ -6,7 +6,7 @@ import {
   resolveDraft,
   resolveMove,
   toolVolume,
-} from '../../../src/lib/cad/modify';
+} from '../../../packages/client/src/lib/cad/modify';
 
 describe('cad draft/combine/move/align (slice 31)', () => {
   test('catalogue lists axes, operations, shapes, faces', () => {

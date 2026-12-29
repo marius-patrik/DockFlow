@@ -2,8 +2,8 @@ import {
   clientSourceCapability,
   copyMovePlan,
   planClientManifestSync,
-} from '../../src/lib/music-residency-depth';
-import { musicResidencyDepthProcedures } from '../../src/server/music-residency-depth';
+} from '../../packages/client/src/lib/music-residency-depth';
+import { musicResidencyDepthProcedures } from '../../packages/server/src/music-residency-depth';
 
 if (
   clientSourceCapability({ hasDirectoryPicker: true, hasIndexedDb: true }).mode !==

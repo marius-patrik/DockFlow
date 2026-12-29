@@ -7,7 +7,7 @@ per-root enable/disable in `music.libraryRoots` (slice 27),
 (slice 25), `music.importFromHost` recursive folder import,
 `music.uploadToLibrary` validated upload, Explorer send-to (slice 22).
 
-## Engine — `src/lib/music-library-sources.ts` (pure)
+## Engine — `packages/client/src/lib/music-library-sources.ts` (pure)
 
 - `LIBRARY_SOURCE_KINDS` + `librarySourceCatalogue()`: local folder,
   files/drag-drop, resumable upload, Subsonic/Navidrome, Jellyfin,
@@ -43,7 +43,7 @@ per-root enable/disable in `music.libraryRoots` (slice 27),
   shared viewer/player/editor roles; other accounts see nothing
   (per-account isolation).
 
-## Server — `src/server/music-library-sources.ts` (auto-MCP)
+## Server — `packages/server/src/music-library-sources.ts` (auto-MCP)
 
 - `music.librarySourceCatalogue` — descriptors + caller's track
   counts per source/residency from their own library.

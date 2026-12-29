@@ -3,7 +3,7 @@
 Contract for closing Library browsing boxes in `.agents/notes/requirements/music.md`.
 No new dependencies, no profile special cases.
 
-## Engine (`src/lib/music-browsing-depth.ts`, pure)
+## Engine (`packages/client/src/lib/music-browsing-depth.ts`, pure)
 
 Input: `BrowsingTrack` = `LibraryTrackLike` + optional `playCount`,
 `explicit`, `downloaded`, `location` (path for folder tree).
@@ -34,7 +34,7 @@ Input: `BrowsingTrack` = `LibraryTrackLike` + optional `playCount`,
   artwork px per density.
 - Sort gains `playCount` via `sortBrowsingTracks` wrapping library sort.
 
-## Server (`src/server/music-browsing-depth.ts`, auto-MCP)
+## Server (`packages/server/src/music-browsing-depth.ts`, auto-MCP)
 
 Account-library backed (musicTracks for session user):
 `music.browsingArtists` (mode), `music.albumPage`, `music.artistPage`,

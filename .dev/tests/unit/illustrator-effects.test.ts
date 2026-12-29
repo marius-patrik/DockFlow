@@ -13,8 +13,8 @@ import {
   repeatTransforms,
   reverseBlend,
   updateRepeat,
-} from '../../../src/lib/illustrator/containers';
-import { defaultEffect } from '../../../src/lib/illustrator/effect-catalog';
+} from '../../../packages/client/src/lib/illustrator/containers';
+import { defaultEffect } from '../../../packages/client/src/lib/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
   applyGeometryEffect,
@@ -22,8 +22,11 @@ import {
   removeEffect,
   subpathsBounds,
   updateEffect,
-} from '../../../src/lib/illustrator/effects';
-import { evaluateDocument, expandAppearance } from '../../../src/lib/illustrator/evaluate';
+} from '../../../packages/client/src/lib/illustrator/effects';
+import {
+  evaluateDocument,
+  expandAppearance,
+} from '../../../packages/client/src/lib/illustrator/evaluate';
 import {
   createDocument,
   fillItem,
@@ -33,10 +36,10 @@ import {
   type VectorDocument,
   type VectorNode,
   WARP_STYLES,
-} from '../../../src/lib/illustrator/model';
-import { exportSvg } from '../../../src/lib/illustrator/svg';
-import { applyWarpBrush } from '../../../src/lib/illustrator/warp-brush';
-import { warpPoint } from '../../../src/lib/illustrator/warp-effect';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
+import { applyWarpBrush } from '../../../packages/client/src/lib/illustrator/warp-brush';
+import { warpPoint } from '../../../packages/client/src/lib/illustrator/warp-effect';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

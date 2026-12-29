@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { originTransformOrigin } from '../../../src/lib/motion-origin/origin-transform-origin';
-import { panelMotionKeyframes } from '../../../src/lib/motion-origin/panel-motion-keyframes';
-import { rememberMotionOrigin } from '../../../src/lib/motion-origin/remember-motion-origin';
-import { takeMotionOrigin } from '../../../src/lib/motion-origin/take-motion-origin';
-import { frameTraceStats } from '../../../src/lib/perf/frame-trace-stats';
+import { originTransformOrigin } from '../../../packages/client/src/lib/motion-origin/origin-transform-origin';
+import { panelMotionKeyframes } from '../../../packages/client/src/lib/motion-origin/panel-motion-keyframes';
+import { rememberMotionOrigin } from '../../../packages/client/src/lib/motion-origin/remember-motion-origin';
+import { takeMotionOrigin } from '../../../packages/client/src/lib/motion-origin/take-motion-origin';
+import { frameTraceStats } from '../../../packages/client/src/lib/perf/frame-trace-stats';
 
 const root = path.join(import.meta.dir, '../../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
@@ -134,7 +134,7 @@ describe('frame trace stats (UX §9 verify trace)', () => {
 
 describe('motion system wiring (UX §9)', () => {
   test('enter/exit/move role tokens exist and drive transient layers', () => {
-    const generated = read('src/theme-defaults.generated.css');
+    const generated = read('packages/client/src/theme-defaults.generated.css');
     for (const token of [
       '--motion-duration-enter:',
       '--motion-duration-exit:',
@@ -149,20 +149,26 @@ describe('motion system wiring (UX §9)', () => {
     ]) {
       expect(generated).toContain(token);
     }
-    const indexCss = read('src/index.css');
+    const indexCss = read('packages/client/src/index.css');
     expect(indexCss).toContain('transient-zoom-in var(--motion-duration-enter)');
     expect(indexCss).toContain('transient-zoom-out var(--motion-duration-exit)');
   });
 
   test('panel motion setting is schema, default, stamp and theme-stack', () => {
     expect(read('settings.yaml')).toContain('key: appearance.panelMotion');
-    expect(read('src/lib/settings-defaults.ts')).toContain("'appearance.panelMotion': 'fade-zoom'");
-    expect(read('src/lib/settings.ts')).toContain("'appearance.panelMotion', 'panelMotion'");
-    expect(read('src/lib/theme-stack/part-02.ts')).toContain("'appearance.panelMotion'");
+    expect(read('packages/client/src/lib/settings-defaults.ts')).toContain(
+      "'appearance.panelMotion': 'fade-zoom'",
+    );
+    expect(read('packages/client/src/lib/settings.ts')).toContain(
+      "'appearance.panelMotion', 'panelMotion'",
+    );
+    expect(read('packages/client/src/lib/theme-stack/part-02.ts')).toContain(
+      "'appearance.panelMotion'",
+    );
   });
 
   test('drag feedback CSS: lift, validity, insertion, snap guides, dockview ghost', () => {
-    const css = read('src/ux-foundations.css');
+    const css = read('packages/client/src/ux-foundations.css');
     expect(css).toContain('scale: var(--drag-lift-scale)');
     expect(css).toContain('[data-drop-validity="invalid"]');
     expect(css).toContain('[data-drop-placement="before-inline"]');

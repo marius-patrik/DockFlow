@@ -5,9 +5,9 @@ import {
   removeHyperlinks,
   resolveHyperlink,
   setHyperlink,
-} from '../../../src/lib/sheet-links';
-import { blankWorkbook, type SheetWorkbook } from '../../../src/lib/sheet-model';
-import { insertSymbol, searchSymbols } from '../../../src/lib/sheet-symbols';
+} from '../../../packages/client/src/lib/sheet-links';
+import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { insertSymbol, searchSymbols } from '../../../packages/client/src/lib/sheet-symbols';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Links');

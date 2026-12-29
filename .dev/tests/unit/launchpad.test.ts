@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildLaunchpad } from '../../../src/lib/launchpad/build-launchpad';
+import { buildLaunchpad } from '../../../packages/client/src/lib/launchpad/build-launchpad';
 
 const conversation = (id: number, updatedAt: string) => ({
   id,

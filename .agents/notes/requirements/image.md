@@ -47,7 +47,7 @@ processing on the server.
 
 ## API, data and persistence
 
-- tRPC `image.*` (`src/server/image.ts` and slice modules) covers
+- tRPC `image.*` (`packages/server/src/image.ts` and slice modules) covers
   document CRUD, layer/tool/filter/colour/raw/AI/automation/
   collaboration operations, presets, workspaces, and verification
   matrices; every procedure is an MCP tool automatically (ADR-0028).

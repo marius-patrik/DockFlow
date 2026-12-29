@@ -1,7 +1,7 @@
 # Appearance — panel requirements
 
 Status: done (PRD §5.23, §4). Panel id `appearance`, component
-`src/panels/AppearancePanel.tsx` (the settings surface
+`packages/client/src/panels/AppearancePanel.tsx` (the settings surface
 `appearance`). Stacking profiles are built and verified headless;
 data/profiles folder mirroring awaits a server restart on the
 serving host.
@@ -44,12 +44,12 @@ choices, never product doctrine.
 ## API / data
 
 - Values persist in the per-account settings record through the
-  `settings` router (`src/server/settings.ts`), including the
+  `settings` router (`packages/server/src/settings.ts`), including the
   non-schema extras `appearance.themeVars` and
   `appearance.profileState`; localStorage mirror, newer copy wins,
   revisioned save queue with account-epoch guards.
 - Profile folders mirror through the `profiles` router
-  (`src/server/profiles.ts`): built-ins in `.data/resourcepacks/`,
+  (`packages/server/src/profiles.ts`): built-ins in `.data/resourcepacks/`,
   user packs in `.data/user-profiles/<userId>/<profileId>/` with
   layout/color/ui-icons/file-icons/context-menu/keybindings/video
   layers. The settings record is the sync source of truth; folders
@@ -69,7 +69,7 @@ choices, never product doctrine.
 ## Invariants
 
 - The Appearance/Preferences partition is total and disjoint
-  (`src/lib/settings-surface.ts`, gate-tested): appearance settings
+  (`packages/client/src/lib/settings-surface.ts`, gate-tested): appearance settings
   live here only, never duplicated in Preferences.
 - One setting or token applies identically on every surface it
   governs; a style on only some surfaces, or a setting that changes

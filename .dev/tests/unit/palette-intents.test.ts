@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { panelSearchAliases } from '../../../src/lib/palette/panel-search-aliases';
-import { rankPaletteItems } from '../../../src/lib/palette/rank-palette-items';
+import { panelSearchAliases } from '../../../packages/client/src/lib/palette/panel-search-aliases';
+import { rankPaletteItems } from '../../../packages/client/src/lib/palette/rank-palette-items';
 
 /**
  * Palette acceptance (UX §2): the top result is the intended one for

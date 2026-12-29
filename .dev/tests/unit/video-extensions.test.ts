@@ -16,7 +16,7 @@ import {
   VIDEO_CONTROL_ACTIONS,
   validateExtensionManifest,
   validateFilterChain,
-} from '../../../src/lib/video-extensions';
+} from '../../../packages/client/src/lib/video-extensions';
 
 describe('video extension manifests (§25)', () => {
   test('valid playlist parser, metadata, source and filter manifests', () => {
@@ -254,7 +254,9 @@ describe('video control surface (§25)', () => {
 
 describe('video omnibar verbs (§25)', () => {
   test('transport verbs and numeric forms parse, junk does not', async () => {
-    const { parseVideoOmnibarCommand } = await import('../../../src/lib/video-extensions');
+    const { parseVideoOmnibarCommand } = await import(
+      '../../../packages/client/src/lib/video-extensions'
+    );
     expect(parseVideoOmnibarCommand('pause')).toEqual({ actionId: 'play-pause', value: null });
     expect(parseVideoOmnibarCommand('seek +30')).toEqual({ actionId: 'seek-forward', value: 30 });
     expect(parseVideoOmnibarCommand('seek -10s')).toEqual({ actionId: 'seek-back', value: 10 });

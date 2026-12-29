@@ -3,7 +3,7 @@ import {
   blankWorkbook,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../src/lib/sheet-model';
+} from '../../../packages/client/src/lib/sheet-model';
 import {
   applyMarginPreset,
   copyPageSetup,
@@ -18,7 +18,7 @@ import {
   setPageSetup,
   setPrintArea,
   setPrintTitles,
-} from '../../../src/lib/sheet-page-setup';
+} from '../../../packages/client/src/lib/sheet-page-setup';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('PageSetup');

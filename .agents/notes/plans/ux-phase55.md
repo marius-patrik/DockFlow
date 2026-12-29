@@ -6,7 +6,7 @@ PR batch). Files verified untouched by open PRs into `dev`.
 
 ## Problem
 
-- Document empty state (`src/panels/DocumentEmptyState.tsx`):
+- Document empty state (`packages/client/src/panels/DocumentEmptyState.tsx`):
   open-by-path and open-by-URL inputs are placeholder-only, Open
   disabled while blank, Enter silently does nothing while blank.
 - Document styles pane (`DocumentStylesPane.tsx`): new style-set

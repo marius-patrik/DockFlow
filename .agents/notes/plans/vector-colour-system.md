@@ -8,7 +8,7 @@ open for later slices.
 
 ## Contract
 
-### Model (`src/lib/illustrator/model.ts`)
+### Model (`packages/client/src/lib/illustrator/model.ts`)
 
 - `Swatch` gains optional definition fields, all back-compatible:
   `colorMode?: 'cmyk'|'rgb'|'hsb'|'web'|'lab'|'grayscale'`,
@@ -26,7 +26,7 @@ open for later slices.
 - Normalisation junk-repairs swatches/groups (bad modes/values
   dropped, dangling tint/group refs dropped, duplicate ids renamed).
 
-### Engine (`src/lib/illustrator/colour-system.ts`, pure)
+### Engine (`packages/client/src/lib/illustrator/colour-system.ts`, pure)
 
 - Definition: `defineColor(mode, values)` → hex for CMYK/RGB/HSB/
   Web-safe RGB (snapped)/Lab/Grayscale; `colorValues(hex, mode)`;
@@ -68,7 +68,7 @@ open for later slices.
   saturate(amount), overprint-black(threshold) sets `overprint` on
   near-black fills/strokes.
 
-### Server (`src/server/illustrator-colour.ts`)
+### Server (`packages/server/src/illustrator-colour.ts`)
 
 Procedures spread into `illustratorRouter` (auto-MCP):
 `colourDefine`, `swatchOp` (duplicate/merge/options/tint/
@@ -78,7 +78,7 @@ export/import/persistent), `colorGroupOp`, `colourGuide`
 convert/randomise), `editColors`. Zod-bounded, document in/out like
 sibling slices.
 
-### Panel (`src/components/illustrator/ColourPanel.tsx`)
+### Panel (`packages/client/src/components/illustrator/ColourPanel.tsx`)
 
 New Colour sidebar section beside Swatches: swatch view controls
 (grid/list, thumbnail size, sort name/kind) live in the Swatches

@@ -9,7 +9,7 @@ import {
   parsePlsPlaylist,
   parsePodcastFeed,
   reconnectDelayMs,
-} from '../../../src/lib/video-network';
+} from '../../../packages/client/src/lib/video-network';
 
 describe('classifyStreamUrl', () => {
   test('direct kinds', () => {

@@ -19,7 +19,7 @@ import {
   searchSelectionCases,
   selectionSummary,
   smoothMask,
-} from '../../../src/lib/image-selection';
+} from '../../../packages/client/src/lib/image-selection';
 
 function rect(width: number, height: number, x: number, y: number, w: number, h: number) {
   const mask = makeMask(width, height);

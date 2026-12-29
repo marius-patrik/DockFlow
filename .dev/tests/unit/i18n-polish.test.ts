@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { buttonVariants } from '../../../src/components/ui/button';
-import en from '../../../src/i18n/en';
-import { resolveEditorSettingsOptions } from '../../../src/lib/editor-options/resolve-editor-settings-options';
+import { buttonVariants } from '../../../packages/client/src/components/ui/button';
+import en from '../../../packages/client/src/i18n/en';
+import { resolveEditorSettingsOptions } from '../../../packages/client/src/lib/editor-options/resolve-editor-settings-options';
 import {
   flattenTranslations,
   type TranslationTree,
-} from '../../../src/lib/i18n-parity/flatten-translations';
+} from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
 import {
   buildTranslationReportUrl,
   translationContributionUrl,
-} from '../../../src/lib/i18n-polish/build-translation-report-url';
-import { pseudoLocaliseString } from '../../../src/lib/i18n-polish/pseudo-localise-string';
+} from '../../../packages/client/src/lib/i18n-polish/build-translation-report-url';
+import { pseudoLocaliseString } from '../../../packages/client/src/lib/i18n-polish/pseudo-localise-string';
 import {
   localeDirection,
   resolveLayoutDirection,
-} from '../../../src/lib/layout-direction/resolve-layout-direction';
+} from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
 
 describe('layout direction (UX §19 RTL readiness)', () => {
   test('shipped locales are ltr, RTL scripts mirror', () => {
@@ -81,8 +81,8 @@ describe('community translation flow (UX §19)', () => {
   });
 
   test('contribution URL points at the locale sources, junk locale falls back', () => {
-    expect(translationContributionUrl('sk')).toEndWith('/tree/dev/src/i18n/sk');
-    expect(translationContributionUrl('xx')).toEndWith('/tree/dev/src/i18n/en');
+    expect(translationContributionUrl('sk')).toEndWith('/tree/dev/packages/client/src/i18n/sk');
+    expect(translationContributionUrl('xx')).toEndWith('/tree/dev/packages/client/src/i18n/en');
   });
 });
 

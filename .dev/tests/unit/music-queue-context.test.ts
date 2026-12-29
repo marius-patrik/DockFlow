@@ -6,7 +6,7 @@ import {
   type MusicQueueState,
   nextQueueIndex,
   queueTiming,
-} from '../../../src/lib/music-queue';
+} from '../../../packages/client/src/lib/music-queue';
 
 const item = (title: string, durationMs: number | null = 180_000): MusicQueueItem => ({
   trackId: null,

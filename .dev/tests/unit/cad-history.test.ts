@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateCadExpression } from '../../../src/lib/cad/evaluate-cad-expression';
+import { evaluateCadExpression } from '../../../packages/client/src/lib/cad/evaluate-cad-expression';
 import {
   applyCadHistory,
   configurationsFromCsv,
@@ -10,9 +10,9 @@ import {
   parametersToCsv,
   snapshotConfiguration,
   sortParameters,
-} from '../../../src/lib/cad/history';
-import { resolveDesignParameters } from '../../../src/lib/cad/resolve-design-parameters';
-import { type CadDesign, defaultCadDesign } from '../../../src/lib/cad-types';
+} from '../../../packages/client/src/lib/cad/history';
+import { resolveDesignParameters } from '../../../packages/client/src/lib/cad/resolve-design-parameters';
+import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
 
 describe('cad expressions: units and conditionals', () => {
   test('unit suffixes convert to mm', () => {

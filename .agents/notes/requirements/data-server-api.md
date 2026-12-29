@@ -51,7 +51,7 @@ its operator chooses.
 
 - Data everywhere: everything persists in localStorage and Postgres
   per account; the newer copy wins on sign-in. App tables live
-  one-per-file in `src/db/tables/`, owner-scoped with foreign keys,
+  one-per-file in `packages/client/src/db/tables/`, owner-scoped with foreign keys,
   jsonb payloads plus promoted columns, and UUIDv7 primary keys for
   new user-visible tables.
 - Saves run through the revisioned save queue (Document, Diagram,
