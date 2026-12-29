@@ -49,12 +49,14 @@ function requireNonEmpty(value: string, field: string): string {
   return trimmed;
 }
 
+// Method syntax keeps the structural tx bivariant, so a real Drizzle
+// transaction satisfies it without casts at call sites.
 type SearchTx = {
-  delete: (table: typeof searchChunks) => {
-    where: (condition: unknown) => Promise<unknown>;
+  delete(table: typeof searchChunks): {
+    where(condition: unknown): PromiseLike<unknown>;
   };
-  insert: (table: typeof searchChunks) => {
-    values: (rows: Array<Record<string, unknown>>) => Promise<unknown>;
+  insert(table: typeof searchChunks): {
+    values(rows: Array<Record<string, unknown>>): PromiseLike<unknown>;
   };
 };
 
