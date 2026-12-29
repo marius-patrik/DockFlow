@@ -2030,7 +2030,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   folder prompt writes the account folder; reading list in the sidebar
   with read state, never saved from private tabs; find-in-page and per-site
   zoom already live; private tabs carry an unmistakable banner,
-  `browser.privateBanner`, plus private omnibar/status identity.)
+  `browser.privateBanner`, plus private omnibar/status identity. Headless
+  screenshots signed out: workspace/screenshots/ux-odd-browser-document/
+  browser.png + browser-palette.png; signed-in surfaces need the API.)
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
   (Vertical tab bars via `appearance.tabBarPosition` left/right and panel
   picture-in-picture via the window command already live; named/coloured
@@ -2092,7 +2094,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   version history, print preview. (Empty-state template gallery renders
   real mini previews with search/categories; Backstage carries recent
   documents and version history with compare; print bar previews sheets
-  with margins, zoom and page navigation.)
+  with margins, zoom and page navigation. Headless screenshots signed out:
+  workspace/screenshots/ux-odd-browser-document/document.png +
+  document-palette.png; signed-in surfaces need the API.)
 - [ ] **P2** Collaboration presence; citation/reference manager.
   (Citation/reference manager live in the References bar — sources, styles,
   bibliography; collaboration presence is local-only until the transport
