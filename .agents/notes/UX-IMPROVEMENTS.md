@@ -1709,7 +1709,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   dragging, align/distribute status feedback; zoom/fit controls
   already shipped.)
 - [ ] **P1** Template gallery with previews, style presets, export
-  options (scale/background), comments.
+  options (scale/background), comments. (Export options shipped:
+  `diagram.exportScale` 1–4× PNG and `diagram.exportBackground`
+  theme/transparent/white/black for SVG+PNG in Preferences → Diagram;
+  template menu entries describe node/edge counts and direction.
+  Remaining: gallery previews, style presets, comments.)
 - [ ] **P2** Real-time cursors when collaboration lands.
 
 ### Chat / agents
