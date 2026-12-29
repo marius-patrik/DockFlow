@@ -54,8 +54,15 @@
     {
       "idx": 7,
       "version": "7",
-      "when": 1798551877090,
-      "tag": "0007_service-keys",
+      "when": 1798551756015,
+      "tag": "0007_keychain_shares",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798552154413,
+      "tag": "0008_service-keys",
       "breakpoints": true
     }
   ]

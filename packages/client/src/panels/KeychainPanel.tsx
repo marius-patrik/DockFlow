@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { Dices, Folder, RotateCcw, Star, Trash2 } from 'lucide-react';
+import { Dices, Folder, Link2, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
@@ -114,6 +114,9 @@ export function KeychainPanel() {
     undoImport,
     checkBreaches,
     checkPasswordBreach,
+    shares,
+    shareSelected,
+    revokeShare,
   } = core;
   // Selected-item tools live in the global toolbar focus layer
   // (PanelToolbar fallback when not placed), not a detail header row.
@@ -164,6 +167,12 @@ export function KeychainPanel() {
                   },
                 ]
               : [
+                  {
+                    id: 'keychain.share',
+                    label: t('keychain.shareItem', { defaultValue: 'Share with expiry' }),
+                    icon: Link2,
+                    onSelect: () => void shareSelected(),
+                  },
                   {
                     id: 'keychain.edit',
                     label: t('keychain.edit', { defaultValue: 'Edit' }),
@@ -419,6 +428,38 @@ export function KeychainPanel() {
               clipboardClearSeconds={clipboardClearSeconds}
               onAdvanceHotp={advanceHotp}
             />
+            {shares.filter((share) => share.itemId === selectedRecord.id).length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-semibold">
+                  {t('keychain.sharesTitle', { defaultValue: 'Share links' })}
+                </h3>
+                {shares
+                  .filter((share) => share.itemId === selectedRecord.id)
+                  .map((share) => (
+                    <div key={share.id} className="flex items-center gap-2 text-sm">
+                      <Badge variant={share.status === 'active' ? 'secondary' : 'outline'}>
+                        {share.status}
+                      </Badge>
+                      <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                        {t('keychain.shareExpires', {
+                          defaultValue: 'Expires {{expiry}} · {{views}} views',
+                          expiry: formatAbsoluteDateTime(share.expiresAt, i18n.language),
+                          views: share.viewCount,
+                        })}
+                      </span>
+                      {share.status === 'active' ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void revokeShare(share.id)}
+                        >
+                          {t('keychain.shareRevoke', { defaultValue: 'Revoke' })}
+                        </Button>
+                      ) : null}
+                    </div>
+                  ))}
+              </div>
+            ) : null}
             <p className="text-caption text-muted-foreground">
               {t('keychain.updatedAt', {
                 defaultValue: 'Updated {{date}}',

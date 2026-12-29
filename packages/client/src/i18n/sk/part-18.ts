@@ -65,6 +65,9 @@ export default {
     label: 'Jazyk',
     reportIssue: 'Nahlásiť chybu v preklade',
     contribute: 'Prispieť k prekladom',
+    installPack: 'Nainštalovať jazykový balíček…',
+    packInstalled: 'Nainštalované {{name}} ({{language}})',
+    packFailed: 'Jazykový balíček odmietnutý: {{reason}}',
   },
   diagramPanel: {
     templateGallery: 'Galéria šablón',

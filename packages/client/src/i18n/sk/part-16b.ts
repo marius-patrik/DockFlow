@@ -54,6 +54,12 @@ export default {
       updateTitle: 'Aktualizovať uložené heslo?',
     },
     cancel: 'Zrušiť',
+    shareItem: 'Zdieľať s expiráciou',
+    shareCreated: 'Odkaz na zdieľanie skopírovaný — vyprší {{expiry}}',
+    shareRevoked: 'Odkaz na zdieľanie zrušený',
+    sharesTitle: 'Odkazy na zdieľanie',
+    shareExpires: 'Vyprší {{expiry}} · {{views}} zobrazení',
+    shareRevoke: 'Zrušiť odkaz',
     dontFill: 'Nevyplňovať',
     keepItem: 'Ponechať položku',
     category: {
