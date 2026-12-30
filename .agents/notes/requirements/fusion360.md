@@ -630,7 +630,7 @@
 - [x] Appearance: texture image, scale, rotation, bump/normal map
 - [x] Appearance assignment per body and per face (face override)
 - [x] Appearance override removal returns to body appearance
-- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces continuation remains)
+- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces split engine + `cad.decalChain` land per-face UV polygons/world points with uncovered fraction — viewport rendering of chained segments remains)
 - [x] Canvas: reference image on plane, calibrate scale, opacity
 - [x] Canvas calibration by two-point known distance
 - [x] Material/appearance sync: appearance follows physical material option
