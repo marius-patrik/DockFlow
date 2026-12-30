@@ -28,6 +28,9 @@
  * preflight-failing tips are held by exact SHA (a new commit
  * requeues them) while the rest of the batch lands; a failing
  * batch is retried singly so one bad tip never blocks the queue.
+ * A migration-number collision is not a hold: the forecast
+ * passes it and the merge renumbers the incoming migration
+ * block after dev's last migration (migration-renumber.ts).
  * CI on the dev head is checked before every claim: the first
  * job to conclude in failure pauses non-fix landing (fix
  * branches keep claiming) until a CI run on the dev head fully
@@ -69,7 +72,9 @@ import {
   landBranches,
   landingRemote,
   landingRoot,
+  migrationRenumberPlanFor,
 } from './landing-merge';
+import { isMigrationCollisionPath } from './migration-renumber';
 
 export {
   applyCiObservation,
@@ -509,10 +514,20 @@ async function forecastClaimed(
       const conflictFiles = [...result.out.matchAll(/^CONFLICT \([^)]+\): .*? in (.+)$/gm)].map(
         (m) => m[1] ?? '',
       );
+      // Migration-number collisions conflict only in the journal
+      // and colliding snapshots; the merge renumbers the incoming
+      // block mechanically, so a covered plan forecasts clean.
+      const renumber =
+        conflictFiles.length > 0 && conflictFiles.some((f) => isMigrationCollisionPath(f))
+          ? await migrationRenumberPlanFor(root, `${remote}/dev`, entry.sha)
+          : null;
       const ruleResolvedOnly =
         conflictFiles.length > 0 &&
         conflictFiles.every(
-          (f) => f === '.agents/PLAN.md' || f.startsWith('.agents/notes/requests/'),
+          (f) =>
+            f === '.agents/PLAN.md' ||
+            f.startsWith('.agents/notes/requests/') ||
+            (renumber !== null && isMigrationCollisionPath(f)),
         );
       return { entry, ok: result.code === 0 || ruleResolvedOnly, out: result.out };
     }),
@@ -738,9 +753,22 @@ async function cycle(dir: string): Promise<void> {
 }
 
 function scriptHash(): string {
-  return createHash('sha256')
-    .update(readFileSync(import.meta.path))
-    .digest('hex');
+  // Hash the modules the daemon actually runs, not just this
+  // file: a landing-merge/migration-renumber change landing on
+  // dev must restart the daemon onto the new code too.
+  const hash = createHash('sha256');
+  for (const name of [
+    'land-queue.ts',
+    'land-queue-state.ts',
+    'landing-merge.ts',
+    'migration-renumber.ts',
+    'todo-table.ts',
+    'efficiency.ts',
+  ]) {
+    const file = path.join(path.dirname(import.meta.path), name);
+    if (existsSync(file)) hash.update(readFileSync(file));
+  }
+  return hash.digest('hex');
 }
 
 async function daemon(dir: string): Promise<number> {
