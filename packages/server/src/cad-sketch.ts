@@ -1,5 +1,6 @@
 import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
 import { resolveRevolveExtent } from '@dockflow/client/lib/cad/resolve-revolve-extent';
+import { curvatureJoinReport } from '@dockflow/client/lib/cad/sketch-curvature';
 import {
   autoDimension,
   constraintGlyphs,
@@ -60,9 +61,9 @@ import { protectedProcedure, t } from './procedure';
  * health analysis and snap candidates over line/arc/circle entities.
  * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
  * entity roles, sketch text, projection/section and DXF/SVG curve
- * import (.agents/notes/requirements/cad-sketch-planes.md); 3D sketch mode stays
- * status-only, tangent/smooth/curvature continuity measures via
- * cad.sketch.continuity (solver constraint kinds remain).
+ * import (.agents/notes/requirements/cad-sketch-planes.md); smooth/curvature
+ * join engine (`curvatureJoin`); 3D sketch mode and the tangent
+ * constraint stay status-only.
  */
 
 const pt = z.tuple([num, num]);
@@ -588,5 +589,18 @@ export const cadSketchRouter = t.router({
       }),
     )
     .query(({ input }) => resolveRevolveExtent(input)),
+
+  curvatureJoin: protectedProcedure
+    .input(
+      z.object({
+        left: z.object({ point: pt, derivative: pt, secondDerivative: pt }),
+        right: z.object({ point: pt, derivative: pt, secondDerivative: pt }),
+        positionTolerance: num.nonnegative().max(1000).optional(),
+        angleToleranceDeg: num.nonnegative().max(180).optional(),
+        curvatureTolerance: num.nonnegative().max(1000).optional(),
+        curvatureRelativeTolerance: num.nonnegative().max(1).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({ report: curvatureJoinReport(input) })),
 
 });
