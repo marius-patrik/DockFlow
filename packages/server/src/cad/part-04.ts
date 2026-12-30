@@ -29,6 +29,7 @@ import { assemblyRequest } from '../cad-assembly';
 import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
 import { cadContactSetsRouter } from '../cad-contact-sets';
+import { cadCornerSeamRouter } from '../cad-corner-seam';
 import { cadDocumentsRouter } from '../cad-documents';
 import { cadDressUpRouter } from '../cad-dress-up';
 import { cadEmbossRouter } from '../cad-emboss';
@@ -301,7 +302,6 @@ export const cadProceduresPart04 = {
 
   /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
   history: cadHistoryRouter,
-  /** Loft depth (§4): guide rails, centreline, end conditions,
-   * closed/ruled section generation. */
-  loft: cadLoftRouter,
+  /** Sheet-metal corner seam / rip (§7): catalogue, resolve, plan. */
+  cornerSeam: cadCornerSeamRouter,
 };
