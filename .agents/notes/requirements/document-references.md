@@ -117,6 +117,11 @@ document state, mirror, and export paths that already exist:
   name, direct per-note overrides over the style, CSS projection and
   OOXML `FootnoteText`/`FootnoteReference`/`EndnoteText`/
   `EndnoteReference` style-definition round-trip. Editor wiring remains.
+- XE field round-trip (`references-xe-field.ts`, pure): serialize/parse
+  the Word index-entry instruction (`XE "Main:Sub" \t \r \f \b \i \y`),
+  convert to/from editor `indexMark` attrs with field-only pieces
+  (bookmark, type, bold/italic page number, yomi) reported as named
+  losses. Panel/export wiring remains open in document.md §7.
 
 Page numbers: the editor has no pagination engine, so editor-side
 entries show no page numbers unless hyperlinks mode is on; Typst
