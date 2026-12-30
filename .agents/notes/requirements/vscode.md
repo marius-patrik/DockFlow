@@ -302,6 +302,7 @@
 
 - [x] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories (Commands group: canonical + alias ids searchable by title/category/id, frecency, binding hints; query-only resting state)
 - [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ? (prefix engine `packages/client/src/lib/quick-open/`: parse/format/help-filter + go-to-line target parse with named refusals, `@:` category grouping, `task ` needs its trailing space, unit-tested; palette wiring + recent-editors ordering remain)
+- [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ? (recent-editors ordering engine `packages/client/src/lib/palette/order-quick-open-files.ts`: empty query lists recent editors in MRU order then remaining files, active editor omitted; typed query fuzzy-matches path/basename with bounded recency boost, exact matches still win; unit tests 11/11 incl. property; palette wiring remains)
 - [ ] Workspace symbol search Ctrl+T, editor symbol Ctrl+Shift+O with kind icons
 - [ ] Go back/forward navigation history (Alt+Left/Right), cursor undo/redo
 - [ ] Breadcrumbs navigation, outline navigation, call hierarchy, type hierarchy
