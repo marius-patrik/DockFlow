@@ -12,8 +12,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { dataJobActions } from '@/lib/async-data-jobs/data-job-actions';
+import { queuedJobNotice } from '@/lib/async-data-jobs/queued-job-notice';
+import { resolveDataJobMode } from '@/lib/async-data-jobs/resolve-data-job-mode';
 import { signOut } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -21,13 +25,18 @@ import { useTRPC } from '@/lib/trpc';
  * preview names every shared workspace that needs a transfer target
  * before anything can happen; the email re-type is the confirmation.
  * The server re-plans fail-closed in the erasure transaction — this
- * surface only collects the choices, it grants nothing.
+ * surface only collects the choices, it grants nothing. Erasure runs
+ * immediately or as a background job (`general.dataJobMode` chooses
+ * which actions are offered); the queued job re-plans fail-closed at
+ * execution, so a queued erasure can still refuse visibly.
  */
 export function AccountErasure() {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const preview = useQuery(trpc.admin.accountErasurePreview.queryOptions());
+  const actions = dataJobActions(resolveDataJobMode(useSetting('general.dataJobMode')));
   const [confirmEmail, setConfirmEmail] = useState('');
+  const [queued, setQueued] = useState<string | null>(null);
   const [transfers, setTransfers] = useState<Record<string, string>>({});
   const erase = useMutation(
     trpc.admin.eraseMyAccount.mutationOptions({
@@ -41,6 +50,22 @@ export function AccountErasure() {
           );
         });
         window.location.reload();
+      },
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+
+  const eraseQueued = useMutation(
+    trpc.admin.eraseMyAccountAsync.mutationOptions({
+      onSuccess: (result) => {
+        const notice = t(
+          queuedJobNotice(result) === 'already-queued'
+            ? 'accountErasure.alreadyQueued'
+            : 'accountErasure.queued',
+          { jobId: result.jobId },
+        );
+        setQueued(notice);
+        toast.add({ title: notice });
       },
       onError: (error) => toast.add({ title: error.message }),
     }),
@@ -104,23 +129,49 @@ export function AccountErasure() {
         />
       </label>
       {blockedReason ? <p className="text-sm text-muted-foreground">{blockedReason}</p> : null}
-      <div>
-        <Button
-          variant="destructive"
-          disabled={blockedReason !== null || erase.isPending}
-          onClick={() =>
-            erase.mutate({
-              confirmEmail,
-              transfers: data.sharedOwnedWorkspaces.map((workspace) => ({
-                workspaceId: workspace.id,
-                toUserId: transfers[workspace.id] ?? '',
-              })),
-            })
-          }
-        >
-          {erase.isPending ? t('accountErasure.erasing') : t('accountErasure.action')}
-        </Button>
+      <div className="flex flex-wrap gap-2">
+        {actions.immediate ? (
+          <Button
+            variant="destructive"
+            disabled={blockedReason !== null || erase.isPending || eraseQueued.isPending}
+            onClick={() =>
+              erase.mutate({
+                confirmEmail,
+                transfers: data.sharedOwnedWorkspaces.map((workspace) => ({
+                  workspaceId: workspace.id,
+                  toUserId: transfers[workspace.id] ?? '',
+                })),
+              })
+            }
+          >
+            {erase.isPending ? t('accountErasure.erasing') : t('accountErasure.action')}
+          </Button>
+        ) : null}
+        {actions.background ? (
+          <Button
+            variant="destructive"
+            disabled={blockedReason !== null || erase.isPending || eraseQueued.isPending}
+            onClick={() =>
+              eraseQueued.mutate({
+                confirmEmail,
+                transfers: data.sharedOwnedWorkspaces.map((workspace) => ({
+                  workspaceId: workspace.id,
+                  toUserId: transfers[workspace.id] ?? '',
+                })),
+              })
+            }
+          >
+            {eraseQueued.isPending
+              ? t('accountErasure.queueing')
+              : t('accountErasure.queuedAction')}
+          </Button>
+        ) : null}
       </div>
+      {queued ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {queued}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -132,7 +132,8 @@ const REPLAY_PATTERNS: readonly {
  * migration already created — fresh Postgres errors on the second
  * statement, so the chain cannot provision a new database.
  * `IF NOT EXISTS` forms are idempotent and exempt; `DROP INDEX` /
- * `DROP TABLE` clear the object so drop-and-recreate (0015) passes.
+ * `DROP TABLE` / `DROP CONSTRAINT` clear the object so
+ * drop-and-recreate (0015, 0036) passes.
  * Inline columns/constraints inside CREATE TABLE are registered too.
  */
 export function migrationReplayDuplicates(
@@ -173,6 +174,13 @@ export function migrationReplayDuplicates(
       events.push({
         index: match.index,
         run: () => seen.delete(`index ${match[1]!.toLowerCase()}`),
+      });
+    for (const match of sql.matchAll(
+      /\balter table "?(\w+)"? drop constraint (?:if exists )?"?(\w+)"?/gi,
+    ))
+      events.push({
+        index: match.index,
+        run: () => seen.delete(`constraint ${match[1]!.toLowerCase()}.${match[2]!.toLowerCase()}`),
       });
     for (const match of sql.matchAll(/\bdrop table (?:if exists )?"?(\w+)"?/gi))
       events.push({

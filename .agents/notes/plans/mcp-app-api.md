@@ -71,7 +71,7 @@ the procedure's schema again inside tRPC — the MCP layer never
 bypasses validation.
 
 Idempotency (database contracts §8): a mutation called with
-`_idempotencyKey` claims the key per account after the confirmation
+`_idempotencyKey` claims the key per workspace + account (personal workspace today) after the confirmation
 gate, executes once and stores its result; an identical retry
 returns the stored result without re-executing (and without a
 second audit row), key reuse for a different call is a conflict,

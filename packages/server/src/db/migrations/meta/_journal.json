@@ -239,6 +239,27 @@
       "when": 1798613863964,
       "tag": "0033_rls_enforcement_refresh",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798613963964,
+      "tag": "0034_jobs_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798614063964,
+      "tag": "0035_idempotency-workspace-scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798614163964,
+      "tag": "0036_clipboard-image-blobs",
+      "breakpoints": true
     }
   ]
 }

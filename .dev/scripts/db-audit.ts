@@ -94,7 +94,7 @@ export const GLOBAL_TABLES: readonly string[] = ['blobs', 'outbox_deliveries'];
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
 
 /**
- * The 23 app tables that still have no `workspace_id` since the
+ * The 21 app tables that still have no `workspace_id` since the
  * shard-readiness ratchet landed (2026-12-29, PLAN row 18). Ratchet:
  * entries are only ever removed (as the workspace_id backfill,
  * PLAN row 50, reaches them), never added — a new table without
@@ -108,7 +108,6 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'clipboard_items',
   'github_connections',
   'host_capability_grants',
-  'idempotency_keys',
   'keychain_items',
   'keychain_shares',
   'keychain_vaults',

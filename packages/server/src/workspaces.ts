@@ -1,3 +1,4 @@
+import { auditEvents } from '@dockflow/client/db/audit-schema';
 import { user } from '@dockflow/client/db/auth-schema';
 import {
   type WorkspaceRole,
@@ -6,17 +7,22 @@ import {
   workspaces,
 } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, isNull, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
+import { isSha256 } from './blob-store';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
 import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
+import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
+import { enqueueWorkspaceExport } from './jobs/enqueue-workspace-export';
 import { mapDbError } from './map-db-error';
 import { nodePermissionCache, resolveNodeAccess } from './node-permissions';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { resolveBlobStore } from './s3-blob-store';
 import { ensureUserWorkspace } from './user-workspace-data';
 import { eraseWorkspaceData, exportWorkspaceData, workspaceErasureRefusal } from './workspace-data';
+import { exportArtefactMaxBytes, exportArtefactsFromAudit } from './workspace-export-artefacts';
 import {
   canInviteAtRole,
   generateWorkspaceInviteToken,
@@ -72,6 +78,27 @@ async function requireRole(
 }
 
 const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
+
+/** Audit-tied export artefacts for one workspace, newest first. */
+async function loadExportArtefacts(
+  tx: Parameters<Parameters<Db['transaction']>[0]>[0],
+  workspaceId: string,
+) {
+  const rows = await tx
+    .select({ metadata: auditEvents.metadata, createdAt: auditEvents.createdAt })
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.workspaceId, workspaceId),
+        eq(auditEvents.action, 'workspace.exported'),
+        eq(auditEvents.entityId, workspaceId),
+        sql`${auditEvents.metadata} ->> 'blobSha' is not null`,
+      ),
+    )
+    .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
+    .limit(50);
+  return exportArtefactsFromAudit(rows);
+}
 
 /** Postgres 23505 anywhere in the Drizzle/pg cause chain (§14 mapper). */
 function isUniqueViolation(error: unknown): boolean {
@@ -155,6 +182,7 @@ export const workspacesRouter = t.router({
           ownerId: workspaces.ownerId,
           name: workspaces.name,
           slug: workspaces.slug,
+          kind: workspaces.kind,
           role: workspaceMembers.role,
           createdAt: workspaces.createdAt,
         })
@@ -629,6 +657,162 @@ export const workspacesRouter = t.router({
     }),
 
   /**
+   * Async owner-only export (database.md §2): queues the export
+   * job for large workspaces; the worker writes the artefact blob
+   * and audits its sha. Repeat requests coalesce into the active
+   * job (`deduped: true`, same job id).
+   */
+  exportDataAsync: protectedProcedure
+    .input(
+      workspaceIdInput.extend({
+        rowCapPerTable: z.number().int().min(1).max(20000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+        const queued = await enqueueWorkspaceExport(tx, {
+          workspaceId: input.workspaceId,
+          userId: ctx.session.user.id,
+          rowCapPerTable: input.rowCapPerTable,
+        });
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          action: 'workspace.export.queued',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: { jobId: queued.id, deduped: queued.deduped },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'export-queued', jobId: queued.id },
+        });
+        return { jobId: queued.id, deduped: queued.deduped };
+      });
+    }),
+
+  /**
+   * Owner-only export artefacts (database.md §2/§9): background
+   * exports recorded in the audit trail for this workspace, newest
+   * first. Synchronous exports carry no artefact and never list.
+   */
+  exportArtefacts: protectedProcedure.input(workspaceIdInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    return db.transaction(async (tx) => {
+      await setRlsUserId(tx, ctx.session.user.id);
+      await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+      return loadExportArtefacts(tx, input.workspaceId);
+    });
+  }),
+
+  /**
+   * Owner-only artefact download: the sha must be tied to this
+   * workspace by its `workspace.exported` audit row and the caller
+   * must still be owner — knowing a sha alone never grants bytes.
+   * Under the cap (`DOCKFLOW_EXPORT_ARTEFACT_MAX_BYTES`) bytes ride
+   * in-band base64; past it, object storage (S3/R2/MinIO) returns a
+   * short-lived presigned direct-transfer URL instead, and the
+   * local store refuses with the cap named. Either way the
+   * download is audited like the export itself.
+   */
+  exportArtefactDownload: protectedProcedure
+    .input(
+      workspaceIdInput.extend({
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const artefact = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+        const artefacts = await loadExportArtefacts(tx, input.workspaceId);
+        return artefacts.find((entry) => entry.sha256 === input.sha256);
+      });
+      if (!artefact) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Export artefact not found' });
+      }
+      const store = resolveBlobStore();
+      const cap = exportArtefactMaxBytes();
+      if (artefact.sizeBytes > cap && store.presignGet) {
+        const presigned = await store.presignGet(artefact.sha256);
+        await db.transaction(async (tx) => {
+          await setRlsUserId(tx, ctx.session.user.id);
+          await writeAuditAndOutbox(tx, {
+            userId: ctx.session.user.id,
+            actorType: 'user',
+            actorId: ctx.session.user.id,
+            workspaceId: input.workspaceId,
+            action: 'workspace.export.downloaded',
+            entityType: 'workspace',
+            entityId: input.workspaceId,
+            metadata: {
+              blobSha: artefact.sha256,
+              sizeBytes: artefact.sizeBytes,
+              presigned: true,
+              presignedExpiresAt: presigned.expiresAt,
+            },
+            topic: 'workspace.member.changed',
+            payload: {
+              workspaceId: input.workspaceId,
+              change: 'export-downloaded',
+              blobSha: artefact.sha256,
+            },
+          });
+        });
+        return {
+          sha256: artefact.sha256,
+          sizeBytes: artefact.sizeBytes,
+          dataBase64: null,
+          presignedUrl: presigned.url,
+          presignedExpiresAt: presigned.expiresAt,
+        };
+      }
+      if (artefact.sizeBytes > cap) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Export artefact exceeds the download cap',
+        });
+      }
+      const bytes = await store.get(artefact.sha256);
+      if (bytes.byteLength > cap) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Export artefact exceeds the download cap',
+        });
+      }
+      await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          action: 'workspace.export.downloaded',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: { blobSha: artefact.sha256, sizeBytes: bytes.byteLength },
+          topic: 'workspace.member.changed',
+          payload: {
+            workspaceId: input.workspaceId,
+            change: 'export-downloaded',
+            blobSha: artefact.sha256,
+          },
+        });
+      });
+      return {
+        sha256: artefact.sha256,
+        sizeBytes: bytes.byteLength,
+        dataBase64: Buffer.from(bytes).toString('base64'),
+        presignedUrl: null,
+        presignedExpiresAt: null,
+      };
+    }),
+
+  /**
    * Owner-only workspace erasure (database.md §2): hard delete of
    * the workspace and every tenant row it owns, confirmed by
    * re-typing the slug. Personal workspaces refuse — that is account
@@ -678,6 +862,59 @@ export const workspacesRouter = t.router({
         });
         nodePermissionCache.invalidateWorkspace(input.workspaceId);
         return erased;
+      });
+    }),
+
+  /**
+   * Async owner-only erasure (database.md §2): same slug re-type
+   * confirmation and refusals as `erase`, then queues the erasure
+   * job for large workspaces. The handler re-checks ownership at
+   * execution; repeat requests coalesce into the active job.
+   */
+  eraseAsync: protectedProcedure
+    .input(workspaceIdInput.extend({ confirmSlug: z.string().min(1).max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        const [workspace] = await tx
+          .select({ slug: workspaces.slug, kind: workspaces.kind })
+          .from(workspaces)
+          .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
+          .limit(1);
+        if (!workspace) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+        }
+        const role = await membershipRole(tx, input.workspaceId, ctx.session.user.id);
+        const refusal = workspaceErasureRefusal({
+          role,
+          kind: workspace.kind,
+          slug: workspace.slug,
+          confirmSlug: input.confirmSlug,
+        });
+        if (refusal) {
+          throw new TRPCError({
+            code: refusal === 'slug-mismatch' ? 'BAD_REQUEST' : 'FORBIDDEN',
+            message: `Workspace erasure refused: ${refusal}`,
+          });
+        }
+        const queued = await enqueueWorkspaceErasure(tx, {
+          workspaceId: input.workspaceId,
+          userId: ctx.session.user.id,
+        });
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          action: 'workspace.erasure.queued',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: { jobId: queued.id, deduped: queued.deduped, slug: workspace.slug },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'erasure-queued', jobId: queued.id },
+        });
+        return { jobId: queued.id, deduped: queued.deduped };
       });
     }),
 });

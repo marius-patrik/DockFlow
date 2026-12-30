@@ -10,6 +10,7 @@ import {
   docVersions,
   fileVersions,
   idempotencyKeys,
+  jobs,
   layouts,
   mcpTokens,
   mediaDerivatives,
@@ -95,7 +96,7 @@ describe('db schema sketch landed tables', () => {
     );
   });
 
-  test('system tables: audit, outbox, idempotency and api tokens', () => {
+  test('system tables: audit, outbox, jobs, idempotency and api tokens', () => {
     expect(tableName(auditEvents)).toBe('audit_events');
     expect(columnNames(auditEvents)).toEqual(
       expect.arrayContaining(['workspace_id', 'actor_type', 'actor_id', 'action']),
@@ -104,9 +105,21 @@ describe('db schema sketch landed tables', () => {
     expect(columnNames(outboxEvents)).toEqual(
       expect.arrayContaining(['workspace_id', 'topic', 'delivered_at']),
     );
+    expect(tableName(jobs)).toBe('jobs');
+    expect(columnNames(jobs)).toEqual(
+      expect.arrayContaining([
+        'workspace_id',
+        'kind',
+        'payload',
+        'status',
+        'run_at',
+        'attempts',
+        'dedupe_key',
+      ]),
+    );
     expect(tableName(idempotencyKeys)).toBe('idempotency_keys');
     expect(columnNames(idempotencyKeys)).toEqual(
-      expect.arrayContaining(['actor_id', 'key', 'request_hash', 'status']),
+      expect.arrayContaining(['workspace_id', 'actor_id', 'key', 'request_hash', 'status']),
     );
     expect(tableName(mcpTokens)).toBe('mcp_tokens');
     expect(columnNames(mcpTokens)).toEqual(

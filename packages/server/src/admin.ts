@@ -2,13 +2,9 @@ import { rm } from 'node:fs/promises';
 import { user } from '@dockflow/client/db/auth-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
-import {
-  type AccountErasureWorkspace,
-  eraseAccountData,
-  planAccountErasure,
-} from './account-erasure';
+import { eraseAccountData, planAccountErasure } from './account-erasure';
 import {
   canAdministerAccounts,
   effectiveAccountRole,
@@ -20,6 +16,8 @@ import { accountRoleFor, accountsOldestFirst, configuredOwnerEmail } from './ass
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './host-access';
 import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
+import { enqueueAccountErasure } from './jobs/enqueue-account-erasure';
+import { loadAccountErasureContext } from './load-account-erasure-context';
 import { nodePermissionCache } from './node-permissions';
 import { type AccountTransferPlan, planAccountOwnershipTransfer } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -36,64 +34,47 @@ import { setRlsUserId } from './workspace-rls';
 type AdminDb = ReturnType<typeof requireDb>;
 type AdminTx = Parameters<Parameters<AdminDb['transaction']>[0]>[0];
 
+const accountErasureInput = z.object({
+  confirmEmail: z.string().min(3).max(320),
+  transfers: z
+    .array(z.object({ workspaceId: z.string().uuid(), toUserId: z.string().min(1).max(200) }))
+    .max(100)
+    .default([]),
+});
+
 /**
- * Everything account erasure planning needs, read inside the erasure
- * transaction under the account's RLS principal: effective role,
- * other-account count, and every workspace the account owns or
- * belongs to with the member list of the owned ones (transfer
- * candidates). Neighbours' member lists are never read.
+ * The fail-closed erasure plan both the synchronous procedure and
+ * its async enqueue twin refuse on, read and planned inside the
+ * caller's transaction so the gate facts cannot change between
+ * check and write/enqueue.
  */
-async function loadAccountErasureContext(tx: AdminTx, userId: string) {
-  const accounts = await tx.execute(sql`
-    select id, email, role from "user" order by created_at asc, email asc
-  `);
-  const self = accounts.rows.find((row) => row.id === userId);
-  if (!self) throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
-  const email = String(self.email);
-  const effectiveRole = effectiveAccountRole(
-    { id: userId, email, role: self.role },
-    accounts.rows.map((row) => ({
-      id: String(row.id),
-      email: String(row.email),
-      role: row.role,
-    })),
-    configuredOwnerEmail(),
-  );
-  const workspaceRows = await tx.execute(sql`
-    select distinct w.id, w.slug, w.kind, w.owner_id
-    from workspaces w
-    left join workspace_members m on m.workspace_id = w.id
-    where (w.owner_id = ${userId} or m.user_id = ${userId}) and w.deleted_at is null
-    order by w.slug asc
-  `);
-  const memberRows = await tx.execute(sql`
-    select m.workspace_id, m.user_id, m.role, u.email
-    from workspace_members m
-    join workspaces w on w.id = m.workspace_id
-    join "user" u on u.id = m.user_id
-    where w.owner_id = ${userId}
-    order by u.email asc
-  `);
-  const membersByWorkspace = new Map<string, { userId: string; email: string; role: string }[]>();
-  for (const row of memberRows.rows) {
-    const list = membersByWorkspace.get(String(row.workspace_id)) ?? [];
-    list.push({ userId: String(row.user_id), email: String(row.email), role: String(row.role) });
-    membersByWorkspace.set(String(row.workspace_id), list);
+async function planAccountErasureOrThrow(
+  tx: AdminTx,
+  userId: string,
+  input: z.infer<typeof accountErasureInput>,
+) {
+  const context = await loadAccountErasureContext(tx, userId);
+  if (!context) throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
+  const planned = planAccountErasure({
+    userId,
+    email: context.email,
+    confirmEmail: input.confirmEmail,
+    effectiveRole: context.effectiveRole,
+    otherAccountCount: context.otherAccountCount,
+    workspaces: context.workspaces,
+    transfers: input.transfers,
+  });
+  if ('refusals' in planned) {
+    throw new TRPCError({
+      code: planned.refusals.some((refusal) => refusal.code === 'email-mismatch')
+        ? 'BAD_REQUEST'
+        : 'FORBIDDEN',
+      message: `Account erasure refused: ${planned.refusals
+        .map((refusal) => ('slug' in refusal ? `${refusal.code} (${refusal.slug})` : refusal.code))
+        .join(', ')}`,
+    });
   }
-  const workspaces: AccountErasureWorkspace[] = workspaceRows.rows.map((row) => ({
-    id: String(row.id),
-    slug: String(row.slug),
-    kind: String(row.kind),
-    ownerId: String(row.owner_id),
-    memberIds: (membersByWorkspace.get(String(row.id)) ?? []).map((member) => member.userId),
-  }));
-  return {
-    email,
-    effectiveRole,
-    otherAccountCount: accounts.rows.length - 1,
-    workspaces,
-    membersByWorkspace,
-  };
+  return { context, plan: planned.plan };
 }
 
 async function requireAdmin(candidate: { id: string; email: string }) {
@@ -373,6 +354,7 @@ export const adminRouter = t.router({
     return db.transaction(async (tx) => {
       await setRlsUserId(tx, ctx.session.user.id);
       const context = await loadAccountErasureContext(tx, ctx.session.user.id);
+      if (!context) throw new TRPCError({ code: 'NOT_FOUND', message: 'Account not found' });
       const planned = planAccountErasure({
         userId: ctx.session.user.id,
         email: context.email,
@@ -414,89 +396,97 @@ export const adminRouter = t.router({
    * the user row; the audit trail survives set-null. MCP exposes
    * this gated (two-step confirmation, classify-tool).
    */
-  eraseMyAccount: protectedProcedure
-    .input(
-      z.object({
-        confirmEmail: z.string().min(3).max(320),
-        transfers: z
-          .array(z.object({ workspaceId: z.string().uuid(), toUserId: z.string().min(1).max(200) }))
-          .max(100)
-          .default([]),
-      }),
-    )
+  eraseMyAccount: protectedProcedure.input(accountErasureInput).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    const userId = ctx.session.user.id;
+    const erased = await db.transaction(async (tx) => {
+      await setRlsUserId(tx, userId);
+      const { context, plan } = await planAccountErasureOrThrow(tx, userId, input);
+      const result = await eraseAccountData(tx, {
+        userId,
+        email: context.email,
+        plan,
+      });
+      // Trail after the delete, keyed by entity id with no user FK
+      // and no email: the audit row survives the erasure it
+      // describes without retaining the erased identity.
+      await writeAuditAndOutbox(tx, {
+        actorType: 'system',
+        action: 'account.erased',
+        entityType: 'user',
+        entityId: userId,
+        metadata: {
+          erasedWorkspaces: result.erasedWorkspaceIds.length,
+          transferredWorkspaces: result.transferredWorkspaceIds.length,
+          leftWorkspaces: result.leftWorkspaceIds.length,
+          reparentedNeighbourNodes: result.reparentedNeighbourNodes,
+          counts: result.counts,
+        },
+        topic: 'account.erased',
+        payload: { userId },
+      });
+      for (const workspaceId of [
+        ...result.erasedWorkspaceIds,
+        ...result.transferredWorkspaceIds,
+        ...result.leftWorkspaceIds,
+      ]) {
+        nodePermissionCache.invalidateWorkspace(workspaceId);
+      }
+      return result;
+    });
+    // Per-account filesystem root goes after the DB commit; a
+    // failure here is reported in the result, never hidden and
+    // never rolls back an erasure that already happened.
+    let filesRemoved = true;
+    try {
+      await rm(userWorkspaceRoot(userId).root, { recursive: true, force: true });
+    } catch (error) {
+      ignoreCaughtError(
+        'erase my account in admin',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+      filesRemoved = false;
+    }
+    return { ...erased, filesRemoved };
+  }),
+
+  /**
+   * Async account erasure (database.md §2): the same email re-type
+   * confirmation, transfers and fail-closed refusals as
+   * `eraseMyAccount`, then queues the `account.erase` job for large
+   * accounts. The handler re-plans at execution — install-owner and
+   * shared-workspace ownership are re-checked against current
+   * facts — and repeat requests coalesce into the active job. MCP
+   * exposes this gated exactly like the synchronous procedure
+   * (two-step confirmation, classify-tool).
+   */
+  eraseMyAccountAsync: protectedProcedure
+    .input(accountErasureInput)
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const userId = ctx.session.user.id;
-      const erased = await db.transaction(async (tx) => {
+      return db.transaction(async (tx) => {
         await setRlsUserId(tx, userId);
-        const context = await loadAccountErasureContext(tx, userId);
-        const planned = planAccountErasure({
+        await planAccountErasureOrThrow(tx, userId, input);
+        const queued = await enqueueAccountErasure(tx, {
           userId,
-          email: context.email,
-          confirmEmail: input.confirmEmail,
-          effectiveRole: context.effectiveRole,
-          otherAccountCount: context.otherAccountCount,
-          workspaces: context.workspaces,
           transfers: input.transfers,
+          requestId: ctx.requestId ?? null,
         });
-        if ('refusals' in planned) {
-          throw new TRPCError({
-            code: planned.refusals.some((refusal) => refusal.code === 'email-mismatch')
-              ? 'BAD_REQUEST'
-              : 'FORBIDDEN',
-            message: `Account erasure refused: ${planned.refusals
-              .map((refusal) =>
-                'slug' in refusal ? `${refusal.code} (${refusal.slug})` : refusal.code,
-              )
-              .join(', ')}`,
-          });
-        }
-        const result = await eraseAccountData(tx, {
-          userId,
-          email: context.email,
-          plan: planned.plan,
-        });
-        // Trail after the delete, keyed by entity id with no user FK
-        // and no email: the audit row survives the erasure it
-        // describes without retaining the erased identity.
         await writeAuditAndOutbox(tx, {
-          actorType: 'system',
-          action: 'account.erased',
+          userId,
+          actorType: 'user',
+          actorId: userId,
+          action: 'account.erasure.queued',
           entityType: 'user',
           entityId: userId,
-          metadata: {
-            erasedWorkspaces: result.erasedWorkspaceIds.length,
-            transferredWorkspaces: result.transferredWorkspaceIds.length,
-            leftWorkspaces: result.leftWorkspaceIds.length,
-            reparentedNeighbourNodes: result.reparentedNeighbourNodes,
-            counts: result.counts,
-          },
-          topic: 'account.erased',
-          payload: { userId },
+          metadata: { jobId: queued.id, deduped: queued.deduped },
+          requestId: ctx.requestId ?? null,
+          topic: 'account.erasure.queued',
+          payload: { userId, jobId: queued.id },
         });
-        for (const workspaceId of [
-          ...result.erasedWorkspaceIds,
-          ...result.transferredWorkspaceIds,
-          ...result.leftWorkspaceIds,
-        ]) {
-          nodePermissionCache.invalidateWorkspace(workspaceId);
-        }
-        return result;
+        return { jobId: queued.id, deduped: queued.deduped };
       });
-      // Per-account filesystem root goes after the DB commit; a
-      // failure here is reported in the result, never hidden and
-      // never rolls back an erasure that already happened.
-      let filesRemoved = true;
-      try {
-        await rm(userWorkspaceRoot(userId).root, { recursive: true, force: true });
-      } catch (error) {
-        ignoreCaughtError(
-          'erase my account in admin',
-          error,
-          'best-effort teardown; the primary outcome is already decided',
-        );
-        filesRemoved = false;
-      }
-      return { ...erased, filesRemoved };
     }),
 });
