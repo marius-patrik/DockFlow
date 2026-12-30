@@ -87,6 +87,7 @@ import {
   checkMergeErrors,
   findRecipientInPreview,
 } from '@dockflow/client/lib/document/mailings-check';
+import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -241,6 +242,35 @@ export const documentProceduresPart01 = {
           .map((r) => addressBlock(r, mapping));
         return { label, sheet: label ? labelSheet(label, addresses) : [] };
       }),
+    editRecipients: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          conditions: z
+            .array(
+              z.object({
+                field: z.string().max(200),
+                operator: z.enum(EDIT_FILTER_OPERATORS),
+                value: z.string().max(2000).optional(),
+                join: z.enum(['and', 'or']).optional(),
+              }),
+            )
+            .max(32)
+            .optional(),
+          sort: z
+            .array(z.object({ field: z.string().max(200), descending: z.boolean().optional() }))
+            .max(3)
+            .optional(),
+          excludeDuplicates: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        editRecipients(normalizeRecipientTable(input.table), {
+          conditions: input.conditions,
+          sort: input.sort,
+          excludeDuplicates: input.excludeDuplicates,
+        }),
+      ),
   }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({
