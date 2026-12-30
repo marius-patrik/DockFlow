@@ -167,6 +167,51 @@ install_branch_timers() {
 }
 
 
+# Origin only: scheme + host[:port], optional single trailing slash.
+# A path/query/fragment/credential here breaks OAuth callbacks and
+# cookie origin derivation downstream, so name it at setup time.
+public_url_is_origin() {
+  public_url_rest=${DOCKFLOW_PUBLIC_URL#http://}
+  public_url_rest=${public_url_rest#https://}
+  public_url_rest=${public_url_rest%/}
+  case "$DOCKFLOW_PUBLIC_URL" in
+    http://*|https://*) ;;
+    *) return 1 ;;
+  esac
+  case "$public_url_rest" in
+    ""|*/*|*\?*|*\#*|*@*|*" "*) return 1 ;;
+  esac
+  case "$public_url_rest" in
+    *:*)
+      public_url_port=${public_url_rest##*:}
+      case "$public_url_port" in
+        ""|*[!0-9]*) return 1 ;;
+      esac ;;
+  esac
+}
+
+# Production origin: https anywhere, plain http only for a loopback
+# host (exact host, so http://localhost.example.com does not pass).
+production_origin_ok() {
+  case "$DOCKFLOW_PUBLIC_URL" in
+    https://*|http://127.0.0.1|http://127.0.0.1:*|http://127.0.0.1/|http://localhost|http://localhost:*|http://localhost/) ;;
+    *) return 1 ;;
+  esac
+  public_url_is_origin
+}
+
+# Fail closed before rendering or installing production units: auth
+# cookies/callbacks bind to the public origin, and a production host
+# without a valid one would silently derive a wrong origin. --check
+# naming it is not enough if install/render proceed anyway.
+assert_production_origin() {
+  if [ "$DOCKFLOW_SERVING_MODE" != production ] || production_origin_ok; then
+    return 0
+  fi
+  echo "missing: production serving requires DOCKFLOW_PUBLIC_URL=https://<origin> (http://127.0.0.1… only for a local-only host); refusing to $1" >&2
+  return 1
+}
+
 # Setup check (anyone programme): name everything missing or invalid
 # for this deployment instead of failing later inside a unit.
 setup_check() {
@@ -187,22 +232,10 @@ setup_check() {
     echo "missing: env file $DOCKFLOW_ENV_FILE (copy .env.example and fill it in)"
     missing=1
   fi
-  # Origin only: scheme + host[:port], optional single trailing slash.
-  # A path/query/fragment/credential here breaks OAuth callbacks and
-  # cookie origin derivation downstream, so name it at setup time.
-  public_url_rest=${DOCKFLOW_PUBLIC_URL#http://}
-  public_url_rest=${public_url_rest#https://}
-  public_url_rest=${public_url_rest%/}
-  case "$DOCKFLOW_PUBLIC_URL" in
-    "") ;;
-    http://*|https://*)
-      case "$public_url_rest" in
-        ""|*/*|*\?*|*\#*|*@*|*" "*)
-          echo "invalid: DOCKFLOW_PUBLIC_URL must be an http(s) origin (no path, query, fragment or credentials), got $DOCKFLOW_PUBLIC_URL"
-          missing=1 ;;
-      esac ;;
-    *) echo "invalid: DOCKFLOW_PUBLIC_URL must be an http(s) origin, got $DOCKFLOW_PUBLIC_URL"; missing=1 ;;
-  esac
+  if [ -n "$DOCKFLOW_PUBLIC_URL" ] && ! public_url_is_origin; then
+    echo "invalid: DOCKFLOW_PUBLIC_URL must be an http(s) origin (no path, query, fragment or credentials), got $DOCKFLOW_PUBLIC_URL"
+    missing=1
+  fi
   case "$DOCKFLOW_PITR_RETENTION_DAYS" in
     ''|*[!0-9]*)
       echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
@@ -216,10 +249,10 @@ setup_check() {
       # host without one would silently derive a wrong origin. The
       # origin must reach the API port (it serves the client too),
       # not the dev client port.
-      case "$DOCKFLOW_PUBLIC_URL" in
-        https://*|http://127.0.0.1*|http://localhost*) ;;
-        *) echo "missing: production serving requires DOCKFLOW_PUBLIC_URL=https://<origin> (http://127.0.0.1… only for a local-only host)"; missing=1 ;;
-      esac
+      if ! production_origin_ok; then
+        echo "missing: production serving requires DOCKFLOW_PUBLIC_URL=https://<origin> (http://127.0.0.1… only for a local-only host)"
+        missing=1
+      fi
       if [ "$DOCKFLOW_TUNNEL_LOCAL_PORT" = 5173 ]; then
         echo "note: tunnel local port is 5173 (dev client); production serves from the API port, set DOCKFLOW_TUNNEL_LOCAL_PORT if you use the tunnel"
       fi
@@ -249,6 +282,7 @@ if [ "${1:-}" = "--render-only" ]; then
     dev|production) ;;
     *) echo "invalid: DOCKFLOW_SERVING_MODE must be dev or production, got $DOCKFLOW_SERVING_MODE" >&2; exit 1 ;;
   esac
+  assert_production_origin render || exit 1
   out=${2:?usage: ensure-stack.sh --render-only DIR}
   mkdir -p "$out"
   for unit in $UNITS; do
@@ -273,6 +307,9 @@ case "$DOCKFLOW_SERVING_MODE" in
   dev|production) ;;
   *) echo "invalid: DOCKFLOW_SERVING_MODE must be dev or production, got $DOCKFLOW_SERVING_MODE" >&2; exit 1 ;;
 esac
+# Before the build and before any unit is touched, so a production
+# install with no/invalid public origin leaves the stack as it was.
+assert_production_origin install || exit 1
 
 # Production serving (PLAN row 26): build the client before touching
 # any unit, so a failed build leaves the running stack exactly as it
