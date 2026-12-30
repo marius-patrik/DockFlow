@@ -17,6 +17,7 @@ import {
   type VectorNode,
   type WidthPoint,
 } from '../model';
+import { unusedBrushIds } from '../unused-brush-ids';
 import {
   artNodes,
   bristleSubpaths,
@@ -144,21 +145,9 @@ export function applyBrush(
   return { ...doc, nodes: doc.nodes.map(mapNode) };
 }
 
-export function usedBrushIds(doc: VectorDocument): Set<string> {
-  const used = new Set<string>();
-  const walk = (nodes: VectorNode[]) => {
-    for (const node of nodes) {
-      for (const item of node.appearance.items) if (item.brushId) used.add(item.brushId);
-      if (node.kind === 'group') walk(node.children);
-    }
-  };
-  walk(doc.nodes);
-  return used;
-}
-
 export function deleteUnusedBrushes(doc: VectorDocument): VectorDocument {
-  const used = usedBrushIds(doc);
-  return { ...doc, brushes: doc.brushes.filter((b) => used.has(b.id)) };
+  const unused = new Set(unusedBrushIds(doc));
+  return { ...doc, brushes: doc.brushes.filter((b) => !unused.has(b.id)) };
 }
 
 /** Expand brush strokes on selected nodes to plain paths (Expand Appearance). */
