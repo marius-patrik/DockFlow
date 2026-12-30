@@ -8,6 +8,12 @@ import {
   parseLaunchFile,
   resolveLaunch,
 } from '@dockflow/client/lib/debug-launch';
+import {
+  filterExtensions,
+  parseExtensionsFile,
+  parseExtensionsQuery,
+  resolveRecommendations,
+} from '@dockflow/client/lib/vscode-extensions';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -184,4 +190,67 @@ export const settingsRouter = t.router({
   lightModernAudit: protectedProcedure
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
+  /**
+   * VS Code extensions parity (§14, PLAN row 49): validate a
+   * `.vscode/extensions.json` payload, resolve its recommendations
+   * against the installed set, and apply an Extensions view query
+   * (`@installed` etc.) to a caller-supplied catalogue. Pure
+   * computation; no extension host, nothing installs or updates.
+   */
+  extensionsRecommendations: protectedProcedure
+    .input(
+      z.object({
+        extensions: z.unknown(),
+        installed: z
+          .array(
+            z.union([
+              z.string().max(200),
+              z.object({
+                id: z.string().max(200),
+                version: z.string().max(100).optional(),
+                enabled: z.boolean().optional(),
+              }),
+            ]),
+          )
+          .max(1000)
+          .optional(),
+        ignoreRecommendations: z.boolean().optional(),
+        query: z.string().max(500).optional(),
+        catalogue: z
+          .array(
+            z.object({
+              id: z.string().max(200),
+              displayName: z.string().max(300).optional(),
+              description: z.string().max(2000).optional(),
+              categories: z.array(z.string().max(100)).max(50).optional(),
+              installed: z.boolean().optional(),
+              builtin: z.boolean().optional(),
+              enabled: z.boolean().optional(),
+              updateAvailable: z.boolean().optional(),
+              recommended: z.boolean().optional(),
+              installs: z.number().nonnegative().optional(),
+              rating: z.number().min(0).max(5).optional(),
+            }),
+          )
+          .max(1000)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const { file, issues } = parseExtensionsFile(input.extensions);
+      const parsedQuery = input.query === undefined ? null : parseExtensionsQuery(input.query);
+      return {
+        issues,
+        file,
+        resolution: resolveRecommendations(file, input.installed ?? [], {
+          ignoreRecommendations: input.ignoreRecommendations,
+        }),
+        query: parsedQuery?.query ?? null,
+        queryIssues: parsedQuery?.issues ?? [],
+        results:
+          parsedQuery && input.catalogue
+            ? filterExtensions(input.catalogue, parsedQuery.query)
+            : null,
+      };
+    }),
 });

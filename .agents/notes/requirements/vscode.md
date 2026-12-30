@@ -254,9 +254,9 @@
 
 ## 14. Extensions
 
-- [ ] Extensions view: search marketplace, installed/recommended/disabled sections, categories, sort/filter (@installed, @recommended, @builtin, @updates)
+- [ ] Extensions view: search marketplace, installed/recommended/disabled sections, categories, sort/filter (@installed, @recommended, @builtin, @updates) — partial 2026-12-30 (PLAN row 49): query/filter engine `packages/client/src/lib/vscode-extensions.ts` (@installed/@recommended/@builtin/@updates/@enabled/@disabled, @category:, @sort:installs/rating/name, free text, unknown filter/sort named issues, catalogue filter+sort, unit-tested, `settings.extensionsRecommendations`); Extensions view UI and marketplace search remain
 - [ ] Extension detail page: readme, changelog, dependencies, contribution points, settings link, disable/uninstall, version picker
-- [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json)
+- [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json) — partial 2026-12-30 (PLAN row 49): extensions.json engine in `vscode-extensions.ts` (publisher.name[@version] id parse/normalise, recommendations + unwantedRecommendations validation with named invalid/duplicate/conflicting/unknown-key issues, unwanted wins, resolution vs installed set: toInstall/satisfied/pinned-version mismatch/unwantedInstalled, extensions.ignoreRecommendations suppression, unit-tested); install/uninstall/enable/disable actions and extension host remain
 - [ ] Extension updates: auto-update options, update all, ignore update
 - [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters)
 - [ ] Webview panels framework with theme variables
