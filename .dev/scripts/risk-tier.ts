@@ -40,7 +40,7 @@ const TIER2: [RegExp, string][] = [
   [/host-access/, 'host-access gate'],
   [/^packages\/client\/src\/lib\/layout\.ts$/, 'shared shell kernel'],
   [
-    /^\.dev\/scripts\/(heavy-gate|agent-slot|risk-tier|ci-classify|ratchets|docs-drift)\.ts$/,
+    /^\.dev\/scripts\/(heavy-gate|agent-slot|risk-tier|ci-classify|ratchets)\.ts$/,
     'autonomy gate tooling',
   ],
 ];

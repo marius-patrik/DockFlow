@@ -22,6 +22,7 @@
  * Extension ids are case-insensitive (`publisher.name`) and
  * normalise to lowercase.
  */
+import { omitUndefined } from './omit-undefined';
 
 export type ExtensionDetailTab = 'details' | 'contributions' | 'changelog' | 'dependencies';
 
@@ -489,7 +490,7 @@ function validateHeaderStats(
     }
   }
 
-  return { links, rating, installCount };
+  return omitUndefined({ links, rating, installCount });
 }
 
 /** Build the canonical detail-page model for one extension. */

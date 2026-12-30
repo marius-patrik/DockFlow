@@ -70,6 +70,7 @@ import type {
   CadRenderScene,
   CadStoryboard,
 } from '@dockflow/plugin-cad/functions/cad-types';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
 import { TRPCError } from '@trpc/server';
@@ -512,7 +513,7 @@ export const cadProceduresPart03 = {
     )
     .query(({ input }) => {
       try {
-        return cutAcrossBend(input);
+        return cutAcrossBend(omitUndefined(input));
       } catch (error) {
         throw new TRPCError({
           code: 'BAD_REQUEST',

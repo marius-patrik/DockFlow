@@ -59,8 +59,15 @@ describe('cad project to surface (row 39)', () => {
   });
 
   test('along-vector picks nearest or farthest piercing hit', () => {
-    const face = { kind: 'sphere', center: [0, 0, 0], radiusMm: 5 } as const;
-    const mode = { kind: 'along-vector', direction: [0, 0, -1] } as const;
+    const face = {
+      kind: 'sphere' as const,
+      center: [0, 0, 0] as [number, number, number],
+      radiusMm: 5,
+    };
+    const mode = {
+      kind: 'along-vector' as const,
+      direction: [0, 0, -1] as [number, number, number],
+    };
     const nearest = projectToSurface({ points: [[0, 0, 20]], face, mode });
     closeVec(nearest.points[0]?.projected ?? null, [0, 0, 5]);
     const farthest = projectToSurface({

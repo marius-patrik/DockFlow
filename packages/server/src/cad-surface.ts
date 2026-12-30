@@ -18,6 +18,7 @@ import {
   wrapCurve,
   zebraPlan,
 } from '@dockflow/plugin-cad/functions/surface';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { cadSurfaceCreationProcedures } from './cad-surfaces';
@@ -131,9 +132,15 @@ export const cadSurfaceRouter = t.router({
    * selection, point classification. Curved boundaries remain kernel
    * work (catalogue states the scope). */
   boundaryFillCatalogue: protectedProcedure.query(() => boundaryFillCatalogue()),
-  boundaryFill: protectedProcedure
-    .input(boundaryFillInput)
-    .query(({ input }) => resolveBoundaryFill(input)),
+  boundaryFill: protectedProcedure.input(boundaryFillInput).query(({ input }) =>
+    resolveBoundaryFill(
+      omitUndefined({
+        boundaries: input.boundaries.map((boundary) => omitUndefined(boundary)),
+        voids: input.voids?.map((voidCell) => voidCell.map((boundary) => omitUndefined(boundary))),
+        toleranceMm: input.toleranceMm,
+      }),
+    ),
+  ),
   boundaryFillCells: protectedProcedure
     .input(
       z.object({
@@ -147,7 +154,21 @@ export const cadSurfaceRouter = t.router({
           .max(64),
       }),
     )
-    .query(({ input }) => resolveBoundaryFillCells(input.cells)),
+    .query(({ input }) =>
+      resolveBoundaryFillCells(
+        input.cells.map((cell) =>
+          omitUndefined({
+            boundaries: cell.boundaries.map((boundary) => omitUndefined(boundary)),
+            voids: cell.voids?.map((voidCell) =>
+              voidCell.map((boundary) => omitUndefined(boundary)),
+            ),
+            toleranceMm: cell.toleranceMm,
+            id: cell.id,
+            selected: cell.selected,
+          }),
+        ),
+      ),
+    ),
   boundaryFillClassify: protectedProcedure
     .input(
       z.object({
@@ -157,7 +178,11 @@ export const cadSurfaceRouter = t.router({
       }),
     )
     .query(({ input }) =>
-      classifyBoundaryFillPoint(input.boundaries, input.point, input.toleranceMm),
+      classifyBoundaryFillPoint(
+        input.boundaries.map((boundary) => omitUndefined(boundary)),
+        input.point,
+        input.toleranceMm,
+      ),
     ),
   ...cadSurfaceCreationProcedures,
 });

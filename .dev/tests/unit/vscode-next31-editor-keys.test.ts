@@ -26,7 +26,7 @@ function keymap(path: string): KeymapDoc['settings'] {
 }
 
 /** VS Code defaults for the next31 cursor-selection long tail. */
-const EXPECTED: Record<string, string> = {
+const EXPECTED = {
   'editor.action.selectAll': 'mod+a',
   cursorLeftSelect: 'shift+arrowleft',
   cursorRightSelect: 'shift+arrowright',
@@ -40,7 +40,7 @@ const EXPECTED: Record<string, string> = {
   cursorPageDownSelect: 'shift+pagedown',
   cursorWordLeftSelect: 'mod+shift+arrowleft',
   cursorWordEndRightSelect: 'mod+shift+arrowright',
-};
+} as const;
 
 /** Every shared selection key keeps its shell meaning off-editor. */
 const WHEN_CLAUSES: Record<string, string> = Object.fromEntries(

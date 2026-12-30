@@ -108,19 +108,13 @@ function solveVoltages(
     if (!component.has(edge.a) || !component.has(edge.b)) continue;
     const ia = index.get(edge.a);
     const ib = index.get(edge.b);
-    if (ia !== undefined) {
-      const row = matrix[ia] as number[];
-      row[ia] = (row[ia] as number) + edge.conductance;
-    }
-    if (ib !== undefined) {
-      const row = matrix[ib] as number[];
-      row[ib] = (row[ib] as number) + edge.conductance;
-    }
-    if (ia !== undefined && ib !== undefined) {
-      const rowA = matrix[ia] as number[];
-      const rowB = matrix[ib] as number[];
-      rowA[ib] = (rowA[ib] as number) - edge.conductance;
-      rowB[ia] = (rowB[ia] as number) - edge.conductance;
+    const rowA = ia === undefined ? undefined : (matrix[ia] as number[]);
+    const rowB = ib === undefined ? undefined : (matrix[ib] as number[]);
+    if (ia !== undefined && rowA) rowA[ia] = (rowA[ia] ?? 0) + edge.conductance;
+    if (ib !== undefined && rowB) rowB[ib] = (rowB[ib] ?? 0) + edge.conductance;
+    if (ia !== undefined && ib !== undefined && rowA && rowB) {
+      rowA[ib] = (rowA[ib] ?? 0) - edge.conductance;
+      rowB[ia] = (rowB[ia] ?? 0) - edge.conductance;
     }
   }
   (matrix[index.get(source) as number] as number[])[n] = currentA;
@@ -143,7 +137,7 @@ function solveVoltages(
       if (factor === 0) continue;
       const targetRow = matrix[row] as number[];
       for (let k = col; k <= n; k++)
-        targetRow[k] = (targetRow[k] as number) - factor * (pivotRow[k] as number);
+        targetRow[k] = (targetRow[k] ?? 0) - factor * (pivotRow[k] as number);
     }
   }
   const voltage = new Map<string, number>([[sink, 0]]);

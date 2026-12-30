@@ -131,8 +131,10 @@ describe('extendSimulationBake', () => {
     if (!extended.bake) throw new Error('extended bake missing');
     expect(bake.endFrame).toBe(3);
     expect([...bake.frames.keys()]).toEqual([1, 2, 3]);
-    const copied = extended.bake.frames.get(2)?.offset as number[];
-    copied[0] = 99;
+    const copied = extended.bake.frames.get(2)?.offset;
+    if (!Array.isArray(copied)) throw new Error('copied offset missing');
+    // Mutation probe: the extended bake's frame must be a copy, not shared.
+    (copied as number[])[0] = 99;
     expect(bake.frames.get(2)?.offset).toEqual([1, 0, 0]);
   });
 

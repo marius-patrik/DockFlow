@@ -1,16 +1,16 @@
 import { Node } from '@tiptap/react';
 import { normalizeCitationOptions } from '@/lib/document/citation-edit';
-import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
+  CITATION_STYLES,
+  type CitationStyle,
   collectCaptions,
   collectNotes,
   formatCitation,
   normalizeSource,
   normalizeTocOptions,
 } from '@dockflow/plugin-document/functions/references';
-import type { TiptapNode } from '@/lib/document-types';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,
@@ -199,9 +199,12 @@ export const CitationNode = inlineAtom(
   }),
   (attrs) => {
     const options = normalizeCitationOptions(attrs);
+    const style = CITATION_STYLES.includes(attrs.style as CitationStyle)
+      ? (attrs.style as CitationStyle)
+      : 'apa';
     return formatCitation(
       normalizeSource(attrs.source),
-      (attrs.style as never) ?? 'apa',
+      style,
       omitUndefined({
         pages: options.pages || undefined,
         suppressAuthor: options.suppressAuthor || undefined,

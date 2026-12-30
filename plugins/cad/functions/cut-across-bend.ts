@@ -215,9 +215,9 @@ export interface CadCutAcrossBendInput {
   /** Closed cut outline in flat coordinates [s, y], mm. */
   polygon: Array<[number, number]>;
   /** Optional sheet width along the bend axis; cut must fit inside. */
-  axisLength?: number;
+  axisLength?: number | undefined;
   /** Max arc step when subdividing inside a bend zone (degrees). */
-  maxArcStepDeg?: number;
+  maxArcStepDeg?: number | undefined;
 }
 
 export interface CadCutSegment {

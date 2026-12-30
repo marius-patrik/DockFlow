@@ -111,9 +111,11 @@ describe('document tables properties + styles', () => {
       4,
       2,
     );
-    expect(resolved[0]![0]!.shading).toBe(byId.get('dark-list-accent-2')?.headerShading);
+    const darkListAccent2 = byId.get('dark-list-accent-2');
+    if (!darkListAccent2) throw new Error('dark-list-accent-2 style missing');
+    expect(resolved[0]![0]!.shading).toBe(darkListAccent2.headerShading);
     expect(resolved[0]![0]!.bold).toBe(true);
-    expect(resolved[3]![0]!.shading).toBe(byId.get('dark-list-accent-2')?.totalShading);
+    expect(resolved[3]![0]!.shading).toBe(darkListAccent2.totalShading);
   });
 });
 

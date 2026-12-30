@@ -26,7 +26,7 @@ function keymap(path: string): KeymapDoc['settings'] {
 }
 
 /** VS Code defaults for the next30 folding/cursor long tail. */
-const EXPECTED: Record<string, string> = {
+const EXPECTED = {
   'editor.foldAllExcept': 'mod+k mod+-',
   'editor.unfoldAllExcept': 'mod+k mod+=',
   'editor.createFoldingRangeFromSelection': 'mod+k mod+,',
@@ -41,7 +41,7 @@ const EXPECTED: Record<string, string> = {
   cursorWordEndRight: 'mod+arrowright',
   deleteWordLeft: 'mod+backspace',
   deleteWordRight: 'mod+delete',
-};
+} as const;
 
 /** Shared cursor keys keep their shell meaning off-editor. */
 const WHEN_CLAUSES: Record<string, string> = Object.fromEntries(

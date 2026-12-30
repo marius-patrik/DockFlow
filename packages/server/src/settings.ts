@@ -6,6 +6,13 @@ import {
 import { launchPickerEntries } from '@dockflow/client/lib/launch-picker-entries';
 import { parseLaunchFile } from '@dockflow/client/lib/parse-launch-file';
 import { resolveLaunch } from '@dockflow/client/lib/resolve-launch';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
+import {
+  clearIgnoredExtensionUpdate,
+  ignoreExtensionUpdate,
+  planExtensionUpdates,
+} from '@dockflow/client/lib/vscode-extension-updates';
 import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import { TRPCError } from '@trpc/server';
@@ -27,8 +34,6 @@ import { readWorkspaceSettings } from './settings-rows/read-workspace-settings';
 import { writeUserSettings } from './settings-rows/write-user-settings';
 import { writeWorkspaceSettings } from './settings-rows/write-workspace-settings';
 import { workspaceMembers } from './db/workspace-schema';
-import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
-import { clearIgnoredExtensionUpdate, ignoreExtensionUpdate, planExtensionUpdates } from '@dockflow/client/lib/vscode-extension-updates';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;
 
@@ -326,5 +331,14 @@ export const settingsRouter = t.router({
         customizations: z.record(z.string().max(300), z.unknown()).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionColors(input)),
+    .mutation(({ input }) =>
+      planExtensionColors(
+        omitUndefined({
+          extensions: input.extensions?.map((extension) => omitUndefined(extension)),
+          kind: input.kind,
+          themeName: input.themeName,
+          customizations: input.customizations,
+        }),
+      ),
+    ),
 });

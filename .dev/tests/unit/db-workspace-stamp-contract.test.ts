@@ -370,7 +370,12 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     // PostgreSQL 17+ records under the same name).
     const lines = flip.split('\n').map((line) => line.trim());
     const at = (needle: string) => lines.findIndex((line) => line.includes(needle));
-    const lastAt = (needle: string) => lines.findLastIndex((line) => line.includes(needle));
+    const lastAt = (needle: string) => {
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i]?.includes(needle)) return i;
+      }
+      return -1;
+    };
     expect(at('insert into workspaces')).toBeGreaterThanOrEqual(0);
     expect(at('insert into workspaces')).toBeLessThan(at('RAISE EXCEPTION'));
     expect(lastAt('RAISE EXCEPTION')).toBeLessThan(at('ALTER TABLE'));

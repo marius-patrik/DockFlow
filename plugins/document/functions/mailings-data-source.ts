@@ -256,7 +256,10 @@ export interface ReopenMergeDecision {
  */
 export function reopenMergeDocument(
   value: unknown,
-  options: { sourceAvailable?: boolean; currentTable?: RecipientTable } = {},
+  options: {
+    sourceAvailable?: boolean | undefined;
+    currentTable?: RecipientTable | undefined;
+  } = {},
 ): ReopenMergeDecision {
   const link = normalizeMergeDataSourceLink(value);
   if (!link)
@@ -333,7 +336,11 @@ export interface RelinkResult extends MergeLinkResult {
  * whose target field still exists and auto-matching the rest. */
 export function relinkMergeDataSource(
   value: unknown,
-  next: { sourceKind?: RecipientSourceKind; fileName?: string; table: RecipientTable },
+  next: {
+    sourceKind?: RecipientSourceKind | undefined;
+    fileName?: string | undefined;
+    table: RecipientTable;
+  },
 ): RelinkResult {
   const link = normalizeMergeDataSourceLink(value);
   if (!link)
