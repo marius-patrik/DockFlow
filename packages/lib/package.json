@@ -290,6 +290,14 @@
       "types": "./src/with-content-keys.ts",
       "default": "./src/with-content-keys.ts"
     },
+    "./editor-status": {
+      "types": "./src/editor-status.ts",
+      "default": "./src/editor-status.ts"
+    },
+    "./locale-text/*": {
+      "types": "./src/locale-text/*.ts",
+      "default": "./src/locale-text/*.ts"
+    },
     "./workbench-options/*": {
       "types": "./src/workbench-options/*.ts",
       "default": "./src/workbench-options/*.ts"

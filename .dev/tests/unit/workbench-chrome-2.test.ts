@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { resolveEditorActionsLocation } from '@dockflow/lib/workbench-options/resolve-settings-batch3';
+import { resolveShowTabs as resolveEditorShowTabs } from '@dockflow/lib/workbench-options/resolve-show-tabs';
+import { resolveTitleBarStyle } from '@dockflow/plugin-preferences/functions/resolve-title-bar-style';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
-import { resolveShowTabs as resolveEditorShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
-import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import type { SettingField } from '../../../packages/client/src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import schemaJsonYaml from '../../../settings.yaml';

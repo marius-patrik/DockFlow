@@ -71,6 +71,7 @@
         "@dockflow/plugin-keychain": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
+        "@dockflow/plugin-preferences": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@dockflow/plugin-terminal": "workspace:*",
@@ -362,6 +363,13 @@
         "@dockflow/lib": "workspace:*",
       },
     },
+    "plugins/preferences": {
+      "name": "@dockflow/plugin-preferences",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+      },
+    },
     "plugins/sheet": {
       "name": "@dockflow/plugin-sheet",
       "version": "0.1.6241",
@@ -585,6 +593,8 @@
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
 
     "@dockflow/plugin-pcb": ["@dockflow/plugin-pcb@workspace:plugins/pcb"],
+
+    "@dockflow/plugin-preferences": ["@dockflow/plugin-preferences@workspace:plugins/preferences"],
 
     "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
 

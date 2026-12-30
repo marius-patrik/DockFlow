@@ -97,6 +97,8 @@ const KeychainShareRedeemHost = lazy(() =>
   })),
 );
 
+import { preferredProfileForScheme } from '@dockflow/plugin-preferences/functions/preferred-profile-for-scheme';
+import { resolveSecondarySidebarDefaultVisibility } from '@dockflow/plugin-preferences/functions/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@dockflow/server/trpc';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent } from '@/lib/keybindings';
@@ -149,8 +151,6 @@ import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
-import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
-import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { useAppStore } from '@/store/app-store';
 
 function DockflowShell() {

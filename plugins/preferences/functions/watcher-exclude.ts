@@ -1,4 +1,7 @@
-import { isExcludedPath, parseFilesExclude } from './match-files-exclude';
+import {
+  isExcludedPath,
+  parseFilesExclude,
+} from '@dockflow/lib/workbench-options/match-files-exclude';
 
 /**
  * `files.watcherExclude`: a watch broadcast invalidates queries unless

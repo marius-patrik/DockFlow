@@ -1,9 +1,19 @@
 import { ChunkedRows } from '@/components/ChunkedRows';
 import { Button } from '@/components/ui/button';
+
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
  */
 
+import { isExcludedPath } from '@dockflow/lib/workbench-options/match-files-exclude';
+import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
+import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
+import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
+import type { TreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import {
+  type resolveExplorerSortOrder,
+  sortExplorerEntries,
+} from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
@@ -20,15 +30,6 @@ import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
-import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
-import { isExcludedPath } from '@/lib/workbench-options/match-files-exclude';
-import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';
-import type { FileNestingPattern } from '@/lib/workbench-options/parse-file-nesting-patterns';
-import type { TreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
-import {
-  type resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@/lib/workbench-options/sort-explorer-entries';
 import {
   type FileEntry,
   GIT_DECORATION_COLORS,

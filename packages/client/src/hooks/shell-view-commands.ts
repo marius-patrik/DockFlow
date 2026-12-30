@@ -2,6 +2,7 @@
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */
 
+import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
@@ -47,7 +48,6 @@ import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =

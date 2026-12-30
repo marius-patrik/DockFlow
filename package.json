@@ -21,7 +21,8 @@
     "plugins/vector",
     "plugins/pcb",
     "plugins/keychain",
-    "plugins/3d"
+    "plugins/3d",
+    "plugins/preferences"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

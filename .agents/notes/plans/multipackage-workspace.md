@@ -186,7 +186,16 @@ service-keys/sharing functions. Client keychain inventory
 (111 files) into `plugins/3d` (`@dockflow/plugin-3d`) importing
 `@dockflow/lib/...` directly; blender components + Blender panels
 stay in client importing the plugin functions, and server imports
-the scene functions. Client 3d inventory 156 → 45. Issue #319.
+the scene functions. Client 3d inventory 156 → 45. Preferences
+functions tranche (2026-12-30) moved lib/workbench-options
+(24 files) into `plugins/preferences`
+(`@dockflow/plugin-preferences`) importing `@dockflow/lib/...`
+directly; the seven workbench-options shims are deleted with
+consumers on the `@dockflow/lib/workbench-options/...` originals,
+editor-status + locale-text/compare-locale-text moved into
+`packages/lib` as shared, and the settings components +
+SettingsPanel stay in client for the typed-host tranche. Client
+preferences inventory 53 → 22. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

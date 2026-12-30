@@ -1,3 +1,19 @@
+import {
+  isExcludedPath,
+  parseFilesExclude,
+} from '@dockflow/lib/workbench-options/match-files-exclude';
+import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
+import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
+import { keyboardNavMatch } from '@dockflow/plugin-preferences/functions/keyboard-nav-match';
+import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
+import { parseFileNestingPatterns } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
+import { resolveIncrementalNaming } from '@dockflow/plugin-preferences/functions/resolve-incremental-naming';
+import { resolveListKeyboardNavigation } from '@dockflow/plugin-preferences/functions/resolve-list-keyboard-navigation';
+import { resolveTreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import {
+  resolveExplorerSortOrder,
+  sortExplorerEntries,
+} from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
@@ -59,19 +75,6 @@ import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
-import { incrementalName } from '@/lib/workbench-options/incremental-name';
-import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
-import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
-import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';
-import { parseFileNestingPatterns } from '@/lib/workbench-options/parse-file-nesting-patterns';
-import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
-import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
-import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
-import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
-import {
-  resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 import { ChunkedRows } from './ChunkedRows';
 import { FileTreeDialog } from './FileTreeDialog';

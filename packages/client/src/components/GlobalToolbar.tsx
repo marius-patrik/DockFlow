@@ -1,3 +1,4 @@
+import { resolveEditorActionsLocation } from '@dockflow/lib/workbench-options/resolve-settings-batch3';
 import { ChevronDown, CircleHelp, Ellipsis } from 'lucide-react';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +30,6 @@ import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-too
 import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
 import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';
 import { toggleToolbarActionHidden } from '@/lib/toolbar-customisation/toggle-toolbar-action-hidden';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
 import { useAppStore } from '@/store/app-store';
 
 /**

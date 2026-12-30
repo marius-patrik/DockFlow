@@ -6,7 +6,7 @@
  * Dockflow's tree has no file nesting yet, so folders still sort
  * first; the value is accepted so profiles can carry it.
  */
-import { compareLocaleText } from '../locale-text/compare-locale-text';
+import { compareLocaleText } from '@dockflow/lib/locale-text/compare-locale-text';
 
 export interface ExplorerEntryLike {
   name: string;

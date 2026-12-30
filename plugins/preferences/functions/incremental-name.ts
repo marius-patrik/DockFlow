@@ -1,4 +1,4 @@
-import { uniqueName } from '@/lib/smart-defaults/unique-name';
+import { uniqueName } from '@dockflow/lib/smart-defaults/unique-name';
 
 /**
  * Simple incremental naming prefill for the Explorer create dialog

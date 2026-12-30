@@ -1,4 +1,4 @@
-import { EDITOR_ENCODINGS, type EditorEncoding } from '@/lib/editor-status';
+import { EDITOR_ENCODINGS, type EditorEncoding } from '@dockflow/lib/editor-status';
 
 /**
  * `files.encoding` (.agents/notes/plans/vscode-settings-batch2.md): the default

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
+import { resolveIncrementalNaming } from '@dockflow/plugin-preferences/functions/resolve-incremental-naming';
+import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
+import { resolveTreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 import type { SettingField } from '@/lib/settings';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { incrementalName } from '@/lib/workbench-options/incremental-name';
-import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
-import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
-import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import { readSourceWithParts } from './read-source-with-parts';
 
 const KEYS = [

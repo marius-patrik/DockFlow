@@ -1,3 +1,4 @@
+import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -17,7 +18,6 @@ import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
 import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
-import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import { useAppStore } from '@/store/app-store';
 
 /**

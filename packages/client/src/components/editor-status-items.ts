@@ -8,7 +8,7 @@ import {
   encodingLabel,
   indentationLabel,
   languageDisplayName,
-} from '@/lib/editor-status';
+} from '@dockflow/lib/editor-status';
 import { updateSettingsValues } from '@/lib/settings';
 import type { ToolbarStatusItem } from '@/lib/toolbar';
 

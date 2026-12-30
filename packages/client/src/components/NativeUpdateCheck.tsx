@@ -1,3 +1,4 @@
+import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
@@ -17,7 +18,6 @@ import { restoreMigrationSnapshot } from '@/lib/native-update/restore-migration-
 import { rollbackOffer } from '@/lib/native-update/rollback-offer';
 import { rolloutVerdict } from '@/lib/native-update/rollout-verdict';
 import { useSetting } from '@/lib/settings';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
 
 /**
  * Signed auto-update offer (TODO 111): native shell checks the

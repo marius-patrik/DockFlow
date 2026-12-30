@@ -218,6 +218,10 @@
     "plugins/3d": {
       "entry": ["functions/*.ts"],
       "project": ["functions/**/*.ts"]
+    },
+    "plugins/preferences": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

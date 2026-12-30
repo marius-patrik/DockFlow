@@ -7,11 +7,12 @@
  * imported lazily so web bundles never pay for it. Deps injectable
  * for tests, same pattern as `detectShellKind`.
  */
-import { detectShellKind, type ShellKind } from '@/lib/detect-shell-kind';
+
 import {
   resolveUpdateChannel,
   type UpdateChannel,
-} from '@/lib/workbench-options/resolve-settings-batch4';
+} from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import { detectShellKind, type ShellKind } from '@/lib/detect-shell-kind';
 
 export interface NativeUpdate {
   channel: Exclude<UpdateChannel, 'none'>;

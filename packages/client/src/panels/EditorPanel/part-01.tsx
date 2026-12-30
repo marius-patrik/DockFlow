@@ -1,8 +1,33 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import {
+  type CursorState,
+  type EditorEncoding,
+  formatCursor,
+  parseLanguageOverrides,
+  resolveEditorLanguage,
+} from '@dockflow/lib/editor-status';
 import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
 import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
+import {
+  applyFileSaveOptions,
+  resolveFileSaveOptions,
+} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
+import {
+  hotExitEnabled,
+  hotExitRestore,
+  hotExitStorageKey,
+  legacyHotExitStorageKey,
+  serializeHotExitDraft,
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+import {
+  associatedLanguage,
+  parseFileAssociations as parseFileAssociationsText,
+} from '@dockflow/plugin-preferences/functions/match-file-associations';
+import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
+import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
@@ -16,13 +41,6 @@ import { useSession } from '@/lib/auth-client';
 import { externalChangeState } from '@/lib/editor/external-change-state';
 import { registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
-import {
-  type CursorState,
-  type EditorEncoding,
-  formatCursor,
-  parseLanguageOverrides,
-  resolveEditorLanguage,
-} from '@/lib/editor-status';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { editorPanelId } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -42,24 +60,6 @@ import {
 } from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@/lib/workbench-options/apply-file-save-options';
-import { associatedLanguage as associatedLanguageGlob } from '@/lib/workbench-options/associated-language';
-import {
-  hotExitEnabled,
-  hotExitRestore,
-  hotExitStorageKey,
-  legacyHotExitStorageKey,
-  serializeHotExitDraft,
-} from '@/lib/workbench-options/hot-exit-draft';
-import {
-  associatedLanguage,
-  parseFileAssociations as parseFileAssociationsText,
-} from '@/lib/workbench-options/match-file-associations';
-import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 

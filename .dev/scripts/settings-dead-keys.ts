@@ -53,7 +53,7 @@ export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
   'packages/client/src/lib/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',
   'packages/client/src/lib/editor-options/editor-setting-keys.ts',
-  'packages/client/src/lib/workbench-options/workspace-setting-keys.ts',
+  'plugins/preferences/functions/workspace-setting-keys.ts',
   'packages/lib/src/theme-stack.ts',
   'packages/lib/src/setting-key-aliases.ts',
   'packages/lib/src/migrate-setting-keys.ts',
@@ -235,6 +235,7 @@ export function loadAllowlist(root: string): DeadKeyEntry[] {
 export function collectSourceFiles(root: string): SourceFile[] {
   return globSync('{packages/{client,lib,server}/src,plugins}/**/*.{ts,tsx}', { cwd: root })
     .filter((file) => !isNonConsumptionFile(file))
+    .filter((file) => !file.includes('node_modules/') && !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }
 

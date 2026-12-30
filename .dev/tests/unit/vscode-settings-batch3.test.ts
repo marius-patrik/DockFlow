@@ -1,7 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,
@@ -10,8 +7,11 @@ import {
   resolvePanelAlignment,
   resolvePreferredThemeName,
   resolveTerminalTabsEnabled,
-} from '@/lib/workbench-options/resolve-settings-batch3';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+} from '@dockflow/lib/workbench-options/resolve-settings-batch3';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import schemaYaml from '../../../settings.yaml';
 
 const schema = parseYaml<{

@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { EDITOR_LANGUAGES } from '@/lib/editor-status';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { EDITOR_LANGUAGES } from '@dockflow/lib/editor-status';
 
 /**
  * `files.associations` glob -> language mapping for the editor

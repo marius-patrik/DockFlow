@@ -1,5 +1,6 @@
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import { untitledStorageKey } from '@dockflow/plugin-preferences/functions/untitled-storage-key';
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
@@ -38,7 +39,6 @@ import { useSetting } from '@/lib/settings';
 import { registerSnippetCompletions } from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { untitledStorageKey } from '@/lib/workbench-options/untitled-storage-key';
 import { useAppStore } from '@/store/app-store';
 import {
   publishEditorActions,

@@ -10,7 +10,7 @@ import {
   nextTabSize,
   parseLanguageOverrides,
   resolveEditorLanguage,
-} from '../../../packages/client/src/lib/editor-status';
+} from '@dockflow/lib/editor-status';
 
 describe('editor status helpers', () => {
   test('cursor readout with and without selection', () => {

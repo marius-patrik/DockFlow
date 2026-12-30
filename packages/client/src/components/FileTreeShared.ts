@@ -1,8 +1,11 @@
 /**
  * Shared file-tree types and helpers (entries, dialog state, drag-and-drop wiring, nesting). Split from FileTree.tsx.
  */
-import { type NestedEntry, nestFileEntries } from '@/lib/workbench-options/nest-file-entries';
-import type { FileNestingPattern } from '@/lib/workbench-options/parse-file-nesting-patterns';
+import {
+  type NestedEntry,
+  nestFileEntries,
+} from '@dockflow/plugin-preferences/functions/nest-file-entries';
+import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
 
 /** Git decoration letter → dedicated theme var (§29 batch 3). */
 export const GIT_DECORATION_COLORS: Record<string, string> = {

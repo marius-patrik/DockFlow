@@ -1,4 +1,4 @@
-import { isExcludedPath } from './match-files-exclude';
+import { isExcludedPath } from '@dockflow/lib/workbench-options/match-files-exclude';
 import type { FileAssociation } from './parse-file-associations';
 
 /**
