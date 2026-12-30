@@ -31,7 +31,7 @@ export const diagramsRouter = t.router({
       .select()
       .from(diagrams)
       .where(eq(diagrams.userId, ctx.session.user.id))
-      .orderBy(desc(diagrams.updatedAt));
+      .orderBy(desc(diagrams.updatedAt), desc(diagrams.id));
     return rows.map(toClient);
   }),
   get: protectedProcedure

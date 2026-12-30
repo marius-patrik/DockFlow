@@ -10,7 +10,7 @@ import {
   type SmartPlaylistRules,
 } from '@dockflow/client/lib/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure, requireDb } from '../procedure';
@@ -27,7 +27,7 @@ export const musicPlaylistProcedures = {
       .select()
       .from(musicPlaylists)
       .where(eq(musicPlaylists.userId, ctx.session.user.id))
-      .orderBy(musicPlaylists.createdAt);
+      .orderBy(asc(musicPlaylists.createdAt), asc(musicPlaylists.id));
     const visible = rows
       .map((row) => ({ ...row, details: normalizePlaylistDetails(row.details) }))
       .filter((row) => !row.details.deletedAt);

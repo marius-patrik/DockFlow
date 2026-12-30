@@ -156,7 +156,7 @@ export const illustratorRouter = t.router({
       .select()
       .from(illustratorDocuments)
       .where(eq(illustratorDocuments.userId, ctx.session.user.id))
-      .orderBy(desc(illustratorDocuments.updatedAt));
+      .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id));
     return rows.map(toClient);
   }),
   create: protectedProcedure

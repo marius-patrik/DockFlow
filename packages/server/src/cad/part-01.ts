@@ -92,7 +92,7 @@ export const cadProceduresPart01 = {
       .select()
       .from(cadDesigns)
       .where(eq(cadDesigns.userId, ctx.session.user.id))
-      .orderBy(desc(cadDesigns.updatedAt));
+      .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
     return rows
       .filter(
         (row) =>

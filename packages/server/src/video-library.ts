@@ -188,7 +188,7 @@ export const videoLibraryProcedures = {
       .select()
       .from(videoLibraryItems)
       .where(eq(videoLibraryItems.userId, ctx.session.user.id))
-      .orderBy(desc(videoLibraryItems.lastPlayedAt));
+      .orderBy(desc(videoLibraryItems.lastPlayedAt), desc(videoLibraryItems.id));
     return rows.filter((r) => r.positionSec > 30 && !r.watched && !r.missing).slice(0, 24);
   }),
   libraryUpdate: protectedProcedure

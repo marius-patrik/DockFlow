@@ -118,7 +118,7 @@ export const sheetRouter = t.router({
       })
       .from(sheetWorkbooks)
       .where(eq(sheetWorkbooks.userId, ctx.session.user.id))
-      .orderBy(desc(sheetWorkbooks.updatedAt));
+      .orderBy(desc(sheetWorkbooks.updatedAt), desc(sheetWorkbooks.id));
     return rows.map((r) => ({
       ...r,
       createdAt: r.createdAt.toISOString(),

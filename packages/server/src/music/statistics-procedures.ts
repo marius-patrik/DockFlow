@@ -28,7 +28,7 @@ export const musicStatisticsProcedures = {
           .select()
           .from(musicHistory)
           .where(eq(musicHistory.userId, ctx.session.user.id))
-          .orderBy(desc(musicHistory.playedAt))
+          .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
           .limit(20000),
       ]);
       const scoped = filterMusicHistory(history, { period });

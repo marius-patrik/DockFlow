@@ -40,7 +40,7 @@ export const musicLibraryProcedures = {
       .select()
       .from(musicTracks)
       .where(eq(musicTracks.userId, ctx.session.user.id))
-      .orderBy(desc(musicTracks.createdAt))
+      .orderBy(desc(musicTracks.createdAt), desc(musicTracks.id))
       .limit(1000);
   }),
   addToLibrary: protectedProcedure.input(trackInput).mutation(async ({ ctx, input }) => {

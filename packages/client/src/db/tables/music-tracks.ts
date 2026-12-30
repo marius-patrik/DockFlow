@@ -21,6 +21,24 @@ import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-colu
 
 /** Music library tracks (.agents/notes/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
+/** Closed provenance set for `music_tracks.source` (database.md §14):
+ *  every writer names one of these; the CHECK below mirrors it. */
+export const MUSIC_TRACK_SOURCES = [
+  'catalogue',
+  'upload',
+  'scan',
+  'workspace',
+  'ssh-host',
+  'client-device',
+  'creation',
+  'shared',
+  'backup-restore',
+  'magnet',
+  'youtube',
+  'http',
+] as const;
+export type MusicTrackSource = (typeof MUSIC_TRACK_SOURCES)[number];
+
 export const musicTracks = pgTable(
   'music_tracks',
   {
@@ -88,6 +106,10 @@ export const musicTracks = pgTable(
       table.createdAt,
     ),
     check('music_tracks_residency', sql`${table.residency} in ('client', 'server', 'remote')`),
+    check(
+      'music_tracks_source',
+      sql`${table.source} in ('catalogue', 'upload', 'scan', 'workspace', 'ssh-host', 'client-device', 'creation', 'shared', 'backup-restore', 'magnet', 'youtube', 'http')`,
+    ),
     check(
       'music_tracks_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

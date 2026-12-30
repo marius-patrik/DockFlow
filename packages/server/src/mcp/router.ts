@@ -30,7 +30,7 @@ export const mcpRouter = t.router({
       .select()
       .from(mcpTokens)
       .where(eq(mcpTokens.userId, ctx.session.user.id))
-      .orderBy(desc(mcpTokens.createdAt));
+      .orderBy(desc(mcpTokens.createdAt), desc(mcpTokens.id));
     return rows.map((row) => ({
       id: row.id,
       name: row.name,

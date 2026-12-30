@@ -52,7 +52,7 @@ export const musicAcquisitionProcedures = {
       .select()
       .from(musicAcquisitions)
       .where(eq(musicAcquisitions.userId, ctx.session.user.id))
-      .orderBy(desc(musicAcquisitions.createdAt))
+      .orderBy(desc(musicAcquisitions.createdAt), desc(musicAcquisitions.id))
       .limit(50);
   }),
 
