@@ -14,7 +14,7 @@ Measure and report real numbers; a nonzero count is a TODO item.
 | --- | ---: | --- |
 | `packages/client/src/components/database/rows-tab.tsx` | 1335 | Row grid / cell editors / toolbar contributions |
 | `packages/client/src/components/FileTree.tsx` | 1088 | Tree rows / drag-drop / context actions |
-| `packages/client/src/panels/TerminalPanel.tsx` | 1025 | Session tabs / xterm wiring / contributions |
+| `plugins/terminal/components/TerminalPanel.tsx` | 1028 | Session tabs / xterm wiring / contributions |
 | `packages/client/src/panels/FlowPanel/part-01.tsx` | 949 | Node/edge components, inspector |
 | `packages/client/src/panels/BrowserPanel.tsx` | 919 | Tab strip / nav contributions / find bar |
 | `packages/client/src/panels/GitPanel/part-02.tsx` | 890 | Change list / diff / commit form |

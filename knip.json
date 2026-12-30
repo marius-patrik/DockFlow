@@ -128,7 +128,9 @@
         "src/perf/*.ts",
         "src/app-search-input-visible.ts",
         "src/resolve-app-search-inputs.ts",
-        "src/use-app-search-input.ts"
+        "src/use-app-search-input.ts",
+        "src/close-socket-quietly.ts",
+        "src/terminal-sessions/*.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -172,6 +174,10 @@
         "functions/editor-breadcrumb-segments.ts",
         "functions/filter-problem-files.ts"
       ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/terminal": {
+      "entry": ["components/TerminalPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

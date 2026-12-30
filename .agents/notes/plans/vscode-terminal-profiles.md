@@ -51,7 +51,7 @@ The terminal WebSocket gains two optional query params beside `shell`:
 
 When `terminal.shellIntegration` is on, the panel registers xterm OSC
 handlers for 633 and 7. A pure state machine
-(`packages/client/src/lib/terminal-profiles/shell-integration-state.ts`) folds events
+(`plugins/terminal/functions/shell-integration-state.ts`) folds events
 into `{ cwd, lastExitCode, promptSeen }`: the first `D` before any
 prompt is ignored (no command ran yet), `P;Cwd=` and OSC 7
 (`file://host/path`, percent-decoded) set cwd. The panel shows a

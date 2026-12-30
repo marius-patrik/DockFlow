@@ -102,7 +102,18 @@ moved the editor breadcrumbs + external-change banner and the
 breadcrumb-segment function into `plugins/code`, with Explorer
 reveal and the shell-owned file/folder icons reaching the
 breadcrumbs through the same code-host registry (registered before
-the editor file panel loads too). Issue #319.
+the editor file panel loads too); terminal tranche (2026-12-30)
+moved the Terminal panel + command-blocks/history drawers and
+the terminal functions (blocks/history/profiles/scrollback/
+tab-title/bell/find/link/screen-reader) into `plugins/terminal`
+(`@dockflow/plugin-terminal`) importing `@dockflow/lib/...`
+directly, with the shell closure (terminal session-id contract,
+close-socket-quietly) moved into `packages/lib` outright;
+session, imperative translation, background-task notification,
+browser-tab opening and new-session tabs reach the panel through
+a typed terminal-host registry the client registers before the
+panel loads, and resolved theme/active panel come from the lib
+shell host. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

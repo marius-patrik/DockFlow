@@ -394,6 +394,14 @@
       "types": "./src/is-control-character.ts",
       "default": "./src/is-control-character.ts"
     },
+    "./close-socket-quietly": {
+      "types": "./src/close-socket-quietly.ts",
+      "default": "./src/close-socket-quietly.ts"
+    },
+    "./terminal-sessions/*": {
+      "types": "./src/terminal-sessions/*.ts",
+      "default": "./src/terminal-sessions/*.ts"
+    },
     "./package.json": "./package.json",
     "./progress/*": {
       "types": "./src/progress/*.ts",

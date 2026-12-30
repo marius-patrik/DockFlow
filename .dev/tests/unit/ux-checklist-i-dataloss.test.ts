@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { capScrollbackLines } from '@dockflow/plugin-terminal/functions/cap-scrollback-lines';
+import { parseScrollback } from '@dockflow/plugin-terminal/functions/parse-scrollback';
+import { serializeScrollback } from '@dockflow/plugin-terminal/functions/serialize-scrollback';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
-import { capScrollbackLines } from '../../../packages/client/src/lib/terminal-scrollback/cap-scrollback-lines';
-import { parseScrollback } from '../../../packages/client/src/lib/terminal-scrollback/parse-scrollback';
-import { serializeScrollback } from '../../../packages/client/src/lib/terminal-scrollback/serialize-scrollback';
 import {
   hotExitRestore,
   hotExitStorageKey,

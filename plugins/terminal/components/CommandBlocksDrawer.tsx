@@ -1,8 +1,8 @@
+import { Button } from '@dockflow/lib/components/ui/button';
 import { ArrowUpToLine, Copy, FileOutput, Play, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import type { CommandBlock } from '@/lib/terminal-blocks/fold-command-block';
-import { cwdBasename } from '@/lib/terminal-sessions/terminal-tab-title';
+import type { CommandBlock } from '../functions/fold-command-block';
+import { cwdBasename } from '../functions/terminal-tab-title';
 
 /**
  * Command blocks drawer (Terminal UX P2, Warp-style): every finished

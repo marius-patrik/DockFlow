@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
-import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
+import { parseTerminalProfiles } from '@dockflow/plugin-terminal/functions/parse-terminal-profiles';
+import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/resolve-terminal-profile';
 import {
   applyOsc7Cwd,
   applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
-} from '@/lib/terminal-profiles/shell-integration-state';
+} from '@dockflow/plugin-terminal/functions/shell-integration-state';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../../settings.yaml';

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { resolveTerminalFont } from '../../../packages/client/src/lib/terminal-profiles/resolve-terminal-font';
+import { resolveTerminalFont } from '@dockflow/plugin-terminal/functions/resolve-terminal-font';
 import { parseCss } from '../../scripts/css-rules';
 
 const root = path.join(import.meta.dir, '../../..');

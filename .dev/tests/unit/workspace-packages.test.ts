@@ -38,6 +38,7 @@ describe('workspace packages', () => {
       'plugins/image',
       'plugins/vector',
       'plugins/code',
+      'plugins/terminal',
     ]);
     // Parsed TOML: section -> key -> value.
     const bunfig: Record<string, Record<string, string>> = {};

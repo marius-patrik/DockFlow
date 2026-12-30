@@ -482,17 +482,8 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--terminal-padding-y': [
-    {
-      area: 'client',
-      count: 1,
-    },
-  ],
   '--testing-icon-errored': [
-    {
       area: 'index.css',
-      count: 1,
-    },
-  ],
   '--testing-icon-failed': [
     {
       area: 'index.css',
@@ -735,6 +726,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--tooltip-shadow': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--transient-border-style': [
+    {
+      area: 'index.css',
+      count: 3,
     },
   ],
 };

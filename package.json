@@ -13,6 +13,8 @@
     "plugins/image",
     "plugins/vector",
     "plugins/code"
+    "plugins/code",
+    "plugins/terminal"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

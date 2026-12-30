@@ -1,4 +1,4 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
 
 /** Account-scoped: command history never crosses an account switch. */
 export function commandHistoryStorageKey(userId?: string | null): string {
