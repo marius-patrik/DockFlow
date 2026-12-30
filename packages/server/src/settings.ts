@@ -14,6 +14,11 @@ import {
   parseExtensionsQuery,
   resolveRecommendations,
 } from '@dockflow/client/lib/vscode-extensions';
+import {
+  clearIgnoredExtensionUpdate,
+  ignoreExtensionUpdate,
+  planExtensionUpdates,
+} from '@dockflow/client/lib/vscode-extension-updates';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -146,6 +151,55 @@ export const settingsRouter = t.router({
           console.error('[cache] invalidation notify failed:', error);
         });
       return { updatedAt: updatedAt.toISOString(), version: saved.version };
+    }),
+  /**
+   * VS Code extension updates (parity §14, PLAN row 49): plan
+   * auto-update / Update All / ignored updates from installed and
+   * latest version data, optionally recording or clearing an
+   * ignored version first. Pure computation; no extension host,
+   * nothing downloads or installs.
+   */
+  extensionsUpdatePlan: protectedProcedure
+    .input(
+      z.object({
+        candidates: z
+          .array(
+            z.object({
+              id: z.string().max(200),
+              installedVersion: z.string().max(100),
+              latestStableVersion: z.string().max(100).optional(),
+              latestPrereleaseVersion: z.string().max(100).optional(),
+              prereleaseOptIn: z.boolean().optional(),
+              enabled: z.boolean().optional(),
+              builtin: z.boolean().optional(),
+            }),
+          )
+          .max(1000),
+        autoUpdate: z.union([z.string().max(50), z.boolean()]).optional(),
+        ignoredVersions: z.record(z.string().max(200), z.string().max(100)).optional(),
+        ignore: z.object({ id: z.string().max(200), version: z.string().max(100) }).optional(),
+        clearIgnore: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      let ignoredVersions = input.ignoredVersions ?? {};
+      let issues: ReturnType<typeof ignoreExtensionUpdate>['issues'] = [];
+      if (input.ignore) {
+        const next = ignoreExtensionUpdate(ignoredVersions, input.ignore.id, input.ignore.version);
+        ignoredVersions = next.ignoredVersions;
+        issues = next.issues;
+      }
+      if (input.clearIgnore) {
+        ignoredVersions = clearIgnoredExtensionUpdate(ignoredVersions, input.clearIgnore);
+      }
+      return {
+        issues,
+        ignoredVersions,
+        plan: planExtensionUpdates(input.candidates, {
+          autoUpdate: input.autoUpdate,
+          ignoredVersions,
+        }),
+      };
     }),
   /**
    * Debug launch configurations (VS Code parity §12, PLAN 80):
