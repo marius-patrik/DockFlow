@@ -48,6 +48,12 @@ export interface ThemeLayerDoc {
   kind: ThemeLayerKind;
   label: string;
   settings: Record<string, unknown>;
+  /** Layout layers only (PLAN 27): explicit declarative root tree. */
+  root?: unknown;
+  /** Layout layers only: subtree replacements by node id over the parent. */
+  patch?: Record<string, unknown> | undefined;
+  /** Layout layers only: nodes kept out of the tree for restore. */
+  detached?: unknown;
 }
 
 export interface ProfileManifest {
