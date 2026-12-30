@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { importDxf } from '../../../packages/client/src/lib/illustrator/formats';
+import { importDxf } from '@dockflow/plugin-vector/functions/illustrator/formats';
 import {
   convertDwgToDxf,
   DwgConvertError,

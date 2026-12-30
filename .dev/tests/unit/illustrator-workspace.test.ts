@@ -6,7 +6,7 @@ import {
   resetWorkspace,
   saveCustomWorkspace,
   WORKSPACE_PRESETS,
-} from '../../../packages/client/src/lib/illustrator/workspace';
+} from '@dockflow/plugin-vector/functions/illustrator/workspace';
 
 describe('illustrator workspace engine', () => {
   test('reset returns the named preset, unknown ids fall back to Essentials', () => {

@@ -13,7 +13,7 @@ import {
   rgbaStats,
   type StackLayer,
   searchLayersCases,
-} from '../../../packages/client/src/lib/image-layers';
+} from '@dockflow/plugin-image/functions/image-layers';
 
 const solid = (w: number, h: number, c: [number, number, number, number]) => makeRgba(w, h, c);
 

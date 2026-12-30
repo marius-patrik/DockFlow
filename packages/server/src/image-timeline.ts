@@ -11,7 +11,7 @@ import {
   parseVisibilityValue,
   timelineDurationSec,
   workAreaFrames,
-} from '@dockflow/client/lib/image-timeline';
+} from '@dockflow/plugin-image/functions/image-timeline';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument, type ImageLayer } from './image-core';
 import { encodePng } from './image-raw';

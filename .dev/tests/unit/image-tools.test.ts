@@ -17,7 +17,7 @@ import {
   verifyTool,
   verifyToolInventory,
   viewTransform,
-} from '../../../packages/client/src/lib/image-tools';
+} from '@dockflow/plugin-image/functions/image-tools';
 
 const count = (m: Uint8Array) => m.reduce((n, v) => n + (v ? 1 : 0), 0);
 

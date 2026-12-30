@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { parseAcbSwatchLibrary } from '../../../packages/client/src/lib/illustrator/acb-swatch-library';
-import { parseAcoSwatchLibrary } from '../../../packages/client/src/lib/illustrator/aco-swatch-library';
+import { parseAcbSwatchLibrary } from '@dockflow/plugin-vector/functions/illustrator/acb-swatch-library';
+import { parseAcoSwatchLibrary } from '@dockflow/plugin-vector/functions/illustrator/aco-swatch-library';
 import {
   importAcbSwatchLibrary,
   importAcoSwatchLibrary,
-} from '../../../packages/client/src/lib/illustrator/colour-system';
-import { importColourBook } from '../../../packages/client/src/lib/illustrator/import-ase-colour-book';
-import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/colour-system';
+import { importColourBook } from '@dockflow/plugin-vector/functions/illustrator/import-ase-colour-book';
+import { createDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 
 /** Build a minimal .acb colour book in memory (no licensed data). */
 function acbString(text: string): Uint8Array {

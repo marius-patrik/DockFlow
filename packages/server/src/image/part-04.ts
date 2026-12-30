@@ -6,7 +6,7 @@ import {
   polygonAreaPx,
   polygonPerimeterPx,
   toLogical,
-} from '@dockflow/client/lib/image-analysis';
+} from '@dockflow/plugin-image/functions/image-analysis';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { historyBrushStroke, measureSelection, samplerReadouts } from '../image-analysis';

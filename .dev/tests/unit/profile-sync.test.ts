@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { parseIllustratorWorkspaceSettings } from '@dockflow/plugin-vector/functions/illustrator/workspace-settings';
 import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
 import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
 import { parseBlenderLayoutSettings } from '@/lib/blender/layout-settings';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import { parseBlenderWorkspaceLayout } from '@/lib/blender/workspace-layout-settings';
 import { defaultWorkspaces, restoreLayout, serializeLayout } from '@/lib/blender/workspaces';
-import { parseIllustratorWorkspaceSettings } from '@/lib/illustrator/workspace-settings';
 import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
 import { parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
 import { mergeSimulationSetups } from '@/lib/kicad/merge-simulation-setups';

@@ -1,4 +1,8 @@
-import { type StackMode, stackModeValue, stackMoments } from '@dockflow/client/lib/image-analysis';
+import {
+  type StackMode,
+  stackModeValue,
+  stackMoments,
+} from '@dockflow/plugin-image/functions/image-analysis';
 import type { ImageLayer } from '../image-core';
 import { clamp255, decodeLayer, encodePng } from '../image-raw';
 

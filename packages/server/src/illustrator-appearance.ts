@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   allGraphicStyles,
   appearanceRows,
@@ -23,14 +24,13 @@ import {
   setAppearanceTarget,
   setDefaultAppearance,
   setGraphicStyleOptions,
-} from '@dockflow/client/lib/illustrator/appearance-stack';
+} from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
 import {
   type Appearance,
   normalizeAppearance,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

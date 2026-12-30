@@ -9,14 +9,14 @@ import {
   selectionOverlay,
   snappedMoveDelta,
   toggleAnchorRefs,
-} from '../../../packages/client/src/lib/illustrator/direct-selection';
+} from '@dockflow/plugin-vector/functions/illustrator/direct-selection';
 import {
   createDocument,
   defaultAppearance,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { moveAnchors } from '../../../packages/client/src/lib/illustrator/selection';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/selection';
 
 const curve = (id: string, dx = 0, dy = 0): VectorNode => ({
   kind: 'path',

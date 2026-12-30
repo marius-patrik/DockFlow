@@ -48,7 +48,7 @@ import {
   thresholdValue,
   variationsStep,
   vibrance,
-} from '@dockflow/client/lib/image-adjustments';
+} from '@dockflow/plugin-image/functions/image-adjustments';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 

@@ -14,6 +14,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   type AuthoredProfileId,
   type AuthoredProfileOptions,
@@ -43,8 +44,7 @@ import {
   stripPngIcc,
   type WorkingSpaceId,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-image/functions/image-colour';
 import { convertDocPixels, convertToProfile, type WorkingProfile } from './image-color';
 import type { ImageDocument } from './image-core';
 import { embedJxlIcc, extractJxlIcc, stripJxlIcc } from './image-jxl';

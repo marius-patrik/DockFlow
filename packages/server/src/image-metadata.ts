@@ -28,7 +28,7 @@ import {
   stripJpegMetadata,
   stripPngMetadata,
   verifyProvenanceManifest,
-} from '@dockflow/client/lib/image-metadata';
+} from '@dockflow/plugin-image/functions/image-metadata';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { paintColorAt } from '../../../packages/client/src/lib/illustrator/appearance';
+import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   addFreeformLine,
   addFreeformPoint,
@@ -21,7 +21,7 @@ import {
   sampleMesh,
   setGradientStop,
   updateFreeformPoint,
-} from '../../../packages/client/src/lib/illustrator/gradients';
+} from '@dockflow/plugin-vector/functions/illustrator/gradients';
 import {
   createDocument,
   defaultAppearance,
@@ -31,8 +31,8 @@ import {
   normalizePaint,
   type Swatch,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 
 const bw: GradientPaint = {
   type: 'gradient',

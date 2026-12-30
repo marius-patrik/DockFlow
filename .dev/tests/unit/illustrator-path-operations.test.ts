@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   createDocument,
   defaultAppearance,
   fillItem,
   normalizeDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPathfinderOptions,
   defaultPathfinderOptions,
@@ -22,12 +22,12 @@ import {
   simplifyWithOptions,
   splitIntoGrid,
   trimMarkSubpaths,
-} from '../../../packages/client/src/lib/illustrator/path-operations';
+} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
 import {
   type ClipperLike,
   pathfinder,
   type Ring,
-} from '../../../packages/client/src/lib/illustrator/pathfinder';
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
 // Real Clipper2 WASM, same module the server router loads.
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';

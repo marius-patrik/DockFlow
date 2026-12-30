@@ -3,13 +3,13 @@ import {
   normalizeDocument,
   type StrokeStyle,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   dashRuns,
   flattenSubpath,
   outlineStrokeFull,
   strokePreviewBounds,
-} from '@dockflow/client/lib/illustrator/stroke-system';
+} from '@dockflow/plugin-vector/functions/illustrator/stroke-system';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

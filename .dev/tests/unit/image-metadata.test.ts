@@ -23,7 +23,7 @@ import {
   stripJpegMetadata,
   stripPngMetadata,
   verifyProvenanceManifest,
-} from '../../../packages/client/src/lib/image-metadata';
+} from '@dockflow/plugin-image/functions/image-metadata';
 
 const info = normaliseFileInfo({
   title: 'Žluťoučký & <kůň>',

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { StrokeStyle, Subpath } from '../../../packages/client/src/lib/illustrator/model';
+import type { StrokeStyle, Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   alignedDashPattern,
   arrowheadPolygon,
@@ -8,7 +8,7 @@ import {
   outlineStrokeFull,
   polylineLength,
   strokePreviewBounds,
-} from '../../../packages/client/src/lib/illustrator/stroke-system';
+} from '@dockflow/plugin-vector/functions/illustrator/stroke-system';
 
 const style = (patch: Partial<StrokeStyle> = {}): StrokeStyle => ({
   weight: 4,

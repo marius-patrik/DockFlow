@@ -1,4 +1,4 @@
-import { LENS_PROFILES } from '@dockflow/client/lib/image-raw-panels';
+import { LENS_PROFILES } from '@dockflow/plugin-image/functions/image-raw-panels';
 
 export type WhiteBalancePreset =
   | 'as-shot'

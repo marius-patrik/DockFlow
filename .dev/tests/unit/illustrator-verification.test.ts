@@ -8,7 +8,7 @@ import {
   typeDiff,
   validateLedger,
   visualDiff,
-} from '../../../packages/client/src/lib/illustrator/verification';
+} from '@dockflow/plugin-vector/functions/illustrator/verification';
 
 describe('illustrator verification (§28)', () => {
   test('corpus covers sections and formats', () => {

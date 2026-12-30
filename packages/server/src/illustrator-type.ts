@@ -1,9 +1,10 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   nodeSubpaths,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { leadingOf, resolveTextAttrs } from '@dockflow/client/lib/illustrator/text';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { leadingOf, resolveTextAttrs } from '@dockflow/plugin-vector/functions/illustrator/text';
 import {
   bindTextVariables,
   composeParagraph,
@@ -27,8 +28,7 @@ import {
   typeAreaCells,
   verticalMetrics,
   wrapExclusionSpans,
-} from '@dockflow/client/lib/illustrator/type-system';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/type-system';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

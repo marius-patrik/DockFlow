@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   paintBaseColor,
   usedColors,
-} from '../../../packages/client/src/lib/illustrator/appearance';
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   colorValues,
   colourVariations,
@@ -30,7 +30,7 @@ import {
   setSwatchOptions,
   sortSwatches,
   webSafeHex,
-} from '../../../packages/client/src/lib/illustrator/colour-system';
+} from '@dockflow/plugin-vector/functions/illustrator/colour-system';
 import {
   createDocument,
   fillItem,
@@ -38,7 +38,7 @@ import {
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 
 const rect = (id: string, color: string, x = 0): VectorNode =>
   ({

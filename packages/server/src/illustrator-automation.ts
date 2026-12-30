@@ -1,3 +1,4 @@
+import type { PartialUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   applyDataSet,
   captureDataSet,
@@ -12,7 +13,7 @@ import {
   regenerateGraph,
   runScript,
   transposeGraphData,
-} from '@dockflow/client/lib/illustrator/automation';
+} from '@dockflow/plugin-vector/functions/illustrator/automation';
 import {
   type ActionDef,
   type DimensionSpec,
@@ -22,22 +23,21 @@ import {
   normalizeDocument,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   attachToPlane,
   dimensionArtwork,
   measurePoints,
   PERSPECTIVE_PRESETS,
-} from '@dockflow/client/lib/illustrator/perspective';
-import { exportSvg } from '@dockflow/client/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/perspective';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
   defaultTraceOptions,
   effectivePpi,
   TRACE_PRESETS,
   type TraceOptions,
   tracePixels,
-} from '@dockflow/client/lib/illustrator/trace';
-import type { PartialUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/trace';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

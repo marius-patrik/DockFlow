@@ -3,7 +3,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import sharp from 'sharp';
 import {
   buildIccProfile,
   embedHeicIcc,
@@ -17,7 +16,8 @@ import {
   sniffIccContainer,
   stripHeicIcc,
   stripIccFromContainer,
-} from '../../../packages/client/src/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
+import sharp from 'sharp';
 import {
   exportWithProfile,
   parseProfileFile,

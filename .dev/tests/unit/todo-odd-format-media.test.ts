@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  detectFormat,
+  formatByExtension,
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import { codeProfileFromProfile } from '../../../packages/client/src/lib/code-profile/code-profile-from-profile';
 import { parseCodeProfile } from '../../../packages/client/src/lib/code-profile/parse-code-profile';
 import { profileFromCodeProfile } from '../../../packages/client/src/lib/code-profile/profile-from-code-profile';
 import { serializeCodeProfile } from '../../../packages/client/src/lib/code-profile/serialize-code-profile';
-import {
-  detectFormat,
-  formatByExtension,
-} from '../../../packages/client/src/lib/image-access-formats';
 import {
   generateImageWithProvider,
   imageAiProviderStatus,

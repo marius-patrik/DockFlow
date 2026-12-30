@@ -12,7 +12,7 @@ import {
   placedFileMatrix,
   roundTripDiff,
   summariseImportReport,
-} from '@dockflow/client/lib/illustrator/format-fidelity';
+} from '@dockflow/plugin-vector/functions/illustrator/format-fidelity';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

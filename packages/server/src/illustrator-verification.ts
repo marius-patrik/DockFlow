@@ -9,7 +9,7 @@ import {
   typeDiff,
   validateLedger,
   visualDiff,
-} from '@dockflow/client/lib/illustrator/verification';
+} from '@dockflow/plugin-vector/functions/illustrator/verification';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

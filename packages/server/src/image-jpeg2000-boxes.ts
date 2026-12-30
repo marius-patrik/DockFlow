@@ -17,8 +17,8 @@ import {
   spaceMatrix,
   WORKING_SPACES,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
-import { rgbToCmykInk } from '@dockflow/client/lib/image-prepress';
+} from '@dockflow/plugin-image/functions/image-colour';
+import { rgbToCmykInk } from '@dockflow/plugin-image/functions/image-prepress';
 import { linearToSrgbEncoded } from './image-depth';
 import { srgbToLinear } from './image-hdr';
 

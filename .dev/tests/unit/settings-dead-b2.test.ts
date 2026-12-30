@@ -1,5 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  imageCanvasCursor,
+  imageChecker,
+  imageClampPan,
+  imageShowTooltips,
+  imageUiFontScale,
+  imageZoomFactor,
+} from '@dockflow/plugin-image/functions/image-workspace';
+import {
+  vectorBrightnessFilter,
+  vectorConstrainAngle,
+  vectorGridInFront,
+  vectorGridSpacing,
+  vectorGridSubdivisions,
+  vectorGuideColor,
+  vectorGuideDash,
+  vectorSmartGuideColor,
+  vectorSmartGuidesEnabled,
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
+import {
   blenderDabPressure,
   defaultPreferences as blenderDefaults,
   blenderDragThresholdScale,
@@ -20,26 +40,6 @@ import {
   DEFAULT_CAD_PREFERENCES,
   formatCadLength,
 } from '../../../packages/client/src/lib/cad/customisation';
-import {
-  vectorBrightnessFilter,
-  vectorConstrainAngle,
-  vectorGridInFront,
-  vectorGridSpacing,
-  vectorGridSubdivisions,
-  vectorGuideColor,
-  vectorGuideDash,
-  vectorSmartGuideColor,
-  vectorSmartGuidesEnabled,
-} from '../../../packages/client/src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
-import {
-  imageCanvasCursor,
-  imageChecker,
-  imageClampPan,
-  imageShowTooltips,
-  imageUiFontScale,
-  imageZoomFactor,
-} from '../../../packages/client/src/lib/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,

@@ -11,14 +11,14 @@ import {
   playAction,
   runScript,
   transposeGraphData,
-} from '../../../packages/client/src/lib/illustrator/automation';
+} from '@dockflow/plugin-vector/functions/illustrator/automation';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   attachToPlane,
   dimensionArtwork,
@@ -26,14 +26,14 @@ import {
   perspectiveGridLines,
   planePoint,
   planeQuad,
-} from '../../../packages/client/src/lib/illustrator/perspective';
+} from '@dockflow/plugin-vector/functions/illustrator/perspective';
 import {
   defaultTraceOptions,
   effectivePpi,
   maskBoundaryRings,
   quantizePalette,
   tracePixels,
-} from '../../../packages/client/src/lib/illustrator/trace';
+} from '@dockflow/plugin-vector/functions/illustrator/trace';
 
 function pixels(
   width: number,

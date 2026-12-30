@@ -17,7 +17,7 @@ import {
   formatByExtension,
   normalizeAccessibility,
   type RawImage,
-} from '@dockflow/client/lib/image-access-formats';
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import sharp from 'sharp';
 import {
   compositeFloatLayers,

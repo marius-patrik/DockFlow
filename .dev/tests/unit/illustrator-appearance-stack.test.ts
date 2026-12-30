@@ -5,7 +5,7 @@ import {
   duplicateAppearanceItem,
   moveAppearanceItem,
   removeAppearanceItem,
-} from '../../../packages/client/src/lib/illustrator/appearance';
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   appearanceRows,
   appearanceTarget,
@@ -29,8 +29,8 @@ import {
   setAppearanceTarget,
   setDefaultAppearance,
   setGraphicStyleOptions,
-} from '../../../packages/client/src/lib/illustrator/appearance-stack';
-import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   type Appearance,
   createDocument,
@@ -40,7 +40,7 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 
 const rect = (id: string, x = 0): VectorNode => ({
   kind: 'path',

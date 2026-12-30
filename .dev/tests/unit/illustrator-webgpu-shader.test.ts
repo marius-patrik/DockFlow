@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SHADER } from '@/components/illustrator/webgpu-renderer/part-02';
+import { SHADER } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer/part-02';
 
 /**
  * WGSL reserved words (W3C WGSL §16.2): a module must not contain one

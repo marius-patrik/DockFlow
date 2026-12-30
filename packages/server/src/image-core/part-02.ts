@@ -1,5 +1,5 @@
 /** Part 2 of 4 — split from ../image-core.ts; entry re-exports all parts. */
-import { buildIccProfile, embedPsdIcc } from '@dockflow/client/lib/image-colour';
+import { buildIccProfile, embedPsdIcc } from '@dockflow/plugin-image/functions/image-colour';
 import { type Layer as PsdLayer, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
 import type {

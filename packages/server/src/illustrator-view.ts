@@ -1,8 +1,12 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   resolveContextMenu,
   validateContextMenuConfig,
-} from '@dockflow/client/lib/illustrator/context-menu';
-import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/context-menu';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   alignNodeToPixelGrid,
   applyPerspectivePreset,
@@ -19,8 +23,7 @@ import {
   rulerTicks,
   savePerspectivePreset,
   VIEW_CATALOGUE,
-} from '@dockflow/client/lib/illustrator/view-system';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/view-system';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

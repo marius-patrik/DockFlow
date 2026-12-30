@@ -26,7 +26,7 @@ import {
   rtlPlan,
   serializeCubeLut,
   toolTooltip,
-} from '@dockflow/client/lib/image-access-formats';
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import {
   activePresence,
   commentSummary,
@@ -40,7 +40,7 @@ import {
   shareLibrary,
   stockWatermarkPlan,
   teamWorkspaceSummary,
-} from '@dockflow/client/lib/image-collaboration';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 import {
   applyMenuCustomisation,
   blendModeForLetter,
@@ -55,8 +55,11 @@ import {
   shortcutForPlatform,
   TOOL_GROUPS,
   validateShortcutSet,
-} from '@dockflow/client/lib/image-engine';
-import { searchToolOptions, TOOL_OPTIONS_CATALOGUE } from '@dockflow/client/lib/image-options';
+} from '@dockflow/plugin-image/functions/image-engine';
+import {
+  searchToolOptions,
+  TOOL_OPTIONS_CATALOGUE,
+} from '@dockflow/plugin-image/functions/image-options';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
