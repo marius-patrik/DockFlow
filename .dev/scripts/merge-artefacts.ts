@@ -43,13 +43,16 @@ import { isCodePath, scanDuplicateDeclarations } from './merge-artefacts-code';
 import {
   isPlanPath,
   isTodoPath,
+  PLAN_OPEN_BOX_CAP,
   PLAN_SECTIONS,
+  PLAN_UMBRELLA_TITLE,
   type PlanSection,
   parseTodoRows,
   todoFileForRow,
   todoItemKey,
   todoRowIsBacklog,
   todoRowNeedsMaintainerApproval,
+  todoRowNotAgentClosable,
   todoRowNumber,
   todoSectionForRow,
 } from './todo-table';
@@ -782,6 +785,18 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         line,
         detail: `row ${num} title is ${title.length} chars${title.includes(';') ? ' with a semicolon list' : ''} (one row is one task; explode it)`,
       });
+    // One row is one task (2026-12-30): programme/umbrella titles,
+    // checklist rows stating more than PLAN_OPEN_BOX_CAP open boxes,
+    // and rows without an issue link are refused mechanically, so a
+    // programme row cannot return. Checklist work explodes by
+    // section group at or under the cap, stated in Status/counts.
+    if (isPlanPath(filePath) && PLAN_UMBRELLA_TITLE.test(title))
+      findings.push({
+        rule: 'todo-umbrella-marker',
+        path: filePath,
+        line,
+        detail: `row ${num} title carries an umbrella marker (one row is one task; explode it into constituent rows)`,
+      });
     if (cells.length === expectedCells) {
       // todoFileForRow reads the new format (priority at index 1).
       const normalized = legacy
@@ -812,6 +827,22 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           detail: `row ${num} is Active: yes with no branch and no PR link (stale active flag?)`,
         });
       if (isPlanPath(filePath)) {
+        const status = normalized[5] ?? '';
+        const openBoxes = status.match(/(\d+) open(?: boxes)?\b/);
+        if (openBoxes && Number(openBoxes[1]) > PLAN_OPEN_BOX_CAP)
+          findings.push({
+            rule: 'todo-open-box-cap',
+            path: filePath,
+            line,
+            detail: `row ${num} states ${openBoxes[1]} open boxes, cap is ${PLAN_OPEN_BOX_CAP} (one row is one task; explode it by checklist section group)`,
+          });
+        if (!/Issue #\d+/.test(status))
+          findings.push({
+            rule: 'todo-missing-issue',
+            path: filePath,
+            line,
+            detail: `row ${num} links no GitHub issue in Status/counts`,
+          });
         const homeSection = todoSectionForRow(normalized, section);
         if (homeSection !== section)
           findings.push({
@@ -819,9 +850,11 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
             // never TODO/BACKLOG (2026-12-28 16:58 CET).
             rule: todoRowNeedsMaintainerApproval(normalized)
               ? 'todo-approval-not-in-decisions'
-              : todoRowIsBacklog(normalized)
-                ? 'todo-backlog-not-in-backlog'
-                : 'todo-wrong-file',
+              : todoRowNotAgentClosable(normalized)
+                ? 'todo-gated-not-in-decisions'
+                : todoRowIsBacklog(normalized)
+                  ? 'todo-backlog-not-in-backlog'
+                  : 'todo-wrong-file',
             path: filePath,
             line,
             detail: `row ${num} (${normalized[1]}) belongs in PLAN ## ${homeSection} per the section rule`,

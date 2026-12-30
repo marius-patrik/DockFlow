@@ -14,6 +14,12 @@
  * bases on the parent, not dev — stacks on stacks, branches off stack
  * branches, independent streams landing bottom-up. Default for any
  * task that needs unlanded work; dev is only for independent work.
+ *
+ * Related things belong on the same branch (2026-12-30): a branch
+ * is one related change with atomic commits on it, merged when
+ * done — not a branch per row, theme, checkbox or micro-slice.
+ * Related commits go on the same branch because they are related,
+ * full stop; branch count is merge debt.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
