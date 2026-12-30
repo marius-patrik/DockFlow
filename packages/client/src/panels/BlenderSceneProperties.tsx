@@ -26,6 +26,8 @@ interface Props {
   runOperator: BlenderRunOperator;
   particleFrame: number;
   setParticleFrame: Dispatch<SetStateAction<number>>;
+  restoreWorkspaceOnOpen: boolean;
+  onRestoreWorkspaceOnOpenChange: (value: boolean) => void;
 }
 
 /** Scene-level properties column (world, render, physics, …), split
@@ -37,6 +39,8 @@ export function BlenderSceneProperties({
   runOperator,
   particleFrame,
   setParticleFrame,
+  restoreWorkspaceOnOpen,
+  onRestoreWorkspaceOnOpenChange,
 }: Props) {
   const trpc = useTRPC();
   const worldOperator = useMutation(trpc.blender.worldOperator.mutationOptions());
@@ -421,6 +425,8 @@ export function BlenderSceneProperties({
         <div className="max-h-[45%] shrink-0 overflow-y-auto">
           <WorkspacesProperties
             document={document}
+            restoreWorkspaceOnOpen={restoreWorkspaceOnOpen}
+            onRestoreWorkspaceOnOpenChange={onRestoreWorkspaceOnOpenChange}
             onOperator={(input) =>
               void runOperator(() =>
                 workspacesOperator.mutateAsync({

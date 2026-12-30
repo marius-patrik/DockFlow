@@ -49,8 +49,8 @@ describe('i18n parity', () => {
   // Settings parity (track 8/8): the full-parity test above still passes
   // if a settings string is deleted from EN, CS and SK together, so pin
   // the settings-related subset explicitly. Verified 2026-12-28 against
-  // dev: 452 settings/prefs/preference keys (incl. repository
-  // settingsPage secret aria labels), 0 missing/empty/placeholder
+  // dev: 457 settings/prefs/preference keys (455 on dev + 2 settingsPage
+  // secret aria labels from this branch, 2026-12-30), 0 missing/empty/placeholder
   // issues in CS or SK.
   test('settings-related EN/CS/SK strings stay in parity', () => {
     const isSettingsKey = (key: string) => {
@@ -63,7 +63,7 @@ describe('i18n parity', () => {
       sk: flattenTranslations(sk as TranslationTree),
     };
     const settingsKeys = Object.keys(flat.en).filter(isSettingsKey).sort();
-    expect(settingsKeys.length).toBe(452);
+    expect(settingsKeys.length).toBe(457);
     for (const coreKey of [
       'settings',
       'settingsProfileScope',

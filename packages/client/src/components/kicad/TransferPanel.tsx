@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import type { Schematic } from '@/lib/kicad/schematic';
 import { useTRPC } from '@/lib/trpc';
 
@@ -41,6 +43,7 @@ export function TransferPanel({
   const idfImport = useMutation(trpc.kicad.transfer.importIdf.mutationOptions());
   const svgExport = useMutation(trpc.kicad.transfer.exportSvg.mutationOptions());
   const imageImport = useMutation(trpc.kicad.transfer.importImage.mutationOptions());
+  const refillZones = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const [report, setReport] = useState('');
   const [status, setStatus] = useState('');
   const [netlistFormat, setNetlistFormat] = useState<'kicad' | 'cadstar' | 'orcadpcb2' | 'pads'>(
@@ -149,14 +152,21 @@ export function TransferPanel({
 
   const runExport = async (kind: 'dxf' | 'step' | 'idf' | 'svg') => {
     try {
+      // Refill-on-export hook: fresh zone fill (policy permitting)
+      // feeds the export and the live board; failure aborts below.
+      const hooked = await refillZonesForHook(board, 'export', readZoneRefillPolicy(), (input) =>
+        refillZones.mutateAsync({ board: input as never }),
+      );
+      const exportBoard = hooked.board;
+      if (hooked.refilled) onBoard(exportBoard);
       if (kind === 'dxf') {
-        downloadBoardFiles((await dxfExport.mutateAsync({ board })).files);
+        downloadBoardFiles((await dxfExport.mutateAsync({ board: exportBoard })).files);
       } else if (kind === 'step') {
-        downloadBoardFiles([(await stepExport.mutateAsync({ board })).file]);
+        downloadBoardFiles([(await stepExport.mutateAsync({ board: exportBoard })).file]);
       } else if (kind === 'idf') {
-        downloadBoardFiles((await idfExport.mutateAsync({ board })).files);
+        downloadBoardFiles((await idfExport.mutateAsync({ board: exportBoard })).files);
       } else {
-        downloadBoardFiles((await svgExport.mutateAsync({ board, schematic })).files);
+        downloadBoardFiles((await svgExport.mutateAsync({ board: exportBoard, schematic })).files);
       }
       setStatus(`${kind.toUpperCase()} exported`);
     } catch (error) {

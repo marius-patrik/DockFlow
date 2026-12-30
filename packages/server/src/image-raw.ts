@@ -8,6 +8,7 @@
  * deterministically; every procedure auto-exposes as an MCP tool.
  */
 
+export { developFloatRadiance } from './image-raw/develop-float-radiance';
 export type {
   RawMask,
   RawPreset,

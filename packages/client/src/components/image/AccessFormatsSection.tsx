@@ -46,7 +46,14 @@ const EXPORT_FORMATS = [
   'wbmp',
   'exr',
   'hdr',
+  'cineon',
+  'dpx',
+  'pcx',
+  'sgi',
+  'iff',
+  'jp2',
 ] as const;
+const LEGACY_FORMATS: readonly string[] = ['cineon', 'dpx', 'pcx', 'sgi', 'iff'];
 
 /** Slice 14 panel section: accessibility, i18n & formats (§25/§26) —
  * accessibility preferences (high contrast, UI/panel scale, cursor,
@@ -85,6 +92,16 @@ export function AccessFormatsSection({
   const [exrCompression, setExrCompression] = useState<'none' | 'rle' | 'zips' | 'zip'>('zip');
   const [exrAlpha, setExrAlpha] = useState(true);
   const [hdrRle, setHdrRle] = useState(true);
+  const [legacyBitDepth, setLegacyBitDepth] = useState<8 | 10 | 12 | 16 | 32>(10);
+  const [legacyAlpha, setLegacyAlpha] = useState(true);
+  const [legacyCompression, setLegacyCompression] = useState(true);
+  const [cineonMode, setCineonMode] = useState<'density' | 'rec709'>('density');
+  const [dpxTransfer, setDpxTransfer] = useState<'density' | 'srgb' | 'bt709' | 'linear'>(
+    'density',
+  );
+  const [jp2Lossless, setJp2Lossless] = useState(true);
+  const [jp2Ratio, setJp2Ratio] = useState(10);
+  const [jp2Container, setJp2Container] = useState<'jp2' | 'j2k'>('jp2');
   const [formatFilter, setFormatFilter] = useState('');
   const [lutGrade, setLutGrade] = useState<'identity' | 'warm' | 'cool' | 'mono' | 'contrast'>(
     'warm',
@@ -324,7 +341,13 @@ export function AccessFormatsSection({
             className={inputCls}
             value={exportFormat}
             aria-label="Export format"
-            onChange={(e) => setExportFormat(e.target.value as typeof exportFormat)}
+            onChange={(e) => {
+              const next = e.target.value as typeof exportFormat;
+              setExportFormat(next);
+              if (next === 'sgi') setLegacyBitDepth((doc.bitDepth ?? 8) >= 16 ? 16 : 8);
+              if (next === 'cineon' || next === 'dpx') setLegacyBitDepth(10);
+              if (next === 'jp2') setLegacyBitDepth((doc.bitDepth ?? 8) >= 16 ? 16 : 8);
+            }}
           >
             {EXPORT_FORMATS.map((f) => (
               <option key={f} value={f}>
@@ -364,6 +387,130 @@ export function AccessFormatsSection({
               </label>
             </>
           )}
+          {LEGACY_FORMATS.includes(exportFormat) && (
+            <>
+              {(exportFormat === 'cineon' || exportFormat === 'dpx' || exportFormat === 'sgi') && (
+                <select
+                  className={inputCls}
+                  value={legacyBitDepth}
+                  aria-label="Legacy format bit depth"
+                  onChange={(e) => {
+                    const bits = Number(e.target.value) as typeof legacyBitDepth;
+                    setLegacyBitDepth(bits);
+                    if (bits === 32 && dpxTransfer === 'density') setDpxTransfer('linear');
+                  }}
+                >
+                  {(exportFormat === 'sgi'
+                    ? [8, 16]
+                    : exportFormat === 'dpx'
+                      ? [8, 10, 12, 16, 32]
+                      : [8, 10, 12, 16]
+                  ).map((bits) => (
+                    <option key={bits} value={bits}>
+                      {bits}-bit
+                    </option>
+                  ))}
+                </select>
+              )}
+              {exportFormat === 'cineon' && (
+                <select
+                  className={inputCls}
+                  value={cineonMode}
+                  aria-label="Cineon channel form"
+                  onChange={(e) => setCineonMode(e.target.value as typeof cineonMode)}
+                >
+                  <option value="density">Printing density</option>
+                  <option value="rec709">Rec.709 RGB(A)</option>
+                </select>
+              )}
+              {exportFormat === 'dpx' && (
+                <select
+                  className={inputCls}
+                  value={dpxTransfer}
+                  aria-label="DPX transfer"
+                  onChange={(e) => setDpxTransfer(e.target.value as typeof dpxTransfer)}
+                >
+                  <option value="density">Printing density</option>
+                  <option value="srgb">sRGB</option>
+                  <option value="bt709">BT.709</option>
+                  <option value="linear">Linear</option>
+                </select>
+              )}
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={legacyAlpha}
+                  onChange={(e) => setLegacyAlpha(e.target.checked)}
+                />
+                Alpha channel
+              </label>
+              {(exportFormat === 'pcx' || exportFormat === 'sgi' || exportFormat === 'iff') && (
+                <label className={rowCls}>
+                  <input
+                    type="checkbox"
+                    checked={legacyCompression}
+                    onChange={(e) => setLegacyCompression(e.target.checked)}
+                  />
+                  Compression
+                </label>
+              )}
+            </>
+          )}
+          {exportFormat === 'jp2' && (
+            <>
+              <select
+                className={inputCls}
+                value={legacyBitDepth}
+                aria-label="JPEG 2000 bit depth"
+                onChange={(e) => setLegacyBitDepth(Number(e.target.value) as typeof legacyBitDepth)}
+              >
+                {[8, 16].map((bits) => (
+                  <option key={bits} value={bits}>
+                    {bits}-bit
+                  </option>
+                ))}
+              </select>
+              <select
+                className={inputCls}
+                value={jp2Container}
+                aria-label="JPEG 2000 container"
+                onChange={(e) => setJp2Container(e.target.value as typeof jp2Container)}
+              >
+                <option value="jp2">JP2 container</option>
+                <option value="j2k">J2K codestream</option>
+              </select>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={legacyAlpha}
+                  onChange={(e) => setLegacyAlpha(e.target.checked)}
+                />
+                Alpha channel
+              </label>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={jp2Lossless}
+                  onChange={(e) => setJp2Lossless(e.target.checked)}
+                />
+                Lossless
+              </label>
+              {!jp2Lossless && (
+                <select
+                  className={inputCls}
+                  value={jp2Ratio}
+                  aria-label="JPEG 2000 compression ratio"
+                  onChange={(e) => setJp2Ratio(Number(e.target.value))}
+                >
+                  {[2, 5, 10, 20, 50, 100].map((ratio) => (
+                    <option key={ratio} value={ratio}>
+                      {ratio}:1
+                    </option>
+                  ))}
+                </select>
+              )}
+            </>
+          )}
           {exportFormat === 'hdr' && (
             <label className={rowCls}>
               <input
@@ -385,6 +532,16 @@ export function AccessFormatsSection({
                 exrCompression,
                 exrAlpha,
                 hdrRle,
+                legacyBitDepth,
+                legacyAlpha,
+                legacyCompression,
+                cineonMode,
+                dpxTransfer,
+                jp2BitDepth: legacyBitDepth === 16 ? 16 : 8,
+                jp2Alpha: legacyAlpha,
+                jp2Lossless,
+                jp2CompressionRatio: jp2Ratio,
+                jp2Container,
               });
               if (r) {
                 download(r.name, b64Bytes(r.dataBase64), r.mimeType);

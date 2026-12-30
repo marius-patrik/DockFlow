@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
 import { defaultNetClass, type GlobalConstraints } from '@/lib/kicad/board-setup';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { mergeSimulationSetups } from '@/lib/kicad/merge-simulation-setups';
 import { defaultProject, parseProject, serializeProject } from '@/lib/kicad/project';
 import {
   addFieldTemplate,
@@ -17,6 +19,23 @@ import {
   validateProjectSettings,
   writeProjectSettings,
 } from '@/lib/kicad/project-settings';
+import { readProjectSimulationSetups } from '@/lib/kicad/read-project-simulation-setups';
+import {
+  parseSimulationSetupsByProject,
+  type SimulationSetupsByProject,
+} from '@/lib/kicad/simulation-setups-by-project';
+import {
+  KICAD_SIMULATION_SETUPS_PROJECT_FILE_MIRROR_KEY,
+  parseSimulationSetupsInProjectFile,
+} from '@/lib/kicad/simulation-setups-project-file-settings';
+import type { SimulationSetup } from '@/lib/kicad/spice';
+import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import {
+  KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY,
+  KICAD_SIMULATION_SETUPS_KEY,
+} from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 
 const CONSTRAINT_LABELS: Array<[keyof GlobalConstraints, string]> = [
   ['minClearance', 'minClearance'],
@@ -38,15 +57,45 @@ const fromLines = (value: string) => value.split('\n');
 /**
  * Project settings section (slice 39): project net classes, board
  * constraints, text/graphics defaults, field name templates,
- * simulation/3D search paths and pinned libraries, persisted by
- * importing/exporting the real `.kicad_pro` document.
+ * simulation/3D search paths, pinned libraries and the named
+ * simulation setups, persisted by importing/exporting the real
+ * `.kicad_pro` document. Setups bridge the project file and the
+ * per-account per-project synced record the Simulation panel saves
+ * to: export embeds the current project's setups, import adopts
+ * the file's setups back (toggleable per account, default on).
  */
-export function ProjectSettingsSection({ projectName }: { projectName: string }) {
+export function ProjectSettingsSection({
+  projectName,
+  accountKey,
+  projectKey,
+}: {
+  projectName: string;
+  accountKey: string;
+  /** Root schematic uuid: the project identity setups scope to. */
+  projectKey: string;
+}) {
   const { t } = useTranslation();
-  const [project, setProject] = useState(() => defaultProject(projectName || 'my-board'));
-  const [settings, setSettings] = useState<ProjectSettings>(() =>
-    readProjectSettings(defaultProject(projectName || 'my-board')),
+  const setupKey = `dockflow-kicad-sim-setups-${accountKey}`;
+  const readSetupsByProject = (): SimulationSetupsByProject =>
+    adoptUnscopedSimulationSetups(
+      readSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, parseSimulationSetupsByProject) ??
+        {},
+      projectKey,
+    );
+  const currentSetups = (): SimulationSetup[] => readSetupsByProject()[projectKey] ?? [];
+  const [setupsInProjectFile, setSetupsInProjectFile] = useState<boolean>(
+    () =>
+      readSyncedSetting(
+        KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY,
+        KICAD_SIMULATION_SETUPS_PROJECT_FILE_MIRROR_KEY,
+        parseSimulationSetupsInProjectFile,
+      ) ?? true,
   );
+  const [project, setProject] = useState(() => defaultProject(projectName || 'my-board'));
+  const [settings, setSettings] = useState<ProjectSettings>(() => ({
+    ...readProjectSettings(defaultProject(projectName || 'my-board')),
+    simulationSetups: setupsInProjectFile ? currentSetups() : [],
+  }));
   const [newClass, setNewClass] = useState('');
   const [newField, setNewField] = useState('');
   const [notice, setNotice] = useState('');
@@ -61,20 +110,67 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
   const importProject = async (file: File) => {
     try {
       const parsed = parseProject(await file.text(), projectName || 'my-board');
+      const imported = readProjectSettings(parsed);
       setProject(parsed);
-      setSettings(readProjectSettings(parsed));
-      setNotice(t('kicadProjectSettings.imported', { name: parsed.name }));
+      if (setupsInProjectFile && imported.simulationSetups.length > 0) {
+        // The file's setups adopt into this project's synced record
+        // (file wins name collisions, account-only setups survive),
+        // so the Simulation panel restores them for this project.
+        const byProject = readSetupsByProject();
+        const merged = mergeSimulationSetups(
+          byProject[projectKey] ?? [],
+          imported.simulationSetups,
+        );
+        writeSyncedSetting(
+          KICAD_SIMULATION_SETUPS_KEY,
+          setupKey,
+          withSimulationSetupsForProject(byProject, projectKey, merged),
+        );
+        setSettings({ ...imported, simulationSetups: merged });
+        setNotice(
+          `${t('kicadProjectSettings.imported', { name: parsed.name })} — ${t(
+            'kicadProjectSettings.importedSetups',
+            { count: imported.simulationSetups.length },
+          )}`,
+        );
+      } else {
+        setSettings(imported);
+        setNotice(t('kicadProjectSettings.imported', { name: parsed.name }));
+      }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : String(error));
     }
   };
 
   const exportProject = () => {
-    const written = writeProjectSettings(project, settings);
+    // Toggle on: the current project's synced setups (Simulation
+    // panel saves win name collisions) embed in the file. Toggle
+    // off: the document's own setups stay as they are and no
+    // account setups are written into the file.
+    const simulationSetups = setupsInProjectFile
+      ? mergeSimulationSetups(settings.simulationSetups, currentSetups())
+      : readProjectSimulationSetups(project);
+    const written = writeProjectSettings(project, { ...settings, simulationSetups });
+    setSettings({ ...settings, simulationSetups });
     downloadBoardFiles([
       { filename: `${written.name}.kicad_pro`, content: serializeProject(written) },
     ]);
     setNotice(t('kicadProjectSettings.exported', { name: written.name }));
+  };
+
+  const toggleSetupsInProjectFile = (next: boolean) => {
+    setSetupsInProjectFile(next);
+    writeSyncedSetting(
+      KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY,
+      KICAD_SIMULATION_SETUPS_PROJECT_FILE_MIRROR_KEY,
+      next,
+    );
+    if (next) {
+      setSettings((current) => ({
+        ...current,
+        simulationSetups: mergeSimulationSetups(current.simulationSetups, currentSetups()),
+      }));
+    }
   };
 
   return (
@@ -337,6 +433,19 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
           }
         />
       </div>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={setupsInProjectFile}
+          onChange={(event) => toggleSetupsInProjectFile(event.target.checked)}
+        />
+        {t('kicadProjectSettings.simulationSetupsInProjectFile')}
+      </label>
+      <p className="text-muted-foreground">
+        {t('kicadProjectSettings.simulationSetups', {
+          names: settings.simulationSetups.map((setup) => setup.name).join(', ') || '—',
+        })}
+      </p>
     </section>
   );
 }

@@ -45,7 +45,7 @@ describe('paletteCoverageOrphans', () => {
       })),
     );
     expect(paletteCoverageOrphans(entries)).toEqual([]);
-    expect(entries.length).toBe(468);
-    expect(new Set(entries.map((entry) => entry.id)).size).toBe(468);
+    expect(entries.length).toBe(472);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(472);
   });
 });

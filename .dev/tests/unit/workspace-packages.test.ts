@@ -39,7 +39,8 @@ describe('workspace packages', () => {
         continue;
       }
       const entry = line.trim().match(/^(\w+) = "([^"]*)"$/);
-      if (entry && bunfig[section]) bunfig[section][entry[1] ?? ''] = entry[2] ?? '';
+      const target = bunfig[section];
+      if (entry && target) target[entry[1] ?? ''] = entry[2] ?? '';
     }
     expect(bunfig).toEqual({ install: { linker: 'isolated' } });
   });

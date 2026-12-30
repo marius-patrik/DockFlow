@@ -24,13 +24,23 @@ import {
 } from './hosts/user-ssh-dir';
 import { hostProcedure, requireDb, t } from './procedure';
 
+// Host values land in ssh argv: never option-shaped, never whitespace.
+const hostToken = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .refine((value) => !value.startsWith('-') && !/\s/.test(value), {
+      message: 'must not start with a dash or contain whitespace',
+    });
 const hostInput = z.object({
   name: z.string().min(1).max(80),
-  hostname: z.string().min(1).max(255),
-  username: z.string().max(80).nullable().optional(),
+  hostname: hostToken(255).refine((value) => value.length > 0 && !value.includes('@'), {
+    message: 'hostname must not be empty or contain @',
+  }),
+  username: hostToken(80).nullable().optional(),
   port: z.number().int().min(1).max(65535).default(22),
   identityFile: z.string().max(500).nullable().optional(),
-  proxyJump: z.string().max(255).nullable().optional(),
+  proxyJump: hostToken(255).nullable().optional(),
   defaultPath: z.string().max(1000).nullable().optional(),
   authMethod: z
     .enum(['agent', 'identity-file', 'keychain-key', 'keychain-password'])
