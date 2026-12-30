@@ -32,3 +32,10 @@ export type SheetSeriesType = 'linear' | 'growth' | 'date';
 export type SheetSeriesDateUnit = 'day' | 'weekday' | 'month' | 'year';
 
 export type SheetAutoSumFunction = 'SUM' | 'AVERAGE' | 'COUNT' | 'MAX' | 'MIN';
+
+export { autoSum } from './auto-sum';
+export { copyCells } from './copy-cells';
+export { cutCells } from './cut-cells';
+export { fillRange } from './fill-range';
+export { pasteCells } from './paste-cells';
+export { seriesFill } from './series-fill';
