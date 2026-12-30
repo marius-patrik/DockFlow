@@ -242,6 +242,16 @@ setup_check() {
     *[!0]*) ;;
     *) echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
   esac
+  # Tunnel target port is rendered into the tunnel unit; an invalid
+  # value would only fail inside ssh at runtime, so name it here.
+  case "$DOCKFLOW_TUNNEL_LOCAL_PORT" in
+    ''|*[!0-9]*)
+      echo "invalid: DOCKFLOW_TUNNEL_LOCAL_PORT must be a port number 1-65535, got $DOCKFLOW_TUNNEL_LOCAL_PORT"; missing=1 ;;
+    *)
+      if [ "$DOCKFLOW_TUNNEL_LOCAL_PORT" -lt 1 ] || [ "$DOCKFLOW_TUNNEL_LOCAL_PORT" -gt 65535 ]; then
+        echo "invalid: DOCKFLOW_TUNNEL_LOCAL_PORT must be a port number 1-65535, got $DOCKFLOW_TUNNEL_LOCAL_PORT"; missing=1
+      fi ;;
+  esac
   case "$DOCKFLOW_SERVING_MODE" in
     dev) ;;
     production)
@@ -254,7 +264,7 @@ setup_check() {
         missing=1
       fi
       if [ "$DOCKFLOW_TUNNEL_LOCAL_PORT" = 5173 ]; then
-        echo "note: tunnel local port is 5173 (dev client); production serves from the API port, set DOCKFLOW_TUNNEL_LOCAL_PORT if you use the tunnel"
+        echo "note: tunnel local port is explicitly 5173 (dev client); production serves from the API port, unset DOCKFLOW_TUNNEL_LOCAL_PORT to forward to it"
       fi
       ;;
     *) echo "invalid: DOCKFLOW_SERVING_MODE must be dev or production, got $DOCKFLOW_SERVING_MODE"; missing=1 ;;

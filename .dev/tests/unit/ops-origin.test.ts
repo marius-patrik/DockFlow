@@ -167,28 +167,39 @@ describe('parameterised ops origin (TODO row 47)', () => {
  * the setup check fails closed on a bad mode or a production host
  * with no public origin. */
 describe('production serving mode (PLAN row 26)', () => {
-  function render(mode: string): {
+  function render(
+    mode: string,
+    extraEnv: Record<string, string> = {},
+  ): {
     dev: Record<string, Record<string, string[]>> | null;
     api: Record<string, Record<string, string[]>>;
+    tunnel: Record<string, Record<string, string[]>>;
   } {
     const out = mkdtempSync(path.join(tmpdir(), 'ops-render-mode-'));
     try {
+      const env: Record<string, string | undefined> = {
+        ...process.env,
+        HOME: '/home/alice',
+        DOCKFLOW_HOME: '/home/alice',
+        DOCKFLOW_BUN_BIN: '/home/alice/.bun/bin/bun',
+        DOCKFLOW_SERVING_MODE: mode,
+        DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
+        ...extraEnv,
+      };
+      // Derivation tests must not inherit a tunnel/API port from the
+      // host running the suite.
+      if (!('DOCKFLOW_TUNNEL_LOCAL_PORT' in extraEnv)) delete env.DOCKFLOW_TUNNEL_LOCAL_PORT;
+      if (!('DOCKFLOW_API_PORT' in extraEnv)) delete env.DOCKFLOW_API_PORT;
       const result = spawnSync('sh', [ensureStack, '--render-only', out], {
         encoding: 'utf8',
-        env: {
-          ...process.env,
-          HOME: '/home/alice',
-          DOCKFLOW_HOME: '/home/alice',
-          DOCKFLOW_BUN_BIN: '/home/alice/.bun/bin/bun',
-          DOCKFLOW_SERVING_MODE: mode,
-          DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
-        },
+        env,
       });
       expect(result.status).toBe(0);
       const devUnit = path.join(out, 'dockflow-dev.service');
       return {
         dev: existsSync(devUnit) ? parseUnit(readFileSync(devUnit, 'utf8')) : null,
         api: parseUnit(readFileSync(path.join(out, 'dockflow-api.service'), 'utf8')),
+        tunnel: parseUnit(readFileSync(path.join(out, 'dockflow-tunnel.service'), 'utf8')),
       };
     } finally {
       rmSync(out, { recursive: true, force: true });
@@ -205,6 +216,23 @@ describe('production serving mode (PLAN row 26)', () => {
     const { dev, api } = render('dev');
     expect(dev?.Service?.ExecStart).toEqual(['/home/alice/.bun/bin/bun run dev']);
     expect(unitEnvironment(api).NODE_ENV).toBe('development');
+  }, 60_000);
+
+  test('tunnel local port derives to the serving port per mode', () => {
+    // Production has no dev client on 5173: the tunnel must forward
+    // to the API port that serves dist/ same-origin.
+    expect(unitEnvironment(render('production').tunnel).DOCKFLOW_TUNNEL_LOCAL_PORT).toBe('3001');
+    expect(unitEnvironment(render('dev').tunnel).DOCKFLOW_TUNNEL_LOCAL_PORT).toBe('5173');
+    // A custom API port is mirrored into the production derivation.
+    expect(
+      unitEnvironment(render('production', { DOCKFLOW_API_PORT: '4001' }).tunnel)
+        .DOCKFLOW_TUNNEL_LOCAL_PORT,
+    ).toBe('4001');
+    // An explicit tunnel port always wins over the derivation.
+    expect(
+      unitEnvironment(render('production', { DOCKFLOW_TUNNEL_LOCAL_PORT: '5173' }).tunnel)
+        .DOCKFLOW_TUNNEL_LOCAL_PORT,
+    ).toBe('5173');
   }, 60_000);
 
   test('setup check refuses a bad mode and production without a public origin', () => {
@@ -242,6 +270,20 @@ describe('production serving mode (PLAN row 26)', () => {
       });
       expect(good.status).toBe(0);
       expect(good.stdout).toContain('mode=production');
+
+      const badTunnelPort = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: {
+          ...baseEnv,
+          DOCKFLOW_SERVING_MODE: 'production',
+          DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
+          DOCKFLOW_TUNNEL_LOCAL_PORT: '70000',
+        },
+      });
+      expect(badTunnelPort.status).toBe(1);
+      expect(badTunnelPort.stdout).toContain(
+        'invalid: DOCKFLOW_TUNNEL_LOCAL_PORT must be a port number 1-65535',
+      );
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
