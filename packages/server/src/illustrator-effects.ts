@@ -1,28 +1,12 @@
-import {
-  blendReleaseAvailability,
-  releaseBlend,
-} from '@dockflow/plugin-vector/functions/illustrator/blend-release';
-import {
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-  releaseEnvelope,
-  replaceBlendSpine,
-  reverseBlend,
-  updateBlend,
-  updateEnvelope,
-  updateRepeat,
-} from '@dockflow/plugin-vector/functions/illustrator/containers';
-import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
-import {
-  applyEffectToSelection,
-  moveEffect,
-  removeEffect,
-  updateEffect,
-} from '@dockflow/plugin-vector/functions/illustrator/effects';
+import { applyEffectToSelection } from '@dockflow/client/lib/illustrator/apply-effect-to-selection';
+import { applyWarpBrushToSelection } from '@dockflow/client/lib/illustrator/apply-warp-brush-to-selection';
+import { defaultBlend } from '@dockflow/client/lib/illustrator/default-blend';
+import { defaultEnvelope } from '@dockflow/client/lib/illustrator/default-envelope';
+import { defaultRepeat } from '@dockflow/client/lib/illustrator/default-repeat';
+import { defaultEffect } from '@dockflow/client/lib/illustrator/effect-catalog';
+import { makeBlend } from '@dockflow/client/lib/illustrator/make-blend';
+import { makeEnvelope } from '@dockflow/client/lib/illustrator/make-envelope';
+import { makeRepeat } from '@dockflow/client/lib/illustrator/make-repeat';
 import {
   freeDistortDialogState,
   freeDistortEffect,
@@ -35,13 +19,19 @@ import {
   normalizeDocument,
   type RepeatSpec,
   WARP_STYLES,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyWarpBrushToSelection,
-  type WarpBrushTool,
-} from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
+} from '@dockflow/client/lib/illustrator/model';
+import { moveEffect } from '@dockflow/client/lib/illustrator/move-effect';
+import { releaseEnvelope } from '@dockflow/client/lib/illustrator/release-envelope';
+import { removeEffect } from '@dockflow/client/lib/illustrator/remove-effect';
+import { replaceBlendSpine } from '@dockflow/client/lib/illustrator/replace-blend-spine';
+import { reverseBlend } from '@dockflow/client/lib/illustrator/reverse-blend';
+import { updateBlend } from '@dockflow/client/lib/illustrator/update-blend';
+import { updateEffect } from '@dockflow/client/lib/illustrator/update-effect';
+import { updateEnvelope } from '@dockflow/client/lib/illustrator/update-envelope';
+import { updateRepeat } from '@dockflow/client/lib/illustrator/update-repeat';
+import type { WarpBrushTool } from '@dockflow/client/lib/illustrator/warp-brush';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

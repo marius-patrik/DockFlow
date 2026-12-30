@@ -1,15 +1,23 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import { KICAD_ZONE_REFILL_POLICY_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Board, Zone } from '@/lib/kicad/board';
+import { netName } from '@/lib/kicad/board';
+import { type BoardDesignSetup, copperLayerNames } from '@/lib/kicad/board-setup';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { KICAD_REFILL_POLICY_MIRROR_KEY } from '@/lib/kicad/zone-refill-policy-settings';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board, Zone } from '../../functions/board';
 import { netName } from '../../functions/board';
 import { type BoardDesignSetup, copperLayerNames } from '../../functions/board-setup';
-import { readZoneRefillPolicy } from '../../functions/read-zone-refill-policy';
-import { KICAD_REFILL_POLICY_MIRROR_KEY } from '../../functions/zone-refill-policy-settings';
 import {
   copyZoneSettings,
   keepoutViolations,
@@ -17,7 +25,10 @@ import {
   reorderZonePriorities,
   zoneLayers,
   zoneManager,
-} from '../../functions/zones';
+} from '@/lib/kicad/zones';
+import { KICAD_ZONE_REFILL_POLICY_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+import { useTRPC } from '@/lib/trpc';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
 /**

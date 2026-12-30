@@ -15,7 +15,7 @@ import {
   normalizeSpeaker,
   speakerGainAt,
   spotConeFactor,
-} from '../../../packages/client/src/lib/blender/scene-objects';
+} from '@dockflow/plugin-3d/functions/scene-objects';
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 

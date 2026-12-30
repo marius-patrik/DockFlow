@@ -26,7 +26,7 @@ import {
   upsertMacro,
   validateMacroName,
   validateMacroStep,
-} from '../../../packages/client/src/lib/document/macros';
+} from '@dockflow/plugin-document/functions/macros';
 
 describe('document macros §20', () => {
   test('Word macro naming rules', () => {

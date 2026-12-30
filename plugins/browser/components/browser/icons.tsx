@@ -36,7 +36,7 @@ import type { ComponentType, ReactNode } from 'react';
 
 /**
  * All Browser panel icons are lucide-animated via the shared
- * packages/client/src/components/AnimatedIcon.tsx wrapper (parent-button/row hover
+ * @dockflow/lib/components/AnimatedIcon wrapper (parent-button/row hover
  * trigger, sizing, reduced-motion + appearance.animateIcons). No static
  * lucide-react icons: star -> Bookmark/BookmarkCheck, trash -> X/Ban,
  * zoom -> Search + label, code -> FolderCode, devtools -> Terminal,

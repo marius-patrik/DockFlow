@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankDeck, blankSlide } from '../../../packages/client/src/lib/slide-model';
+import { blankDeck, blankSlide } from '../../../plugins/slide/functions/slide-model';
 import {
   captionText,
   clearTimings,
@@ -14,7 +14,7 @@ import {
   showKeyAction,
   showSequence,
   showSummary,
-} from '../../../packages/client/src/lib/slide-show';
+} from '../../../plugins/slide/functions/slide-show';
 
 function deck3() {
   const deck = blankDeck();

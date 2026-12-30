@@ -1,13 +1,18 @@
+/** Signed-in user the Browser panel gate needs. */
+export interface BrowserSession {
+  user: { id: string; name?: string | null; email?: string | null };
+}
+
 /**
- * Server browser API the Browser panel calls, named as in the browser
- * router, with input/output types projected from that router
- * (issue #319). The client registers the tRPC-backed implementation;
- * the plugin never imports the client, the auth client or the router
- * type (multipackage dependency direction).
+ * Browser router entry types, formerly derived from the inferred
+ * tRPC router in the client's lib/browser-client
+ * (.agents/notes/plans/typed-trpc-boundaries.md). The panel declares
+ * the fields it reads; the client glue asserts every declared
+ * procedure name against the real router, so drift fails typecheck
+ * at registration, never at runtime.
  */
 export interface BrowserHistoryEntry {
   id: number;
-  uuidId: string | null;
   userId: string;
   url: string;
   title: string;
@@ -45,121 +50,120 @@ export interface BrowserDownload {
   completedAt: string | null;
 }
 
-export interface BrowserSessionTab {
+export interface BrowserSavedTab {
   id: string;
   url: string;
   title: string;
   private: boolean;
 }
 
-type Query<Input, Output> = {
-  query: (input: Input) => Promise<Output>;
-};
-type Mutation<Input, Output> = {
-  mutate: (input: Input) => Promise<Output>;
-};
-type NoInputQuery<Output> = { query: () => Promise<Output> };
-type NoInputMutation<Output> = { mutate: () => Promise<Output> };
-
-export interface BrowserApi {
-  history: {
-    list: Query<
-      | { query?: string | undefined; cursor?: string | undefined; limit?: number | undefined }
-      | undefined,
-      { items: BrowserHistoryEntry[]; nextCursor: string | null }
-    >;
-    add: Mutation<
-      { url: string; title?: string | undefined; faviconUrl?: string | null | undefined },
-      BrowserHistoryEntry
-    >;
-    remove: Mutation<{ id: number }, { ok: boolean }>;
-    clear: NoInputMutation<{ ok: boolean }>;
-  };
-  bookmarks: {
-    list: Query<
-      { cursor?: string | undefined; limit?: number | undefined } | undefined,
-      { items: BrowserBookmark[]; nextCursor: string | null }
-    >;
-    add: Mutation<
-      {
-        url: string;
-        title?: string | undefined;
-        faviconUrl?: string | null | undefined;
-        folder?: string | undefined;
-      },
-      BrowserBookmark
-    >;
-    update: Mutation<
-      {
-        id: number;
-        title?: string | undefined;
-        folder?: string | undefined;
-        sortOrder?: number | undefined;
-      },
-      BrowserBookmark
-    >;
-    remove: Mutation<{ id: number }, { ok: boolean }>;
-    clear: NoInputMutation<{ ok: boolean }>;
-  };
-  downloads: {
-    list: Query<
-      { cursor?: string | undefined; limit?: number | undefined } | undefined,
-      { items: BrowserDownload[]; nextCursor: string | null }
-    >;
-    create: Mutation<
-      {
-        url: string;
-        filename?: string | undefined;
-        adBlock?: boolean | undefined;
-        allowLocalNetwork?: boolean | undefined;
-      },
-      { id: number; filename: string; path: string; sizeBytes: number }
-    >;
-    remove: Mutation<{ id: number }, { ok: boolean }>;
-    clear: NoInputMutation<{ ok: boolean }>;
-  };
-  session: {
-    get: NoInputQuery<{
-      tabs: BrowserSessionTab[];
-      restoreOnLaunch: boolean;
-      updatedAt: string | null;
-    }>;
-    save: Mutation<
-      { tabs: BrowserSessionTab[]; restoreOnLaunch?: boolean | undefined },
-      { tabs: BrowserSessionTab[]; updatedAt: string }
-    >;
-    clear: NoInputMutation<{ ok: boolean }>;
-  };
-  clearData: Mutation<
-    {
-      history?: boolean | undefined;
-      bookmarks?: boolean | undefined;
-      downloads?: boolean | undefined;
-      session?: boolean | undefined;
-    },
-    { ok: boolean }
-  >;
+export interface BrowserSessionAnswer {
+  tabs: BrowserSavedTab[];
+  restoreOnLaunch: boolean;
+  updatedAt: string | null;
 }
 
-/** Signed-in user the Browser panel gate needs. */
-export interface BrowserSession {
-  user: { id: string; name?: string | null; email?: string | null };
+export interface BrowserOk {
+  ok: boolean;
 }
 
 /**
- * The client shell's half of the Browser panel, registered by the
- * client before the panel loads (store/register-browser-host):
- * session, the server browser API, shell navigation and the
- * app-store selected-file state. Every member has a signed-out /
- * unregistered default, so the panel degrades before registration
- * and core boots with the plugin absent.
+ * Procedure input: the server procedure's own options object, named
+ * per procedure in the router; the client glue asserts each
+ * procedure exists.
+ */
+export type BrowserInput = Record<string, unknown>;
+
+/** One imperative browser query (tRPC client shape). */
+export interface BrowserQueryProcedure<Output> {
+  query: (input?: BrowserInput) => Promise<Output>;
+}
+
+/** One imperative browser mutation (tRPC client shape). */
+export interface BrowserMutationProcedure<Output> {
+  mutate: (input?: BrowserInput) => Promise<Output>;
+}
+
+/** Declared browser router outputs, asserted against the real
+ * router at registration (client store/register-browser-host). */
+export interface BrowserOutputs {
+  history: {
+    list: BrowserHistoryEntry[];
+    add: BrowserHistoryEntry;
+    remove: BrowserOk;
+    clear: BrowserOk;
+  };
+  bookmarks: {
+    list: BrowserBookmark[];
+    add: BrowserBookmark;
+    update: BrowserBookmark;
+    remove: BrowserOk;
+  };
+  downloads: {
+    list: BrowserDownload[];
+    create: { id: number; filename: string; path: string; sizeBytes: number };
+    remove: BrowserOk;
+  };
+  session: {
+    get: BrowserSessionAnswer;
+    save: { tabs: BrowserSavedTab[]; updatedAt: string };
+  };
+  clearData: BrowserOk;
+}
+
+/**
+ * The typed browser tRPC client the panel calls imperatively
+ * (4 queries, 11 mutations): history/bookmarks/downloads list and
+ * session.get; history add/remove/clear, bookmarks add/update/remove,
+ * downloads create/remove, session.save and clearData.
+ */
+export interface BrowserApi {
+  history: {
+    list: BrowserQueryProcedure<BrowserOutputs['history']['list']>;
+    add: BrowserMutationProcedure<BrowserOutputs['history']['add']>;
+    remove: BrowserMutationProcedure<BrowserOutputs['history']['remove']>;
+    clear: BrowserMutationProcedure<BrowserOutputs['history']['clear']>;
+  };
+  bookmarks: {
+    list: BrowserQueryProcedure<BrowserOutputs['bookmarks']['list']>;
+    add: BrowserMutationProcedure<BrowserOutputs['bookmarks']['add']>;
+    update: BrowserMutationProcedure<BrowserOutputs['bookmarks']['update']>;
+    remove: BrowserMutationProcedure<BrowserOutputs['bookmarks']['remove']>;
+  };
+  downloads: {
+    list: BrowserQueryProcedure<BrowserOutputs['downloads']['list']>;
+    create: BrowserMutationProcedure<BrowserOutputs['downloads']['create']>;
+    remove: BrowserMutationProcedure<BrowserOutputs['downloads']['remove']>;
+  };
+  session: {
+    get: BrowserQueryProcedure<BrowserOutputs['session']['get']>;
+    save: BrowserMutationProcedure<BrowserOutputs['session']['save']>;
+  };
+  clearData: BrowserMutationProcedure<BrowserOutputs['clearData']>;
+}
+
+/**
+ * The shell's half of the Browser panel, registered before the panel
+ * loads (client store/register-browser-host): session, the typed
+ * browser tRPC client above, the layout openers, the app-store
+ * selected-file setter, and plugin-document's isDocumentPath
+ * injected (never a plugin->plugin edge). Shell components
+ * (AnimatedIcon, PanelSidebar, PanelStates, Tip, ui alert-dialog/
+ * button/dialog/input/progress/skeleton/switch/toast) and shell
+ * functions (account mirror, caught-error, clipboard, keybindings,
+ * microcopy personality copy, omnibar, prompt, remote-server
+ * endpoint, settings, toolbar, zoom steps) live in @dockflow/lib
+ * and are imported directly. Every member has a signed-out /
+ * local-only default, so the panel degrades before/without
+ * registration (core boots with the plugin absent); unregistered
+ * procedures and helpers error typed.
  */
 export interface BrowserHost {
   useSession: () => { data: BrowserSession | null | undefined; isPending: boolean };
-  useApi: () => BrowserApi;
-  openPanel: (id: string) => void;
-  openFileInEditor: (path: string, options?: { permanent?: boolean }) => void;
+  useBrowserApi: () => BrowserApi;
   openDocumentFile: (path: string) => void;
+  openFileInEditor: (path: string) => void;
+  openPanel: (id: string) => void;
+  setSelectedFile: (path: string | null) => void;
   isDocumentPath: (path: string) => boolean;
-  setSelectedFile: (path: string) => void;
 }

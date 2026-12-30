@@ -1,4 +1,5 @@
-import { fileUriToPath, relativeToRoot } from '../file-uri';
+import { fileUriToPath } from '../file-uri-to-path';
+import { relativeToRoot } from '../relative-to-root';
 
 export interface LspRange {
   start: { line: number; character: number };

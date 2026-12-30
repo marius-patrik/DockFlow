@@ -13,7 +13,7 @@ import {
   paragraphRangeAt,
   sentenceRangeAt,
   wordRangeAt,
-} from '../../../packages/client/src/lib/document/autocorrect';
+} from '@dockflow/plugin-document/functions/autocorrect';
 
 const options = DEFAULT_AUTOCORRECT_OPTIONS;
 

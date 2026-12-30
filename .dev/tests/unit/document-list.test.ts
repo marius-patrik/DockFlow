@@ -6,7 +6,7 @@ import {
   toAlpha,
   toRoman,
   typstListSetRule,
-} from '../../../packages/client/src/lib/document/list-format';
+} from '@dockflow/plugin-document/functions/list-format';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 const para = (text: string) => ({

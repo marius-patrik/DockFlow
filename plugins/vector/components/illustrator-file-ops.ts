@@ -1,18 +1,15 @@
-import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
-import { proxyPaint, setProxyPaint } from '../functions/illustrator/appearance';
-import {
-  closeDecision,
-  type DocumentSession,
-  planSave,
-  type SaveOptions,
-} from '../functions/illustrator/lifecycle';
-import { normalizeDocument, type VectorDocument } from '../functions/illustrator/model';
-import { loadVectorPreferences, pushVectorHistory } from '../functions/illustrator/preferences';
-import { resolveVectorBlackExport } from '../functions/illustrator/resolve-vector-black-export';
+import i18n from '@/i18n';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { closeDecision } from '@/lib/illustrator/close-decision';
+import type { DocumentSession, SaveOptions } from '@/lib/illustrator/lifecycle';
+import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
+import { planSave } from '@/lib/illustrator/plan-save';
+import { proxyPaint } from '@/lib/illustrator/proxy-paint';
+import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
+import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 import { getVectorHost } from './vector-host/get-vector-host';
 /** Save/open/export/import, recolor, undo/redo and type server operations.

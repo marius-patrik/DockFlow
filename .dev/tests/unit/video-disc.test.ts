@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildAudioTrackArgs,
-  buildCaptureArgs,
-  buildDiscExtractArgs,
-  CAPTURE_PROFILES,
-  classifyDisc,
-  freedbDiscId,
-  parseCueSheet,
-  parseDirectoryRecords,
-  parseVolumeDescriptor,
-  validateCaptureDevice,
-} from '../../../packages/client/src/lib/video-disc';
+import { buildAudioTrackArgs } from '../../../packages/client/src/lib/build-audio-track-args';
+import { buildCaptureArgs } from '../../../packages/client/src/lib/build-capture-args';
+import { buildDiscExtractArgs } from '../../../packages/client/src/lib/build-disc-extract-args';
+import { classifyDisc } from '../../../packages/client/src/lib/classify-disc';
+import { freedbDiscId } from '../../../packages/client/src/lib/freedb-disc-id';
+import { parseDirectoryRecords } from '../../../packages/client/src/lib/parse-directory-records';
+import { parseVolumeDescriptor } from '../../../packages/client/src/lib/parse-volume-descriptor';
+import { validateCaptureDevice } from '../../../packages/client/src/lib/validate-capture-device';
+import { CAPTURE_PROFILES } from '../../../packages/client/src/lib/video-disc';
+import { parseCueSheet } from '../../../packages/client/src/lib/video-disc-parse-cue-sheet';
 
 describe('classifyDisc', () => {
   test('dvd titles group VOB parts, menu excluded, main feature largest', () => {

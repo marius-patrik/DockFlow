@@ -4,8 +4,8 @@ import {
   evaluateAssembly,
   explodeAssembly,
   jointMotionMatrix,
-} from '../../../packages/client/src/lib/cad/assembly';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/assembly';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 
 const box = (id: string) => ({
   id,

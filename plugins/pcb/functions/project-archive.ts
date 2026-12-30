@@ -1,23 +1,8 @@
-/**
- * Project archive safety (parity §1 Archive/Unarchive): the path policy
- * every zip entry passes before it is written or read back. Entries stay
- * inside the project directory — no absolute paths, no `..` segments, no
- * drive letters or backslash separators — and the archive is capped so a
- * hostile zip cannot expand without bound.
- */
-
 export const ARCHIVE_MAX_FILES = 1000;
-export const ARCHIVE_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
-export const ARCHIVE_MAX_FILE_BYTES = 16 * 1024 * 1024;
 
-/** Normalised in-archive path, or null when the entry is unsafe. */
-export function safeArchivePath(path: string): string | null {
-  if (!path || path.includes('\\') || path.includes('\0')) return null;
-  if (path.startsWith('/') || /^[a-zA-Z]:/.test(path)) return null;
-  const segments = path.split('/').filter((segment) => segment !== '' && segment !== '.');
-  if (segments.length === 0 || segments.some((segment) => segment === '..')) return null;
-  return segments.join('/');
-}
+export const ARCHIVE_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+
+export const ARCHIVE_MAX_FILE_BYTES = 16 * 1024 * 1024;
 
 export interface ArchiveEntryCheck {
   ok: boolean;

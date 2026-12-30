@@ -1,4 +1,6 @@
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import { cadDesigns } from '@dockflow/client/db/schema';
+import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
+import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
@@ -11,9 +13,8 @@ import {
   normalizeCadDocumentMeta,
   searchCadLibrary,
   validateCustomProperties,
-} from '@dockflow/client/lib/cad/documents';
-import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign, CadDocumentMeta } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/documents';
+import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';

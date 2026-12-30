@@ -1,13 +1,12 @@
-import {
-  type AutomixTrack,
-  harmonicNext,
-  planAutomix,
-} from '@dockflow/plugin-music/functions/music-automix';
+import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { harmonicNext } from '@dockflow/client/lib/harmonic-next';
+import type { AutomixTrack } from '@dockflow/client/lib/music-automix';
+import { planAutomix } from '@dockflow/client/lib/plan-automix';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicPlaylists, musicTracks } from './db/schema';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 12: automix / harmonic mixing (.agents/notes/plans/music-app.md).

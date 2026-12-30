@@ -5,13 +5,13 @@ import {
   loadAgentDrafts,
   readAgentDraft,
   writeAgentDraft,
-} from '../../../packages/client/src/lib/agent-drafts/agent-draft-storage';
+} from '../../../plugins/agent/functions/agent-drafts/agent-draft-storage';
 import {
   AGENT_DRAFT_MAX_CHARS,
   AGENT_DRAFT_MAX_ENTRIES,
-} from '../../../packages/client/src/lib/agent-drafts/agent-draft-types';
-import { parseAgentDrafts } from '../../../packages/client/src/lib/agent-drafts/parse-agent-drafts';
-import { upsertAgentDraft } from '../../../packages/client/src/lib/agent-drafts/upsert-agent-draft';
+} from '../../../plugins/agent/functions/agent-drafts/agent-draft-types';
+import { parseAgentDrafts } from '../../../plugins/agent/functions/agent-drafts/parse-agent-drafts';
+import { upsertAgentDraft } from '../../../plugins/agent/functions/agent-drafts/upsert-agent-draft';
 
 function fakeStorage(): AgentDraftStorage & { map: Map<string, string> } {
   const map = new Map<string, string>();

@@ -1,0 +1,411 @@
+import type { SlideShape } from '../slide-model';
+import { icon } from './icon';
+
+export type IconCategory = 'business' | 'people' | 'technology' | 'nature' | 'objects' | 'arrows';
+
+export interface SlideIcon {
+  id: string;
+  title: string;
+  category: IconCategory;
+  keywords: string;
+  /** SVG inner markup, 24×24 viewBox, stroke=currentColor. */
+  path: string;
+}
+
+export const ICON_CATEGORIES: Array<{ id: IconCategory; label: string }> = [
+  { id: 'business', label: 'Business' },
+  { id: 'people', label: 'People' },
+  { id: 'technology', label: 'Technology' },
+  { id: 'nature', label: 'Nature' },
+  { id: 'objects', label: 'Objects' },
+  { id: 'arrows', label: 'Arrows' },
+];
+
+export const SLIDE_ICONS: SlideIcon[] = [
+  icon(
+    'chart',
+    'Chart',
+    'business',
+    'growth graph bars finance data',
+    '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  ),
+  icon(
+    'target',
+    'Target',
+    'business',
+    'goal aim bullseye',
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  ),
+  icon(
+    'briefcase',
+    'Briefcase',
+    'business',
+    'work job office',
+    '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>',
+  ),
+  icon(
+    'money',
+    'Money',
+    'business',
+    'cash dollar finance budget',
+    '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+  ),
+  icon(
+    'calendar',
+    'Calendar',
+    'business',
+    'date schedule plan',
+    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  ),
+  icon(
+    'checklist',
+    'Checklist',
+    'business',
+    'tasks todo list done',
+    '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+  ),
+  icon(
+    'person',
+    'Person',
+    'people',
+    'user human profile',
+    '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  ),
+  icon(
+    'team',
+    'Team',
+    'people',
+    'group people users crowd',
+    '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.7c2.6.3 4.5 2 4.5 5.3"/>',
+  ),
+  icon(
+    'agent',
+    'Agent',
+    'people',
+    'message talk comment discussion',
+    '<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8 11h8M8 15h5"/>',
+  ),
+  icon(
+    'handshake',
+    'Handshake',
+    'people',
+    'deal agreement partner',
+    '<path d="m8 12 3 3a2 2 0 0 0 3 0l2-2"/><path d="M2 12l4-5 5 3 2-2 3 2 4-3 2 5-4 4"/>',
+  ),
+  icon(
+    'idea',
+    'Idea',
+    'people',
+    'lightbulb innovation think',
+    '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10.5c-.7.6-1 1.2-1 2.5H9c0-1.3-.3-1.9-1-2.5A6 6 0 0 1 12 3Z"/>',
+  ),
+  icon(
+    'laptop',
+    'Laptop',
+    'technology',
+    'computer notebook pc',
+    '<rect x="5" y="4" width="14" height="12" rx="1"/><path d="M2 20h20l-2-4H4Z"/>',
+  ),
+  icon(
+    'phone',
+    'Phone',
+    'technology',
+    'mobile smartphone call',
+    '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  ),
+  icon(
+    'cloud',
+    'Cloud',
+    'technology',
+    'upload storage online',
+    '<path d="M6 19a4 4 0 0 1-.5-8A6 6 0 0 1 17.3 9 4.5 4.5 0 0 1 18 19Z"/>',
+  ),
+  icon(
+    'database',
+    'Database',
+    'technology',
+    'data storage server sql',
+    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  ),
+  icon(
+    'shield',
+    'Shield',
+    'technology',
+    'security protect safe privacy',
+    '<path d="M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+  ),
+  icon(
+    'gear',
+    'Gear',
+    'technology',
+    'settings cog configure',
+    '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+  ),
+  icon(
+    'leaf',
+    'Leaf',
+    'nature',
+    'eco green plant environment',
+    '<path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15Z"/><path d="M5 19c3-6 7-9 11-11"/>',
+  ),
+  icon(
+    'sun',
+    'Sun',
+    'nature',
+    'weather bright day solar',
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  ),
+  icon(
+    'globe',
+    'Globe',
+    'nature',
+    'world earth international planet',
+    '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/>',
+  ),
+  icon(
+    'mountain',
+    'Mountain',
+    'nature',
+    'peak landscape outdoors',
+    '<path d="m3 20 6-11 4 6 3-4 5 9Z"/><circle cx="18" cy="5" r="2"/>',
+  ),
+  icon(
+    'drop',
+    'Water drop',
+    'nature',
+    'water liquid rain',
+    '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11Z"/>',
+  ),
+  icon(
+    'key',
+    'Key',
+    'objects',
+    'access unlock password',
+    '<circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 9-9M17 5l3 3M14 8l2.5 2.5"/>',
+  ),
+  icon(
+    'book',
+    'Book',
+    'objects',
+    'read education learn',
+    '<path d="M4 3h13a3 3 0 0 1 3 3v15H7a3 3 0 0 1-3-3Z"/><path d="M4 18a3 3 0 0 1 3-3h13"/>',
+  ),
+  icon(
+    'rocket',
+    'Rocket',
+    'objects',
+    'launch startup space fast',
+    '<path d="M12 15c5-4 7-9 7-13-4 0-9 2-13 7l-2 6 6-2Z"/><circle cx="14" cy="10" r="2"/><path d="M5 15c-1.5.5-2.5 2-3 5 3-.5 4.5-1.5 5-3"/>',
+  ),
+  icon(
+    'trophy',
+    'Trophy',
+    'objects',
+    'award win prize success',
+    '<path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 5H4a3 3 0 0 0 3 5M17 5h3a3 3 0 0 1-3 5M12 14v4M8 21h8M10 18h4v3h-4Z"/>',
+  ),
+  icon(
+    'clock',
+    'Clock',
+    'objects',
+    'time schedule deadline',
+    '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  ),
+  icon(
+    'pin',
+    'Location pin',
+    'objects',
+    'map place marker address',
+    '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  ),
+  icon(
+    'arrow-up',
+    'Arrow up',
+    'arrows',
+    'increase rise growth up',
+    '<path d="M12 20V5M5 12l7-7 7 7"/>',
+  ),
+  icon(
+    'arrow-right',
+    'Arrow right',
+    'arrows',
+    'next forward proceed',
+    '<path d="M4 12h15M13 5l7 7-7 7"/>',
+  ),
+  icon(
+    'cycle',
+    'Cycle',
+    'arrows',
+    'refresh loop repeat process',
+    '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M21 3v5h-5"/>',
+  ),
+  icon(
+    'expand',
+    'Expand',
+    'arrows',
+    'fullscreen grow maximise',
+    '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+  ),
+  icon(
+    'swap',
+    'Swap',
+    'arrows',
+    'exchange switch trade',
+    '<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
+  ),
+  icon(
+    'star',
+    'Star',
+    'objects',
+    'favourite rating quality',
+    '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
+  ),
+  icon(
+    'heart',
+    'Heart',
+    'people',
+    'love care health favourite',
+    '<path d="M12 20.5S3.5 15.5 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 5.9-8.5 10.9-8.5 10.9Z"/>',
+  ),
+  icon(
+    'mail',
+    'Mail',
+    'business',
+    'email envelope message contact',
+    '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  ),
+];
+
+export type SmartArtCategory =
+  'list' | 'process' | 'cycle' | 'hierarchy' | 'relationship' | 'matrix' | 'pyramid' | 'picture';
+
+export interface SmartArtLayout {
+  id: string;
+  title: string;
+  category: SmartArtCategory;
+  defaultItems: string[];
+}
+
+export const SMARTART_LAYOUTS: SmartArtLayout[] = [
+  {
+    id: 'basic-list',
+    title: 'Basic List',
+    category: 'list',
+    defaultItems: ['First', 'Second', 'Third'],
+  },
+  {
+    id: 'vertical-list',
+    title: 'Vertical Box List',
+    category: 'list',
+    defaultItems: ['Point one', 'Point two', 'Point three', 'Point four'],
+  },
+  {
+    id: 'basic-process',
+    title: 'Basic Process',
+    category: 'process',
+    defaultItems: ['Plan', 'Build', 'Test', 'Ship'],
+  },
+  {
+    id: 'chevron-process',
+    title: 'Chevron Process',
+    category: 'process',
+    defaultItems: ['Discover', 'Design', 'Deliver'],
+  },
+  {
+    id: 'basic-cycle',
+    title: 'Basic Cycle',
+    category: 'cycle',
+    defaultItems: ['Plan', 'Do', 'Check', 'Act'],
+  },
+  {
+    id: 'segmented-cycle',
+    title: 'Segmented Cycle',
+    category: 'cycle',
+    defaultItems: ['Input', 'Process', 'Output', 'Feedback', 'Improve'],
+  },
+  {
+    id: 'org-chart',
+    title: 'Organisation Chart',
+    category: 'hierarchy',
+    defaultItems: ['Director', 'Engineering', 'Design', 'Operations'],
+  },
+  {
+    id: 'hierarchy-list',
+    title: 'Hierarchy List',
+    category: 'hierarchy',
+    defaultItems: ['Company', 'Team A', 'Team B', 'Team C'],
+  },
+  {
+    id: 'radial',
+    title: 'Radial Relationship',
+    category: 'relationship',
+    defaultItems: ['Core', 'Sales', 'Support', 'Product', 'Brand'],
+  },
+  {
+    id: 'converging',
+    title: 'Converging Arrows',
+    category: 'relationship',
+    defaultItems: ['Goal', 'People', 'Process', 'Tools'],
+  },
+  {
+    id: 'basic-matrix',
+    title: 'Basic Matrix',
+    category: 'matrix',
+    defaultItems: ['Strengths', 'Weaknesses', 'Opportunities', 'Threats'],
+  },
+  {
+    id: 'grid-matrix',
+    title: 'Grid Matrix',
+    category: 'matrix',
+    defaultItems: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6'],
+  },
+  {
+    id: 'basic-pyramid',
+    title: 'Basic Pyramid',
+    category: 'pyramid',
+    defaultItems: ['Vision', 'Strategy', 'Tactics', 'Execution'],
+  },
+  {
+    id: 'inverted-pyramid',
+    title: 'Inverted Pyramid',
+    category: 'pyramid',
+    defaultItems: ['Awareness', 'Interest', 'Desire', 'Action'],
+  },
+  {
+    id: 'picture-list',
+    title: 'Picture List',
+    category: 'picture',
+    defaultItems: ['Place', 'People', 'Product'],
+  },
+  {
+    id: 'picture-process',
+    title: 'Picture Process',
+    category: 'picture',
+    defaultItems: ['Before', 'During', 'After'],
+  },
+];
+
+export interface SmartArtNode {
+  text: string;
+  /** Fractions of the shape box, 0..1. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  geometry: string;
+  accent: number;
+}
+
+export const SMARTART_PALETTE = ['#2563eb', '#0891b2', '#16a34a', '#f59e0b', '#dc2626', '#9333ea'];
+
+export type ChartTypeId = NonNullable<SlideShape['chart']>['chartType'];
+
+export interface ChartTypeInfo {
+  id: ChartTypeId;
+  title: string;
+  /** Canvas renders it natively in Dockflow. */
+  renders: boolean;
+  /** pptxgenjs chart type used on export (nearest native type). */
+  pptxType: string;
+  note: string;
+}

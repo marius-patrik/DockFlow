@@ -1,24 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  audioFilterChain,
-  audioOutputChannels,
-  DEFAULT_AUDIO_EFFECTS,
-  effectiveCompressor,
-  effectiveEqBands,
-  fadeInFactor,
-  fadeOutFactor,
-  isDefaultAudioEffects,
-  normalizeAudioEffects,
-  parseAudioClientPrefs,
-  parseAudioPrefs,
-  parseReplayGain,
-  replayGainDbFor,
-  replayGainTagsFor,
-  resolveAudioPrefs,
-  spectrumBars,
-  storeAudioPrefs,
-  vuLevel,
-} from '../../../packages/client/src/lib/video-audio';
+import { audioFilterChain } from '../../../packages/client/src/lib/audio-filter-chain';
+import { audioOutputChannels } from '../../../packages/client/src/lib/audio-output-channels';
+import { effectiveCompressor } from '../../../packages/client/src/lib/effective-compressor';
+import { effectiveEqBands } from '../../../packages/client/src/lib/effective-eq-bands';
+import { fadeInFactor } from '../../../packages/client/src/lib/fade-in-factor';
+import { fadeOutFactor } from '../../../packages/client/src/lib/fade-out-factor';
+import { isDefaultAudioEffects } from '../../../packages/client/src/lib/is-default-audio-effects';
+import { normalizeAudioEffects } from '../../../packages/client/src/lib/normalize-audio-effects';
+import { parseAudioClientPrefs } from '../../../packages/client/src/lib/parse-audio-client-prefs';
+import { parseAudioPrefs } from '../../../packages/client/src/lib/parse-audio-prefs';
+import { parseReplayGain } from '../../../packages/client/src/lib/parse-replay-gain';
+import { replayGainDbFor } from '../../../packages/client/src/lib/replay-gain-db-for';
+import { replayGainTagsFor } from '../../../packages/client/src/lib/replay-gain-tags-for';
+import { resolveAudioPrefs } from '../../../packages/client/src/lib/resolve-audio-prefs';
+import { spectrumBars } from '../../../packages/client/src/lib/spectrum-bars';
+import { storeAudioPrefs } from '../../../packages/client/src/lib/store-audio-prefs';
+import { DEFAULT_AUDIO_EFFECTS } from '../../../packages/client/src/lib/video-audio';
+import { vuLevel } from '../../../packages/client/src/lib/vu-level';
 
 describe('video audio effects state', () => {
   test('defaults are a no-op chain', () => {

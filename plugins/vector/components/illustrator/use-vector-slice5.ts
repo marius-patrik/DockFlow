@@ -1,9 +1,6 @@
-import {
-  distanceAtPosition,
-  nearestPathPosition,
-  setWidthPoints,
-} from '../../functions/illustrator/brushes';
-import { applyIsolationEdit, type IsolationKind } from '../../functions/illustrator/evaluate';
+import { distanceAtPosition, nearestPathPosition, setWidthPoints } from '@/lib/illustrator/brushes';
+import { applyIsolationEdit, type IsolationKind } from '@/lib/illustrator/evaluate';
+import { fitAnchors } from '@/lib/illustrator/fit-anchors';
 import {
   defaultStrokeStyle,
   newId,
@@ -12,9 +9,9 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '../../functions/illustrator/model';
-import { fitAnchors, simplifyPolyline } from '../../functions/illustrator/path-ops';
-import { placeSymbolInstance } from '../../functions/illustrator/symbols';
+} from '@/lib/illustrator/model';
+import { placeSymbolInstance } from '@/lib/illustrator/place-symbol-instance';
+import { simplifyPolyline } from '@/lib/illustrator/simplify-polyline';
 
 export interface IsolationState {
   label: string;

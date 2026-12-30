@@ -6,10 +6,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@dockflow/lib/components/ui/select';
+import { MONO_FONT_OPTIONS } from '@dockflow/lib/font-picker/mono-font-options';
+import { resolveFontPicker } from '@dockflow/lib/font-picker/resolve-font-picker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MONO_FONT_OPTIONS } from '../../functions/font-picker/mono-font-options';
-import { resolveFontPicker } from '../../functions/font-picker/resolve-font-picker';
 
 /** Font picker for `font` settings (UX checklist §5): theme default,
  *  curated monospace stacks (each option rendered in its own font),

@@ -2,10 +2,11 @@ import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { agentRouter } from './agent';
 import { assistantRouter } from './assistant';
-import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
+import { configuredProviders } from './auth';
 import { backupRouter } from './backup';
 import { blenderRouter } from './blender';
 import { blobsRouter } from './blobs';
+import { jsonObjectInput } from './bounded-json';
 import { browserRouter } from './browser';
 import { cadRouter } from './cad';
 import { clipboardRouter } from './clipboard';
@@ -15,6 +16,8 @@ import { checkDatabase } from './db/index';
 import { diagramsRouter } from './diagrams';
 import { documentRouter } from './document';
 import { filesRouter } from './files';
+import { getAuth } from './get-auth';
+import { getPasskeyConfig } from './get-passkey-config';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubAccountProcedures } from './github-account';
@@ -46,6 +49,7 @@ import { githubWikiProcedures } from './github-wiki';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { keychainRouter } from './keychain';
 import { kicadRouter } from './kicad';
 import { layoutsRouter } from './layouts-router';
@@ -56,16 +60,13 @@ import { nodesRouter } from './nodes';
 import { pdfRouter } from './pdf';
 import { pluginsRouter } from './plugin-scope';
 import { presentationsRouter } from './presentations';
-import {
-  protectedProcedure,
-  providerAccessToken,
-  providerFetch,
-  publicProcedure,
-  t,
-} from './procedure';
+import { protectedProcedure, publicProcedure, t } from './procedure';
 import { profilesRouter } from './profiles';
+import { providerAccessToken } from './provider-access-token';
+import { providerFetch } from './provider-fetch';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
+import { requireDb } from './require-db';
 import { resolveHealth } from './resolve-health';
 import { searchRouter } from './search-router';
 import { settingsRouter } from './settings';

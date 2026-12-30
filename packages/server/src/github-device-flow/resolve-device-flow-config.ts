@@ -1,4 +1,4 @@
-import { normalizeGithubHostname } from '@dockflow/lib/github-enterprise';
+import { normalizeGithubHostname } from '@dockflow/plugin-forge/functions/github-enterprise';
 
 /**
  * Host configuration for the GitHub `gh` CLI device-flow sign-in

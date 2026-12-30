@@ -5,8 +5,8 @@ import {
   evaluatePointCloudMesh,
   normalizePointCloud,
   pointCloudStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-point-cloud';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+} from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
 
 describe('point cloud objects', () => {
   test('sphere preset is a unit Fibonacci shell with attributes', () => {

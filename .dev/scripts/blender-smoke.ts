@@ -1,84 +1,75 @@
-import {
-  applyAnimationOperator,
-  evaluateAnimation,
-} from '../../packages/client/src/lib/blender/animation';
-import {
-  applyArmatureOperator,
-  evaluateArmature,
-} from '../../packages/client/src/lib/blender/armature';
-import { BAKE_TYPES, bakeObject } from '../../packages/client/src/lib/blender/baking';
+import { applyAnimationOperator, evaluateAnimation } from '@dockflow/plugin-3d/functions/animation';
+import { applyArmatureOperator, evaluateArmature } from '@dockflow/plugin-3d/functions/armature';
+import { BAKE_TYPES, bakeObject } from '@dockflow/plugin-3d/functions/baking';
 import {
   builtinBrushAssets,
   normalizeBrushAssets,
   upsertBrushAsset,
-} from '../../packages/client/src/lib/blender/brush-assets';
+} from '@dockflow/plugin-3d/functions/brush-assets';
 import {
   defaultConstraint,
   evaluateTransform,
-} from '../../packages/client/src/lib/blender/evaluate-constraints';
+} from '@dockflow/plugin-3d/functions/evaluate-constraints';
 import {
   applyCurveOperator,
   curveLength,
   defaultCurve,
   evaluateCurveMesh,
-} from '../../packages/client/src/lib/blender/evaluate-curve';
+} from '@dockflow/plugin-3d/functions/evaluate-curve';
 import {
   applyLatticeOperator,
   defaultLattice,
   latticeStatistics,
-} from '../../packages/client/src/lib/blender/evaluate-lattice';
+} from '@dockflow/plugin-3d/functions/evaluate-lattice';
 import {
   defaultMetaball,
   evaluateMetaballFamilyMesh,
   metaballStatistics,
-} from '../../packages/client/src/lib/blender/evaluate-metaball';
+} from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import {
   defaultModifier,
   evaluateModifiers,
-} from '../../packages/client/src/lib/blender/evaluate-modifiers';
+} from '@dockflow/plugin-3d/functions/evaluate-modifiers';
 import {
   defaultPointCloud,
   evaluatePointCloudMesh,
   pointCloudStatistics,
-} from '../../packages/client/src/lib/blender/evaluate-point-cloud';
+} from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
 import {
   applySurfaceOperator,
   defaultSurface,
   evaluateSurfaceMesh,
   surfaceStatistics,
-} from '../../packages/client/src/lib/blender/evaluate-surface';
-import { defaultText } from '../../packages/client/src/lib/blender/evaluate-text';
+} from '@dockflow/plugin-3d/functions/evaluate-surface';
+import { defaultText } from '@dockflow/plugin-3d/functions/evaluate-text';
 import {
   applyVolumeOperator,
   defaultVolume,
   evaluateVolumeMesh,
   volumeStatistics,
-} from '../../packages/client/src/lib/blender/evaluate-volume';
-import { exportGltf } from '../../packages/client/src/lib/blender/export-gltf';
+} from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
 import {
   applyGeometryNodeOperator,
   evaluateGeometryGroup,
-} from '../../packages/client/src/lib/blender/geometry-nodes';
+} from '@dockflow/plugin-3d/functions/geometry-nodes';
 import {
   applyGreasePencilOperator,
   evaluateGreasePencil,
-} from '../../packages/client/src/lib/blender/grease-pencil';
+} from '@dockflow/plugin-3d/functions/grease-pencil';
 import {
   applyPaintSlotOperator,
   defaultImage,
   paintTextureStroke,
   sampleImage,
-} from '../../packages/client/src/lib/blender/images';
-import {
-  importGltfObjects,
-  parseGltfJson,
-} from '../../packages/client/src/lib/blender/import-gltf';
+} from '@dockflow/plugin-3d/functions/images';
+import { importGltfObjects, parseGltfJson } from '@dockflow/plugin-3d/functions/import-gltf';
 import {
   evaluateNumericExpression,
   inputReadout,
   normalizeInput,
-} from '../../packages/client/src/lib/blender/input';
-import { applyInputOperator } from '../../packages/client/src/lib/blender/input-operators';
+} from '@dockflow/plugin-3d/functions/input';
+import { applyInputOperator } from '@dockflow/plugin-3d/functions/input-operators';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -86,17 +77,17 @@ import {
   materialLibrary,
   materialPreviewSvg,
   materialStatistics,
-} from '../../packages/client/src/lib/blender/materials';
+} from '@dockflow/plugin-3d/functions/materials';
 import {
   applyMeshOperator,
   meshEdges,
   meshStatistics,
-} from '../../packages/client/src/lib/blender/mesh-operators';
+} from '@dockflow/plugin-3d/functions/mesh-operators';
 import {
   applyNodeGroupOperator,
   exportNodeGroup,
   nodeGroupUsers,
-} from '../../packages/client/src/lib/blender/node-groups';
+} from '@dockflow/plugin-3d/functions/node-groups';
 import {
   applyPaintOperator,
   applyPaintStroke,
@@ -104,23 +95,20 @@ import {
   defaultPaintBrush,
   paintStatistics,
   samplePaint,
-} from '../../packages/client/src/lib/blender/paint';
+} from '@dockflow/plugin-3d/functions/paint';
 import {
   applyParticleOperator,
   evaluateParticleSystem,
-} from '../../packages/client/src/lib/blender/particles';
-import { performanceReadout } from '../../packages/client/src/lib/blender/performance';
-import { applyPerformanceOperator } from '../../packages/client/src/lib/blender/performance-operators';
-import {
-  applyPhysicsOperator,
-  evaluatePhysics,
-} from '../../packages/client/src/lib/blender/physics';
-import { primitiveMesh } from '../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/particles';
+import { performanceReadout } from '@dockflow/plugin-3d/functions/performance';
+import { applyPerformanceOperator } from '@dockflow/plugin-3d/functions/performance-operators';
+import { applyPhysicsOperator, evaluatePhysics } from '@dockflow/plugin-3d/functions/physics';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   applyRenderOperator,
   evaluateCompositor,
   renderPlan,
-} from '../../packages/client/src/lib/blender/rendering';
+} from '@dockflow/plugin-3d/functions/rendering';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -130,18 +118,15 @@ import {
   emptyHelperSegments,
   lightIlluminanceAt,
   speakerGainAt,
-} from '../../packages/client/src/lib/blender/scene-objects';
-import {
-  defaultSceneDocument,
-  identityTransform,
-} from '../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-objects';
+import { defaultSceneDocument, identityTransform } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   normalizeScripting,
   runConsoleLine,
   runScriptText,
   scriptingReadout,
-} from '../../packages/client/src/lib/blender/scripting';
-import { applyScriptingOperator } from '../../packages/client/src/lib/blender/scripting-operators';
+} from '@dockflow/plugin-3d/functions/scripting';
+import { applyScriptingOperator } from '@dockflow/plugin-3d/functions/scripting-operators';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -151,33 +136,33 @@ import {
   dynamicTopology,
   sculptStatistics,
   voxelRemesh,
-} from '../../packages/client/src/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/sculpt';
 import {
   applySculptHide,
   applySculptMaskBy,
   applySculptTrim,
-} from '../../packages/client/src/lib/blender/sculpt-advanced';
+} from '@dockflow/plugin-3d/functions/sculpt-advanced';
 import {
   applySculptMultiresOperator,
   multiresStatistics,
-} from '../../packages/client/src/lib/blender/sculpt-multires';
-import { evaluateSequencer, sequencerPlan } from '../../packages/client/src/lib/blender/sequencer';
-import { applySequencerOperator } from '../../packages/client/src/lib/blender/sequencer-operators';
+} from '@dockflow/plugin-3d/functions/sculpt-multires';
+import { evaluateSequencer, sequencerPlan } from '@dockflow/plugin-3d/functions/sequencer';
+import { applySequencerOperator } from '@dockflow/plugin-3d/functions/sequencer-operators';
 import {
   evaluateShaderTree,
   shaderPreviewSvg,
-} from '../../packages/client/src/lib/blender/shader-evaluate';
+} from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   SHADER_NODE_CATALOGUE,
-} from '../../packages/client/src/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 import {
   maskCoverage,
   normalizeTracking,
   solveReadout,
-} from '../../packages/client/src/lib/blender/tracking';
-import { applyTrackingOperator } from '../../packages/client/src/lib/blender/tracking-operators';
+} from '@dockflow/plugin-3d/functions/tracking';
+import { applyTrackingOperator } from '@dockflow/plugin-3d/functions/tracking-operators';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -185,19 +170,16 @@ import {
   unwrapMesh,
   uvLayoutSvg,
   uvStatistics,
-} from '../../packages/client/src/lib/blender/uv-unwrap';
-import {
-  normalizeWorkspaces,
-  workspacesReadout,
-} from '../../packages/client/src/lib/blender/workspaces';
-import { applyWorkspacesOperator } from '../../packages/client/src/lib/blender/workspaces-operators';
+} from '@dockflow/plugin-3d/functions/uv-unwrap';
+import { normalizeWorkspaces, workspacesReadout } from '@dockflow/plugin-3d/functions/workspaces';
+import { applyWorkspacesOperator } from '@dockflow/plugin-3d/functions/workspaces-operators';
 import {
   activeWorld,
   applyLightTreeOperator,
   applyWorldOperator,
   evaluateLight,
   evaluateWorld,
-} from '../../packages/client/src/lib/blender/worlds';
+} from '@dockflow/plugin-3d/functions/worlds';
 import { sceneObjectStatistics } from '../../packages/server/src/blender-scene-objects';
 import { refreshTextMesh } from '../../packages/server/src/blender-text';
 import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';

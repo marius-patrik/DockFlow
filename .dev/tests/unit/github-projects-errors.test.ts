@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifyGithubProjectsError,
-  degradedGithubProjectsResult,
-  GithubProjectsFailureCache,
-} from '../../../packages/server/src/github-projects-errors';
+import { classifyGithubProjectsError } from '../../../packages/server/src/classify-github-projects-error';
+import { degradedGithubProjectsResult } from '../../../packages/server/src/degraded-github-projects-result';
+import { GithubProjectsFailureCache } from '../../../packages/server/src/github-projects-errors';
 
 /** Mocked upstream failures: githubProjects must degrade, never 502. */
 

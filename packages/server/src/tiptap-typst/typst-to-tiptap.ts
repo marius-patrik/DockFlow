@@ -1,11 +1,11 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   DOCUMENT_STYLES,
   type DocumentStyle,
   normalizeCustomStyles,
   styleCatalogue,
-} from '@dockflow/client/lib/document/styles';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { TiptapNode } from '@dockflow/lib/document-types';
+} from '@dockflow/plugin-document/functions/styles';
 import { setActiveCatalogue } from './active-catalogue';
 import { parseTypstDocument } from './parse-typst-document';
 

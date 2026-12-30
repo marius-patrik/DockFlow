@@ -2,8 +2,9 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
-import { getImageHost } from '../image-host/get-image-host';
-import type { ImageOutputs } from '../image-host/image-host-types';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
@@ -32,6 +33,7 @@ export function TimelineSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const state = useQuery(trpc.image.timelineState.queryOptions({ id: doc.id }));
   const timeline = state.data?.timeline;

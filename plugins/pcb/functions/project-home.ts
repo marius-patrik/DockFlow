@@ -1,93 +1,8 @@
-/**
- * KiCad project home (parity §1 remainder, slice 41): recent-projects
- * normalisation/search, grouped project tree, templates gallery
- * preview cards, user-templates directory scanning, and title-block /
- * page-settings edits applied to sheet + board. Pure functions over
- * the slice 6/7/8 engines; the panel renders, procedures expose.
- */
-import type { Board } from './board';
-import { type ProjectFileEntry, projectTree } from './project';
-import {
-  BUILTIN_TEMPLATES,
-  type ProjectFileText,
-  type ProjectTemplate,
-  parseUserTemplate,
-  type RecentProject,
-} from './project-templates';
-import type { Schematic } from './schematic';
-import { normalizePageSetup, type PageSetup, type TitleBlockFields } from './schematic-graphics';
-
-const fold = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-// --- Recent projects ---------------------------------------------------------
+import type { ProjectFileEntry } from './project';
+import type { ProjectTemplate } from './project-templates';
+import type { TitleBlockFields } from './schematic-graphics';
 
 export const RECENT_PROJECT_CAP = 20;
-
-function nameFromPath(path: string): string {
-  const base = path.replace(/\/+$/, '').split('/').pop() ?? path;
-  return base.replace(/\.kicad_(pro|sch|pcb)$/i, '') || base || 'untitled';
-}
-
-/**
- * Junk-tolerant recent list: drops entries without a path, dedupes by
- * path (newest wins, pinned survives), derives blank names, recomputes
- * `missing` when the existing-paths set is supplied, pinned first then
- * most recent, capped.
- */
-export function normalizeRecentProjects(input: unknown, existingPaths?: string[]): RecentProject[] {
-  if (!Array.isArray(input)) return [];
-  const existing = existingPaths ? new Set(existingPaths) : null;
-  const byPath = new Map<string, RecentProject>();
-  for (const raw of input) {
-    if (typeof raw !== 'object' || raw === null) continue;
-    const record = raw as Record<string, unknown>;
-    const path = typeof record.path === 'string' ? record.path.trim() : '';
-    if (!path) continue;
-    const openedAt =
-      typeof record.openedAt === 'number' && Number.isFinite(record.openedAt) ? record.openedAt : 0;
-    const entry: RecentProject = {
-      path,
-      name:
-        typeof record.name === 'string' && record.name.trim()
-          ? record.name.trim()
-          : nameFromPath(path),
-      pinned: record.pinned === true,
-      missing: existing ? !existing.has(path) : record.missing === true,
-      openedAt,
-    };
-    const prior = byPath.get(path);
-    if (!prior || entry.openedAt >= prior.openedAt) {
-      byPath.set(path, { ...entry, pinned: entry.pinned || (prior?.pinned ?? false) });
-    } else if (entry.pinned) {
-      byPath.set(path, { ...prior, pinned: true });
-    }
-  }
-  return [...byPath.values()]
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.openedAt - a.openedAt)
-    .slice(0, RECENT_PROJECT_CAP);
-}
-
-export function searchRecentProjects(list: RecentProject[], query: string): RecentProject[] {
-  const needle = fold(query.trim());
-  if (!needle) return list;
-  return list.filter(
-    (entry) => fold(entry.name).includes(needle) || fold(entry.path).includes(needle),
-  );
-}
-
-export function recentProjectSummary(list: RecentProject[]): {
-  total: number;
-  pinned: number;
-  missing: number;
-} {
-  return {
-    total: list.length,
-    pinned: list.filter((entry) => entry.pinned).length,
-    missing: list.filter((entry) => entry.missing).length,
-  };
-}
-
-// --- Project tree ------------------------------------------------------------
 
 export type ProjectTreeGroupId = 'sheets' | 'board' | 'libraries' | 'outputs' | 'project' | 'other';
 
@@ -96,7 +11,7 @@ export interface ProjectTreeGroup {
   entries: ProjectFileEntry[];
 }
 
-const GROUP_OF_KIND: Record<ProjectFileEntry['kind'], ProjectTreeGroupId> = {
+export const GROUP_OF_KIND: Record<ProjectFileEntry['kind'], ProjectTreeGroupId> = {
   schematic: 'sheets',
   board: 'board',
   'symbol-library': 'libraries',
@@ -110,7 +25,7 @@ const GROUP_OF_KIND: Record<ProjectFileEntry['kind'], ProjectTreeGroupId> = {
   other: 'other',
 };
 
-const GROUP_ORDER: ProjectTreeGroupId[] = [
+export const GROUP_ORDER: ProjectTreeGroupId[] = [
   'sheets',
   'board',
   'libraries',

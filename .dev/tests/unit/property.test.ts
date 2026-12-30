@@ -5,6 +5,9 @@
  * decision for the owner — see autonomy plan.)
  */
 import { describe, expect, test } from 'bun:test';
+import { changeCase } from '@dockflow/plugin-document/functions/change-case';
+import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
+import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
@@ -12,11 +15,8 @@ import {
   capContextItems,
   contextBodyBytes,
   makeContextItem,
-} from '@dockflow/lib/context-bus-core';
-import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
-import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
-import { changeCase } from '../../../packages/client/src/lib/document/change-case';
-import { fingerprint } from '../../scripts/fingerprint';
+} from '../../../packages/lib/src/context-bus-core';
+import { fingerprint } from '../../scripts/ci-classify';
 
 function mulberry32(seed: number) {
   return () => {

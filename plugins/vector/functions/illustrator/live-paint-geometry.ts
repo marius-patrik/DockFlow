@@ -1,5 +1,5 @@
+import type { Ring } from '@dockflow/lib/clipper-boolean';
 import { flattenSubpath, nodeSubpaths, type Subpath, type Vec, type VectorNode } from './model';
-import type { Ring } from './pathfinder';
 
 /**
  * Planar geometry primitives for Live Paint / Shape Builder / Shaper

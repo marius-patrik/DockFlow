@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  resolveContextMenu,
-  validateContextMenuConfig,
-} from '@dockflow/plugin-vector/functions/illustrator/context-menu';
+import { resolveContextMenu } from '../../../packages/client/src/lib/illustrator/resolve-context-menu';
+import { validateContextMenuConfig } from '../../../packages/client/src/lib/illustrator/validate-context-menu-config';
 
 const ids = (target: Parameters<typeof resolveContextMenu>[0], context = { selectionCount: 1 }) =>
   resolveContextMenu(target, context)

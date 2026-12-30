@@ -1,6 +1,6 @@
 /** Part 2 of 4 — split from ../customisation.ts; entry re-exports all parts. */
-import type { PcbCommand, PcbEditorId } from './part-01';
-import { cmd } from './part-01';
+import type { PcbCommand, PcbEditorId } from './pcb-editors';
+import { cmd } from './pcb-editors';
 
 /**
  * Every editor command the panel can run. Bindings are per editor:

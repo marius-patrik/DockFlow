@@ -9,7 +9,9 @@ import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 
 // GitHub connect dialog loads on first open (perf budget).
 export const GitHubConnectDialog = lazy(() =>
-  import('@/components/GitHubConnectDialog').then((m) => ({ default: m.GitHubConnectDialog })),
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/GitHubConnectDialog'))
+    .then((m) => ({ default: m.GitHubConnectDialog })),
 );
 export const TwoFactorDialog = lazy(() =>
   import('@/components/TwoFactorDialog').then((m) => ({ default: m.TwoFactorDialog })),
@@ -18,14 +20,16 @@ const SessionsDialog = lazy(() =>
   import('@/components/SessionsDialog').then((m) => ({ default: m.SessionsDialog })),
 );
 
-import { AccountHostMenu } from '@/components/HostSwitcher';
-import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
-import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
 import {
   AccountAppearanceItem,
   AccountSettingsItem,
   SignedOutSettingsButton,
-} from '@/components/SettingsButton';
+} from '@dockflow/plugin-preferences/components/SettingsButton';
+import { AccountHostMenu } from '@dockflow/plugin-remote/components/HostSwitcher';
+import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
+import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
+import '@/store/register-preferences-host';
+import '@/store/register-remote-host';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -512,7 +516,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
       return;
     }
     let cancelled = false;
-    void import('@/lib/keychain-crypto/password-strength')
+    void import('@dockflow/plugin-keychain/functions/keychain-crypto/password-strength')
       .then((module) => {
         if (!cancelled) setZxcvbn(module.passwordStrength(password));
       })

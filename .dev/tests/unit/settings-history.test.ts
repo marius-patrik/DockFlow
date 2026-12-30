@@ -7,7 +7,7 @@ import { resolveWinningLayer } from '../../../packages/client/src/lib/settings-h
 import {
   loadSettingsHistory,
   recordSettingsHistory,
-} from '../../../packages/client/src/lib/settings-history/settings-history-store';
+} from '../../../packages/lib/src/settings-history/settings-history-store';
 
 describe('settings history', () => {
   const store = new Map<string, string>();

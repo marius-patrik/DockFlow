@@ -3,7 +3,7 @@ import {
   blankDeck,
   blankSlide,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 import {
   addRecordStroke,
   captionsFromTranscript,
@@ -18,7 +18,7 @@ import {
   setCaptions,
   setNarration,
   teleprompterLines,
-} from '../../../packages/client/src/lib/slide-record';
+} from '../../../plugins/slide/functions/slide-record';
 
 function deck2() {
   const deck = blankDeck();

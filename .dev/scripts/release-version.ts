@@ -1,31 +1,3 @@
-/**
- * Release version: the one Dockflow scheme
- * (.agents/notes/plans/commit-count-versioning.md) — semver parts sum
- * to the total commit count, only adding, never resetting (commit
- * 6347 can be `3.6340.4`); major increments on `main` promotion, dev
- * merges choose minor or patch by PR tag. The base version in the
- * root package.json carries the chosen major/minor. Tag/human form
- * stays `v<count>`: it names the same count the version's parts sum
- * to, and release asset URLs already carry it.
- * Contract: .agents/notes/requirements/release-assets.md.
- *
- * Usage:
- *   bun .dev/scripts/release-version.ts             print count/version/tag/sha
- *   bun .dev/scripts/release-version.ts --stamp     also stamp the version
- *                                              into every manifest
- *                                              (version-manifests.ts,
- *                                              CI checkout only)
- *   bun .dev/scripts/release-version.ts --github-output
- *                                              append outputs to $GITHUB_OUTPUT
- *   bun .dev/scripts/release-version.ts --check-tag v2348
- *                                              fail unless tag == v<count>
- *
- * The stamped version is what the Tauri updater compares
- * (latest.json `version` against the installed bundle version), so
- * it must be the same scheme the bundle was stamped with: semver
- * order then matches commit order — patch increments per commit, a
- * minor/major increment outranks any patch remainder.
- */
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseReleaseTag } from './parse-release-tag';

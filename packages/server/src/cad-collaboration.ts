@@ -1,4 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { user } from '@dockflow/client/db/auth-schema';
+import { cadDesigns } from '@dockflow/client/db/schema';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   appendCadActivity,
   CAD_COLLAB_PREFIX,
@@ -21,10 +24,9 @@ import {
   parseCadCollabRowName,
   planCadOfflineSync,
   pruneCadPresence,
-} from '@dockflow/client/lib/cad/collaboration';
-import { cadDesignThumbnailSvg } from '@dockflow/client/lib/cad/documents';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/collaboration';
+import { cadDesignThumbnailSvg } from '@dockflow/plugin-cad/functions/documents';
+import { isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { eq, like } from 'drizzle-orm';
 import { z } from 'zod';

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { type CadDesign, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -11,8 +12,7 @@ import {
   PHYSICAL_MATERIAL_LIBRARY,
   resolveAppearance,
   textureTransform,
-} from '../../../packages/client/src/lib/cad/materials';
-import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/materials';
 
 describe('cad materials library (§10)', () => {
   test('library covers metals/plastics/wood/composites/glass with full properties', () => {

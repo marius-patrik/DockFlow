@@ -1,4 +1,10 @@
 import {
+  type CadDesign,
+  type CadFeature,
+  type CadImportFeature,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
   analyseMesh,
   CAD_IMPORT_FORMATS,
   CAD_STANDARD_PARTS,
@@ -19,21 +25,16 @@ import {
   scaleMesh,
   scaleSketch,
   standardPartFeatures,
-} from '@dockflow/client/lib/cad/import';
-import {
-  type CadDesign,
-  type CadFeature,
-  type CadImportFeature,
-  defaultCadDesign,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/import';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { designInput } from './cad-input';
-import { cadKernelInstalled, callCadKernel } from './cad-kernel';
-import { cadDesigns } from './db/schema';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { cadKernelInstalled } from './cad-kernel-installed';
+import { callCadKernel } from './call-cad-kernel';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Import procedures (Fusion parity §1): format catalogue with honest

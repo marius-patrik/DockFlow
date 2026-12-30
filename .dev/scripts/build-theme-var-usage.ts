@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
+import { THEME_VARIABLES } from '../../packages/client/src/lib/theme-registry';
 import { EXCLUDED, type ThemeVarUsage } from './theme-var-usage';
 
 function areaOf(relativePath: string): string {
@@ -12,9 +12,7 @@ function areaOf(relativePath: string): string {
 export function buildThemeVarUsage(root: string): ThemeVarUsage {
   const registered = new Set(THEME_VARIABLES.map((variable) => variable.name));
   const counts = new Map<string, Map<string, number>>();
-  const files = globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
-    cwd: root,
-  }).sort();
+  const files = globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).sort();
   for (const file of files) {
     if (EXCLUDED.some((prefix) => file.startsWith(prefix))) continue;
     const text = readFileSync(path.join(root, file), 'utf8');

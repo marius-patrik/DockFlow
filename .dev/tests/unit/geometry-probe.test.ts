@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { measureGeometry } from '../../../packages/lib/src/geometry-probe/measure-geometry';
-import type { ProbeInput, ProbeRect } from '../../../packages/lib/src/geometry-probe/probe-types';
-import { resolveTokenPx } from '../../../packages/lib/src/geometry-probe/resolve-token-px';
-import {
-  formatProbeValue,
-  summariseMeasurements,
-} from '../../../packages/lib/src/geometry-probe/summarise-measurements';
+import { formatProbeValue } from '../../../packages/client/src/lib/geometry-probe/format-probe-value';
+import { measureGeometry } from '../../../packages/client/src/lib/geometry-probe/measure-geometry';
+import type {
+  ProbeInput,
+  ProbeRect,
+} from '../../../packages/client/src/lib/geometry-probe/probe-types';
+import { resolveTokenPx } from '../../../packages/client/src/lib/geometry-probe/resolve-token-px';
+import { summariseMeasurements } from '../../../packages/client/src/lib/geometry-probe/summarise-measurements';
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
   id,

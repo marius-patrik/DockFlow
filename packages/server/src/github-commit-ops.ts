@@ -14,8 +14,8 @@ import {
   commitSubject,
   isMergeCommit,
   parseConflictedFiles,
-} from '@dockflow/lib/github-commit-ops';
-import { githubCloneUrl } from '@dockflow/lib/github-enterprise';
+} from '@dockflow/plugin-forge/functions/github-commit-ops';
+import { githubCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';

@@ -2,20 +2,17 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  buildExtractArgs,
-  CONVERT_PROFILES,
-  concatListContent,
-  outputNameFor,
-  validateSoutUrl,
-} from '@dockflow/client/lib/video-convert';
+import { applySoutUrlOptions } from '@dockflow/client/lib/apply-sout-url-options';
+import { buildExtractArgs } from '@dockflow/client/lib/build-extract-args';
+import { buildTeeOutput } from '@dockflow/client/lib/build-tee-output';
+import { concatListContent } from '@dockflow/client/lib/concat-list-content';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { outputNameFor } from '@dockflow/client/lib/output-name-for';
+import { parseSoutDestination } from '@dockflow/client/lib/parse-sout-destination';
+import { validateSoutUrl } from '@dockflow/client/lib/validate-sout-url';
+import { CONVERT_PROFILES } from '@dockflow/client/lib/video-convert';
 import { MUXERS, VIDEO_ENCODERS } from '@dockflow/client/lib/video-encoding';
-import {
-  applySoutUrlOptions,
-  buildTeeOutput,
-  parseSoutDestination,
-  type TeeSlave,
-} from '@dockflow/client/lib/video-sout';
+import type { TeeSlave } from '@dockflow/client/lib/video-sout';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';

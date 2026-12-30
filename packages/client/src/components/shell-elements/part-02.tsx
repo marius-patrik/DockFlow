@@ -1,3 +1,6 @@
+import { ShellSettingsButton } from '@dockflow/plugin-preferences/components/SettingsButton';
+import { HostSwitcher } from '@dockflow/plugin-remote/components/HostSwitcher';
+import { RemoteServerSwitcher } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
 import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import {
@@ -10,14 +13,12 @@ import {
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
-import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
-import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
-import { RepoSelector } from '@/components/RepoSelector';
-import { ShellSettingsButton } from '@/components/SettingsButton';
+import '@/store/register-preferences-host';
+import '@/store/register-remote-host';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import {
@@ -54,10 +55,12 @@ import {
   WindowTitleElement,
 } from './part-01';
 
-const MusicStatusElement = lazy(() =>
-  import('@/store/register-music-host')
-    .then(() => import('@dockflow/plugin-music/components/MusicStatusElement'))
-    .then((m) => ({ default: m.MusicStatusElement })),
+// Repo selector loads with the forge plugin (host registration first),
+// keeping the Repository tree out of the shell's initial bundle.
+const RepoSelector = lazy(() =>
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/RepoSelector'))
+    .then((m) => ({ default: m.RepoSelector })),
 );
 
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */
@@ -351,7 +354,11 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
   'remote-server-switcher': () => <RemoteServerSwitcher />,
-  'repo-selector': ({ region }) => <RepoSelector region={region} />,
+  'repo-selector': ({ region }) => (
+    <Suspense fallback={null}>
+      <RepoSelector region={region} />
+    </Suspense>
+  ),
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
   'command-centre': () => <CommandCentre />,

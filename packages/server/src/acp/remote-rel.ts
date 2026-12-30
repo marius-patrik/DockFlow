@@ -1,4 +1,5 @@
-import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
+import { isInternalWorkspacePath } from '../is-internal-workspace-path';
 import type { AcpSession } from './acp-types';
 
 /** Agent path (absolute remote or root-relative) → guarded root-relative. */

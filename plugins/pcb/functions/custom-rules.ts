@@ -8,12 +8,16 @@
  * the resolved constraints.
  */
 
+export { boardRuleItems } from './custom-rules/board-rule-items';
+export { compileCondition } from './custom-rules/compile-condition';
+export { conditionMatches } from './custom-rules/condition-matches';
+export { customClearanceMm } from './custom-rules/custom-clearance-mm';
 export type {
   CustomRule,
   CustomRuleSeverity,
   RuleItem,
   RuleItemType,
-} from './custom-rules/part-01';
+} from './custom-rules/custom-rules-types';
 /** Split into declaration parts under ./custom-rules/ so no single file is a god-file. */
 export {
   CONDITION_FUNCTIONS,
@@ -21,16 +25,8 @@ export {
   CUSTOM_RULE_CONSTRAINTS,
   CUSTOM_RULES_EXAMPLE,
   DISALLOW_KINDS,
-  emptyRuleItem,
-  parseCustomRules,
-  serializeCustomRules,
-} from './custom-rules/part-01';
-
-export {
-  boardRuleItems,
-  compileCondition,
-  conditionMatches,
-  customClearanceMm,
-  resolveCustomConstraints,
-  uncoupledLengthMm,
-} from './custom-rules/part-02';
+} from './custom-rules/custom-rules-types';
+export { emptyRuleItem } from './custom-rules/empty-rule-item';
+export { parseCustomRules } from './custom-rules/parse-custom-rules';
+export { resolveCustomConstraints } from './custom-rules/resolve-custom-constraints';
+export { serializeCustomRules } from './custom-rules/serialize-custom-rules';

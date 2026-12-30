@@ -1,18 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { buildSuccessToast } from '@dockflow/lib/panel-states/build-success-toast';
 import { PANEL_IDS } from '@/lib/layout/panel-ids';
 import { buildEmptyStateModel } from '@/lib/panel-states/build-empty-state-model';
-import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { claimMilestone } from '@/lib/panel-states/claim-milestone';
 import { loadingExplanation } from '@/lib/panel-states/loading-explanation';
 import { PANEL_STATE_KINDS } from '@/lib/panel-states/panel-state-kinds';
 import { panelStateMatrix, STATE_MATRIX_KINDS } from '@/lib/panel-states/panel-state-matrix';
-import {
-  CONFETTI_PARTICLE_COUNT,
-  planConfettiBurst,
-  shouldFireConfetti,
-} from '@/lib/panel-states/plan-confetti-burst';
+import { CONFETTI_PARTICLE_COUNT, planConfettiBurst } from '@/lib/panel-states/plan-confetti-burst';
 import { resolveConflictChoice } from '@/lib/panel-states/resolve-conflict-choice';
 import { runBatch } from '@/lib/panel-states/run-batch';
+import { shouldFireConfetti } from '@/lib/panel-states/should-fire-confetti';
 import { staleDataInfo } from '@/lib/panel-states/stale-data-info';
 import { stateSurfaceFor } from '@/lib/panel-states/state-surface-for';
 import { summarizeBatch } from '@/lib/panel-states/summarize-batch';

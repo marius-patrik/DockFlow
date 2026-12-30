@@ -9,8 +9,8 @@ import {
   indentationLabel,
   languageDisplayName,
 } from '@dockflow/lib/editor-status';
-import { updateSettingsValues } from '@dockflow/lib/settings';
-import type { ToolbarStatusItem } from '@dockflow/lib/toolbar';
+import { updateSettingsValues } from '@/lib/settings';
+import type { ToolbarStatusItem } from '@/lib/toolbar';
 
 /**
  * Editor status-bar items with picker menus (VS Code parity slice 6):

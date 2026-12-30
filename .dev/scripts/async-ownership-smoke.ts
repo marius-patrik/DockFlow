@@ -1,11 +1,11 @@
+import type { VaultRecord } from '@dockflow/plugin-keychain/functions/keychain-types';
+import { useVaultStore } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import {
   accountMirrorKey,
   currentAccountEpoch,
   isCurrentAccount,
   setCurrentAccount,
 } from '../../packages/client/src/lib/account-epoch';
-import type { VaultRecord } from '../../packages/client/src/lib/keychain-types';
-import { useVaultStore } from '../../packages/client/src/lib/keychain-vault';
 import {
   defaultShellLayout,
   isShellElementVisible,

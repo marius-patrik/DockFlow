@@ -1,11 +1,11 @@
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   borderSides,
   INDENT_STEP_CM,
   normalizeParagraphFormat,
   tabStopsToMarker,
   typstLeading,
-} from '@dockflow/client/lib/document/paragraph-format';
-import type { TiptapNode } from '@dockflow/lib/document-types';
+} from '@dockflow/plugin-document/functions/paragraph-format';
 import { aligned } from './aligned';
 
 /** Wrap a block body in its paragraph format (line spacing, space

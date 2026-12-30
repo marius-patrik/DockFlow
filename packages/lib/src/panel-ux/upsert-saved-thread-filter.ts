@@ -1,4 +1,4 @@
-import type { SavedThreadFilter } from './parse-saved-thread-filters';
+import type { SavedThreadFilter } from '@dockflow/lib/panel-ux/parse-saved-thread-filters';
 
 /** Insert or replace (same kind + case-insensitive name), newest first. */
 export function upsertSavedThreadFilter(

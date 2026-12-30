@@ -4,7 +4,7 @@ import {
   sortDateValue,
   sortIndices,
   sortNumberValue,
-} from '../../../packages/client/src/lib/document/sort-paragraphs';
+} from '@dockflow/plugin-document/functions/sort-paragraphs';
 
 describe('sort paragraphs', () => {
   test('text sort is numeric-aware and diacritics-insensitive', () => {

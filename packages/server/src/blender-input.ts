@@ -1,10 +1,11 @@
-import { INPUT_CATALOGUE, inputReadout, normalizeInput } from '@dockflow/client/lib/blender/input';
-import { applyInputOperator } from '@dockflow/client/lib/blender/input-operators';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import { INPUT_CATALOGUE, inputReadout, normalizeInput } from '@dockflow/plugin-3d/functions/input';
+import { applyInputOperator } from '@dockflow/plugin-3d/functions/input-operators';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Input procedures (slice 38), spread into the blender router so
  * they auto-project as MCP tools. Keymap/preference edits are

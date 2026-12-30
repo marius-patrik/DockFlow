@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { singleHunkPatch, splitFileDiff } from '@dockflow/client/lib/diff-hunks';
+import { singleHunkPatch } from '@dockflow/client/lib/single-hunk-patch';
+import { splitFileDiff } from '@dockflow/client/lib/split-file-diff';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

@@ -1,38 +1,39 @@
-import type { PanelId } from '@dockflow/lib/panel-ids';
-
-/** Signed-in user the Terminal panel gate + storage scoping need. */
+/** Signed-in user the Terminal panel gate and storage keys need. */
 export interface TerminalSession {
   user: { id: string };
 }
 
-/** Background-task notification the shell raises when a command
- * finishes while the terminal tab is not active. */
+/** Long-command background notification the shell raises for the panel. */
 export interface TerminalBackgroundTask {
-  panelId: PanelId;
-  outcome: 'complete' | 'failed' | 'permission';
+  panelId: string;
+  outcome: 'complete' | 'failed';
   title: string;
   description?: string | undefined;
   openLabel: string;
   durationMs?: number | undefined;
 }
 
+/** Open an additional terminal session tab/split in the shell. */
+export interface TerminalOpenSessionOptions {
+  direction?: 'right' | 'below' | undefined;
+  fromPanelId?: string | undefined;
+  profile?: string | undefined;
+}
+
 /**
- * Host registry contract (sheet pattern): session, shell actions and
- * translation reach the Terminal panel through this registry, which
- * the client registers before the panel loads, so the plugin imports
- * only @dockflow/lib and its own functions — never the client. The
- * PTY itself is the server `/api/terminal` WebSocket, reached through
- * the lib remote-servers endpoint helper.
+ * The client shell's half of the Terminal panel, registered by the
+ * client before the panel loads (store/register-terminal-host):
+ * session, imperative translation for socket/OSC callbacks,
+ * background-task notification, browser-tab opening for terminal
+ * links, and new-session tab creation. Resolved theme and the active
+ * panel come from the lib shell host. Every member has a
+ * signed-out/local-only default, so the panel degrades
+ * before/without registration (core boots with the plugin absent).
  */
 export interface TerminalHost {
-  useSession: () => { data: TerminalSession | null; isPending: boolean };
-  translate: (key: string, options?: Record<string, unknown>) => string;
-  activePanelId: () => string | null;
-  openBrowserTab: (url: string) => void;
-  openTerminalSession: (options?: {
-    direction?: 'right' | 'below' | undefined;
-    fromPanelId?: string | undefined;
-    profile?: string | undefined;
-  }) => void;
+  useSession: () => { data: TerminalSession | null | undefined; isPending: boolean };
+  translate: (key: string, options?: Record<string, string | number>) => string;
   notifyBackgroundTask: (input: TerminalBackgroundTask) => void;
+  openBrowserTab: (options: { url: string }) => void;
+  openTerminalSession: (options?: TerminalOpenSessionOptions) => void;
 }

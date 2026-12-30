@@ -19,7 +19,8 @@ import { chromePlan } from '../../packages/client/src/lib/responsive/chrome-plan
 import { resolveBreakpoint } from '../../packages/client/src/lib/responsive/resolve-breakpoint';
 import { resolveSwipeGesture } from '../../packages/client/src/lib/responsive/resolve-swipe-gesture';
 import { shedStatusItems } from '../../packages/client/src/lib/responsive/shed-status-items';
-import { clampWindowRect, snapRect } from '../../packages/client/src/lib/window-manager/snap-rect';
+import { clampWindowRect } from '../../packages/client/src/lib/window-manager/clamp-window-rect';
+import { snapRect } from '../../packages/client/src/lib/window-manager/snap-rect';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
 

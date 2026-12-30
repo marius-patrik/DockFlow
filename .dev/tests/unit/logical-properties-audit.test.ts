@@ -34,8 +34,8 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/ui/badge.tsx',
   'packages/lib/src/components/ui/button.tsx',
   'packages/client/src/components/ui/command.tsx',
-  'packages/client/src/components/ui/dropdown-menu.tsx',
-  'packages/client/src/components/ui/field.tsx',
+  'packages/lib/src/components/ui/dropdown-menu.tsx',
+  'packages/lib/src/components/ui/field.tsx',
   'packages/client/src/components/ui/input-group.tsx',
   'packages/client/src/components/ui/menubar.tsx',
   'packages/lib/src/components/ui/popover.tsx',
@@ -814,7 +814,7 @@ describe('logical properties audit (PLAN 54)', () => {
     const toast = tokens('packages/lib/src/components/ui/toast.tsx');
     expect(toast).toContain('sm:end-(--toast-offset)');
     expect(toast).toContain('sm:start-auto');
-    expect(tokens('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/dropdown-menu.tsx')).toContain(
       'rtl:data-[side=inline-end]:slide-in-from-right-2',
     );
     expect(tokens('packages/lib/src/components/ui/tooltip.tsx')).toContain(

@@ -1,4 +1,4 @@
-import type { ProbeInput } from '../../packages/lib/src/geometry-probe/probe-types';
+import type { ProbeInput } from '../../packages/client/src/lib/geometry-probe/probe-types';
 import { evaluateProfileGeometry } from './evaluate-profile-geometry';
 
 export function reportResult(passId: string, input: ProbeInput, shot: string): boolean {

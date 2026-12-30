@@ -11,12 +11,12 @@ import {
   shapesPayload,
   shapeToSvgPicture,
   slidesPayload,
-} from '../../../packages/client/src/lib/slide-clipboard';
+} from '../../../plugins/slide/functions/slide-clipboard';
 import {
   blankDeck,
   blankSlide,
   makeSlideShape,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 
 describe('slide clipboard', () => {
   test('payload round-trips and junk is refused', () => {

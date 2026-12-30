@@ -2,8 +2,8 @@ import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engin
 import type {
   PcbApi,
   PcbClient,
+  PcbClientProcedure,
   PcbMutationProcedure,
-  PcbOutputs,
   PcbQueryProcedure,
 } from '@dockflow/plugin-pcb/components/pcb-host/pcb-host-types';
 import { registerPcbHost } from '@dockflow/plugin-pcb/components/pcb-host/register-pcb-host';
@@ -14,75 +14,40 @@ import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 
 /**
- * Register the client shell as the PCB plugin's host (session, the
- * typed kicad tRPC surface, the imperative view3d client and browser
- * tab opening): the PCB panel lives in @dockflow/plugin-pcb and
- * imports @dockflow/lib directly, never the client or another
- * plugin. Imported by the panel registry before the plugin module,
- * so registration happens before it renders.
+ * Register the client shell as the PCB plugin's host (session, tRPC
+ * kicad API, imperative view3d client, browser tab opening): the PCB
+ * panel lives in @dockflow/plugin-pcb and imports @dockflow/lib
+ * directly, never the client. Imported by the panel registry before
+ * the plugin module, so registration happens before it renders.
  *
  * The adapters below hand the plugin the real tRPC procedures, so
- * queryOptions/mutationOptions/queryKey keep the shell's cache
- * keys. The compile-time checks assert every declared procedure
- * name against the real router's kicad sub-routers, so router drift
- * fails typecheck here instead of at runtime. Answers are the
- * router's own shapes; the plugin declares the fields it reads, so
- * the adapters cast each procedure once.
+ * queryOptions/mutationOptions keep the shell's cache keys. The
+ * compile-time checks assert every declared procedure name against
+ * the real router's kicad namespace, so router drift fails
+ * typecheck here instead of at runtime. Answers are the engines'
+ * own shapes; the plugin declares the fields it reads, so the
+ * adapters cast each procedure once.
  */
-type DeclaredGraphics = keyof PcbOutputs['graphics'];
-type RouterGraphics = keyof RouterOutputs['kicad']['graphics'];
-type DeclaredLibraries = keyof PcbOutputs['libraries'];
-type RouterLibraries = keyof RouterOutputs['kicad']['libraries'];
-type DeclaredOutput = keyof PcbOutputs['output'];
-type RouterOutput = keyof RouterOutputs['kicad']['output'];
-type DeclaredProject = keyof PcbOutputs['project'];
-type RouterProject = keyof RouterOutputs['kicad']['project'];
-type DeclaredProjectHome = keyof PcbOutputs['projectHome'];
-type RouterProjectHome = keyof RouterOutputs['kicad']['projectHome'];
-type DeclaredSchematicChecks = keyof PcbOutputs['schematicChecks'];
-type RouterSchematicChecks = keyof RouterOutputs['kicad']['schematicChecks'];
-type DeclaredScripting = keyof PcbOutputs['scripting'];
-type RouterScripting = keyof RouterOutputs['kicad']['scripting'];
-type DeclaredSpice = keyof PcbOutputs['spice'];
-type RouterSpice = keyof RouterOutputs['kicad']['spice'];
-type DeclaredTransfer = keyof PcbOutputs['transfer'];
-type RouterTransfer = keyof RouterOutputs['kicad']['transfer'];
-type DeclaredVerify = keyof PcbOutputs['verify'];
-type RouterVerify = keyof RouterOutputs['kicad']['verify'];
-type DeclaredZones = keyof PcbOutputs['zones'];
-type RouterZones = keyof RouterOutputs['kicad']['zones'];
-type DeclaredLifecycle = keyof PcbOutputs['project']['lifecycle'];
-type RouterLifecycle = keyof RouterOutputs['kicad']['project']['lifecycle'];
+type Kicad = RouterOutputs['kicad'];
+type Declared = PcbApi['kicad'];
 
-// Every declared procedure exists on the router.
-type ProcedureChecks = [
-  DeclaredGraphics extends RouterGraphics ? true : never,
-  DeclaredLibraries extends RouterLibraries ? true : never,
-  DeclaredOutput extends RouterOutput ? true : never,
-  DeclaredProject extends RouterProject ? true : never,
-  DeclaredProjectHome extends RouterProjectHome ? true : never,
-  DeclaredSchematicChecks extends RouterSchematicChecks ? true : never,
-  DeclaredScripting extends RouterScripting ? true : never,
-  DeclaredSpice extends RouterSpice ? true : never,
-  DeclaredTransfer extends RouterTransfer ? true : never,
-  DeclaredVerify extends RouterVerify ? true : never,
-  DeclaredZones extends RouterZones ? true : never,
-  DeclaredLifecycle extends RouterLifecycle ? true : never,
-];
-const procedureChecks: ProcedureChecks = [
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-];
+// Every declared procedure exists on the router, namespace by namespace.
+type NamesCheck<DeclaredNs, RouterNs> = keyof DeclaredNs extends keyof RouterNs ? true : never;
+const procedureChecks: [
+  NamesCheck<Declared['graphics'], Kicad['graphics']>,
+  NamesCheck<Declared['libraries'], Kicad['libraries']>,
+  NamesCheck<Declared['output'], Kicad['output']>,
+  NamesCheck<Declared['project'], Kicad['project']>,
+  NamesCheck<Declared['project']['lifecycle'], Kicad['project']['lifecycle']>,
+  NamesCheck<Declared['projectHome'], Kicad['projectHome']>,
+  NamesCheck<Declared['schematicChecks'], Kicad['schematicChecks']>,
+  NamesCheck<Declared['scripting'], Kicad['scripting']>,
+  NamesCheck<Declared['spice'], Kicad['spice']>,
+  NamesCheck<Declared['transfer'], Kicad['transfer']>,
+  NamesCheck<Declared['verify'], Kicad['verify']>,
+  NamesCheck<Declared['zones'], Kicad['zones']>,
+  NamesCheck<PcbClient['kicad']['view3d'], Kicad['view3d']>,
+] = Array.from({ length: 13 }, () => true) as never;
 
 // Referenced so the checks above are never tree-shaken out of typecheck.
 void procedureChecks;
@@ -93,6 +58,10 @@ function query<I, O>(procedure: unknown): PcbQueryProcedure<I, O> {
 
 function mutation<I, O>(procedure: unknown): PcbMutationProcedure<I, O> {
   return procedure as PcbMutationProcedure<I, O>;
+}
+
+function clientProcedure(procedure: unknown): PcbClientProcedure {
+  return procedure as PcbClientProcedure;
 }
 
 registerPcbHost({
@@ -181,18 +150,16 @@ registerPcbHost({
       () => ({
         kicad: {
           view3d: {
-            enclosure: {
-              query: (input) => client.kicad.view3d.enclosure.query(input as never),
-            },
-            model: {
-              query: (input) => client.kicad.view3d.model.query(input as never),
-            },
+            enclosure: clientProcedure(client.kicad.view3d.enclosure),
+            model: clientProcedure(client.kicad.view3d.model),
           },
         },
       }),
       [client],
     );
   },
-  openBrowserTab: (options) => openBrowserTab(options),
+  openBrowserTab: (options) => {
+    openBrowserTab(options);
+  },
   panelEmpty: PanelEmpty,
 });

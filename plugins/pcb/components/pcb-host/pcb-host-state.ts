@@ -1,7 +1,7 @@
-import { createElement } from 'react';
 import type {
   PcbApi,
   PcbClient,
+  PcbClientProcedure,
   PcbHost,
   PcbMutationProcedure,
   PcbQueryProcedure,
@@ -17,6 +17,7 @@ function unregisteredQuery<Input, Output>(): PcbQueryProcedure<Input, Output> {
       },
     }),
     queryKey: () => ['pcb-host-unregistered'],
+    queryFilter: () => ({ queryKey: ['pcb-host-unregistered'] }),
   } as PcbQueryProcedure<Input, Output>;
 }
 
@@ -30,6 +31,12 @@ function unregisteredMutation<Input, Output>(): PcbMutationProcedure<Input, Outp
     }),
   } as PcbMutationProcedure<Input, Output>;
 }
+
+const unregisteredClientProcedure: PcbClientProcedure = {
+  query: async () => {
+    throw new Error('PCB host is not registered');
+  },
+};
 
 const unregisteredApi: PcbApi = {
   kicad: {
@@ -104,16 +111,8 @@ const unregisteredApi: PcbApi = {
 const unregisteredClient: PcbClient = {
   kicad: {
     view3d: {
-      enclosure: {
-        query: async () => {
-          throw new Error('PCB host is not registered');
-        },
-      },
-      model: {
-        query: async () => {
-          throw new Error('PCB host is not registered');
-        },
-      },
+      enclosure: unregisteredClientProcedure,
+      model: unregisteredClientProcedure,
     },
   },
 };
@@ -125,14 +124,7 @@ export const pcbHostState: { host: PcbHost } = {
     useSession: () => ({ data: null, isPending: false }),
     usePcbApi: () => unregisteredApi,
     usePcbClient: () => unregisteredClient,
-    openBrowserTab: () => {},
-    panelEmpty: ({ title, description, children }) =>
-      createElement(
-        'div',
-        { 'data-panel-state': true },
-        createElement('p', null, title),
-        description ? createElement('p', null, description) : null,
-        children,
-      ),
+    openBrowserTab: () => undefined,
+    panelEmpty: () => null,
   },
 };

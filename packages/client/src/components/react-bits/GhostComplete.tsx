@@ -1,7 +1,9 @@
 'use client';
 import { useId, useRef, useState, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { focusFormField } from '@/components/focus-form-field';
+import { RequiredMark } from '@/components/required-mark';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { motion, useReducedMotion } from 'motion/react';

@@ -1,10 +1,19 @@
+import type {
+  ConfirmState,
+  Engine,
+  NewColumn,
+} from '@dockflow/plugin-database/functions/database-types';
+import { mutationToast } from '@dockflow/plugin-database/functions/mutation-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KeyRound, Link2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, SquarePen } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
+import { RequiredMark } from '@/components/required-mark';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,14 +36,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { ColumnFields } from './column-fields';
 import { ConfirmDialog } from './confirm-dialog';
-import type { ConfirmState, Engine, NewColumn } from './database-types';
-import { mutationToast } from './mutation-toast';
 import { useInvalidateDb } from './use-invalidate-db';
 
 export function StructureTab({

@@ -1,8 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { browserDownloads } from '../db/browser-schema';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 import { BROWSER_DOWNLOADS_DIR } from './downloads-dir';
 import { filenameFromUrl } from './filename-from-url';
 import { safeDownloadFilename } from './safe-download-filename';

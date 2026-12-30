@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildPluginRows,
   type PluginStateFact,
-} from '@dockflow/plugin-preferences/functions/build-plugin-rows';
-import { reorderPluginOrder } from '@dockflow/plugin-preferences/functions/reorder-plugin-order';
+} from '../../../packages/lib/src/plugins/build-plugin-rows';
+import { reorderPluginOrder } from '../../../packages/lib/src/plugins/reorder-plugin-order';
 
 // Plugins UI view-model (Cordis plan D3, issue #570): rows merge
 // catalog + scope choice + resolved order + diagnostics; absent

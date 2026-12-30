@@ -1,4 +1,4 @@
-import type { SavedThreadFilter } from './parse-saved-thread-filters';
+import type { SavedThreadFilter } from '@dockflow/lib/panel-ux/parse-saved-thread-filters';
 
 /** Remove one saved filter by kind + name; other kinds stay. */
 export function removeSavedThreadFilter(

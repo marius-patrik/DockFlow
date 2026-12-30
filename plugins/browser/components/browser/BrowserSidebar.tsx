@@ -3,16 +3,16 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
-import { BrowserIconButton, BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ReadingListEntry } from '../../functions/browser-reading-list/reading-list-entry';
+import { displayUrl, hostnameOf } from '../../functions/browser-url';
 import type {
   BrowserBookmark,
   BrowserDownload,
   BrowserHistoryEntry,
-} from '@dockflow/plugin-browser/functions/browser-client';
-import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
-import { displayUrl, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+} from '../browser-host/browser-host-types';
+import { BrowserIconButton, BrowserIcons } from './icons';
 
 /**
  * History/bookmarks/downloads sidebar, styled like the main sidebar and

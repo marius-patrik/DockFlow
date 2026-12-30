@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  boundingBoxHit,
-  boundsMovingPoints,
-  directHitTest,
-  hoverAnchor,
-  moveDirectionHandle,
-  moveSegment,
-  selectionOverlay,
-  snappedMoveDelta,
-  toggleAnchorRefs,
-} from '@dockflow/plugin-vector/functions/illustrator/direct-selection';
+import { boundingBoxHit } from '../../../packages/client/src/lib/illustrator/bounding-box-hit';
+import { boundsMovingPoints } from '../../../packages/client/src/lib/illustrator/bounds-moving-points';
+import { directHitTest } from '../../../packages/client/src/lib/illustrator/direct-hit-test';
+import { hoverAnchor } from '../../../packages/client/src/lib/illustrator/hover-anchor';
 import {
   createDocument,
   defaultAppearance,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/selection';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { moveAnchors } from '../../../packages/client/src/lib/illustrator/move-anchors';
+import { moveDirectionHandle } from '../../../packages/client/src/lib/illustrator/move-direction-handle';
+import { moveSegment } from '../../../packages/client/src/lib/illustrator/move-segment';
+import { selectionOverlay } from '../../../packages/client/src/lib/illustrator/selection-overlay';
+import { snappedMoveDelta } from '../../../packages/client/src/lib/illustrator/snapped-move-delta';
+import { toggleAnchorRefs } from '../../../packages/client/src/lib/illustrator/toggle-anchor-refs';
 
 const curve = (id: string, dx = 0, dy = 0): VectorNode => ({
   kind: 'path',

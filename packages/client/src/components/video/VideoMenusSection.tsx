@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Input } from '@/components/ui/input';
-import { evaluateMenus, VIDEO_MENUS } from '@/lib/video-menus';
+import { evaluateMenus } from '@/lib/evaluate-menus';
+import { VIDEO_MENUS } from '@/lib/video-menus';
 
 /**
  * Video slice 30 sidebar section (parity §33): the VLC menu tree.

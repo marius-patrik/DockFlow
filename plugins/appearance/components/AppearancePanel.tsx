@@ -5,11 +5,11 @@ import { getAppearanceHost } from './appearance-host/get-appearance-host';
  * Appearance form sections, Profiles & themes, Theme variables, Pinned
  * panels, Window rules and shell-layout editing (nav entry enters layout
  * edit mode). Preferences holds everything else; nothing is duplicated.
- * The shared editor core is the Preferences plugin's; it reaches this
- * panel through the appearance host registry (plugins never import
- * each other), registered by the client before the panel loads.
+ * The settings surface itself is shell-owned (Preferences cluster) and
+ * reaches this panel through the typed appearance host the client
+ * registers before the panel loads.
  */
 export function AppearancePanel() {
-  const { SettingsEditor } = getAppearanceHost();
-  return <SettingsEditor surface="appearance" />;
+  const SettingsPanel = getAppearanceHost().settingsPanel;
+  return <SettingsPanel surface="appearance" />;
 }

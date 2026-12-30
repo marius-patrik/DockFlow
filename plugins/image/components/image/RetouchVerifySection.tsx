@@ -3,8 +3,9 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getImageHost } from '../image-host/get-image-host';
-import type { ImageOutputs } from '../image-host/image-host-types';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
@@ -19,6 +20,7 @@ type PreviewRetouchTool = 'spot-heal' | 'clone' | 'dodge' | 'burn' | 'sponge' | 
 export function RetouchVerifySection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [tool, setTool] = useState<PreviewRetouchTool>('spot-heal');

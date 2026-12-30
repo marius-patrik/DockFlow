@@ -1,34 +1,21 @@
 {
-  "name": "@dockflow/plugin-appearance",
-  "version": "0.1.6241",
-  "private": true,
-  "license": "AGPL-3.0-only",
-  "type": "module",
-  "sideEffects": false,
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "cn": "^0.5.2",
+    "react": "^19.3.1"
+  },
   "exports": {
     "./components/*": {
-      "types": "./components/*.tsx",
-      "default": "./components/*.tsx"
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
     },
     "./components/appearance-host/*": {
-      "types": "./components/appearance-host/*.ts",
-      "default": "./components/appearance-host/*.ts"
-    },
-    "./components/plugin-entry": {
-      "types": "./components/plugin-entry.ts",
-      "default": "./components/plugin-entry.ts"
+      "default": "./components/appearance-host/*.ts",
+      "types": "./components/appearance-host/*.ts"
     },
     "./functions/*": {
-      "types": "./functions/*.ts",
-      "default": "./functions/*.ts"
-    },
-    "./functions/theme-var-editor/*": {
-      "types": "./functions/theme-var-editor/*.ts",
-      "default": "./functions/theme-var-editor/*.ts"
-    },
-    "./functions/theme-var-usage-data/*": {
-      "types": "./functions/theme-var-usage-data/*.ts",
-      "default": "./functions/theme-var-usage-data/*.ts"
+      "default": "./functions/*.ts",
+      "types": "./functions/*.ts"
     },
     "./package.json": "./package.json"
   },
@@ -36,12 +23,13 @@
     "components",
     "functions"
   ],
+  "license": "AGPL-3.0-only",
+  "name": "@dockflow/plugin-appearance",
+  "private": true,
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "dependencies": {
-    "@dockflow/lib": "workspace:*",
-    "react": "^19.3.1",
-    "react-i18next": "^18.0.5"
-  }
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.1.6241"
 }

@@ -1,4 +1,4 @@
-import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { formatCount } from '../number-format/format-count';
 
 /**
  * Model + token + cost visibility for one Agent answer (UX §20

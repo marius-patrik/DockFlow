@@ -1,4 +1,5 @@
-import { slideDeckSchema } from '@dockflow/client/lib/slide-model';
+import type { presentations } from '@dockflow/client/db/schema';
+import { slideDeckSchema } from '@dockflow/plugin-slide/functions/slide-model';
 import { z } from 'zod';
 import type { presentations } from '../db/schema';
 

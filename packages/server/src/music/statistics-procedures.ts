@@ -1,18 +1,15 @@
-import {
-  exportTrackList,
-  libraryStatistics,
-  rankByPlays,
-} from '@dockflow/plugin-music/functions/music-library';
-import {
-  filterMusicHistory,
-  MUSIC_STATS_PERIODS,
-  musicListeningStats,
-} from '@dockflow/plugin-music/functions/music-stats';
+import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { exportTrackList } from '@dockflow/client/lib/export-track-list';
+import { filterMusicHistory } from '@dockflow/client/lib/filter-music-history';
+import { libraryStatistics } from '@dockflow/client/lib/library-statistics';
+import { musicListeningStats } from '@dockflow/client/lib/music-listening-stats';
+import { MUSIC_STATS_PERIODS } from '@dockflow/client/lib/music-stats';
+import { rankByPlays } from '@dockflow/client/lib/rank-by-plays';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicHistory, musicPlaylists, musicTracks } from '../db/schema';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
 
 /** Listening statistics and library/playlist export procedures. */

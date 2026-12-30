@@ -1,7 +1,7 @@
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { browserEngineState } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-state';
-import { COOKIE_STORAGE_KEY } from '@dockflow/plugin-browser/functions/browser-engine/storage-keys';
+import { browserEngineState } from './browser-engine-state';
+import { COOKIE_STORAGE_KEY } from './storage-keys';
 
 export function installCookiePersistence() {
   if (browserEngineState.cookieListenerInstalled || !('serviceWorker' in navigator)) return;

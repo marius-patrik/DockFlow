@@ -5,7 +5,7 @@ import {
   growFontSize,
   normalizeCharacterFormat,
   openTypeFeatures,
-} from '../../../packages/client/src/lib/document/character-format';
+} from '@dockflow/plugin-document/functions/character-format';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('character format', () => {

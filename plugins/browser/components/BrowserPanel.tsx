@@ -12,35 +12,15 @@ import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/a
 import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
-import { BrowserBookmarksBar } from '@dockflow/plugin-browser/components/browser/BrowserBookmarksBar';
-import { BrowserClearDataDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearDataDialog';
-import { BrowserClearHistoryDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearHistoryDialog';
-import {
-  BrowserDownloadShelf,
-  type ShelfDownload,
-} from '@dockflow/plugin-browser/components/browser/BrowserDownloadShelf';
-import { BrowserFindBar } from '@dockflow/plugin-browser/components/browser/BrowserFindBar';
-import { BrowserFrameContent } from '@dockflow/plugin-browser/components/browser/BrowserFrameContent';
-import {
-  BrowserSidebar,
-  type BrowserSidebarTab,
-} from '@dockflow/plugin-browser/components/browser/BrowserSidebar';
-import { BrowserSitePermissionsDialog } from '@dockflow/plugin-browser/components/browser/BrowserSitePermissionsDialog';
-import { BrowserTabGroupsBar } from '@dockflow/plugin-browser/components/browser/BrowserTabGroupsBar';
-import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
-import { buildBrowserToolbarContributions } from '@dockflow/plugin-browser/components/browser/build-browser-toolbar-contributions';
-import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
-import { settingBool } from '@dockflow/plugin-browser/components/browser/setting-bool';
-import { settingString } from '@dockflow/plugin-browser/components/browser/setting-string';
-import { useBrowserAddress } from '@dockflow/plugin-browser/components/browser/use-browser-address';
-import { useBrowserKeybindings } from '@dockflow/plugin-browser/components/browser/use-browser-keybindings';
-import { useBrowserPageEvents } from '@dockflow/plugin-browser/components/browser/use-browser-page-events';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   detectDockflowExtension,
   dispatchOpenPdf,
   sendBrowserCommand,
   syncBrowserKeybindings,
-} from '@dockflow/plugin-browser/functions/browser-bridge';
+} from '../functions/browser-bridge';
 import {
   type BrowserTabState,
   browserPanelId,
@@ -52,29 +32,29 @@ import {
   newBrowserTabId,
   openBrowserTab,
   recordLocalBrowserTab,
-} from '@dockflow/plugin-browser/functions/browser-engine';
-import { registerBrowserFrame } from '@dockflow/plugin-browser/functions/browser-frame-registry';
-import { iframeAllow } from '@dockflow/plugin-browser/functions/browser-permissions/iframe-allow';
-import { parseSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/parse-site-permissions';
-import { recordSitePermission } from '@dockflow/plugin-browser/functions/browser-permissions/record-site-permission';
-import { resolveSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/resolve-site-permissions';
+} from '../functions/browser-engine';
+import { registerBrowserFrame } from '../functions/browser-frame-registry';
+import { iframeAllow } from '../functions/browser-permissions/iframe-allow';
+import { parseSitePermissions } from '../functions/browser-permissions/parse-site-permissions';
+import { recordSitePermission } from '../functions/browser-permissions/record-site-permission';
+import { resolveSitePermissions } from '../functions/browser-permissions/resolve-site-permissions';
 import type {
   SitePermissionKey,
   SitePermissions,
-} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
-import { addReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/add-reading-list-entry';
-import { parseReadingList } from '@dockflow/plugin-browser/functions/browser-reading-list/parse-reading-list';
-import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
-import { updateReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/update-reading-list-entry';
-import { assignBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/assign-browser-tab-group';
+} from '../functions/browser-permissions/site-permission-keys';
+import { addReadingListEntry } from '../functions/browser-reading-list/add-reading-list-entry';
+import { parseReadingList } from '../functions/browser-reading-list/parse-reading-list';
+import type { ReadingListEntry } from '../functions/browser-reading-list/reading-list-entry';
+import { updateReadingListEntry } from '../functions/browser-reading-list/update-reading-list-entry';
+import { assignBrowserTabGroup } from '../functions/browser-tab-groups/assign-browser-tab-group';
 import type {
   BrowserTabGroup,
   BrowserTabGroupsState,
-} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
-import { groupBrowserTabs } from '@dockflow/plugin-browser/functions/browser-tab-groups/group-browser-tabs';
-import { parseBrowserTabGroups } from '@dockflow/plugin-browser/functions/browser-tab-groups/parse-browser-tab-groups';
-import { removeBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/remove-browser-tab-group';
-import { upsertBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/upsert-browser-tab-group';
+} from '../functions/browser-tab-groups/browser-tab-group';
+import { groupBrowserTabs } from '../functions/browser-tab-groups/group-browser-tabs';
+import { parseBrowserTabGroups } from '../functions/browser-tab-groups/parse-browser-tab-groups';
+import { removeBrowserTabGroup } from '../functions/browser-tab-groups/remove-browser-tab-group';
+import { upsertBrowserTabGroup } from '../functions/browser-tab-groups/upsert-browser-tab-group';
 import {
   displayUrl,
   faviconUrlFor,
@@ -85,15 +65,75 @@ import {
 import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
 import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrowserBookmarksBar } from '@/components/browser/BrowserBookmarksBar';
+import { BrowserClearDataDialog } from '@/components/browser/BrowserClearDataDialog';
+import { BrowserClearHistoryDialog } from '@/components/browser/BrowserClearHistoryDialog';
+import {
+  BrowserDownloadShelf,
+  type ShelfDownload,
+} from '@/components/browser/BrowserDownloadShelf';
+import { BrowserFindBar } from '@/components/browser/BrowserFindBar';
+import { BrowserFrameContent } from '@/components/browser/BrowserFrameContent';
+import { BrowserSidebar, type BrowserSidebarTab } from '@/components/browser/BrowserSidebar';
+import { BrowserSitePermissionsDialog } from '@/components/browser/BrowserSitePermissionsDialog';
+import { BrowserTabGroupsBar } from '@/components/browser/BrowserTabGroupsBar';
+import type { BrowserPanelProps } from '@/components/browser/browser-panel-props';
+import { buildBrowserToolbarContributions } from '@/components/browser/build-browser-toolbar-contributions';
+import { BrowserIcons } from '@/components/browser/icons';
+import { settingBool } from '@/components/browser/setting-bool';
+import { settingString } from '@/components/browser/setting-string';
+import { useBrowserAddress } from '@/components/browser/use-browser-address';
+import { useBrowserKeybindings } from '@/components/browser/use-browser-keybindings';
+import { useBrowserPageEvents } from '@/components/browser/use-browser-page-events';
+import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Progress } from '@/components/ui/progress';
+import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { isDocumentPath } from '@/lib/document';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
+import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
+import { useOmnibarContribution } from '@/lib/omnibar';
+import { promptText } from '@/lib/prompt/prompt-text';
+import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
+import { parseSiteZoom } from '../functions/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '../functions/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '../functions/browser-zoom/resolve-site-zoom';
+import { BrowserBookmarksBar } from './browser/BrowserBookmarksBar';
+import { BrowserClearDataDialog } from './browser/BrowserClearDataDialog';
+import { BrowserClearHistoryDialog } from './browser/BrowserClearHistoryDialog';
+import { BrowserDownloadShelf, type ShelfDownload } from './browser/BrowserDownloadShelf';
+import { BrowserFindBar } from './browser/BrowserFindBar';
+import { BrowserFrameContent } from './browser/BrowserFrameContent';
+import { BrowserSidebar, type BrowserSidebarTab } from './browser/BrowserSidebar';
+import { BrowserSitePermissionsDialog } from './browser/BrowserSitePermissionsDialog';
+import { BrowserTabGroupsBar } from './browser/BrowserTabGroupsBar';
+import type { BrowserPanelProps } from './browser/browser-panel-props';
+import { buildBrowserToolbarContributions } from './browser/build-browser-toolbar-contributions';
+import { BrowserIcons } from './browser/icons';
+import { settingBool } from './browser/setting-bool';
+import { settingString } from './browser/setting-string';
+import { useBrowserAddress } from './browser/use-browser-address';
+import { useBrowserKeybindings } from './browser/use-browser-keybindings';
+import { useBrowserPageEvents } from './browser/use-browser-page-events';
 import { getBrowserHost } from './browser-host/get-browser-host';
 
 /**
  * Browser panel: one Dockview tab per page (browser:<id>, singleton
  * 'browser' = new-tab). Pages run proxied through scramjet in an iframe
- * (service worker + server transport; see plugins/browser/functions/browser-engine.ts).
+ * (service worker + server transport; see ../functions/browser-engine.ts).
  * The address bar is a shell omnibar contribution; nav buttons are
  * global-toolbar contributions. The panel itself is content-only.
  */
@@ -102,7 +142,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const { t } = useTranslation();
   const host = getBrowserHost();
   const { data: session, isPending: sessionPending } = host.useSession();
-  const api = host.useApi();
+  const api = host.useBrowserApi();
   const queryClient = useQueryClient();
 
   const panelId = props.api?.id ?? 'browser';
@@ -183,29 +223,23 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const erudaSourceRef = useRef<string | null>(null);
 
   const enabled = Boolean(session);
-  // Keyset pages (§22): first page matches the old 200-row
-  // fetch; the sidebar Load more button appends older pages
-  // via nextCursor until it comes back null.
-  const historyQuery = useInfiniteQuery({
+  const historyQuery = useQuery({
     queryKey: ['browser', 'history'],
-    queryFn: ({ pageParam }) =>
-      api.history.list.query({ limit: 200, cursor: pageParam ?? undefined }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        api.history.list.query(cursor ? { cursor, limit: 200 } : { limit: 200 }),
+      ),
     enabled,
   });
-  const bookmarksQuery = useInfiniteQuery({
+  const bookmarksQuery = useQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: ({ pageParam }) => api.bookmarks.list.query({ cursor: pageParam ?? undefined }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    queryFn: () => api.bookmarks.list.query(),
     enabled,
   });
-  const downloadsQuery = useInfiniteQuery({
+  const downloadsQuery = useQuery({
     queryKey: ['browser', 'downloads'],
-    queryFn: ({ pageParam }) => api.downloads.list.query({ cursor: pageParam ?? undefined }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.downloads.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const sessionQuery = useQuery({
@@ -214,9 +248,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
     enabled: enabled && restoreSession && !isPrivate,
   });
 
-  const history = historyQuery.data?.pages.flatMap((page) => page.items) ?? [];
-  const bookmarks = bookmarksQuery.data?.pages.flatMap((page) => page.items) ?? [];
-  const downloads = downloadsQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const history = historyQuery.data ?? [];
+  const bookmarks = bookmarksQuery.data ?? [];
+  const downloads = downloadsQuery.data ?? [];
   const isBookmarked = bookmarks.some((bookmark) => bookmark.url === url);
   const permissions = resolveSitePermissions(permissionOverrides, url);
   const changePermission = useCallback(
@@ -865,12 +899,6 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onRemoveDownload={(id) =>
               void api.downloads.remove.mutate({ id }).then(() => invalidate('downloads'))
             }
-            hasMoreHistory={historyQuery.hasNextPage}
-            onLoadMoreHistory={() => void historyQuery.fetchNextPage()}
-            hasMoreBookmarks={bookmarksQuery.hasNextPage}
-            onLoadMoreBookmarks={() => void bookmarksQuery.fetchNextPage()}
-            hasMoreDownloads={downloadsQuery.hasNextPage}
-            onLoadMoreDownloads={() => void downloadsQuery.fetchNextPage()}
             onClearHistory={() => {
               if (confirmDestructiveEnabled()) setClearHistoryConfirm(true);
               else void api.history.clear.mutate().then(() => invalidate('history'));
@@ -967,14 +995,13 @@ export function BrowserPanel(props: BrowserPanelProps) {
             downloads={shelfDownloads}
             onOpen={(download) => {
               if (!download.path) return;
-              if (getBrowserHost().isDocumentPath(download.path))
-                getBrowserHost().openDocumentFile(download.path);
-              else getBrowserHost().openFileInEditor(download.path);
+              if (host.isDocumentPath(download.path)) host.openDocumentFile(download.path);
+              else host.openFileInEditor(download.path);
             }}
             onReveal={(download) => {
               if (!download.path) return;
-              getBrowserHost().setSelectedFile(download.path);
-              getBrowserHost().openPanel('files');
+              host.setSelectedFile(download.path);
+              host.openPanel('files');
             }}
             onDismiss={(id) =>
               setShelfDownloads((previous) => previous.filter((entry) => entry.id !== id))

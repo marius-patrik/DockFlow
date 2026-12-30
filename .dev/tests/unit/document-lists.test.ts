@@ -12,7 +12,7 @@ import {
   promoteDemote,
   removeListStyle,
   upsertListStyle,
-} from '../../../packages/client/src/lib/document/lists';
+} from '@dockflow/plugin-document/functions/lists';
 
 describe('document lists §15', () => {
   test('gallery 9 levels, legal zero-padded marker', () => {

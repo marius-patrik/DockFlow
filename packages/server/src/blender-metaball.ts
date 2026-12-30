@@ -3,7 +3,7 @@ import {
   type MetaballOperator,
   metaballFamily,
   metaballStatistics,
-} from '@dockflow/client/lib/blender/evaluate-metaball';
+} from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { metaballInput, metaballOperatorInput } from './blender-metaball-input';

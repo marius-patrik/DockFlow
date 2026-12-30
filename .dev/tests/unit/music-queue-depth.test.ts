@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { MusicQueueItem } from '@dockflow/plugin-music/functions/music-queue';
-import {
-  buildContextQueue,
-  clearQueuedItems,
-  insertQueuedItems,
-  parseQueueDepthPrefs,
-  queueSummary,
-  queueTiming,
-  returnToContextIndex,
-} from '@dockflow/plugin-music/functions/music-queue-depth';
+import { buildContextQueue } from '../../../packages/client/src/lib/build-context-queue';
+import { clearQueuedItems } from '../../../packages/client/src/lib/clear-queued-items';
+import { insertQueuedItems } from '../../../packages/client/src/lib/insert-queued-items';
+import type { MusicQueueItem } from '../../../packages/client/src/lib/music-queue';
+import { queueTiming } from '../../../packages/client/src/lib/music-queue-depth-queue-timing';
+import { parseQueueDepthPrefs } from '../../../packages/client/src/lib/parse-queue-depth-prefs';
+import { queueSummary } from '../../../packages/client/src/lib/queue-summary';
+import { returnToContextIndex } from '../../../packages/client/src/lib/return-to-context-index';
 
 const item = (id: number, durationMs: number | null = 180_000): MusicQueueItem => ({
   trackId: id,

@@ -16,69 +16,61 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
-import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
-import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
-import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
+import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
+import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
-} from '@dockflow/lib/workbench-options/apply-file-save-options';
-import { associatedLanguage as associatedLanguageGlob } from '@dockflow/lib/workbench-options/associated-language';
+} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   legacyHotExitStorageKey,
   serializeHotExitDraft,
-} from '@dockflow/lib/workbench-options/hot-exit-draft';
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
 import {
   associatedLanguage,
   parseFileAssociations as parseFileAssociationsText,
-} from '@dockflow/lib/workbench-options/match-file-associations';
-import { parseFileAssociations } from '@dockflow/lib/workbench-options/parse-file-associations';
-import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
-import { findMatchRanges } from '@dockflow/lib/workspace-search/find-match-ranges';
-import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
-import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/editor-external-change-banner';
-import { buildEditorStatusItems } from '@dockflow/plugin-code/components/editor-status-items';
-import { externalChangeState } from '@dockflow/plugin-code/functions/editor/external-change-state';
-import {
-  dispatchEditorAction,
-  registerEditorActions,
-} from '@dockflow/plugin-code/functions/editor-actions';
-import { editorScrollSync } from '@dockflow/plugin-code/functions/editor-scroll-sync/editor-scroll-sync';
-import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
-import {
-  ensureLspClient,
-  lspServerForLanguage,
-  workspaceFileUri,
-} from '@dockflow/plugin-code/functions/lsp-client';
-import {
-  registerMonacoClipboard,
-  useMonacoOptions,
-  useMonacoTheme,
-} from '@dockflow/plugin-code/functions/monaco';
-import {
-  consumePendingReveal,
-  REVEAL_LINE_EVENT,
-  type RevealLineRequest,
-  scanSymbols,
-} from '@dockflow/plugin-code/functions/outline';
-import {
-  parseCodeSnippets,
-  SNIPPETS_PATH,
-} from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
-import {
-  registerSnippetCompletions,
-  setUserSnippets,
-} from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
+} from '@dockflow/plugin-preferences/functions/match-file-associations';
+import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
+import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getCodeHost } from '../code-host/get-code-host';
+import { FilePenLine, FileText, Lock, Redo, Undo } from '@/components/AnimatedIcon';
+import { buildEditorStatusItems } from '@/components/editor-status-items';
+import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { toast } from '@/components/ui/toast';
+import { useSession } from '@/lib/auth-client';
+import { externalChangeState } from '@/lib/editor/external-change-state';
+import { registerEditorActions } from '@/lib/editor-actions';
+import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
+import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
+import { editorPanelId } from '@/lib/layout';
+import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
+import {
+  consumePendingReveal,
+  REVEAL_LINE_EVENT,
+  type RevealLineRequest,
+  scanSymbols,
+} from '@/lib/outline';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+import {
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@/lib/snippets/register-snippet-completions';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;
@@ -111,16 +103,16 @@ export type MountedEditor = Parameters<
 /**
  * Publish this editor on the editor-action bus under its panel id, so
  * shell commands run Monaco actions (VS Code ids) on the active
- * editor. Unknown action ids decline instead of swallowing the key;
- * listed core commands dispatch through `editor.trigger` (see
- * `dispatchEditorAction`).
+ * editor. Unknown action ids decline instead of swallowing the key.
  */
 export function publishEditorActions(editor: MountedEditor, panelId: string) {
-  const dispose = registerEditorActions(panelId, (actionId) =>
-    dispatchEditorAction(editor, actionId, (promise) =>
-      fireAndForget('run editor action', promise),
-    ),
-  );
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    editor.focus();
+    void action.run();
+    return true;
+  });
   editor.onDidDispose(dispose);
 }
 
@@ -474,20 +466,17 @@ export function RealFileEditor({ path }: { path: string }) {
   saveRef.current = () => {
     if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
-      fireAndForget(
-        'run editor action',
-        editorRef.current
-          .getAction('editor.action.formatDocument')
-          ?.run()
-          .then(() => {
-            const formatted = applyFileSaveOptions(
-              editorRef.current?.getValue() ?? content,
-              resolveFileSaveOptions(getSettingsValues()),
-            );
-            setDraft(formatted);
-            save.mutate({ path, content: formatted, encoding: fileEncoding });
-          }),
-      );
+      void editorRef.current
+        .getAction('editor.action.formatDocument')
+        ?.run()
+        .then(() => {
+          const formatted = applyFileSaveOptions(
+            editorRef.current?.getValue() ?? content,
+            resolveFileSaveOptions(getSettingsValues()),
+          );
+          setDraft(formatted);
+          save.mutate({ path, content: formatted, encoding: fileEncoding });
+        });
       return;
     }
     const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));

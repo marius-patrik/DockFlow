@@ -1,23 +1,11 @@
+import { csvCell } from './csv-cell';
+import { cellText } from './format-row-copy-cell-text';
+
 /** Clipboard formats for one database grid row (UX checklist §20 Database). */
 export type RowCopyFormat = 'tsv' | 'csv' | 'json' | 'markdown';
 
 /** Every row copy format, in menu order. */
 export const ROW_COPY_FORMATS: readonly RowCopyFormat[] = ['tsv', 'csv', 'json', 'markdown'];
-
-function cellText(value: unknown): string {
-  if (value === null || value === undefined) return 'NULL';
-  if (typeof value === 'boolean') return value ? 'true' : 'false';
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
-}
-
-/** One CSV field: null empty, quotes/commas/newlines quoted. */
-export function csvCell(value: unknown): string {
-  // CSV export convention: null is the empty field, so a pasted sheet
-  // keeps it distinct from the literal text NULL.
-  const text = value === null || value === undefined ? '' : cellText(value);
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
 
 function markdownCell(text: string): string {
   return text.replace(/\|/g, '\\|').replace(/\r\n|\r|\n/g, '<br>');

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   activeWorkspace,
   exportTheme,
@@ -13,8 +13,8 @@ import {
   tooltipFor,
   WORKSPACES_CATALOGUE,
   workspacesReadout,
-} from '../../../packages/client/src/lib/blender/workspaces';
-import { applyWorkspacesOperator } from '../../../packages/client/src/lib/blender/workspaces-operators';
+} from '@dockflow/plugin-3d/functions/workspaces';
+import { applyWorkspacesOperator } from '@dockflow/plugin-3d/functions/workspaces-operators';
 
 describe('blender workspaces', () => {
   test('normalize seeds 15 built-in workspaces and repairs junk', () => {

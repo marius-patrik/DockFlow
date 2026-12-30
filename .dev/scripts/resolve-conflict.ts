@@ -125,9 +125,7 @@ function mergeJsonValues(base: unknown, ours: unknown, theirs: unknown): JsonMer
 /**
  * Resolve one conflicted file from its three stages. Only the
  * named append-only files union (pure additions on both sides);
- * the PLAN table merges by item; the database checklist merges
- * by checkbox clauses with counts recomputed; JSON merges
- * structurally;
+ * the PLAN table merges by item; JSON merges structurally;
  * everything else is a plain 3-way merge. Anything that cannot
  * merge cleanly that way is a conflict for the integrator.
  */

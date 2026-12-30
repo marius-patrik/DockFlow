@@ -1,9 +1,14 @@
+import type { Engine, NewColumn } from '@dockflow/plugin-database/functions/database-types';
+import { mutationToast } from '@dockflow/plugin-database/functions/mutation-toast';
+import { validateCreateTableDraft } from '@dockflow/plugin-database/functions/validate-create-table-draft';
 import { useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,10 +25,7 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { suggestTableName } from '@/lib/smart-defaults/suggest-table-name';
 import { useTRPC } from '@/lib/trpc';
 import { ColumnFields } from './column-fields';
-import type { Engine, NewColumn } from './database-types';
-import { mutationToast } from './mutation-toast';
 import { useInvalidateDb } from './use-invalidate-db';
-import { validateCreateTableDraft } from './validate-create-table-draft';
 
 /** A draft column row; draftId is its stable React identity while editing. */
 type DraftColumn = NewColumn & { draftId: string };

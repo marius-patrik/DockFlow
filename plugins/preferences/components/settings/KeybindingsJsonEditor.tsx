@@ -9,14 +9,14 @@ import {
   useKeybindingsVersion,
   whenClauseFor,
 } from '@dockflow/lib/keybindings';
+import { applyKeybindingsEntries } from '@dockflow/lib/keybindings-json/apply-keybindings-entries';
+import { keybindingsJsonSchema } from '@dockflow/lib/keybindings-json/keybindings-json-schema';
+import { parseKeybindingsJson } from '@dockflow/lib/keybindings-json/parse-keybindings-json';
+import { serializeKeybindingsJson } from '@dockflow/lib/keybindings-json/serialize-keybindings-json';
+import { stripJsonc } from '@dockflow/lib/keybindings-json/strip-jsonc';
 import { getSettingsValues, updateSettingsValues } from '@dockflow/lib/settings';
 import { parseKeybindingOverrides, parseProfileState } from '@dockflow/lib/theme-stack';
 import { useMemo, useRef, useState } from 'react';
-import { applyKeybindingsEntries } from '../../functions/keybindings-json/apply-keybindings-entries';
-import { keybindingsJsonSchema } from '../../functions/keybindings-json/keybindings-json-schema';
-import { parseKeybindingsJson } from '../../functions/keybindings-json/parse-keybindings-json';
-import { serializeKeybindingsJson } from '../../functions/keybindings-json/serialize-keybindings-json';
-import { stripJsonc } from '../../functions/keybindings-json/strip-jsonc';
 
 function baseBindings() {
   const defaults: Record<string, string> = {};

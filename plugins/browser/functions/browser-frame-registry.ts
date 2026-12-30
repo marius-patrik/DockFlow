@@ -14,40 +14,4 @@ export interface RegisteredBrowserFrame {
   url: string;
 }
 
-const frames = new Map<string, { iframe: HTMLIFrameElement; getUrl: () => string }>();
-
-/** Register (or refresh) a Browser panel's iframe. Returns an unregister. */
-export function registerBrowserFrame(
-  tabId: string,
-  iframe: HTMLIFrameElement,
-  getUrl: () => string,
-): () => void {
-  frames.set(tabId, { iframe, getUrl });
-  return () => {
-    if (frames.get(tabId)?.iframe === iframe) frames.delete(tabId);
-  };
-}
-
-/** Resolve a MessageEvent source to its registered frame, or null. */
-export function findBrowserFrameBySource(
-  source: MessageEventSource | null,
-): RegisteredBrowserFrame | null {
-  if (!source) return null;
-  for (const [tabId, entry] of frames) {
-    if (entry.iframe.contentWindow === source) {
-      return { tabId, iframe: entry.iframe, url: entry.getUrl() };
-    }
-  }
-  return null;
-}
-
-/** Resolve a relayed iframe element to its registered frame, or null. */
-export function findBrowserFrameByIframe(
-  iframe: HTMLIFrameElement | null | undefined,
-): RegisteredBrowserFrame | null {
-  if (!iframe) return null;
-  for (const [tabId, entry] of frames) {
-    if (entry.iframe === iframe) return { tabId, iframe, url: entry.getUrl() };
-  }
-  return null;
-}
+export const frames = new Map<string, { iframe: HTMLIFrameElement; getUrl: () => string }>();

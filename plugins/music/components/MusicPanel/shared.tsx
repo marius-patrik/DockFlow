@@ -1,9 +1,4 @@
-/** Shared Music panel declarations split from ../MusicPanel.tsx (god-file split). */
-
-import { useKeyCommand } from '@dockflow/lib/keybindings';
 import { lazy } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { MUSIC_COMMANDS, MusicShellCommand } from '../../functions/music-shell';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
 export const MusicNowPlayingView = lazy(() =>
@@ -11,6 +6,7 @@ export const MusicNowPlayingView = lazy(() =>
     default: module.MusicNowPlayingView,
   })),
 );
+
 export const MusicPerformanceView = lazy(() =>
   import('../music/music-performance-view').then((module) => ({
     default: module.MusicPerformanceView,
@@ -29,28 +25,4 @@ export interface Playable {
   album?: string | undefined;
   artworkUrl?: string | null | undefined;
   url: string;
-}
-
-export function formatDuration(ms: number | null | undefined): string {
-  if (!ms) return '';
-  const seconds = Math.round(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-export function MusicCommandBinding({
-  def,
-  handlerRef,
-}: {
-  def: (typeof MUSIC_COMMANDS)[number];
-  handlerRef: { current: (command: MusicShellCommand) => void };
-}) {
-  const { t } = useTranslation();
-  useKeyCommand({
-    id: def.id,
-    label: t(def.labelKey),
-    category: t('music.title'),
-    defaultBinding: def.defaultBinding,
-    handler: () => handlerRef.current(def.command),
-  });
-  return null;
 }

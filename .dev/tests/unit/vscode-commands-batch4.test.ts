@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import {
-  parseCodeSnippets,
-  SNIPPETS_TEMPLATE,
-} from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
+import { listCommands } from '@/lib/list-commands';
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { parseYaml } from '@/lib/parse-yaml';
+import { runCommandById } from '@/lib/run-command-by-id';
+import { parseCodeSnippets, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
   parseWorkspaceSymbolResults,
   WORKSPACE_SYMBOL_QUERY,

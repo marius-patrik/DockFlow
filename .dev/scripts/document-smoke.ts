@@ -10,14 +10,13 @@
  *
  * Run: bun run .dev/scripts/document-smoke.ts
  */
-import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { DEFAULT_PAGE_SETUP } from '../../packages/client/src/lib/document';
+
 import {
   checkAccessibility,
   collectAltTextTargets,
   structureTree,
   validateCaptions,
-} from '../../packages/client/src/lib/document/accessibility';
+} from '@dockflow/plugin-document/functions/accessibility';
 import {
   applyMathAutoCorrect,
   equationToMathMl,
@@ -25,13 +24,14 @@ import {
   latexToEquation,
   mathMlToEquation,
   ommlToEquation,
-} from '../../packages/client/src/lib/document/equations';
+} from '@dockflow/plugin-document/functions/equations';
 import {
   bookletSides,
   parsePageRange as parsePrintRange,
   planPrintJob,
   printWhatContent,
-} from '../../packages/client/src/lib/document/printing';
+} from '@dockflow/plugin-document/functions/printing';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import {
   convertToPdf,
   pandocConvert,
@@ -59,6 +59,7 @@ import {
   typstToTiptap,
   withTypstPreamble,
 } from '../../packages/server/src/tiptap-typst';
+import { DEFAULT_PAGE_SETUP } from '../../plugins/document/functions/document';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {
@@ -396,7 +397,7 @@ check(
     normalizeTableProperties,
     resolveTableStyle,
     sortTable,
-  } = await import('../../packages/client/src/lib/document/tables');
+  } = await import('@dockflow/plugin-document/functions/tables');
   const tableGrid = normalizeGrid([
     ['Name', 'Qty'],
     ['Pears', '5'],

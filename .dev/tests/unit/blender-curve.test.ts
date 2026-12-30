@@ -6,9 +6,9 @@ import {
   defaultCurve,
   evaluateCurveMesh,
   sampleSpline,
-} from '../../../packages/client/src/lib/blender/evaluate-curve';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
-import type { BlenderCurvePoint, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import type { BlenderCurvePoint, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 
 const polyPoint = (co: Vec3): BlenderCurvePoint => ({
   co,

@@ -2,8 +2,8 @@ import {
   INDENT_STEP_CM,
   lineSpacingFromTypstLeading,
   tabStopsFromMarker,
-} from '@dockflow/client/lib/document/paragraph-format';
-import { normalizeStyleId } from '@dockflow/client/lib/document/styles';
+} from '@dockflow/plugin-document/functions/paragraph-format';
+import { normalizeStyleId } from '@dockflow/plugin-document/functions/styles';
 import { getActiveCatalogue } from './active-catalogue';
 
 /**

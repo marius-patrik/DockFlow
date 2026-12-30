@@ -1,25 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  constrainSnapAngle,
-  convertUnit,
-  exportPreferences,
-  historyCap,
-  importPreferences,
-  isGreeked,
-  isGreekedAtScale,
-  normalizePreferencesStrict,
-  nudgeDistance,
-  PREFERENCE_CATALOGUE,
-  preferenceDiff,
-  preferenceFieldCount,
-  resetPreferences,
-  richBlack,
-  scratchQuotaCheck,
-  searchPreferences,
-  vectorRulerUnit,
-  vectorTypePreferences,
-} from '../../../plugins/vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
+import { constrainSnapAngle } from '../../../packages/client/src/lib/illustrator/constrain-snap-angle';
+import { convertUnit } from '../../../packages/client/src/lib/illustrator/convert-unit';
+import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/default-vector-preferences';
+import { exportPreferences } from '../../../packages/client/src/lib/illustrator/export-preferences';
+import { historyCap } from '../../../packages/client/src/lib/illustrator/history-cap';
+import { importPreferences } from '../../../packages/client/src/lib/illustrator/import-preferences';
+import { isGreeked } from '../../../packages/client/src/lib/illustrator/is-greeked';
+import { normalizePreferencesStrict } from '../../../packages/client/src/lib/illustrator/normalize-preferences-strict';
+import { nudgeDistance } from '../../../packages/client/src/lib/illustrator/nudge-distance';
+import { preferenceDiff } from '../../../packages/client/src/lib/illustrator/preference-diff';
+import { preferenceFieldCount } from '../../../packages/client/src/lib/illustrator/preference-field-count';
+import { PREFERENCE_CATALOGUE } from '../../../packages/client/src/lib/illustrator/preferences';
+import { resetPreferences } from '../../../packages/client/src/lib/illustrator/reset-preferences';
+import { richBlack } from '../../../packages/client/src/lib/illustrator/rich-black';
+import { scratchQuotaCheck } from '../../../packages/client/src/lib/illustrator/scratch-quota-check';
+import { searchPreferences } from '../../../packages/client/src/lib/illustrator/search-preferences';
 
 describe('vector preferences (§23 slice 29)', () => {
   test('catalogue covers every schema field exactly once', () => {

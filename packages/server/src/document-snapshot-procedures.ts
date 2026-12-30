@@ -1,16 +1,12 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { nodes } from './db/nodes-schema';
-import { workspaceMembers } from './db/workspace-schema';
-import {
-  compactDocNode,
-  docSnapshotStatus,
-  loadDocSnapshotTail,
-  resolveDocSnapshotPolicy,
-} from './doc-snapshot';
-import { protectedProcedure, requireDb, t } from './procedure';
-import { readUserSettings } from './settings-rows/read-user-settings';
+import { compactDocNode } from './compact-doc-node';
+import { docSnapshotStatus } from './doc-snapshot-status';
+import { loadDocSnapshotTail } from './load-doc-snapshot-tail';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { resolveDocSnapshotPolicy } from './resolve-doc-snapshot-policy';
 
 /**
  * Document snapshot/compaction API (database.md §22): status, load

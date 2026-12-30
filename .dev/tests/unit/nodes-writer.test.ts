@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { legacyNodeId } from '../../../packages/server/src/nodes-backfill';
-import {
-  planNodeIdentity,
-  removeNodeIdentity,
-  syncNodeIdentity,
-  trashNodeIdentity,
-} from '../../../packages/server/src/nodes-writer';
+import { legacyNodeId } from '../../../packages/server/src/legacy-node-id';
+import { planNodeIdentity } from '../../../packages/server/src/plan-node-identity';
+import { removeNodeIdentity } from '../../../packages/server/src/remove-node-identity';
+import { syncNodeIdentity } from '../../../packages/server/src/sync-node-identity';
+import { trashNodeIdentity } from '../../../packages/server/src/trash-node-identity';
+import { trashedNodeSourceIds } from '../../../packages/server/src/trashed-node-source-ids';
 
 /**
  * Nodes writer switch-over (#298): writers and the backfill converge on

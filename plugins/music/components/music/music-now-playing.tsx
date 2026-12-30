@@ -1,11 +1,4 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { useReducedMotion } from '@dockflow/lib/motion-preference';
-import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
-import { getSettingsValues, useSetting } from '@dockflow/lib/settings';
-import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import {
   Disc3,
   Heart,
@@ -43,7 +36,9 @@ import {
   VISUALIZER_PRESETS,
   type VisualizerPrefs,
   withLyricsOffset,
-} from '../../functions/music-visualizer';
+} from '@/lib/music-visualizer';
+import { getSettingsValues, useSetting } from '@/lib/settings';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;

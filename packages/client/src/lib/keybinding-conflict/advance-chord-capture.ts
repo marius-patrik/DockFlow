@@ -1,3 +1,4 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-preferences/functions/keybinding-conflict/advance-chord-capture
- * (preferences extraction, row 63, issue #319). Import from '@dockflow/plugin-preferences/functions/keybinding-conflict/advance-chord-capture' in new code. */
-export * from '@dockflow/plugin-preferences/functions/keybinding-conflict/advance-chord-capture';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling preferences components/panel extraction). Import from
+ * '@dockflow/lib/keybinding-conflict/advance-chord-capture' in new code. */
+export * from '@dockflow/lib/keybinding-conflict/advance-chord-capture';

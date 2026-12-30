@@ -1,6 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { type Conversation, conversations } from '../db/schema';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 import { conversationAutoTitle } from './conversation-auto-title';
 
 /** Touch updatedAt, auto-titling from `parts` when the title is still empty. */

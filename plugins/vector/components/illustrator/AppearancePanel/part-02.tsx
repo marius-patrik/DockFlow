@@ -4,32 +4,29 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
-import {
-  addAppearanceItem,
-  basicAppearance,
-  clearAppearance,
-  updateAppearanceItem,
-} from '../../../functions/illustrator/appearance';
-import {
-  type AppearanceTargetKind,
-  allGraphicStyles,
-  appearanceRows,
-  appearanceTarget,
-  breakGraphicStyleLink,
-  duplicateAppearanceRow,
-  moveAppearanceRow,
-  removeAppearanceRow,
-  reorderAppearanceRow,
-  setAppearanceTarget,
-  setDefaultAppearance,
-} from '../../../functions/illustrator/appearance-stack';
-import type {
-  Appearance,
-  BlendMode,
-  VectorDocument,
-  VectorNode,
-} from '../../../functions/illustrator/model';
-import { BLEND_MODES, PaintEditor, PaintPreview, StrokeEditor } from './part-01';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { addAppearanceItem } from '@/lib/illustrator/add-appearance-item';
+import { allGraphicStyles } from '@/lib/illustrator/all-graphic-styles';
+import { appearanceRows } from '@/lib/illustrator/appearance-rows';
+import type { AppearanceTargetKind } from '@/lib/illustrator/appearance-stack';
+import { appearanceTarget } from '@/lib/illustrator/appearance-target';
+import { basicAppearance } from '@/lib/illustrator/basic-appearance';
+import { breakGraphicStyleLink } from '@/lib/illustrator/break-graphic-style-link';
+import { clearAppearance } from '@/lib/illustrator/clear-appearance';
+import { duplicateAppearanceRow } from '@/lib/illustrator/duplicate-appearance-row';
+import type { Appearance, BlendMode, VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { moveAppearanceRow } from '@/lib/illustrator/move-appearance-row';
+import { removeAppearanceRow } from '@/lib/illustrator/remove-appearance-row';
+import { reorderAppearanceRow } from '@/lib/illustrator/reorder-appearance-row';
+import { setAppearanceTarget } from '@/lib/illustrator/set-appearance-target';
+import { setDefaultAppearance } from '@/lib/illustrator/set-default-appearance';
+import { updateAppearanceItem } from '@/lib/illustrator/update-appearance-item';
+import { PaintEditor } from './paint-editor';
+import { PaintPreview } from './paint-preview';
+import { BLEND_MODES } from './part-01';
+import { StrokeEditor } from './stroke-editor';
 
 export function AppearanceStack({
   doc,

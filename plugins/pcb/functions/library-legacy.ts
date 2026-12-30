@@ -32,7 +32,7 @@ export interface LegacyMigration {
   report: string[];
 }
 
-const LEGACY_PIN_TYPES: Record<string, string> = {
+export const LEGACY_PIN_TYPES: Record<string, string> = {
   I: 'input',
   O: 'output',
   B: 'bidirectional',

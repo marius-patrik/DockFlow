@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 
 /** Shared illustrator procedure inputs (see illustrator.ts). */
 const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;

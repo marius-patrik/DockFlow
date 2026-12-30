@@ -8,7 +8,7 @@ import {
   proxiedUrl,
   searchUrl,
   unproxiedUrl,
-} from '@dockflow/plugin-browser/functions/browser-url';
+} from '../../../plugins/browser/functions/browser-url';
 
 describe('normalizeOmniboxInput', () => {
   test('empty input is null, explicit schemes pass through', () => {

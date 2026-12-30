@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { contextGroupLabel } from '../../../packages/client/src/lib/context-group-label';
+import { contextGroupOrder } from '../../../packages/client/src/lib/context-group-order';
 import {
   CONTEXT_MENU_CATALOG,
   CONTEXT_MENU_SECTIONS,
-  contextGroupLabel,
-  contextGroupOrder,
-  customizeContextActions,
   EMPTY_CONTEXT_MENU_CONFIG,
-  fillContextTemplate,
-  mergeContextMenuConfigs,
-  parseContextMenuConfig,
-  resolveContextMenuSections,
 } from '../../../packages/client/src/lib/context-menu-config';
+import { customizeContextActions } from '../../../packages/client/src/lib/customize-context-actions';
+import { fillContextTemplate } from '../../../packages/client/src/lib/fill-context-template';
+import { mergeContextMenuConfigs } from '../../../packages/client/src/lib/merge-context-menu-configs';
+import { parseContextMenuConfig } from '../../../packages/client/src/lib/parse-context-menu-config';
 import { parseYaml } from '../../../packages/client/src/lib/parse-yaml';
+import { resolveContextMenuSections } from '../../../packages/client/src/lib/resolve-context-menu-sections';
 import type { ToolbarAction } from '../../../packages/client/src/lib/toolbar';
 
 const actions: ToolbarAction[] = [

@@ -1,28 +1,22 @@
 import type { CodeHost } from './code-host-types';
 
 const unregistered = (): never => {
-  throw new Error('Code host not registered: server code API unavailable');
+  throw new Error('Code host not registered: server diagnostics API unavailable');
 };
 
 /** Mutable registry behind register/get (one module, so every plugin
  * consumer shares the single registered host). */
 export const codeHostState: { host: CodeHost } = {
   host: {
-    useSession: () => ({ data: null, isPending: false }),
-    useTrpc: unregistered,
-    useClient: unregistered,
-    openPanel: () => {},
+    useSession: () => ({ data: null }),
+    useCodeApi: () => ({
+      diagnosticsQueryKey: ['code-host-unregistered'],
+      fetchDiagnostics: unregistered,
+    }),
     openFileInEditor: () => {},
-    closePanelById: () => {},
-    editorPanelId: (path) => `editor:${path}`,
-    useOpenFile: () => () => {},
-    useRecentFiles: () => [],
-    useReadonlyFile: () => false,
-    toggleReadonlyFile: () => null,
-    setDirtyFile: () => {},
-    useDirtyFiles: () => ({}),
-    requestExplorerReveal: () => {},
-    FileTypeIcon: () => null,
-    FolderTypeIcon: () => null,
+    requestLineReveal: () => {},
+    revealInExplorer: () => {},
+    fileTypeIcon: () => null,
+    folderTypeIcon: () => null,
   },
 };

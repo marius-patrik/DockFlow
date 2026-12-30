@@ -6,33 +6,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./components/EditorBreadcrumbs": {
-      "types": "./components/EditorBreadcrumbs.tsx",
-      "default": "./components/EditorBreadcrumbs.tsx"
-    },
-    "./components/EditorPanel": {
-      "types": "./components/EditorPanel.tsx",
-      "default": "./components/EditorPanel.tsx"
-    },
-    "./components/ProblemsPanel": {
-      "types": "./components/ProblemsPanel.tsx",
-      "default": "./components/ProblemsPanel.tsx"
-    },
-    "./components/editor-external-change-banner": {
-      "types": "./components/editor-external-change-banner.tsx",
-      "default": "./components/editor-external-change-banner.tsx"
-    },
-    "./components/editor-status-items": {
-      "types": "./components/editor-status-items.ts",
-      "default": "./components/editor-status-items.ts"
-    },
-    "./components/plugin-entry": {
-      "types": "./components/plugin-entry.ts",
-      "default": "./components/plugin-entry.ts"
-    },
-    "./components/EditorPanel/*": {
-      "types": "./components/EditorPanel/*.tsx",
-      "default": "./components/EditorPanel/*.tsx"
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
     },
     "./components/code-host/*": {
       "types": "./components/code-host/*.ts",
@@ -90,19 +66,15 @@
   },
   "files": [
     "components",
-    "functions",
-    "manifest.json"
+    "functions"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
-    "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-query": "^5.108.10",
-    "cn": "^0.5.2",
     "lucide-react": "^1.96.0",
-    "monaco-editor": "^0.58.0",
     "react": "^19.3.1",
     "react-i18next": "^18.0.5"
   }

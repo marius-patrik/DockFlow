@@ -34,17 +34,17 @@ import {
   themeValue,
 } from '@dockflow/lib/theme';
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@dockflow/lib/theme-registry';
+import { THEME_VAR_USAGE } from '@dockflow/lib/theme-var-usage-data';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { classifyThemeVar } from '../functions/theme-var-editor/classify-theme-var';
-import { referencedBy } from '../functions/theme-var-editor/referenced-by';
+import { classifyThemeVar } from '../functions/classify-theme-var';
+import { referencedBy } from '../functions/referenced-by';
 import {
   emptyThemeEditHistory,
   recordThemeEdit,
   redoThemeEdit,
   type ThemeEditHistory,
   undoThemeEdit,
-} from '../functions/theme-var-editor/theme-edit-history';
-import { THEME_VAR_USAGE } from '../functions/theme-var-usage-data';
+} from '../functions/theme-edit-history';
 import { ThemeVarStructuredEditor } from './ThemeVarStructuredEditor';
 
 // Grouped once at module load instead of filtering all variables per group

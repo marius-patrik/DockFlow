@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizeHeaderFooter } from '@/lib/document/header-footer';
+import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/header-footer';
 import {
   applySubdocumentOp,
   balanceColumns,
@@ -15,7 +15,7 @@ import {
   sectPrXml,
   setLinkToPrevious,
   setSectionStartType,
-} from '@/lib/document/sections';
+} from '@dockflow/plugin-document/functions/sections';
 import { DEFAULT_PAGE_SETUP, type TiptapNode } from '@/lib/document-types';
 
 const para = (text: string): TiptapNode => ({

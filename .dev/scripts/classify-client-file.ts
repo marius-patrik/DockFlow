@@ -41,11 +41,13 @@ function classifyComponent(parts: string[]): PackageTarget {
 }
 
 function classifyLib(segment: string): PackageTarget {
-  // The settings/theme/shell-layout engines live in lib; the
-  // Appearance panel is a plugin (the layout editor extracted to
-  // plugins/layout, its remaining client files are lib shims/shell).
-  // Language/icon packs are resourcepack layers.
+  // The settings/theme engines live in lib; the Appearance and
+  // layout-editor panels are plugins. Language/icon packs are
+  // resourcepack layers.
   if (segment.startsWith('theme-var-editor')) return pluginTarget('appearance');
+  if (segment.startsWith('layout') || segment.startsWith('declarative-layout')) {
+    return pluginTarget('layout');
+  }
   if (segment.startsWith('language-pack') || segment.startsWith('icon-pack')) {
     return 'resourcepacks/dockflow';
   }

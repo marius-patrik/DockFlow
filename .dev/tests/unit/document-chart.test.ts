@@ -18,8 +18,8 @@ import {
   removeChartCategory,
   removeChartSeries,
   setChartCell,
-} from '../../../packages/client/src/lib/document/chart';
-import { chartSvg } from '../../../packages/client/src/lib/document/chart-svg';
+} from '@dockflow/plugin-document/functions/chart';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document chart engine', () => {

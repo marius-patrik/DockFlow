@@ -10,7 +10,7 @@ import {
   sanitiseOrgPrivilegePatch,
   summariseAuditEntry,
   summariseSamlState,
-} from '@dockflow/lib/github-org-settings';
+} from '../../../plugins/forge/functions/github-org-settings';
 
 describe('org privileges', () => {
   test('catalogue keys are unique', () => {

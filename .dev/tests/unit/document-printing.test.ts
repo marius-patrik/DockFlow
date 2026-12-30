@@ -12,7 +12,7 @@ import {
   printToPdfOptions,
   printWhatContent,
   scaleToPaperPercent,
-} from '../../../packages/client/src/lib/document/printing';
+} from '@dockflow/plugin-document/functions/printing';
 
 const sections = [
   { startPage: 1, pageCount: 3 },

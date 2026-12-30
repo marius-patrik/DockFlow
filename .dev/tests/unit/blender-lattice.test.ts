@@ -9,15 +9,15 @@ import {
   latticePointIndex,
   latticeStatistics,
   transformPoint,
-} from '../../../packages/client/src/lib/blender/evaluate-lattice';
-import { evaluateModifiers } from '../../../packages/client/src/lib/blender/evaluate-modifiers';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/evaluate-lattice';
+import { evaluateModifiers } from '@dockflow/plugin-3d/functions/evaluate-modifiers';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type {
   BlenderLattice,
   BlenderObject,
   LatticeInterpolation,
   Vec3,
-} from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 
 const close = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) < eps;
 const vecClose = (a: Vec3, b: Vec3, eps = 1e-9) =>

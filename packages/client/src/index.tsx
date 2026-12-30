@@ -22,7 +22,7 @@ installPixelSnapVars();
 // load only when the generated index names a plugin, so a
 // zero-plugin core pays no bundle cost for the plugin system.
 if (generatedClientPlugins.length > 0) {
-  void import('./lib/plugin-host')
+  void import('./lib/start-client-plugins')
     .then((host) => host.startClientPlugins())
     .catch((error: unknown) => {
       console.error('[plugins] client host failed to start:', error);

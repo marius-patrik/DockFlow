@@ -1,12 +1,15 @@
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
-import { convertAnchorAtPoint, editCurvaturePath } from '../functions/illustrator/drawing';
-import { newId, translateNode } from '../functions/illustrator/model';
-import { lassoSelect, marqueeSelect } from '../functions/illustrator/selection';
-import { boundingBoxTransform } from '../functions/illustrator/selection-transform';
-import { cycleShapeCornerType } from '../functions/illustrator/shape-widgets';
-import { dragShapeBounds, tildeDuplicateOffsets } from '../functions/illustrator/shapes';
-import { activeArtboard, createArtboard } from '../functions/illustrator/structure';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { activeArtboard } from '@/lib/illustrator/active-artboard';
+import { boundingBoxTransform } from '@/lib/illustrator/bounding-box-transform';
+import { createArtboard } from '@/lib/illustrator/create-artboard';
+import { cycleShapeCornerType } from '@/lib/illustrator/cycle-shape-corner-type';
+import { dragShapeBounds } from '@/lib/illustrator/drag-shape-bounds';
+import { convertAnchorAtPoint, editCurvaturePath } from '@/lib/illustrator/drawing';
+import { lassoSelect } from '@/lib/illustrator/lasso-select';
+import { marqueeSelect } from '@/lib/illustrator/marquee-select';
+import { newId, translateNode } from '@/lib/illustrator/model';
+import { tildeDuplicateOffsets } from '@/lib/illustrator/tilde-duplicate-offsets';
+import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerMove } from './illustrator-pointer-move';
 
 /** Canvas pointer-up drag completion.

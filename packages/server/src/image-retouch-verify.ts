@@ -2,7 +2,7 @@
  * Image slice 36 (§51): server retouching & repair engine — live
  * document retouch report, synthetic-scene preview, deterministic
  * verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-retouch.ts.
+ * Pure rules live in plugins/image/functions/image-retouch.ts.
  */
 
 import {

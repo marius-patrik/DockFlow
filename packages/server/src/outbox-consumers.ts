@@ -1,10 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { auditEvents } from './db/audit-schema';
-import { blobs, fileVersions } from './db/blob-schema';
-import { mcpTokens } from './db/mcp-token-schema';
-import { nodes } from './db/nodes-schema';
+import { deleteSearchChunks } from './delete-search-chunks';
 import type { OutboxConsumer } from './outbox-relay';
-import { deleteSearchChunks, replaceSearchChunks } from './search-projection';
+import { replaceSearchChunks } from './replace-search-chunks';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
 /**

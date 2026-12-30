@@ -2,7 +2,9 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pause, Play, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,7 +14,7 @@ import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import { validateWatchJoinCode } from '@/lib/validate-watch-join-code';
-import { watchDriftAction } from '@/lib/video-sout';
+import { watchDriftAction } from '@/lib/watch-drift-action';
 
 /** Watch together (§21/§32): create a room from the open file (the
  * last tokenised sout HLS URL rides along so guests can watch),

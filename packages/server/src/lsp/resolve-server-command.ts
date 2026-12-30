@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { WORKSPACE_ROOT } from '../workspace-path';
-import { managedServerDir } from './managed-dir';
+import { managedServerDir } from './managed-server-dir';
 import type { LanguageServerDefinition } from './registry';
 
 export interface ResolvedServerCommand {

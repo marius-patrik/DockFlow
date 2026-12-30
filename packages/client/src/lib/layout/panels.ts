@@ -2,10 +2,16 @@
  * Panel operations: close/pin/float/split/open panel, editor/document/search opens. Split from layout.ts.
  */
 
+import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { nextTerminalSessionId } from '@dockflow/lib/terminal-sessions/next-terminal-session-id';
 import {
-  type EditorGroupFocusTarget,
-  editorGroupFocusIndex,
-} from '@dockflow/plugin-code/functions/editor-group-focus';
+  DOCUMENT_FILE_COMPONENT,
+  documentPanelId,
+} from '@dockflow/plugin-document/functions/document';
+import { normalizeSearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/normalize-search-editor-spec';
+import type { SearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-spec';
+import { searchEditorTitle } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-title';
+import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
 import {
   distributePanels,
   type EditorGroupLayoutId,

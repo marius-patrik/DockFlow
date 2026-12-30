@@ -7,6 +7,7 @@
  */
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type TrendingWindow = 'day' | 'week' | 'month';
 

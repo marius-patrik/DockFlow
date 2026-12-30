@@ -17,11 +17,12 @@ import {
   matchWindowRule,
   SNAP_ZONES,
   validateWindowRule,
+  type WindowRule,
 } from '@dockflow/lib/window-manager/window-rules';
 import type { SnapZone } from '@dockflow/lib/window-manager/window-types';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPreferencesHost } from '../preferences-host/get-preferences-host';
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
 const NONE = '__none__';
 
@@ -64,8 +65,7 @@ function draftOf(rule: WindowRule): Draft {
 export const WindowRulesEditor = memo(function WindowRulesEditor() {
   const { t } = useTranslation();
   const host = getPreferencesHost();
-  const { clearWindowRule, reorderWindowRule, setWindowRule, updateWindowRule } = host.windowRules;
-  const meta = host.windowRules.useWindowsMeta();
+  const meta = host.useWindowsMeta();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [submitted, setSubmitted] = useState(false);
   const [testPanelId, setTestPanelId] = useState('');
@@ -83,8 +83,8 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
   const save = () => {
     setSubmitted(true);
     if (errors.length > 0) return;
-    if (draft.originalMatch) updateWindowRule(draft.originalMatch, rule);
-    else setWindowRule(rule);
+    if (draft.originalMatch) host.updateWindowRule(draft.originalMatch, rule);
+    else host.setWindowRule(rule);
     setDraft(emptyDraft);
     setSubmitted(false);
   };
@@ -137,7 +137,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                   aria-label="Move up"
                   className="size-7"
                   disabled={index === 0}
-                  onClick={() => reorderWindowRule(entry.match, -1)}
+                  onClick={() => host.reorderWindowRule(entry.match, -1)}
                 >
                   <ArrowUp className="size-3.5" />
                 </Button>
@@ -149,7 +149,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                   aria-label="Move down"
                   className="size-7"
                   disabled={index === meta.rules.length - 1}
-                  onClick={() => reorderWindowRule(entry.match, 1)}
+                  onClick={() => host.reorderWindowRule(entry.match, 1)}
                 >
                   <ArrowDown className="size-3.5" />
                 </Button>
@@ -164,7 +164,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
               >
                 {t('windowManager.rules.edit', { defaultValue: 'Edit' })}
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => clearWindowRule(entry.match)}>
+              <Button variant="ghost" size="sm" onClick={() => host.clearWindowRule(entry.match)}>
                 {t('windowManager.rules.delete', { defaultValue: 'Delete rule' })}
               </Button>
             </div>

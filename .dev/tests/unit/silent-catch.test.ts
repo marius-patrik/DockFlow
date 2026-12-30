@@ -80,7 +80,7 @@ describe('silent-catch scanner', () => {
 
   test('gated scopes match by path prefix', () => {
     expect(isGated('packages/lib/src/clipboard/sync-clipboard-add.ts')).toBe(true);
-    expect(isGated('packages/client/src/lib/document/links.ts')).toBe(true);
+    expect(isGated('plugins/document/functions/links.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/switcher/load-recent-entities.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/save-queue/create-revisioned-save-queue.ts')).toBe(
       true,
@@ -88,21 +88,21 @@ describe('silent-catch scanner', () => {
     expect(isGated('plugins/browser/functions/browser-url/site-origin.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/diagram/parse-mermaid.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/keybinding-when/evaluate-when-clause.ts')).toBe(true);
-    expect(isGated('packages/client/src/lib/remote-servers/connect-remote-server.ts')).toBe(true);
+    expect(isGated('plugins/remote/functions/remote-servers/connect-remote-server.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/layout/core.ts')).toBe(true);
-    expect(isGated('packages/client/src/lib/workbench-options/hot-exit-draft.ts')).toBe(true);
-    expect(isGated('packages/client/src/components/agent/agent-view.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/github/explore.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/slide/use-slide-clipboard.ts')).toBe(true);
-    expect(isGated('packages/client/src/components/cad/VersionsSection.tsx')).toBe(true);
+    expect(isGated('plugins/preferences/functions/hot-exit-draft.ts')).toBe(true);
+    expect(isGated('plugins/agent/components/agent/agent-view.tsx')).toBe(true);
+    expect(isGated('plugins/forge/components/github/explore.tsx')).toBe(true);
+    expect(isGated('plugins/slide/components/slide/use-slide-clipboard.ts')).toBe(true);
+    expect(isGated('plugins/cad/components/cad/VersionsSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-view-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/video/use-video-window.ts')).toBe(true);
-    expect(isGated('packages/client/src/components/document/PdfTools.tsx')).toBe(true);
+    expect(isGated('plugins/document/components/PdfTools.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/music/music-residency-view.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/Omnibar.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/ui/button.tsx')).toBe(true);
     expect(isGated('packages/client/src/lib/music-radio.ts')).toBe(true);
-    expect(isGated('packages/client/src/panels/CadPanel.tsx')).toBe(true);
+    expect(isGated('plugins/cad/components/CadPanel.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/MusicPanel/music-panel-content.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/VideoPanel/use-video-panel-open.tsx')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(true);

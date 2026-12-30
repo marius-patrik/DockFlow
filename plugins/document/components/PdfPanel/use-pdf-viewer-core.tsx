@@ -1,60 +1,42 @@
-/** Extracted from ../PdfPanel.tsx (ratchet split): PDF document, page rendering and annotation state hook (part 1). Behavior preserved verbatim. */
-
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { focusOmnibar, useOmnibarContribution } from '@dockflow/lib/omnibar';
-import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
-import { useSetting } from '@dockflow/lib/settings';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  base64ToBytes,
-  loadAnnotationMirror,
-  type PdfAnnotation,
-  type PdfRect,
-  type PdfSource,
-  pdfFileKey,
-  pdfSourceTitle,
-  saveAnnotationMirror,
-} from '../../functions/pdf';
-import {
-  loadOutline,
-  loadPdfDocument,
-  type PDFDocumentProxy,
-  type PdfOutlineItem,
-  type PdfSearchMatch,
-  pageSize,
-  searchPdf,
-} from '../../functions/pdf-engine';
-import type { PdfApi } from '../document-host/document-host-types';
-import { getDocumentHost } from '../document-host/get-document-host';
-import { wrappedAnimatedIcon } from '../pdf/animated-icon';
-import type { PdfSidebarTab } from '../pdf/PdfSidebar';
-
-/**
- * PDF panel.
- *
- * - Generic panel (`pdf`): empty state with upload / URL / workspace-path
- *   openers, plus the browser handoff — it listens for
- *   `dockflow:open-pdf` ({url} | {path}).
- * - Per-file panel (`pdf:<path>`, component `pdf-file`): fixed workspace
- *   file, mirroring EditorPanel's `editor:<path>` pattern.
- *
- * Bytes come from `GET /api/pdf/file` / `GET /api/pdf/proxy`
- * (packages/server/src/pdf.ts `handlePdfRequest`) with tRPC/direct-fetch fallbacks
- * so the panel works before those routes are wired in server/index.ts.
- * Tools live in the global toolbar via toolbar contributions; the panel
- * is content-only (search bar is transient content UI).
- */
+import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
+import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
+import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { useSession } from '@/lib/auth-client';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { focusOmnibar } from '@/lib/focus-omnibar';
+import { loadAnnotationMirror } from '@/lib/load-annotation-mirror';
+import { loadOutline } from '@/lib/load-outline';
+import { loadPdfDocument } from '@/lib/load-pdf-document';
+import { pageSize } from '@/lib/page-size';
+import type { PdfAnnotation, PdfRect, PdfSource } from '@/lib/pdf';
+import type { PDFDocumentProxy, PdfOutlineItem, PdfSearchMatch } from '@/lib/pdf-engine';
+import { pdfFileKey } from '@/lib/pdf-file-key';
+import { pdfSourceTitle } from '@/lib/pdf-source-title';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { saveAnnotationMirror } from '@/lib/save-annotation-mirror';
+import { searchPdf } from '@/lib/search-pdf';
+import { type AppClient, useTRPCClient } from '@/lib/trpc';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useAppStore } from '@/store/app-store';
+import { clampScale } from './clamp-scale';
 
 export type ZoomMode = 'fit-width' | 'fit-page' | 'custom';
+
 export const DEFAULT_PAGE = { width: 612, height: 792 };
-export function clampScale(scale: number): number {
-  return Math.min(8, Math.max(0.1, scale));
+
+export interface NoteDraft {
+  page: number;
+  point: { x: number; y: number };
+  text: string;
+  /** Existing annotation being edited, when set. */
+  annotation?: PdfAnnotation;
 }
 
 async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array> {
@@ -121,13 +103,6 @@ async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array
   } catch (error) {
     throw proxyError ?? (error instanceof Error ? error : new Error('Could not fetch PDF'));
   }
-}
-export interface NoteDraft {
-  page: number;
-  point: { x: number; y: number };
-  text: string;
-  /** Existing annotation being edited, when set. */
-  annotation?: PdfAnnotation;
 }
 
 export function usePdfViewerCore({

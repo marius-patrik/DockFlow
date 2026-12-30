@@ -36,6 +36,14 @@ import {
   resolveDownloadPath,
   safeDownloadFilename,
 } from '../../packages/server/src/browser';
+import { isBlockedHostname, isBlockedUrl } from '../../plugins/browser/functions/browser-blocklist';
+import {
+  browserCodecDecode,
+  browserCodecEncode,
+  normalizeOmniboxInput,
+  proxiedUrl,
+  unproxiedUrl,
+} from '../../plugins/browser/functions/browser-url';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

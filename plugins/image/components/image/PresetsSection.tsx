@@ -13,6 +13,16 @@ import { useTranslation } from 'react-i18next';
 import type { PresetContentType, ThumbnailSize } from '../../functions/image-presets';
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
+import type {
+  PresetContentType,
+  ThumbnailSize,
+} from '@dockflow/plugin-image/functions/image-presets';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
@@ -47,6 +57,7 @@ const TYPES: PresetContentType[] = [
 export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const queryClient = useQueryClient();
   const [type, setType] = useState<PresetContentType>('brushes');
   const [query, setQuery] = useState('');

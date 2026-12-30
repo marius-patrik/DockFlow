@@ -2,16 +2,16 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  autoDownloadPlan,
-  episodeQueuePlan,
-  parsePodcastChapters,
-  parseTranscript,
-  type QueueEpisode,
-  retentionPlan,
-  searchTranscript,
-  speechPlaybackPlan,
-} from '../../functions/music-podcast-depth';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { autoDownloadPlan } from '@/lib/auto-download-plan';
+import { episodeQueuePlan } from '@/lib/episode-queue-plan';
+import type { QueueEpisode } from '@/lib/music-podcast-depth';
+import { searchTranscript } from '@/lib/music-podcast-depth-search-transcript';
+import { parsePodcastChapters } from '@/lib/parse-podcast-chapters';
+import { parseTranscript } from '@/lib/parse-transcript';
+import { retentionPlan } from '@/lib/retention-plan';
+import { speechPlaybackPlan } from '@/lib/speech-playback-plan';
 
 /**
  * Podcast depth (slice 41): chapters + transcript search with

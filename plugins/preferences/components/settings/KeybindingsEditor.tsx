@@ -4,6 +4,15 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import {
+  advanceChordCapture,
+  type ChordCaptureState,
+} from '@dockflow/lib/keybinding-conflict/advance-chord-capture';
+import { findDuplicateBindings } from '@dockflow/lib/keybinding-conflict/find-duplicate-bindings';
+import {
+  type BindingConflictResolution,
+  resolveBindingConflict,
+} from '@dockflow/lib/keybinding-conflict/resolve-binding-conflict';
 import { parseWhenClause } from '@dockflow/lib/keybinding-when/parse-when-clause';
 import {
   bindingFor,

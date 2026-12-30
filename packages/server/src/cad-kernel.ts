@@ -1,7 +1,7 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CadRecomputeResult } from '@dockflow/client/lib/cad-types';
+import type { CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 import { resolveTool } from './tool-path';
 
 /**

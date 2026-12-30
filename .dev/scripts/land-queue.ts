@@ -71,49 +71,30 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { acquireIntegrationLock } from './acquire-integration-lock';
-import { applyCiCheck } from './apply-ci-check';
+import { applyCiObservation } from './apply-ci-observation';
 import { claimBatch } from './claim-batch';
-import { daemonWatchdog } from './daemon-watchdog';
 import { emptyState } from './empty-state';
 import { enqueueEntries } from './enqueue-entries';
 import { firstError } from './first-error';
 import { git } from './git';
 import { isEmptyPreCreated } from './is-empty-pre-created';
-import { isRuleResolvedConflictPath } from './is-rule-resolved-conflict-path';
 import { landBranches } from './land-branches';
-import type {
-  CiJobObservation,
-  DaemonInfo,
-  HeldVerdict,
-  QueueEntry,
-  QueueState,
-} from './land-queue-state';
+import type { CiJobObservation, HeldVerdict, QueueEntry, QueueState } from './land-queue-state';
 import { landingRemote } from './landing-remote';
 import { landingRoot } from './landing-root';
-import { isMigrationCollisionPath } from './migration-renumber';
-import { migrationRenumberPlanFor } from './migration-renumber-plan-for';
 import { pruneStaleHeld } from './prune-stale-held';
-import { requeueRuleResolvedHeld } from './requeue-rule-resolved-held';
 import { requeueStaleClaims } from './requeue-stale-claims';
-import { selectCiRun } from './select-ci-run';
 import { settleEntries } from './settle-entries';
 import { sortQueue } from './sort-queue';
 
-export { absorbContained } from './absorb-contained';
-export { applyCiCheck } from './apply-ci-check';
 export { applyCiObservation } from './apply-ci-observation';
 export { claimBatch } from './claim-batch';
-export { daemonWatchdog } from './daemon-watchdog';
-export { effectivePriority } from './effective-priority';
 export { enqueueEntries } from './enqueue-entries';
-export { heldConflictFiles } from './held-conflict-files';
 export { isEmptyPreCreated } from './is-empty-pre-created';
 export type {
-  CiCheck,
   CiJobObservation,
   CiRunObservation,
   CiVerdict,
-  DaemonInfo,
   HeldVerdict,
   QueueEntry,
   QueueState,
@@ -121,9 +102,7 @@ export type {
 } from './land-queue-state';
 export { pruneStaleHeld } from './prune-stale-held';
 export { queuePriority } from './queue-priority';
-export { requeueRuleResolvedHeld } from './requeue-rule-resolved-held';
 export { requeueStaleClaims } from './requeue-stale-claims';
-export { selectCiRun } from './select-ci-run';
 export { settleEntries } from './settle-entries';
 export { sortQueue } from './sort-queue';
 

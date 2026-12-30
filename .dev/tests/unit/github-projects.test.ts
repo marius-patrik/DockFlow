@@ -9,7 +9,7 @@ import {
   projectProgress,
   roadmapBuckets,
   roadmapField,
-} from '@dockflow/lib/github-projects';
+} from '../../../plugins/forge/functions/github-projects';
 
 const status: ProjectField = {
   id: 'F1',

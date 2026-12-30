@@ -1,4 +1,5 @@
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import { blenderScenes } from '@dockflow/client/db/schema';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { blenderScenes } from './db/schema';

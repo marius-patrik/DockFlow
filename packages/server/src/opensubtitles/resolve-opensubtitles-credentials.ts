@@ -2,7 +2,7 @@ import {
   type ProviderCredentials,
   resolveProviderCredentials,
 } from '@dockflow/client/lib/video-subtitles';
-import { readOpenSubtitlesUserCredentials } from './read-opensubtitles-credentials';
+import { readOpenSubtitlesUserCredentials } from './read-open-subtitles-user-credentials';
 
 /**
  * Effective OpenSubtitles credentials for the account: its own Keychain

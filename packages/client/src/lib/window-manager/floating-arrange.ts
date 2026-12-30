@@ -1,3 +1,9 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib/window-manager/floating-arrange
- * (preferences/appearance extraction, rows 63+64, issue #319). Import from '@dockflow/lib/window-manager/floating-arrange' in new code. */
-export * from '@dockflow/lib/window-manager/floating-arrange';
+/**
+ * Floating-window arrangement (slice 4): cascade, centre and cycle
+ * geometry as pure functions. Floating windows are peers of tiled
+ * ones, so arranging them never touches the grid.
+ */
+
+export const CASCADE_STEP = 32;
+
+export const CASCADE_MARGIN = 24;

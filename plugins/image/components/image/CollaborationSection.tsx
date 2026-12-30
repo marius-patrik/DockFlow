@@ -8,9 +8,15 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getImageHost } from '../image-host/get-image-host';
-import type { ImageOutputs } from '../image-host/image-host-types';
-import { CollabRequiredField } from './collab-required-field';
+import { focusFormField } from '@/components/focus-form-field';
+import { CollabRequiredField } from '@/components/image/collab-required-field';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
@@ -42,6 +48,7 @@ export function CollaborationSection({
 }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const state = useQuery(trpc.image.collaborationState.queryOptions({ id: doc.id }));
   const shared = useQuery(trpc.image.sharedWithMe.queryOptions());
   const team = useQuery(trpc.image.teamWorkspace.queryOptions());

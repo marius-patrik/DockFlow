@@ -1,11 +1,3 @@
-import { densifySubpaths, mapNodesById, mapSubpathPoints, seededRandom } from './effects';
-import { type Subpath, shapeToSubpaths, type Vec, type VectorDocument } from './model';
-
-/**
- * Warp tool group + Reshape (parity §14): deform path geometry inside
- * the brush radius with smooth falloff.
- */
-
 export type WarpBrushTool =
   'warp' | 'twirl' | 'pucker' | 'bloat' | 'scallop' | 'crystallize' | 'wrinkle' | 'reshape';
 

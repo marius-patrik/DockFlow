@@ -17,7 +17,7 @@ import {
   surfaceCatalogue,
   wrapCurve,
   zebraPlan,
-} from '@dockflow/client/lib/cad/surface';
+} from '@dockflow/plugin-cad/functions/surface';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { cadSurfaceCreationProcedures } from './cad-surfaces';

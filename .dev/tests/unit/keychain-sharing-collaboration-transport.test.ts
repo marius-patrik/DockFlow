@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { applyOps } from '../../../packages/client/src/lib/document/collaboration';
+import { applyOps } from '@dockflow/plugin-document/functions/collaboration';
 import {
   diffTextOps,
   parseCollaborationClientMessage,
-} from '../../../packages/client/src/lib/document/collaboration-transport';
+} from '@dockflow/plugin-document/functions/collaboration-transport';
 import {
   buildKeychainShareLink,
   keychainShareStatus,
@@ -11,8 +11,8 @@ import {
   parseKeychainShareLink,
   resolveShareLimits,
   sealKeychainShare,
-} from '../../../packages/client/src/lib/keychain-sharing/keychain-share';
-import { sharedItemView } from '../../../packages/client/src/lib/keychain-sharing/shared-item-view';
+} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
+import { sharedItemView } from '@dockflow/plugin-keychain/functions/keychain-sharing/shared-item-view';
 import {
   collaborationRoomStats,
   collaborationSocketData,

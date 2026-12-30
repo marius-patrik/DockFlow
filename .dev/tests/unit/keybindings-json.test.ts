@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { applyKeybindingsEntries } from '@dockflow/plugin-preferences/functions/keybindings-json/apply-keybindings-entries';
-import { denormalizeVscodeKey } from '@dockflow/plugin-preferences/functions/keybindings-json/denormalize-vscode-key';
-import { keybindingsJsonSchema } from '@dockflow/plugin-preferences/functions/keybindings-json/keybindings-json-schema';
-import { normalizeVscodeKey } from '@dockflow/plugin-preferences/functions/keybindings-json/normalize-vscode-key';
-import { parseKeybindingsJson } from '@dockflow/plugin-preferences/functions/keybindings-json/parse-keybindings-json';
-import { serializeKeybindingsJson } from '@dockflow/plugin-preferences/functions/keybindings-json/serialize-keybindings-json';
-import { stripJsonc } from '@dockflow/plugin-preferences/functions/keybindings-json/strip-jsonc';
+import { applyKeybindingsEntries } from '../../../packages/lib/src/keybindings-json/apply-keybindings-entries';
+import { denormalizeVscodeKey } from '../../../packages/lib/src/keybindings-json/denormalize-vscode-key';
+import { keybindingsJsonSchema } from '../../../packages/lib/src/keybindings-json/keybindings-json-schema';
+import { normalizeVscodeKey } from '../../../packages/lib/src/keybindings-json/normalize-vscode-key';
+import { parseKeybindingsJson } from '../../../packages/lib/src/keybindings-json/parse-keybindings-json';
+import { serializeKeybindingsJson } from '../../../packages/lib/src/keybindings-json/serialize-keybindings-json';
+import { stripJsonc } from '../../../packages/lib/src/keybindings-json/strip-jsonc';
 
 const known = new Set(['palette.open', 'sidebar.toggle', 'agent.send']);
 

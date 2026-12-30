@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { settingsNavItems } from '@dockflow/plugin-preferences/components/SettingsPanel/settings-nav-items';
-import { resolveSettingsNavGrouping } from '@dockflow/plugin-preferences/functions/settings-intent-group';
+import { resolveSettingsNavGrouping } from '../../../packages/lib/src/settings-intent-group';
+import { settingsNavItems } from '../../../plugins/preferences/components/settings-nav-items';
 
 function navLabels(grouping: 'intent' | 'flat' | 'alphabetical') {
   return settingsNavItems({

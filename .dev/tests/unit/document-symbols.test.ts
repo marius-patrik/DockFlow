@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { DEFAULT_AUTOCORRECT_OPTIONS } from '@/lib/document/autocorrect';
+import { DEFAULT_AUTOCORRECT_OPTIONS } from '@dockflow/plugin-document/functions/autocorrect';
 import {
   assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,
@@ -16,7 +16,7 @@ import {
   searchEmoji,
   searchSymbols,
   symbolCatalogue,
-} from '@/lib/document/symbols';
+} from '@dockflow/plugin-document/functions/symbols';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('symbol catalogue', () => {

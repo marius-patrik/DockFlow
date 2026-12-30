@@ -4,9 +4,10 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { resolveWallpaperVars } from '@dockflow/lib/wallpaper/resolve-wallpaper-vars';
+import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPreferencesHost } from '../preferences-host/get-preferences-host';
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -46,7 +47,8 @@ export function WallpaperControl({
   onSelectWallpaper: (choice: string) => void;
 }) {
   const { t } = useTranslation();
-  const upload = getPreferencesHost().useWallpaperUpload();
+  const trpc = getPreferencesHost().usePreferencesApi();
+  const upload = useMutation(trpc.wallpaper.upload.mutationOptions());
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const text = typeof value === 'string' ? value : '';

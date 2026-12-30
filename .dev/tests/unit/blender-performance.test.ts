@@ -13,13 +13,13 @@ import {
   streamingPlan,
   textureCachePlan,
   undoReadout,
-} from '../../../packages/client/src/lib/blender/performance';
-import { applyPerformanceOperator } from '../../../packages/client/src/lib/blender/performance-operators';
+} from '@dockflow/plugin-3d/functions/performance';
+import { applyPerformanceOperator } from '@dockflow/plugin-3d/functions/performance-operators';
 import type {
   BlenderObject,
   BlenderSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 function cube(id: string, parentId?: string): BlenderObject {
   return {

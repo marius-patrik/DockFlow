@@ -6,85 +6,13 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./components/BrowserPanel": {
-      "types": "./components/BrowserPanel.tsx",
-      "default": "./components/BrowserPanel.tsx"
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
     },
-    "./components/plugin-entry": {
-      "types": "./components/plugin-entry.ts",
-      "default": "./components/plugin-entry.ts"
-    },
-    "./components/browser/BrowserBookmarksBar": {
-      "types": "./components/browser/BrowserBookmarksBar.tsx",
-      "default": "./components/browser/BrowserBookmarksBar.tsx"
-    },
-    "./components/browser/BrowserClearDataDialog": {
-      "types": "./components/browser/BrowserClearDataDialog.tsx",
-      "default": "./components/browser/BrowserClearDataDialog.tsx"
-    },
-    "./components/browser/BrowserClearHistoryDialog": {
-      "types": "./components/browser/BrowserClearHistoryDialog.tsx",
-      "default": "./components/browser/BrowserClearHistoryDialog.tsx"
-    },
-    "./components/browser/BrowserDownloadShelf": {
-      "types": "./components/browser/BrowserDownloadShelf.tsx",
-      "default": "./components/browser/BrowserDownloadShelf.tsx"
-    },
-    "./components/browser/BrowserFindBar": {
-      "types": "./components/browser/BrowserFindBar.tsx",
-      "default": "./components/browser/BrowserFindBar.tsx"
-    },
-    "./components/browser/BrowserFrameContent": {
-      "types": "./components/browser/BrowserFrameContent.tsx",
-      "default": "./components/browser/BrowserFrameContent.tsx"
-    },
-    "./components/browser/BrowserSidebar": {
-      "types": "./components/browser/BrowserSidebar.tsx",
-      "default": "./components/browser/BrowserSidebar.tsx"
-    },
-    "./components/browser/BrowserSitePermissionsDialog": {
-      "types": "./components/browser/BrowserSitePermissionsDialog.tsx",
-      "default": "./components/browser/BrowserSitePermissionsDialog.tsx"
-    },
-    "./components/browser/BrowserTabGroupsBar": {
-      "types": "./components/browser/BrowserTabGroupsBar.tsx",
-      "default": "./components/browser/BrowserTabGroupsBar.tsx"
-    },
-    "./components/browser/NewTabPage": {
-      "types": "./components/browser/NewTabPage.tsx",
-      "default": "./components/browser/NewTabPage.tsx"
-    },
-    "./components/browser/browser-panel-props": {
-      "types": "./components/browser/browser-panel-props.ts",
-      "default": "./components/browser/browser-panel-props.ts"
-    },
-    "./components/browser/build-browser-toolbar-contributions": {
-      "types": "./components/browser/build-browser-toolbar-contributions.ts",
-      "default": "./components/browser/build-browser-toolbar-contributions.ts"
-    },
-    "./components/browser/icons": {
-      "types": "./components/browser/icons.tsx",
-      "default": "./components/browser/icons.tsx"
-    },
-    "./components/browser/setting-bool": {
-      "types": "./components/browser/setting-bool.ts",
-      "default": "./components/browser/setting-bool.ts"
-    },
-    "./components/browser/setting-string": {
-      "types": "./components/browser/setting-string.ts",
-      "default": "./components/browser/setting-string.ts"
-    },
-    "./components/browser/use-browser-address": {
-      "types": "./components/browser/use-browser-address.ts",
-      "default": "./components/browser/use-browser-address.ts"
-    },
-    "./components/browser/use-browser-keybindings": {
-      "types": "./components/browser/use-browser-keybindings.ts",
-      "default": "./components/browser/use-browser-keybindings.ts"
-    },
-    "./components/browser/use-browser-page-events": {
-      "types": "./components/browser/use-browser-page-events.ts",
-      "default": "./components/browser/use-browser-page-events.ts"
+    "./components/browser/*": {
+      "types": "./components/browser/*.tsx",
+      "default": "./components/browser/*.tsx"
     },
     "./components/browser-host/*": {
       "types": "./components/browser-host/*.ts",
@@ -94,6 +22,7 @@
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
     },
+    "./package.json": "./package.json",
     "./functions/browser-bookmarks/*": {
       "types": "./functions/browser-bookmarks/*.ts",
       "default": "./functions/browser-bookmarks/*.ts"
@@ -121,17 +50,11 @@
     "./functions/browser-zoom/*": {
       "types": "./functions/browser-zoom/*.ts",
       "default": "./functions/browser-zoom/*.ts"
-    },
-    "./manifest.json": {
-      "types": "./manifest.json",
-      "default": "./manifest.json"
-    },
-    "./package.json": "./package.json"
+    }
   },
   "files": [
     "components",
-    "functions",
-    "manifest.json"
+    "functions"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

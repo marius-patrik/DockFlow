@@ -1,4 +1,4 @@
-import { scanSymbols } from '@dockflow/plugin-code/functions/outline';
+import { scanSymbols } from '@/lib/scan-symbols';
 
 /**
  * Workspace symbols (VS Code `workbench.action.showAllSymbols`):

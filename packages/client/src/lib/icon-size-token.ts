@@ -1,4 +1,20 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling diagram components move). Import from
- * '@dockflow/lib/icon-size-token' in new code. */
-export * from '@dockflow/lib/icon-size-token';
+/**
+ * The three shared Dockflow icon-size tokens
+ * (.agents/notes/plans/icon-size-tokens.md). Numeric icon props bucket into
+ * small / base / large; the rendered size always comes from CSS:
+ * --icon-size-sm, --icon-size or --icon-size-lg.
+ */
+export type IconSizeToken = 'sm' | 'base' | 'lg';
+
+export const ICON_SIZE_TOKEN_CLASS: Record<IconSizeToken, string> = {
+  sm: 'size-3.5',
+  base: 'size-4',
+  lg: 'size-5',
+};
+
+export function iconSizeToken(size: number | undefined): IconSizeToken {
+  if (size === undefined) return 'base';
+  if (size <= 14) return 'sm';
+  if (size <= 17) return 'base';
+  return 'lg';
+}

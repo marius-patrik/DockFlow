@@ -1,10 +1,10 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import { BrowserIconButton, BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
-import { sendBrowserCommand } from '@dockflow/plugin-browser/functions/browser-bridge';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
+import { sendBrowserCommand } from '../../functions/browser-bridge';
+import { BrowserIconButton, BrowserIcons } from './icons';
 
 interface BrowserFindBarProps {
   findQuery: string;

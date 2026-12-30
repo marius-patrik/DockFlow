@@ -1,5 +1,5 @@
-import { collectFormErrors } from './form-errors/collect-form-errors';
-import type { FormFieldError } from './form-errors/form-error-types';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 
 /** One gist file draft as the create/edit forms hold it. */
 export interface GistFileDraft {

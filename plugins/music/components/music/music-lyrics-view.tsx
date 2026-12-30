@@ -2,15 +2,14 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { MicVocal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  alignLyricsTranslation,
-  karaokeProgress,
-  lyricsAvailability,
-  parseEnhancedLyrics,
-  planLyricsSave,
-  romaniseLyrics,
-  shareLyricSnippet,
-} from '../../functions/music-lyrics-depth';
+import { Button } from '@/components/ui/button';
+import { alignLyricsTranslation } from '@/lib/align-lyrics-translation';
+import { karaokeProgress } from '@/lib/karaoke-progress';
+import { lyricsAvailability } from '@/lib/lyrics-availability';
+import { parseEnhancedLyrics } from '@/lib/parse-enhanced-lyrics';
+import { planLyricsSave } from '@/lib/plan-lyrics-save';
+import { romaniseLyrics } from '@/lib/romanise-lyrics';
+import { shareLyricSnippet } from '@/lib/share-lyric-snippet';
 
 /**
  * Lyrics depth (slice 40): enhanced/word-synced parsing with

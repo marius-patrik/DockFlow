@@ -1,0 +1,12 @@
+import { isInk } from './is-ink';
+import { pointInPolygon } from './point-in-polygon';
+import type { InkPoint } from './slide-ink';
+import type { SlideShape } from './slide-model';
+
+/** Lasso: ink shapes whose centre (or any point) falls inside the loop. */
+export function lassoSelectIds(shapes: SlideShape[], loop: InkPoint[]): string[] {
+  if (loop.length < 3) return [];
+  return shapes
+    .filter((s) => isInk(s) && s.inkPoints.some((p) => pointInPolygon(p.x, p.y, loop)))
+    .map((s) => s.id);
+}

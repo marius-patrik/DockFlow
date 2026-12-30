@@ -1,11 +1,12 @@
+import { conversations } from '@dockflow/client/db/schema';
 import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { promptAcpSession, startAcpSession } from '../acp';
-import { isAssistantOwner, sendAssistantMessage } from '../assistant';
-import { ensureConversationParticipant } from '../conversation-participants';
-import { conversations } from '../db/schema';
-import { protectedProcedure, requireDb } from '../procedure';
+import { isAssistantOwner } from '../is-assistant-owner';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { sendAssistantMessage } from '../send-assistant-message';
 import { appendContextUserMessage } from './append-context-user-message';
 import { contextItemsInput } from './context-item-input';
 import { ownedConversation } from './owned-conversation';

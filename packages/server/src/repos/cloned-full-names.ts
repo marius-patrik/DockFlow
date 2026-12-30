@@ -1,6 +1,6 @@
-import { listLocalRepos } from '../active-repo';
 import { activeHost } from '../hosts/active-host';
-import { listRemoteRepos } from '../hosts/remote-repos';
+import { listRemoteRepos } from '../hosts/list-remote-repos';
+import { listLocalRepos } from '../list-local-repos';
 
 /** Lower-cased owner/repo names already cloned on the active host. */
 export async function clonedFullNames(userId: string): Promise<Set<string>> {

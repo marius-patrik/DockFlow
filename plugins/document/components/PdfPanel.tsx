@@ -7,11 +7,11 @@ import {
   XIcon,
 } from 'lucide-animated';
 import type { ReactNode } from 'react';
-import { HoverAnimatedIcon } from './pdf/animated-icon';
-import { PdfPage } from './pdf/PdfPage';
-import { PdfSidebar } from './pdf/PdfSidebar';
-import './pdf/pdf.css';
-import { Button } from '@dockflow/lib/components/ui/button';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
+import { PdfPage } from '@/components/pdf/PdfPage';
+import { PdfSidebar } from '@/components/pdf/PdfSidebar';
+import '@/components/pdf/pdf.css';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,

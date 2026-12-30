@@ -9,11 +9,10 @@ import { setNeedsRebaseLabel } from './update-pr-branches-set-needs-rebase-label
 
 /** Rebase (when behind) + format + bot push one PR. Returns a report line. */
 export async function rebaseAndFormat(pr: PullRequestSummary, behind: number): Promise<string> {
-  resetWorktree();
   git('fetch', 'origin', pr.headRef, pr.baseRef);
   git('checkout', '-B', pr.headRef, `origin/${pr.headRef}`);
   if (behind > 0 && !gitOk('rebase', `origin/${pr.baseRef}`)) {
-    resetWorktree();
+    gitOk('rebase', '--abort');
     await setNeedsRebaseLabel(pr, true);
     return `#${pr.number} CONFLICT rebasing onto ${pr.baseRef} (behind ${behind}), aborted`;
   }

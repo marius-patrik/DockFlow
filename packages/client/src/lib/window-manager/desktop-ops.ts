@@ -1,3 +1,15 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib/window-manager/desktop-ops
- * (preferences/appearance extraction, rows 63+64, issue #319). Import from '@dockflow/lib/window-manager/desktop-ops' in new code. */
-export * from '@dockflow/lib/window-manager/desktop-ops';
+/**
+ * Desktop operations (slice 5): sticky windows (follow across
+ * workspaces), show-desktop (minimize-all / restore), workspace
+ * duplication and floating-grid arrangement — pure functions; runtime
+ * wiring lives in packages/client/src/lib/layout.ts.
+ */
+
+export interface ShowDesktopPlan {
+  /** Panels to minimize now (empty when restoring). */
+  minimize: string[];
+  /** Panels to restore now (empty when minimizing). */
+  restore: string[];
+  /** Restore list to persist after this toggle. */
+  nextRestoreList: string[];
+}

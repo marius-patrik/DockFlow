@@ -5,8 +5,8 @@ import {
   evaluateSurfaceMesh,
   evaluateSurfacePoint,
   surfaceStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-surface';
-import type { BlenderSurface } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/evaluate-surface';
+import type { BlenderSurface } from '@dockflow/plugin-3d/functions/scene-types';
 
 const flatPatch = (): BlenderSurface => {
   const surface = defaultSurface('patch');

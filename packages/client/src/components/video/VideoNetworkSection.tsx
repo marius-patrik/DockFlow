@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Globe, Play, Radio, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,14 +13,11 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { normalizeCacheSettings } from '@/lib/normalize-cache-settings';
+import { normalizeReconnectPolicy } from '@/lib/normalize-reconnect-policy';
+import { selectQualityVariant } from '@/lib/select-quality-variant';
 import { useTRPC } from '@/lib/trpc';
-import {
-  DEFAULT_CACHE,
-  DEFAULT_RECONNECT,
-  normalizeCacheSettings,
-  normalizeReconnectPolicy,
-  selectQualityVariant,
-} from '@/lib/video-streaming';
+import { DEFAULT_CACHE, DEFAULT_RECONNECT } from '@/lib/video-streaming';
 
 /**
  * Video slice 5 network section: probe any stream/feed URL (HLS/DASH

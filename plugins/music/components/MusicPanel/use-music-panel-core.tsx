@@ -2,13 +2,7 @@ import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
 
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
-import { getSettingsValues } from '@dockflow/lib/settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,11 +27,12 @@ import {
   lyricsSourcePlan,
   musicStreamUrl,
   resolveMusicSettings,
-} from '../../functions/music-settings';
-import { parseLibraryRoots, scanDue } from '../../functions/music-settings-depth';
-import type { MusicFocusTarget, MusicPlaybackRequest } from '../../functions/music-shell';
-import type { MusicStatsPeriod } from '../../functions/music-stats';
-import type { MusicLibrarySection, MusicLibraryTrack } from '../music/music-library-views';
+} from '@/lib/music-settings';
+import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
+import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
+import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { getSettingsValues } from '@/lib/settings';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';
 
 export function useMusicPanelCore() {

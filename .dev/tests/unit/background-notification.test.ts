@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
+import { resolveAgentNotification } from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
 import { resolveBackgroundNotification } from '@/lib/background-notifications/resolve-background-notification';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';

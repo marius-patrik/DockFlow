@@ -4,7 +4,7 @@ import {
   normalizeParagraphFormat,
   paragraphFormatStyle,
   typstLeading,
-} from '../../../packages/client/src/lib/document/paragraph-format';
+} from '@dockflow/plugin-document/functions/paragraph-format';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('paragraph format', () => {

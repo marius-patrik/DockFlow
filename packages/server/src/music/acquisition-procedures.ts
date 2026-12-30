@@ -15,7 +15,8 @@ import { musicAcquisitions, musicTracks } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { musicAcquisitionsKeysetPage } from '../music-acquisitions-keyset-page';
 import { trackWaveformPeaks } from '../music-waveform';
-import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
+import { hostProcedure, protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { acquire } from './acquire';
 
 /** Link acquisition, waveform peaks and acquisition history procedures. */

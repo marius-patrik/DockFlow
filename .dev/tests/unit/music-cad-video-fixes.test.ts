@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cadKernelPythonCandidates,
-  kernelUnavailableResult,
-} from '../../../packages/server/src/cad-kernel';
+import { cadKernelPythonCandidates } from '../../../packages/server/src/cad-kernel-python-candidates';
+import { kernelUnavailableResult } from '../../../packages/server/src/kernel-unavailable-result';
 
 describe('music/cad/video client fixes 2026-12-28', () => {
   test('CAD kernel python candidates are platform-correct', () => {

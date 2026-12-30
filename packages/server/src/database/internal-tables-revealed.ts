@@ -1,6 +1,7 @@
-import { isMachineOwner } from '../assistant';
-import { requireDb } from '../procedure';
-import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
+import { userSettings } from '@dockflow/client/db/schema';
+import { eq } from 'drizzle-orm';
+import { isMachineOwner } from '../machine-owner';
+import { requireDb } from '../require-db';
 import type { SessionUser } from './session-user';
 
 export async function internalTablesRevealed(user: SessionUser): Promise<boolean> {

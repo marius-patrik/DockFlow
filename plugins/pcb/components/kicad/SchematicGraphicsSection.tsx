@@ -244,6 +244,8 @@ export function SchematicGraphicsSection(props: Props) {
               key={`${link.uuid}-${link.href}`}
               type="button"
               className="truncate text-start underline"
+              onClick={() => openBrowserTab({ url: link.href })}
+              className="truncate text-left underline"
               onClick={() => getPcbHost().openBrowserTab({ url: link.href })}
             >
               {link.text}: {link.href}

@@ -1,58 +1,8 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/appearance';
-import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
-import {
-  nodeSubpaths,
-  normalizeDocument,
-  type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
-import {
-  buildXmp,
-  type defaultPrintSettings,
-  planPrintPages,
-  printerMarks,
-} from '@dockflow/plugin-vector/functions/illustrator/prepress';
-import {
-  flattenerDecision,
-  normalizePrintSettings,
-} from '@dockflow/plugin-vector/functions/illustrator/print-system';
-import {
-  cmykForVectorExport,
-  type VectorBlackExport,
-} from '@dockflow/plugin-vector/functions/illustrator/resolve-vector-black-export';
-import {
-  appendBezierCurve,
-  closePath,
-  cmyk,
-  decodePDFRawStream,
-  LineCapStyle,
-  LineJoinStyle,
-  lineTo,
-  moveTo,
-  PDFDocument,
-  PDFName,
-  PDFNumber,
-  PDFOperator,
-  PDFOperatorNames,
-  PDFRawStream,
-  PDFString,
-  popGraphicsState,
-  pushGraphicsState,
-  rgb,
-  StandardFonts,
-  setDashPattern,
-  setFillingCmykColor,
-  setFillingRgbColor,
-  setLineCap,
-  setLineJoin,
-  setLineWidth,
-  setStrokingCmykColor,
-  setStrokingRgbColor,
-} from 'pdf-lib';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from '../bounded-json';
+import { jsonObjectWithinBytes } from '../json-object-within-bytes';
+
 export const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
+
 export const marksInput = z
   .object({
     trim: z.boolean().default(true),
@@ -71,14 +21,8 @@ export const PDF_PRESETS = [
   'pdfx-3',
   'pdfx-4',
 ] as const;
-export type PdfPreset = (typeof PDF_PRESETS)[number];
 
-export function rgb01(color: string): [number, number, number] {
-  const match = color.match(/^#([0-9a-f]{6})$/i);
-  if (!match) return [0, 0, 0];
-  const value = Number.parseInt(match[1] ?? '', 16);
-  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
-}
+export type PdfPreset = (typeof PDF_PRESETS)[number];
 
 export const BLEND_PDF: Record<string, string> = {
   multiply: 'Multiply',

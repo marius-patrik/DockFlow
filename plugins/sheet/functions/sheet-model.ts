@@ -4,6 +4,17 @@
  * calculation and xlsx conversion; the client renders this with Univer.
  */
 
+/** One function per file under ./sheet-model/; this entry re-exports the surface. */
+export { blankOutline } from './sheet-model/blank-outline';
+export { blankPageSetup } from './sheet-model/blank-page-setup';
+export { blankWorkbook } from './sheet-model/blank-workbook';
+export { columnIndex } from './sheet-model/column-index';
+export { columnLetters } from './sheet-model/column-letters';
+export { defaultCalculation } from './sheet-model/default-calculation';
+export { defaultReviewSettings } from './sheet-model/default-review-settings';
+export { defaultViewSettings } from './sheet-model/default-view-settings';
+export { isValidDefinedName } from './sheet-model/is-valid-defined-name';
+export { officeTheme } from './sheet-model/office-theme';
 export type {
   SheetCell,
   SheetCellStyle,
@@ -22,19 +33,15 @@ export type {
   SheetThemeColorSlot,
   SheetWorkbookProperties,
   SheetWorksheet,
-} from './sheet-model/part-01';
-/** Split into declaration parts under ./sheet-model/ so no single file is a god-file. */
+} from './sheet-model/sheet-schemas';
 export {
-  blankOutline,
-  blankPageSetup,
-  isValidDefinedName,
   sheetCellSchema,
   sheetCellStyleFormatSchema,
   sheetChartSchema,
   sheetChartTypeSchema,
   sheetFormatPatchSchema,
   sheetPaperSizeSchema,
-} from './sheet-model/part-01';
+} from './sheet-model/sheet-schemas';
 export type {
   SheetCalculation,
   SheetComment,
@@ -48,19 +55,12 @@ export type {
   SheetWorkbook,
   SheetWorkbookWindow,
   SheetWorkspace,
-} from './sheet-model/part-02';
+} from './sheet-model/workbook-schemas';
 export {
-  blankWorkbook,
-  columnIndex,
-  columnLetters,
-  defaultCalculation,
-  defaultReviewSettings,
-  defaultViewSettings,
-  officeTheme,
   sheetCalculationSchema,
   sheetScenarioSchema,
   sheetThemeSchema,
   sheetViewModeSchema,
   sheetWorkbookSchema,
   sheetWorkspaceSchema,
-} from './sheet-model/part-02';
+} from './sheet-model/workbook-schemas';

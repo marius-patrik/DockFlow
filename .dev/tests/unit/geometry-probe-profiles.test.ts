@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import type { ProbeInput, ProbeRect } from '../../../packages/lib/src/geometry-probe/probe-types';
+import type {
+  ProbeInput,
+  ProbeRect,
+} from '../../../packages/client/src/lib/geometry-probe/probe-types';
 import { densitySeedSettings } from '../../scripts/density-seed-settings';
 import { evaluateProfileGeometry } from '../../scripts/evaluate-profile-geometry';
 import { GEOMETRY_DENSITIES, GEOMETRY_PROFILE_IDS } from '../../scripts/geometry-probe-headless';
-import { waitForSeededProfileApplied } from '../../scripts/geometry-probe-headless-wait-for-seeded-profile-applied';
 import { parseGeometryArgs } from '../../scripts/parse-geometry-args';
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({

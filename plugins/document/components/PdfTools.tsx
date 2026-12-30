@@ -26,10 +26,25 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { base64ToBytes, bytesToBase64 } from '../functions/pdf';
-import type { PDFDocumentProxy } from '../functions/pdf-engine';
-import { getDocumentHost } from './document-host/get-document-host';
-import { HoverAnimatedIcon } from './pdf/animated-icon';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { PanelSidebar } from '@/components/panel-sidebar';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
+import { RequiredMark } from '@/components/required-mark';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { toast } from '@/components/ui/toast';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { downloadBytes } from '@/lib/document';
+import type { PdfFormField, RedactRect } from '@/lib/document-types';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import type { PDFDocumentProxy } from '@/lib/pdf-engine';
+import { useTRPCClient } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * PDF tools drawer for the Document panel: page management

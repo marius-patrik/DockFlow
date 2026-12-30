@@ -7,7 +7,8 @@ import type {
   PluginDiagnosticFact,
   PluginRow,
   PluginUiScope,
-} from '../../functions/build-plugin-rows';
+} from '@dockflow/lib/plugins/build-plugin-rows';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Row/sections rendering for Preferences → Plugins: the load-order

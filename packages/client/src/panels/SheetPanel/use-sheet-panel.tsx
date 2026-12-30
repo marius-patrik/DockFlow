@@ -1,9 +1,4 @@
-/** Extracted from ../SheetPanel.tsx (ratchet split): sheet workbook state, Univer mount and file actions hook. Behavior preserved verbatim. */
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
-import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
-import { createUniver, LocaleType, mergeLocales } from '@univerjs/presets';
 import { Calculator, Download, FilePlus2, Save, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,46 +12,17 @@ import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { downloadBase64 } from './download-base64';
+import { mountUniver } from './mount-univer';
 
 export const LOCAL_KEY = 'dockflow-sheet-workbook';
+
 export interface UniverHandle {
   save: () => SheetWorkbook;
   load: (workbook: SheetWorkbook) => void;
   dispose: () => void;
-}
-export function mountUniver(container: HTMLElement, workbook: SheetWorkbook): UniverHandle {
-  const { univer, univerAPI } = createUniver({
-    locale: LocaleType.EN_US,
-    locales: { [LocaleType.EN_US]: mergeLocales(UniverPresetSheetsCoreEnUS) },
-    // No vendor header/toolbar: tools live in the global toolbar and
-    // sheet sidebar sections. Formula bar + sheet tabs are content.
-    presets: [UniverSheetsCorePreset({ container, header: false, toolbar: false })],
-  });
-  let current = univerAPI.createWorkbook(workbook as never);
-  return {
-    save: () => sheetWorkbookSchema.parse(current.save()),
-    load: (next) => {
-      const previous = current.getId();
-      current = univerAPI.createWorkbook(next as never);
-      univerAPI.disposeUnit(previous);
-    },
-    dispose: () => univer.dispose(),
-  };
-}
-export function downloadBase64(name: string, dataBase64: string) {
-  const bytes = Uint8Array.from(atob(dataBase64), (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(
-    new Blob([bytes], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    }),
-  );
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 export function useSheetPanel() {

@@ -1,4 +1,4 @@
-import { ANIMATION_CATALOGUE } from '@dockflow/client/lib/slide-animations';
+import { ANIMATION_CATALOGUE } from '@dockflow/plugin-slide/functions/slide-animations';
 
 /** presetID per category:effect (slice 17, from engine catalogue). */
 export const ANIMATION_PRESET_IDS: Record<string, number> = Object.fromEntries(

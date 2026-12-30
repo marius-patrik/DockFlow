@@ -1,24 +1,25 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  matchesSmartRules,
-  parseM3u,
-  parseVideoFilename,
-  type SmartRules,
-  serializeM3u,
-  VIDEO_EXTENSIONS,
-} from '@dockflow/client/lib/video-library';
+  videoBookmarks,
+  videoLibraryItems,
+  videoPlaylistItems,
+  videoPlaylists,
+} from '@dockflow/client/db/schema';
+import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
+import { parseM3u } from '@dockflow/client/lib/parse-m3u';
+import { parseVideoFilename } from '@dockflow/client/lib/parse-video-filename';
+import { serializeM3u } from '@dockflow/client/lib/serialize-m3u';
+import { type SmartRules, VIDEO_EXTENSIONS } from '@dockflow/client/lib/video-library';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { videoBookmarks, videoLibraryItems, videoPlaylistItems, videoPlaylists } from './db/schema';
-import { planPlaylistMove } from './playlist-order/plan-playlist-move';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { requireTupleCursor } from './require-keyset-cursor';
-import { sortedKeysetPage } from './sorted-keyset-page';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
  * watch state, bookmarks. Auto-MCP via video.* (ADR-0028). */

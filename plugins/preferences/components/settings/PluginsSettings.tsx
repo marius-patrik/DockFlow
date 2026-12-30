@@ -13,10 +13,14 @@ import {
   type PluginRow,
   type PluginStateFact,
   type PluginUiScope,
-} from '../../functions/build-plugin-rows';
-import { reorderPluginOrder } from '../../functions/reorder-plugin-order';
-import { getPreferencesHost } from '../preferences-host/get-preferences-host';
+} from '@dockflow/lib/plugins/build-plugin-rows';
+import { reorderPluginOrder } from '@dockflow/lib/plugins/reorder-plugin-order';
+import { useSetting } from '@dockflow/lib/settings';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PluginListSections } from './PluginListSections';
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
 /**
  * Preferences → Plugins (Cordis plan D3, issue #570): every plugin
@@ -31,7 +35,8 @@ import { PluginListSections } from './PluginListSections';
  */
 export function PluginsSettings() {
   const { t } = useTranslation();
-  const host = getPreferencesHost();
+  const trpc = getPreferencesHost().usePreferencesApi();
+  const queryClient = useQueryClient();
   const defaultScope = useSetting<string>('plugins.defaultScope');
   const showDiagnostics = useSetting<boolean>('plugins.showDiagnostics') !== false;
   const showDormant = useSetting<boolean>('plugins.showDormantChoices') !== false;

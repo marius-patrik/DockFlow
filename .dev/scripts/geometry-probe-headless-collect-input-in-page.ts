@@ -1,4 +1,4 @@
-import type { ProbeInput } from '../../packages/lib/src/geometry-probe/probe-types';
+import type { ProbeInput } from '../../packages/client/src/lib/geometry-probe/probe-types';
 
 /** Live rect collection, mirroring GeometryProbeOverlay.collectProbeInput. */
 export function collectInputInPage(): ProbeInput {

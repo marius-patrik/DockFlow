@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { classifyThemeVar } from '@dockflow/plugin-appearance/functions/theme-var-editor/classify-theme-var';
-import { createDefaultShadowLayer } from '@dockflow/plugin-appearance/functions/theme-var-editor/create-default-shadow-layer';
-import { parseEasing } from '@dockflow/plugin-appearance/functions/theme-var-editor/parse-easing';
-import { parseFilter } from '@dockflow/plugin-appearance/functions/theme-var-editor/parse-filter';
-import { parseFontFeatures } from '@dockflow/plugin-appearance/functions/theme-var-editor/parse-font-features';
-import { parseFontStack } from '@dockflow/plugin-appearance/functions/theme-var-editor/parse-font-stack';
-import { parseLengthExpression } from '@dockflow/plugin-appearance/functions/theme-var-editor/parse-length-expression';
-import { parseShadow } from '@dockflow/plugin-appearance/functions/theme-var-editor/parse-shadow';
-import { referencedBy } from '@dockflow/plugin-appearance/functions/theme-var-editor/referenced-by';
-import { serializeEasing } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-easing';
-import { serializeFilter } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-filter';
-import { serializeFontFeatures } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-font-features';
-import { serializeFontStack } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-font-stack';
-import { serializeLengthExpression } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-length-expression';
-import { serializeShadow } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-shadow';
-import { THEME_VAR_USAGE } from '@dockflow/plugin-appearance/functions/theme-var-usage-data';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
-import { buildThemeVarUsage } from '../../scripts/build-theme-var-usage';
+import { THEME_VAR_USAGE } from '../../../packages/lib/src/theme-var-usage-data';
+import { classifyThemeVar } from '../../../plugins/appearance/functions/classify-theme-var';
+import { createDefaultShadowLayer } from '../../../plugins/appearance/functions/create-default-shadow-layer';
+import { parseEasing } from '../../../plugins/appearance/functions/parse-easing';
+import { parseFilter } from '../../../plugins/appearance/functions/parse-filter';
+import { parseFontFeatures } from '../../../plugins/appearance/functions/parse-font-features';
+import { parseFontStack } from '../../../plugins/appearance/functions/parse-font-stack';
+import { parseLengthExpression } from '../../../plugins/appearance/functions/parse-length-expression';
+import { parseShadow } from '../../../plugins/appearance/functions/parse-shadow';
+import { referencedBy } from '../../../plugins/appearance/functions/referenced-by';
+import { serializeEasing } from '../../../plugins/appearance/functions/serialize-easing';
+import { serializeFilter } from '../../../plugins/appearance/functions/serialize-filter';
+import { serializeFontFeatures } from '../../../plugins/appearance/functions/serialize-font-features';
+import { serializeFontStack } from '../../../plugins/appearance/functions/serialize-font-stack';
+import { serializeLengthExpression } from '../../../plugins/appearance/functions/serialize-length-expression';
+import { serializeShadow } from '../../../plugins/appearance/functions/serialize-shadow';
+import { buildThemeVarUsage } from '../../scripts/theme-var-usage';
 
 describe('classifyThemeVar', () => {
   test('every text/font/shadow var gets a structured kind', () => {

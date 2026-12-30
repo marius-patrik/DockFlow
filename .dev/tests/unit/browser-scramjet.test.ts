@@ -8,6 +8,7 @@ import { frameFetchResult } from '../../../packages/server/src/browser/frame-fet
 import { handleBrowserRequest } from '../../../packages/server/src/browser/handle-browser-request';
 import { upstreamFetch } from '../../../packages/server/src/browser/upstream-fetch';
 import { PayloadTooLargeError } from '../../../packages/server/src/read-body-with-cap';
+import { browserFrameName } from '../../../plugins/browser/functions/browser-engine/browser-frame-name';
 import rsbuildConfig from '../../../rsbuild.config';
 import { tsStructure } from '../../scripts/ts-structure';
 

@@ -5,10 +5,10 @@ import { tsStructure } from '../../scripts/ts-structure';
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
 const controls = [
-  tsStructure(read('plugins/preferences/components/settings/NumberSettingControl.tsx')),
-  tsStructure(read('plugins/preferences/components/settings/SettingFieldControl.tsx')),
+  tsStructure(read('plugins/preferences/components/NumberSettingControl.tsx')),
+  tsStructure(read('plugins/preferences/components/SettingFieldControl.tsx')),
 ];
-const form = tsStructure(read('plugins/preferences/components/settings/SettingsForm.tsx'));
+const form = tsStructure(read('plugins/preferences/components/SettingsForm.tsx'));
 const usagesWith = (usages: string[], prop: string) =>
   usages.filter((usage) => usage.includes(prop));
 

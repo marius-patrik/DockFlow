@@ -1,5 +1,5 @@
-import { coverTemplate } from '@dockflow/client/lib/document/insert-pages';
 import type { TiptapNode } from '@dockflow/lib/document-types';
+import { coverTemplate } from '@dockflow/plugin-document/functions/insert-pages';
 
 export function coverMarker(node: TiptapNode): string | null {
   const field = node.attrs?.coverField;

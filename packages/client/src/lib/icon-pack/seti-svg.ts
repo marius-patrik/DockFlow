@@ -1,4 +1,4 @@
-/** Seti SVGs carry no fill; force currentColor so colour modes work. */
-export function setiSvg(svg: string): string {
-  return svg.replace('<svg ', '<svg fill="currentColor" ');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling explorer components/panel move). Import from
+ * '@dockflow/lib/icon-pack/seti-svg' in new code. */
+export * from '@dockflow/lib/icon-pack/seti-svg';

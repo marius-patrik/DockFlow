@@ -59,7 +59,7 @@ interface AutofillField {
 }
 
 /** Bridge command payload; `fields` carries the autofill command's values. */
-type BrowserCommandPayload = Record<string, unknown> & { fields?: AutofillField[] };
+export type BrowserCommandPayload = Record<string, unknown> & { fields?: AutofillField[] };
 
 export interface BrowserPageField {
   type: string;
@@ -101,7 +101,7 @@ export type BrowserPageEvent =
       options: Record<string, unknown>;
     };
 
-const pendingCommands = new Map<
+export const pendingCommands = new Map<
   string,
   {
     resolve: (result: unknown) => void;

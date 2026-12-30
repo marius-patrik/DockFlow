@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { applySymbolismTool } from '../../../packages/client/src/lib/illustrator/apply-symbolism-tool';
+import { blendChannel } from '../../../packages/client/src/lib/illustrator/blend-channel';
 import {
   applyBrush,
   calligraphicSubpaths,
@@ -8,20 +10,17 @@ import {
   expandStrokeItem,
   widthAt,
   widthOutlineSubpaths,
-} from '@dockflow/plugin-vector/functions/illustrator/brushes';
+} from '../../../packages/client/src/lib/illustrator/brushes';
+import { createSymbolFromSelection } from '../../../packages/client/src/lib/illustrator/create-symbol-from-selection';
+import { deleteUnusedSymbols } from '../../../packages/client/src/lib/illustrator/delete-unused-symbols';
 import {
   evaluateDocument,
   expandAppearance,
-} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
-import {
-  blendChannel,
-  flattenTransparency,
-  makeClippingMask,
-  makeOpacityMask,
-  releaseClippingMask,
-  releaseOpacityMask,
-  setTransparency,
-} from '@dockflow/plugin-vector/functions/illustrator/masks';
+} from '../../../packages/client/src/lib/illustrator/evaluate';
+import { expandSymbolSet } from '../../../packages/client/src/lib/illustrator/expand-symbol-set';
+import { flattenTransparency } from '../../../packages/client/src/lib/illustrator/flatten-transparency';
+import { makeClippingMask } from '../../../packages/client/src/lib/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '../../../packages/client/src/lib/illustrator/make-opacity-mask';
 import {
   createDocument,
   defaultAppearance,
@@ -33,16 +32,13 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applySymbolismTool,
-  createSymbolFromSelection,
-  deleteUnusedSymbols,
-  expandSymbolSet,
-  placeSymbolInstance,
-  replaceSymbolInstances,
-  symbolInstanceCount,
-} from '@dockflow/plugin-vector/functions/illustrator/symbols';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { placeSymbolInstance } from '../../../packages/client/src/lib/illustrator/place-symbol-instance';
+import { releaseClippingMask } from '../../../packages/client/src/lib/illustrator/release-clipping-mask';
+import { releaseOpacityMask } from '../../../packages/client/src/lib/illustrator/release-opacity-mask';
+import { replaceSymbolInstances } from '../../../packages/client/src/lib/illustrator/replace-symbol-instances';
+import { setTransparency } from '../../../packages/client/src/lib/illustrator/set-transparency';
+import { symbolInstanceCount } from '../../../packages/client/src/lib/illustrator/symbol-instance-count';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

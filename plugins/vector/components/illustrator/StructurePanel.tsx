@@ -1,47 +1,45 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { useState } from 'react';
-import {
-  defaultLayer,
-  type VectorDocument,
-  type VectorNode,
-} from '../../functions/illustrator/model';
-import {
-  activeArtboard,
-  allArtboardPresets,
-  applyLayerComp,
-  arrangeNode,
-  captureLayerComp,
-  collectInNewLayer,
-  convertRectangleToArtboard,
-  createArtboard,
-  createLayer,
-  deleteArtboard,
-  deleteLayer,
-  duplicateArtboard,
-  duplicateLayer,
-  fitArtboardToArtwork,
-  flattenArtwork,
-  groupNodes,
-  isolateLayerVisibility,
-  layerNodes,
-  layerTree,
-  lockAllAbove,
-  lockOtherLayers,
-  mergeLayers,
-  navigateArtboard,
-  pasteOnAllArtboards,
-  rearrangeArtboards,
-  releaseArtboardsToRectangles,
-  releaseToLayers,
-  reorderArtboard,
-  sendToLayer,
-  ungroupNode,
-  updateArtboard,
-  updateLayer,
-} from '../../functions/illustrator/structure';
-import { getVectorHost } from '../vector-host/get-vector-host';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { Button } from '@/components/ui/button';
+import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { activeArtboard } from '@/lib/illustrator/active-artboard';
+import { allArtboardPresets } from '@/lib/illustrator/all-artboard-presets';
+import { applyLayerComp } from '@/lib/illustrator/apply-layer-comp';
+import { arrangeNode } from '@/lib/illustrator/arrange-node';
+import { captureLayerComp } from '@/lib/illustrator/capture-layer-comp';
+import { collectInNewLayer } from '@/lib/illustrator/collect-in-new-layer';
+import { convertRectangleToArtboard } from '@/lib/illustrator/convert-rectangle-to-artboard';
+import { createArtboard } from '@/lib/illustrator/create-artboard';
+import { createLayer } from '@/lib/illustrator/create-layer';
+import { deleteArtboard } from '@/lib/illustrator/delete-artboard';
+import { deleteLayer } from '@/lib/illustrator/delete-layer';
+import { duplicateArtboard } from '@/lib/illustrator/duplicate-artboard';
+import { duplicateLayer } from '@/lib/illustrator/duplicate-layer';
+import { fitArtboardToArtwork } from '@/lib/illustrator/fit-artboard-to-artwork';
+import { flattenArtwork } from '@/lib/illustrator/flatten-artwork';
+import { groupNodes } from '@/lib/illustrator/group-nodes';
+import { isolateLayerVisibility } from '@/lib/illustrator/isolate-layer-visibility';
+import { layerNodes } from '@/lib/illustrator/layer-nodes';
+import { layerTree } from '@/lib/illustrator/layer-tree';
+import { lockAllAbove } from '@/lib/illustrator/lock-all-above';
+import { lockOtherLayers } from '@/lib/illustrator/lock-other-layers';
+import { mergeLayers } from '@/lib/illustrator/merge-layers';
+import { defaultLayer, type VectorDocument, type VectorNode } from '@/lib/illustrator/model';
+import { navigateArtboard } from '@/lib/illustrator/navigate-artboard';
+import { pasteOnAllArtboards } from '@/lib/illustrator/paste-on-all-artboards';
+import { rearrangeArtboards } from '@/lib/illustrator/rearrange-artboards';
+import { releaseArtboardsToRectangles } from '@/lib/illustrator/release-artboards-to-rectangles';
+import { releaseToLayers } from '@/lib/illustrator/release-to-layers';
+import { reorderArtboard } from '@/lib/illustrator/reorder-artboard';
+import { sendToLayer } from '@/lib/illustrator/send-to-layer';
+import { ungroupNode } from '@/lib/illustrator/ungroup-node';
+import { updateArtboard } from '@/lib/illustrator/update-artboard';
+import { updateLayer } from '@/lib/illustrator/update-layer';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /**
  * Artboards + Layers panels (parity §2/§13): one sidebar surface over

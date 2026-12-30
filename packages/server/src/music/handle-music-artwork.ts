@@ -1,9 +1,8 @@
 import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { and, eq } from 'drizzle-orm';
-import { getAuth } from '../auth';
-import { musicTracks } from '../db/schema';
-import { requireDb } from '../procedure';
-import { artworkObjectPath } from './artwork-store';
+import { getAuth } from '../get-auth';
+import { requireDb } from '../require-db';
+import { artworkObjectPath } from './artwork-object-path';
 
 /**
  * Same-origin artwork for server-stored images:

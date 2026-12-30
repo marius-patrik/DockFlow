@@ -17,181 +17,56 @@ import path from 'node:path';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import sharp from 'sharp';
-import { blankDeck } from '../../packages/client/src/lib/slide-model';
-import { agentRouter } from '../../packages/server/src/agent/agent-router';
-import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
-import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
-import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
-import { blenderRouter } from '../../packages/server/src/blender';
-import {
-  type BlobStore,
-  blobStorageKey,
-  LocalBlobStore,
-  sha256Hex,
-} from '../../packages/server/src/blob-store';
-import {
-  completeMultipartBlobUpload,
-  initiateMultipartBlobUpload,
-  runBlobGc,
-  uploadBlob,
-} from '../../packages/server/src/blob-upload';
-import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
-import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
-import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
-import { cadRouter } from '../../packages/server/src/cad';
-import { syncCadProject } from '../../packages/server/src/cad-project-metadata';
-import {
-  advanceParticipantReadCursor,
-  ensureConversationParticipant,
-  listConversationParticipants,
-  setParticipantMuted,
-} from '../../packages/server/src/conversation-participants';
-import { databaseRouter } from '../../packages/server/src/database';
-import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
-import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
-import { user } from '../../packages/server/src/db/auth-schema';
-import { getDb } from '../../packages/server/src/db/index';
-import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+import { user } from '../../packages/client/src/db/auth-schema';
+import { getDb } from '../../packages/client/src/db/index';
 import {
   agentMessages,
   auditEvents,
-  blenderScenes,
   blobs,
-  browserBookmarks,
-  browserDownloads,
-  browserHistory,
-  cadDesigns,
-  cadProjects,
   clipboardItems,
   conversationParticipants,
   conversations,
-  dbConnections,
   diagrams,
   docSnapshots,
   docUpdates,
   documentStates,
-  documents,
   docVersions,
   fileVersions,
-  gitRefs,
-  gitRepos,
   idempotencyKeys,
-  illustratorDocuments,
   jobs,
-  keychainItems,
-  keychainShares,
-  keychainVaults,
   layouts,
   mcpTokens,
   mediaDerivatives,
   musicPlaylistItems,
   musicPlaylists,
   musicTracks,
-  nodeComments,
   nodeShares,
   nodes,
-  nodeTags,
   outboxEvents,
-  pdfAnnotations,
-  presentations,
   searchChunks,
   shareLinks,
-  sheetCells,
-  sheets,
-  sheetTabs,
   sheetWorkbooks,
-  tags,
   userSettings,
-  videoBookmarks,
   workspaceMembers,
-  workspaceSettings,
   workspaces,
-} from '../../packages/server/src/db/schema';
-import { SETTINGS_LAYOUTS_TRANSFORM_SQL } from '../../packages/server/src/db/settings-layouts-rows-sql';
-import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
-import { diagramsRouter } from '../../packages/server/src/diagrams';
-import { appendDocUpdate } from '../../packages/server/src/doc-log';
-import {
-  compactDocNode,
-  docSnapshotStatus,
-  loadDocSnapshotTail,
-  resolveDocSnapshotPolicy,
-} from '../../packages/server/src/doc-snapshot';
-import { documentRouter } from '../../packages/server/src/document';
-import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
-import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
-import { illustratorRouter } from '../../packages/server/src/illustrator';
-import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
-import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
-import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
-import { completeJob } from '../../packages/server/src/jobs/complete-job';
-import { createJobsStore } from '../../packages/server/src/jobs/create-jobs-store';
-import { enqueueAccountErasure } from '../../packages/server/src/jobs/enqueue-account-erasure';
-import { enqueueJob } from '../../packages/server/src/jobs/enqueue-job';
-import { enqueueMediaDerivative } from '../../packages/server/src/jobs/enqueue-media-derivative';
-import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-workspace-erasure';
-import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
-import { failJob } from '../../packages/server/src/jobs/fail-job';
-import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
-import { keychainRouter } from '../../packages/server/src/keychain';
-import { listClipboardItems } from '../../packages/server/src/list-clipboard-items';
+} from '../../packages/client/src/db/schema';
+import { allocateAgentSeqs } from '../../packages/server/src/agent/allocate-agent-seqs';
+import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
+import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
+import { backfillNodes } from '../../packages/server/src/backfill-nodes';
+import { LocalBlobStore } from '../../packages/server/src/blob-store';
+import { legacyNodeId } from '../../packages/server/src/legacy-node-id';
+import { listNodeAncestors } from '../../packages/server/src/list-node-ancestors';
+import { listNodeSubtree } from '../../packages/server/src/list-node-subtree';
+import { moveNode } from '../../packages/server/src/move-node';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
-import {
-  requireNodeCapability,
-  resolveNodeCapability,
-} from '../../packages/server/src/node-access';
-import {
-  accessibleNode,
-  addNodeComment,
-  assignNodeTag,
-  createNodeComment,
-  deleteNodeComment,
-  deleteTag,
-  editNodeComment,
-  ensureTag,
-  listNodeComments,
-  listNodeTags,
-  listWorkspaceTags,
-  setNodeCommentResolved,
-  tagNode,
-  untagNode,
-} from '../../packages/server/src/node-comments-tags';
-import {
-  createShareLink,
-  effectiveNodeShareRole,
-  grantNodeShare,
-  hashShareToken,
-  resolveShareLink,
-  revokeNodeShare,
-  revokeShareLink,
-} from '../../packages/server/src/node-sharing';
-import { syncDocumentSubtype, syncSheetSubtype } from '../../packages/server/src/node-subtypes';
-import { restoreNode } from '../../packages/server/src/node-trash';
-import { backfillNodes, fileNodeId, legacyNodeId } from '../../packages/server/src/nodes-backfill';
-import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
-import { syncNodeIdentity, trashNodeIdentity } from '../../packages/server/src/nodes-writer';
-import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
-import { pdfRouter } from '../../packages/server/src/pdf';
-import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
-import { presentationsRouter } from '../../packages/server/src/presentations';
-import { profilesRouter } from '../../packages/server/src/profiles';
-import {
-  replaceSearchChunks,
-  SEARCH_EMBEDDING_DIMENSIONS,
-  searchProjection,
-} from '../../packages/server/src/search-projection';
-import { readUserSettings } from '../../packages/server/src/settings-rows/read-user-settings';
-import { readWorkspaceSettings } from '../../packages/server/src/settings-rows/read-workspace-settings';
-import { writeUserSettings } from '../../packages/server/src/settings-rows/write-user-settings';
-import { writeWorkspaceSettings } from '../../packages/server/src/settings-rows/write-workspace-settings';
-import { sheetRouter } from '../../packages/server/src/sheet';
-import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
-import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
-import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
-import { restoreDocVersion } from '../../packages/server/src/version-history/restore-doc-version';
-import { restoreFileVersion } from '../../packages/server/src/version-history/restore-file-version';
-import { videoRouter } from '../../packages/server/src/video/router';
+import { replaceSearchChunks } from '../../packages/server/src/replace-search-chunks';
+import { runBlobGc } from '../../packages/server/src/run-blob-gc';
+import { searchProjection } from '../../packages/server/src/search-projection';
+import { sha256Hex } from '../../packages/server/src/sha256-hex';
+import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/sweep-expired-idempotency-keys';
+import { uploadBlob } from '../../packages/server/src/upload-blob';
+import { writeAuditAndOutbox } from '../../packages/server/src/write-audit-and-outbox';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

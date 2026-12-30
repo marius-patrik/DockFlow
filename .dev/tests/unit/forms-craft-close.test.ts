@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { WIZARD_STEPS } from '../../../packages/client/src/lib/document/mailings';
+import { WIZARD_STEPS } from '@dockflow/plugin-document/functions/mailings';
 import { flowProgress } from '../../../packages/client/src/lib/multi-step-flow/flow-progress';
 import { commitNumericInput } from '../../../packages/lib/src/numeric-input/commit-numeric-input';
 import { formatNumericInput } from '../../../packages/lib/src/numeric-input/format-numeric-input';

@@ -16,6 +16,14 @@ import {
   fromClipperPaths,
   type Ring,
   toClipperPaths,
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+
+import {
+  boolRings,
+  type ClipperLike,
+  fromClipperPaths,
+  type Ring,
+  toClipperPaths,
 } from '@dockflow/lib/clipper-boolean';
 import {
   type Board,

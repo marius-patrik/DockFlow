@@ -1,4 +1,4 @@
-import { mapMinimizedState } from '@dockflow/lib/github-comment-minimize';
+import { mapMinimizedState } from '@dockflow/plugin-forge/functions/github-comment-minimize';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';

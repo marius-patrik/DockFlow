@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { cycleMruIndex, mruCandidates, pushMru } from '../../../packages/client/src/lib/mru-tabs';
+import { cycleMruIndex } from '../../../packages/client/src/lib/cycle-mru-index';
+import { mruCandidates } from '../../../packages/client/src/lib/mru-candidates';
+import { pushMru } from '../../../packages/client/src/lib/push-mru';
 
 describe('pushMru', () => {
   test('most recent first, deduped', () => {

@@ -1,0 +1,251 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { useTRPC } from '@/lib/trpc';
+
+/**
+ * Per-account SSH identity (PLAN row 25): the account's own ssh
+ * config and keys on this server. Config import takes the account's
+ * pasted config text — the server account's ~/.ssh is never read.
+ * Private keys are generated server-side into the account SSH home
+ * and never returned; only public keys are shown/copied.
+ */
+export function SshIdentitySettings() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const config = useQuery(trpc.hosts.sshConfig.queryOptions());
+  const keys = useQuery(trpc.hosts.sshKeys.queryOptions());
+  const [configText, setConfigText] = useState('');
+  const [keyName, setKeyName] = useState('');
+  const [importSubmitted, setImportSubmitted] = useState(false);
+  const [keySubmitted, setKeySubmitted] = useState(false);
+  const importErrors = importSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'ssh-identity-config', label: t('sshIdentity.config'), value: configText }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const keyErrors = keySubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'ssh-identity-key-name', label: t('sshIdentity.keyName'), value: keyName }],
+        t('formFieldRequired'),
+      )
+    : [];
+
+  useEffect(() => {
+    if (config.data) setConfigText(config.data.configText);
+  }, [config.data]);
+
+  const invalidate = () => {
+    fireAndForget(
+      'invalidate hosts queries',
+      queryClient.invalidateQueries(trpc.hosts.pathFilter()),
+    );
+  };
+  const onError = (error: { message: string }) => toast.add({ title: error.message });
+
+  const saveConfig = useMutation(
+    trpc.hosts.setSshConfig.mutationOptions({
+      onSuccess: () => {
+        invalidate();
+        toast.add({ title: t('sshIdentity.configSaved') });
+      },
+      onError,
+    }),
+  );
+  const importConfig = useMutation(
+    trpc.hosts.importSshConfig.mutationOptions({
+      onSuccess: (result) => {
+        invalidate();
+        toast.add({ title: t('sshIdentity.imported', { count: result.imported }) });
+      },
+      onError,
+    }),
+  );
+  const generateKey = useMutation(
+    trpc.hosts.generateSshKey.mutationOptions({
+      onSuccess: () => {
+        invalidate();
+        setKeyName('');
+        setKeySubmitted(false);
+      },
+      onError,
+    }),
+  );
+  const deleteKey = useMutation(
+    trpc.hosts.deleteSshKey.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+
+  const removeKey = async (name: string) => {
+    if (confirmDestructiveEnabled()) {
+      const confirmed = await requestConfirm({
+        title: t('sshIdentity.deleteKeyTitle', { name }),
+        description: t('sshIdentity.deleteKeyDescription'),
+        actionLabel: t('sshIdentity.deleteKey'),
+        destructive: true,
+      });
+      if (!confirmed) return;
+    }
+    deleteKey.mutate({ name });
+  };
+
+  return (
+    <div className="grid min-w-0 gap-3">
+      <div>
+        <h3 className="text-sm font-medium">{t('sshIdentity.title')}</h3>
+        <p className="text-sm text-muted-foreground">{t('sshIdentity.description')}</p>
+      </div>
+      <FormErrorSummary errors={importErrors} />
+      <label htmlFor="ssh-identity-config" className="grid min-w-0 gap-1 text-xs">
+        <span>
+          {t('sshIdentity.config')}
+          <RequiredMark />
+        </span>
+        <Textarea
+          id="ssh-identity-config"
+          aria-label={t('sshIdentity.config')}
+          aria-required
+          aria-invalid={importErrors.length > 0 || undefined}
+          aria-describedby={importErrors.length > 0 ? 'ssh-identity-config-error' : undefined}
+          placeholder={t('sshIdentity.configPlaceholder')}
+          value={configText}
+          onChange={(event) => setConfigText(event.target.value)}
+          rows={6}
+          className="w-full min-w-0 font-mono text-xs"
+        />
+        {importErrors[0] ? (
+          <span id="ssh-identity-config-error" className="text-destructive">
+            {importErrors[0].message}
+          </span>
+        ) : null}
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          disabled={saveConfig.isPending}
+          onClick={() => saveConfig.mutate({ configText })}
+        >
+          {t('sshIdentity.saveConfig')}
+        </Button>
+        <Button
+          variant="outline"
+          disabled={importConfig.isPending}
+          onClick={() => {
+            setImportSubmitted(true);
+            const errors = validateRequiredText(
+              [
+                {
+                  fieldId: 'ssh-identity-config',
+                  label: t('sshIdentity.config'),
+                  value: configText,
+                },
+              ],
+              t('formFieldRequired'),
+            );
+            const first = firstFormErrorFieldId(errors);
+            if (first) {
+              focusFormField(first);
+              return;
+            }
+            importConfig.mutate({ configText });
+          }}
+        >
+          {t('sshIdentity.importConfig')}
+        </Button>
+      </div>
+      <div className="grid gap-2">
+        <h4 className="text-sm font-medium">{t('sshIdentity.keys')}</h4>
+        {(keys.data?.keys ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('sshIdentity.noKeys')}</p>
+        ) : (
+          <ul className="grid gap-1">
+            {(keys.data?.keys ?? []).map((key) => (
+              <li key={key.name} className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs">{key.name}</span>
+                {key.publicKey ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      fireAndForget(
+                        'copy ssh public key',
+                        navigator.clipboard.writeText(key.publicKey as string),
+                      );
+                      toast.add({ title: t('sshIdentity.publicKeyCopied') });
+                    }}
+                  >
+                    {t('sshIdentity.copyPublicKey')}
+                  </Button>
+                ) : null}
+                <Button variant="ghost" size="sm" onClick={() => void removeKey(key.name)}>
+                  {t('sshIdentity.deleteKey')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <FormErrorSummary errors={keyErrors} />
+        <div className="flex items-end gap-2">
+          <label htmlFor="ssh-identity-key-name" className="grid min-w-0 flex-1 gap-1 text-xs">
+            <span>
+              {t('sshIdentity.keyName')}
+              <RequiredMark />
+            </span>
+            <Input
+              id="ssh-identity-key-name"
+              aria-label={t('sshIdentity.keyName')}
+              aria-required
+              aria-invalid={keyErrors.length > 0 || undefined}
+              aria-describedby={keyErrors.length > 0 ? 'ssh-identity-key-name-error' : undefined}
+              placeholder="id_work"
+              value={keyName}
+              onChange={(event) => setKeyName(event.target.value)}
+            />
+            {keyErrors[0] ? (
+              <span id="ssh-identity-key-name-error" className="text-destructive">
+                {keyErrors[0].message}
+              </span>
+            ) : null}
+          </label>
+          <Button
+            disabled={generateKey.isPending}
+            onClick={() => {
+              setKeySubmitted(true);
+              const errors = validateRequiredText(
+                [
+                  {
+                    fieldId: 'ssh-identity-key-name',
+                    label: t('sshIdentity.keyName'),
+                    value: keyName,
+                  },
+                ],
+                t('formFieldRequired'),
+              );
+              const first = firstFormErrorFieldId(errors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
+              generateKey.mutate({ name: keyName.trim() });
+            }}
+          >
+            {t('sshIdentity.generateKey')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { buildInviteLink } from '../../../packages/client/src/lib/invite-link/build-invite-link';
+import { clearPendingInviteToken } from '../../../packages/client/src/lib/invite-link/clear-pending-invite-token';
 import { parseInviteToken } from '../../../packages/client/src/lib/invite-link/parse-invite-token';
 import {
-  clearPendingInviteToken,
   type InviteStorage,
   pendingInviteToken,
-  setPendingInviteToken,
 } from '../../../packages/client/src/lib/invite-link/pending-invite-token';
+import { setPendingInviteToken } from '../../../packages/client/src/lib/invite-link/set-pending-invite-token';
 
 /** PLAN row 61: invite link build/parse + pending token storage. */
 const TOKEN = 'dfinv_abcDEF123-_xyz';

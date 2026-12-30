@@ -1,24 +1,20 @@
-import {
-  constrainSnapAngle,
-  convertUnit,
-  exportPreferences,
-  historyCap,
-  importPreferences,
-  isGreeked,
-  normalizePreferencesStrict,
-  nudgeDistance,
-  PREFERENCE_CATALOGUE,
-  preferenceDiff,
-  preferenceFieldCount,
-  resetPreferences,
-  richBlack,
-  scratchQuotaCheck,
-  searchPreferences,
-  vectorHyphenation,
-  vectorPluginsFolder,
-} from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { constrainSnapAngle } from '@dockflow/client/lib/illustrator/constrain-snap-angle';
+import { convertUnit } from '@dockflow/client/lib/illustrator/convert-unit';
+import { exportPreferences } from '@dockflow/client/lib/illustrator/export-preferences';
+import { historyCap } from '@dockflow/client/lib/illustrator/history-cap';
+import { importPreferences } from '@dockflow/client/lib/illustrator/import-preferences';
+import { isGreeked } from '@dockflow/client/lib/illustrator/is-greeked';
+import { normalizePreferencesStrict } from '@dockflow/client/lib/illustrator/normalize-preferences-strict';
+import { nudgeDistance } from '@dockflow/client/lib/illustrator/nudge-distance';
+import { preferenceDiff } from '@dockflow/client/lib/illustrator/preference-diff';
+import { preferenceFieldCount } from '@dockflow/client/lib/illustrator/preference-field-count';
+import { PREFERENCE_CATALOGUE } from '@dockflow/client/lib/illustrator/preferences';
+import { resetPreferences } from '@dockflow/client/lib/illustrator/reset-preferences';
+import { richBlack } from '@dockflow/client/lib/illustrator/rich-black';
+import { scratchQuotaCheck } from '@dockflow/client/lib/illustrator/scratch-quota-check';
+import { searchPreferences } from '@dockflow/client/lib/illustrator/search-preferences';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-29 procedures (parity §23 Preferences), auto-MCP. */

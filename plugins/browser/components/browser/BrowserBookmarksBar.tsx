@@ -1,10 +1,10 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
-import { groupBookmarksByFolder } from '@dockflow/plugin-browser/functions/browser-bookmarks/group-bookmarks-by-folder';
-import type { BrowserBookmark } from '@dockflow/plugin-browser/functions/browser-client';
-import { displayUrl } from '@dockflow/plugin-browser/functions/browser-url';
 import { useTranslation } from 'react-i18next';
+import { groupBookmarksByFolder } from '../../functions/browser-bookmarks/group-bookmarks-by-folder';
+import { displayUrl } from '../../functions/browser-url';
+import type { BrowserBookmark } from '../browser-host/browser-host-types';
+import { BrowserIcons } from './icons';
 
 interface BrowserBookmarksBarProps {
   bookmarks: BrowserBookmark[];

@@ -38,8 +38,14 @@ const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 const LIB_SRC = join(import.meta.dir, '../../../packages/lib/src');
 const PLUGIN_DIAGRAM = join(import.meta.dir, '../../../plugins/diagram');
 const PLUGIN_TERMINAL = join(import.meta.dir, '../../../plugins/terminal');
-const PLUGIN_CODE = join(import.meta.dir, '../../../plugins/code');
-const PLUGIN_BROWSER = join(import.meta.dir, '../../../plugins/browser');
+const PLUGIN_KEYCHAIN = join(import.meta.dir, '../../../plugins/keychain');
+const PLUGIN_DOCUMENT = join(import.meta.dir, '../../../plugins/document');
+const PLUGIN_FORGE = join(import.meta.dir, '../../../plugins/forge');
+const PLUGIN_PCB = join(import.meta.dir, '../../../plugins/pcb');
+const PLUGIN_SHEET = join(import.meta.dir, '../../../plugins/sheet');
+const PLUGIN_VECTOR = join(import.meta.dir, '../../../plugins/vector');
+const PLUGIN_REMOTE = join(import.meta.dir, '../../../plugins/remote');
+const PLUGIN_AGENT = join(import.meta.dir, '../../../plugins/agent');
 
 type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
@@ -78,23 +84,29 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'mechanism',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'plugins/agent/functions/agent-attachments/persisted-attachments-storage.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.removeItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'plugins/agent/functions/agent-attachments/persisted-attachments-storage.ts :: storage.removeItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.setItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'plugins/agent/functions/agent-attachments/persisted-attachments-storage.ts :: storage.setItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
-  ['lib/agent-drafts/agent-draft-storage.ts :: storage.getItem(agentDraftsStorageKey())', 'scoped'],
   [
-    'lib/agent-drafts/agent-draft-storage.ts :: storage.removeItem(agentDraftsStorageKey())',
+    'plugins/agent/functions/agent-drafts/agent-draft-storage.ts :: storage.getItem(agentDraftsStorageKey())',
     'scoped',
   ],
-  ['lib/agent-drafts/agent-draft-storage.ts :: storage.setItem(agentDraftsStorageKey())', 'scoped'],
+  [
+    'plugins/agent/functions/agent-drafts/agent-draft-storage.ts :: storage.removeItem(agentDraftsStorageKey())',
+    'scoped',
+  ],
+  [
+    'plugins/agent/functions/agent-drafts/agent-draft-storage.ts :: storage.setItem(agentDraftsStorageKey())',
+    'scoped',
+  ],
   ['lib/backup/download-backup-export.ts :: localStorage.getItem(key)', 'backup'],
   ['lib/backup/restore-backup-entries.ts :: storage.setItem(key)', 'backup'],
   [
@@ -149,15 +161,15 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
+    'packages/lib/src/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
     'scoped',
   ],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.removeItem(formRecoveryStorageKey())',
+    'packages/lib/src/form-recovery/form-recovery-storage.ts :: storage.removeItem(formRecoveryStorageKey())',
     'scoped',
   ],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.setItem(formRecoveryStorageKey())',
+    'packages/lib/src/form-recovery/form-recovery-storage.ts :: storage.setItem(formRecoveryStorageKey())',
     'scoped',
   ],
   ['lib/invite-link/pending-invite-token.ts :: storage.getItem(STORAGE_KEY)', 'session'],
@@ -171,17 +183,32 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'packages/lib/src/language-pack/language-pack-registry.ts :: storage.setItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',
   ],
-  ['lib/native-update/capture-migration-snapshot.ts :: storage.getItem(key)', 'device'],
   [
-    'lib/native-update/clear-update-rollback.ts :: storage.removeItem(ROLLBACK_RECORD_KEY)',
+    'plugins/remote/functions/native-update/capture-migration-snapshot.ts :: storage.getItem(key)',
     'device',
   ],
-  ['lib/native-update/install-seed.ts :: storage.getItem(SEED_KEY)', 'device'],
-  ['lib/native-update/install-seed.ts :: storage.setItem(SEED_KEY)', 'device'],
-  ['lib/native-update/mark-rollback-offered.ts :: storage.setItem(ROLLBACK_RECORD_KEY)', 'device'],
-  ['lib/native-update/read-update-rollback.ts :: storage.getItem(ROLLBACK_RECORD_KEY)', 'device'],
-  ['lib/native-update/record-update-rollback.ts :: storage.setItem(ROLLBACK_RECORD_KEY)', 'device'],
-  ['lib/native-update/restore-migration-snapshot.ts :: storage.setItem(key)', 'device'],
+  [
+    'plugins/remote/functions/native-update/clear-update-rollback.ts :: storage.removeItem(ROLLBACK_RECORD_KEY)',
+    'device',
+  ],
+  ['plugins/remote/functions/native-update/install-seed.ts :: storage.getItem(SEED_KEY)', 'device'],
+  ['plugins/remote/functions/native-update/install-seed.ts :: storage.setItem(SEED_KEY)', 'device'],
+  [
+    'plugins/remote/functions/native-update/mark-rollback-offered.ts :: storage.setItem(ROLLBACK_RECORD_KEY)',
+    'device',
+  ],
+  [
+    'plugins/remote/functions/native-update/read-update-rollback.ts :: storage.getItem(ROLLBACK_RECORD_KEY)',
+    'device',
+  ],
+  [
+    'plugins/remote/functions/native-update/record-update-rollback.ts :: storage.setItem(ROLLBACK_RECORD_KEY)',
+    'device',
+  ],
+  [
+    'plugins/remote/functions/native-update/restore-migration-snapshot.ts :: storage.setItem(key)',
+    'device',
+  ],
   [
     'lib/palette/consume-pending-palette-query.ts :: sessionStorage.getItem(PENDING_PALETTE_QUERY_KEY)',
     'session',
@@ -191,19 +218,19 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'session',
   ],
   [
-    'lib/palette/consume-pending-settings-field.ts :: sessionStorage.getItem(PENDING_SETTINGS_FIELD_KEY)',
+    'packages/lib/src/palette/consume-pending-settings-field.ts :: sessionStorage.getItem(PENDING_SETTINGS_FIELD_KEY)',
     'session',
   ],
   [
-    'lib/palette/consume-pending-settings-field.ts :: sessionStorage.removeItem(PENDING_SETTINGS_FIELD_KEY)',
+    'packages/lib/src/palette/consume-pending-settings-field.ts :: sessionStorage.removeItem(PENDING_SETTINGS_FIELD_KEY)',
     'session',
   ],
   [
-    'lib/palette/consume-pending-settings-tab.ts :: sessionStorage.getItem(PENDING_SETTINGS_TAB_KEY)',
+    'packages/lib/src/palette/consume-pending-settings-tab.ts :: sessionStorage.getItem(PENDING_SETTINGS_TAB_KEY)',
     'session',
   ],
   [
-    'lib/palette/consume-pending-settings-tab.ts :: sessionStorage.removeItem(PENDING_SETTINGS_TAB_KEY)',
+    'packages/lib/src/palette/consume-pending-settings-tab.ts :: sessionStorage.removeItem(PENDING_SETTINGS_TAB_KEY)',
     'session',
   ],
   [
@@ -211,15 +238,15 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'session',
   ],
   [
-    'lib/palette/settings-field-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_FIELD_KEY)',
+    'packages/lib/src/palette/settings-field-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_FIELD_KEY)',
     'session',
   ],
   [
-    'lib/palette/settings-tab-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_TAB_KEY)',
+    'packages/lib/src/palette/settings-tab-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_TAB_KEY)',
     'session',
   ],
-  ['lib/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
-  ['lib/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
+  ['packages/lib/src/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
+  ['packages/lib/src/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
   [
     'lib/panel-ux/query-history-storage.ts :: storage.getItem(accountMirrorKey(STORAGE_KEY))',
     'scoped',
@@ -233,19 +260,19 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'scoped',
   ],
   [
-    'lib/remote-servers/remote-server-store.ts :: storage.getItem(REMOTE_SERVER_REGISTRY_KEY)',
+    'plugins/remote/functions/remote-servers/remote-server-store.ts :: storage.getItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
   [
-    'lib/remote-servers/remote-server-store.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
+    'plugins/remote/functions/remote-servers/remote-server-store.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
   [
-    'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.getItem(KNOWN_HOST_KEYS_KEY)',
+    'plugins/remote/functions/remote-servers/ssh-login/known-host-keys.ts :: storage.getItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
   [
-    'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
+    'plugins/remote/functions/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
   ['packages/lib/src/settings-values.ts :: localStorage.getItem(key)', 'scoped'],
@@ -274,41 +301,17 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(legacyHotExitStorageKey(path))',
     'legacy',
   ],
+  ['panels/EditorPanel/part-01.tsx :: localStorage.getItem(hotExitStorageKey(path))', 'scoped'],
+  ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
+  ['panels/EditorPanel/part-01.tsx :: localStorage.setItem(hotExitStorageKey(path))', 'scoped'],
+  ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
+  ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(UNTITLED_KEY)', 'legacy'],
+  ['panels/EditorPanel/part-02.tsx :: localStorage.getItem(untitledStorageKey())', 'scoped'],
+  ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(untitledStorageKey())', 'scoped'],
+  ['panels/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())', 'scoped'],
+  ['plugins/keychain/components/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
   [
-    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.getItem(hotExitStorageKey(path))',
-    'scoped',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))',
-    'scoped',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.setItem(hotExitStorageKey(path))',
-    'scoped',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))',
-    'scoped',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.removeItem(UNTITLED_KEY)',
-    'legacy',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.getItem(untitledStorageKey())',
-    'scoped',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.removeItem(untitledStorageKey())',
-    'scoped',
-  ],
-  [
-    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())',
-    'scoped',
-  ],
-  ['panels/KeychainPanel/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
-  [
-    "panels/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",
+    "plugins/remote/components/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",
     'session',
   ],
   [
@@ -317,6 +320,22 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ],
   [
     'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userId))',
+    'scoped',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(scrollbackKey)',
+    'scoped',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.setItem(scrollbackKey)',
+    'scoped',
+  ],
+  [
+    "plugins/terminal/components/TerminalPanel.tsx :: sessionStorage.getItem('dockflow-terminal-host')",
+    'session',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userIdRef.current))',
     'scoped',
   ],
   [
@@ -376,7 +395,7 @@ function rawStorageCalls(contents: Map<string, string>): string[] {
 
 describe('localStorage account scoping gate (row 38)', () => {
   // The gate follows the strangler extraction: shell code in
-  // packages/lib and the diagram/code/browser plugins are audited under their real
+  // packages/lib and the diagram/terminal/keychain/document/forge/pcb/sheet/vector/remote/agent plugins are audited under their real
   // paths, client files keep their client-relative keys.
   const contents = new Map<string, string>();
   for (const [root, prefix] of [
@@ -384,8 +403,14 @@ describe('localStorage account scoping gate (row 38)', () => {
     [LIB_SRC, 'packages/lib/src/'],
     [PLUGIN_DIAGRAM, 'plugins/diagram/'],
     [PLUGIN_TERMINAL, 'plugins/terminal/'],
-    [PLUGIN_CODE, 'plugins/code/'],
-    [PLUGIN_BROWSER, 'plugins/browser/'],
+    [PLUGIN_KEYCHAIN, 'plugins/keychain/'],
+    [PLUGIN_DOCUMENT, 'plugins/document/'],
+    [PLUGIN_FORGE, 'plugins/forge/'],
+    [PLUGIN_PCB, 'plugins/pcb/'],
+    [PLUGIN_SHEET, 'plugins/sheet/'],
+    [PLUGIN_VECTOR, 'plugins/vector/'],
+    [PLUGIN_REMOTE, 'plugins/remote/'],
+    [PLUGIN_AGENT, 'plugins/agent/'],
   ] as const) {
     for (const file of sourceFiles(root)) {
       contents.set(prefix + relative(root, file), readFileSync(file, 'utf8'));

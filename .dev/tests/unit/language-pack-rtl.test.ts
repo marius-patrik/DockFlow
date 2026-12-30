@@ -8,12 +8,8 @@ import {
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
 import { resolvePackDirection } from '../../../packages/client/src/lib/language-pack/resolve-pack-direction';
 import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
-import { applyHtmlDirection } from '../../../packages/client/src/lib/layout-direction/apply-html-direction';
-import {
-  localeDirection,
-  resolveLayoutDirection,
-} from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
-import { convertPhysicalUtilities, isExempt } from '../../scripts/rtl-logical-codemod';
+import { localeDirection } from '../../../packages/client/src/lib/layout-direction/locale-direction';
+import { resolveLayoutDirection } from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
 
 function pack(
   languageId: string,

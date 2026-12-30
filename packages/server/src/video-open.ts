@@ -1,18 +1,17 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  classifySourceHealth,
-  isPlaylistFileName,
-  isVideoFileName,
-  parsePlaylistText,
-  type QueueItem,
-  srtToVtt,
-} from '@dockflow/client/lib/video-open';
+import { classifySourceHealth } from '@dockflow/client/lib/classify-source-health';
+import { isPlaylistFileName } from '@dockflow/client/lib/is-playlist-file-name';
+import { isVideoFileName } from '@dockflow/client/lib/is-video-file-name';
+import { parsePlaylistText } from '@dockflow/client/lib/parse-playlist-text';
+import { srtToVtt } from '@dockflow/client/lib/srt-to-vtt';
+import type { QueueItem } from '@dockflow/client/lib/video-open';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { hostProcedure } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /** Video slice 8 (parity §1 Open/Sources): workspace file/folder
  * picker data, multi-target + folder + playlist resolution into a

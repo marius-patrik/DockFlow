@@ -3,8 +3,8 @@ import {
   applyMeshOperator,
   meshEdges,
   meshStatistics,
-} from '../../../packages/client/src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/mesh-operators';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 
 const cube = primitiveMesh('cube');
 

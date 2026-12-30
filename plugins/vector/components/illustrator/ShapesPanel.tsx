@@ -1,6 +1,8 @@
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useEffect, useRef, useState } from 'react';
-import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { createShapeNode } from '@/lib/illustrator/create-shape-node';
+import { expandShape } from '@/lib/illustrator/expand-shape';
 import {
   type CornerType,
   defaultAppearance,
@@ -8,24 +10,15 @@ import {
   type VectorDocument,
   type VectorNode,
   widestStrokeWidth,
-} from '../../functions/illustrator/model';
-import {
-  loadVectorPreferences,
-  VECTOR_PREFERENCES_EVENT,
-  vectorCornerRadius,
-} from '../../functions/illustrator/preferences';
-import {
-  createShapeNode,
-  expandShape,
-  type PrimitiveKind,
-  type ShapeNode,
-  type ShapeSpec,
-  shapeBounds,
-  shapeProperties,
-  shapeSvgElement,
-  updateLiveShape,
-} from '../../functions/illustrator/shapes';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+} from '@/lib/illustrator/model';
+import { shapeBounds } from '@/lib/illustrator/shape-bounds';
+import { shapeProperties } from '@/lib/illustrator/shape-properties';
+import { shapeSvgElement } from '@/lib/illustrator/shape-svg-element';
+import type { PrimitiveKind, ShapeNode, ShapeSpec } from '@/lib/illustrator/shapes';
+import { updateLiveShape } from '@/lib/illustrator/update-live-shape';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const KINDS: [PrimitiveKind, string][] = [
   ['rectangle', 'Rectangle (M)'],

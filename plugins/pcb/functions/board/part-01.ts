@@ -1,17 +1,19 @@
-/** Part 1 of 3 — split from ../board.ts; entry re-exports all parts. */
-import { compileNets, newUuid, type Schematic } from '../schematic';
 import type { PageSetup } from '../schematic-graphics';
 import type { SExpr } from '../sexpr';
+import { smd } from './smd';
+import { twoPad } from './two-pad';
 
 export interface BoardLayer {
   id: number;
   name: string;
   type: string;
 }
+
 export interface BoardNet {
   id: number;
   name: string;
 }
+
 export interface Pad {
   number: string;
   type: 'smd' | 'thru_hole';
@@ -26,6 +28,7 @@ export interface Pad {
   /** Stable across open/save (§14); generated once when absent. */
   uuid?: string | undefined;
 }
+
 export interface FootprintInstance {
   uuid: string;
   libId: string;
@@ -52,12 +55,14 @@ export interface FootprintInstance {
   excludeFromSim?: boolean | undefined;
   boardOnly?: boolean | undefined;
 }
+
 /** Board item group (KiCad `(group …)`, slice 37). Members are item uuids. */
 export interface BoardGroup {
   uuid: string;
   name: string;
   members: string[];
 }
+
 export interface Track {
   uuid: string;
   start: [number, number];
@@ -67,6 +72,7 @@ export interface Track {
   netId: number;
   locked?: boolean | undefined;
 }
+
 export interface Via {
   uuid: string;
   x: number;
@@ -77,9 +83,13 @@ export interface Via {
   netId: number;
   locked?: boolean | undefined;
 }
+
 export type ZonePadConnection = 'thermal' | 'solid' | 'none' | 'thru-hole-thermal';
+
 export type ZoneFillMode = 'solid' | 'hatched';
+
 export type ZoneIslandRemoval = 'always' | 'never' | 'below-area';
+
 export interface ZoneKeepout {
   tracks: boolean;
   vias: boolean;
@@ -87,6 +97,7 @@ export interface ZoneKeepout {
   copperPour: boolean;
   footprints: boolean;
 }
+
 export interface Zone {
   uuid: string;
   netId: number;
@@ -123,6 +134,7 @@ export interface Zone {
   /** Computed fill per layer, from the last refill. */
   filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }> | undefined;
 }
+
 export type BoardGraphicKind =
   | 'line'
   | 'rect'
@@ -135,7 +147,9 @@ export type BoardGraphicKind =
   | 'barcode'
   | 'image'
   | 'table';
+
 export type DimensionKind = 'aligned' | 'orthogonal' | 'leader' | 'radial' | 'angular';
+
 export interface DimensionPayload {
   kind: DimensionKind;
   /** Offset of the dimension line from the measured points, mm. */
@@ -152,6 +166,7 @@ export interface DimensionPayload {
   /** Third point for angular dimensions (vertex is `start`). */
   third?: [number, number] | undefined;
 }
+
 export interface BarcodePayload {
   format: 'qr' | 'code39' | 'ean13';
   content: string;
@@ -159,6 +174,7 @@ export interface BarcodePayload {
   modules?: string[] | undefined;
   showText: boolean;
 }
+
 export interface BoardGraphic {
   uuid: string;
   kind: BoardGraphicKind;
@@ -190,12 +206,14 @@ export interface BoardGraphic {
   table?: { rows: string[][]; columnWidths: number[]; rowHeight: number } | undefined;
   locked?: boolean | undefined;
 }
+
 export interface BoardSetup {
   clearance: number;
   trackWidth: number;
   viaSize: number;
   viaDrill: number;
 }
+
 export interface Board {
   uuid: string;
   thickness: number;
@@ -257,57 +275,12 @@ export const LAYER_COLOURS: Record<string, string> = {
   'B.Fab': '#a08a3a',
 };
 
-export function emptyBoard(): Board {
-  return {
-    uuid: newUuid(),
-    thickness: 1.6,
-    layers: [...DEFAULT_LAYERS],
-    nets: [{ id: 0, name: '' }],
-    footprints: [],
-    tracks: [],
-    vias: [],
-    zones: [],
-    graphics: [],
-    setup: { clearance: 0.2, trackWidth: 0.25, viaSize: 0.6, viaDrill: 0.3 },
-    preserved: [],
-  };
-}
-
-export function netIdFor(board: Board, name: string): number {
-  const existing = board.nets.find((net) => net.name === name);
-  if (existing) return existing.id;
-  const id = Math.max(0, ...board.nets.map((net) => net.id)) + 1;
-  board.nets.push({ id, name });
-  return id;
-}
-export const netName = (board: Board, id: number) =>
-  board.nets.find((net) => net.id === id)?.name ?? '';
-
 /** Built-in footprint templates (pad geometry in mm, footprint-local). */
 export interface FootprintTemplate {
   pads: Array<Omit<Pad, 'netId'>>;
   courtyard: [number, number];
 }
-export const smd = (
-  number: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-): Omit<Pad, 'netId'> => ({
-  number,
-  type: 'smd',
-  shape: 'roundrect',
-  x,
-  y,
-  width: w,
-  height: h,
-  layers: ['F.Cu', 'F.Paste', 'F.Mask'],
-});
-export const twoPad = (pitch: number, w: number, h: number): FootprintTemplate => ({
-  pads: [smd('1', -pitch / 2, 0, w, h), smd('2', pitch / 2, 0, w, h)],
-  courtyard: [pitch + w + 0.5, h + 0.5],
-});
+
 export const FOOTPRINT_LIBRARY: Record<string, FootprintTemplate> = {
   'Resistor_SMD:R_0603_1608Metric': twoPad(1.6, 0.8, 0.8),
   'Capacitor_SMD:C_0603_1608Metric': twoPad(1.6, 0.8, 0.85),
@@ -334,116 +307,6 @@ export const FOOTPRINT_LIBRARY: Record<string, FootprintTemplate> = {
   },
 };
 
-export function instantiateFootprint(
-  libId: string,
-  reference: string,
-  value: string,
-  x: number,
-  y: number,
-): FootprintInstance {
-  const template = FOOTPRINT_LIBRARY[libId] ?? twoPad(2.54, 1.0, 1.0);
-  return {
-    uuid: newUuid(),
-    libId,
-    reference,
-    value,
-    x,
-    y,
-    angle: 0,
-    layer: 'F.Cu',
-    pads: template.pads.map((pad) => ({ ...pad, layers: [...pad.layers], netId: 0 })),
-    courtyardWidth: template.courtyard[0],
-    courtyardHeight: template.courtyard[1],
-  };
-}
-
-/** Pad centre in board coordinates (rotation + side flip applied). */
-export function padPosition(footprint: FootprintInstance, pad: Pad): [number, number] {
-  const flipped = footprint.layer === 'B.Cu';
-  const localX = flipped ? -pad.x : pad.x;
-  const radians = (footprint.angle * Math.PI) / 180;
-  return [
-    footprint.x + localX * Math.cos(radians) - pad.y * Math.sin(radians),
-    footprint.y + localX * Math.sin(radians) + pad.y * Math.cos(radians),
-  ];
-}
-export const padLayer = (footprint: FootprintInstance, pad: Pad) =>
-  pad.type === 'thru_hole' ? 'F.Cu' : footprint.layer;
-
-/** Forward annotation: schematic → board, preserving placement + routing. */
-export function updateBoardFromSchematic(
-  board: Board,
-  schematic: Schematic,
-): {
-  board: Board;
-  added: string[];
-  removed: string[];
-  changed: string[];
-} {
-  const next: Board = structuredClone(board);
-  next.preserved = board.preserved;
-  const nets = compileNets(schematic);
-  const padNet = new Map<string, string>();
-  for (const net of nets) {
-    for (const pin of net.pins) padNet.set(`${pin.reference}.${pin.pin}`, net.name);
-  }
-  const seenRefs = new Set<string>();
-  const wanted = schematic.symbols.filter((s) => {
-    if (!s.footprint || s.reference.startsWith('#') || s.onBoard === false) return false;
-    if (seenRefs.has(s.reference)) return false;
-    seenRefs.add(s.reference);
-    return true;
-  });
-  const added: string[] = [];
-  const changed: string[] = [];
-  const kept = new Set<string>();
-  let slot = next.footprints.length;
-  for (const symbol of wanted) {
-    let footprint = next.footprints.find((fp) => fp.reference === symbol.reference);
-    if (!footprint) {
-      const column = slot % 8;
-      const row = Math.floor(slot / 8);
-      slot++;
-      footprint = instantiateFootprint(
-        symbol.footprint,
-        symbol.reference,
-        symbol.value,
-        20 + column * 12,
-        20 + row * 12,
-      );
-      next.footprints.push(footprint);
-      added.push(symbol.reference);
-    } else if (footprint.value !== symbol.value || footprint.libId !== symbol.footprint) {
-      const fresh = instantiateFootprint(
-        symbol.footprint,
-        symbol.reference,
-        symbol.value,
-        footprint.x,
-        footprint.y,
-      );
-      footprint.libId = fresh.libId;
-      footprint.value = symbol.value;
-      footprint.pads = fresh.pads;
-      footprint.courtyardWidth = fresh.courtyardWidth;
-      footprint.courtyardHeight = fresh.courtyardHeight;
-      changed.push(symbol.reference);
-    }
-    footprint.symbolPath = `/${symbol.uuid}`;
-    kept.add(footprint.uuid);
-    for (const pad of footprint.pads) {
-      const name = padNet.get(`${symbol.reference}.${pad.number}`);
-      pad.netId = name ? netIdFor(next, name) : 0;
-    }
-  }
-  const removed = next.footprints.filter((fp) => !kept.has(fp.uuid)).map((fp) => fp.reference);
-  next.footprints = next.footprints.filter((fp) => kept.has(fp.uuid));
-  return { board: next, added, removed, changed };
-}
-
-export function boardFromSchematic(schematic: Schematic): Board {
-  return updateBoardFromSchematic(emptyBoard(), schematic).board;
-}
-
 // --- Connectivity / ratsnest -------------------------------------------------
 export interface CopperNode {
   key: string;
@@ -452,148 +315,6 @@ export interface CopperNode {
   y: number;
   layer: string;
   ref?: string | undefined;
-}
-export function copperNodes(board: Board): CopperNode[] {
-  const nodes: CopperNode[] = [];
-  for (const fp of board.footprints) {
-    for (const pad of fp.pads) {
-      if (!pad.netId) continue;
-      const [x, y] = padPosition(fp, pad);
-      nodes.push({
-        key: `pad:${fp.reference}.${pad.number}`,
-        netId: pad.netId,
-        x,
-        y,
-        layer: padLayer(fp, pad),
-        ref: `${fp.reference}.${pad.number}`,
-      });
-      if (pad.type === 'thru_hole')
-        nodes.push({
-          key: `padB:${fp.reference}.${pad.number}`,
-          netId: pad.netId,
-          x,
-          y,
-          layer: 'B.Cu',
-          ref: `${fp.reference}.${pad.number}`,
-        });
-    }
-  }
-  board.tracks.forEach((track, i) => {
-    nodes.push({
-      key: `track${i}a`,
-      netId: track.netId,
-      x: track.start[0],
-      y: track.start[1],
-      layer: track.layer,
-    });
-    nodes.push({
-      key: `track${i}b`,
-      netId: track.netId,
-      x: track.end[0],
-      y: track.end[1],
-      layer: track.layer,
-    });
-  });
-  board.vias.forEach((via, i) => {
-    for (const layer of via.layers)
-      nodes.push({ key: `via${i}:${layer}`, netId: via.netId, x: via.x, y: via.y, layer });
-  });
-  return nodes;
-}
-
-export const near = (a: CopperNode, b: CopperNode, tolerance = 0.35) =>
-  Math.hypot(a.x - b.x, a.y - b.y) <= tolerance;
-
-/** Union-find over copper; returns pad groups still needing connection. */
-export function ratsnest(board: Board): Array<{
-  netId: number;
-  net: string;
-  from: [number, number];
-  to: [number, number];
-  fromRef: string;
-  toRef: string;
-}> {
-  const nodes = copperNodes(board);
-  const parent = new Map(nodes.map((node) => [node.key, node.key]));
-  const find = (key: string): string => {
-    let root = key;
-    while (parent.get(root) !== root) root = parent.get(root) as string;
-    parent.set(key, root);
-    return root;
-  };
-  const union = (a: string, b: string) => parent.set(find(a), find(b));
-  board.tracks.forEach((_, i) => {
-    union(`track${i}a`, `track${i}b`);
-  });
-  board.vias.forEach((via, i) => {
-    union(`via${i}:${via.layers[0]}`, `via${i}:${via.layers[1]}`);
-  });
-  for (const a of nodes) {
-    for (const b of nodes) {
-      if (a.key >= b.key || a.netId !== b.netId) continue;
-      const sameSpot = near(a, b);
-      const onTrack = board.tracks.some(
-        (track) =>
-          track.netId === a.netId &&
-          track.layer === a.layer &&
-          pointSegmentDistance(a.x, a.y, track.start, track.end) <=
-            Math.max(0.35, track.width / 2) &&
-          pointSegmentDistance(b.x, b.y, track.start, track.end) <= Math.max(0.35, track.width / 2),
-      );
-      if ((sameSpot && (a.layer === b.layer || a.key.startsWith('pad'))) || onTrack)
-        union(a.key, b.key);
-    }
-  }
-  const lines: ReturnType<typeof ratsnest> = [];
-  const byNet = new Map<number, CopperNode[]>();
-  for (const node of nodes.filter(
-    (n) =>
-      (n.ref && n.layer === 'F.Cu') ||
-      (n.ref && !nodes.some((o) => o.ref === n.ref && o.layer === 'F.Cu')),
-  )) {
-    byNet.set(node.netId, [...(byNet.get(node.netId) ?? []), node]);
-  }
-  for (const [netId, pads] of byNet) {
-    const groups = new Map<string, CopperNode[]>();
-    for (const pad of pads) groups.set(find(pad.key), [...(groups.get(find(pad.key)) ?? []), pad]);
-    const reps = [...groups.values()].map((group) => group[0] as CopperNode);
-    for (let i = 1; i < reps.length; i++) {
-      const from = reps[0] as CopperNode;
-      const to = reps[i] as CopperNode;
-      lines.push({
-        netId,
-        net: netName(board, netId),
-        from: [from.x, from.y],
-        to: [to.x, to.y],
-        fromRef: from.ref ?? '',
-        toRef: to.ref ?? '',
-      });
-    }
-  }
-  return lines;
-}
-
-// --- Geometry + DRC -----------------------------------------------------------
-export function pointSegmentDistance(
-  px: number,
-  py: number,
-  [ax, ay]: [number, number],
-  [bx, by]: [number, number],
-): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const lengthSq = dx * dx + dy * dy;
-  const t =
-    lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq));
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-}
-export function segmentDistance(a: Track, b: Track): number {
-  return Math.min(
-    pointSegmentDistance(a.start[0], a.start[1], b.start, b.end),
-    pointSegmentDistance(a.end[0], a.end[1], b.start, b.end),
-    pointSegmentDistance(b.start[0], b.start[1], a.start, a.end),
-    pointSegmentDistance(b.end[0], b.end[1], a.start, a.end),
-  );
 }
 
 export interface DrcMarker {

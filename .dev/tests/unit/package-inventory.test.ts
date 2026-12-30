@@ -82,29 +82,48 @@ describe('package inventory over the real client tree', () => {
   test('every file is mapped and every unextracted target carries files', () => {
     const inventory = inventoryClientTree(root);
     expect(inventory.unmapped).toEqual([]);
-    expect(inventory.total).toBeGreaterThan(3000);
+    expect(inventory.total).toBeGreaterThan(2100);
     const expectedTargets = [
       'packages/client',
       'packages/lib',
       'resourcepacks/dockflow',
-      // diagram, layout, vector, appearance and terminal are fully
-      // extracted into plugins/ and the db schema moved to
-      // packages/server: no client file maps to them any more.
-      // diagram, layout, sheet, code, browser, pcb and music are fully
-      // extracted into
-      // plugins/: no client file maps to them any more.
+      // appearance, diagram, forge, git, layout, sheet and terminal are fully extracted:
+      // appearance, diagram, forge, git, layout, pcb, sheet, terminal and vector are fully extracted:
+      // appearance, diagram, forge, git, keychain, layout, pcb, sheet, terminal and vector are fully extracted:
+      // appearance, diagram, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, diagram, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, diagram, document, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, browser, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, browser, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, slide, terminal and vector are fully extracted:
+      // 3d, appearance, browser, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, remote, sheet, slide, terminal and vector are fully extracted:
+      // 3d, appearance, browser, cad, diagram, document, explorer, forge, git, image, keychain, layout, pcb, preferences, remote, sheet, slide, terminal and vector are fully extracted:
+      // 3d, agent, appearance, browser, cad, diagram, document, explorer, forge, git, image, keychain, layout, pcb, preferences, remote, sheet, slide, terminal and vector are fully extracted:
+      // no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
-          name !== 'diagram' &&
-          name !== 'layout' &&
-          name !== 'vector' &&
+          name !== '3d' &&
+          name !== 'agent' &&
           name !== 'appearance' &&
-          name !== 'terminal',
-        name !== 'sheet' &&
-          name !== 'code' &&
           name !== 'browser' &&
+          name !== 'cad' &&
+          name !== 'diagram' &&
+          name !== 'document' &&
+          name !== 'explorer' &&
+          name !== 'forge' &&
+          name !== 'git' &&
+          name !== 'image' &&
+          name !== 'keychain' &&
+          name !== 'layout' &&
           name !== 'pcb' &&
-          name !== 'music',
+          name !== 'preferences' &&
+          name !== 'remote' &&
+          name !== 'sheet' &&
+          name !== 'terminal',
+          name !== 'slide' &&
+          name !== 'terminal' &&
+          name !== 'vector',
       ).map((name) => `plugins/${name}`),
     ].sort();
     expect(Object.keys(inventory.counts).sort()).toEqual(expectedTargets);

@@ -2,7 +2,7 @@
  * Image slice 32 (§47): server transform engine — live document
  * transform report, warp preview over the real composite,
  * deterministic verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-transform.ts.
+ * Pure rules live in plugins/image/functions/image-transform.ts.
  */
 
 import { makeRgba, type RgbaImage, rgbaStats } from '@dockflow/plugin-image/functions/image-layers';

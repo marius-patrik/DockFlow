@@ -1,19 +1,8 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { nodes } from '../db/nodes-schema';
-import { pdfAnnotations } from '../db/pdf-schema';
-import { decodePdfAnnotationCursor } from '../decode-pdf-annotation-cursor';
-import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
-import {
-  allocateNodeSiblingName,
-  liveSiblingNamesLower,
-  lockNodeSiblingScope,
-} from '../node-sibling-name';
-import { fileNodeId } from '../nodes-backfill';
-import { pdfAnnotationKeysetPage } from '../pdf-annotation-keyset-page';
-import { ensurePersonalWorkspaceId } from '../personal-workspace';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { annotationToClient } from './annotation-to-client';
 import { annotationInput } from './pdf-inputs';
 

@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { managedServerDir } from './managed-dir';
+import { managedServerDir } from './managed-server-dir';
 import type { LanguageServerDefinition } from './registry';
 import { resolveServerCommand } from './resolve-server-command';
 

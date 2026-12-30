@@ -9,7 +9,7 @@ import {
   hasCoverPage,
   normalizeCoverProperties,
   removeCoverPage,
-} from '../../../packages/client/src/lib/document/insert-pages';
+} from '@dockflow/plugin-document/functions/insert-pages';
 
 const PROPS = {
   title: 'Quarterly Report',

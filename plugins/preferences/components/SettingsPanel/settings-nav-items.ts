@@ -1,3 +1,8 @@
+import {
+  type SettingsNavGrouping,
+  settingsIntentGroup,
+  settingsIntentRank,
+} from '@dockflow/lib/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import {
   type SettingsSurface,
@@ -5,14 +10,16 @@ import {
   surfaceTitle,
   viewBelongsToSurface,
 } from '@dockflow/lib/settings-surface';
+import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import {
-  type SettingsNavGrouping,
-  settingsIntentGroup,
-  settingsIntentRank,
-} from '../../functions/settings-intent-group';
-import { getPreferencesHost } from '../preferences-host/get-preferences-host';
-import type { SettingsNavItem } from '../settings/SettingsNav';
-import { prefetchPlugins } from './lazy-editors';
+  prefetchContextMenuEditor,
+  prefetchJsonView,
+  prefetchLanguageServers,
+  prefetchPlugins,
+  prefetchProfileEditor,
+  prefetchThemeEditor,
+} from './lazy-editors';
+import type { SettingsNavItem } from './SettingsNav';
 
 /**
  * Settings/Appearance navigation items (ratchet split from
@@ -166,7 +173,7 @@ export function settingsNavItems({
       group: 'Customise',
       label: 'Edit shell layout',
       active: false,
-      onSelect: () => getPreferencesHost().setShellEditMode(true),
+      onSelect: () => setShellEditMode(true),
     },
     {
       id: 'view-history',

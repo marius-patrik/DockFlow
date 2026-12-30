@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicQueue } from '../db/schema';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 
 /** Persisted playback queue procedures. */
 export const musicQueueProcedures = {

@@ -1,3 +1,5 @@
+import { metadataFromProbeTags } from '@dockflow/client/lib/metadata-from-probe-tags';
+import { extendedMetadataFromProbeTags } from '@dockflow/client/lib/music-metadata-depth/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { metadataFromProbeTags } from '@dockflow/plugin-music/functions/music-metadata';
 import { extendedMetadataFromProbeTags } from '@dockflow/plugin-music/functions/music-metadata-depth/index';

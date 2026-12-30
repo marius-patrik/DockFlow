@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { parseBlamePorcelain } from '@dockflow/lib/git-blame/parse-blame-porcelain';
+import { parseBlamePorcelain } from '@dockflow/plugin-git/functions/git-blame/parse-blame-porcelain';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';

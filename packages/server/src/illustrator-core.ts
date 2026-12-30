@@ -1,18 +1,16 @@
-import {
-  autosavePlan,
-  CORE_CATALOGUE,
-  coalesceHistory,
-  deterministicExport,
-  evaluationOrder,
-  hitTest,
-  performanceBudget,
-  queryRect,
-  resolveConflicts,
-  sceneGraphAudit,
-  spatialIndex,
-  undoableFor,
-  virtualisationPlan,
-} from '@dockflow/plugin-vector/functions/illustrator/core-engine';
+import { autosavePlan } from '@dockflow/client/lib/illustrator/autosave-plan';
+import { coalesceHistory } from '@dockflow/client/lib/illustrator/coalesce-history';
+import { CORE_CATALOGUE } from '@dockflow/client/lib/illustrator/core-engine';
+import { hitTest } from '@dockflow/client/lib/illustrator/core-engine-hit-test';
+import { deterministicExport } from '@dockflow/client/lib/illustrator/deterministic-export';
+import { evaluationOrder } from '@dockflow/client/lib/illustrator/evaluation-order';
+import { performanceBudget } from '@dockflow/client/lib/illustrator/performance-budget';
+import { queryRect } from '@dockflow/client/lib/illustrator/query-rect';
+import { resolveConflicts } from '@dockflow/client/lib/illustrator/resolve-conflicts';
+import { sceneGraphAudit } from '@dockflow/client/lib/illustrator/scene-graph-audit';
+import { spatialIndex } from '@dockflow/client/lib/illustrator/spatial-index';
+import { undoableFor } from '@dockflow/client/lib/illustrator/undoable-for';
+import { virtualisationPlan } from '@dockflow/client/lib/illustrator/virtualisation-plan';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

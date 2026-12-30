@@ -1,6 +1,4 @@
-import type { TFunction } from 'i18next';
-import { isSdhTrack, type SubtitlePreferences, type SubtitleStyle } from '@/lib/video-subtitles';
-import type { ProviderConfigStatus } from '@/lib/video-subtitles/part-02';
+import type { SubtitlePreferences, SubtitleStyle } from '@/lib/video-subtitles';
 
 export interface PanelSubtitleTrack {
   index: number;
@@ -13,30 +11,6 @@ export interface PanelSubtitleTrack {
   ass: boolean;
   vttUrl: string;
   assUrl: string | null;
-}
-
-export function downloadTextFile(fileName: string, content: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
-export function subtitleTrackLabel(track: PanelSubtitleTrack): string {
-  return `${track.language ?? 'und'} · ${track.title ?? track.codec}${track.isForced ? ' · forced' : ''}${isSdhTrack(track) ? ' · SDH' : ''}${track.bitmap ? ' · bitmap (burn-in)' : ''}`;
-}
-
-export function subtitleProviderStatusText(
-  t: TFunction,
-  provider: ProviderConfigStatus | undefined,
-): string {
-  if (!provider) return t('video.privacy.providerChecking');
-  const source = t('video.privacy.providerSourceUser');
-  if (provider.downloadConfigured) return t('video.privacy.providerReadyDownload', { source });
-  if (provider.searchConfigured) return t('video.privacy.providerReadySearch', { source });
-  return t('video.privacy.providerNotConfigured');
 }
 
 export interface VideoSubtitlesSectionProps {

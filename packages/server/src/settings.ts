@@ -1,9 +1,12 @@
-import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
+import { userSettings } from '@dockflow/client/db/schema';
 import {
-  clearIgnoredExtensionUpdate,
-  ignoreExtensionUpdate,
-  planExtensionUpdates,
-} from '@dockflow/client/lib/vscode-extension-updates';
+  assertReadableSchemaVersion,
+  CURRENT_PAYLOAD_SCHEMA_VERSION,
+} from '@dockflow/client/db/schema-version';
+import { launchPickerEntries } from '@dockflow/client/lib/launch-picker-entries';
+import { parseLaunchFile } from '@dockflow/client/lib/parse-launch-file';
+import { resolveLaunch } from '@dockflow/client/lib/resolve-launch';
+import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import {
   launchPickerEntries,
@@ -14,12 +17,16 @@ import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode
 import { TRPCError } from '@trpc/server';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { isMachineOwner } from './assistant';
-import { jsonObjectWithinBytes } from './bounded-json';
-import { workspaceMembers } from './db/workspace-schema';
+import { assertRecordVersionCurrent } from './assert-record-version-current';
+import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { jsonObjectInput } from './bounded-json';
+import { readValidatedPayload } from './db/read-validated-payload';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
+import { isMachineOwner } from './machine-owner';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 import { readUserSettings } from './settings-rows/read-user-settings';
 import { readWorkspaceSettings } from './settings-rows/read-workspace-settings';

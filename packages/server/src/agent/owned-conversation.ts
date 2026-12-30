@@ -1,7 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { type Conversation, conversations } from '../db/schema';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 export async function ownedConversation(userId: string, id: number): Promise<Conversation> {
   const db = requireDb();

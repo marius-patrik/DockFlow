@@ -1,4 +1,7 @@
-import { renderGitHubRepoContext, renderGitHubThreadContext } from '@dockflow/lib/github-shell';
+import {
+  renderGitHubRepoContext,
+  renderGitHubThreadContext,
+} from '@dockflow/plugin-forge/functions/github-shell';
 import { makeContextItem, useContextProducer } from '@/lib/context-bus';
 import { useTRPCClient } from '@/lib/trpc';
 

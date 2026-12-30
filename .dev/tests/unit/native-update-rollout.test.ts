@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { captureMigrationSnapshot } from '../../../packages/client/src/lib/native-update/capture-migration-snapshot';
-import { installSeed } from '../../../packages/client/src/lib/native-update/install-seed';
-import { parseRolloutDirectives } from '../../../packages/client/src/lib/native-update/parse-rollout-directives';
-import { restoreMigrationSnapshot } from '../../../packages/client/src/lib/native-update/restore-migration-snapshot';
-import { rolloutBucket } from '../../../packages/client/src/lib/native-update/rollout-bucket';
-import { rolloutVerdict } from '../../../packages/client/src/lib/native-update/rollout-verdict';
+import { captureMigrationSnapshot } from '../../../plugins/remote/functions/native-update/capture-migration-snapshot';
+import { installSeed } from '../../../plugins/remote/functions/native-update/install-seed';
+import { parseRolloutDirectives } from '../../../plugins/remote/functions/native-update/parse-rollout-directives';
+import { restoreMigrationSnapshot } from '../../../plugins/remote/functions/native-update/restore-migration-snapshot';
+import { rolloutBucket } from '../../../plugins/remote/functions/native-update/rollout-bucket';
+import { rolloutVerdict } from '../../../plugins/remote/functions/native-update/rollout-verdict';
 
 describe('staged rollout + migration notices (TODO row 69)', () => {
   test('directives parse out of notes, display copy stays human', () => {

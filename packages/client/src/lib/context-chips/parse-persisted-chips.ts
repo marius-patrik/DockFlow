@@ -1,9 +1,6 @@
-import {
-  type ContextItem,
-  type ContextKind,
-  capContextItems,
-  isSensitiveContextItem,
-} from '@dockflow/lib/context-bus-core';
+import { capContextItems } from '@/lib/cap-context-items';
+import type { ContextItem, ContextKind } from '@/lib/context-bus-core';
+import { isSensitiveContextItem } from '@/lib/is-sensitive-context-item';
 
 /**
  * Junk-tolerant parse of persisted @-context chips (TODO row 63):

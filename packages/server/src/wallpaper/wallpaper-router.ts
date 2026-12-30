@@ -2,8 +2,8 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { blobs } from '../db/schema';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
-import { protectedProcedure, requireDb, t } from '../procedure';
-import { resolveBlobStore } from '../s3-blob-store';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { MAX_WALLPAPER_UPLOAD_BYTES, processWallpaperImage } from './process-wallpaper-image';
 
 /**

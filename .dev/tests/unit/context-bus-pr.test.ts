@@ -4,8 +4,7 @@ import {
   parseGithubRemote,
   pullRequestPrefill,
   summariseChecks,
-} from '@dockflow/lib/github-remote';
-import { singleHunkPatch, splitFileDiff } from '../../../packages/client/src/lib/diff-hunks';
+} from '../../../plugins/forge/functions/github-remote';
 
 describe('parseGithubRemote', () => {
   test('https, ssh and scp forms', () => {

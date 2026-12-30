@@ -1,11 +1,9 @@
 /** ffprobe probing with cache (split from ../video.ts). */
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  type ProbeCacheStamp,
-  probeCacheFresh,
-  probeCacheKey,
-} from '@dockflow/client/lib/video-pipeline';
+import { probeCacheFresh } from '@dockflow/client/lib/probe-cache-fresh';
+import { probeCacheKey } from '@dockflow/client/lib/probe-cache-key';
+import type { ProbeCacheStamp } from '@dockflow/client/lib/video-pipeline';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { parseFrameRate } from './parse-frame-rate';

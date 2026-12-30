@@ -7,13 +7,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Download, Scissors } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
-import {
-  formatExportDuration,
-  MUSIC_EXPORT_FORMATS,
-  type MusicExportFormat,
-} from '../../functions/music-creation';
-import { getMusicHost } from '../music-host/get-music-host';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { formatExportDuration } from '@/lib/format-export-duration';
+import { MUSIC_EXPORT_FORMATS, type MusicExportFormat } from '@/lib/music-creation';
+import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 13: creation tools view — trim/convert, ringtone and

@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ACCESS_MODULES,
-  accessSummary,
-  classifyAccess,
-  mapAccessError,
-  searchAccessModules,
-} from '../../../packages/client/src/lib/video-access';
+import { accessSummary } from '../../../packages/client/src/lib/access-summary';
+import { classifyAccess } from '../../../packages/client/src/lib/classify-access';
+import { mapAccessError } from '../../../packages/client/src/lib/map-access-error';
+import { searchAccessModules } from '../../../packages/client/src/lib/search-access-modules';
+import { ACCESS_MODULES } from '../../../packages/client/src/lib/video-access';
 
 describe('video access modules (§36)', () => {
   test('catalogue covers every named module with honest status', () => {

@@ -93,7 +93,7 @@ import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
- * Illustrator editor server (.agents/notes/plans/illustrator-editor.md): document
+ * Illustrator editor server (.agents/plans/illustrator-editor.md): document
  * persistence, Clipper2 WASM booleans/offset, HarfBuzz WASM text shaping,
  * SVG import/export. Every procedure is auto-exposed as an MCP tool
  * (dockflow_illustrator_*) by the MCP registry introspection.

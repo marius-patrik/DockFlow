@@ -12,60 +12,10 @@ export interface BoardView {
 }
 
 export const MIN_SCALE = 0.5;
+
 export const MAX_SCALE = 80;
+
 export const CLICK_THRESHOLD_PX = 4;
-
-const clampScale = (scale: number) =>
-  Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number.isFinite(scale) && scale > 0 ? scale : 1));
-
-/** Board point → screen px. Flipped mirrors about `flipAxisX` (board mm). */
-export function boardToScreen(
-  view: BoardView,
-  point: [number, number],
-  flipped = false,
-  flipAxisX = 0,
-): [number, number] {
-  const bx = flipped ? 2 * flipAxisX - point[0] : point[0];
-  return [view.x + bx * view.scale, view.y + point[1] * view.scale];
-}
-
-/** Screen px → board point, exact inverse of boardToScreen. */
-export function screenToBoard(
-  view: BoardView,
-  point: [number, number],
-  flipped = false,
-  flipAxisX = 0,
-): [number, number] {
-  const bx = (point[0] - view.x) / view.scale;
-  return [flipped ? 2 * flipAxisX - bx : bx, (point[1] - view.y) / view.scale];
-}
-
-/** Zoom by `factor` keeping the board point under `anchorPx` fixed. */
-export function zoomAtPoint(
-  view: BoardView,
-  anchorPx: [number, number],
-  factor: number,
-  flipped = false,
-  flipAxisX = 0,
-): BoardView {
-  const scale = clampScale(view.scale * (Number.isFinite(factor) && factor > 0 ? factor : 1));
-  const board = screenToBoard(view, anchorPx, flipped, flipAxisX);
-  const bx = flipped ? 2 * flipAxisX - board[0] : board[0];
-  return { x: anchorPx[0] - bx * scale, y: anchorPx[1] - board[1] * scale, scale };
-}
-
-export function panBy(view: BoardView, dxPx: number, dyPx: number): BoardView {
-  return { ...view, x: view.x + dxPx, y: view.y + dyPx };
-}
-
-/** Next/previous copper layer, wrapping; unknown current starts at an end. */
-export function cycleLayer(layers: string[], current: string, direction: 1 | -1): string {
-  if (layers.length === 0) return current;
-  const index = layers.indexOf(current);
-  if (index < 0)
-    return direction === 1 ? (layers[0] as string) : (layers[layers.length - 1] as string);
-  return layers[(index + direction + layers.length) % layers.length] as string;
-}
 
 export interface LayerPair {
   primary: string;

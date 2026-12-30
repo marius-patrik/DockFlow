@@ -6,7 +6,7 @@ import { clamp255, decodeLayer, encodePng } from './image-raw';
 
 /** Slice 9 server analysis: colour-sampler readouts, selection measurement,
  * history/art-history brush, DICOM/FITS-style windowing. All pixel work is
- * server-side; geometry/scale math lives in packages/client/src/lib/image-analysis.ts. */
+ * server-side; geometry/scale math lives in plugins/image/functions/image-analysis.ts. */
 
 export async function samplerReadouts(doc: ImageDocument) {
   const raw = await compositeRaw(doc);

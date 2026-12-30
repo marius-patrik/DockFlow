@@ -17,8 +17,8 @@ import {
   selectionPaneRows,
   shapeEffectCss,
   ungroupShapes,
-} from '../../../packages/client/src/lib/slide-drawing';
-import { makeSlideShape, slideDeckSchema } from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-drawing';
+import { makeSlideShape, slideDeckSchema } from '../../../plugins/slide/functions/slide-model';
 
 const theme = slideDeckSchema.parse({ slides: [{ id: 's1', shapes: [] }] }).theme;
 const shape = (partial: Parameters<typeof makeSlideShape>[0]) =>

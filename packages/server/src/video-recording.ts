@@ -1,24 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { concatListContent } from '@dockflow/client/lib/video-convert';
-import {
-  clampBehindLive,
-  describeTimeshiftBuffer,
-  normalizeTimeshiftConfig,
-  recordingFileStem,
-  type TimeshiftConfig,
-  type TimeshiftSegment,
-  timeshiftBufferStats,
-  timeshiftExportSegments,
-  timeshiftSegmentWrap,
-  validateCustomProfile,
-} from '@dockflow/client/lib/video-recording';
+import { clampBehindLive } from '@dockflow/client/lib/clamp-behind-live';
+import { concatListContent } from '@dockflow/client/lib/concat-list-content';
+import { describeTimeshiftBuffer } from '@dockflow/client/lib/describe-timeshift-buffer';
+import { normalizeTimeshiftConfig } from '@dockflow/client/lib/normalize-timeshift-config';
+import { recordingFileStem } from '@dockflow/client/lib/recording-file-stem';
+import { timeshiftBufferStats } from '@dockflow/client/lib/timeshift-buffer-stats';
+import { timeshiftExportSegments } from '@dockflow/client/lib/timeshift-export-segments';
+import { timeshiftSegmentWrap } from '@dockflow/client/lib/timeshift-segment-wrap';
+import { validateCustomProfile } from '@dockflow/client/lib/validate-custom-profile';
+import type { TimeshiftConfig, TimeshiftSegment } from '@dockflow/client/lib/video-recording';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { hostProcedure } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /** Video slice 18: timeshift buffer for live streams (§19) plus
  * recording-pattern / custom-profile validation surfaces. A rolling

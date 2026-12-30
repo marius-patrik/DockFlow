@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { typstPreamble } from '@dockflow/server/tiptap-typst/typst-preamble';
-import { DEFAULT_DOCUMENT_PAGE_SETUP } from '@/lib/document';
+import { DEFAULT_DOCUMENT_PAGE_SETUP } from '@dockflow/plugin-document/functions/document';
 import {
   COLUMN_PRESETS,
   hyphenationCandidates,
@@ -8,8 +7,12 @@ import {
   layoutTypst,
   normalizeColumns,
   resolveLayout,
-} from '@/lib/document/layout';
-import { applyPageSetupToTypstSource, normalizePageSetup } from '@/lib/document/page-setup';
+} from '@dockflow/plugin-document/functions/layout';
+import {
+  applyPageSetupToTypstSource,
+  normalizePageSetup,
+} from '@dockflow/plugin-document/functions/page-setup';
+import { typstPreamble } from '@dockflow/server/tiptap-typst/typst-preamble';
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
 
 describe('document layout engine', () => {

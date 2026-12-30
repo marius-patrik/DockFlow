@@ -87,7 +87,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
     const first = parseColor(mix[1] ?? '', vars, depth + 1);
     const second = parseColor(mix[3] ?? '', vars, depth + 1);
     if (!first || !second) return null;
-    // Premultiplied sRGB blend, mirroring packages/client/src/lib/contrast/resolve-var-color
+    // Premultiplied sRGB blend, mirroring packages/lib/src/contrast/resolve-var-color
     // (approximation of the oklch mix, close enough for the audit).
     const firstPct = Number.parseFloat(mix[2] ?? '');
     const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;

@@ -179,37 +179,7 @@ export interface ProjectLocalSettings {
   raw: Record<string, unknown>;
 }
 
-export function defaultProjectLocal(): ProjectLocalSettings {
-  return {
-    raw: {
-      board: {
-        active_layer: 0,
-        active_netclass: 'Default',
-        auto_track_width: false,
-        hidden_layers: [],
-        hidden_nets: [],
-        net_color_mode: 1,
-        opacity: {},
-        selection_filter: {},
-      },
-      meta: { version: 3 },
-      project: { files: [] },
-      schematic: { annotate_dlg: {}, legacy_lib_dir: '', legacy_lib_list: [] },
-    },
-  };
-}
-
-export function parseProjectLocal(text: string): ProjectLocalSettings {
-  const parsed: unknown = JSON.parse(text);
-  if (!isRecord(parsed)) throw new Error('Invalid .kicad_prl: expected a JSON object');
-  return { raw: parsed };
-}
-
-export function serializeProjectLocal(local: ProjectLocalSettings): string {
-  return `${JSON.stringify(local.raw, null, 2)}\n`;
-}
-
-const KIND_BY_EXT: Array<[RegExp, ProjectFileEntry['kind']]> = [
+export const KIND_BY_EXT: Array<[RegExp, ProjectFileEntry['kind']]> = [
   [/\.kicad_pro$/i, 'project'],
   [/\.kicad_prl$/i, 'project-local'],
   [/\.kicad_sch$/i, 'schematic'],

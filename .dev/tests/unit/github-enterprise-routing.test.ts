@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { cloneCommands, filePermalink, rawFileUrl } from '@dockflow/lib/github-code';
-import { gitHubRouteUrl, parseGitHubUrl } from '@dockflow/lib/github-route';
-import { extractGitHubRouteFromText } from '@dockflow/lib/github-shell';
+import {
+  cloneCommands,
+  filePermalink,
+  rawFileUrl,
+} from '../../../plugins/forge/functions/github-code';
+import { gitHubRouteUrl, parseGitHubUrl } from '../../../plugins/forge/functions/github-route';
+import { extractGitHubRouteFromText } from '../../../plugins/forge/functions/github-shell';
 
 const GHES = 'github.example.com';
 const GHES_PORT = 'github.corp.example:8443';

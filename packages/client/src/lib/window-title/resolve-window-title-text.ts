@@ -1,4 +1,4 @@
-import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 
 /**
  * Text for the `window-title` shell element (STYLING-ENGINE §L).

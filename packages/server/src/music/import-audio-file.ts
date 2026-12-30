@@ -1,22 +1,22 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { metadataFromFilename } from '@dockflow/plugin-music/functions/music-metadata';
+import { blobs, type MusicTrackSource, musicTracks } from '@dockflow/client/db/schema';
+import { metadataFromFilename } from '@dockflow/client/lib/metadata-from-filename';
 import {
   normalizeExtendedMetadata,
   normalizeGenre,
   splitArtists,
 } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { eq } from 'drizzle-orm';
-import { mediaContentType } from '../blob-register-media';
-import { blobs, type MusicTrackSource, musicTracks } from '../db/schema';
-import { requireDb } from '../procedure';
-import { resolveBlobStore } from '../s3-blob-store';
-import { extractEmbeddedArtwork, storeArtworkBytes } from './artwork-store';
-import { fileMetadataSnapshot } from './metadata-snapshot';
+import { LocalBlobStore } from '../blob-store';
+import { mediaContentType } from '../media-content-type';
+import { requireDb } from '../require-db';
+import { extractEmbeddedArtwork } from './extract-embedded-artwork';
+import { fileMetadataSnapshot } from './file-metadata-snapshot';
 import { MAX_AUDIO_BYTES, OBJECTS_DIR } from './music-store-constants';
 import { probeAudio } from './probe-audio';
+import { storeArtworkBytes } from './store-artwork-bytes';
 
 export interface ImportAudioFallback {
   title: string;

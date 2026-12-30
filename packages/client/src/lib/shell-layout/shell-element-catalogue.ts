@@ -1,0 +1,431 @@
+export type ShellRegionId = 'titlebar' | 'statusbar' | 'sidebar';
+
+export const SHELL_REGIONS: { id: ShellRegionId; label: string }[] = [
+  { id: 'titlebar', label: 'Titlebar' },
+  { id: 'statusbar', label: 'Status bar' },
+  { id: 'sidebar', label: 'Sidebar' },
+];
+
+export interface ShellElementStyle {
+  background?: string | undefined;
+  /** Padding in px. */
+  padding?: number | undefined;
+  /** Border radius in px. */
+  radius?: number | undefined;
+  /** 0–1. */
+  opacity?: number | undefined;
+  /** Push to the end of the region (margin-top/left: auto). */
+  marginAuto?: boolean | undefined;
+  /** Margin in px. */
+  margin?: number | undefined;
+  /** Border width in px (solid, borderColor). */
+  borderWidth?: number | undefined;
+  borderColor?: string | undefined;
+  /** Gap between the element's own children, px. */
+  gap?: number | undefined;
+  /** Font size in px. */
+  fontSize?: number | undefined;
+  fontWeight?: number | undefined;
+}
+
+export interface ShellElementInstance {
+  instanceId: string;
+  elementId: string;
+  flexGrow?: number | undefined;
+  flexShrink?: number | undefined;
+  /** CSS flex-basis ('auto', '120px', '25%', …). */
+  flexBasis?: string | undefined;
+  align?: 'auto' | 'start' | 'center' | 'end' | 'stretch' | undefined;
+  style?: ShellElementStyle | undefined;
+  props?:
+    | {
+        text?: string | undefined;
+        /** Chevron action: toggle-sidebar | toggle-secondary-sidebar |
+         *  toggle-secondary-panel | none. */
+        action?: string | undefined;
+      }
+    | undefined;
+}
+
+export interface ShellLayoutConfig {
+  /** 9 = titlebar omnibar layout migration applied (see parseShellLayout). */
+  version: 9;
+  regions: Record<ShellRegionId, ShellElementInstance[]>;
+  /**
+   * Regions whose chrome bar is not rendered at all (elements stay
+   * placed and reappear when the region is unhidden). General
+   * customisation option for every profile/user — e.g. the macOS
+   * profile hides the status bar. Shell layout edit mode still shows
+   * hidden bars so they can be edited/unhidden.
+   */
+  hiddenRegions?: ShellRegionId[] | undefined;
+}
+
+/** Settings keys mirroring each region's visibility (Settings → Layout
+ * "Show titlebar / status bar / sidebar"). One general mechanism: the
+ * keys, the Customize Layout menu and shell edit mode all write the
+ * same hiddenRegions state. */
+export const SHELL_REGION_VISIBILITY_KEYS: Record<ShellRegionId, string> = {
+  titlebar: 'appearance.titlebarVisible',
+  statusbar: 'appearance.statusbarVisible',
+  sidebar: 'appearance.sidebarVisible',
+};
+
+export interface ShellElementDef {
+  id: string;
+  label: string;
+  description: string;
+  allowedRegions: ShellRegionId[];
+  /** Separator / spacer / label can be placed many times. */
+  multi?: boolean;
+  /** Global settings.yaml keys this element owns; shown by Configure… */
+  settingsKeys?: string[];
+  defaultFlexGrow?: number;
+  defaultFlexShrink?: number;
+}
+
+export const ALL: ShellRegionId[] = ['titlebar', 'statusbar', 'sidebar'];
+
+export const BARS: ShellRegionId[] = ['titlebar', 'statusbar'];
+
+export const SHELL_ELEMENTS: ShellElementDef[] = [
+  {
+    id: 'sidebar-toggle',
+    label: 'Sidebar toggle',
+    description: 'Collapse / expand the sidebar.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'appearance.sidebarPosition',
+      'appearance.sidebarCollapsed',
+      'appearance.sidebarCollapseMode',
+      'appearance.sidebarWidth',
+    ],
+  },
+  {
+    id: 'secondary-panel-toggle',
+    label: 'Secondary panel toggle',
+    description: 'Show / hide the secondary panel area. Icon follows its location setting.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'general.secondaryPanelEnabled',
+      'general.secondaryPanelLocation',
+      'general.secondaryPanelToggleLocation',
+      'workbench.panel.alignment',
+    ],
+  },
+  {
+    id: 'secondary-sidebar-toggle',
+    label: 'Secondary sidebar toggle',
+    description: 'Show / hide the secondary sidebar tab area. Icon follows its side setting.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'general.secondarySidebarEnabled',
+      'general.secondarySidebarSide',
+      'general.secondarySidebarWidth',
+      'general.secondarySidebarToggleLocation',
+      'workbench.secondarySideBarDefaultVisibility',
+    ],
+  },
+  {
+    id: 'window-title',
+    label: 'Window title',
+    description:
+      'Window title text (window.title template, else the active panel). Alignment and font are --window-title-* theme vars.',
+    allowedRegions: ALL,
+    settingsKeys: ['window.title'],
+    defaultFlexGrow: 1,
+    defaultFlexShrink: 1,
+  },
+  {
+    id: 'menubar',
+    label: 'Menu bar',
+    description: 'File / Edit / View / panel / Window / Help menus.',
+    allowedRegions: BARS,
+    settingsKeys: ['window.menuBarVisibility'],
+  },
+  {
+    id: 'host-switcher',
+    label: 'Host switcher',
+    description:
+      'Select the SSH host every host-bound feature follows (Local is the built-in default). Lives in the account menu by default; place this element to show it in a bar instead.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'remote-server-switcher',
+    label: 'Remote server switcher',
+    description:
+      'Pick the Dockflow server to log in to (system login or SSH key, wherever it runs). No server is built in; add/manage from its dialog or Settings.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'repo-selector',
+    label: 'Repo selector',
+    description:
+      'Select the active repo (workspace folders, clones, all your GitHub repos, public GitHub search). Files, Git, GitHub and new terminals follow it.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'location-switcher',
+    label: 'Location switcher',
+    description:
+      'Jump to panels, files, diagrams and tables. Part of the omnibar by default; place this element to show it separately.',
+    allowedRegions: BARS,
+  },
+  {
+    id: 'omnibar',
+    label: 'Omnibar',
+    description: 'Command palette / search button.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'general.omnibarLocation',
+      'general.omnibarBackdropStyle',
+      'general.omnibarBackdropBlur',
+      'general.omnibarBackdropColor',
+      'general.omnibarBackdropOpacity',
+      'general.omnibarLocationSelector',
+      'general.appSearchInputs',
+    ],
+  },
+  {
+    id: 'command-centre',
+    label: 'Command centre',
+    description:
+      'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Agent.',
+    allowedRegions: BARS,
+    settingsKeys: ['window.commandCenter', 'chat.commandCenterEnabled'],
+  },
+  {
+    id: 'toolbar-actions',
+    label: 'Global toolbar',
+    description:
+      'The one toolbar for every tab: focused-target actions first, then the active panel’s tools. Lives in the titlebar by default; movable.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'general.toolbarLabels',
+      'general.panelToolbar',
+      'workbench.editor.editorActionsLocation',
+    ],
+  },
+  {
+    id: 'settings-button',
+    label: 'Settings button',
+    description: 'Opens the Settings tab.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.settingsButtonLocation'],
+  },
+  {
+    id: 'language-menu',
+    label: 'Language menu',
+    description: 'Interface language switcher.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.language', 'general.languageMenuLocation'],
+  },
+  {
+    id: 'account-menu',
+    label: 'Account menu',
+    description: 'Sign in / account dropdown.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'clipboard-button',
+    label: 'Clipboard history',
+    description: 'Open the clipboard history manager.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'clipboard.historySize',
+      'clipboard.capture',
+      'clipboard.persist',
+      'clipboard.clearOnLogout',
+      'clipboard.clearOnKeychainLock',
+    ],
+  },
+  {
+    id: 'layout-controls',
+    label: 'Layout controls',
+    description:
+      'Customize Layout menu: show/hide and position the sidebar, secondary sidebar, panel, activity bar, title bar and status bar, plus shell layout edit mode.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'appearance.sidebarPosition',
+      'general.secondaryPanelEnabled',
+      'general.secondaryPanelLocation',
+      'general.secondarySidebarEnabled',
+      'general.secondarySidebarSide',
+      'general.pinnedPlacement',
+      'general.activityBarSide',
+      'appearance.statusbarVisible',
+      'workbench.secondarySideBarDefaultVisibility',
+      'window.customTitleBarVisibility',
+      'window.titleBarStyle',
+      'workbench.editor.showTabs',
+      'workbench.panel.alignment',
+    ],
+  },
+  {
+    id: 'edit-layout-button',
+    label: 'Edit layout button',
+    description: 'Opens shell layout edit mode.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'pinned-list',
+    label: 'Pinned panels',
+    description:
+      'Pinned apps. Placement setting chooses sidebar list, activity bar, floating dock or edge dock; non-sidebar placements render at their edge and this element shows a placeholder in edit mode.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'general.pinnedPlacement',
+      'general.activityBarSide',
+      'general.activityBarAlign',
+      'general.activityBarStartButton',
+      'general.activityBarLabels',
+      'workbench.activityBarCompact',
+      'general.pinnedDockPosition',
+      'general.pinnedDockAlign',
+      'general.pinnedDockOffset',
+      'general.pinnedDockSize',
+      'general.pinnedDockMagnification',
+      'general.pinnedDockMagnificationScale',
+      'general.pinnedDockMagnificationFalloff',
+      'general.pinnedDockAutoHide',
+      'general.pinnedDockAutoHideRevealDelay',
+      'general.pinnedDockAutoHideHideDelay',
+      'general.railOverflow',
+      'general.pinnedDockShowLabels',
+      'general.pinnedDockRunningIndicator',
+      'general.pinnedDockShowRecents',
+      'general.pinnedDockRecentsCount',
+      'general.pinnedDockSeparator',
+      'general.pinnedDockShowSettings',
+      'general.pinnedHoverPreview',
+      'general.pinnedHoverDelay',
+    ],
+  },
+  {
+    id: 'file-tree',
+    label: 'Sidebar section',
+    description:
+      'Sidebar lower section: Files / Source Control / GitHub / Outline / Search / Music, switched from its header dropdown.',
+    allowedRegions: ['sidebar'],
+    settingsKeys: [
+      'general.sidebarSection',
+      'appearance.sidebarPosition',
+      'appearance.sidebarWidth',
+    ],
+    defaultFlexGrow: 1,
+    defaultFlexShrink: 1,
+  },
+  {
+    id: 'git-status',
+    label: 'Git status',
+    description: 'Branch, ahead/behind and changed count.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'problems-status',
+    label: 'Problems count',
+    description: 'LSP errors and warnings across sessions; click opens the Problems panel.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'setup-status',
+    label: 'Setup status',
+    description: 'Setup checklist badge; click opens the checklist (setup.status).',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'sync-status',
+    label: 'Sync status',
+    description: 'Account sync state: saved, syncing, offline or conflict.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'db-health',
+    label: 'Database health',
+    description: 'API / database connection state.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'panel-status',
+    label: 'Panel status',
+    description:
+      'Status items contributed by the active panel (editor cursor, indentation, encoding, EOL, language). Right-click the status bar to toggle items.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'notifications-status',
+    label: 'Notifications bell',
+    description: 'Notification centre: recent toasts with unread count and do-not-disturb toggle.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.notificationsDoNotDisturb'],
+  },
+  {
+    id: 'music-status',
+    label: 'Music now playing',
+    description:
+      'Now-playing track with play/pause and next; click opens Music. Hidden until something plays.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'active-panel',
+    label: 'Active panel',
+    description: 'Active panel name and open panel count.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'app-version',
+    label: 'App version',
+    description:
+      'Dockflow version (from package.json). In the Dockflow title bar and VS Code status bar by default; click opens Settings.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.appVersionFormat'],
+  },
+  {
+    id: 'clock',
+    label: 'Clock',
+    description: 'Current time.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'separator',
+    label: 'Separator',
+    description: 'Divider line (vertical in bars, horizontal in sidebar).',
+    allowedRegions: ALL,
+    multi: true,
+  },
+  {
+    id: 'spacer',
+    label: 'Spacer (flex)',
+    description: 'Flexible empty space that pushes neighbours apart.',
+    allowedRegions: ALL,
+    multi: true,
+    defaultFlexGrow: 1,
+    defaultFlexShrink: 1,
+  },
+  ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
+    id: `chevron-${direction}`,
+    label: `Chevron ${direction}`,
+    description: `Placeable chevron pointing ${direction}; decorative by default (never collapses anything), inspector can assign an action (toggle sidebar / secondary areas).`,
+    allowedRegions: ALL,
+    multi: true,
+  })),
+  {
+    id: 'label',
+    label: 'Label',
+    description: 'Custom text label (editable in the inspector).',
+    allowedRegions: ALL,
+    multi: true,
+  },
+];
+
+export const SHELL_ELEMENT_MAP = new Map(SHELL_ELEMENTS.map((def) => [def.id, def]));
+
+export interface ShellLayoutSeed {
+  omnibarLocation?: string | undefined;
+  languageMenuLocation?: string | undefined;
+  settingsButtonLocation?: string | undefined;
+  /** 'statusbar' (default) | 'header' | 'sidebar' | 'hidden'. */
+  secondaryPanelToggleLocation?: string | undefined;
+  /** 'statusbar' (default) | 'header' | 'sidebar' | 'hidden'. */
+  secondarySidebarToggleLocation?: string | undefined;
+}

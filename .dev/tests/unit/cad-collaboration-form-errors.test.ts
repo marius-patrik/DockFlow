@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { cadCollaborationFormErrors } from '../../../packages/client/src/lib/cad/cad-collaboration-form-errors';
+import { cadCollaborationFormErrors } from '@dockflow/plugin-cad/functions/cad-collaboration-form-errors';
 
 const messages = {
   required: 'Enter a value.',

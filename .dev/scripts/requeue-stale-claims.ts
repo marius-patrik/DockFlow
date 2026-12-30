@@ -1,4 +1,4 @@
-import type { QueueState } from './land-queue-state';
+import type { QueueEntry, QueueState } from './land-queue-state';
 
 /** Requeue claims whose daemon died or stopped heartbeating. */
 export function requeueStaleClaims(

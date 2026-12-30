@@ -14,7 +14,7 @@ import {
   parseCadLength,
   searchCadLibrary,
   validateCustomProperties,
-} from '../../../packages/client/src/lib/cad/documents';
+} from '@dockflow/plugin-cad/functions/documents';
 
 function entry(partial: Partial<CadLibraryEntry>): CadLibraryEntry {
   return {

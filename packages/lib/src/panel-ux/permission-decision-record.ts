@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
 import { type PermissionScope, permissionOptionScope } from './permission-option-scope';
 
 /**

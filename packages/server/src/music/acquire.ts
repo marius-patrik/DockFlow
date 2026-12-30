@@ -5,10 +5,9 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { archiveSafety } from '@dockflow/plugin-music/functions/music-acquisition';
 import { TRPCError } from '@trpc/server';
 import { and, eq, like } from 'drizzle-orm';
-import { musicAcquisitions, musicTracks } from '../db/schema';
+import { classifyAcquisitionInput } from '../classify-acquisition-input';
 import { fetchUpstream } from '../fetch-upstream';
-import { classifyAcquisitionInput } from '../music-catalogue';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 import { aria2Path } from './aria2-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';

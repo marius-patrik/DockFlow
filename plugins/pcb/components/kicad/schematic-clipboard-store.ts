@@ -9,6 +9,9 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
  * key, adopted on first read), so one account on two servers keeps
  * two clipboard slots.
  */
+
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { parseClipboardText } from '../../functions/schematic-clipboard';
 
 const storageKey = (accountKey: string) => `dockflow-kicad-clipboard-${accountKey}`;

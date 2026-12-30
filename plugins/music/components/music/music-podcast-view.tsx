@@ -1,11 +1,4 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
-import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
-import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
-import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -22,9 +15,18 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { activeCueIndex, parseAccessibilityPrefs } from '../../functions/music-accessibility';
-import { episodeResumeSec } from '../../functions/music-podcast';
-import { getMusicHost } from '../music-host/get-music-host';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { activeCueIndex } from '@/lib/active-cue-index';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { episodeResumeSec } from '@/lib/episode-resume-sec';
+import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 import { MusicPodcastDepthSection } from './music-podcast-depth-view';
 
 export interface PlayableEpisode {

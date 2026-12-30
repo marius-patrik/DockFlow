@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatCurrency } from '@dockflow/lib/number-format/format-currency';
-import {
-  emptyThemeEditHistory,
-  recordThemeEdit,
-  redoThemeEdit,
-  undoThemeEdit,
-} from '@dockflow/plugin-appearance/functions/theme-var-editor/theme-edit-history';
-import { advanceChordCapture } from '@dockflow/plugin-preferences/functions/keybinding-conflict/advance-chord-capture';
+import { compareLocaleText } from '@dockflow/lib/locale-text/compare-locale-text';
 import { describeSessionDevice } from '../../../packages/client/src/lib/auth-form/describe-session-device';
 import { LATEST_WHATS_NEW_DATE } from '../../../packages/client/src/lib/help/latest-whats-new-date';
 import {
@@ -17,12 +10,19 @@ import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
 import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
+import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
+import { advanceChordCapture } from '../../../packages/lib/src/keybinding-conflict/advance-chord-capture';
+import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
 import {
   appendSettingsHistory,
   parseSettingsHistory,
-} from '../../../packages/client/src/lib/settings-history/settings-history';
-import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
-import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
+} from '../../../packages/lib/src/settings-history/settings-history';
+import {
+  emptyThemeEditHistory,
+  recordThemeEdit,
+  redoThemeEdit,
+  undoThemeEdit,
+} from '../../../plugins/appearance/functions/theme-edit-history';
 
 describe('numeric commit explanation (§15 never silent clamp)', () => {
   test('clamp to max is explained with entered and landed values', () => {

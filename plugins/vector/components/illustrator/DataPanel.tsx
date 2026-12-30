@@ -1,25 +1,27 @@
-import { Button } from '@dockflow/lib/components/ui/button';
-import {
-  ACTION_OPS,
-  applyDataSet,
-  captureDataSet,
-  createGraph,
-  exportActionSet,
-  exportVariablesXml,
-  importActionSet,
-  importVariablesXml,
-  parseGraphData,
-  playAction,
-  regenerateGraph,
-  runScript,
-} from '../../functions/illustrator/automation';
-import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
-import { newId, nodeBounds, normalizeDocument } from '../../functions/illustrator/model';
-import { attachToPlane, PERSPECTIVE_PRESETS } from '../../functions/illustrator/perspective';
-import { effectivePpi, TRACE_PRESETS } from '../../functions/illustrator/trace';
+import { Button } from '@/components/ui/button';
+import { applyDataSet } from '@/lib/illustrator/apply-data-set';
+import { attachToPlane } from '@/lib/illustrator/attach-to-plane';
+import { ACTION_OPS } from '@/lib/illustrator/automation';
+import { captureDataSet } from '@/lib/illustrator/capture-data-set';
+import { createGraph } from '@/lib/illustrator/create-graph';
+import { effectivePpi } from '@/lib/illustrator/effective-ppi';
+import { exportActionSet } from '@/lib/illustrator/export-action-set';
+import { exportVariablesXml } from '@/lib/illustrator/export-variables-xml';
+import { formatMeasure } from '@/lib/illustrator/format-measure';
+import { importActionSet } from '@/lib/illustrator/import-action-set';
+import { importVariablesXml } from '@/lib/illustrator/import-variables-xml';
+import { newId, nodeBounds, normalizeDocument } from '@/lib/illustrator/model';
+import { parseGraphData } from '@/lib/illustrator/parse-graph-data';
+import { PERSPECTIVE_PRESETS } from '@/lib/illustrator/perspective';
+import { playAction } from '@/lib/illustrator/play-action';
+import { regenerateGraph } from '@/lib/illustrator/regenerate-graph';
+import { runScript } from '@/lib/illustrator/run-script';
+import { TRACE_PRESETS } from '@/lib/illustrator/trace';
 import { type DataPanelProps, useDataPanel } from './data-panel-state';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
-import { useVectorPreferences } from './use-vector-preferences';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
+
 /**
  * Trace & Data panel (slice 8, parity §15/§18–§20): placed images +
  * links, image trace, perspective grid, measure/dimensions, variables

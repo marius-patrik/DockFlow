@@ -15,21 +15,9 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import {
-  blenderScenes,
-  cadDesigns,
-  diagrams,
-  docUpdates,
-  documentStates,
-  docVersions,
-  fileVersions,
-  illustratorDocuments,
-  mediaDerivatives,
-  nodes,
-  presentations,
-  searchChunks,
-  sheetWorkbooks,
-} from './db/schema';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
+import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, ne, sql } from 'drizzle-orm';
 import { nodePermissionCache } from './node-permissions';
 import { lockNodeSiblingScope } from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';

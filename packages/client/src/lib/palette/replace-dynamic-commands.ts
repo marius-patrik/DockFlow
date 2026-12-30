@@ -1,4 +1,5 @@
-import { type KeyCommand, registerCommand } from '@/lib/keybindings';
+import type { KeyCommand } from '@/lib/keybindings';
+import { registerCommand } from '@/lib/register-command';
 
 /**
  * Runtime-registered command groups (workspace tasks, workspace

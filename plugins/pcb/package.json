@@ -144,5 +144,97 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-i18next": "^18.0.5"
-  }
+  },
+  "exports": {
+    "./components/*": {
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
+    },
+    "./components/kicad/*": {
+      "default": "./components/kicad/*.tsx",
+      "types": "./components/kicad/*.tsx"
+    },
+    "./components/kicad/SchematicSymbolsSection/*": {
+      "default": "./components/kicad/SchematicSymbolsSection/*.tsx",
+      "types": "./components/kicad/SchematicSymbolsSection/*.tsx"
+    },
+    "./components/pcb-host/*": {
+      "default": "./components/pcb-host/*.ts",
+      "types": "./components/pcb-host/*.ts"
+    },
+    "./functions/*": {
+      "default": "./functions/*.ts",
+      "types": "./functions/*.ts"
+    },
+    "./functions/board/*": {
+      "default": "./functions/board/*.ts",
+      "types": "./functions/board/*.ts"
+    },
+    "./functions/board-graphics/*": {
+      "default": "./functions/board-graphics/*.ts",
+      "types": "./functions/board-graphics/*.ts"
+    },
+    "./functions/custom-rules/*": {
+      "default": "./functions/custom-rules/*.ts",
+      "types": "./functions/custom-rules/*.ts"
+    },
+    "./functions/customisation/*": {
+      "default": "./functions/customisation/*.ts",
+      "types": "./functions/customisation/*.ts"
+    },
+    "./functions/footprint-editor/*": {
+      "default": "./functions/footprint-editor/*.ts",
+      "types": "./functions/footprint-editor/*.ts"
+    },
+    "./functions/routing/*": {
+      "default": "./functions/routing/*.ts",
+      "types": "./functions/routing/*.ts"
+    },
+    "./functions/schematic/*": {
+      "default": "./functions/schematic/*.ts",
+      "types": "./functions/schematic/*.ts"
+    },
+    "./functions/schematic-editor/*": {
+      "default": "./functions/schematic-editor/*.ts",
+      "types": "./functions/schematic-editor/*.ts"
+    },
+    "./functions/schematic-graphics/*": {
+      "default": "./functions/schematic-graphics/*.ts",
+      "types": "./functions/schematic-graphics/*.ts"
+    },
+    "./functions/schematic-hierarchy/*": {
+      "default": "./functions/schematic-hierarchy/*.ts",
+      "types": "./functions/schematic-hierarchy/*.ts"
+    },
+    "./functions/spice/*": {
+      "default": "./functions/spice/*.ts",
+      "types": "./functions/spice/*.ts"
+    },
+    "./functions/symbol-editor/*": {
+      "default": "./functions/symbol-editor/*.ts",
+      "types": "./functions/symbol-editor/*.ts"
+    },
+    "./functions/symbol-library/*": {
+      "default": "./functions/symbol-library/*.ts",
+      "types": "./functions/symbol-library/*.ts"
+    },
+    "./functions/view3d/*": {
+      "default": "./functions/view3d/*.ts",
+      "types": "./functions/view3d/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "license": "AGPL-3.0-only",
+  "name": "@dockflow/plugin-pcb",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.1.6241"
 }

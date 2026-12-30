@@ -1,18 +1,14 @@
-import { matchesCriteria } from './sheet-criteria';
+import { div0 } from './div0';
+import { erf } from './erf';
+import { fmtCx } from './fmt-cx';
+import { matchesCriteria } from './matches-criteria';
+import { mean } from './mean';
+import { n } from './n';
+import { nums } from './nums';
+import { parseCx } from './parse-cx';
 import { FormulaError } from './sheet-formula-parser';
-import {
-  CONVERT,
-  div0,
-  type ExtendedFunctionArgs,
-  erf,
-  type FnValue,
-  fmtCx,
-  mean,
-  n,
-  nums,
-  parseCx,
-  text,
-} from './sheet-functions-shared';
+import { CONVERT, type ExtendedFunctionArgs, type FnValue } from './sheet-functions-shared';
+import { text } from './text';
 
 /** Financial, engineering, information and database functions. */
 export function evaluateFinancialFunction(args: ExtendedFunctionArgs): FnValue | undefined {

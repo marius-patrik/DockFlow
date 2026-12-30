@@ -1,4 +1,4 @@
-import type { ProbeInput } from '../../packages/lib/src/geometry-probe/probe-types';
+import type { ProbeInput } from '../../packages/client/src/lib/geometry-probe/probe-types';
 import type { Page } from './geometry-probe-headless';
 import { collectInputInPage } from './geometry-probe-headless-collect-input-in-page';
 

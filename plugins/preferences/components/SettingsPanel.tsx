@@ -6,65 +6,37 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { loadSettingsHistory } from '@dockflow/lib/settings-history/settings-history-store';
 import type { SettingsSurface } from '@dockflow/lib/settings-surface';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import type { SettingsValues } from '@/lib/settings';
+import { KeybindingsEditor } from './KeybindingsEditor';
+import { PinnedPanelsEditor } from './PinnedPanelsEditor';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
-import { PluginsSettings } from './SettingsPanel/lazy-editors';
-import { useSettingsPanel } from './SettingsPanel/use-settings-panel';
-import { KeybindingsEditor } from './settings/KeybindingsEditor';
-import { PinnedPanelsEditor } from './settings/PinnedPanelsEditor';
-import { SettingsDialogs } from './settings/SettingsDialogs';
-import { SettingsForm } from './settings/SettingsForm';
-import { SettingsHistoryView } from './settings/SettingsHistoryView';
-import { SettingsNav } from './settings/SettingsNav';
-import { WindowRulesEditor } from './settings/WindowRulesEditor';
+import { SettingsDialogs } from './SettingsDialogs';
+import { SettingsForm } from './SettingsForm';
+import { SettingsHistoryView } from './SettingsHistoryView';
+import { SettingsNav } from './SettingsNav';
+import {
+  ContextMenuEditor,
+  LanguageServersSettings,
+  PluginsSettings,
+  ProfileStackEditor,
+  ThemeEditor,
+  useSettingsPanel,
+} from './use-settings-panel';
+import { WindowRulesEditor } from './WindowRulesEditor';
 
-const _JsonValuesView = lazy(async () => {
-  const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
-    import('@monaco-editor/react'),
-    import('@dockflow/plugin-code/functions/monaco'),
-  ]);
-  return {
-    default: function JsonValuesView({ values }: { values: SettingsValues }) {
-      const monacoTheme = useMonacoTheme();
-      const monacoOptions = useMonacoOptions({ readOnly: true });
-      return (
-        <Editor
-          language="json"
-          theme={monacoTheme}
-          value={JSON.stringify(values, null, 2)}
-          options={monacoOptions}
-        />
-      );
-    },
-  };
-});
+const JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
 
-const _HostAccessAdmin = lazy(() =>
-  import('@/components/HostAccessAdmin').then((module) => ({
-    default: module.HostAccessAdmin,
-  })),
-);
+const HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
 
-const _AccountErasure = lazy(() =>
-  import('@/components/AccountErasure').then((module) => ({
-    default: module.AccountErasure,
-  })),
-);
+const AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
 
-const _WorkspaceInvites = lazy(() =>
-  import('@/components/WorkspaceInvites').then((module) => ({
-    default: module.WorkspaceInvites,
-  })),
-);
+const WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
 
-const _RemoteServerSettings = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((module) => ({
-    default: module.RemoteServerSettings,
-  })),
-);
+const RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
 
 function ViewFallback({ label }: { label: string }) {
   return <PanelLoading label={label} />;
@@ -156,7 +128,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
               size="sm"
               variant="outline"
               className="mt-2"
-              onClick={() => host.setAuthDialogOpen(true)}
+              onClick={() => getShellHost().openAuthDialog()}
             >
               {t('signIn', { defaultValue: 'Sign in' })}
             </Button>

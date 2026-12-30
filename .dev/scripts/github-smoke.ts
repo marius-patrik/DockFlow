@@ -6,6 +6,7 @@ import {
   openSealedGitHubSecret,
   sealGitHubSecret,
 } from '../../packages/server/src/github-sealed-box';
+import { gitHubRouteUrl, parseGitHubUrl } from '../../plugins/forge/functions/github-route';
 
 /** Read a module plus its god-file split parts (foo.tsx + foo/part-*). */
 async function readSourceText(rel: string): Promise<string> {
@@ -102,8 +103,8 @@ check(
 check(
   'no external window.open in GitHub surfaces',
   await readSources([
-    '../../packages/client/src/components/GitHubBrowser.tsx',
-    '../../packages/client/src/panels/GitHubPanel.tsx',
+    '../../plugins/forge/components/GitHubBrowser.tsx',
+    '../../plugins/forge/components/GitHubPanel.tsx',
   ]).then((sources) => sources.every((source) => !source.includes('window.open'))),
 );
 
@@ -346,7 +347,7 @@ check(
   await readSources([
     '../../packages/server/src/github-code.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/code.tsx',
+    '../../plugins/forge/components/github/code.tsx',
   ]).then(
     ([code, trpc, ui]) =>
       [
@@ -369,7 +370,7 @@ check(
   await readSources([
     '../../packages/server/src/github-search-notifications.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/search-notifications.tsx',
+    '../../plugins/forge/components/github/search-notifications.tsx',
     '../../packages/client/src/components/PinnedApps.tsx',
   ]).then(
     ([server, trpc, ui, pinned]) =>
@@ -397,7 +398,7 @@ check(
   await readSources([
     '../../packages/server/src/github-account.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/account.tsx',
+    '../../plugins/forge/components/github/account.tsx',
   ]).then(
     ([server, trpc, ui]) =>
       [
@@ -423,8 +424,8 @@ check(
   await readSources([
     '../../packages/server/src/github-projects.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/projects.tsx',
-    '../../packages/client/src/components/github/project-list.tsx',
+    '../../plugins/forge/components/github/projects.tsx',
+    '../../plugins/forge/components/github/project-list.tsx',
   ]).then(
     ([server, trpc, ui, list]) =>
       [
@@ -467,9 +468,9 @@ check(
   await readSources([
     '../../packages/server/src/github-security.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/security.tsx',
-    '../../packages/client/src/components/github/security-sections.tsx',
-    '../../packages/client/src/components/github/security-dependencies.tsx',
+    '../../plugins/forge/components/github/security.tsx',
+    '../../plugins/forge/components/github/security-sections.tsx',
+    '../../plugins/forge/components/github/security-dependencies.tsx',
   ]).then(
     ([server, trpc, ui, sections, dependencies]) =>
       [
@@ -501,9 +502,9 @@ check(
   await readSources([
     '../../packages/server/src/github-insights.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/insights.tsx',
-    '../../packages/client/src/components/github/packages.tsx',
-    '../../packages/client/src/components/github/repo-detail.tsx',
+    '../../plugins/forge/components/github/insights.tsx',
+    '../../plugins/forge/components/github/packages.tsx',
+    '../../plugins/forge/components/github/repo-detail.tsx',
   ]).then(
     ([server, trpc, insights, packages, detail]) =>
       [
@@ -540,9 +541,9 @@ check(
   await readSources([
     '../../packages/server/src/github-thread-discovery.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/thread-discovery.tsx',
-    '../../packages/client/src/components/github/repo-detail.tsx',
-    '../../packages/lib/src/github-thread-discovery.ts',
+    '../../plugins/forge/components/github/thread-discovery.tsx',
+    '../../plugins/forge/components/github/repo-detail.tsx',
+    '../../plugins/forge/functions/github-thread-discovery.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       ['githubThreadSearch', 'githubTemplates'].every((name) => server!.includes(name)) &&
@@ -561,9 +562,9 @@ check(
   await readSources([
     '../../packages/server/src/github-pr-readiness.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/pr-readiness.tsx',
-    '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/lib/src/github-pr-readiness.ts',
+    '../../plugins/forge/components/github/pr-readiness.tsx',
+    '../../plugins/forge/components/github/thread-detail.tsx',
+    '../../plugins/forge/functions/github-pr-readiness.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       [
@@ -589,10 +590,10 @@ check(
   await readSources([
     '../../packages/server/src/github-issue-relations.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/issue-relations.tsx',
-    '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/client/src/components/github/shared.tsx',
-    '../../packages/lib/src/github-issue-relations.ts',
+    '../../plugins/forge/components/github/issue-relations.tsx',
+    '../../plugins/forge/components/github/thread-detail.tsx',
+    '../../plugins/forge/components/github/shared.tsx',
+    '../../plugins/forge/functions/github-issue-relations.ts',
   ]).then(
     ([server, trpc, ui, detail, shared, lib]) =>
       [
@@ -620,9 +621,11 @@ check(
     '../../packages/lib/src/github-shell.ts',
     '../../packages/client/src/components/GitHubBrowser.tsx',
     '../../packages/client/src/components/GitHubBrowser/use-github-browser.tsx',
+    '../../plugins/forge/functions/github-shell.ts',
+    '../../plugins/forge/components/GitHubBrowser.tsx',
     '../../packages/client/src/components/ContextProducers.tsx',
-    '../../packages/client/src/components/github/repo-detail.tsx',
-    '../../packages/client/src/panels/GitHubPanel.tsx',
+    '../../plugins/forge/components/github/repo-detail.tsx',
+    '../../plugins/forge/components/GitHubPanel.tsx',
   ]).then(
     ([lib, browser, hook, producers, detail, panel]) =>
       lib!.includes('pushRouteHistory') &&
@@ -643,11 +646,11 @@ check(
 check(
   'slice 18 repo-home completion wired',
   await readSources([
-    '../../packages/lib/src/github-repo-home.ts',
+    '../../plugins/forge/functions/github-repo-home.ts',
     '../../packages/server/src/github-code.ts',
-    '../../packages/client/src/components/github/code.tsx',
-    '../../packages/client/src/components/github/repo-home.tsx',
-    '../../packages/lib/src/github-route.ts',
+    '../../plugins/forge/components/github/code.tsx',
+    '../../plugins/forge/components/github/repo-home.tsx',
+    '../../plugins/forge/functions/github-route.ts',
   ]).then(
     ([lib, server, code, home, route]) =>
       lib!.includes('parseGeoJson') &&
@@ -669,12 +672,12 @@ check(
 check(
   'slice 19 actions completion wired',
   await readSources([
-    '../../packages/lib/src/github-actions.ts',
+    '../../plugins/forge/functions/github-actions.ts',
     '../../packages/server/src/github-actions-extra.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/workflow-file.tsx',
-    '../../packages/client/src/components/github/actions.tsx',
-    '../../packages/client/src/components/github/releases.tsx',
+    '../../plugins/forge/components/github/workflow-file.tsx',
+    '../../plugins/forge/components/github/actions.tsx',
+    '../../plugins/forge/components/github/releases.tsx',
   ]).then(
     ([lib, server, trpc, ui, actions, releases]) =>
       lib!.includes('STARTER_WORKFLOWS') &&
@@ -697,12 +700,12 @@ check(
 check(
   'slice 20 PR diff completion wired',
   await readSources([
-    '../../packages/lib/src/github-diff.ts',
+    '../../plugins/forge/functions/github-diff.ts',
     '../../packages/server/src/github-pr-files.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/pr-files.tsx',
-    '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/client/src/components/github/thread-meta.tsx',
+    '../../plugins/forge/components/github/pr-files.tsx',
+    '../../plugins/forge/components/github/thread-detail.tsx',
+    '../../plugins/forge/components/github/thread-meta.tsx',
   ]).then(
     ([lib, server, trpc, ui, detail, meta]) =>
       lib!.includes('splitRows') &&
@@ -725,11 +728,11 @@ check(
 check(
   'slice 21 org settings wired',
   await readSources([
-    '../../packages/lib/src/github-org-settings.ts',
+    '../../plugins/forge/functions/github-org-settings.ts',
     '../../packages/server/src/github-org-settings.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/org-settings.tsx',
-    '../../packages/client/src/components/github/orgs.tsx',
+    '../../plugins/forge/components/github/org-settings.tsx',
+    '../../plugins/forge/components/github/orgs.tsx',
   ]).then(
     ([lib, server, trpc, ui, orgs]) =>
       lib!.includes('ORG_PRIVILEGE_FIELDS') &&
@@ -748,15 +751,15 @@ check(
 check(
   'slice 22 wiki wired',
   await readSources([
-    '../../packages/lib/src/github-wiki.ts',
+    '../../plugins/forge/functions/github-wiki.ts',
     '../../packages/server/src/github-wiki.ts',
     '../../packages/server/src/github-wiki/wiki-read-procedures.ts',
     '../../packages/server/src/github-wiki/wiki-write-procedures.ts',
     '../../packages/server/src/github-wiki/run-wiki-git.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/wiki.tsx',
-    '../../packages/client/src/components/github/repo-detail.tsx',
-    '../../packages/lib/src/github-route.ts',
+    '../../plugins/forge/components/github/wiki.tsx',
+    '../../plugins/forge/components/github/repo-detail.tsx',
+    '../../plugins/forge/functions/github-route.ts',
   ]).then(
     ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
       lib!.includes('rewriteWikiLinks') &&
@@ -775,12 +778,12 @@ check(
 check(
   'slice 23 discovery wired',
   await readSources([
-    '../../packages/lib/src/github-discovery.ts',
+    '../../plugins/forge/functions/github-discovery.ts',
     '../../packages/server/src/github-discovery.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/explore.tsx',
-    '../../packages/client/src/components/GitHubBrowser.tsx',
-    '../../packages/lib/src/github-route.ts',
+    '../../plugins/forge/components/github/explore.tsx',
+    '../../plugins/forge/components/GitHubBrowser.tsx',
+    '../../plugins/forge/functions/github-route.ts',
   ]).then(
     ([lib, server, trpc, ui, browser, route]) =>
       lib!.includes('trendingQuery') &&
@@ -800,11 +803,11 @@ check(
 check(
   'slice 24 commit ops wired',
   await readSources([
-    '../../packages/lib/src/github-commit-ops.ts',
+    '../../plugins/forge/functions/github-commit-ops.ts',
     '../../packages/server/src/github-commit-ops.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/refs.tsx',
-    '../../packages/client/src/components/github/repo-detail.tsx',
+    '../../plugins/forge/components/github/refs.tsx',
+    '../../plugins/forge/components/github/repo-detail.tsx',
   ]).then(
     ([lib, server, trpc, ui, detail]) =>
       lib!.includes('cherryPickGuidance') &&
@@ -823,11 +826,11 @@ check(
 check(
   'slice 25 enterprise hostname wired',
   await readSources([
-    '../../packages/lib/src/github-enterprise.ts',
+    '../../plugins/forge/functions/github-enterprise.ts',
     '../../packages/server/src/github-auth.ts',
     '../../packages/server/src/github/github-client.ts',
-    '../../packages/client/src/components/GitHubConnectDialog.tsx',
-    '../../packages/server/src/db/github-auth-schema.ts',
+    '../../plugins/forge/components/GitHubConnectDialog.tsx',
+    '../../packages/client/src/db/github-auth-schema.ts',
   ]).then(
     ([lib, auth, server, ui, schema]) =>
       lib!.includes('normalizeGithubHostname') &&
@@ -843,11 +846,11 @@ check(
 check(
   'slice 26 codespaces + copilot wired',
   await readSources([
-    '../../packages/lib/src/github-codespaces-copilot.ts',
+    '../../plugins/forge/functions/github-codespaces-copilot.ts',
     '../../packages/server/src/github-codespaces.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/codespaces-copilot.tsx',
-    '../../packages/client/src/components/github/account.tsx',
+    '../../plugins/forge/components/github/codespaces-copilot.tsx',
+    '../../plugins/forge/components/github/account.tsx',
   ]).then(
     ([lib, server, trpc, ui, account]) =>
       lib!.includes('validateCreateCodespace') &&
@@ -866,10 +869,10 @@ check(
 check(
   'slice 28 i18n deep surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/explore.tsx',
-    '../../packages/client/src/components/github/wiki.tsx',
-    '../../packages/client/src/components/github/discussions.tsx',
-    '../../packages/client/src/components/github/gists.tsx',
+    '../../plugins/forge/components/github/explore.tsx',
+    '../../plugins/forge/components/github/wiki.tsx',
+    '../../plugins/forge/components/github/discussions.tsx',
+    '../../plugins/forge/components/github/gists.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -888,8 +891,8 @@ check(
 check(
   'slice 29 i18n thread surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/client/src/components/github/thread-meta.tsx',
+    '../../plugins/forge/components/github/thread-detail.tsx',
+    '../../plugins/forge/components/github/thread-meta.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -908,8 +911,8 @@ check(
 check(
   'slice 30 i18n actions surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/actions.tsx',
-    '../../packages/client/src/components/github/workflow-file.tsx',
+    '../../plugins/forge/components/github/actions.tsx',
+    '../../plugins/forge/components/github/workflow-file.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -928,9 +931,9 @@ check(
 check(
   'slice 31 i18n security surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/security.tsx',
-    '../../packages/client/src/components/github/security-sections.tsx',
-    '../../packages/client/src/components/github/security-dependencies.tsx',
+    '../../plugins/forge/components/github/security.tsx',
+    '../../plugins/forge/components/github/security-sections.tsx',
+    '../../plugins/forge/components/github/security-dependencies.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -951,9 +954,9 @@ check(
 check(
   'slice 32 i18n insights/packages/releases surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/insights.tsx',
-    '../../packages/client/src/components/github/packages.tsx',
-    '../../packages/client/src/components/github/releases.tsx',
+    '../../plugins/forge/components/github/insights.tsx',
+    '../../plugins/forge/components/github/packages.tsx',
+    '../../plugins/forge/components/github/releases.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -974,8 +977,8 @@ check(
 check(
   'slice 33 i18n codespaces/copilot/connect surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/codespaces-copilot.tsx',
-    '../../packages/client/src/components/GitHubConnectDialog.tsx',
+    '../../plugins/forge/components/github/codespaces-copilot.tsx',
+    '../../plugins/forge/components/GitHubConnectDialog.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -995,9 +998,9 @@ check(
 check(
   'slice 34 i18n relations/readiness/prFiles surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/issue-relations.tsx',
-    '../../packages/client/src/components/github/pr-readiness.tsx',
-    '../../packages/client/src/components/github/pr-files.tsx',
+    '../../plugins/forge/components/github/issue-relations.tsx',
+    '../../plugins/forge/components/github/pr-readiness.tsx',
+    '../../plugins/forge/components/github/pr-files.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1018,8 +1021,8 @@ check(
 check(
   'slice 35 i18n code/refs surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/code.tsx',
-    '../../packages/client/src/components/github/refs.tsx',
+    '../../plugins/forge/components/github/code.tsx',
+    '../../plugins/forge/components/github/refs.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1039,8 +1042,8 @@ check(
 check(
   'slice 36 i18n search/inbox/account surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/search-notifications.tsx',
-    '../../packages/client/src/components/github/account.tsx',
+    '../../plugins/forge/components/github/search-notifications.tsx',
+    '../../plugins/forge/components/github/account.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1060,9 +1063,9 @@ check(
 check(
   'slice 37 i18n projects surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/projects.tsx',
-    '../../packages/client/src/components/github/project-list.tsx',
-    '../../packages/client/src/components/github/project-items.tsx',
+    '../../plugins/forge/components/github/projects.tsx',
+    '../../plugins/forge/components/github/project-list.tsx',
+    '../../plugins/forge/components/github/project-items.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1082,9 +1085,9 @@ check(
 check(
   'slice 38 i18n settings/admin surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/settings.tsx',
-    '../../packages/client/src/components/github/settings-actions.tsx',
-    '../../packages/client/src/components/github/settings-more.tsx',
+    '../../plugins/forge/components/github/settings.tsx',
+    '../../plugins/forge/components/github/settings-actions.tsx',
+    '../../plugins/forge/components/github/settings-more.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1105,8 +1108,8 @@ check(
 check(
   'slice 39 i18n orgs surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/orgs.tsx',
-    '../../packages/client/src/components/github/org-settings.tsx',
+    '../../plugins/forge/components/github/orgs.tsx',
+    '../../plugins/forge/components/github/org-settings.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1125,10 +1128,10 @@ check(
 check(
   'slice 40 i18n remaining chrome surfaces wired',
   await readSources([
-    '../../packages/client/src/components/github/repo-home.tsx',
-    '../../packages/client/src/components/github/social.tsx',
-    '../../packages/client/src/components/github/repo-detail.tsx',
-    '../../packages/client/src/components/github/thread-discovery.tsx',
+    '../../plugins/forge/components/github/repo-home.tsx',
+    '../../plugins/forge/components/github/social.tsx',
+    '../../plugins/forge/components/github/repo-detail.tsx',
+    '../../plugins/forge/components/github/thread-discovery.tsx',
     '../../packages/client/src/i18n/en.ts',
     '../../packages/client/src/i18n/cs.ts',
     '../../packages/client/src/i18n/sk.ts',
@@ -1153,10 +1156,10 @@ check(
     gitHubRouteUrl({ kind: 'issue', repo: 'a/b', number: 42 }, 'github.example.com') ===
       'https://github.example.com/a/b/issues/42' &&
     (await readSources([
-      '../../packages/client/src/components/GitHubBrowser.tsx',
-      '../../packages/client/src/panels/GitHubPanel.tsx',
-      '../../packages/client/src/components/github/code.tsx',
-      '../../packages/client/src/components/github/repo-home.tsx',
+      '../../plugins/forge/components/GitHubBrowser.tsx',
+      '../../plugins/forge/components/GitHubPanel.tsx',
+      '../../plugins/forge/components/github/code.tsx',
+      '../../plugins/forge/components/github/repo-home.tsx',
     ]).then(
       ([browser, panel, code, home]) =>
         browser!.includes('githubAuth.data?.hostname') &&
@@ -1171,7 +1174,7 @@ check(
   await readSources([
     '../../packages/server/src/github-discussions.ts',
     '../../packages/server/src/trpc.ts',
-    '../../packages/client/src/components/github/discussions.tsx',
+    '../../plugins/forge/components/github/discussions.tsx',
     '../../packages/server/src/github/discussion-procedures.ts',
   ]).then(
     ([server, trpc, ui, github]) =>
@@ -1190,8 +1193,8 @@ check(
     '../../packages/server/src/github-review-threads.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/server/src/github/review-procedures.ts',
-    '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/lib/src/github-review-threads.ts',
+    '../../plugins/forge/components/github/thread-detail.tsx',
+    '../../plugins/forge/functions/github-review-threads.ts',
   ]).then(
     ([server, trpc, github, ui, lib]) =>
       server!.includes('unresolveReviewThread') &&
@@ -1209,8 +1212,8 @@ check(
   'slice 44 dependabot fix PR wired',
   await readSources([
     '../../packages/server/src/github-security.ts',
-    '../../packages/client/src/components/github/security.tsx',
-    '../../packages/lib/src/github-dependabot-fix.ts',
+    '../../plugins/forge/components/github/security.tsx',
+    '../../plugins/forge/functions/github-dependabot-fix.ts',
   ]).then(
     ([server, ui, lib]) =>
       server!.includes('githubDependabotCreateFixPr') &&
@@ -1225,7 +1228,7 @@ check(
   await readSources([
     '../../packages/server/src/github-discussions.ts',
     '../../packages/server/src/github/discussion-procedures.ts',
-    '../../packages/client/src/components/github/discussions.tsx',
+    '../../plugins/forge/components/github/discussions.tsx',
   ]).then(
     ([server, github, ui]) =>
       server!.includes('githubUpdateDiscussionComment') &&
@@ -1242,8 +1245,8 @@ check(
   await readSources([
     '../../packages/server/src/github-review-threads.ts',
     '../../packages/server/src/github/review-procedures.ts',
-    '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/lib/src/github-review-threads.ts',
+    '../../plugins/forge/components/github/thread-detail.tsx',
+    '../../plugins/forge/functions/github-review-threads.ts',
   ]).then(
     ([server, github, ui, lib]) =>
       server!.includes('githubUpdateReviewComment') &&
@@ -1265,8 +1268,8 @@ check(
     '../../packages/server/src/github-minimized-states.ts',
     '../../packages/server/src/github/review-procedures.ts',
     '../../packages/server/src/github/discussion-procedures.ts',
-    '../../packages/client/src/components/github/comment-minimize.tsx',
-    '../../packages/lib/src/github-comment-minimize.ts',
+    '../../plugins/forge/components/github/comment-minimize.tsx',
+    '../../plugins/forge/functions/github-comment-minimize.ts',
   ]).then(
     ([server, states, github, discussion, ui, lib]) =>
       server!.includes('githubMinimizeComment') &&

@@ -18,7 +18,7 @@ import {
   thesaurusLookup,
   visibleRevisions,
   wordCountStats,
-} from '../../../packages/client/src/lib/document/review';
+} from '@dockflow/plugin-document/functions/review';
 
 describe('document review', () => {
   test('word count stats with footnotes toggle', () => {

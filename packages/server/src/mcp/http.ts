@@ -1,10 +1,10 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createMcpHandler } from '@modelcontextprotocol/server';
-import { getAuth } from '../auth';
+import { getAuth } from '../get-auth';
 import type { Context } from '../procedure';
 import { resolveRequestId, withRequestIdHeader } from '../request-id';
 import { createDockflowMcpServer } from './create-mcp-server';
-import { ownerSessionForBearer } from './owner-session';
+import { ownerSessionForBearer } from './owner-session-for-bearer';
 
 /**
  * POST /api/mcp — Streamable HTTP MCP endpoint. Auth is the Better

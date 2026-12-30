@@ -1,37 +1,13 @@
-/**
- * Manufacturing outputs completion (slice 15, .agents/notes/plans/kicad-editor.md
- * §9): fab preset packs, IPC-2581, ODB++ archive structure, per-layer
- * vector plots (SVG/DXF/HPGL/PostScript/PDF), assembly + fabrication
- * drawings, named job sets, variant bundles with DNP reports, and the
- * interactive HTML BOM. Pure functions over the board/schematic models;
- * the server zips and downloads through `kicad.output.*` (auto-MCP).
- */
-import { type Board, padPosition } from './board';
-import {
-  boardBounds,
-  boardFingerprint,
-  bomFile,
-  type OutputFile,
-  plotDrill,
-  plotGerbers,
-  positionFile,
-  preflight,
-} from './manufacturing';
-import { assemblyDrawing, fabricationDrawing, plotLayer } from './manufacturing-plots';
-import type { Schematic } from './schematic';
+import type { OutputFile } from './manufacturing';
+import type { preflight } from './preflight';
 
-export { assemblyDrawing, fabricationDrawing, plotLayer } from './manufacturing-plots';
-
-const esc = (value: string) =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-const f3 = (value: number) => Number(value.toFixed(3)).toString();
+export { assemblyDrawing } from './assembly-drawing';
+export { fabricationDrawing } from './fabrication-drawing';
+export { plotLayer } from './plot-layer';
 
 // --- Fab preset packs ---------------------------------------------------------
 export type FabPresetId = 'kicad' | 'jlcpcb' | 'pcbway' | 'aisler' | 'eurocircuits';
+
 export interface FabPreset {
   id: FabPresetId;
   name: string;
@@ -42,6 +18,7 @@ export interface FabPreset {
   positionName: string;
   separateDrill: boolean;
 }
+
 export const FAB_PRESETS: FabPreset[] = [
   {
     id: 'kicad',
@@ -325,12 +302,14 @@ ${bom}
 // --- Job sets + variant bundles -------------------------------------------------
 export type JobKind =
   'fab' | 'assembly' | 'drawings' | 'ipc2581' | 'odb' | 'plots' | 'bom' | 'ibom';
+
 export interface OutputJob {
   name: string;
   kinds: JobKind[];
   preset?: FabPresetId | undefined;
   directory?: string | undefined;
 }
+
 export const BUILTIN_JOBS: OutputJob[] = [
   { name: 'Fabrication (JLCPCB)', kinds: ['fab'], preset: 'jlcpcb', directory: 'fab' },
   { name: 'Fabrication (KiCad)', kinds: ['fab'], preset: 'kicad', directory: 'fab' },
@@ -342,6 +321,7 @@ export const BUILTIN_JOBS: OutputJob[] = [
     directory: 'release',
   },
 ];
+
 export interface JobResult {
   name: string;
   files: OutputFile[];

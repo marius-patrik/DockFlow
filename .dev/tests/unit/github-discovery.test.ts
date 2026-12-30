@@ -22,7 +22,7 @@ import {
   trendingQuery,
   validatePinnedSelection,
   validateSocialPreviewImage,
-} from '@dockflow/lib/github-discovery';
+} from '../../../plugins/forge/functions/github-discovery';
 
 describe('github discovery', () => {
   test('trending query windows + language', () => {

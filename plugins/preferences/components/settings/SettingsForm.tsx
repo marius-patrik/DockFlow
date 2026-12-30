@@ -4,9 +4,9 @@ import { FieldGroup, FieldLegend, FieldSet } from '@dockflow/lib/components/ui/f
 import { Separator } from '@dockflow/lib/components/ui/separator';
 import { useContextActions } from '@dockflow/lib/context-target';
 import type { SettingsValues } from '@dockflow/lib/settings';
+import { buildSettingContextActions } from '@dockflow/lib/settings/build-setting-context-actions';
 import type { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import { useTranslation } from 'react-i18next';
-import { buildSettingContextActions } from '../../functions/build-setting-context-actions';
 import { EditorSettingsPreview } from './EditorSettingsPreview';
 import { SettingFieldControl } from './SettingFieldControl';
 

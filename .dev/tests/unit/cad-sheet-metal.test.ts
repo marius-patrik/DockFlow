@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   bendAllowance,
   bendAllowanceTable,
@@ -6,8 +7,7 @@ import {
   DEFAULT_SHEET_METAL_RULE,
   nestFlatPattern,
   sheetMetalFlatPattern,
-} from '../../../packages/client/src/lib/cad/sheet-metal';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/sheet-metal';
 
 const tray: CadDesign = {
   version: 1,

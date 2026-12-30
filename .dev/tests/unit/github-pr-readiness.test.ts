@@ -9,7 +9,7 @@ import {
   parseCodeowners,
   reviewState,
   summariseAnnotations,
-} from '@dockflow/lib/github-pr-readiness';
+} from '../../../plugins/forge/functions/github-pr-readiness';
 
 describe('parseCodeowners', () => {
   test('drops comments and blanks, keeps users teams and emails', () => {

@@ -3,7 +3,7 @@ import type {
   DecryptedItem,
   VaultItemRecord,
   VaultRecord,
-} from '../../../packages/client/src/lib/keychain-types';
+} from '@dockflow/plugin-keychain/functions/keychain-types';
 import {
   parseBitwardenJson,
   parseCsv,
@@ -11,7 +11,7 @@ import {
   parseImport,
   toPlaintextCsv,
   useVaultStore,
-} from '../../../packages/client/src/lib/keychain-vault';
+} from '@dockflow/plugin-keychain/functions/keychain-vault';
 
 function resetStore() {
   useVaultStore.setState({

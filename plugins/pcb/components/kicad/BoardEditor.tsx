@@ -4,7 +4,31 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { ctxAttrs } from '@dockflow/lib/context-target';
 import { instantiateFootprint, netName, parseBoard } from '../../functions/board';
 import { cycleSelection } from '../../functions/customisation';
-import { dragFootprintTo } from '../../functions/placement';
+import {
+  placeVia,
+  routePath,
+  routingCollisions,
+  shoveTracks,
+  tracksFromPath,
+  walkAroundPath,
+} from '@dockflow/plugin-pcb/functions/routing';
+import { newUuid } from '@dockflow/plugin-pcb/functions/schematic';
+import { BoardNavigationSection } from '@/components/kicad/BoardNavigationSection';
+import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
+import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
+import { GraphicsSection } from '@/components/kicad/GraphicsSection';
+import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection';
+import { PlacementSection } from '@/components/kicad/PlacementSection';
+import { RoutingSection } from '@/components/kicad/RoutingSection';
+import { ZonesSection } from '@/components/kicad/ZonesSection';
+import { PanelSidebar } from '@/components/PanelSidebar';
+import { PanelEmpty } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ctxAttrs } from '@/lib/context-target';
+import { instantiateFootprint, netName, parseBoard } from '@/lib/kicad/board';
+import { cycleSelection } from '@/lib/kicad/customisation';
+import { dragFootprintTo } from '@/lib/kicad/placement';
 import {
   deleteRoutingItems,
   placeVia,
@@ -14,7 +38,8 @@ import {
   trackChain,
   tracksFromPath,
   walkAroundPath,
-} from '../../functions/routing';
+} from '@/lib/kicad/routing';
+import { newUuid } from '@/lib/kicad/schematic';
 import { newUuid } from '../../functions/schematic';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 import { BoardNavigationSection } from './BoardNavigationSection';

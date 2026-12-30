@@ -12,7 +12,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import * as React from 'react';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { focusFormField } from '@/components/focus-form-field';
+import { RequiredMark } from '@/components/required-mark';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';

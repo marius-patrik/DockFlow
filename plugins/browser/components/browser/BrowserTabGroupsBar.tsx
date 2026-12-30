@@ -1,10 +1,10 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { useTranslation } from 'react-i18next';
 import type {
   BrowserTabGroup,
   BrowserTabGroupColor,
-} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
-import { useTranslation } from 'react-i18next';
+} from '../../functions/browser-tab-groups/browser-tab-group';
 
 const TAB_GROUP_COLOR_HEX: Record<BrowserTabGroupColor, string> = {
   grey: '#6b7280',

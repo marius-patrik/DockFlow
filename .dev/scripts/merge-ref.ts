@@ -36,19 +36,13 @@ async function canonicalisePlan(dir: string): Promise<void> {
  * aborts the merge so the tree is exactly as before.
  */
 export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> {
-  const renumber = await migrationRenumberPlanFor(dir, 'HEAD', ref);
-  const merge = await git(
-    renumber ? ['merge', '--no-commit', '--no-ff', ref] : ['merge', '--no-edit', ref],
-    dir,
-  );
-  if (merge.code === 0 && !renumber) {
+  const merge = await git(['merge', '--no-edit', ref], dir);
+  if (merge.code === 0) {
     await canonicalisePlan(dir);
     return { ok: true, resolvedFiles: [], conflictFiles: [] };
   }
   const conflicted = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
-  const mergeInProgress =
-    (await git(['rev-parse', '--verify', '--quiet', 'MERGE_HEAD'], dir)).code === 0;
-  if (!mergeInProgress) {
+  if (conflicted.length === 0) {
     await git(['merge', '--abort'], dir);
     return { ok: false, resolvedFiles: [], conflictFiles: [merge.out.trim().slice(-300)] };
   }
@@ -106,5 +100,5 @@ export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> 
     return { ok: false, resolvedFiles: [], conflictFiles: [commit.out.trim().slice(-300)] };
   }
   await canonicalisePlan(dir);
-  return { ok: true, resolvedFiles, conflictFiles: [] };
+  return { ok: true, resolvedFiles: writes.map((w) => w.file), conflictFiles: [] };
 }

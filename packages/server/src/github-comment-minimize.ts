@@ -1,7 +1,7 @@
 import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   mapMinimizedState,
-} from '@dockflow/lib/github-comment-minimize';
+} from '@dockflow/plugin-forge/functions/github-comment-minimize';
 import { z } from 'zod';
 import { githubClient, runGithub } from './github';
 import { protectedProcedure } from './procedure';

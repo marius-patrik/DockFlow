@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { parseIssueReference } from '@dockflow/lib/github-issue-relations';
 import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
+import { parseIssueReference } from '../../../plugins/forge/functions/github-issue-relations';
 
 describe('issue relations form adoption', () => {
   test('adding an existing sub-issue submits with a reference', () => {

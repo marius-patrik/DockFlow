@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  browseLibrary,
-  classifyLibraryView,
-  describeStream,
-  findDuplicates,
-  formatBitrate,
-  groupCollections,
-  groupShows,
-  isHdrStream,
-  type LibraryViewItem,
-  type MediaStreamDetail,
-  normalizeTagPatch,
-  normalizeTags,
-  parseLibraryImport,
-  playbackStatistics,
-  rankPosterCandidates,
-  serializeLibraryExport,
-  verifyChecksum,
+import { browseLibrary } from '../../../packages/client/src/lib/browse-library';
+import { classifyLibraryView } from '../../../packages/client/src/lib/classify-library-view';
+import { describeStream } from '../../../packages/client/src/lib/describe-stream';
+import { formatBitrate } from '../../../packages/client/src/lib/format-bitrate';
+import { groupCollections } from '../../../packages/client/src/lib/group-collections';
+import { groupShows } from '../../../packages/client/src/lib/group-shows';
+import { isHdrStream } from '../../../packages/client/src/lib/is-hdr-stream';
+import { normalizeTagPatch } from '../../../packages/client/src/lib/normalize-tag-patch';
+import { normalizeTags } from '../../../packages/client/src/lib/normalize-tags';
+import { parseLibraryImport } from '../../../packages/client/src/lib/parse-library-import';
+import { playbackStatistics } from '../../../packages/client/src/lib/playback-statistics';
+import { rankPosterCandidates } from '../../../packages/client/src/lib/rank-poster-candidates';
+import { serializeLibraryExport } from '../../../packages/client/src/lib/serialize-library-export';
+import { verifyChecksum } from '../../../packages/client/src/lib/verify-checksum';
+import type {
+  LibraryViewItem,
+  MediaStreamDetail,
 } from '../../../packages/client/src/lib/video-metadata';
+import { findDuplicates } from '../../../packages/client/src/lib/video-metadata-find-duplicates';
 
 function item(id: number, title: string, extra: Partial<LibraryViewItem> = {}): LibraryViewItem {
   return {

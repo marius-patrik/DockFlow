@@ -6,11 +6,11 @@ import {
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
-} from '@dockflow/lib/workbench-options/hot-exit-draft';
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+import { capScrollbackLines } from '@dockflow/plugin-terminal/functions/cap-scrollback-lines';
+import { parseScrollback } from '@dockflow/plugin-terminal/functions/parse-scrollback';
+import { serializeScrollback } from '@dockflow/plugin-terminal/functions/serialize-scrollback';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
-import { capScrollbackLines } from '../../../packages/client/src/lib/terminal-scrollback/cap-scrollback-lines';
-import { parseScrollback } from '../../../packages/client/src/lib/terminal-scrollback/parse-scrollback';
-import { serializeScrollback } from '../../../packages/client/src/lib/terminal-scrollback/serialize-scrollback';
 import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
 import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';

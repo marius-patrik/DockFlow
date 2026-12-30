@@ -1,8 +1,4 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
-import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useQuery } from '@tanstack/react-query';
 import { Folder, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -16,9 +12,11 @@ import {
   type FolderNode,
   parseGridDensity,
   parseVisibleColumns,
-} from '../../functions/music-browsing-depth';
-import { requestMusicPlayback } from '../../functions/music-shell';
-import { getMusicHost } from '../music-host/get-music-host';
+} from '@/lib/music-browsing-depth';
+import { requestMusicPlayback } from '@/lib/music-shell';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
 
 type PageRef =
   | { kind: 'artist'; name: string }

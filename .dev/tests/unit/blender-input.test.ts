@@ -16,9 +16,9 @@ import {
   resolveChord,
   scrubValue,
   searchBindings,
-} from '../../../packages/client/src/lib/blender/input';
-import { applyInputOperator } from '../../../packages/client/src/lib/blender/input-operators';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/input';
+import { applyInputOperator } from '@dockflow/plugin-3d/functions/input-operators';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 describe('blender input', () => {
   test('normalize seeds the blender preset and repairs junk', () => {

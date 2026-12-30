@@ -10,7 +10,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { currentPrompt, resolvePrompt, subscribePrompts } from '@/lib/prompt/prompt-store';
+import { currentPrompt } from '@/lib/prompt/current-prompt';
+import { resolvePrompt } from '@/lib/prompt/resolve-prompt';
+import { subscribePrompts } from '@/lib/prompt/subscribe-prompts';
 
 /**
  * Renders the head of the shared prompt queue (see `promptText`).

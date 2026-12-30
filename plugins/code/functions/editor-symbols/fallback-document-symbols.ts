@@ -1,4 +1,4 @@
-import { scanSymbols } from '@dockflow/plugin-code/functions/outline';
+import { scanSymbols } from '@/lib/scan-symbols';
 
 /**
  * Fallback document symbols for Go to Symbol (Ctrl+Shift+O) when no

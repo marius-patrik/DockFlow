@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { githubWebOrigin } from '@dockflow/lib/github-enterprise';
+import { githubWebOrigin } from '@dockflow/plugin-forge/functions/github-enterprise';
 import type { OauthHttpPost } from './oauth-http';
 
 /**

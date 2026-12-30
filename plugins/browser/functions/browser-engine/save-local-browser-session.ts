@@ -1,6 +1,6 @@
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import type { BrowserTabState } from '@dockflow/plugin-browser/functions/browser-engine/browser-tab-state';
-import { SESSION_STORAGE_KEY } from '@dockflow/plugin-browser/functions/browser-engine/storage-keys';
+import type { BrowserTabState } from './browser-tab-state';
+import { SESSION_STORAGE_KEY } from './storage-keys';
 
 export function saveLocalBrowserSession(tabs: BrowserTabState[]): void {
   try {

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { remoteLoginServeVerification } from '@dockflow/lib/tailscale/remote-login-serve-verification';
+import { remoteLoginServeVerification } from '../../../plugins/remote/functions/tailscale/remote-login-serve-verification';
 import {
   EMPTY_TAILSCALE_STATUS,
   type TailscalePeer,
   type TailscaleStatus,
-} from '@dockflow/lib/tailscale-types';
+} from '../../../plugins/remote/functions/tailscale-types';
 
 const self: TailscalePeer = {
   id: 'node-1',

@@ -6,152 +6,114 @@
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { classifyAccess, mapAccessError } from '../../packages/client/src/lib/video-access';
-import {
-  evaluateProfileDefaults,
-  multiViewLayout,
-} from '../../packages/client/src/lib/video-and-more';
-import {
-  audioFilterChain,
-  normalizeAudioEffects,
-  parseReplayGain,
-} from '../../packages/client/src/lib/video-audio';
-import {
-  audioCodecPlan,
-  audioCodecsCatalogue,
-  selectAudioTrack,
-} from '../../packages/client/src/lib/video-audio-codecs';
-import {
-  buildRendererTranscodeArgs,
-  buildSsdpSearch,
-  decideRendererPlayback,
-  parseSinkProtocolInfo,
-  rendererProfileById,
-} from '../../packages/client/src/lib/video-cast';
-import {
-  chapterNavigation,
-  editionCatalogue,
-  normalizeChapters,
-  orderedTimeline,
-} from '../../packages/client/src/lib/video-chapters';
-import {
-  classifyVideoCodec,
-  codecsCatalogue,
-  videoCodecPlan,
-} from '../../packages/client/src/lib/video-codecs';
-import {
-  classifyContainer,
-  containerPlan,
-  containersCatalogue,
-} from '../../packages/client/src/lib/video-containers';
-import {
-  buildConvertArgs,
-  buildExtractArgs,
-  profileById,
-  validateSoutUrl,
-} from '../../packages/client/src/lib/video-convert';
-import { DEFAULT_EFFECTS, normalizeEffects } from '../../packages/client/src/lib/video-display';
-import { chainCost, VIDEO_EFFECTS } from '../../packages/client/src/lib/video-effects';
+import { analyzeCadence } from '../../packages/client/src/lib/analyze-cadence';
+import { applySoutUrlOptions } from '../../packages/client/src/lib/apply-sout-url-options';
+import { assessSamples } from '../../packages/client/src/lib/assess-samples';
+import { audioCodecPlan } from '../../packages/client/src/lib/audio-codec-plan';
+import { audioCodecsCatalogue } from '../../packages/client/src/lib/audio-codecs-catalogue';
+import { audioFilterChain } from '../../packages/client/src/lib/audio-filter-chain';
+import { buildClipArgs } from '../../packages/client/src/lib/build-clip-args';
+import { buildConvertArgs } from '../../packages/client/src/lib/build-convert-args';
+import { buildExtractArgs } from '../../packages/client/src/lib/build-extract-args';
+import { buildRendererTranscodeArgs } from '../../packages/client/src/lib/build-renderer-transcode-args';
+import { buildSapPacket } from '../../packages/client/src/lib/build-sap-packet';
+import { buildSdp } from '../../packages/client/src/lib/build-sdp';
+import { buildSsdpSearch } from '../../packages/client/src/lib/build-ssdp-search';
+import { buildTeeOutput } from '../../packages/client/src/lib/build-tee-output';
+import { chainCost } from '../../packages/client/src/lib/chain-cost';
+import { chapterNavigation } from '../../packages/client/src/lib/chapter-navigation';
+import { classifyAccess } from '../../packages/client/src/lib/classify-access';
+import { classifyContainer } from '../../packages/client/src/lib/classify-container';
+import { classifyLibraryView } from '../../packages/client/src/lib/classify-library-view';
+import { classifyPageUrl } from '../../packages/client/src/lib/classify-page-url';
+import { classifyPastedSource } from '../../packages/client/src/lib/classify-pasted-source';
+import { classifySourceHealth } from '../../packages/client/src/lib/classify-source-health';
+import { classifyStreamUrl } from '../../packages/client/src/lib/classify-stream-url';
+import { classifyVideoCodec } from '../../packages/client/src/lib/classify-video-codec';
+import { codecsCatalogue } from '../../packages/client/src/lib/codecs-catalogue';
+import { containerPlan } from '../../packages/client/src/lib/container-plan';
+import { containersCatalogue } from '../../packages/client/src/lib/containers-catalogue';
+import { continueWatchingRow } from '../../packages/client/src/lib/continue-watching-row';
+import { decidePipelineKind } from '../../packages/client/src/lib/decide-pipeline-kind';
+import { decideRendererPlayback } from '../../packages/client/src/lib/decide-renderer-playback';
+import { describeStream } from '../../packages/client/src/lib/describe-stream';
+import { editionCatalogue } from '../../packages/client/src/lib/edition-catalogue';
+import { evaluateMenus } from '../../packages/client/src/lib/evaluate-menus';
+import { evaluateProfileDefaults } from '../../packages/client/src/lib/evaluate-profile-defaults';
+import { fairQueueOrder } from '../../packages/client/src/lib/fair-queue-order';
+import { groupShows } from '../../packages/client/src/lib/group-shows';
+import { hardwareEncoderStatus } from '../../packages/client/src/lib/hardware-encoder-status';
+import { hotkeyConflicts } from '../../packages/client/src/lib/hotkey-conflicts';
+import { ladderFallback } from '../../packages/client/src/lib/ladder-fallback';
+import { liveDvr } from '../../packages/client/src/lib/live-dvr';
+import { mapAccessError } from '../../packages/client/src/lib/map-access-error';
+import { matchExtensions } from '../../packages/client/src/lib/match-extensions';
+import { multiViewLayout } from '../../packages/client/src/lib/multi-view-layout';
+import { nextPlayIndex } from '../../packages/client/src/lib/next-play-index';
+import { nextQueueItem } from '../../packages/client/src/lib/next-queue-item';
+import { normalizeAudioEffects } from '../../packages/client/src/lib/normalize-audio-effects';
+import { normalizeChapters } from '../../packages/client/src/lib/normalize-chapters';
+import { normalizeEffects } from '../../packages/client/src/lib/normalize-effects';
+import { orderedTimeline } from '../../packages/client/src/lib/ordered-timeline';
+import { parseBookmarks } from '../../packages/client/src/lib/parse-bookmarks';
+import { parseCues } from '../../packages/client/src/lib/parse-cues';
+import { parseDidlLite } from '../../packages/client/src/lib/parse-didl-lite';
+import { parseHlsPlaylist } from '../../packages/client/src/lib/parse-hls-playlist';
+import { parseLoudnorm } from '../../packages/client/src/lib/parse-loudnorm';
+import { parsePlaylistText } from '../../packages/client/src/lib/parse-playlist-text';
+import { parsePodcastFeed } from '../../packages/client/src/lib/parse-podcast-feed';
+import { parseReplayGain } from '../../packages/client/src/lib/parse-replay-gain';
+import { parseSapAnnouncement } from '../../packages/client/src/lib/parse-sap-announcement';
+import { parseSapHeader } from '../../packages/client/src/lib/parse-sap-header';
+import { parseSceneTimestamps } from '../../packages/client/src/lib/parse-scene-timestamps';
+import { parseSinkProtocolInfo } from '../../packages/client/src/lib/parse-sink-protocol-info';
+import { profileById } from '../../packages/client/src/lib/profile-by-id';
+import { rankPosterCandidates } from '../../packages/client/src/lib/rank-poster-candidates';
+import { ratingLocked } from '../../packages/client/src/lib/rating-locked';
+import { recordingFileStem } from '../../packages/client/src/lib/recording-file-stem';
+import { recoverSession } from '../../packages/client/src/lib/recover-session';
+import { redactStreamUrl } from '../../packages/client/src/lib/redact-stream-url';
+import { rendererProfileById } from '../../packages/client/src/lib/renderer-profile-by-id';
+import { resolvePlaylistWithExtension } from '../../packages/client/src/lib/resolve-playlist-with-extension';
+import { resolveRangeRequest } from '../../packages/client/src/lib/resolve-range-request';
+import { sceneChapters } from '../../packages/client/src/lib/scene-chapters';
+import { searchTranscript } from '../../packages/client/src/lib/search-transcript';
+import { selectAudioTrack } from '../../packages/client/src/lib/select-audio-track';
+import { selectQualityVariant } from '../../packages/client/src/lib/select-quality-variant';
+import { serializeBookmarks } from '../../packages/client/src/lib/serialize-bookmarks';
+import { serializeXspf } from '../../packages/client/src/lib/serialize-xspf';
+import { shufflePlaylistOrder } from '../../packages/client/src/lib/shuffle-playlist-order';
+import { sleepTimerPlan } from '../../packages/client/src/lib/sleep-timer-plan';
+import { sortPlaylistRows } from '../../packages/client/src/lib/sort-playlist-rows';
+import { stateKeyFor } from '../../packages/client/src/lib/state-key-for';
+import { stopPlan } from '../../packages/client/src/lib/stop-plan';
+import { storagePolicyPlan } from '../../packages/client/src/lib/storage-policy-plan';
+import { timeshiftBufferStats } from '../../packages/client/src/lib/timeshift-buffer-stats';
+import { timeshiftExportSegments } from '../../packages/client/src/lib/timeshift-export-segments';
+import { validateCustomProfile } from '../../packages/client/src/lib/validate-custom-profile';
+import { validateExtensionManifest } from '../../packages/client/src/lib/validate-extension-manifest';
+import { validateFilterChain } from '../../packages/client/src/lib/validate-filter-chain';
+import { validateSoutUrl } from '../../packages/client/src/lib/validate-sout-url';
+import { videoCodecPlan } from '../../packages/client/src/lib/video-codec-plan';
+import { DEFAULT_EFFECTS } from '../../packages/client/src/lib/video-display';
+import { VIDEO_EFFECTS } from '../../packages/client/src/lib/video-effects';
 import { MUXERS, VIDEO_ENCODERS } from '../../packages/client/src/lib/video-encoding';
-import {
-  BUILTIN_EXTENSIONS,
-  matchExtensions,
-  resolvePlaylistWithExtension,
-  validateExtensionManifest,
-  validateFilterChain,
-} from '../../packages/client/src/lib/video-extensions';
+import { BUILTIN_EXTENSIONS } from '../../packages/client/src/lib/video-extensions';
 import {
   assessHardLimits,
   VIDEO_HARD_LIMITS,
 } from '../../packages/client/src/lib/video-hard-limits';
-import { continueWatchingRow, storagePolicyPlan } from '../../packages/client/src/lib/video-home';
-import { hotkeyConflicts, VIDEO_HOTKEYS } from '../../packages/client/src/lib/video-hotkeys';
-import { evaluateMenus, VIDEO_MENUS } from '../../packages/client/src/lib/video-menus';
-import {
-  classifyLibraryView,
-  describeStream,
-  groupShows,
-  rankPosterCandidates,
-} from '../../packages/client/src/lib/video-metadata';
-import {
-  buildClipArgs,
-  parseCues,
-  parseLoudnorm,
-  parseSceneTimestamps,
-  sceneChapters,
-  searchTranscript,
-} from '../../packages/client/src/lib/video-more';
-import {
-  classifyStreamUrl,
-  parseHlsPlaylist,
-  parsePodcastFeed,
-} from '../../packages/client/src/lib/video-network';
-import {
-  classifyPastedSource,
-  classifySourceHealth,
-  parsePlaylistText,
-} from '../../packages/client/src/lib/video-open';
-import {
-  assessSamples,
-  fairQueueOrder,
-  ladderFallback,
-  VIDEO_PERFORMANCE_CATALOGUE,
-} from '../../packages/client/src/lib/video-performance';
-import {
-  decidePipelineKind,
-  resolveRangeRequest,
-  VIDEO_PIPELINE_CATALOGUE,
-} from '../../packages/client/src/lib/video-pipeline';
-import {
-  liveDvr,
-  nextQueueItem,
-  stopPlan,
-} from '../../packages/client/src/lib/video-playback-depth';
-import {
-  nextPlayIndex,
-  parseBookmarks,
-  serializeBookmarks,
-  serializeXspf,
-  shufflePlaylistOrder,
-  sortPlaylistRows,
-} from '../../packages/client/src/lib/video-playlist';
+import { VIDEO_HOTKEYS } from '../../packages/client/src/lib/video-hotkeys';
+import { VIDEO_MENUS } from '../../packages/client/src/lib/video-menus';
+import { VIDEO_PERFORMANCE_CATALOGUE } from '../../packages/client/src/lib/video-performance';
+import { VIDEO_PIPELINE_CATALOGUE } from '../../packages/client/src/lib/video-pipeline';
 import {
   exportVideoPreferences,
   importVideoPreferences,
   normalizeVideoPreferences,
   searchVideoPreferences,
 } from '../../packages/client/src/lib/video-preferences';
-import {
-  ratingLocked,
-  redactStreamUrl,
-  VIDEO_PRIVACY_CATALOGUE,
-} from '../../packages/client/src/lib/video-privacy';
-import {
-  recordingFileStem,
-  timeshiftBufferStats,
-  timeshiftExportSegments,
-  validateCustomProfile,
-} from '../../packages/client/src/lib/video-recording';
-import {
-  recoverSession,
-  sleepTimerPlan,
-  stateKeyFor,
-} from '../../packages/client/src/lib/video-session';
-import {
-  applySoutUrlOptions,
-  buildSapPacket,
-  buildSdp,
-  buildTeeOutput,
-  hardwareEncoderStatus,
-  parseSapHeader,
-} from '../../packages/client/src/lib/video-sout';
-import {
-  analyzeCadence,
-  classifyPageUrl,
-  parseDidlLite,
-  parseSapAnnouncement,
-  selectQualityVariant,
-} from '../../packages/client/src/lib/video-streaming';
+import { VIDEO_PRIVACY_CATALOGUE } from '../../packages/client/src/lib/video-privacy';
 import {
   decodeSubtitleBytes,
   mergeProviderCredentials,
@@ -160,6 +122,13 @@ import {
   rankAutoLoadCandidates,
   resolveProviderCredentials,
 } from '../../packages/client/src/lib/video-subtitles';
+import { buildRelayArgs } from '../../packages/server/src/build-relay-args';
+import { sha256File } from '../../packages/server/src/sha256-file';
+import { signStreamToken } from '../../packages/server/src/sign-stream-token';
+import { startRelay } from '../../packages/server/src/start-relay';
+import { stopRelay } from '../../packages/server/src/stop-relay';
+import { thumbnailFor } from '../../packages/server/src/thumbnail-for';
+import { verifyStreamToken } from '../../packages/server/src/verify-stream-token';
 import {
   audioDelayFilter,
   DEFAULT_VIDEO_OPTIONS,
@@ -184,10 +153,7 @@ import {
   startCapture,
 } from '../../packages/server/src/video-disc';
 import { handleRemoteRequest } from '../../packages/server/src/video-extensions';
-import { sha256File, thumbnailFor } from '../../packages/server/src/video-metadata';
-import { buildRelayArgs, startRelay, stopRelay } from '../../packages/server/src/video-network';
 import { resolveOpenTarget } from '../../packages/server/src/video-open';
-import { signStreamToken, verifyStreamToken } from '../../packages/server/src/video-pipeline';
 import { digestProbeUrl } from '../../packages/server/src/video-streaming';
 
 let failures = 0;

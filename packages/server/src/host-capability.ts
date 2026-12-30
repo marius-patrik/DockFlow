@@ -1,14 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { getDb } from './db/index';
-import {
-  type HostCapabilityAccess,
-  hostCapabilityGrants,
-} from './db/tables/host-capability-grants';
-import { encodeTupleCursor, type TupleCursor } from './encode-tuple-cursor';
-import { hasHostAccess } from './host-access';
-import { keysetPage } from './keyset-page';
+import { hasHostAccess } from './has-host-access';
 import {
   type CapabilityGrant,
   capabilityAllows,

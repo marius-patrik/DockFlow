@@ -2,8 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import type {
   DecryptedItem,
   VaultItemRecord,
-} from '../../../packages/client/src/lib/keychain-types';
-import { analyseImport, type ImportedItem } from '../../../packages/client/src/lib/keychain-vault';
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import {
+  analyseImport,
+  type ImportedItem,
+} from '@dockflow/plugin-keychain/functions/keychain-vault';
 
 function login(title: string, username: string, password: string): ImportedItem {
   return {

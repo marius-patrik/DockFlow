@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { blockToTypst } from '@dockflow/server/tiptap-typst/block-to-typst';
-import { parseTypstDocument } from '@dockflow/server/tiptap-typst/parse-typst-document';
 import {
   addPen,
   applyInkToShape,
@@ -22,8 +20,10 @@ import {
   replayDurationMs,
   replayStrokes,
   snapToRuler,
-} from '@/lib/document/draw';
-import { recognizeMath, recognizeText } from '@/lib/document/draw-recognition';
+} from '@dockflow/plugin-document/functions/draw';
+import { recognizeMath, recognizeText } from '@dockflow/plugin-document/functions/draw-recognition';
+import { blockToTypst } from '@dockflow/server/tiptap-typst/block-to-typst';
+import { parseTypstDocument } from '@dockflow/server/tiptap-typst/parse-typst-document';
 
 const stroke = (
   id: string,

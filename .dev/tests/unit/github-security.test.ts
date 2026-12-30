@@ -6,7 +6,7 @@ import {
   parseSbom,
   summariseDependencyChanges,
   validateDependabotConfig,
-} from '@dockflow/lib/github-security';
+} from '../../../plugins/forge/functions/github-security';
 
 describe('dependabot config validation', () => {
   test('starter config is valid', () => {

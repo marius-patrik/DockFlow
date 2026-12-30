@@ -8,6 +8,10 @@ import { getCookieConsent } from '../../../packages/client/src/components/hairli
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
+import {
+  fetchSchematicClipboard,
+  stashSchematicClipboard,
+} from '../../../plugins/pcb/components/kicad/schematic-clipboard-store';
 
 /**
  * PLAN row 63: localStorage mirrors are scoped per account. A value

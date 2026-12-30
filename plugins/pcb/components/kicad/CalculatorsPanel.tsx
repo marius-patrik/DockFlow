@@ -1,10 +1,11 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { type CalculatorSetups, parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
-import { KICAD_CALCULATOR_SETUPS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
-import { useEffect, useMemo, useState } from 'react';
-import { type CalculatorSetups, parseCalculatorSetups } from '../../functions/calculator-setups';
 import {
   attenuator,
   boardProperties,
@@ -26,7 +27,15 @@ import {
   trackWidth,
   twistedPair,
   viaProperties,
-} from '../../functions/calculators';
+} from '@/lib/kicad/calculators';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { KICAD_CALCULATOR_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 type Field = { key: string; label: string; defaultValue: string };
 type CalculatorDef = {

@@ -6,7 +6,7 @@ import {
   planMigrations,
   SUPERSEDED_MIGRATION_HASHES,
 } from '../../../packages/server/src/db/migrate';
-import { auditDbSources } from '../../scripts/db-audit';
+import { auditDbSources, LEGACY_NON_WORKSPACE_TABLES } from '../../scripts/db-audit';
 import { migrationReplayDuplicates } from '../../scripts/migration-replay-duplicates';
 import { planRecordApplied } from '../../scripts/plan-record-applied';
 

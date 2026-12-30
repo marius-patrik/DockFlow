@@ -14,7 +14,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { captureInviteFromUrl } from '@/lib/invite-link/capture-invite-from-url';
-import { clearPendingInviteToken } from '@/lib/invite-link/pending-invite-token';
+import { clearPendingInviteToken } from '@/lib/invite-link/clear-pending-invite-token';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 

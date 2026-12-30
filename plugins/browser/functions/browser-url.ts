@@ -3,19 +3,19 @@
  * the scramjet proxy prefix/codec. One function per file in
  * `browser-url/`; this barrel re-exports the same public API.
  */
-export { browserCodecDecode } from '@dockflow/plugin-browser/functions/browser-url/browser-codec-decode';
-export { browserCodecEncode } from '@dockflow/plugin-browser/functions/browser-url/browser-codec-encode';
+export { browserCodecDecode } from './browser-url/browser-codec-decode';
+export { browserCodecEncode } from './browser-url/browser-codec-encode';
 export {
   BROWSER_SW_PATH,
   BROWSER_SW_SCOPE,
-} from '@dockflow/plugin-browser/functions/browser-url/browser-constants';
-export type { BrowserProfile } from '@dockflow/plugin-browser/functions/browser-url/browser-profile';
-export { displayUrl } from '@dockflow/plugin-browser/functions/browser-url/display-url';
-export { faviconUrlFor } from '@dockflow/plugin-browser/functions/browser-url/favicon-url-for';
-export { hostnameOf } from '@dockflow/plugin-browser/functions/browser-url/hostname-of';
-export { isPdfUrl } from '@dockflow/plugin-browser/functions/browser-url/is-pdf-url';
-export { normalizeOmniboxInput } from '@dockflow/plugin-browser/functions/browser-url/normalize-omnibox-input';
-export { proxiedUrl } from '@dockflow/plugin-browser/functions/browser-url/proxied-url';
-export { searchUrl } from '@dockflow/plugin-browser/functions/browser-url/search-url';
-export { siteIdentity } from '@dockflow/plugin-browser/functions/browser-url/site-identity';
-export { unproxiedUrl } from '@dockflow/plugin-browser/functions/browser-url/unproxied-url';
+} from './browser-url/browser-constants';
+export type { BrowserProfile } from './browser-url/browser-profile';
+export { displayUrl } from './browser-url/display-url';
+export { faviconUrlFor } from './browser-url/favicon-url-for';
+export { hostnameOf } from './browser-url/hostname-of';
+export { isPdfUrl } from './browser-url/is-pdf-url';
+export { normalizeOmniboxInput } from './browser-url/normalize-omnibox-input';
+export { proxiedUrl } from './browser-url/proxied-url';
+export { searchUrl } from './browser-url/search-url';
+export { siteIdentity } from './browser-url/site-identity';
+export { unproxiedUrl } from './browser-url/unproxied-url';

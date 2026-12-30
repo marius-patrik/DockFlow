@@ -11,10 +11,21 @@ import {
   Upload,
   Waypoints,
 } from 'lucide-react';
+import type { BoardEditorState } from '@/components/kicad/use-board-editor-state';
+import { drcReport } from '@/lib/kicad/board-drc';
+import { serializeStackup } from '@/lib/kicad/board-setup';
+import { formatMeasurement } from '@/lib/kicad/customisation';
+import { plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { drcReport } from '../../functions/board-drc';
 import { serializeStackup } from '../../functions/board-setup';
 import { formatMeasurement } from '../../functions/customisation';
-import { plotDrill, positionFile, preflight } from '../../functions/manufacturing';
+import {
+  fabricationBundle,
+  plotDrill,
+  positionFile,
+  preflight,
+} from '../../functions/manufacturing';
 import type { BoardEditorState } from './use-board-editor-state';
 
 export function useBoardEditorCommands(state: BoardEditorState) {

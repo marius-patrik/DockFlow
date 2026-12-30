@@ -1,5 +1,5 @@
-import { compareLocaleText } from '../locale-text/compare-locale-text';
-import { normalizeSearchText } from '../palette/normalize-search-text';
+import { compareLocaleText } from '@dockflow/lib/locale-text/compare-locale-text';
+import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 
 export interface ShortcutEntry {
   id: string;

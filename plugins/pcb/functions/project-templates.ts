@@ -37,7 +37,7 @@ export interface ProjectTemplate {
   readme: string;
 }
 
-const base = {
+export const base = {
   thicknessMm: 1.6,
   copperLayers: 2 as const,
   clearanceMm: 0.2,
@@ -318,47 +318,4 @@ export interface RecentProject {
   openedAt: number;
 }
 
-const RECENT_CAP = 20;
-
-function sortRecent(list: RecentProject[]): RecentProject[] {
-  return [...list]
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.openedAt - a.openedAt)
-    .slice(0, RECENT_CAP);
-}
-
-export function addRecentProject(
-  list: RecentProject[],
-  entry: { path: string; name: string },
-  now = Date.now(),
-): RecentProject[] {
-  const existing = list.find((item) => item.path === entry.path);
-  const next = list.filter((item) => item.path !== entry.path);
-  next.push({
-    path: entry.path,
-    name: entry.name,
-    pinned: existing?.pinned ?? false,
-    missing: false,
-    openedAt: now,
-  });
-  return sortRecent(next);
-}
-
-export function removeRecentProject(list: RecentProject[], path: string): RecentProject[] {
-  return list.filter((item) => item.path !== path);
-}
-
-export function toggleRecentPin(list: RecentProject[], path: string): RecentProject[] {
-  return sortRecent(
-    list.map((item) => (item.path === path ? { ...item, pinned: !item.pinned } : item)),
-  );
-}
-
-/** Clear unpinned entries; pinned projects survive a clear. */
-export function clearRecentProjects(list: RecentProject[]): RecentProject[] {
-  return list.filter((item) => item.pinned);
-}
-
-export function markRecentMissing(list: RecentProject[], existingPaths: string[]): RecentProject[] {
-  const existing = new Set(existingPaths);
-  return list.map((item) => ({ ...item, missing: !existing.has(item.path) }));
-}
+export const RECENT_CAP = 20;

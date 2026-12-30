@@ -8,13 +8,13 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Music2, Pause, Play, SkipForward } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  formatNowPlaying,
-  getMusicNowPlaying,
-  runMusicShellCommand,
-  subscribeMusicNowPlaying,
-} from '../functions/music-shell';
-import { getMusicHost } from './music-host/get-music-host';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { formatNowPlaying } from '@/lib/format-now-playing';
+import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
+import { openPanel } from '@/lib/layout';
+import { runMusicShellCommand } from '@/lib/run-music-shell-command';
+import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
 
 export function MusicStatusElement() {
   const { t } = useTranslation();

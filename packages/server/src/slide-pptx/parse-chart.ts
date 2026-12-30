@@ -1,4 +1,4 @@
-import { makeSlideShape, type SlideShape } from '@dockflow/client/lib/slide-model';
+import { makeSlideShape, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
 

@@ -10,13 +10,18 @@ import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStat
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
-import type { PanelId } from '@dockflow/lib/panel-ids';
 import { parseThemeVarNumber } from '@dockflow/lib/parse-theme-var-number';
 import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useSetting } from '@dockflow/lib/settings';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import {
+  isTerminalPanelId,
+  terminalSessionNumber,
+} from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import { computedThemeVar, themeColorHex } from '@dockflow/lib/theme';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
@@ -35,43 +40,36 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { commandHistoryStorageKey } from '../functions/command-history-storage-key';
 import { createBellAnnouncer } from '../functions/create-bell-announcer';
-import { resolveTerminalScreenReaderMode } from '../functions/resolve-terminal-screen-reader-mode';
-import { terminalBellAnnouncement } from '../functions/terminal-bell-announcement';
 import {
   type CommandBlock,
   type CommandBlockTracking,
   EMPTY_COMMAND_BLOCK_TRACKING,
   foldCommandBlock,
-} from '../functions/terminal-blocks/fold-command-block';
-import { terminalFindMatches } from '../functions/terminal-find-matches';
-import { commandHistoryStorageKey } from '../functions/terminal-history/command-history-storage-key';
-import {
-  parseCommandHistory,
-  recordCommandHistory,
-} from '../functions/terminal-history/record-command-history';
-import { trackCommandLine } from '../functions/terminal-history/track-command-line';
-import { terminalLinkRanges } from '../functions/terminal-link-ranges';
-import { parseTerminalProfiles } from '../functions/terminal-profiles/parse-terminal-profiles';
-import { resolveTerminalFont } from '../functions/terminal-profiles/resolve-terminal-font';
-import { resolveTerminalLaunch } from '../functions/terminal-profiles/resolve-terminal-profile';
+} from '../functions/fold-command-block';
+import { parseScrollback } from '../functions/parse-scrollback';
+import { parseTerminalProfiles } from '../functions/parse-terminal-profiles';
+import { parseCommandHistory, recordCommandHistory } from '../functions/record-command-history';
+import { resolveTerminalFont } from '../functions/resolve-terminal-font';
+import { resolveTerminalLaunch } from '../functions/resolve-terminal-profile';
+import { resolveTerminalScreenReaderMode } from '../functions/resolve-terminal-screen-reader-mode';
+import { scrollbackStorageKey } from '../functions/scrollback-storage-key';
+import { serializeScrollback } from '../functions/serialize-scrollback';
 import {
   applyOsc7Cwd,
   applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
   type ShellIntegrationState,
-} from '../functions/terminal-profiles/shell-integration-state';
-import { parseScrollback } from '../functions/terminal-scrollback/parse-scrollback';
-import { scrollbackStorageKey } from '../functions/terminal-scrollback/scrollback-storage-key';
-import { serializeScrollback } from '../functions/terminal-scrollback/serialize-scrollback';
-import {
-  isTerminalPanelId,
-  terminalSessionNumber,
-} from '../functions/terminal-sessions/is-terminal-panel-id';
-import { terminalTabTitle } from '../functions/terminal-sessions/terminal-tab-title';
+} from '../functions/shell-integration-state';
+import { terminalBellAnnouncement } from '../functions/terminal-bell-announcement';
+import { terminalFindMatches } from '../functions/terminal-find-matches';
+import { terminalLinkRanges } from '../functions/terminal-link-ranges';
+import { terminalTabTitle } from '../functions/terminal-tab-title';
+import { trackCommandLine } from '../functions/track-command-line';
+import { CommandBlocksDrawer } from './CommandBlocksDrawer';
+import { CommandHistoryOverlay } from './CommandHistoryOverlay';
 import { getTerminalHost } from './terminal-host/get-terminal-host';
-import { CommandBlocksDrawer } from './terminal-panel/CommandBlocksDrawer';
-import { CommandHistoryOverlay } from './terminal-panel/CommandHistoryOverlay';
 
 /** Dockview props: instance id/title for `terminal:<n>` sessions and the
  * profile a session tab was opened with (persisted in layout params). */
@@ -335,7 +333,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       const recovered = parseScrollback(window.localStorage.getItem(scrollbackKey), Date.now());
       if (recovered.length > 0) {
         for (const line of recovered) terminal.writeln(line);
-        terminal.writeln(getTerminalHost().translate('dataLoss.scrollbackRecovered'));
+        terminal.writeln(host.translate('dataLoss.scrollbackRecovered'));
       }
     } catch {
       // Recovery is a convenience, never a crash.
@@ -445,19 +443,19 @@ export function TerminalPanel(props?: TerminalPanelProps) {
           commandStartedAt = null;
           if (startedAt !== null && !Number.isNaN(exit)) {
             const failed = exit !== 0;
-            getTerminalHost().notifyBackgroundTask({
-              panelId: panelId as PanelId,
+            host.notifyBackgroundTask({
+              panelId,
               outcome: failed ? 'failed' : 'complete',
-              title: getTerminalHost().translate(
+              title: host.translate(
                 failed ? 'terminalPanel.commandFailed' : 'terminalPanel.commandFinished',
               ),
               description: [
-                getTerminalHost().translate('terminalPanel.exitCode', { code: exit }),
+                host.translate('terminalPanel.exitCode', { code: exit }),
                 integration.cwd,
               ]
                 .filter(Boolean)
                 .join(' · '),
-              openLabel: getTerminalHost().translate('terminalPanel.openTerminal'),
+              openLabel: host.translate('terminalPanel.openTerminal'),
               durationMs: Date.now() - startedAt,
             });
           }
@@ -517,7 +515,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
               end: { x: range.end, y: lineNumber },
             },
             text: range.url,
-            activate: () => getTerminalHost().openBrowserTab(range.url),
+            activate: () => host.openBrowserTab({ url: range.url }),
           })),
         );
       },
@@ -664,7 +662,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
     const onRun = (event: Event) => {
       const command = (event as CustomEvent<{ command?: string | undefined }>).detail?.command;
       if (!command) return;
-      const activePanelId = getTerminalHost().activePanelId();
+      const activePanelId = getShellHost().activePanelId();
       if (
         activePanelId !== panelId &&
         !(panelId === 'terminal' && !isTerminalPanelId(activePanelId))
@@ -743,23 +741,21 @@ export function TerminalPanel(props?: TerminalPanelProps) {
     label: t('terminalPanel.newTab'),
     icon: Plus,
     disabled: !session,
-    onSelect: () => getTerminalHost().openTerminalSession({ fromPanelId: panelId }),
+    onSelect: () => host.openTerminalSession({ fromPanelId: panelId }),
   };
   const splitRightAction = {
     id: 'terminal.splitRight',
     label: t('terminalPanel.splitRight'),
     icon: Columns2,
     disabled: !session,
-    onSelect: () =>
-      getTerminalHost().openTerminalSession({ direction: 'right', fromPanelId: panelId }),
+    onSelect: () => host.openTerminalSession({ direction: 'right', fromPanelId: panelId }),
   };
   const splitBelowAction = {
     id: 'terminal.splitBelow',
     label: t('terminalPanel.splitBelow'),
     icon: Rows2,
     disabled: !session,
-    onSelect: () =>
-      getTerminalHost().openTerminalSession({ direction: 'below', fromPanelId: panelId }),
+    onSelect: () => host.openTerminalSession({ direction: 'below', fromPanelId: panelId }),
   };
   const historyAction = {
     id: 'terminal.history',
@@ -815,7 +811,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             disabled: !session,
             checked: pickedProfile === null,
             separatorBefore: true,
-            onSelect: () => getTerminalHost().openTerminalSession({ fromPanelId: panelId }),
+            onSelect: () => host.openTerminalSession({ fromPanelId: panelId }),
           },
           ...profiles.map((profile) => ({
             id: `terminal.profile.${profile.name}`,
@@ -824,10 +820,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             disabled: !session,
             checked: launch.profileName === profile.name,
             onSelect: () =>
-              getTerminalHost().openTerminalSession({
-                fromPanelId: panelId,
-                profile: profile.name,
-              }),
+              host.openTerminalSession({ fromPanelId: panelId, profile: profile.name }),
           })),
         ];
   const sessionActions = [

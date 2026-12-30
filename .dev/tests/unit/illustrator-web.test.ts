@@ -1,23 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
+import { announcementText } from '../../../packages/client/src/lib/illustrator/announcement-text';
+import { defaultThreeDParams } from '../../../packages/client/src/lib/illustrator/default-three-d-params';
+import { defaultEffect } from '../../../packages/client/src/lib/illustrator/effect-catalog';
 import {
   evaluateDocument,
   expandAppearance,
-} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+} from '../../../packages/client/src/lib/illustrator/evaluate';
+import { evaluateThreeD } from '../../../packages/client/src/lib/illustrator/evaluate-three-d';
+import { exportShortcutSet } from '../../../packages/client/src/lib/illustrator/export-shortcut-set';
+import { findShortcutConflicts } from '../../../packages/client/src/lib/illustrator/find-shortcut-conflicts';
+import { importShortcutSet } from '../../../packages/client/src/lib/illustrator/import-shortcut-set';
 import {
   createDocument,
   defaultAppearance,
   type LiveEffect,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
-import {
-  defaultThreeDParams,
-  evaluateThreeD,
-  normalizeThreeDParams,
-  shadeColor,
-  THREE_D_POSITION_PRESETS,
-} from '@dockflow/plugin-vector/functions/illustrator/three-d';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { normalizeThreeDParams } from '../../../packages/client/src/lib/illustrator/normalize-three-d-params';
+import { normalizeVectorPreferences } from '../../../packages/client/src/lib/illustrator/normalize-vector-preferences';
+import { propertiesSectionsFor } from '../../../packages/client/src/lib/illustrator/properties-sections-for';
+import { rebindShortcut } from '../../../packages/client/src/lib/illustrator/rebind-shortcut';
+import { saveCustomWorkspace } from '../../../packages/client/src/lib/illustrator/save-custom-workspace';
+import { shadeColor } from '../../../packages/client/src/lib/illustrator/shade-color';
+import { shouldSuppressSingleKey } from '../../../packages/client/src/lib/illustrator/should-suppress-single-key';
+import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
+import { THREE_D_POSITION_PRESETS } from '../../../packages/client/src/lib/illustrator/three-d';
 import {
   accessibilityTree,
   animatedSvgMarkup,
@@ -37,16 +44,7 @@ import {
   textContrastReport,
 } from '@dockflow/plugin-vector/functions/illustrator/web-export';
 import {
-  announcementText,
   DEFAULT_SHORTCUTS,
-  exportShortcutSet,
-  findShortcutConflicts,
-  importShortcutSet,
-  normalizeVectorPreferences,
-  propertiesSectionsFor,
-  rebindShortcut,
-  saveCustomWorkspace,
-  shouldSuppressSingleKey,
   WORKSPACE_PRESETS,
 } from '@dockflow/plugin-vector/functions/illustrator/workspace';
 

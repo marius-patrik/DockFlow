@@ -1,3 +1,12 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib/window-manager/layout-presets
- * (preferences/appearance extraction, rows 63+64, issue #319). Import from '@dockflow/lib/window-manager/layout-presets' in new code. */
-export * from '@dockflow/lib/window-manager/layout-presets';
+import type { TilingLayoutId } from './window-types';
+
+/** Named layout preset: a saved window arrangement (slice 7). */
+export interface LayoutPreset {
+  id: string;
+  name: string;
+  /** Serialised layout blob (windows meta stripped, like workspace slots). */
+  blob: unknown;
+  tilingLayout: TilingLayoutId;
+}
+
+export const MAX_LAYOUT_PRESETS = 24;

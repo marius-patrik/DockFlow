@@ -1,7 +1,8 @@
-import { mixColors } from '@dockflow/lib/color/mix-colors';
-import { withAlpha } from '@dockflow/lib/color/with-alpha';
-import { parseThemeVarNumber } from '@dockflow/lib/parse-theme-var-number';
-import { computedThemeVar, themeColorHex } from '@dockflow/lib/theme';
+import { mixColors } from '@/lib/color/mix-colors';
+import { withAlpha } from '@/lib/color/with-alpha';
+import { computedThemeVar } from '@/lib/computed-theme-var';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
+import { themeColorHex } from '@/lib/theme-color-hex';
 
 function hexVar(name: string, fallback: string): string {
   // Normalise ALL colours: expand #rgb/#rgba, convert oklch/rgba, safe

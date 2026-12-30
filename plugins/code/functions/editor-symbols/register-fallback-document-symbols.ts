@@ -1,6 +1,9 @@
 import { fallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/fallback-document-symbols';
 import { isLspConnected, lspServerForLanguage } from '@dockflow/plugin-code/functions/lsp-client';
 import type * as Monaco from 'monaco-editor';
+import { isLspConnected } from '@/lib/is-lsp-connected';
+import { lspServerForLanguage } from '@/lib/lsp-server-for-language';
+import { fallbackDocumentSymbols } from './fallback-document-symbols';
 
 /**
  * Register the regex-outline fallback as a Monaco document-symbol

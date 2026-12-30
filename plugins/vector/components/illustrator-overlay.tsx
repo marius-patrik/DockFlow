@@ -1,8 +1,9 @@
-import { allArtboardsBounds } from '../functions/illustrator/artboard-view';
-import { hoverAnchor, selectionOverlay } from '../functions/illustrator/direct-selection';
-import { gradientAnnotator } from '../functions/illustrator/gradients';
-import { livePaintHit } from '../functions/illustrator/live-paint';
-import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '../functions/illustrator/model';
+import { allArtboardsBounds } from '@/lib/illustrator/all-artboards-bounds';
+import { gradientAnnotator } from '@/lib/illustrator/gradient-annotator';
+import { gridLines } from '@/lib/illustrator/grid-lines';
+import { hoverAnchor } from '@/lib/illustrator/hover-anchor';
+import { livePaintHit } from '@/lib/illustrator/live-paint-hit';
+import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '@/lib/illustrator/model';
 import {
   ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
   ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH,
@@ -10,19 +11,13 @@ import {
   ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
   ILLUSTRATOR_SEGMENT_BOTH_ENDS_STROKE_WIDTH,
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
-} from '../functions/illustrator/overlay-stroke-widths';
-import {
-  vectorAccessibility,
-  vectorAnchorDisplay,
-  vectorGridInFront,
-  vectorGridSpacing,
-  vectorGridSubdivisions,
-  vectorGuideColor,
-  vectorGuideDash,
-  vectorSelectionAnchorDisplay,
-} from '../functions/illustrator/preferences';
-import { resolveVectorSliceOverlay } from '../functions/illustrator/resolve-vector-slice-overlay';
-import { gridLines } from '../functions/illustrator/view-system';
+} from '@/lib/illustrator/overlay-stroke-widths';
+import { selectionOverlay } from '@/lib/illustrator/selection-overlay';
+import { vectorGridInFront } from '@/lib/illustrator/vector-grid-in-front';
+import { vectorGridSpacing } from '@/lib/illustrator/vector-grid-spacing';
+import { vectorGridSubdivisions } from '@/lib/illustrator/vector-grid-subdivisions';
+import { vectorGuideColor } from '@/lib/illustrator/vector-guide-color';
+import { vectorGuideDash } from '@/lib/illustrator/vector-guide-dash';
 import type { IllustratorCtx } from './illustrator-toolbar';
 /** Selection/gradient/drag/pen/curvature/live-paint/guides/grid overlay extras inside the canvas SVG.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */

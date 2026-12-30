@@ -1,31 +1,41 @@
-/**
- * Board setup engine (slice 9, .agents/notes/plans/kicad-editor.md §2.2/§9):
- * copper/technical layer sets, physical stackup with fab presets, net
- * classes with pattern + membership assignment, global design-rule
- * constraints, predefined sizes, per-field unit parsing, expanded DRC
- * (net-class clearance, hole/annular/edge/silk/text/diff-pair checks,
- * severity config + exclusions, text/JSON/HTML report), connectivity
- * summary and board statistics. Pure functions over the board model;
- * the server exposes them as `kicad.setup.*` (auto-MCP) and the PCB
- * editor echoes the same engine locally for its Setup section.
- */
+import { DEFAULT_LAYERS } from './board';
+import { copper } from './board-setup-copper';
 
-import { type Board, type BoardLayer, DEFAULT_LAYERS, ratsnest } from './board';
-import {
-  atom,
-  childList,
-  childLists,
-  formatNumber,
-  headOf,
-  list,
-  parseSexpr,
-  type SList,
-  scalarAt,
-  serializeSexpr,
-  str,
-} from './sexpr';
+const dielectric = (
+  name: string,
+  thicknessMm: number,
+  material = 'FR4',
+  epsilonR = 4.5,
+): StackupEntry => ({
+  kind: 'dielectric',
+  name,
+  material,
+  thicknessMm,
+  epsilonR,
+  lossTangent: 0.02,
+});
+
+const mask = (name: string): StackupEntry => ({
+  kind: 'mask',
+  name,
+  material: 'Solder mask',
+  thicknessMm: 0.01,
+  epsilonR: 3.5,
+});
+
+function stackupOf(entries: StackupEntry[], finish = 'HASL'): BoardStackup {
+  return {
+    entries,
+    copperFinish: finish,
+    maskColour: 'Green',
+    silkColour: 'White',
+    edgePlating: false,
+    castellated: false,
+  };
+}
 
 export type CopperLayerType = 'signal' | 'power' | 'mixed' | 'jumper';
+
 export type LengthUnit = 'mm' | 'mil' | 'inch';
 
 export interface StackupEntry {

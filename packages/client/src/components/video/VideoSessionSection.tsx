@@ -2,17 +2,15 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { History } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import {
-  type AudioFocusPolicy,
-  exportVideoState,
-  importVideoState,
-  type SleepMode,
-  sleepTimerPlan,
-} from '@/lib/video-session';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { exportVideoState } from '@/lib/export-video-state';
+import { importVideoState } from '@/lib/import-video-state';
+import { sleepTimerPlan } from '@/lib/sleep-timer-plan';
+import type { AudioFocusPolicy, SleepMode } from '@/lib/video-session';
 
 const PREFS_KEY = 'dockflow.video.sessionPrefs';
 

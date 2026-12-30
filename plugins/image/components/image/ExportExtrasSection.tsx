@@ -3,8 +3,9 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getImageHost } from '../image-host/get-image-host';
-import type { ImageOutputs } from '../image-host/image-host-types';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 type LutFormat = 'cube' | '3dl' | 'look' | 'icc';
@@ -28,6 +29,7 @@ function download(name: string, base64: string) {
 export function ExportExtrasSection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [note, setNote] = useState('');
   const [lutFormat, setLutFormat] = useState<LutFormat>('cube');
   const [lutSize, setLutSize] = useState(33);

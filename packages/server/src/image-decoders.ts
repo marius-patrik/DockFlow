@@ -55,14 +55,8 @@ import {
   parseTmapMetadata,
   SRGB_CHROMATICITIES,
 } from './image-hdr';
-import {
-  JPEG2000_ENUMERATED,
-  jpeg2000SamplesToLinear,
-  parseJpeg2000Container,
-  recognisedIccSpace,
-} from './image-jpeg2000-boxes';
-import { hlgToLinear, pqToLinear } from './image-legacy-shared';
-import { resolveTool, type ToolPathEnv } from './tool-path';
+import { resolveTool } from './resolve-tool';
+import type { ToolPathEnv } from './tool-path';
 
 const run = promisify(execFile);
 

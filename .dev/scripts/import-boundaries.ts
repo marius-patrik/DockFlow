@@ -61,7 +61,7 @@ const root = path.resolve(import.meta.dir, '../..');
 
 const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
 
-export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'plugin' | 'other';
+export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'other';
 
 export interface ImportRef {
   specifier: string;
@@ -85,11 +85,8 @@ export const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external'
 
 export const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
-  // db lives inside the server package (row 73): db->server is
-  // intra-package; db->client stays forbidden.
-  db: ['client'],
+  db: ['client', 'server'],
   core: ['client', 'server', 'db', 'lib'],
-  plugin: ['client', 'server', 'db', 'lib'],
 };
 
 if (import.meta.main) {

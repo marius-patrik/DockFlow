@@ -15,6 +15,7 @@ import {
   localeDirection,
   resolveLayoutDirection,
 } from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
+import { resolveEditorSettingsOptions } from '../../../packages/lib/src/editor-options/resolve-editor-settings-options';
 
 describe('layout direction (UX §19 RTL readiness)', () => {
   test('shipped locales are ltr, RTL scripts mirror', () => {

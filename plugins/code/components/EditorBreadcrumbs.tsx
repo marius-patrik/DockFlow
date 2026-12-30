@@ -2,9 +2,9 @@ import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { ChevronRight } from '@dockflow/lib/components/AnimatedIcon';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { editorBreadcrumbSegments } from '@dockflow/plugin-code/functions/editor-breadcrumb-segments';
 import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { editorBreadcrumbSegments } from '../functions/editor-breadcrumb-segments';
 import { getCodeHost } from './code-host/get-code-host';
 
 /**
@@ -17,13 +17,11 @@ import { getCodeHost } from './code-host/get-code-host';
  */
 export function EditorBreadcrumbs({ path }: { path: string }) {
   const { t } = useTranslation();
-  const { FileTypeIcon, FolderTypeIcon } = getCodeHost();
+  const host = getCodeHost();
   const segments = editorBreadcrumbSegments(path);
   if (segments.length === 0) return null;
-  const reveal = (segmentPath: string) => {
-    getCodeHost().requestExplorerReveal(segmentPath);
-    getCodeHost().openPanel('files');
-  };
+  const { fileTypeIcon: FileTypeIcon, folderTypeIcon: FolderTypeIcon } = host;
+  const reveal = (segmentPath: string) => host.revealInExplorer(segmentPath);
   return (
     <nav
       data-editor-breadcrumbs

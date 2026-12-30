@@ -1,75 +1,13 @@
-import {
-  type ContextItem,
-  capContextItems,
-  isSensitiveContextItem,
-} from '@dockflow/lib/context-bus-core';
-import { useEffect, useId, useRef } from 'react';
 import { create } from 'zustand';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import {
-  loadPersistedChips,
-  persistedChipsKey,
-  savePersistedChips,
-} from '@/lib/context-chips/persisted-chips-storage';
+import { capContextItems } from '@/lib/cap-context-items';
+import type { ContextItem } from '@/lib/context-bus-core';
+import { loadPersistedChips } from '@/lib/context-chips/load-persisted-chips';
+import { persistedChipsKey } from '@/lib/context-chips/persisted-chips-key';
+import { savePersistedChips } from '@/lib/context-chips/save-persisted-chips';
 import type { ContextTarget } from '@/lib/context-target';
-import { openPanel } from '@/lib/layout';
-
-export type { ContextItem } from '@dockflow/lib/context-bus-core';
-export { makeContextItem, renderContextItems } from '@dockflow/lib/context-bus-core';
-
-/**
- * Context bus client registry (.agents/notes/plans/context-bus.md §2–3): panels
- * register producers for context-target types; "Send to" captures items
- * and opens the Agent composer with chips attached. Destination defaults
- * to the last used and persists per browser.
- */
-
-export interface ContextProducer {
-  targetTypes: string[];
-  capture(target: ContextTarget): Promise<ContextItem[] | null>;
-}
-
-export type ContextDestination =
-  { kind: 'agent' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
-
-const producers = new Map<string, ContextProducer>();
-
-export function useContextProducer(producer: ContextProducer): void {
-  const instanceKey = useId();
-  const latest = useRef(producer);
-  latest.current = producer;
-  const typesKey = producer.targetTypes.join(',');
-  useEffect(() => {
-    producers.set(instanceKey, {
-      targetTypes: typesKey.split(','),
-      capture: (target) => latest.current.capture(target),
-    });
-    return () => {
-      producers.delete(instanceKey);
-    };
-  }, [instanceKey, typesKey]);
-}
-
-export function hasContextProducer(targetType: string): boolean {
-  for (const producer of producers.values()) {
-    if (producer.targetTypes.includes(targetType)) return true;
-  }
-  return false;
-}
-
-export async function captureContext(target: ContextTarget): Promise<ContextItem[]> {
-  for (const producer of producers.values()) {
-    if (!producer.targetTypes.includes(target.type)) continue;
-    const items = await producer.capture(target);
-    if (items && items.length > 0) {
-      return capContextItems(items.filter((item) => !isSensitiveContextItem(item)));
-    }
-  }
-  return [];
-}
-
-const DESTINATION_KEY = 'dockflow-context-destination';
+import { isSensitiveContextItem } from '@/lib/is-sensitive-context-item';
 
 function loadDestination(): ContextDestination {
   try {
@@ -86,6 +24,23 @@ function loadDestination(): ContextDestination {
   }
   return { kind: 'agent' };
 }
+
+export type { ContextItem } from '@/lib/context-bus-core';
+
+export { makeContextItem } from '@/lib/make-context-item';
+export { renderContextItems } from '@/lib/render-context-items';
+
+export interface ContextProducer {
+  targetTypes: string[];
+  capture(target: ContextTarget): Promise<ContextItem[] | null>;
+}
+
+export type ContextDestination =
+  { kind: 'agent' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
+
+export const producers = new Map<string, ContextProducer>();
+
+const DESTINATION_KEY = 'dockflow-context-destination';
 
 interface ContextBusState {
   chips: ContextItem[];
@@ -155,39 +110,3 @@ export const useContextBus = create<ContextBusState>((set, get) => ({
     set({ destination });
   },
 }));
-
-/** Capture a target and open the Agent composer with its chips attached. */
-export async function sendTargetToComposer(
-  target: ContextTarget,
-  destination?: ContextDestination,
-): Promise<number> {
-  const items = await captureContext(target);
-  if (items.length === 0) return 0;
-  const bus = useContextBus.getState();
-  if (destination) bus.setDestination(destination);
-  bus.addChips(items);
-  openPanel('agent');
-  window.dispatchEvent(
-    new CustomEvent('dockflow:context-composer', {
-      detail: { destination: destination ?? bus.destination },
-    }),
-  );
-  return items.length;
-}
-
-/** Attach ready-made items (+ optional instruction) and open Agent. */
-export function sendItemsToComposer(
-  items: ContextItem[],
-  options?: { destination?: ContextDestination; message?: string },
-): void {
-  const bus = useContextBus.getState();
-  if (options?.destination) bus.setDestination(options.destination);
-  if (options?.message) bus.setPendingMessage(options.message);
-  bus.addChips(items);
-  openPanel('agent');
-  window.dispatchEvent(
-    new CustomEvent('dockflow:context-composer', {
-      detail: { destination: options?.destination ?? bus.destination },
-    }),
-  );
-}

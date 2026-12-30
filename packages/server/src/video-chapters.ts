@@ -1,22 +1,20 @@
-import {
-  chapterHotkeyConflicts,
-  chapterHotkeys,
-  chapterNavigation,
-  chaptersToFfmetadata,
-  chaptersToWebVtt,
-  editionCatalogue,
-  exportSkipMarkers,
-  importSkipMarkers,
-  mapVirtualPosition,
-  mergeSkipMarkers,
-  normalizeChapters,
-  orderedTimeline,
-  parseFfmetadataChapters,
-  sceneIndex,
-  searchChapters,
-  selectEdition,
-  upsertSkipMarker,
-} from '@dockflow/client/lib/video-chapters';
+import { chapterHotkeyConflicts } from '@dockflow/client/lib/chapter-hotkey-conflicts';
+import { chapterHotkeys } from '@dockflow/client/lib/chapter-hotkeys';
+import { chapterNavigation } from '@dockflow/client/lib/chapter-navigation';
+import { chaptersToFfmetadata } from '@dockflow/client/lib/chapters-to-ffmetadata';
+import { chaptersToWebVtt } from '@dockflow/client/lib/chapters-to-web-vtt';
+import { editionCatalogue } from '@dockflow/client/lib/edition-catalogue';
+import { exportSkipMarkers } from '@dockflow/client/lib/export-skip-markers';
+import { importSkipMarkers } from '@dockflow/client/lib/import-skip-markers';
+import { mapVirtualPosition } from '@dockflow/client/lib/map-virtual-position';
+import { mergeSkipMarkers } from '@dockflow/client/lib/merge-skip-markers';
+import { normalizeChapters } from '@dockflow/client/lib/normalize-chapters';
+import { orderedTimeline } from '@dockflow/client/lib/ordered-timeline';
+import { parseFfmetadataChapters } from '@dockflow/client/lib/parse-ffmetadata-chapters';
+import { sceneIndex } from '@dockflow/client/lib/scene-index';
+import { searchChapters } from '@dockflow/client/lib/search-chapters';
+import { selectEdition } from '@dockflow/client/lib/select-edition';
+import { upsertSkipMarker } from '@dockflow/client/lib/upsert-skip-marker';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

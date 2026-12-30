@@ -4,10 +4,8 @@ import { createRevisionedSaveQueue } from './save-queue/create-revisioned-save-q
 /**
  * The one queue every server settings write sequences through
  * (Settings panel persist + shell account sync), plus the last known
- * server `updatedAt` + record `version` used as the
- * optimistic-concurrency preconditions (`baseUpdatedAt` /
- * `baseVersion`, database.md §10). See
- * .agents/notes/requirements/async-ownership.md.
+ * server `updatedAt` used as the optimistic-concurrency precondition
+ * (`baseUpdatedAt`). See .agents/notes/plans/async-ownership.md.
  */
 export const settingsSaveQueue = createRevisionedSaveQueue();
 

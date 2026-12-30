@@ -1,20 +1,26 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  autoSum,
-  copyCells,
-  cutCells,
-  fillRange,
-  pasteCells,
-  seriesFill,
-} from '@dockflow/plugin-sheet/functions/sheet-clipboard';
-import {
-  findInWorkbook,
-  goToSpecial,
-  replaceInWorkbook,
-  resolveGoTo,
-} from '@dockflow/plugin-sheet/functions/sheet-find-replace';
+import { sheetWorkbooks } from '@dockflow/client/db/schema';
+import { advancedFilter } from '@dockflow/client/lib/advanced-filter';
+import { applyFilter } from '@dockflow/client/lib/apply-filter';
+import { autoSum } from '@dockflow/client/lib/auto-sum';
+import { checkAccessibility } from '@dockflow/client/lib/check-accessibility';
+import { checkCompatibility } from '@dockflow/client/lib/check-compatibility';
+import { clearFilter } from '@dockflow/client/lib/clear-filter';
+import { copyCells } from '@dockflow/client/lib/copy-cells';
+import { cutCells } from '@dockflow/client/lib/cut-cells';
+import { fillRange } from '@dockflow/client/lib/fill-range';
+import { filterValues } from '@dockflow/client/lib/filter-values';
+import { findInWorkbook } from '@dockflow/client/lib/find-in-workbook';
+import { goToSpecial } from '@dockflow/client/lib/go-to-special';
+import { inspectWorkbook } from '@dockflow/client/lib/inspect-workbook';
+import { pasteCells } from '@dockflow/client/lib/paste-cells';
+import { removeDuplicates } from '@dockflow/client/lib/remove-duplicates';
+import { removePersonalInfo } from '@dockflow/client/lib/remove-personal-info';
+import { replaceInWorkbook } from '@dockflow/client/lib/replace-in-workbook';
+import { resolveGoTo } from '@dockflow/client/lib/resolve-go-to';
+import { seriesFill } from '@dockflow/client/lib/series-fill';
+import { setAutoFilter } from '@dockflow/client/lib/set-auto-filter';
 import {
   SHEET_FUNCTION_CATEGORIES,
   searchSheetFunctions,
@@ -23,27 +29,15 @@ import {
   blankWorkbook,
   sheetCellSchema,
   sheetWorkbookSchema,
-} from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  advancedFilter,
-  applyFilter,
-  clearFilter,
-  filterValues,
-  removeDuplicates,
-  setAutoFilter,
-  sortRange,
-  textToColumns,
-} from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
-import {
-  checkAccessibility,
-  checkCompatibility,
-  inspectWorkbook,
-  removePersonalInfo,
-  validateCustomProperties,
-} from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
+} from '@dockflow/client/lib/sheet-model';
+import { sortRange } from '@dockflow/client/lib/sort-range';
+import { textToColumns } from '@dockflow/client/lib/text-to-columns';
+import { validateCustomProperties } from '@dockflow/client/lib/validate-custom-properties';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import type { AuditOutboxTx } from './audit-outbox';
 import { creatorKeysetPage } from './creator-keyset-page';
@@ -51,35 +45,38 @@ import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
 import { creatorListWhere } from './creator-list-where';
 import { sheetWorkbooks } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { decodeCreatorCursor } from './decode-creator-cursor';
-import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
-import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
-import { ensurePersonalWorkspaceId } from './personal-workspace';
-import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
-import { replaceSearchChunks } from './search-projection';
+import { delimitedToWorkbook } from './delimited-to-workbook';
+import { evaluateConditionalFormats } from './evaluate-conditional-formats';
+import { evaluateDataValidations } from './evaluate-data-validations';
+import { hostProcedure, protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { sheetCalculationProcedures } from './sheet-calculation-procedures';
 import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { sheetChartsProcedures } from './sheet-charts-procedures';
-import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetForecastProcedures } from './sheet-forecast-procedures';
 import { sheetFormatProcedures } from './sheet-format-procedures';
 import { sheetLinksProcedures } from './sheet-links-procedures';
 import { sheetOutlineProcedures } from './sheet-outline-procedures';
 import { sheetPageSetupProcedures } from './sheet-page-setup-procedures';
 import { sheetReviewProcedures } from './sheet-review-procedures';
-import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { sheetTablesProcedures } from './sheet-tables-procedures';
-import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
+import { SHEET_TEMPLATES } from './sheet-templates';
+import { workbookStatistics } from './sheet-templates-workbook-statistics';
 import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { sheetViewProcedures } from './sheet-view-procedures';
 import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { syncNodeIdentity } from './sync-node-identity';
+import { trashNodeIdentity } from './trash-node-identity';
+import { trashedNodeSourceIds } from './trashed-node-source-ids';
+import { workbookFromTemplate } from './workbook-from-template';
+import { workbookToDelimited } from './workbook-to-delimited';
 
 const nameInput = z.string().trim().min(1).max(300);
 

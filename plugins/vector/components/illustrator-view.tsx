@@ -1,25 +1,25 @@
-import { Tip } from '@dockflow/lib/components/Tip';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { paintBaseColor, proxyPaint, setProxyPaint } from '../functions/illustrator/appearance';
-import { makeClippingMask } from '../functions/illustrator/masks';
-import { defaultAppearance } from '../functions/illustrator/model';
-import { transformNode, translateMatrix } from '../functions/illustrator/path-ops';
-import { nudgeDistance } from '../functions/illustrator/preferences';
-import { resolveVectorToolTip } from '../functions/illustrator/resolve-vector-tool-tip';
-import {
-  copyNodes,
-  cutNodes,
-  deleteAnchors,
-  deleteNodes,
-  deleteSegment,
-  moveAnchors,
-  pasteClipboard,
-  selectAll,
-} from '../functions/illustrator/selection';
-import { applyTransformSpec } from '../functions/illustrator/selection-transform';
-import { arrowAdjustShape } from '../functions/illustrator/shapes';
-import { groupNodes, ungroupNode } from '../functions/illustrator/structure';
-import { touchWorkspaceMetrics } from '../functions/illustrator/touch-workspace';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { applyTransformSpec } from '@/lib/illustrator/apply-transform-spec';
+import { arrowAdjustShape } from '@/lib/illustrator/arrow-adjust-shape';
+import { copyNodes } from '@/lib/illustrator/copy-nodes';
+import { cutNodes } from '@/lib/illustrator/cut-nodes';
+import { deleteAnchors } from '@/lib/illustrator/delete-anchors';
+import { deleteNodes } from '@/lib/illustrator/delete-nodes';
+import { deleteSegment } from '@/lib/illustrator/delete-segment';
+import { groupNodes } from '@/lib/illustrator/group-nodes';
+import { makeClippingMask } from '@/lib/illustrator/make-clipping-mask';
+import { defaultAppearance } from '@/lib/illustrator/model';
+import { moveAnchors } from '@/lib/illustrator/move-anchors';
+import { nudgeDistance } from '@/lib/illustrator/nudge-distance';
+import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import { pasteClipboard } from '@/lib/illustrator/paste-clipboard';
+import { proxyPaint } from '@/lib/illustrator/proxy-paint';
+import { selectAll } from '@/lib/illustrator/select-all';
+import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
+import { transformNode } from '@/lib/illustrator/transform-node';
+import { translateMatrix } from '@/lib/illustrator/translate-matrix';
+import { ungroupNode } from '@/lib/illustrator/ungroup-node';
 import { IllustratorCanvas } from './illustrator-canvas';
 import { IllustratorSidebar } from './illustrator-sidebar';
 import { TOOLS } from './illustrator-state';

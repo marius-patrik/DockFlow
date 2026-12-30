@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { validateVaultPasswordChange } from '@dockflow/plugin-keychain/functions/validate-vault-password-change';
 import { changePasswordErrorMessage } from '@/lib/auth-form/change-password-error-message';
 import { validateChangePassword } from '@/lib/auth-form/validate-change-password';
-import { validateVaultPasswordChange } from '@/lib/auth-form/validate-vault-password-change';
 import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { iconTokenForClass } from '@/lib/icon-token-for-class';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';

@@ -26,25 +26,16 @@ export async function main(): Promise<void> {
   mkdirSync(args.screenshotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
   let failures = 0;
-  // profileId is the seeded profile the applied stamp must name
-  // before measuring (density passes seed dockflow); the signed-in
-  // pass seeds nothing, so it measures the account's own shell as-is.
-  const passes: { id: string; seed: string | null; signIn: boolean; profileId: string | null }[] = [
-    ...args.profiles.map((id) => ({
-      id,
-      seed: profileSeedSettings(id),
-      signIn: false,
-      profileId: id,
-    })),
+  const passes: { id: string; seed: string | null; signIn: boolean }[] = [
+    ...args.profiles.map((id) => ({ id, seed: profileSeedSettings(id), signIn: false })),
     ...(args.profiles.includes('dockflow')
       ? GEOMETRY_DENSITIES.map((density) => ({
           id: `dockflow-${density}`,
           seed: densitySeedSettings('dockflow', density),
           signIn: false,
-          profileId: 'dockflow',
         }))
       : []),
-    ...(args.signedIn ? [{ id: 'signed-in', seed: null, signIn: true, profileId: null }] : []),
+    ...(args.signedIn ? [{ id: 'signed-in', seed: null, signIn: true }] : []),
   ];
   try {
     for (const pass of passes) {

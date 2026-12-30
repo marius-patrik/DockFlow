@@ -8,14 +8,14 @@ import {
   DialogTitle,
 } from '@dockflow/lib/components/ui/dialog';
 import { Switch } from '@dockflow/lib/components/ui/switch';
-import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import { useTranslation } from 'react-i18next';
 import {
   SITE_PERMISSION_KEYS,
   type SitePermissionKey,
   type SitePermissions,
-} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
-import { siteIdentity } from '@dockflow/plugin-browser/functions/browser-url/site-identity';
-import { useTranslation } from 'react-i18next';
+} from '../../functions/browser-permissions/site-permission-keys';
+import { siteIdentity } from '../../functions/browser-url/site-identity';
+import { BrowserIcons } from './icons';
 
 interface BrowserSitePermissionsDialogProps {
   open: boolean;

@@ -2,13 +2,22 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Board } from '@/lib/kicad/board';
+import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { boardFingerprint, preflight } from '@/lib/kicad/manufacturing';
+import { BUILTIN_JOBS, FAB_PRESETS, type FabPresetId } from '@/lib/kicad/manufacturing-outputs';
+import { assemblyDrawing } from '@/lib/kicad/manufacturing-plots';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
+import type { Schematic } from '@/lib/kicad/schematic';
+import { useTRPC } from '@/lib/trpc';
 import type { Board } from '../../functions/board';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import { boardFingerprint, preflight } from '../../functions/manufacturing';
 import { BUILTIN_JOBS, FAB_PRESETS, type FabPresetId } from '../../functions/manufacturing-outputs';
 import { assemblyDrawing } from '../../functions/manufacturing-plots';
-import { readZoneRefillPolicy } from '../../functions/read-zone-refill-policy';
-import { refillZonesForHook } from '../../functions/refill-zones-for-hook';
 import type { Schematic } from '../../functions/schematic';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
@@ -28,15 +37,7 @@ function downloadZip(zip: { filename: string; base64: string }) {
  * detection against the last plotted fingerprint, assembly drawing
  * preview, and variant DNP filtering.
  */
-export function OutputsPanel({
-  board,
-  schematic,
-  onBoardChange,
-}: {
-  board: Board;
-  schematic: Schematic;
-  onBoardChange: (board: Board) => void;
-}) {
+export function OutputsPanel({ board, schematic }: { board: Board; schematic: Schematic }) {
   const trpc = getPcbHost().usePcbApi();
   const runJob = useMutation(trpc.kicad.output.runJob.mutationOptions());
   const fabBundle = useMutation(trpc.kicad.output.fabBundle.mutationOptions());

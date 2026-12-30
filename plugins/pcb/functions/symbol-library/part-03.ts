@@ -1,6 +1,10 @@
 /** Part 3 of 3 — split from ../symbol-library.ts; entry re-exports all parts. */
-import { atom, formatNumber, list, type SList, str } from '../sexpr';
-import type { SymbolGraphic } from './part-01';
+import { atom } from '../atom';
+import { formatNumber } from '../format-number';
+import { list } from '../list';
+import type { SList } from '../sexpr';
+import { str } from '../str';
+import type { SymbolGraphic } from './symbol-library-types';
 
 export function graphicToSexpr(graphic: SymbolGraphic): SList {
   const stroke = list(

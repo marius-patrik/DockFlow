@@ -4,6 +4,7 @@ import { lookup } from 'node:dns/promises';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import {
@@ -22,9 +23,8 @@ import {
   socialPreviewContentType,
   socialPreviewUploadPlan,
   trendingQuery,
-} from '@dockflow/lib/github-discovery';
-import { githubCloneUrl } from '@dockflow/lib/github-enterprise';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+} from '@dockflow/plugin-forge/functions/github-discovery';
+import { githubCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';

@@ -1,6 +1,6 @@
 import { resolveTrashRetentionDays } from '@dockflow/client/lib/trash-retention/resolve-trash-retention-days';
-import { requireDb } from '../procedure';
-import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
+import { eq } from 'drizzle-orm';
+import { requireDb } from '../require-db';
 
 /** The account's trash retention setting, default when unset/unreadable. */
 export async function trashRetentionDaysForUser(userId: string): Promise<number> {

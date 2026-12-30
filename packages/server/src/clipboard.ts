@@ -3,12 +3,8 @@ import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { clipboardBlobStore } from './clipboard-blob-store';
 import { clipboardItemInput } from './clipboard-item-input';
-import { blobs, clipboardItems } from './db/schema';
-import { CLIPBOARD_PAGE_MAX, listClipboardItems } from './list-clipboard-items';
-import { parseClipboardImageDataUrl } from './parse-clipboard-image-data-url';
-import { protectedProcedure, requireDb, t } from './procedure';
-import { type ClipboardRow, serializeClipboardItem } from './serialize-clipboard-item';
-import { storeClipboardImage } from './store-clipboard-image';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Clipboard history sync (per account). The client keeps the live history

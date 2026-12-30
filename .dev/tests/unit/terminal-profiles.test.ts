@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTerminalProfiles } from '@dockflow/plugin-terminal/functions/terminal-profiles/parse-terminal-profiles';
-import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/terminal-profiles/resolve-terminal-profile';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
+import { parseTerminalProfiles } from '@dockflow/plugin-terminal/functions/parse-terminal-profiles';
+import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/resolve-terminal-profile';
 import {
   applyOsc7Cwd,
   applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
-} from '@dockflow/plugin-terminal/functions/terminal-profiles/shell-integration-state';
+} from '@dockflow/plugin-terminal/functions/shell-integration-state';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../../settings.yaml';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);

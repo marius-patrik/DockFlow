@@ -35,6 +35,7 @@
  */
 import { normalizeGithubHostname } from '@dockflow/lib/github-enterprise';
 import { DEFAULT_GITHUB_OAUTH_CLIENT_ID, DEFAULT_GITHUB_OAUTH_HOSTNAME } from './default-client-id';
+import { normalizeGithubHostname } from '@dockflow/plugin-forge/functions/github-enterprise';
 
 export interface GithubOauthConfig {
   /** Public client_id, or null when the option is not configured. */

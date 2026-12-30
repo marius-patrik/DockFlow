@@ -6,15 +6,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Copy, Heart, ImageDown, Link2, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
-import {
-  formatTimestamp,
-  parseShareLink,
-  parseTimestamp,
-  type ShareKind,
-  type ShareVisibility,
-} from '../../functions/music-social';
-import { getMusicHost } from '../music-host/get-music-host';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import type { ShareKind, ShareVisibility } from '@/lib/music-social';
+import { formatTimestamp } from '@/lib/music-social-format-timestamp';
+import { parseShareLink } from '@/lib/parse-share-link';
+import { parseTimestamp } from '@/lib/parse-timestamp';
+import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,

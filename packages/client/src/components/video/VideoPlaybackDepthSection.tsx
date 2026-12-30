@@ -1,22 +1,22 @@
 import { Gauge } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import {
-  effectiveVolume,
-  type LoopMode,
-  liveDvr,
-  nextQueueItem,
-  normalizeOsdStyle,
-  type OsdPosition,
-  rendererStatus,
-  type StopBehaviour,
-  stopPlan,
-  type TimelineBookmark,
-  timelineBookmarks,
+import { effectiveVolume } from '@/lib/effective-volume';
+import { liveDvr } from '@/lib/live-dvr';
+import { nextQueueItem } from '@/lib/next-queue-item';
+import { normalizeOsdStyle } from '@/lib/normalize-osd-style';
+import { rendererStatus } from '@/lib/renderer-status';
+import { stopPlan } from '@/lib/stop-plan';
+import { timelineBookmarks } from '@/lib/timeline-bookmarks';
+import type {
+  LoopMode,
+  OsdPosition,
+  StopBehaviour,
+  TimelineBookmark,
 } from '@/lib/video-playback-depth';
 
 const PREFS_KEY = 'dockflow.video.playbackDepthPrefs';

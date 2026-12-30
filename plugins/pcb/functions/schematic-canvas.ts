@@ -1,16 +1,4 @@
-/**
- * KiCad schematic canvas engine (slice 42, parity §2 canvas and
- * navigation): pan / zoom-to-cursor / pinch view transforms, grid
- * spacing (mil/mm/inch) with viewport-clipped dot/line positions, grid
- * snap with the Alt override, cursor overlay geometry (small cross /
- * full-sheet lines / dot), ruler ticks and the absolute + relative
- * coordinate readout. Pure; the panel echoes it for latency and the
- * `kicad.schematicCanvas.*` procedures expose it server-side (auto-MCP).
- */
-import type { CursorStyle, MeasurementUnit, WheelAction } from './customisation';
-import { clampScale, type SchematicView } from './schematic-editor';
-
-export type { SchematicView };
+import type { MeasurementUnit } from './customisation';
 
 export interface CanvasViewport {
   width: number;
@@ -83,44 +71,7 @@ export interface WheelInput {
   viewport: CanvasViewport;
 }
 
-/**
- * Wheel handling: ctrl/meta wheel (trackpad pinch) always zooms to the
- * cursor; a plain wheel follows the wheel-action preference — zoom to
- * cursor, or scroll-pan (shift swaps axes for horizontal scrolling).
- */
-export function wheelView(
-  view: SchematicView,
-  input: WheelInput,
-  action: WheelAction,
-  shiftKey = false,
-): SchematicView {
-  const unit =
-    input.deltaMode === 1 ? 16 : input.deltaMode === 2 ? Math.max(1, input.viewport.height) : 1;
-  const deltaX = finite(input.deltaX) * unit;
-  const deltaY = finite(input.deltaY) * unit;
-  if (input.ctrlKey || input.metaKey || action === 'zoom') {
-    const delta = deltaY !== 0 ? deltaY : deltaX;
-    // Exponential so trackpad micro-deltas and notched wheels both feel
-    // proportional; one 100px notch ≈ ×1.22.
-    return zoomAtPoint(view, input.anchorPx, Math.exp(-delta * 0.002));
-  }
-  return shiftKey && deltaX === 0 ? panView(view, -deltaY, 0) : panView(view, -deltaX, -deltaY);
-}
-
-/* ------------------------------------------------------------------ */
-/* Grid                                                                */
-/* ------------------------------------------------------------------ */
-
-const MM_PER_UNIT: Record<MeasurementUnit, number> = { mm: 1, mil: 0.0254, inch: 25.4 };
-
-export function gridStepMm(spacing: number, unit: MeasurementUnit): number {
-  const mm = finite(spacing) * MM_PER_UNIT[unit];
-  return Math.min(25.4, Math.max(0.01, mm > 0 ? mm : 1.27));
-}
-
-export function gridSpacingInUnit(spacingMm: number, unit: MeasurementUnit): number {
-  return finite(spacingMm, 1.27) / MM_PER_UNIT[unit];
-}
+export const MM_PER_UNIT: Record<MeasurementUnit, number> = { mm: 1, mil: 0.0254, inch: 25.4 };
 
 export interface GridLine {
   /** Sheet coordinate in mm. */
@@ -136,56 +87,7 @@ export interface VisibleGrid {
   ys: GridLine[];
 }
 
-const MAX_GRID_LINES = 400;
-
-/**
- * Viewport-clipped grid positions for dots or lines rendering. The
- * step doubles until lines sit at least 4 px apart, so zooming out
- * never floods the canvas; positions stay on exact multiples of the
- * configured spacing.
- */
-export function visibleGrid(
-  view: SchematicView,
-  viewport: CanvasViewport,
-  spacingMm: number,
-): VisibleGrid {
-  const scale = clampScale(view.scale);
-  let stepMm = gridStepMm(spacingMm, 'mm');
-  while (stepMm * scale < 4 && stepMm < 25.4 * 64) stepMm *= 2;
-  const topLeft = screenToSheet(view, { x: 0, y: 0 });
-  const bottomRight = screenToSheet(view, { x: viewport.width, y: viewport.height });
-  const lines = (min: number, max: number): GridLine[] => {
-    const first = Math.ceil(min / stepMm);
-    const last = Math.floor(max / stepMm);
-    const out: GridLine[] = [];
-    for (let index = first; index <= last && out.length < MAX_GRID_LINES; index += 1) {
-      out.push({ at: index * stepMm, major: index % 5 === 0 });
-    }
-    return out;
-  };
-  return { stepMm, xs: lines(topLeft.x, bottomRight.x), ys: lines(topLeft.y, bottomRight.y) };
-}
-
-/**
- * Grid snap for placement, wire endpoints and dragging. Holding Alt
- * (the KiCad snap-override modifier) returns the raw point.
- */
-export function snapSheetPoint(
-  point: CanvasPoint,
-  spacingMm: number,
-  enabled: boolean,
-  override = false,
-): CanvasPoint {
-  if (!enabled || override || !(spacingMm > 0)) return { x: finite(point.x), y: finite(point.y) };
-  return {
-    x: Math.round(point.x / spacingMm) * spacingMm,
-    y: Math.round(point.y / spacingMm) * spacingMm,
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* Cursor                                                              */
-/* ------------------------------------------------------------------ */
+export const MAX_GRID_LINES = 400;
 
 export interface CursorGeometry {
   /** Screen-space segments to stroke; empty for the native arrow. */

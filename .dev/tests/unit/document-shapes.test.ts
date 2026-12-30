@@ -11,7 +11,7 @@ import {
   searchIcons,
   shapeBoxStyle,
   shapeSvg,
-} from '../../../packages/client/src/lib/document/shapes';
+} from '@dockflow/plugin-document/functions/shapes';
 
 describe('document shapes engine', () => {
   test('catalogue covers every Word category with unique ids', () => {

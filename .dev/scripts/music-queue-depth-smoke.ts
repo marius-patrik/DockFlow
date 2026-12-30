@@ -1,10 +1,8 @@
-import type { MusicQueueItem } from '@dockflow/plugin-music/functions/music-queue';
-import {
-  buildContextQueue,
-  insertQueuedItems,
-  queueSummary,
-  queueTiming,
-} from '@dockflow/plugin-music/functions/music-queue-depth';
+import { buildContextQueue } from '../../packages/client/src/lib/build-context-queue';
+import { insertQueuedItems } from '../../packages/client/src/lib/insert-queued-items';
+import type { MusicQueueItem } from '../../packages/client/src/lib/music-queue';
+import { queueTiming } from '../../packages/client/src/lib/music-queue-depth-queue-timing';
+import { queueSummary } from '../../packages/client/src/lib/queue-summary';
 import { musicQueueDepthProcedures } from '../../packages/server/src/music-queue-depth';
 
 const item = (id: number): MusicQueueItem => ({

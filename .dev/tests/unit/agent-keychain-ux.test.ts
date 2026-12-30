@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { codeBlockRunCommand } from '@dockflow/lib/panel-ux/code-block-run-command';
-import { conversationMarkdown } from '@dockflow/lib/panel-ux/conversation-markdown';
-import { formatUsageLabel } from '@dockflow/lib/panel-ux/format-usage-label';
-import { permissionDecisionRecord } from '@dockflow/lib/panel-ux/permission-decision-record';
-import { parsePersistedAttachments } from '../../../packages/client/src/lib/agent-attachments/parse-persisted-attachments';
+import { codeBlockRunCommand } from '../../../packages/lib/src/panel-ux/code-block-run-command';
+import { conversationMarkdown } from '../../../packages/lib/src/panel-ux/conversation-markdown';
+import { formatUsageLabel } from '../../../packages/lib/src/panel-ux/format-usage-label';
+import { permissionDecisionRecord } from '../../../packages/lib/src/panel-ux/permission-decision-record';
+import { agentMessageMetadata } from '../../../packages/server/src/agent/agent-message-metadata';
+import { parsePersistedAttachments } from '../../../plugins/agent/functions/agent-attachments/parse-persisted-attachments';
 import {
   readPersistedAttachments,
   writePersistedAttachments,
-} from '../../../packages/client/src/lib/agent-attachments/persisted-attachments-storage';
-import { agentMessageMetadata } from '../../../packages/server/src/agent/agent-message-metadata';
+} from '../../../plugins/agent/functions/agent-attachments/persisted-attachments-storage';
 
 describe('Agent panel UX completion (PLAN row 39)', () => {
   test('usage label shows model, tokens and reported cost', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyFeatureEdit,
   capturePosition,
@@ -13,8 +14,7 @@ import {
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
-} from '../../../packages/client/src/lib/cad/history-depth';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/history-depth';
 
 const design = (): CadDesign =>
   ({

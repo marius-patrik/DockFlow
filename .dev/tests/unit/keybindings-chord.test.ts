@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { formatBinding, handleBinding, isChordPrefix, registerCommand } from '@/lib/keybindings';
+import { formatBinding } from '@/lib/format-binding';
+import { handleBinding } from '@/lib/handle-binding';
+import { isChordPrefix } from '@/lib/is-chord-prefix';
+import { registerCommand } from '@/lib/register-command';
 
 describe('chord keybindings', () => {
   test('mod+k z runs zen, mod+k alone runs palette after timeout', async () => {

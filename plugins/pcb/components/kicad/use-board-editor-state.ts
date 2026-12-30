@@ -1,8 +1,19 @@
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { useContextActions } from '@dockflow/lib/context-target';
-import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { useContextActions } from '@/lib/context-target';
+import type { Board, FootprintInstance } from '@/lib/kicad/board';
+import { LAYER_COLOURS, ratsnest, serializeBoard } from '@/lib/kicad/board';
+import { resolveLayerDisplay, themeColours } from '@/lib/kicad/board-appearance';
+import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
+import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
+import type { Board, FootprintInstance } from '@dockflow/plugin-pcb/functions/board';
+import { LAYER_COLOURS, ratsnest, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
+import { resolveLayerDisplay, themeColours } from '@dockflow/plugin-pcb/functions/board-appearance';
+import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
+import type { BoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
+import { useContextActions } from '@dockflow/lib/context-target';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import type { Board, FootprintInstance } from '../../functions/board';
 import { LAYER_COLOURS, ratsnest, serializeBoard } from '../../functions/board';
 import { resolveLayerDisplay, themeColours } from '../../functions/board-appearance';
@@ -25,11 +36,27 @@ import {
   selectionAnnouncement,
   snapValue,
   themeById,
-} from '../../functions/customisation';
+} from '@/lib/kicad/customisation';
+import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { fabricationBundle } from '@/lib/kicad/manufacturing';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
+import type { CornerMode, RouterMode, ViaSize, ViaType } from '@/lib/kicad/routing';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import { fabricationBundle } from '@dockflow/plugin-pcb/functions/manufacturing';
+import type {
+  CornerMode,
+  RouterMode,
+  ViaSize,
+  ViaType,
+} from '@dockflow/plugin-pcb/functions/routing';
+import { useMutation } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useContextActions } from '@/lib/context-target';
+import { useTRPC } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import { fabricationBundle } from '../../functions/manufacturing';
-import { readZoneRefillPolicy } from '../../functions/read-zone-refill-policy';
-import { refillZonesForHook } from '../../functions/refill-zones-for-hook';
 import type { CornerMode, RouterMode, ViaSize, ViaType } from '../../functions/routing';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 

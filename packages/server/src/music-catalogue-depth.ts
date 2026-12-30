@@ -1,19 +1,18 @@
-import {
-  catalogueHitActions,
-  catalogueProviderStatus,
-  groupDiscography,
-  parseDiscography,
-  parseMusicBrainzArtist,
-  parseMusicBrainzRelease,
-  parseWishlist,
-  wishlistStatus,
-} from '@dockflow/plugin-music/functions/music-catalogue-depth';
+import { musicTracks } from '@dockflow/client/db/schema';
+import { catalogueHitActions } from '@dockflow/client/lib/catalogue-hit-actions';
+import { catalogueProviderStatus } from '@dockflow/client/lib/catalogue-provider-status';
+import { groupDiscography } from '@dockflow/client/lib/group-discography';
+import { parseMusicBrainzArtist } from '@dockflow/client/lib/music-catalogue-depth-parse-music-brainz-artist';
+import { parseDiscography } from '@dockflow/client/lib/parse-discography';
+import { parseMusicBrainzRelease } from '@dockflow/client/lib/parse-music-brainz-release';
+import { parseWishlist } from '@dockflow/client/lib/parse-wishlist';
+import { wishlistStatus } from '@dockflow/client/lib/wishlist-status';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicTracks } from './db/schema';
-import { musicRemoteFetchJson } from './music-privacy';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicRemoteFetchJson } from './music-remote-fetch-json';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Catalogue depth procedures (slice 35,

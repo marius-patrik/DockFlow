@@ -1,22 +1,7 @@
-/**
- * Board appearance engine (slice 33, .agents/notes/plans/kicad-board-setup.md):
- * colour themes with JSON import/export, per-layer opacity/solo/
- * high-contrast display resolution, layer presets/favourites, grid
- * presets and magnetic-point snapping, stackup entry editing.
- * Pure functions; server exposes them as `kicad.setup.*` (auto-MCP),
- * the PCB editor echoes the same engine locally.
- */
-import { type Board, LAYER_COLOURS, padPosition } from './board';
-import {
-  type BoardAppearance,
-  type BoardDesignSetup,
-  type BoardGrid,
-  boardLayersForSetup,
-  copperLayerNames,
-  type LayerPreset,
-  type StackupEntry,
-  TECHNICAL_LAYERS,
-} from './board-setup';
+import { LAYER_COLOURS } from './board';
+
+const inner = (hexes: string[]) =>
+  Object.fromEntries(hexes.map((hex, index) => [`In${index + 1}.Cu`, hex]));
 
 export interface BoardTheme {
   id: string;
@@ -122,6 +107,7 @@ export const COPPER_FINISHES = [
   'Hard gold',
   'None',
 ];
+
 export const MASK_COLOURS = [
   'Green',
   'Red',
@@ -133,54 +119,10 @@ export const MASK_COLOURS = [
   'Matte black',
   'Matte green',
 ];
+
 export const SILK_COLOURS = ['White', 'Black', 'Yellow', 'Grey', 'None'];
 
-const HEX = /^#[0-9a-f]{6}$/i;
-const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));
-
-export function defaultAppearance(): BoardAppearance {
-  return {
-    themeId: 'kicad-default',
-    customColours: {},
-    opacity: {},
-    highContrast: false,
-    soloLayer: null,
-    favourites: [],
-  };
-}
-
-export function normalizeAppearance(input: Partial<BoardAppearance> | undefined): BoardAppearance {
-  const base = defaultAppearance();
-  if (!input || typeof input !== 'object') return base;
-  const colours: Record<string, string> = {};
-  for (const [layer, hex] of Object.entries(input.customColours ?? {}))
-    if (typeof hex === 'string' && HEX.test(hex)) colours[layer] = hex.toLowerCase();
-  const opacity: Record<string, number> = {};
-  for (const [layer, value] of Object.entries(input.opacity ?? {}))
-    if (typeof value === 'number') opacity[layer] = clamp01(value);
-  return {
-    themeId:
-      BOARD_THEMES.some((theme) => theme.id === input.themeId) || input.themeId === 'custom'
-        ? (input.themeId as string)
-        : base.themeId,
-    customColours: colours,
-    opacity,
-    highContrast: input.highContrast === true,
-    soloLayer: typeof input.soloLayer === 'string' && input.soloLayer ? input.soloLayer : null,
-    favourites: Array.isArray(input.favourites)
-      ? [...new Set(input.favourites.filter((entry) => typeof entry === 'string'))]
-      : [],
-  };
-}
-
-export function defaultGrid(): BoardGrid {
-  return {
-    presetId: '0.25mm',
-    xMm: 0.25,
-    yMm: 0.25,
-    magnetic: { pads: true, trackEnds: true, graphics: true, origin: true },
-  };
-}
+export const HEX = /^#[0-9a-f]{6}$/i;
 
 export const GRID_PRESETS = [
   ...[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5].map((mm) => ({

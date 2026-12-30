@@ -1,3 +1,4 @@
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
@@ -19,6 +20,7 @@ import { getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Deep-link executor host (PLAN rows 23/50/81): `dockflow://action/…`

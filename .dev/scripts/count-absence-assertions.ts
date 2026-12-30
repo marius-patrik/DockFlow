@@ -1,6 +1,7 @@
 import type { StripCursor } from './source-pin-audit';
 import { consumeTemplate } from './source-pin-audit-consume-template';
-import { skipLiteral } from './source-pin-audit-skip-literal';
+import { skipComment } from './source-pin-audit-skip-comment';
+import { skipQuoted } from './source-pin-audit-skip-quoted';
 
 /** Source text with string literals and comments blanked out. */
 function stripStringsAndComments(text: string): string {
@@ -9,8 +10,15 @@ function stripStringsAndComments(text: string): string {
   const substitutions: number[] = [];
   while (cursor.i < text.length) {
     const ch = text[cursor.i] as string;
-    if (skipLiteral(text, cursor, substitutions)) {
-      // literal blanked by skipLiteral
+    const next = text[cursor.i + 1] ?? '';
+    if (ch === '/' && (next === '/' || next === '*')) {
+      skipComment(text, cursor);
+    } else if (ch === "'" || ch === '"') {
+      skipQuoted(text, cursor);
+    } else if (ch === '`') {
+      cursor.i++;
+      cursor.out += "''";
+      if (consumeTemplate(text, cursor)) substitutions.push(1);
     } else if (ch === '{' && substitutions.length > 0) {
       substitutions[substitutions.length - 1] = (substitutions.at(-1) as number) + 1;
       cursor.out += ch;

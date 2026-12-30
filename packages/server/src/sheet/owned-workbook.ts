@@ -1,7 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { sheetWorkbooks } from '../db/schema';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 export async function ownedWorkbook(userId: string, id: number) {
   const db = requireDb();

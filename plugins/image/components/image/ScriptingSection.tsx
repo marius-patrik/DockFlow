@@ -17,6 +17,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * (auto-MCP). */
 export function ScriptingSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('document');
   const [note, setNote] = useState('');

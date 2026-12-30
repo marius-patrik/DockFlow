@@ -1,15 +1,12 @@
-import {
-  budgetVerdict,
-  corpusCoverage,
-  FIXTURE_CORPUS,
-  performanceFixture,
-  plateDiff,
-  REGRESSION_SUITE,
-  roundTripHarness,
-  typeDiff,
-  validateLedger,
-  visualDiff,
-} from '@dockflow/plugin-vector/functions/illustrator/verification';
+import { budgetVerdict } from '@dockflow/client/lib/illustrator/budget-verdict';
+import { corpusCoverage } from '@dockflow/client/lib/illustrator/corpus-coverage';
+import { performanceFixture } from '@dockflow/client/lib/illustrator/performance-fixture';
+import { plateDiff } from '@dockflow/client/lib/illustrator/plate-diff';
+import { roundTripHarness } from '@dockflow/client/lib/illustrator/round-trip-harness';
+import { typeDiff } from '@dockflow/client/lib/illustrator/type-diff';
+import { validateLedger } from '@dockflow/client/lib/illustrator/validate-ledger';
+import { FIXTURE_CORPUS, REGRESSION_SUITE } from '@dockflow/client/lib/illustrator/verification';
+import { visualDiff } from '@dockflow/client/lib/illustrator/visual-diff';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

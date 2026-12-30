@@ -6,8 +6,13 @@ import {
   parseClipboardPayload,
   pastePayload,
   slideClipboardPayloadSchema,
-} from '@dockflow/client/lib/slide-clipboard';
-import { cleanSlideDeck, inspectSlideDeck, slideDeckInfo } from '@dockflow/client/lib/slide-file';
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
+import {
+  cleanSlideDeck,
+  inspectSlideDeck,
+  slideDeckInfo,
+  sortRecentPresentations,
+} from '@dockflow/plugin-slide/functions/slide-file';
 import {
   changeCase,
   clearFormatting,
@@ -15,13 +20,13 @@ import {
   FONT_CATALOGUE,
   FONT_SIZES,
   missingFonts,
-} from '@dockflow/client/lib/slide-font';
+} from '@dockflow/plugin-slide/functions/slide-font';
 import {
   type SlideDeck,
   slideDeckSchema,
   slideShapeSchema,
-} from '@dockflow/client/lib/slide-model';
-import { slideStatistics } from '@dockflow/client/lib/slide-operations';
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { slideStatistics } from '@dockflow/plugin-slide/functions/slide-operations';
 import {
   BULLET_GALLERY,
   convertParagraphsToSmartArt,
@@ -30,9 +35,11 @@ import {
   paragraphLines,
   shiftListLevels,
   smartArtConversionPreview,
-} from '@dockflow/client/lib/slide-paragraph';
-import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+} from '@dockflow/plugin-slide/functions/slide-paragraph';
+import {
+  createDeckFromTemplate,
+  searchSlideTemplates,
+} from '@dockflow/plugin-slide/functions/slide-templates';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';

@@ -1,14 +1,18 @@
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   arrangeTypst,
   isDefaultArrange,
   normalizeObjectArrange,
-} from '@dockflow/client/lib/document/arrange';
-import { chartToText, normalizeChart } from '@dockflow/client/lib/document/chart';
-import { drawingTypst, normalizeDocumentDrawing } from '@dockflow/client/lib/document/draw';
-import { coverTemplate } from '@dockflow/client/lib/document/insert-pages';
-import { normalizeTextObject, textObjectToText } from '@dockflow/client/lib/document/insert-text';
-import { documentNodeText } from '@dockflow/client/lib/document/links';
-import { normalizeParagraphFormat } from '@dockflow/client/lib/document/paragraph-format';
+} from '@dockflow/plugin-document/functions/arrange';
+import { chartToText, normalizeChart } from '@dockflow/plugin-document/functions/chart';
+import { drawingTypst, normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/draw';
+import { coverTemplate } from '@dockflow/plugin-document/functions/insert-pages';
+import {
+  normalizeTextObject,
+  textObjectToText,
+} from '@dockflow/plugin-document/functions/insert-text';
+import { documentNodeText } from '@dockflow/plugin-document/functions/links';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/paragraph-format';
 import {
   bibliographyEntries,
   buildAuthorities,
@@ -17,11 +21,10 @@ import {
   collectCaptions,
   collectIndexMarks,
   normalizeTocOptions,
-} from '@dockflow/client/lib/document/references';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
-import { normalizeSmartArt, smartArtToText } from '@dockflow/client/lib/document/smartart';
-import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/lib/document-types';
+} from '@dockflow/plugin-document/functions/references';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/shapes';
+import { normalizeSmartArt, smartArtToText } from '@dockflow/plugin-document/functions/smartart';
+import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
 import { getActiveCatalogue } from './active-catalogue';
 import { nextHeadingLabel } from './active-heading-labels';
 import { getActiveDocument } from './active-references';

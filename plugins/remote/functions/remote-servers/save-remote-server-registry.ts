@@ -1,0 +1,28 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { normalizeRemoteServerRegistry } from './normalize-remote-server-registry';
+import { REMOTE_SERVER_REGISTRY_KEY, type RemoteServerStorage } from './remote-server-store';
+import { defaultStorage } from './remote-server-store-default-storage';
+import type { RemoteServerRegistry } from './remote-server-types';
+
+export function saveRemoteServerRegistry(
+  registry: RemoteServerRegistry,
+  storage: RemoteServerStorage | null = defaultStorage(),
+): boolean {
+  if (!storage) return false;
+  try {
+    // Normalise on the way out too: unknown keys (above all any
+    // credential a caller attached by cast) never reach storage.
+    storage.setItem(
+      REMOTE_SERVER_REGISTRY_KEY,
+      JSON.stringify(normalizeRemoteServerRegistry(registry)),
+    );
+    return true;
+  } catch (error) {
+    ignoreCaughtError(
+      'save remote server registry',
+      error,
+      'the caller receives false and the registry stays in memory',
+    );
+    return false;
+  }
+}

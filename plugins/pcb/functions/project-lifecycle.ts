@@ -1,21 +1,4 @@
-/**
- * KiCad project lifecycle (parity §1): new-project wizard validation,
- * dirty-document save planning (save all / save as / save a copy),
- * autosave + rotating backups + crash recovery, external-change
- * detection, legacy-format migration planning, path-variable scopes,
- * embedded-file inventory, version snapshots + lock presence, visual
- * revision diff summaries, and the annotation/ERC/DRC change log.
- *
- * Pure and deterministic: callers pass timestamps and file contents;
- * nothing here touches the filesystem, so the panel, the server
- * procedures (auto-MCP) and tests share one implementation.
- */
-import { serializeFootprint, serializeSymbolLibrary } from './library-files';
-import { migrateLegacyFootprintLibrary, migrateLegacySymbolLibrary } from './library-legacy';
-import { classifyProjectFile, type ProjectFileEntry } from './project';
-import { BUILTIN_TEMPLATES } from './project-templates';
-import { semanticDiff } from './round-trip';
-import type { PinElectricalType } from './symbol-library';
+import type { ProjectFileEntry } from './project';
 
 export interface ProjectFileText {
   path: string;
@@ -118,29 +101,7 @@ export interface SavePlanEntry {
   reason: string;
 }
 
-/** Save project: every dirty writable document, one command. */
-export function planSaveAll(documents: ProjectDocument[]): {
-  entries: SavePlanEntry[];
-  toSave: string[];
-  blockedReadOnly: string[];
-} {
-  const entries = documents.map((doc): SavePlanEntry => {
-    if (!doc.dirty) return { path: doc.path, action: 'skip-clean', reason: 'no changes' };
-    if (doc.readOnly) {
-      return { path: doc.path, action: 'skip-read-only', reason: 'opened read-only' };
-    }
-    return { path: doc.path, action: 'save', reason: 'unsaved changes' };
-  });
-  return {
-    entries,
-    toSave: entries.filter((entry) => entry.action === 'save').map((entry) => entry.path),
-    blockedReadOnly: entries
-      .filter((entry) => entry.action === 'skip-read-only')
-      .map((entry) => entry.path),
-  };
-}
-
-const PROJECT_EXTENSIONS = [
+export const PROJECT_EXTENSIONS = [
   '.kicad_pro',
   '.kicad_prl',
   '.kicad_sch',
@@ -295,85 +256,11 @@ export interface RecoveryOffer {
   reason: string;
 }
 
-/** Crash recovery: offer the autosave when it beats the saved file. */
-export function recoveryOffers(
-  documents: Array<{
-    path: string;
-    savedAt?: number | undefined;
-    autosaveAt?: number | undefined;
-    autosaveHash?: string | undefined;
-    savedHash?: string | undefined;
-  }>,
-): RecoveryOffer[] {
-  return documents
-    .filter((doc) => doc.autosaveAt !== undefined)
-    .map((doc) => {
-      const newer = (doc.autosaveAt ?? 0) > (doc.savedAt ?? 0);
-      const differs =
-        doc.autosaveHash !== undefined &&
-        doc.savedHash !== undefined &&
-        doc.autosaveHash !== doc.savedHash;
-      const offer = newer && differs;
-      return {
-        path: doc.path,
-        autosavePath: autosavePath(doc.path),
-        offer,
-        reason: offer
-          ? 'autosave is newer than the saved file and content differs'
-          : newer
-            ? 'autosave matches the saved file'
-            : 'saved file is newer than the autosave',
-      };
-    });
-}
-
 export type ExternalChangeState =
   'unchanged' | 'changed-clean' | 'changed-dirty-conflict' | 'deleted-clean' | 'deleted-dirty';
 
-/**
- * External-change detection: compare the hash we loaded/saved with
- * what is on disk now. Clean documents reload silently; dirty ones
- * need the reload / keep-mine prompt.
- */
-export function externalChangeState(
-  doc: ProjectDocument,
-  diskText: string | null,
-): { state: ExternalChangeState; prompt: boolean } {
-  if (diskText === null) {
-    return doc.dirty
-      ? { state: 'deleted-dirty', prompt: true }
-      : { state: 'deleted-clean', prompt: false };
-  }
-  if (doc.savedHash !== undefined && hashProjectText(diskText) === doc.savedHash) {
-    return { state: 'unchanged', prompt: false };
-  }
-  return doc.dirty
-    ? { state: 'changed-dirty-conflict', prompt: true }
-    : { state: 'changed-clean', prompt: false };
-}
-
-/** Files outside the workspace open read-only (Save As to edit). */
-export function openModeFor(path: string, workspaceRoot: string): 'read-write' | 'read-only' {
-  const normalise = (value: string) => value.replace(/\\/g, '/').replace(/\/+$/, '');
-  const root = normalise(workspaceRoot);
-  const target = normalise(path);
-  if (!root) return target.startsWith('/') ? 'read-only' : 'read-write';
-  return target === root || target.startsWith(`${root}/`) ? 'read-write' : 'read-only';
-}
-
 export type LegacyKind =
   'project' | 'schematic' | 'board' | 'symbol-library' | 'footprint-library' | 'doc';
-
-export function legacyKindOf(path: string): LegacyKind | null {
-  const lower = path.toLowerCase();
-  if (lower.endsWith('.pro')) return 'project';
-  if (lower.endsWith('.sch')) return 'schematic';
-  if (lower.endsWith('.brd')) return 'board';
-  if (lower.endsWith('.lib')) return 'symbol-library';
-  if (lower.endsWith('.mod')) return 'footprint-library';
-  if (lower.endsWith('.dcm')) return 'doc';
-  return null;
-}
 
 export interface LegacyMigrationEntry {
   path: string;

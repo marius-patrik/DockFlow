@@ -14,8 +14,8 @@ import {
   smartCutSpacing,
   smartPasteSpacing,
   wordRangeAt,
-} from '../../../packages/client/src/lib/slide-editing';
-import { blankDeck, makeSlideShape } from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-editing';
+import { blankDeck, makeSlideShape } from '../../../plugins/slide/functions/slide-model';
 
 function deckWithText() {
   const deck = blankDeck();

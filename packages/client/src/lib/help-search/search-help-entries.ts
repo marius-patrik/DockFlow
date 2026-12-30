@@ -1,5 +1,5 @@
+import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
-import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
 import type { HelpSearchEntry } from './help-search-entry';
 
 /**

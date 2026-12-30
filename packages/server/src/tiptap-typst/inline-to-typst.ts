@@ -1,14 +1,14 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   normalizeCharacterFormat,
   openTypeFeatures,
   typstUnderlineDash,
-} from '@dockflow/client/lib/document/character-format';
-import { contentControlTypst } from '@dockflow/client/lib/document/content-controls';
-import { formatCitation, normalizeSource } from '@dockflow/client/lib/document/references';
-import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
-import { equationTypst, normalizeEquation } from '@dockflow/client/lib/document/symbols';
-import type { TiptapNode } from '@dockflow/lib/document-types';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/character-format';
+import { contentControlTypst } from '@dockflow/plugin-document/functions/content-controls';
+import { formatCitation, normalizeSource } from '@dockflow/plugin-document/functions/references';
+import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
+import { equationTypst, normalizeEquation } from '@dockflow/plugin-document/functions/symbols';
 import { getActiveCatalogue } from './active-catalogue';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';

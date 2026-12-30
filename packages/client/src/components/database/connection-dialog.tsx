@@ -1,9 +1,13 @@
+import type { Engine, SavedConnection } from '@dockflow/plugin-database/functions/database-types';
+import { validateConnectionDraft } from '@dockflow/plugin-database/functions/validate-connection-draft';
 import { useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { NumericInput } from '@/components/numeric-input';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -26,9 +30,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { useTRPC } from '@/lib/trpc';
-import type { Engine, SavedConnection } from './database-types';
 import { useInvalidateDb } from './use-invalidate-db';
-import { validateConnectionDraft } from './validate-connection-draft';
 
 export function ConnectionDialog({
   initial,

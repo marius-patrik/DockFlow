@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  dashPolyline,
-  earClip,
-  signedArea,
-  triangulateRings,
-} from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer/part-01';
+import { dashPolyline } from '../../../packages/client/src/components/illustrator/webgpu-renderer/dash-polyline';
+import { earClip } from '../../../packages/client/src/components/illustrator/webgpu-renderer/ear-clip';
+import { signedArea } from '../../../packages/client/src/components/illustrator/webgpu-renderer/signed-area';
+import { triangulateRings } from '../../../packages/client/src/components/illustrator/webgpu-renderer/triangulate-rings';
 
 const square = [
   { x: 0, y: 0 },

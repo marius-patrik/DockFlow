@@ -1,3 +1,4 @@
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyFeatureEdit,
   capturePosition,
@@ -13,8 +14,7 @@ import {
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
-} from '@dockflow/client/lib/cad/history-depth';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/history-depth';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

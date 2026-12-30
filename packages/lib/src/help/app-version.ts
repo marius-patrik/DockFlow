@@ -1,4 +1,4 @@
-import packageJson from '../../../../package.json';
+import packageJson from '../../package.json';
 import { commitCountFromVersion } from './commit-count-from-version';
 
 /**

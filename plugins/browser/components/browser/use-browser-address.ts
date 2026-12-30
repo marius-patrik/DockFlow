@@ -1,20 +1,17 @@
 import type { OmnibarContribution, OmnibarSuggestion } from '@dockflow/lib/omnibar';
-import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
-import type {
-  BrowserBookmark,
-  BrowserHistoryEntry,
-} from '@dockflow/plugin-browser/functions/browser-client';
+import { useCallback, useRef, useState } from 'react';
 import {
   displayUrl,
   normalizeOmniboxInput,
   searchUrl,
   siteIdentity,
-} from '@dockflow/plugin-browser/functions/browser-url';
-import { useCallback, useRef, useState } from 'react';
+} from '../../functions/browser-url';
+import type { BrowserBookmark, BrowserHistoryEntry } from '../browser-host/browser-host-types';
+import { BrowserIcons } from './icons';
 
 /**
  * Address/omnibox state for one browser tab, exposed as a shell omnibar
- * contribution (packages/client/src/lib/omnibar.ts): the panel registers it with
+ * contribution (@dockflow/lib/omnibar): the panel registers it with
  * useOmnibarContribution(panelId, contribution) and the shell renders
  * the address bar in whichever placement is configured. Suggestions
  * come from bookmarks + history; submit navigates.

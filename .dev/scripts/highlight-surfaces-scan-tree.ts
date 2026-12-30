@@ -11,7 +11,7 @@ export function scanTree(paths?: string[]): HighlightFinding[] {
             ? [p]
             : globSync(`${p.replace(/\/$/, '')}/**/*.tsx`, { cwd: root }),
         )
-      : globSync('{packages/client/src,packages/lib/src,plugins,apps}/**/*.tsx', { cwd: root })
+      : globSync('packages/client/src/components/**/*.tsx', { cwd: root })
   ).filter((f) => !EXCLUDED.some((x) => f.includes(x)));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }

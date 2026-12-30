@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   applyAutoCaptions,
   autoCaptionForObject,
@@ -25,8 +26,7 @@ import {
   swapNotes,
   tableOfFigures,
   tocEntries,
-} from '../../../packages/client/src/lib/document/references';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
+} from '@dockflow/plugin-document/functions/references';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { keyboardNavMatch } from '@dockflow/plugin-preferences/functions/keyboard-nav-match';
+import { resolveCustomTitleBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-custom-title-bar-visibility';
+import { resolveListKeyboardNavigation } from '@dockflow/plugin-preferences/functions/resolve-list-keyboard-navigation';
+import { resolveSecondarySidebarDefaultVisibility } from '@dockflow/plugin-preferences/functions/resolve-secondary-sidebar-default-visibility';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
-import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve-custom-title-bar-visibility';
-import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
-import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import type { SettingField } from '../../../packages/client/src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import { readSourceWithParts } from './read-source-with-parts';
@@ -90,14 +90,16 @@ describe('workbench behaviour settings contract', () => {
     expect(read('packages/client/src/components/PinnedApps.tsx')).toContain(
       'workbench.activityBarCompact',
     );
-    expect(read('packages/client/src/components/FileTree.tsx')).toContain(
+    expect(read('plugins/explorer/components/FileTree.tsx')).toContain(
       'workbench.listKeyboardNavigation',
     );
     expect(read('packages/client/src/App.tsx')).toContain(
       'workbench.secondarySideBarDefaultVisibility',
     );
-    expect(read('packages/lib/src/settings.ts')).toContain('workbench.viewAlwaysShowHeaderActions');
-    expect(read('packages/client/src/components/Omnibar.tsx')).toContain(
+    expect(read('packages/client/src/lib/apply-settings.ts')).toContain(
+      'workbench.viewAlwaysShowHeaderActions',
+    );
+    expect(read('packages/client/src/components/command-centre.tsx')).toContain(
       'chat.commandCenterEnabled',
     );
     expect(read('packages/client/src/components/TitleBar.tsx')).toContain(

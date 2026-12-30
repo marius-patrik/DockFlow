@@ -14,11 +14,9 @@ import {
   WORKSPACE_OWNER_BACKFILL_SQL,
   WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
-import {
-  DOC_VERSION_THROTTLE_MS,
-  shouldRecordDocVersion,
-} from '../../../packages/server/src/doc-log';
+import { DOC_VERSION_THROTTLE_MS } from '../../../packages/server/src/doc-log';
 import { settingsCacheKey } from '../../../packages/server/src/settings-cache';
+import { shouldRecordDocVersion } from '../../../packages/server/src/should-record-doc-version';
 
 /**
  * DB rows 21/23/25/27 (database.md §4/§17/§21, slice 5 workspace_id

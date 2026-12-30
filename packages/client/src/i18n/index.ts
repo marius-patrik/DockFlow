@@ -1,11 +1,10 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
-import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
-import { applyHtmlDirection } from '@/lib/layout-direction/apply-html-direction';
-import { createLocaleBundleLoader } from './locale-bundle-loader';
-import { createMissingKeyReloader } from './missing-key-reloader';
+import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
+import { packResourceBundle } from '@/lib/language-pack/pack-resource-bundle';
+import { resolvePackDirection } from '@/lib/language-pack/resolve-pack-direction';
+import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:

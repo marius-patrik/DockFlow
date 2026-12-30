@@ -1,30 +1,30 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  isTerminalPanelId,
+  terminalSessionNumber,
+} from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { nextTerminalSessionId } from '@dockflow/lib/terminal-sessions/next-terminal-session-id';
+import {
   EMPTY_COMMAND_BLOCK_TRACKING,
   foldCommandBlock,
-} from '@dockflow/plugin-terminal/functions/terminal-blocks/fold-command-block';
+} from '@dockflow/plugin-terminal/functions/fold-command-block';
+import { parseTerminalProfiles } from '@dockflow/plugin-terminal/functions/parse-terminal-profiles';
 import {
   filterCommandHistory,
   parseCommandHistory,
   recordCommandHistory,
-} from '@dockflow/plugin-terminal/functions/terminal-history/record-command-history';
-import { trackCommandLine } from '@dockflow/plugin-terminal/functions/terminal-history/track-command-line';
-import { parseTerminalProfiles } from '@dockflow/plugin-terminal/functions/terminal-profiles/parse-terminal-profiles';
-import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/terminal-profiles/resolve-terminal-profile';
+} from '@dockflow/plugin-terminal/functions/record-command-history';
+import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/resolve-terminal-profile';
 import {
   applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
   unescapeOsc633Command,
-} from '@dockflow/plugin-terminal/functions/terminal-profiles/shell-integration-state';
-import {
-  isTerminalPanelId,
-  terminalSessionNumber,
-} from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
-import { nextTerminalSessionId } from '@dockflow/plugin-terminal/functions/terminal-sessions/next-terminal-session-id';
+} from '@dockflow/plugin-terminal/functions/shell-integration-state';
 import {
   cwdBasename,
   terminalTabTitle,
-} from '@dockflow/plugin-terminal/functions/terminal-sessions/terminal-tab-title';
+} from '@dockflow/plugin-terminal/functions/terminal-tab-title';
+import { trackCommandLine } from '@dockflow/plugin-terminal/functions/track-command-line';
 import { parseTerminalEnvParam } from '../../../packages/server/src/parse-terminal-env-param';
 import { resolveTerminalCwd } from '../../../packages/server/src/resolve-terminal-cwd';
 

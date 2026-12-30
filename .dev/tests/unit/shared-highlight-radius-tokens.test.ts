@@ -44,7 +44,11 @@ describe('shared highlight/radius tokens', () => {
 
   test('shell surfaces use radius tokens, not fixed rounded utilities', () => {
     const offenders = [
-      'packages/client/src/components/Omnibar.tsx',
+      'packages/client/src/components/Omnibar-omnibar-bar.tsx',
+      'packages/client/src/components/floating-omnibar.tsx',
+      'packages/client/src/components/activity-bar-omnibar.tsx',
+      'packages/client/src/components/shell-omnibar.tsx',
+      'packages/client/src/components/command-centre.tsx',
       'packages/client/src/components/CoachMarks.tsx',
       'packages/client/src/components/ConnectionBanner.tsx',
       'plugins/layout/components/ShellEditPanel.tsx',
@@ -59,10 +63,18 @@ describe('shared highlight/radius tokens', () => {
     const tokensOf = (path: string, pattern: RegExp) =>
       [...new Set([...read(path).matchAll(pattern)].map((match) => match[1]))].sort();
     expect(
-      tokensOf(
-        'packages/client/src/components/Omnibar.tsx',
-        /(?:rounded|hover:bg)-\((--[a-z-]+)\)/g,
-      ),
+      [
+        ...new Set([
+          ...tokensOf(
+            'packages/client/src/components/Omnibar-omnibar-bar.tsx',
+            /(?:rounded|hover:bg)-\((--[a-z-]+)\)/g,
+          ),
+          ...tokensOf(
+            'packages/client/src/components/activity-bar-omnibar.tsx',
+            /(?:rounded|hover:bg)-\((--[a-z-]+)\)/g,
+          ),
+        ]),
+      ].sort(),
     ).toEqual([
       '--omnibar-chip-radius',
       '--omnibar-hover-background',
@@ -71,7 +83,7 @@ describe('shared highlight/radius tokens', () => {
       '--popover-radius',
       '--radius',
     ]);
-    const tabs = 'packages/client/src/components/ui/tabs.tsx';
+    const tabs = 'packages/lib/src/components/ui/tabs.tsx';
     expect(tokensOf(tabs, /rounded-\((--[a-z-]+)\)/g)).toEqual([
       '--segmented-radius',
       '--segmented-trigger-radius',

@@ -1,26 +1,26 @@
 import { randomBytes } from 'node:crypto';
+import { activeExtensions } from '@dockflow/client/lib/active-extensions';
+import { buildMetadataRequest } from '@dockflow/client/lib/build-metadata-request';
+import { extractMetadataCandidates } from '@dockflow/client/lib/extract-metadata-candidates';
+import { isRemoteCode } from '@dockflow/client/lib/is-remote-code';
+import { matchExtensions } from '@dockflow/client/lib/match-extensions';
+import { normalizeExtensionState } from '@dockflow/client/lib/normalize-extension-state';
+import { normalizeRemoteCommand } from '@dockflow/client/lib/normalize-remote-command';
+import { remoteCodeFromBytes } from '@dockflow/client/lib/remote-code-from-bytes';
+import { resolvePlaylistWithExtension } from '@dockflow/client/lib/resolve-playlist-with-extension';
+import { validateExtensionManifest } from '@dockflow/client/lib/validate-extension-manifest';
 import {
-  activeExtensions,
   BUILTIN_EXTENSIONS,
-  buildMetadataRequest,
   CONTROL_STATUS,
   EXTENSION_KINDS,
-  extractMetadataCandidates,
-  isRemoteCode,
-  matchExtensions,
-  normalizeExtensionState,
-  normalizeRemoteCommand,
   type RemoteCommand,
-  remoteCodeFromBytes,
-  resolvePlaylistWithExtension,
   VIDEO_CONTROL_ACTIONS,
-  validateExtensionManifest,
 } from '@dockflow/client/lib/video-extensions';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { fetchGuardedText } from './video-network';
 
 /**
  * Video slice 21 (parity §25): declarative extension registry surface

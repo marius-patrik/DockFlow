@@ -1,24 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';
 import { formatIcuMessage } from '../../../packages/client/src/lib/language-pack/format-icu-message';
-import {
-  formatPackMessage,
-  packResourceBundle,
-  setIcuMissingValue,
-} from '../../../packages/client/src/lib/language-pack/format-pack-message';
+import { formatPackMessage } from '../../../packages/client/src/lib/language-pack/format-pack-message';
 import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
-import {
-  installedPackLanguages,
-  installLanguagePack,
-  loadLanguagePacks,
-  removeLanguagePack,
-  resolvePackMessage,
-} from '../../../packages/client/src/lib/language-pack/language-pack-registry';
+import { installLanguagePack } from '../../../packages/client/src/lib/language-pack/install-language-pack';
+import { installedPackLanguages } from '../../../packages/client/src/lib/language-pack/installed-pack-languages';
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
+import { loadLanguagePacks } from '../../../packages/client/src/lib/language-pack/load-language-packs';
+import { packResourceBundle } from '../../../packages/client/src/lib/language-pack/pack-resource-bundle';
 import { parseIcuMessage } from '../../../packages/client/src/lib/language-pack/parse-icu-message';
+import { removeLanguagePack } from '../../../packages/client/src/lib/language-pack/remove-language-pack';
+import { resolvePackMessage } from '../../../packages/client/src/lib/language-pack/resolve-pack-message';
+import { setIcuMissingValue } from '../../../packages/client/src/lib/language-pack/set-icu-missing-value';
 import { validateIcuMessage } from '../../../packages/client/src/lib/language-pack/validate-icu-message';
 import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
-import { zipFiles } from '../../../packages/client/src/lib/profile-zip';
+import { zipFiles } from '../../../packages/client/src/lib/zip-files';
 
 const csPack: LanguagePack = {
   manifest: {

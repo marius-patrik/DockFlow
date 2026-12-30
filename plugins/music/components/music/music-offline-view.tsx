@@ -1,12 +1,5 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { NumericInput } from '@dockflow/lib/components/NumericInput';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { toast } from '@dockflow/lib/components/ui/toast';
 import { endpointCredentials } from '@dockflow/lib/remote-servers/active-endpoint';
-import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
-import { getSettingsValues } from '@dockflow/lib/settings';
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,9 +15,10 @@ import {
   type OfflineScopeKind,
   planEviction,
   summarizeCachedDownloads,
-} from '../../functions/music-offline';
-import { resolveMusicSettings } from '../../functions/music-settings';
-import { getMusicHost } from '../music-host/get-music-host';
+} from '@/lib/music-offline';
+import { resolveMusicSettings } from '@/lib/music-settings';
+import { getSettingsValues } from '@/lib/settings';
+import { useTRPC } from '@/lib/trpc';
 import {
   clearOfflineCache,
   downloadToOfflineCache,

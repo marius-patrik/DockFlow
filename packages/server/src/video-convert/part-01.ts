@@ -3,24 +3,24 @@ import { randomUUID } from 'node:crypto';
 import { createSocket } from 'node:dgram';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  buildConvertArgs,
-  type ConvertOptions,
-  type ConvertProfile,
-  outputNameFor,
-  parseProgressSec,
-  profileById,
-} from '@dockflow/client/lib/video-convert';
-import { validateEncodingOptions } from '@dockflow/client/lib/video-encoding';
-import { recordingFileStem, validateCustomProfile } from '@dockflow/client/lib/video-recording';
-import { buildSapPacket, buildSdp } from '@dockflow/client/lib/video-sout';
+import { buildConvertArgs } from '@dockflow/client/lib/build-convert-args';
+import { buildSapPacket } from '@dockflow/client/lib/build-sap-packet';
+import { buildSdp } from '@dockflow/client/lib/build-sdp';
+import { outputNameFor } from '@dockflow/client/lib/output-name-for';
+import { parseProgressSec } from '@dockflow/client/lib/parse-progress-sec';
+import { profileById } from '@dockflow/client/lib/profile-by-id';
+import { recordingFileStem } from '@dockflow/client/lib/recording-file-stem';
+import { validateCustomProfile } from '@dockflow/client/lib/validate-custom-profile';
+import { validateEncodingOptions } from '@dockflow/client/lib/validate-encoding-options';
+import type { ConvertOptions, ConvertProfile } from '@dockflow/client/lib/video-convert';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { localOriginIp, SAP_GROUP, SAP_PORT } from '../video-sout';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 
 export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
 export const SOUT_DIR = path.join(process.cwd(), 'data', 'video-cache', 'sout');

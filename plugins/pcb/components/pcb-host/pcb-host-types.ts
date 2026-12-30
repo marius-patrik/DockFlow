@@ -7,7 +7,7 @@ import type { ProjectTemplate } from '../../functions/project-templates';
 import type { Schematic } from '../../functions/schematic';
 import type { SymbolDef } from '../../functions/symbol-library';
 
-/** Signed-in user the PCB panel gate needs. */
+/** Signed-in user the PCB panel's account-scoped state needs. */
 export interface PcbSession {
   user: { id: string; name?: string | null; email?: string | null };
 }
@@ -15,31 +15,36 @@ export interface PcbSession {
 /**
  * One server query procedure the panel calls through React Query:
  * the client registers the real tRPC procedure, whose queryOptions /
- * queryKey keep the cache keys identical to the shell's. Input is
- * the procedure's own options object; output shapes are declared
- * below for the fields the panel reads, and the client glue asserts
- * every declared procedure name against the real router, so drift
- * fails typecheck at registration, never at runtime.
+ * queryKey / queryFilter keep the cache keys identical to the
+ * shell's. Output shapes are declared here for the fields the panel
+ * reads; the client glue asserts every declared procedure name
+ * against the real router, so drift fails typecheck at
+ * registration, never at runtime.
  */
 export interface PcbQueryProcedure<Input, Output> {
-  queryOptions: (
-    input?: Input | undefined,
-    options?: Partial<UseQueryOptions<Output, Error, Output, readonly unknown[]>>,
-  ) => UseQueryOptions<Output, Error, Output, readonly unknown[]> & {
+  queryOptions: (...args: Input extends void ? [] : [input: Input]) => UseQueryOptions<
+    Output,
+    Error,
+    Output,
+    readonly unknown[]
+  > & {
     queryKey: readonly unknown[];
   };
-  queryKey: (input?: Partial<Input>) => readonly unknown[];
+  queryKey: (...args: Input extends void ? [] : [input?: Partial<Input>]) => readonly unknown[];
+  queryFilter: (...args: Input extends void ? [] : [input?: Partial<Input>]) => {
+    queryKey: readonly unknown[];
+  };
 }
 
 /** One server mutation procedure, same registration contract as queries. */
 export interface PcbMutationProcedure<Input, Output> {
   mutationOptions: (
-    options?: UseMutationOptions<Output, Error, Input | void>,
-  ) => UseMutationOptions<Output, Error, Input | void>;
+    options?: UseMutationOptions<Output, Error, Input>,
+  ) => UseMutationOptions<Output, Error, Input>;
 }
 
 /**
- * Procedure input: the server procedure's own options object (board /
+ * Mutation input: the server procedure's own options object (board /
  * schematic payloads, file text, job options), named per procedure
  * in the router; the client glue asserts each procedure exists.
  */
@@ -255,7 +260,7 @@ export interface PcbFixture {
 /** view3d.enclosure / view3d.model imperative query answer. */
 export interface PcbView3dAnswer {
   meshes: ModelMesh[];
-  opacity?: number;
+  opacity: number;
   diagnostics: string[];
 }
 
@@ -264,68 +269,10 @@ export interface PcbClientProcedure {
   query: (input?: PcbInput) => Promise<PcbView3dAnswer>;
 }
 
-/** Declared kicad outputs, asserted against the real router at
- * registration (client store/register-pcb-host). */
-export interface PcbOutputs {
-  graphics: { add: PcbGraphicsAnswer; outlineFromDxf: PcbGraphicsAnswer };
-  libraries: {
-    search: PcbLibrarySearchItem[];
-    fetchRepository: PcbRepositoryAnswer;
-    migrateLegacy: PcbLegacyLibrariesAnswer;
-  };
-  output: {
-    runJob: PcbOutputAnswer;
-    fabBundle: PcbOutputAnswer;
-    variantBundle: PcbOutputAnswer;
-  };
-  project: {
-    archive: PcbArchiveAnswer;
-    lifecycle: {
-      planNew: PcbPlanNewAnswer;
-      planSaveAs: PcbPlanSaveAsAnswer;
-      legacyMigration: PcbLegacyMigrationAnswer;
-      snapshot: PcbSnapshotAnswer;
-      pathVariables: PcbPathVariablesAnswer;
-    };
-  };
-  projectHome: { scanUserTemplates: PcbUserTemplatesAnswer };
-  schematicChecks: { ercProject: unknown };
-  scripting: {
-    run: PcbScriptRunAnswer;
-    cli: PcbScriptCliAnswer;
-    discoverPlugins: PcbPluginDiscovery;
-  };
-  spice: { run: unknown; sweep: PcbSpiceSweepAnswer };
-  transfer: {
-    exportDxf: PcbTransferAnswer;
-    exportStep: PcbTransferAnswer;
-    exportIdf: PcbTransferAnswer;
-    exportSvg: PcbTransferAnswer;
-    importAltiumProject: PcbTransferAnswer;
-    importDxf: PcbTransferAnswer;
-    importEagleBoard: PcbTransferAnswer;
-    importEagleLibrary: PcbTransferAnswer;
-    importEagleSchematic: PcbTransferAnswer;
-    importEasyEda: PcbTransferAnswer;
-    importGedaSchematic: PcbTransferAnswer;
-    importIdf: PcbTransferAnswer;
-    importImage: PcbTransferAnswer;
-    importNetlist: PcbTransferAnswer;
-    importPadsBoard: PcbTransferAnswer;
-    importStep: PcbTransferAnswer;
-  };
-  verify: {
-    fixtures: PcbFixture[];
-    run: PcbVerifyRunAnswer;
-    roundTrip: PcbRoundTripAnswer;
-  };
-  zones: { refill: PcbZonesRefillAnswer };
-  view3d: { enclosure: PcbView3dAnswer; model: PcbView3dAnswer };
-}
-
 /**
  * Server kicad API the PCB panel syncs through: every procedure the
- * panel calls, named as in the kicad router. The client registers
+ * panel calls, named as in the kicad router (38 mutations, 3 React
+ * Query queries, 2 imperative view3d queries). The client registers
  * the tRPC-backed implementation; the plugin never imports the
  * client, the auth client or the router type (multipackage
  * dependency direction).
@@ -333,93 +280,69 @@ export interface PcbOutputs {
 export interface PcbApi {
   kicad: {
     graphics: {
-      add: PcbMutationProcedure<PcbInput, PcbOutputs['graphics']['add']>;
-      outlineFromDxf: PcbMutationProcedure<PcbInput, PcbOutputs['graphics']['outlineFromDxf']>;
+      add: PcbMutationProcedure<PcbInput, PcbGraphicsAnswer>;
+      outlineFromDxf: PcbMutationProcedure<PcbInput, PcbGraphicsAnswer>;
     };
     libraries: {
-      search: PcbQueryProcedure<PcbInput, PcbOutputs['libraries']['search']>;
-      fetchRepository: PcbMutationProcedure<PcbInput, PcbOutputs['libraries']['fetchRepository']>;
-      migrateLegacy: PcbMutationProcedure<PcbInput, PcbOutputs['libraries']['migrateLegacy']>;
+      search: PcbQueryProcedure<PcbInput, PcbLibrarySearchItem[]>;
+      fetchRepository: PcbMutationProcedure<PcbInput, PcbRepositoryAnswer>;
+      migrateLegacy: PcbMutationProcedure<PcbInput, PcbLegacyLibrariesAnswer>;
     };
     output: {
-      runJob: PcbMutationProcedure<PcbInput, PcbOutputs['output']['runJob']>;
-      fabBundle: PcbMutationProcedure<PcbInput, PcbOutputs['output']['fabBundle']>;
-      variantBundle: PcbMutationProcedure<PcbInput, PcbOutputs['output']['variantBundle']>;
+      runJob: PcbMutationProcedure<PcbInput, PcbOutputAnswer>;
+      fabBundle: PcbMutationProcedure<PcbInput, PcbOutputAnswer>;
+      variantBundle: PcbMutationProcedure<PcbInput, PcbOutputAnswer>;
     };
     project: {
-      archive: PcbMutationProcedure<PcbInput, PcbOutputs['project']['archive']>;
+      archive: PcbMutationProcedure<PcbInput, PcbArchiveAnswer>;
       lifecycle: {
-        planNew: PcbMutationProcedure<PcbInput, PcbOutputs['project']['lifecycle']['planNew']>;
-        planSaveAs: PcbMutationProcedure<
-          PcbInput,
-          PcbOutputs['project']['lifecycle']['planSaveAs']
-        >;
-        legacyMigration: PcbMutationProcedure<
-          PcbInput,
-          PcbOutputs['project']['lifecycle']['legacyMigration']
-        >;
-        snapshot: PcbMutationProcedure<PcbInput, PcbOutputs['project']['lifecycle']['snapshot']>;
-        pathVariables: PcbMutationProcedure<
-          PcbInput,
-          PcbOutputs['project']['lifecycle']['pathVariables']
-        >;
+        planNew: PcbMutationProcedure<PcbInput, PcbPlanNewAnswer>;
+        planSaveAs: PcbMutationProcedure<PcbInput, PcbPlanSaveAsAnswer>;
+        legacyMigration: PcbMutationProcedure<PcbInput, PcbLegacyMigrationAnswer>;
+        snapshot: PcbMutationProcedure<PcbInput, PcbSnapshotAnswer>;
+        pathVariables: PcbMutationProcedure<PcbInput, PcbPathVariablesAnswer>;
       };
     };
     projectHome: {
-      scanUserTemplates: PcbMutationProcedure<
-        PcbInput,
-        PcbOutputs['projectHome']['scanUserTemplates']
-      >;
+      scanUserTemplates: PcbMutationProcedure<PcbInput, PcbUserTemplatesAnswer>;
     };
     schematicChecks: {
-      ercProject: PcbMutationProcedure<PcbInput, PcbOutputs['schematicChecks']['ercProject']>;
+      ercProject: PcbMutationProcedure<PcbInput, unknown>;
     };
     scripting: {
-      run: PcbMutationProcedure<PcbInput, PcbOutputs['scripting']['run']>;
-      cli: PcbMutationProcedure<PcbInput, PcbOutputs['scripting']['cli']>;
-      discoverPlugins: PcbQueryProcedure<PcbInput, PcbOutputs['scripting']['discoverPlugins']>;
+      run: PcbMutationProcedure<PcbInput, PcbScriptRunAnswer>;
+      cli: PcbMutationProcedure<PcbInput, PcbScriptCliAnswer>;
+      discoverPlugins: PcbQueryProcedure<PcbInput, PcbPluginDiscovery>;
     };
     spice: {
-      run: PcbMutationProcedure<PcbInput, PcbOutputs['spice']['run']>;
-      sweep: PcbMutationProcedure<PcbInput, PcbOutputs['spice']['sweep']>;
+      run: PcbMutationProcedure<PcbInput, unknown>;
+      sweep: PcbMutationProcedure<PcbInput, PcbSpiceSweepAnswer>;
     };
     transfer: {
-      exportDxf: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['exportDxf']>;
-      exportStep: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['exportStep']>;
-      exportIdf: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['exportIdf']>;
-      exportSvg: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['exportSvg']>;
-      importAltiumProject: PcbMutationProcedure<
-        PcbInput,
-        PcbOutputs['transfer']['importAltiumProject']
-      >;
-      importDxf: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importDxf']>;
-      importEagleBoard: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importEagleBoard']>;
-      importEagleLibrary: PcbMutationProcedure<
-        PcbInput,
-        PcbOutputs['transfer']['importEagleLibrary']
-      >;
-      importEagleSchematic: PcbMutationProcedure<
-        PcbInput,
-        PcbOutputs['transfer']['importEagleSchematic']
-      >;
-      importEasyEda: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importEasyEda']>;
-      importGedaSchematic: PcbMutationProcedure<
-        PcbInput,
-        PcbOutputs['transfer']['importGedaSchematic']
-      >;
-      importIdf: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importIdf']>;
-      importImage: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importImage']>;
-      importNetlist: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importNetlist']>;
-      importPadsBoard: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importPadsBoard']>;
-      importStep: PcbMutationProcedure<PcbInput, PcbOutputs['transfer']['importStep']>;
+      exportDxf: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      exportStep: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      exportIdf: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      exportSvg: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importAltiumProject: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importDxf: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importEagleBoard: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importEagleLibrary: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importEagleSchematic: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importEasyEda: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importGedaSchematic: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importIdf: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importImage: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importNetlist: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importPadsBoard: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
+      importStep: PcbMutationProcedure<PcbInput, PcbTransferAnswer>;
     };
     verify: {
-      fixtures: PcbQueryProcedure<void, PcbOutputs['verify']['fixtures']>;
-      run: PcbMutationProcedure<void, PcbOutputs['verify']['run']>;
-      roundTrip: PcbMutationProcedure<PcbInput, PcbOutputs['verify']['roundTrip']>;
+      fixtures: PcbQueryProcedure<void, PcbFixture[]>;
+      run: PcbMutationProcedure<void, PcbVerifyRunAnswer>;
+      roundTrip: PcbMutationProcedure<PcbInput, PcbRoundTripAnswer>;
     };
     zones: {
-      refill: PcbMutationProcedure<PcbInput, PcbOutputs['zones']['refill']>;
+      refill: PcbMutationProcedure<PcbInput, PcbZonesRefillAnswer>;
     };
   };
 }
@@ -439,22 +362,20 @@ export interface PcbClient {
  * before the panel loads (store/register-pcb-host): session, the
  * server kicad API above, the imperative view3d client and browser
  * tab opening and the shell-owned empty state. Shell components (ColorPicker, NumericInput, Tip,
- * FormErrorSummary, PanelSidebar, PanelSkeleton, PanelStates, ui
- * button/input/dialog) and shell functions (account mirror, context
- * target, form errors, keybindings, number format, omnibar, profile
- * sync, toolbar) live in @dockflow/lib and are imported directly;
- * the active panel and language come from the lib shell host. Every
- * member has a signed-out / local-only default, so the panel
- * degrades before/without registration (core boots with the plugin
- * absent); unregistered procedures error typed.
+ * FormErrorSummary, PanelSidebar, PanelSkeleton, ui button/input/
+ * dialog) and shell functions (account mirror, context target,
+ * form errors, keybindings, omnibar, toolbar) live in @dockflow/lib
+ * and are imported directly; the active panel comes from the lib
+ * shell host. Every member has a signed-out / local-only default,
+ * so the panel degrades before/without registration (core boots
+ * with the plugin absent).
  */
 export interface PcbHost {
   useSession: () => { data: PcbSession | null | undefined; isPending: boolean };
   usePcbApi: () => PcbApi;
   usePcbClient: () => PcbClient;
   openBrowserTab: (options: { url: string }) => void;
-  /** Shell-owned empty state (Hairline scene illustration stays in
-   * the client vendor tree, so the shell registers it here). */
+  /** Shell-owned empty state (Hairline scene illustration). */
   panelEmpty: ComponentType<{
     kind?: 'nothing-yet' | 'no-results' | 'all-done' | 'offline' | 'no-data';
     title: string;

@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   DENSITY_SURFACES,
   resolveSurfaceDensity,
-  surfaceDensityKey,
 } from '../../../packages/client/src/lib/density/resolve-surface-density';
+import { surfaceDensityKey } from '../../../packages/client/src/lib/density/surface-density-key';
 
 describe('resolveSurfaceDensity', () => {
   test('keeps the three densities', () => {

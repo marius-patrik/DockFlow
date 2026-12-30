@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  clearHostCredential,
-  getHostCredential,
-  materialiseCredential,
-  setHostCredential,
-} from '../../../packages/server/src/hosts/credential-session';
+import { clearHostCredential } from '../../../packages/server/src/hosts/clear-host-credential';
+import { getHostCredential } from '../../../packages/server/src/hosts/get-host-credential';
+import { materialiseCredential } from '../../../packages/server/src/hosts/materialise-credential';
+import { setHostCredential } from '../../../packages/server/src/hosts/set-host-credential';
 
 describe('host credential session', () => {
   test('memory only, per user+host, clearable', () => {

@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  animatedImagePlan,
-  classifyContainer,
-  containerPlan,
-  containersCatalogue,
-  extensionOf,
-  imageSequencePlan,
-  VIDEO_CONTAINERS,
-} from '../../../packages/client/src/lib/video-containers';
+import { animatedImagePlan } from '../../../packages/client/src/lib/animated-image-plan';
+import { classifyContainer } from '../../../packages/client/src/lib/classify-container';
+import { containerPlan } from '../../../packages/client/src/lib/container-plan';
+import { containersCatalogue } from '../../../packages/client/src/lib/containers-catalogue';
+import { extensionOf } from '../../../packages/client/src/lib/extension-of';
+import { imageSequencePlan } from '../../../packages/client/src/lib/image-sequence-plan';
+import { VIDEO_CONTAINERS } from '../../../packages/client/src/lib/video-containers';
 
 describe('video containers (slice 37, §2)', () => {
   test('catalogue covers every §2 family and extension', () => {

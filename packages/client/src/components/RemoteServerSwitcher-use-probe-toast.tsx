@@ -1,0 +1,24 @@
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/components/ui/toast';
+import { probeRemoteServer } from '@/lib/remote-servers/probe-remote-server';
+import type { RemoteServerEntry } from '@/lib/remote-servers/remote-server-types';
+
+export function useProbeToast() {
+  const { t } = useTranslation();
+  return useCallback(
+    async (entry: RemoteServerEntry) => {
+      const probe = await probeRemoteServer(entry);
+      toast.add({
+        title: probe.ok
+          ? t('remoteServers.reachable', { name: entry.name })
+          : t('remoteServers.unreachable', {
+              name: entry.name,
+              error: probe.error ?? `HTTP ${probe.status}`,
+            }),
+      });
+      return probe;
+    },
+    [t],
+  );
+}

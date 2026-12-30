@@ -1,5 +1,5 @@
 import { getStoredGitHubConnection } from '../github-auth';
-import { providerAccessToken } from '../procedure';
+import { providerAccessToken } from '../provider-access-token';
 
 /** Provider token first, then the stored device-flow connection. */
 export async function resolveGithubConnection(

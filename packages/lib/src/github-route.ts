@@ -16,6 +16,8 @@ import {
   githubWebOrigin,
   normalizeGithubHostname,
 } from './github-enterprise';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
 
 export type GitHubRepoTab =
   | 'overview'

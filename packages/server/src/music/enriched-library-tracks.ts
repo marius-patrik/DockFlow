@@ -1,6 +1,5 @@
 import { desc, eq } from 'drizzle-orm';
-import { musicHistory, musicTracks } from '../db/schema';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 /** Library tracks enriched with play count + last played (smart rules). */
 export async function enrichedLibraryTracks(userId: string) {

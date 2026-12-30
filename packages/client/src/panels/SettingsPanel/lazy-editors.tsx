@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 /**
  * Heavy sub-views are code-split out of the Settings chunk so opening the
@@ -11,21 +10,25 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 export const ThemeEditor = lazy(() =>
   import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
 );
+
 export const ProfileStackEditor = lazy(() =>
   import('@/components/ProfileStackEditor').then((module) => ({
     default: module.ProfileStackEditor,
   })),
 );
+
 export const ContextMenuEditor = lazy(() =>
   import('@/components/ContextMenuEditor').then((module) => ({
     default: module.ContextMenuEditor,
   })),
 );
+
 export const LanguageServersSettings = lazy(() =>
   import('@/components/LanguageServersSettings').then((module) => ({
     default: module.LanguageServersSettings,
   })),
 );
+
 export const PluginsSettings = lazy(() =>
   import('@/components/settings/PluginsSettings').then((module) => ({
     default: module.PluginsSettings,

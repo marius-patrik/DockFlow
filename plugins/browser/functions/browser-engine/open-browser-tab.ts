@@ -1,8 +1,8 @@
 import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity';
-import { browserPanelId } from '@dockflow/plugin-browser/functions/browser-engine/browser-panel-id';
-import { dockviewApi } from '@dockflow/plugin-browser/functions/browser-engine/dockview-api';
-import { newBrowserTabId } from '@dockflow/plugin-browser/functions/browser-engine/new-browser-tab-id';
-import type { OpenBrowserTabOptions } from '@dockflow/plugin-browser/functions/browser-engine/open-browser-tab-options';
+import { browserPanelId } from './browser-panel-id';
+import { dockviewApi } from './dockview-api';
+import { newBrowserTabId } from './new-browser-tab-id';
+import type { OpenBrowserTabOptions } from './open-browser-tab-options';
 
 /**
  * Open a browser page as its own Dockview tab (browser:<id>). Falls back

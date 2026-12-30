@@ -1,21 +1,4 @@
-/**
- * Schematic pin/group editing + directives (slice 38, parity §2):
- * pin swapping within a placed unit, auto-placement of remaining
- * package units, net-class directive labels with custom rule
- * parameters, and SPICE-vs-net directive distinction. Pure functions
- * over the schematic model; panel and server (auto-MCP) share them.
- */
-import {
-  compileNets,
-  type NetClassRuleParams,
-  newUuid,
-  type PlacedSymbol,
-  type Schematic,
-  type SchematicLabel,
-  symbolDefFor,
-} from './schematic';
-import { remainingUnits, unitSuffix } from './schematic-symbols';
-import { symbolPinsFor, symbolUnitCount } from './symbol-library';
+import type { NetClassRuleParams, Schematic } from './schematic';
 
 export interface SwappablePinGroup {
   electricalType: string;
@@ -314,44 +297,7 @@ export interface NetClassAssignment {
   conflicts: string[];
 }
 
-/** Resolve directive flags to nets: highest priority wins, conflicts stated. */
-export function netClassAssignments(schematic: Schematic): NetClassAssignment[] {
-  const flags = new Map(
-    schematic.labels
-      .filter((label) => label.kind === 'netclass_flag')
-      .map((label) => [label.uuid, label]),
-  );
-  return compileNets(schematic).map((net) => {
-    const directives = (net.directiveUuids ?? [])
-      .map((uuid) => flags.get(uuid))
-      .filter((label): label is SchematicLabel => Boolean(label));
-    if (!directives.length)
-      return { net: net.name, netClass: null, ruleParams: {}, directiveUuids: [], conflicts: [] };
-    const priorityOf = (label: SchematicLabel) => label.ruleParams?.priority ?? 0;
-    const topPriority = Math.max(...directives.map(priorityOf));
-    const winners = directives.filter((label) => priorityOf(label) === topPriority);
-    const winner = winners[0] as SchematicLabel;
-    const conflicts = [
-      ...new Set(
-        winners
-          .map((label) => label.netClass ?? label.text)
-          .filter((name) => name !== (winner.netClass ?? winner.text)),
-      ),
-    ];
-    const ruleParams: NetClassRuleParams = {};
-    for (const directive of [...directives].sort((a, b) => priorityOf(a) - priorityOf(b)))
-      Object.assign(ruleParams, directive.ruleParams ?? {});
-    return {
-      net: net.name,
-      netClass: winner.netClass ?? winner.text,
-      ruleParams,
-      directiveUuids: directives.map((label) => label.uuid),
-      conflicts,
-    };
-  });
-}
-
-const SPICE_DIRECTIVES = new Set([
+export const SPICE_DIRECTIVES = new Set([
   'tran',
   'ac',
   'dc',

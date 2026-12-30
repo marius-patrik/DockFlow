@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTailscaleUpdateCheck } from '@dockflow/lib/tailscale/parse-update-check';
-import { resolveTailscaleUpdateAction } from '@dockflow/lib/tailscale/resolve-update-action';
+import { parseTailscaleUpdateCheck } from '../../../plugins/remote/functions/tailscale/parse-update-check';
+import { resolveTailscaleUpdateAction } from '../../../plugins/remote/functions/tailscale/resolve-update-action';
 
 describe('tailscale update check', () => {
   test('already latest', () => {

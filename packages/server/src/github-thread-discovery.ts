@@ -5,7 +5,7 @@ import {
   parseMarkdownTemplate,
   parseTemplateConfig,
   type TemplateConfig,
-} from '@dockflow/lib/github-thread-discovery';
+} from '@dockflow/plugin-forge/functions/github-thread-discovery';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';

@@ -1,5 +1,7 @@
 /** presentations router procedures, part 2 of 4 — merged by ../presentations.ts. */
 
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   addComment,
   applyWordArt,
@@ -19,7 +21,7 @@ import {
   searchEmoji,
   setCommentResolved,
   symbolFromCode,
-} from '@dockflow/client/lib/slide-comments-text';
+} from '@dockflow/plugin-slide/functions/slide-comments-text';
 import {
   alignShapes,
   distributeShapes,
@@ -31,15 +33,15 @@ import {
   SHAPE_CATEGORIES,
   SHAPE_GALLERY,
   ungroupShapes,
-} from '@dockflow/client/lib/slide-drawing';
+} from '@dockflow/plugin-slide/functions/slide-drawing';
 import {
   autoCorrectText,
   DEFAULT_AUTOCORRECT,
   EDITING_CATALOGUE,
   findSlideText,
   replaceSlideMatches,
-} from '@dockflow/client/lib/slide-editing';
-import { stepFontSize } from '@dockflow/client/lib/slide-font';
+} from '@dockflow/plugin-slide/functions/slide-editing';
+import { stepFontSize } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   actionVerdict,
   chartToGrid,
@@ -52,7 +54,7 @@ import {
   normaliseLink,
   resolveLink,
   searchIcons,
-} from '@dockflow/client/lib/slide-illustrations';
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
 import {
   buildPhotoAlbumDeck,
   drawnTableShape,
@@ -70,17 +72,19 @@ import {
   searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
-} from '@dockflow/client/lib/slide-insert';
+} from '@dockflow/plugin-slide/functions/slide-insert';
 import {
   classifyMediaSource,
   makeMediaShape,
   mediaCatalogue,
   searchStockVideos,
-} from '@dockflow/client/lib/slide-media';
-import { slideDeckSchema, slideSchema, slideShapeSchema } from '@dockflow/client/lib/slide-model';
-import { convertSmartArtToParagraphs } from '@dockflow/client/lib/slide-paragraph';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+} from '@dockflow/plugin-slide/functions/slide-media';
+import {
+  slideDeckSchema,
+  slideSchema,
+  slideShapeSchema,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { convertSmartArtToParagraphs } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';

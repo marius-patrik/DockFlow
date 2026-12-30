@@ -148,8 +148,8 @@ describe('Stryker mutation testing adapter (ADR-0038)', () => {
   test('absent dep reports the missing package with ready config, no fake score', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
-    expect(status.detail).toContain('@stryker-mutator/core is missing');
-    expect(status.config.mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
+    expect(status.detail).toContain('dependency approval needed');
+    expect(status.config.mutate).toContain('plugins/cad/functions/solve-sketch.ts');
   });
 
   test('installed dep reports ready to run', () => {

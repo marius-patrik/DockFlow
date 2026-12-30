@@ -11,9 +11,9 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
-import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Board } from '../../functions/board';
 import {
   applyStackupPreset,
   type BoardDesignSetup,
@@ -26,8 +26,7 @@ import {
   STACKUP_PRESETS,
   stackupThicknessMm,
   validateBoardDesignSetup,
-} from '@/lib/kicad/board-setup';
-import type { Board } from '../../functions/board';
+} from '../../functions/board-setup';
 import { BoardAppearanceSection } from './BoardAppearanceSection';
 import { CustomRulesSection } from './CustomRulesSection';
 import { DesignRuleSettingsSection } from './DesignRuleSettingsSection';
@@ -50,7 +49,7 @@ export function BoardSetupSection({
   hidden?: ReadonlySet<string>;
   onHidden?: (hidden: Set<string>) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [className, setClassName] = useState('');
   const [classSubmitted, setClassSubmitted] = useState(false);
   const [classPattern, setClassPattern] = useState('');

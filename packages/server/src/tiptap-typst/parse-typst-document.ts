@@ -1,12 +1,15 @@
-import { isDefaultArrange, normalizeObjectArrange } from '@dockflow/client/lib/document/arrange';
-import { normalizeChart } from '@dockflow/client/lib/document/chart';
-import { normalizeDocumentDrawing } from '@dockflow/client/lib/document/draw';
-import { coverTemplate } from '@dockflow/client/lib/document/insert-pages';
-import { normalizeTextObject } from '@dockflow/client/lib/document/insert-text';
-import { listFormatFromTypstSet } from '@dockflow/client/lib/document/list-format';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
-import { normalizeSmartArt } from '@dockflow/client/lib/document/smartart';
 import type { TiptapNode } from '@dockflow/lib/document-types';
+import {
+  isDefaultArrange,
+  normalizeObjectArrange,
+} from '@dockflow/plugin-document/functions/arrange';
+import { normalizeChart } from '@dockflow/plugin-document/functions/chart';
+import { normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/draw';
+import { coverTemplate } from '@dockflow/plugin-document/functions/insert-pages';
+import { normalizeTextObject } from '@dockflow/plugin-document/functions/insert-text';
+import { listFormatFromTypstSet } from '@dockflow/plugin-document/functions/list-format';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/shapes';
+import { normalizeSmartArt } from '@dockflow/plugin-document/functions/smartart';
 import { listNodeFromLines } from './list-node-from-lines';
 import { paragraphNode } from './paragraph-node';
 import { parseTypstInlines } from './parse-typst-inlines';
@@ -164,7 +167,7 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       continue;
     }
     // Style definitions emitted by the serializer: the catalogue in
-    // packages/client/src/lib/document/styles.ts is the source of truth on re-import.
+    // plugins/document/functions/styles.ts is the source of truth on re-import.
     if (/^\/\/ dockflow-styles:/.test(line.trim())) {
       i += 1;
       continue;

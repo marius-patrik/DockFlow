@@ -1,38 +1,36 @@
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import {
-  addFreeformLine,
-  addFreeformPoint,
-  addGradientStop,
-  applyGradientDrag,
-  applyGradientToSelection,
-  createGradientMesh,
-  defaultFreeform,
-  defaultGradientPaint,
-  deleteFreeformLine,
-  deleteFreeformPoint,
-  expandMesh,
-  gradientAnnotator,
-  meshPointOp,
-  moveGradientStop,
-  releaseMesh,
-  removeGradientStop,
-  reverseGradient,
-  sampleGradientAt,
-  setGradientOnNode,
-  setGradientStop,
-  setGradientVector,
-  updateFreeformPoint,
-} from '@dockflow/plugin-vector/functions/illustrator/gradients';
+import { addFreeformLine } from '@dockflow/client/lib/illustrator/add-freeform-line';
+import { addFreeformPoint } from '@dockflow/client/lib/illustrator/add-freeform-point';
+import { addGradientStop } from '@dockflow/client/lib/illustrator/add-gradient-stop';
+import { applyGradientDrag } from '@dockflow/client/lib/illustrator/apply-gradient-drag';
+import { applyGradientToSelection } from '@dockflow/client/lib/illustrator/apply-gradient-to-selection';
+import { createGradientMesh } from '@dockflow/client/lib/illustrator/create-gradient-mesh';
+import { defaultFreeform } from '@dockflow/client/lib/illustrator/default-freeform';
+import { defaultGradientPaint } from '@dockflow/client/lib/illustrator/default-gradient-paint';
+import { deleteFreeformLine } from '@dockflow/client/lib/illustrator/delete-freeform-line';
+import { deleteFreeformPoint } from '@dockflow/client/lib/illustrator/delete-freeform-point';
+import { expandMesh } from '@dockflow/client/lib/illustrator/expand-mesh';
+import { gradientAnnotator } from '@dockflow/client/lib/illustrator/gradient-annotator';
+import { meshPointOp } from '@dockflow/client/lib/illustrator/mesh-point-op';
 import {
   type GradientPaint,
   nodeBounds,
   normalizeDocument,
   normalizePaint,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
+} from '@dockflow/client/lib/illustrator/model';
+import { moveGradientStop } from '@dockflow/client/lib/illustrator/move-gradient-stop';
+import { releaseMesh } from '@dockflow/client/lib/illustrator/release-mesh';
+import { removeGradientStop } from '@dockflow/client/lib/illustrator/remove-gradient-stop';
+import { reverseGradient } from '@dockflow/client/lib/illustrator/reverse-gradient';
+import { sampleGradientAt } from '@dockflow/client/lib/illustrator/sample-gradient-at';
+import { setGradientOnNode } from '@dockflow/client/lib/illustrator/set-gradient-on-node';
+import { setGradientStop } from '@dockflow/client/lib/illustrator/set-gradient-stop';
+import { setGradientVector } from '@dockflow/client/lib/illustrator/set-gradient-vector';
+import { updateFreeformPoint } from '@dockflow/client/lib/illustrator/update-freeform-point';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-22 procedures (parity §8 gradients): stops/

@@ -1,5 +1,5 @@
-import { animationPane } from '@dockflow/client/lib/slide-animations';
-import type { Slide } from '@dockflow/client/lib/slide-model';
+import { animationPane } from '@dockflow/plugin-slide/functions/slide-animations';
+import type { Slide } from '@dockflow/plugin-slide/functions/slide-model';
 import { effectXml } from './effect-xml';
 
 /** Animation timing tree (mainSeq) for one slide, or '' if none.

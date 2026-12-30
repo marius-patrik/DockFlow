@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { sourceFallbackMode } from '../../../packages/client/src/lib/document/source-fallback-mode';
+import { sourceFallbackMode } from '@dockflow/plugin-document/functions/source-fallback-mode';
 import { assistantBridgeDir } from '../../../packages/server/src/assistant-bridge-dir';
-import { resolveTool, toolCandidates, toolFileName } from '../../../packages/server/src/tool-path';
+import { resolveTool } from '../../../packages/server/src/resolve-tool';
+import { toolCandidates } from '../../../packages/server/src/tool-candidates';
+import { toolFileName } from '../../../packages/server/src/tool-file-name';
 
 describe('desktop paths (shallow Windows checkout)', () => {
   test('repo tools first, never C:\\Users\\tools for a shallow checkout', () => {

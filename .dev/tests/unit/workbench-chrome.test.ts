@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
+import { resolveIncrementalNaming } from '@dockflow/plugin-preferences/functions/resolve-incremental-naming';
+import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
+import { resolveTreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 import type { SettingField } from '@/lib/settings';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { incrementalName } from '@/lib/workbench-options/incremental-name';
-import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
-import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
-import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import { readSourceWithParts } from './read-source-with-parts';
 
 const KEYS = [
@@ -101,11 +101,13 @@ describe('workbench chrome settings contract', () => {
     expect(read('packages/client/src/components/shell-elements.tsx')).toContain(
       'window.menuBarVisibility',
     );
-    expect(read('packages/client/src/components/Omnibar.tsx')).toContain('window.commandCenter');
+    expect(read('packages/client/src/components/command-centre.tsx')).toContain(
+      'window.commandCenter',
+    );
     expect(read('packages/client/src/components/AppFooter.tsx')).toContain(
       'appearance.statusbarVisible',
     );
-    const tree = read('packages/client/src/components/FileTree.tsx');
+    const tree = read('plugins/explorer/components/FileTree.tsx');
     expect(tree).toContain('workbench.treeExpandMode');
     expect(tree).toContain('workbench.listHorizontalScrolling');
     expect(tree).toContain('explorer.incrementalNaming');

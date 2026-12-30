@@ -28,27 +28,39 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
-import type { MusicQueueItem } from '../../functions/music-queue';
-import { pickAutoTagCandidate, resolveMusicSettings } from '../../functions/music-settings';
+import { useMusicDevices } from '@/components/music/use-music-devices';
+import { toast } from '@/components/ui/toast';
+import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { makeContextItem } from '@/lib/context-bus';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { musicContextBody } from '@/lib/music-context-body';
+import { musicContextType } from '@/lib/music-context-type';
+import type { MusicQueueItem } from '@/lib/music-queue';
 import {
-  buildMusicOmnibarSuggestions,
   MUSIC_COMMANDS,
   type MusicFocusTarget,
   type MusicShellCommand,
   type MusicTargetKind,
-  musicContextBody,
-  musicContextType,
-  musicTargetActionIds,
-  musicTargetFromPayload,
-  musicTargetKey,
-  nextRepeatMode,
-  parseMusicOmnibarCommand,
-  publishMusicNowPlaying,
-  registerMusicPlaybackHandler,
-  registerMusicShellHandler,
-} from '../../functions/music-shell';
-import { useMusicDevices } from '../music/use-music-devices';
-import { MusicCommandBinding } from './shared';
+} from '@/lib/music-shell';
+import { musicTargetActionIds } from '@/lib/music-target-action-ids';
+import { musicTargetFromPayload } from '@/lib/music-target-from-payload';
+import { musicTargetKey } from '@/lib/music-target-key';
+import { nextRepeatMode } from '@/lib/next-repeat-mode';
+import { parseMusicOmnibarCommand } from '@/lib/parse-music-omnibar-command';
+import { pickAutoTagCandidate } from '@/lib/pick-auto-tag-candidate';
+import { publishMusicNowPlaying } from '@/lib/publish-music-now-playing';
+import { registerMusicPlaybackHandler } from '@/lib/register-music-playback-handler';
+import { registerMusicShellHandler } from '@/lib/register-music-shell-handler';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
+import { sendItemsToComposer } from '@/lib/send-items-to-composer';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { useContextActions } from '@/lib/use-context-actions';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { useToolbarFocus } from '@/lib/use-toolbar-focus';
+import { MusicCommandBinding } from './music-command-binding';
 import type { MusicPanelCore } from './use-music-panel-core';
 import type { MusicPanelPlayback } from './use-music-panel-playback';
 

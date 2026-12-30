@@ -1,28 +1,25 @@
-import {
-  boundsMovingPoints,
-  moveDirectionHandle,
-  moveSegment,
-  selectionBoundsOf,
-  snappedMoveDelta,
-} from '../functions/illustrator/direct-selection';
-import { constrainDrawingPoint } from '../functions/illustrator/drawing';
-import { freeTransformNodes } from '../functions/illustrator/drawing-finish';
-import {
-  applyGradientDrag,
-  meshPointOp,
-  setGradientOnNode,
-} from '../functions/illustrator/gradients';
-import { nodeBounds, translateNode } from '../functions/illustrator/model';
-import { vectorConstrainAngle } from '../functions/illustrator/preferences';
-import { flattenNodes, moveAnchors } from '../functions/illustrator/selection';
-import {
-  applyTransformSpec,
-  boundingBoxTransform,
-} from '../functions/illustrator/selection-transform';
-import { applyShapeWidgetDrag, starCreationRatio } from '../functions/illustrator/shape-widgets';
-import { dragShapeBounds } from '../functions/illustrator/shapes';
-import { moveArtboard, snapArtboard } from '../functions/illustrator/structure';
-import { applyWarpBrushToSelection } from '../functions/illustrator/warp-brush';
+import { applyGradientDrag } from '@/lib/illustrator/apply-gradient-drag';
+import { applyShapeWidgetDrag } from '@/lib/illustrator/apply-shape-widget-drag';
+import { applyTransformSpec } from '@/lib/illustrator/apply-transform-spec';
+import { applyWarpBrushToSelection } from '@/lib/illustrator/apply-warp-brush-to-selection';
+import { boundingBoxTransform } from '@/lib/illustrator/bounding-box-transform';
+import { boundsMovingPoints } from '@/lib/illustrator/bounds-moving-points';
+import { dragShapeBounds } from '@/lib/illustrator/drag-shape-bounds';
+import { constrainDrawingPoint } from '@/lib/illustrator/drawing';
+import { freeTransformNodes } from '@/lib/illustrator/free-transform-nodes';
+import { meshPointOp } from '@/lib/illustrator/mesh-point-op';
+import { nodeBounds, translateNode } from '@/lib/illustrator/model';
+import { moveAnchors } from '@/lib/illustrator/move-anchors';
+import { moveArtboard } from '@/lib/illustrator/move-artboard';
+import { moveDirectionHandle } from '@/lib/illustrator/move-direction-handle';
+import { moveSegment } from '@/lib/illustrator/move-segment';
+import { selectionBoundsOf } from '@/lib/illustrator/selection-bounds-of';
+import { flattenNodes } from '@/lib/illustrator/selection-flatten-nodes';
+import { setGradientOnNode } from '@/lib/illustrator/set-gradient-on-node';
+import { snapArtboard } from '@/lib/illustrator/snap-artboard';
+import { snappedMoveDelta } from '@/lib/illustrator/snapped-move-delta';
+import { starCreationRatio } from '@/lib/illustrator/star-creation-ratio';
+import { vectorConstrainAngle } from '@/lib/illustrator/vector-constrain-angle';
 import type { useIllustratorPointerDown } from './illustrator-pointer-down';
 
 /** Canvas pointer-move drag handling.

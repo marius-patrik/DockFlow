@@ -1,11 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  encodeWavPcm16,
-  midiRenderSchedule,
-  midiTimeline,
-  parseMidiFile,
-  renderMidiToPcm,
-} from '@dockflow/plugin-music/functions/music-midi';
+import { midiRenderSchedule } from '../../../packages/client/src/lib/midi-render-schedule';
+import { midiTimeline } from '../../../packages/client/src/lib/midi-timeline';
+import { parseMidiFile } from '../../../packages/client/src/lib/parse-midi-file';
 
 function vlq(value: number): number[] {
   const bytes = [value & 0x7f];

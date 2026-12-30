@@ -6,25 +6,23 @@
  * never in the client.
  */
 
+/** Split into declaration parts under ./sheet-charts/ so no single file is a god-file. */
+export { addChartSeries } from './sheet-charts/add-chart-series';
+export { chartData } from './sheet-charts/chart-data';
+export { chartFamily } from './sheet-charts/chart-family';
+export { createChart } from './sheet-charts/create-chart';
+export { deleteChart } from './sheet-charts/delete-chart';
+export { isPercentStacked } from './sheet-charts/is-percent-stacked';
+export { isStacked } from './sheet-charts/is-stacked';
+export { listCharts } from './sheet-charts/list-charts';
+export { niceAxis } from './sheet-charts/nice-axis';
 export type {
   ChartData,
   ChartInfo,
 } from './sheet-charts/part-01';
-/** Split into declaration parts under ./sheet-charts/ so no single file is a god-file. */
-export {
-  addChartSeries,
-  CHART_TYPES,
-  chartFamily,
-  createChart,
-  deleteChart,
-  isPercentStacked,
-  isStacked,
-  listCharts,
-  niceAxis,
-  recommendedCharts,
-  removeChartSeries,
-  setChartSeries,
-  switchChartRowColumn,
-  updateChart,
-} from './sheet-charts/part-01';
-export { chartData } from './sheet-charts/part-02';
+export { CHART_TYPES } from './sheet-charts/part-01';
+export { recommendedCharts } from './sheet-charts/recommended-charts';
+export { removeChartSeries } from './sheet-charts/remove-chart-series';
+export { setChartSeries } from './sheet-charts/set-chart-series';
+export { switchChartRowColumn } from './sheet-charts/switch-chart-row-column';
+export { updateChart } from './sheet-charts/update-chart';

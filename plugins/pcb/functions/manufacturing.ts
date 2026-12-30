@@ -1,22 +1,17 @@
-/**
- * Manufacturing outputs (slice 3, .agents/notes/plans/kicad-editor.md §9): Gerber
- * RS-274X with X2 file-function attributes, Excellon drill, pick-and-place,
- * grouped BOM, IPC-D-356 netlist, Gerber job file, and a preflight report.
- * Pure functions over the board/schematic models; the server exposes them
- * through `kicad.output.*` (auto-MCP) and the panel downloads the same
- * payloads. Coordinates are KiCad millimetres (Y down); Gerber/Excellon
- * output negates Y (Y up), matching KiCad's own plot convention.
- */
-import { type Board, netName, padPosition, ratsnest, runDrc } from './board';
-import { expandGraphicForPlot } from './board-graphics';
-import type { Schematic } from './schematic';
+const gerberCoord = (value: number, options: GerberPlotOptions) => {
+  const decimals = options.decimalPlaces ?? 6;
+  const scaled = Math.round(Math.abs(value) * 10 ** decimals);
+  return `${value < 0 ? '-' : ''}${String(scaled).padStart(4 + decimals, '0')}`;
+};
+
+const num = (value: number) => Number(value.toFixed(6)).toString();
 
 export interface OutputFile {
   filename: string;
   content: string;
 }
 
-const FAB_LAYERS: Array<{ layer: string; suffix: string; fileFunction: string }> = [
+export const FAB_LAYERS: Array<{ layer: string; suffix: string; fileFunction: string }> = [
   { layer: 'F.Cu', suffix: 'F_Cu', fileFunction: 'Copper,L1,Top' },
   { layer: 'B.Cu', suffix: 'B_Cu', fileFunction: 'Copper,L2,Bot' },
   { layer: 'F.Mask', suffix: 'F_Mask', fileFunction: 'Soldermask,Top' },
@@ -49,7 +44,7 @@ interface Aperture {
   definition: string;
 }
 
-class GerberWriter {
+export class GerberWriter {
   private apertures = new Map<string, Aperture>();
   private body: string[] = [];
   private currentAperture = 0;
@@ -229,63 +224,7 @@ export interface GerberOptions extends GerberPlotOptions {
   layers?: string[] | undefined;
 }
 
-/** One Gerber file per fabrication layer (KiCad naming: `<project>-<layer>.gbr`). */
-export function plotGerbers(board: Board, options: GerberOptions = {}): OutputFile[] {
-  const project = options.projectName ?? 'dockflow';
-  const layers = FAB_LAYERS.filter(
-    (entry) => !options.layers || options.layers.includes(entry.layer),
-  );
-  return layers.map((entry) => ({
-    filename: `${project}-${entry.suffix}.gbr`,
-    content: plotLayer(board, entry.layer, options),
-  }));
-}
-
-/** Gerber job file (`.gbrjob`) describing the plotted set. */
-export function gerberJobFile(board: Board, options: GerberOptions = {}): OutputFile {
-  const project = options.projectName ?? 'dockflow';
-  const files = plotGerbers(board, options).map((file) => {
-    const entry = FAB_LAYERS.find((candidate) => file.filename.includes(candidate.suffix));
-    return {
-      Path: file.filename,
-      FileFunction: entry?.fileFunction ?? 'Other',
-      FilePolarity: 'Positive',
-    };
-  });
-  const outline = boardBounds(board);
-  const job = {
-    Header: {
-      GenerationSoftware: { Vendor: 'Dockflow', Application: 'Dockflow', Version: '1.0' },
-      CreationDate: new Date().toISOString(),
-    },
-    GeneralSpecs: {
-      ProjectId: { Name: project, GUID: board.uuid, Revision: '1' },
-      Size: { X: round3(outline.width), Y: round3(outline.height) },
-      LayerNumber: 2,
-      BoardThickness: board.thickness,
-      Finish: 'None',
-    },
-    FilesAttributes: files,
-  };
-  return { filename: `${project}-job.gbrjob`, content: `${JSON.stringify(job, null, 2)}\n` };
-}
-
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
-
-export function boardBounds(board: Board) {
-  const points: Array<[number, number]> = [];
-  for (const footprint of board.footprints) points.push([footprint.x, footprint.y]);
-  for (const track of board.tracks) points.push(track.start, track.end);
-  for (const graphic of board.graphics) points.push(graphic.start, graphic.end);
-  if (points.length === 0) return { minX: 0, minY: 0, width: 0, height: 0 };
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  const minX = Math.min(...xs);
-  const minY = Math.min(...ys);
-  return { minX, minY, width: Math.max(...xs) - minX, height: Math.max(...ys) - minY };
-}
-
-interface DrillHole {
+export interface DrillHole {
   x: number;
   y: number;
   diameter: number;

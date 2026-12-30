@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { formatVideoStatus } from '../../../packages/client/src/lib/format-video-status';
+import { moveId } from '../../../packages/client/src/lib/move-id';
+import { parseIdList } from '../../../packages/client/src/lib/parse-id-list';
+import { parsePlaylistColumns } from '../../../packages/client/src/lib/parse-playlist-columns';
+import { resolveAccessibility } from '../../../packages/client/src/lib/resolve-accessibility';
+import { resolveVideoInterface } from '../../../packages/client/src/lib/resolve-video-interface';
+import { resolveViewMode } from '../../../packages/client/src/lib/resolve-view-mode';
+import { serialiseIdList } from '../../../packages/client/src/lib/serialise-id-list';
+import { serialisePlaylistColumns } from '../../../packages/client/src/lib/serialise-playlist-columns';
 import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
+import { statusIndicator } from '../../../packages/client/src/lib/status-indicator';
+import { toggleId } from '../../../packages/client/src/lib/toggle-id';
+import { videoContextItems } from '../../../packages/client/src/lib/video-context-items';
 import {
-  formatVideoStatus,
-  moveId,
-  parseIdList,
-  parsePlaylistColumns,
-  resolveAccessibility,
-  resolveVideoInterface,
-  resolveViewMode,
-  serialiseIdList,
-  serialisePlaylistColumns,
-  statusIndicator,
-  toggleId,
   VIDEO_DOCKED_SECTIONS,
   VIDEO_TOOLBAR_CONTROLS,
-  videoContextItems,
 } from '../../../packages/client/src/lib/video-interface';
 import { VIDEO_PREFERENCES } from '../../../packages/client/src/lib/video-preferences';
 

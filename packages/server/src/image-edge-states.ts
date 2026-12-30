@@ -1,7 +1,7 @@
 /**
  * Image slice 24 (§39): server edge-state engine — real PSD salvage,
  * document health decoding from pixels, and deterministic verification
- * probes. Pure decisions live in packages/client/src/lib/image-edge-states.ts.
+ * probes. Pure decisions live in plugins/image/functions/image-edge-states.ts.
  */
 import { createHash } from 'node:crypto';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';

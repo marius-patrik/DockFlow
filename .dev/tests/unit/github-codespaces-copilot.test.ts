@@ -11,7 +11,7 @@ import {
   validateCodespaceSecretName,
   validateCopilotUsernames,
   validateCreateCodespace,
-} from '@dockflow/lib/github-codespaces-copilot';
+} from '../../../plugins/forge/functions/github-codespaces-copilot';
 
 describe('github codespaces + copilot engine', () => {
   test('state labels and eligibility', () => {

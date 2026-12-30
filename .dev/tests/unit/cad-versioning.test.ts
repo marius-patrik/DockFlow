@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadDesign, CadFeature } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   cadBranchNameError,
   cadDesignContentHash,
@@ -10,8 +11,7 @@ import {
   normalizeCadVersionInfo,
   normalizeCadVersioning,
   parseCadVersionRowName,
-} from '../../../packages/client/src/lib/cad/versioning';
-import type { CadDesign, CadFeature } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/versioning';
 
 const box = (id: string, width: number): CadFeature =>
   ({ id, kind: 'box', name: id, width, depth: 10, height: 5 }) as unknown as CadFeature;

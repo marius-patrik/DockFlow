@@ -290,9 +290,21 @@
       "types": "./src/with-content-keys.ts",
       "default": "./src/with-content-keys.ts"
     },
+    "./editor-status": {
+      "types": "./src/editor-status.ts",
+      "default": "./src/editor-status.ts"
+    },
+    "./locale-text/*": {
+      "types": "./src/locale-text/*.ts",
+      "default": "./src/locale-text/*.ts"
+    },
     "./workbench-options/*": {
       "types": "./src/workbench-options/*.ts",
       "default": "./src/workbench-options/*.ts"
+    },
+    "./clipper-boolean": {
+      "types": "./src/clipper-boolean.ts",
+      "default": "./src/clipper-boolean.ts"
     },
     "./clipboard": {
       "types": "./src/clipboard.ts",
@@ -394,6 +406,18 @@
       "types": "./src/is-control-character.ts",
       "default": "./src/is-control-character.ts"
     },
+    "./close-socket-quietly": {
+      "types": "./src/close-socket-quietly.ts",
+      "default": "./src/close-socket-quietly.ts"
+    },
+    "./terminal-sessions/*": {
+      "types": "./src/terminal-sessions/*.ts",
+      "default": "./src/terminal-sessions/*.ts"
+    },
+    "./theme-var-usage-data": {
+      "types": "./src/theme-var-usage-data.ts",
+      "default": "./src/theme-var-usage-data.ts"
+    },
     "./package.json": "./package.json",
     "./progress/*": {
       "types": "./src/progress/*.ts",
@@ -431,6 +455,118 @@
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
     },
+    "./app-search-input-visible": {
+      "types": "./src/app-search-input-visible.ts",
+      "default": "./src/app-search-input-visible.ts"
+    },
+    "./resolve-app-search-inputs": {
+      "types": "./src/resolve-app-search-inputs.ts",
+      "default": "./src/resolve-app-search-inputs.ts"
+    },
+    "./use-app-search-input": {
+      "types": "./src/use-app-search-input.ts",
+      "default": "./src/use-app-search-input.ts"
+    },
+    "./confirm/*": {
+      "types": "./src/confirm/*.ts",
+      "default": "./src/confirm/*.ts"
+    },
+    "./form-recovery/*": {
+      "types": "./src/form-recovery/*.ts",
+      "default": "./src/form-recovery/*.ts"
+    },
+    "./panel-states/*": {
+      "types": "./src/panel-states/*.ts",
+      "default": "./src/panel-states/*.ts"
+    },
+    "./smart-defaults/*": {
+      "types": "./src/smart-defaults/*.ts",
+      "default": "./src/smart-defaults/*.ts"
+    },
+    "./scroll/*": {
+      "types": "./src/scroll/*.ts",
+      "default": "./src/scroll/*.ts"
+    },
+    "./context-bus-core": {
+      "types": "./src/context-bus-core.ts",
+      "default": "./src/context-bus-core.ts"
+    },
+    "./components/panel-states/*": {
+      "types": "./src/components/panel-states/*.tsx",
+      "default": "./src/components/panel-states/*.tsx"
+    },
+    "./multi-step-flow/*": {
+      "types": "./src/multi-step-flow/*.ts",
+      "default": "./src/multi-step-flow/*.ts"
+    },
+    "./number-format/*": {
+      "types": "./src/number-format/*.ts",
+      "default": "./src/number-format/*.ts"
+    },
+    "./panel-ux/*": {
+      "types": "./src/panel-ux/*.ts",
+      "default": "./src/panel-ux/*.ts"
+    },
+    "./prompt/*": {
+      "types": "./src/prompt/*.ts",
+      "default": "./src/prompt/*.ts"
+    },
+    "./detect-shell-kind": {
+      "types": "./src/detect-shell-kind.ts",
+      "default": "./src/detect-shell-kind.ts"
+    },
+    "./paragraph-align-for-key-event": {
+      "types": "./src/paragraph-align-for-key-event.ts",
+      "default": "./src/paragraph-align-for-key-event.ts"
+    },
+    "./host-types": {
+      "types": "./src/host-types.ts",
+      "default": "./src/host-types.ts"
+    },
+    "./validate-host-draft": {
+      "types": "./src/validate-host-draft.ts",
+      "default": "./src/validate-host-draft.ts"
+    },
+    "./document-page-setup": {
+      "types": "./src/document-page-setup.ts",
+      "default": "./src/document-page-setup.ts"
+    },
+    "./progress/*": {
+      "types": "./src/progress/*.ts",
+      "default": "./src/progress/*.ts"
+    },
+    "./dock-preview/*": {
+      "types": "./src/dock-preview/*.ts",
+      "default": "./src/dock-preview/*.ts"
+    },
+    "./editor-options/*": {
+      "types": "./src/editor-options/*.ts",
+      "default": "./src/editor-options/*.ts"
+    },
+    "./font-picker/*": {
+      "types": "./src/font-picker/*.ts",
+      "default": "./src/font-picker/*.ts"
+    },
+    "./help/*": {
+      "types": "./src/help/*.ts",
+      "default": "./src/help/*.ts"
+    },
+    "./keybinding-conflict/*": {
+      "types": "./src/keybinding-conflict/*.ts",
+      "default": "./src/keybinding-conflict/*.ts"
+    },
+    "./keybindings-json/*": {
+      "types": "./src/keybindings-json/*.ts",
+      "default": "./src/keybindings-json/*.ts"
+    },
+    "./plugins/*": {
+      "types": "./src/plugins/*.ts",
+      "default": "./src/plugins/*.ts"
+    },
+    "./settings/*": {
+      "types": "./src/settings/*.ts",
+      "default": "./src/settings/*.ts"
+    },
     "./settings-search/*": {
       "types": "./src/settings-search/*.ts",
       "default": "./src/settings-search/*.ts"
@@ -447,237 +583,53 @@
       "types": "./src/window-manager/*.ts",
       "default": "./src/window-manager/*.ts"
     },
-    "./help/*": {
-      "types": "./src/help/*.ts",
-      "default": "./src/help/*.ts"
+    "./pinned-placement": {
+      "types": "./src/pinned-placement.ts",
+      "default": "./src/pinned-placement.ts"
     },
-    "./settings-surface": {
-      "types": "./src/settings-surface.ts",
-      "default": "./src/settings-surface.ts"
+    "./settings-intent-group": {
+      "types": "./src/settings-intent-group.ts",
+      "default": "./src/settings-intent-group.ts"
     },
     "./settings-save-queue": {
       "types": "./src/settings-save-queue.ts",
       "default": "./src/settings-save-queue.ts"
     },
-    "./pinned-placement": {
-      "types": "./src/pinned-placement.ts",
-      "default": "./src/pinned-placement.ts"
+    "./settings-surface": {
+      "types": "./src/settings-surface.ts",
+      "default": "./src/settings-surface.ts"
     },
-    "./close-socket-quietly": {
-      "types": "./src/close-socket-quietly.ts",
-      "default": "./src/close-socket-quietly.ts"
+    "./settings-validation": {
+      "types": "./src/settings-validation.ts",
+      "default": "./src/settings-validation.ts"
     },
-    "./panel-ux/*": {
-      "types": "./src/panel-ux/*.ts",
-      "default": "./src/panel-ux/*.ts"
-    },
-    "./service-keys/*": {
-      "types": "./src/service-keys/*.ts",
-      "default": "./src/service-keys/*.ts"
-    },
-    "./tailscale/*": {
-      "types": "./src/tailscale/*.ts",
-      "default": "./src/tailscale/*.ts"
-    },
-    "./github-pat/*": {
-      "types": "./src/github-pat/*.ts",
-      "default": "./src/github-pat/*.ts"
-    },
-    "./github-triage/*": {
-      "types": "./src/github-triage/*.ts",
-      "default": "./src/github-triage/*.ts"
-    },
-    "./host-types": {
-      "types": "./src/host-types.ts",
-      "default": "./src/host-types.ts"
-    },
-    "./tailscale-types": {
-      "types": "./src/tailscale-types.ts",
-      "default": "./src/tailscale-types.ts"
-    },
-    "./context-bus-core": {
-      "types": "./src/context-bus-core.ts",
-      "default": "./src/context-bus-core.ts"
-    },
-    "./github-account": {
-      "types": "./src/github-account.ts",
-      "default": "./src/github-account.ts"
-    },
-    "./github-actions": {
-      "types": "./src/github-actions.ts",
-      "default": "./src/github-actions.ts"
-    },
-    "./github-code": {
-      "types": "./src/github-code.ts",
-      "default": "./src/github-code.ts"
-    },
-    "./github-codespaces-copilot": {
-      "types": "./src/github-codespaces-copilot.ts",
-      "default": "./src/github-codespaces-copilot.ts"
-    },
-    "./github-comment-minimize": {
-      "types": "./src/github-comment-minimize.ts",
-      "default": "./src/github-comment-minimize.ts"
-    },
-    "./github-commit-ops": {
-      "types": "./src/github-commit-ops.ts",
-      "default": "./src/github-commit-ops.ts"
-    },
-    "./github-dependabot-fix": {
-      "types": "./src/github-dependabot-fix.ts",
-      "default": "./src/github-dependabot-fix.ts"
-    },
-    "./github-diff": {
-      "types": "./src/github-diff.ts",
-      "default": "./src/github-diff.ts"
-    },
-    "./github-discovery": {
-      "types": "./src/github-discovery.ts",
-      "default": "./src/github-discovery.ts"
-    },
-    "./github-discussion": {
-      "types": "./src/github-discussion.ts",
-      "default": "./src/github-discussion.ts"
-    },
-    "./github-enterprise": {
-      "types": "./src/github-enterprise.ts",
-      "default": "./src/github-enterprise.ts"
-    },
-    "./github-gist-draft-errors": {
-      "types": "./src/github-gist-draft-errors.ts",
-      "default": "./src/github-gist-draft-errors.ts"
-    },
-    "./github-insights": {
-      "types": "./src/github-insights.ts",
-      "default": "./src/github-insights.ts"
-    },
-    "./github-issue-relations": {
-      "types": "./src/github-issue-relations.ts",
-      "default": "./src/github-issue-relations.ts"
-    },
-    "./github-org-settings": {
-      "types": "./src/github-org-settings.ts",
-      "default": "./src/github-org-settings.ts"
-    },
-    "./github-pr-readiness": {
-      "types": "./src/github-pr-readiness.ts",
-      "default": "./src/github-pr-readiness.ts"
-    },
-    "./github-projects": {
-      "types": "./src/github-projects.ts",
-      "default": "./src/github-projects.ts"
-    },
-    "./github-remote": {
-      "types": "./src/github-remote.ts",
-      "default": "./src/github-remote.ts"
-    },
-    "./github-repo-home": {
-      "types": "./src/github-repo-home.ts",
-      "default": "./src/github-repo-home.ts"
-    },
-    "./github-review-threads": {
-      "types": "./src/github-review-threads.ts",
-      "default": "./src/github-review-threads.ts"
-    },
-    "./github-route": {
-      "types": "./src/github-route.ts",
-      "default": "./src/github-route.ts"
-    },
-    "./github-search": {
-      "types": "./src/github-search.ts",
-      "default": "./src/github-search.ts"
-    },
-    "./github-security": {
-      "types": "./src/github-security.ts",
-      "default": "./src/github-security.ts"
-    },
-    "./github-shell": {
-      "types": "./src/github-shell.ts",
-      "default": "./src/github-shell.ts"
-    },
-    "./github-thread-discovery": {
-      "types": "./src/github-thread-discovery.ts",
-      "default": "./src/github-thread-discovery.ts"
-    },
-    "./github-wiki": {
-      "types": "./src/github-wiki.ts",
-      "default": "./src/github-wiki.ts"
-    },
-    "./github-workflow-inputs": {
-      "types": "./src/github-workflow-inputs.ts",
-      "default": "./src/github-workflow-inputs.ts"
-    },
-    "./editor-status": {
-      "types": "./src/editor-status.ts",
-      "default": "./src/editor-status.ts"
+    "./use-mobile": {
+      "types": "./src/use-mobile.ts",
+      "default": "./src/use-mobile.ts"
     },
     "./sanitize-svg": {
       "types": "./src/sanitize-svg.ts",
       "default": "./src/sanitize-svg.ts"
     },
-    "./use-app-search-input": {
-      "types": "./src/use-app-search-input.ts",
-      "default": "./src/use-app-search-input.ts"
+    "./icon-theme": {
+      "types": "./src/icon-theme.ts",
+      "default": "./src/icon-theme.ts"
     },
-    "./app-search-input-visible": {
-      "types": "./src/app-search-input-visible.ts",
-      "default": "./src/app-search-input-visible.ts"
-    },
-    "./resolve-app-search-inputs": {
-      "types": "./src/resolve-app-search-inputs.ts",
-      "default": "./src/resolve-app-search-inputs.ts"
-    },
-    "./keybindings-json/*": {
-      "types": "./src/keybindings-json/*.ts",
-      "default": "./src/keybindings-json/*.ts"
-    },
-    "./workspace-search/*": {
-      "types": "./src/workspace-search/*.ts",
-      "default": "./src/workspace-search/*.ts"
-    },
-    "./git-blame/*": {
-      "types": "./src/git-blame/*.ts",
-      "default": "./src/git-blame/*.ts"
+    "./is-binary-file-name": {
+      "types": "./src/is-binary-file-name.ts",
+      "default": "./src/is-binary-file-name.ts"
     },
     "./icon-pack/*": {
       "types": "./src/icon-pack/*.ts",
       "default": "./src/icon-pack/*.ts"
     },
-    "./clipper-boolean": {
-      "types": "./src/clipper-boolean.ts",
-      "default": "./src/clipper-boolean.ts"
+    "./vscode-format/*": {
+      "types": "./src/vscode-format/*.ts",
+      "default": "./src/vscode-format/*.ts"
     },
-    "./account-mirror/remove-scoped-mirror": {
-      "types": "./src/account-mirror/remove-scoped-mirror.ts",
-      "default": "./src/account-mirror/remove-scoped-mirror.ts"
-    },
-    "./components/ui/progress": {
-      "types": "./src/components/ui/progress.tsx",
-      "default": "./src/components/ui/progress.tsx"
-    },
-    "./components/ui/scroll-area": {
-      "types": "./src/components/ui/scroll-area.tsx",
-      "default": "./src/components/ui/scroll-area.tsx"
-    },
-    "./microcopy/error-reason": {
-      "types": "./src/microcopy/error-reason.ts",
-      "default": "./src/microcopy/error-reason.ts"
-    },
-    "./remote-servers/endpoint-media-url": {
-      "types": "./src/remote-servers/endpoint-media-url.ts",
-      "default": "./src/remote-servers/endpoint-media-url.ts"
-    },
-    "./resume-audio-context": {
-      "types": "./src/resume-audio-context.ts",
-      "default": "./src/resume-audio-context.ts"
-    },
-    "./scroll/*": {
-      "types": "./src/scroll/*.ts",
-      "default": "./src/scroll/*.ts"
-    },
-    "./service-keys/scrobble-service": {
-      "types": "./src/service-keys/scrobble-service.ts",
-      "default": "./src/service-keys/scrobble-service.ts"
+    "./send-key/*": {
+      "types": "./src/send-key/*.ts",
+      "default": "./src/send-key/*.ts"
     }
   },
   "files": [
@@ -700,6 +652,8 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "cmdk": "^1.1.1",
+    "zod": "^4.6.7"
   }
 }

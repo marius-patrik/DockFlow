@@ -1,8 +1,6 @@
-import { absorbContained } from './absorb-contained';
 import type { QueueState, QueueStatus } from './land-queue-state';
 
-/** Add/refresh entries; a held branch requeues on a new SHA (or,
- * for rule-resolved conflicts only, when dev advances — below). */
+/** Add/refresh entries; a held branch only requeues on a new SHA. */
 export function enqueueEntries(
   state: QueueState,
   incoming: { branch: string; sha: string; explicit: boolean }[],
@@ -37,6 +35,5 @@ export function enqueueEntries(
       existing.explicit = true;
     }
   }
-  const next = { ...state, entries, updatedAt: now };
-  return ancestry ? absorbContained(next, ancestry, now).state : next;
+  return { ...state, entries, updatedAt: now };
 }

@@ -8,25 +8,28 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Eye, EyeOff, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { OFFLINE_QUALITIES } from '../../functions/music-offline';
-import {
-  deleteCustomEqPreset,
-  moveSection,
-  parseCustomEqPresets,
-  resolveMusicSettings,
-  saveCustomEqPreset,
-  toggleSection,
-} from '../../functions/music-settings';
-import {
-  addLibraryRoot,
-  moveTrackColumn,
-  parseLibraryRoots,
-  parseTrackColumns,
-  removeLibraryRoot,
-  toggleLibraryRoot,
-  toggleTrackColumn,
-} from '../../functions/music-settings-depth';
-import { getMusicHost } from '../music-host/get-music-host';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { addLibraryRoot } from '@/lib/add-library-root';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { deleteCustomEqPreset } from '@/lib/delete-custom-eq-preset';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { moveTrackColumn } from '@/lib/move-track-column';
+import { OFFLINE_QUALITIES } from '@/lib/music-offline';
+import { moveSection } from '@/lib/music-settings-move-section';
+import { parseCustomEqPresets } from '@/lib/parse-custom-eq-presets';
+import { parseLibraryRoots } from '@/lib/parse-library-roots';
+import { parseTrackColumns } from '@/lib/parse-track-columns';
+import { removeLibraryRoot } from '@/lib/remove-library-root';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
+import { saveCustomEqPreset } from '@/lib/save-custom-eq-preset';
+import { toggleLibraryRoot } from '@/lib/toggle-library-root';
+import { toggleSection } from '@/lib/toggle-section';
+import { toggleTrackColumn } from '@/lib/toggle-track-column';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /**
  * Music slice 20: Settings & customisation view. Every control writes

@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
+import { activeExtensions } from '../../../packages/client/src/lib/active-extensions';
+import { buildMetadataRequest } from '../../../packages/client/src/lib/build-metadata-request';
+import { buildSourceUrl } from '../../../packages/client/src/lib/build-source-url';
+import { extractMetadataCandidates } from '../../../packages/client/src/lib/extract-metadata-candidates';
+import { isRemoteCode } from '../../../packages/client/src/lib/is-remote-code';
+import { matchExtensions } from '../../../packages/client/src/lib/match-extensions';
+import { mediaSessionMetadata } from '../../../packages/client/src/lib/media-session-metadata';
+import { mediaSessionPosition } from '../../../packages/client/src/lib/media-session-position';
+import { normalizeExtensionState } from '../../../packages/client/src/lib/normalize-extension-state';
+import { normalizeRemoteCommand } from '../../../packages/client/src/lib/normalize-remote-command';
+import { remoteCodeFromBytes } from '../../../packages/client/src/lib/remote-code-from-bytes';
+import { resolvePlaylistWithExtension } from '../../../packages/client/src/lib/resolve-playlist-with-extension';
+import { validateExtensionManifest } from '../../../packages/client/src/lib/validate-extension-manifest';
+import { validateFilterChain } from '../../../packages/client/src/lib/validate-filter-chain';
 import {
-  activeExtensions,
   BUILTIN_EXTENSIONS,
-  buildMetadataRequest,
-  buildSourceUrl,
-  extractMetadataCandidates,
-  isRemoteCode,
-  matchExtensions,
-  mediaSessionMetadata,
-  mediaSessionPosition,
-  normalizeExtensionState,
-  normalizeRemoteCommand,
-  remoteCodeFromBytes,
-  resolvePlaylistWithExtension,
   VIDEO_CONTROL_ACTIONS,
-  validateExtensionManifest,
-  validateFilterChain,
 } from '../../../packages/client/src/lib/video-extensions';
 
 describe('video extension manifests (§25)', () => {
@@ -255,7 +255,7 @@ describe('video control surface (§25)', () => {
 describe('video omnibar verbs (§25)', () => {
   test('transport verbs and numeric forms parse, junk does not', async () => {
     const { parseVideoOmnibarCommand } = await import(
-      '../../../packages/client/src/lib/video-extensions'
+      '../../../packages/client/src/lib/parse-video-omnibar-command'
     );
     expect(parseVideoOmnibarCommand('pause')).toEqual({ actionId: 'play-pause', value: null });
     expect(parseVideoOmnibarCommand('seek +30')).toEqual({ actionId: 'seek-forward', value: 30 });

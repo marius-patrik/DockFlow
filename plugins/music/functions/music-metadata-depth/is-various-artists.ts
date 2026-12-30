@@ -1,4 +1,4 @@
-import { foldLibraryText } from '../music-library';
+import { foldLibraryText } from '../fold-library-text';
 import type { AlbumGroupingTrack } from './album-grouping';
 import { normalizeExtendedMetadata } from './normalize-extended-metadata';
 

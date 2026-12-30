@@ -1,39 +1,4 @@
-import { useTranslation } from 'react-i18next';
-import { Tip } from '@/components/Tip';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
-import { useSetting } from '@/lib/settings';
-
-/**
- * Localised relative time with the absolute instant (with
- * timezone) in the shared custom tooltip (UX phase 19, §19).
- * Renders a semantic <time> element; invalid input renders
- * nothing. Formatting follows the account locale/region/timezone.
- */
-export function RelativeTime({
-  value,
-  className,
-}: {
-  value: string | number | Date | null | undefined;
-  className?: string;
-}) {
-  const { i18n } = useTranslation();
-  // Subscribe so a locale/region/timezone change re-renders live;
-  // the resolved values come from the account-locale registry.
-  useSetting<string>('general.region');
-  useSetting<string>('general.timeZone');
-  const accountLocale = getAccountLocale();
-  const label = formatRelativeTime(value, i18n.language);
-  if (!label) return null;
-  const absolute = formatAbsoluteDateTime(value, accountLocale.locale, accountLocale.timeZone);
-  const dateTime =
-    value instanceof Date ? value.toISOString() : typeof value === 'string' ? value : undefined;
-  return (
-    <Tip content={absolute}>
-      <time dateTime={dateTime} className={className}>
-        {label}
-      </time>
-    </Tip>
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling forge/GitHub extraction). Import from
+ * '@dockflow/lib/components/RelativeTime' in new code. */
+export * from '@dockflow/lib/components/RelativeTime';

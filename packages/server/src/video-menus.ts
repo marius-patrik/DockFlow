@@ -1,4 +1,6 @@
-import { evaluateMenus, searchMenuItems, VIDEO_MENUS } from '@dockflow/client/lib/video-menus';
+import { evaluateMenus } from '@dockflow/client/lib/evaluate-menus';
+import { searchMenuItems } from '@dockflow/client/lib/search-menu-items';
+import { VIDEO_MENUS } from '@dockflow/client/lib/video-menus';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

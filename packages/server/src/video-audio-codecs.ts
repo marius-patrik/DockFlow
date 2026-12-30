@@ -1,12 +1,10 @@
-import {
-  audioCodecPlan,
-  audioCodecsCatalogue,
-  channelLayoutPlan,
-  classifyAudioCodec,
-  externalAudioPlan,
-  replayGainPlan,
-  selectAudioTrack,
-} from '@dockflow/client/lib/video-audio-codecs';
+import { audioCodecPlan } from '@dockflow/client/lib/audio-codec-plan';
+import { audioCodecsCatalogue } from '@dockflow/client/lib/audio-codecs-catalogue';
+import { channelLayoutPlan } from '@dockflow/client/lib/channel-layout-plan';
+import { classifyAudioCodec } from '@dockflow/client/lib/classify-audio-codec';
+import { externalAudioPlan } from '@dockflow/client/lib/external-audio-plan';
+import { replayGainPlan } from '@dockflow/client/lib/replay-gain-plan';
+import { selectAudioTrack } from '@dockflow/client/lib/select-audio-track';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

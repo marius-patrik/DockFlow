@@ -1,5 +1,4 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,13 +17,16 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
-import { FileTypeIcon } from '@/lib/file-icons';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { FileTypeIcon } from '@/lib/file-type-icon';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
-import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
-import { useSetting } from '@/lib/settings';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { formatCount } from '@/lib/number-format/format-count';
+import { setOmnibarPanelContext } from '@/lib/set-omnibar-panel-context';
+import { setOmnibarWorkspaceContext } from '@/lib/set-omnibar-workspace-context';
+import { useTRPC } from '@/lib/trpc';
+import { useOmnibarMode } from '@/lib/use-omnibar-mode';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 interface LocalDiagram {

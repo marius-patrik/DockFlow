@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateAssembly } from '../../../packages/client/src/lib/cad/assembly';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import { type CadDesign, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   arcCentre,
   bodiesTo3mfModel,
@@ -22,14 +23,8 @@ import {
   safeExportFilename,
   sketchesToDxf,
   subdivideMeshToMaxEdge,
-} from '../../../packages/client/src/lib/cad/export';
-import {
-  analyseMesh,
-  healMesh,
-  parseObj,
-  parseStl,
-} from '../../../packages/client/src/lib/cad/import';
-import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/export';
+import { analyseMesh, healMesh, parseObj, parseStl } from '@dockflow/plugin-cad/functions/import';
 
 /** Unit cube 10 mm, outward winding, 12 triangles. */
 function cubeBody(overrides: Partial<CadExportBody> = {}): CadExportBody {

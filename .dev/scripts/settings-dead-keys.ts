@@ -55,8 +55,8 @@ export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
   'packages/lib/src/settings-defaults.ts',
   'packages/lib/src/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',
-  'plugins/code/functions/editor-options/editor-setting-keys.ts',
-  'packages/client/src/lib/workbench-options/workspace-setting-keys.ts',
+  'packages/client/src/lib/editor-options/editor-setting-keys.ts',
+  'plugins/preferences/functions/workspace-setting-keys.ts',
   'packages/lib/src/theme-stack.ts',
   'packages/lib/src/setting-key-aliases.ts',
   'packages/lib/src/migrate-setting-keys.ts',
@@ -79,6 +79,92 @@ export interface DeadKeyVerdict {
   allowed: string[];
   /** Dead count by key group (segment before the first dot). */
   deadByGroup: Record<string, number>;
+}
+
+export function evaluateDeadKeys(
+  defined: string[],
+  consumed: ReadonlySet<string>,
+  allowlist: DeadKeyEntry[],
+): DeadKeyVerdict {
+  const violations: string[] = [];
+  const warnings: string[] = [];
+  const definedSet = new Set<string>();
+  for (const key of defined) {
+    if (definedSet.has(key)) violations.push(`duplicate defined key in settings.yaml: ${key}`);
+    definedSet.add(key);
+  }
+  const dead = defined.filter((key) => !consumed.has(key));
+  const deadSet = new Set(dead);
+
+  const allowed: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of allowlist) {
+    const key = entry.key?.trim() ?? '';
+    if (!key) {
+      violations.push('allowlist entry missing key');
+      continue;
+    }
+    if (seen.has(key)) violations.push(`duplicate allowlist entry: ${key}`);
+    seen.add(key);
+    if (!entry.reason?.trim()) {
+      violations.push(`allowlist entry missing reason: ${key}`);
+      continue;
+    }
+    if (!definedSet.has(key)) {
+      violations.push(`allowlist entry for undefined key (remove it): ${key}`);
+    } else if (!deadSet.has(key)) {
+      violations.push(`stale allowlist entry, key is now consumed (remove it): ${key}`);
+    } else if (!allowed.includes(key)) {
+      allowed.push(key);
+    }
+  }
+  for (const key of dead) {
+    if (!seen.has(key)) {
+      violations.push(
+        `dead settings key, never consumed outside definition/defaults/i18n: ${key} — wire it, delete it, or add it to settings-dead-keys.yaml with a reason`,
+      );
+    }
+  }
+  if (allowed.length > 0) {
+    warnings.push(`${allowed.length} dead settings key(s) allowlisted — count must trend to zero`);
+  }
+  const deadByGroup: Record<string, number> = {};
+  for (const key of dead) {
+    const group = key.split('.')[0]!;
+    deadByGroup[group] = (deadByGroup[group] ?? 0) + 1;
+  }
+  return {
+    ok: violations.length === 0,
+    violations,
+    warnings,
+    defined: defined.length,
+    consumed: defined.filter((key) => consumed.has(key)).length,
+    dead,
+    allowed,
+    deadByGroup,
+  };
+}
+
+export function loadDefinedKeys(root: string): string[] {
+  return extractDefinedKeys(parseYaml(readFileSync(path.join(root, 'settings.yaml'), 'utf8')));
+}
+
+export function loadAllowlist(root: string): DeadKeyEntry[] {
+  const file = path.join(root, 'settings-dead-keys.yaml');
+  if (!existsSync(file)) return [];
+  const parsed: unknown = parseYaml(readFileSync(file, 'utf8'));
+  const entries = (parsed as { entries?: unknown }).entries;
+  if (!Array.isArray(entries)) {
+    throw new Error('settings-dead-keys.yaml: entries must be an array');
+  }
+  return entries as DeadKeyEntry[];
+}
+
+export function collectSourceFiles(root: string): SourceFile[] {
+  return globSync('{packages/{client,lib,server}/src,plugins}/**/*.{ts,tsx}', { cwd: root })
+    .filter((file) => !isNonConsumptionFile(file))
+    .filter((file) => !file.includes('node_modules/') && !isNonConsumptionFile(file))
+    .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }
 
 if (import.meta.main) {

@@ -51,7 +51,7 @@ Shared by the editor Shapes bar, the shape node view and the server
 ## Document model
 
 - Block atom node `documentShape`
-  (`packages/client/src/components/document/shape-extension.ts`), one `shape`
+  (`plugins/document/components/document/shape-extension.ts`), one `shape`
   attribute (the normalised model), `data-document-shape` JSON in
   HTML, node view renders `shapeSvg` at width/height cm with
   rotation/flips. Selected shape is edited from the Shapes bar.
@@ -67,7 +67,7 @@ Shared by the editor Shapes bar, the shape node view and the server
   (agents insert shapes with the identical engine the UI runs).
 - `icons` — search the icon catalogue.
 
-## UI — `packages/client/src/components/document/DocumentShapesBar.tsx`
+## UI — `plugins/document/components/document/DocumentShapesBar.tsx`
 
 Transient bar (picture/insert-bar pattern, no in-panel toolbar),
 opened by the Insert > Shapes / Icons actions.

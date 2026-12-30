@@ -14,12 +14,21 @@ import { buildDockflowLink } from '../../../packages/client/src/lib/deep-links/b
 import { classifyDeepLink } from '../../../packages/client/src/lib/deep-links/classify-deep-link';
 import { parseDockflowLink } from '../../../packages/client/src/lib/deep-links/parse-dockflow-link';
 import { resolveDeepLinkConfirmation } from '../../../packages/client/src/lib/deep-links/resolve-deep-link-confirmation';
+import { diagramCursorColor } from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor-color';
+import { diagramCursorInitials } from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor-initials';
+import { parseDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/parse-diagram-cursor-message';
+import { upsertDiagramCursor } from '../../../packages/client/src/lib/diagram-cursors/upsert-diagram-cursor';
 import { buildCanonicalPayload } from '../../../packages/client/src/lib/language-pack/build-canonical-payload';
 import { canonicalNamespaceForKey } from '../../../packages/client/src/lib/language-pack/canonical-namespace-for-key';
 import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
 import { parseCanonicalPayload } from '../../../packages/client/src/lib/language-pack/parse-canonical-payload';
+import { assignBrowserTabGroup } from '../../../plugins/browser/functions/browser-tab-groups/assign-browser-tab-group';
+import { groupBrowserTabs } from '../../../plugins/browser/functions/browser-tab-groups/group-browser-tabs';
+import { parseBrowserTabGroups } from '../../../plugins/browser/functions/browser-tab-groups/parse-browser-tab-groups';
+import { removeBrowserTabGroup } from '../../../plugins/browser/functions/browser-tab-groups/remove-browser-tab-group';
+import { upsertBrowserTabGroup } from '../../../plugins/browser/functions/browser-tab-groups/upsert-browser-tab-group';
 
 describe('row 75 language pack canonical payload', () => {
   test('groups keys into sorted namespace modules with VS Code placeholders', () => {

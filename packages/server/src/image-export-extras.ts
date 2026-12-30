@@ -7,7 +7,7 @@
  *   embedded smart-object sources written from their stored PNG,
  *   manifest + fonts report written beside them.
  * - Paths export: PDF-compatible .ai (pdf-lib drawing ops) + EPS text.
- * Pure rules: packages/client/src/lib/image-export-extras.ts.
+ * Pure rules: plugins/image/functions/image-export-extras.ts.
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -25,8 +25,9 @@ import {
   sanitizePackageName,
 } from '@dockflow/plugin-image/functions/image-export-extras';
 import { PDFDocument, rgb } from 'pdf-lib';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { applyAdjustmentPixel, type ImageDocument } from './image-core';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 

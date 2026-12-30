@@ -9,12 +9,7 @@ export function finaliseRow(
   first: number,
   sectionHint: PlanSection,
 ): MergedTodoRow {
-  // Approval/gated/backlog marker rows are never active work.
-  if (
-    todoRowNeedsMaintainerApproval(cells) ||
-    todoRowNotAgentClosable(cells) ||
-    todoRowIsBacklog(cells)
-  )
-    cells[2] = 'no';
+  // Approval/backlog marker rows are never active work.
+  if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
   return { first, section: todoSectionForRow(cells, sectionHint), cells };
 }

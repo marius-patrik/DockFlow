@@ -2,19 +2,15 @@ import {
   isArmoredGpgPublicKey,
   isValidEmail,
   parseSshPublicKey,
-} from '@dockflow/lib/github-account';
-import {
-  githubSecurityLogUrl,
-  githubSessionsUrl,
-  resolveGithubSessionsLinks,
-} from '@dockflow/lib/github-enterprise';
+} from '@dockflow/client/lib/github-account';
+import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
- * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1;
- * contract .agents/notes/plans/github-client.md): SSH authentication + signing
+ * GitHub account settings (parity slice 10, .agents/requirements/github.md §1;
+ * contract .agents/plans/github-client.md): SSH authentication + signing
  * keys, GPG keys, email addresses (+ primary-email privacy), blocked
  * users, social accounts, and Sponsors state. Personal access tokens
  * and sessions/security-log have no user-token API, so

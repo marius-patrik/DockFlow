@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import '../../../packages/server/src/register-cad-host';
+import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -10,7 +11,8 @@ import {
   parseAddInManifest,
   resolveViewportColours,
   runCadScript,
-} from '../../../packages/client/src/lib/cad/customisation';
+} from '@dockflow/plugin-cad/functions/customisation';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   coolingStudy,
   ecadExchange,
@@ -22,8 +24,7 @@ import {
   outlineFromSketch,
   polygonArea,
   pullOutlineToBoard,
-} from '../../../packages/client/src/lib/cad/electronics';
-import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '../../../plugins/cad/functions/electronics';
 
 function sampleBoard() {
   const board = emptyBoard();

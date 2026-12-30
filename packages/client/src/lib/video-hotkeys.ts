@@ -5,10 +5,8 @@
  * the sidebar reference, server catalogue/conflict procedures and unit
  * tests read the same list. Pure: no DOM, no React.
  */
-
 export type VideoHotkeyGroup =
   'transport' | 'seek' | 'audio' | 'rate' | 'display' | 'tracks' | 'misc';
-
 export interface VideoHotkey {
   commandId: string;
   /** Dispatcher action key; percent actions carry the digit. */
@@ -20,9 +18,7 @@ export interface VideoHotkey {
   keyLabel?: string;
   group: VideoHotkeyGroup;
 }
-
 export const VIDEO_HOTKEY_WHEN = "activePanelId == 'video'";
-
 const hotkey = (
   commandId: string,
   action: string,
@@ -38,7 +34,6 @@ const hotkey = (
   group,
   ...(keyLabel ? { keyLabel } : {}),
 });
-
 export const VIDEO_HOTKEYS: VideoHotkey[] = [
   hotkey('video.playPause', 'play-pause', 'Play / pause', 'space', 'transport'),
   hotkey('video.stop', 'stop', 'Stop', 's', 'transport'),
@@ -104,7 +99,6 @@ export const VIDEO_HOTKEYS: VideoHotkey[] = [
   hotkey('video.snapshot', 'snapshot', 'Snapshot frame', 'shift+s', 'misc'),
   hotkey('video.recordToggle', 'record-toggle', 'Record toggle', 'shift+r', 'misc'),
 ];
-
 export const VIDEO_HOTKEY_STATUS = [
   {
     surface: 'Numpad crop/zoom variants',
@@ -121,22 +115,12 @@ export const VIDEO_HOTKEY_STATUS = [
     status: 'Needs the Tauri desktop shell; the web build states this plainly.',
   },
 ] as const;
-
-/** Effective binding for a catalogue entry under user overrides. */
-export function effectiveHotkeyBinding(
-  entry: VideoHotkey,
-  overrides: Record<string, string>,
-): string {
-  return overrides[entry.commandId] ?? entry.defaultBinding;
-}
-
 export interface ShellBinding {
   commandId: string;
   binding: string;
   /** When-clause gating the shell command, if any. */
   whenClause?: string | undefined;
 }
-
 export interface HotkeyConflict {
   binding: string;
   /** Catalogue command ids sharing the binding. */
@@ -150,92 +134,4 @@ export interface HotkeyConflict {
    */
   kind: 'conflict' | 'scoped';
 }
-
-/**
- * Conflict report for the catalogue under user overrides against the
- * shell's bindings. A shell when-clause naming a different active
- * panel (and not video) makes the collision scoped, not a conflict.
- */
-export function hotkeyConflicts(
-  overrides: Record<string, string>,
-  shellBindings: ShellBinding[],
-): HotkeyConflict[] {
-  const byBinding = new Map<string, string[]>();
-  for (const entry of VIDEO_HOTKEYS) {
-    const binding = effectiveHotkeyBinding(entry, overrides);
-    if (!binding) continue;
-    byBinding.set(binding, [...(byBinding.get(binding) ?? []), entry.commandId]);
-  }
-  const conflicts: HotkeyConflict[] = [];
-  for (const [binding, videoCommandIds] of byBinding) {
-    const shell = shellBindings.filter(
-      (candidate) =>
-        candidate.binding === binding && !videoCommandIds.includes(candidate.commandId),
-    );
-    const hardShell = shell.filter((candidate) => !isOtherPanelScoped(candidate.whenClause));
-    const scopedShell = shell.filter((candidate) => isOtherPanelScoped(candidate.whenClause));
-    if (videoCommandIds.length > 1 || hardShell.length > 0) {
-      conflicts.push({
-        binding,
-        videoCommandIds,
-        shellCommandIds: hardShell.map((candidate) => candidate.commandId),
-        kind: 'conflict',
-      });
-    } else if (scopedShell.length > 0) {
-      conflicts.push({
-        binding,
-        videoCommandIds,
-        shellCommandIds: scopedShell.map((candidate) => candidate.commandId),
-        kind: 'scoped',
-      });
-    }
-  }
-  return conflicts.sort((a, b) => a.binding.localeCompare(b.binding));
-}
-
-function isOtherPanelScoped(whenClause: string | undefined): boolean {
-  if (!whenClause) return false;
-  const match = /activePanelId\s*==\s*'([^']+)'/.exec(whenClause);
-  return match !== null && match[1] !== 'video';
-}
-
-/** Seek target for a 0–9 percent key, or null when duration unknown. */
-export function percentSeekTarget(digit: number, durationSec: number): number | null {
-  if (!Number.isInteger(digit) || digit < 0 || digit > 9) return null;
-  if (!Number.isFinite(durationSec) || durationSec <= 0) return null;
-  return (digit / 10) * durationSec;
-}
-
-/**
- * Next index cycling through -1 (off) then 0..count-1, for subtitle
- * and audio track cycling. Returns -1 when there are no tracks.
- */
-export function cycleTrackIndex(current: number | null, count: number): number {
-  if (count <= 0) return -1;
-  const position = current === null ? -1 : current;
-  const next = position + 1;
-  return next >= count ? -1 : next;
-}
-
 export const ZOOM_CYCLE = [1, 2, 4, 0.5] as const;
-
-/** Next zoom in the VLC cycle (1× → 2× → 4× → 0.5× → 1×). */
-export function nextZoom(zoom: number): number {
-  const index = ZOOM_CYCLE.findIndex((preset) => Math.abs(preset - zoom) < 1e-9);
-  return ZOOM_CYCLE[(index + 1) % ZOOM_CYCLE.length] ?? 1;
-}
-
-function fold(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-/** Diacritics-folded catalogue search over label, action and binding. */
-export function searchHotkeys(query: string): VideoHotkey[] {
-  const needle = fold(query.trim());
-  if (!needle) return VIDEO_HOTKEYS;
-  return VIDEO_HOTKEYS.filter((entry) =>
-    fold(`${entry.label} ${entry.action} ${entry.defaultBinding} ${entry.keyLabel ?? ''}`).includes(
-      needle,
-    ),
-  );
-}

@@ -1,4 +1,4 @@
-import { SignInRequired } from '@/components/PanelStates';
+import { SignInRequired } from '@/components/sign-in-required';
 import { useVideoPanel } from './VideoPanel/use-video-panel';
 import { VideoPanelView } from './VideoPanel/video-panel-view';
 

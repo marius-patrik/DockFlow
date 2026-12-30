@@ -17,8 +17,11 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isWirelessOutput, type MusicDeviceKind } from '../../functions/music-devices';
-import { getMusicHost } from '../music-host/get-music-host';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { isWirelessOutput } from '@/lib/is-wireless-output';
+import type { MusicDeviceKind } from '@/lib/music-devices';
+import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 18: Devices & remote control view — every signed-in

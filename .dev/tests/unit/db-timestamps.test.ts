@@ -9,7 +9,7 @@ import * as schema from '../../../packages/server/src/db/schema';
 import {
   UPDATED_AT_TABLES,
   updatedAtTriggerSql,
-} from '../../../packages/server/src/db/updated-at-trigger-sql';
+} from '../../../packages/client/src/db/updated-at-trigger-sql';
 import { migratorLockSql } from '../../scripts/migrator-lock-sql';
 
 /**

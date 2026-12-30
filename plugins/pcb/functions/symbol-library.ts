@@ -5,23 +5,19 @@
  * definitions serialise into `(lib_symbols ...)` / `.kicad_sym`.
  */
 
+export { BUILTIN_SYMBOLS } from './symbol-library/builtin-symbols';
+export { parseSymbolDef } from './symbol-library/parse-symbol-def';
+export { parseSymbolLibrary } from './symbol-library/parse-symbol-library';
+export { searchSymbols } from './symbol-library/search-symbols';
+/** Split into declaration parts under ./symbol-library/ so no single file is a god-file. */
+export { symbolBodyStyles } from './symbol-library/symbol-body-styles';
+export { symbolDefToSexpr } from './symbol-library/symbol-def-to-sexpr';
+export { symbolGraphicsFor } from './symbol-library/symbol-graphics-for';
 export type {
   PinElectricalType,
   SymbolDef,
   SymbolGraphic,
   SymbolPin,
-} from './symbol-library/part-01';
-/** Split into declaration parts under ./symbol-library/ so no single file is a god-file. */
-export {
-  symbolBodyStyles,
-  symbolGraphicsFor,
-  symbolPinsFor,
-  symbolUnitCount,
-} from './symbol-library/part-01';
-export {
-  BUILTIN_SYMBOLS,
-  parseSymbolDef,
-  parseSymbolLibrary,
-  searchSymbols,
-  symbolDefToSexpr,
-} from './symbol-library/part-02';
+} from './symbol-library/symbol-library-types';
+export { symbolPinsFor } from './symbol-library/symbol-pins-for';
+export { symbolUnitCount } from './symbol-library/symbol-unit-count';

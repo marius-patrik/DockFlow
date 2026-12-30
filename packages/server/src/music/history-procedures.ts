@@ -1,17 +1,14 @@
-import {
-  exportMusicHistory,
-  filterMusicHistory,
-  MUSIC_STATS_PERIODS,
-} from '@dockflow/plugin-music/functions/music-stats';
+import { musicHistory, userSettings } from '@dockflow/client/db/schema';
+import { exportMusicHistory } from '@dockflow/client/lib/export-music-history';
+import { filterMusicHistory } from '@dockflow/client/lib/filter-music-history';
+import { MUSIC_STATS_PERIODS } from '@dockflow/client/lib/music-stats';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicHistory } from '../db/schema';
 import { emitMusicAutomationEvent } from '../music-automation';
-import { musicHistoryKeysetPage } from '../music-history-keyset-page';
-import { musicHistoryWhere } from '../music-history-where';
-import { protectedProcedure, requireDb } from '../procedure';
-import { requireMusicHistoryCursor } from '../require-music-history-cursor';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
 import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
 

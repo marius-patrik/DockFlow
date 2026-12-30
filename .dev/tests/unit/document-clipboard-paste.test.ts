@@ -10,7 +10,7 @@ import {
   pasteSpecial,
   rtfToText,
   smartPasteSpacing,
-} from '../../../packages/client/src/lib/document/clipboard-paste';
+} from '@dockflow/plugin-document/functions/clipboard-paste';
 
 describe('document clipboard paste', () => {
   test('paste special formats follow the payload', () => {
