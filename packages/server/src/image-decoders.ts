@@ -18,7 +18,9 @@
  * gain-map auxiliary images compose into linear float TIFF from
  * ISO 21496-1 `hdrgm` XMP, binary `tmap` item metadata, or Apple
  * MakerNote/XMP headroom, and EXR chromaticities convert to linear
- * sRGB. Forced output
+ * sRGB. 16-bit decodes keep their depth as a 16-bit layer master
+ * (`image-depth.ts`), and pixel tools edit masters, not previews.
+ * Forced output
  * depth is verified fail-closed. Remaining losses are named per
  * format in `decoderFidelity` — never silently dropped.
  */
@@ -184,10 +186,12 @@ export interface DecoderFidelity {
 }
 
 const DOWNSTREAM_FLOAT =
-  'float decodes land on the layer as a linear float master (document ' +
-  'bitDepth 32) beside the 8-bit preview cache; 16-bit decodes still ' +
-  'spend their depth at import, and pixel editing tools operate on ' +
-  'the preview cache, not the float master';
+  'decodes land on the layer as a linear float master beside the 8-bit ' +
+  'preview cache (document bitDepth 16 for 16-bit decodes, 32 for HDR ' +
+  'float); pixel tools edit the master and regenerate the preview, ' +
+  'destructive filters/retouch sync their preview edit into the master ' +
+  'by encoded-space delta, and 16-bit PNG/TIFF export encodes the ' +
+  'master back at full depth';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
   heic: {

@@ -41,9 +41,19 @@ processing on the server.
   land on the layer as a canvas-sized linear float master beside
   the 8-bit preview cache (document bitDepth 32; placed HDR sources
   resample in float, and TIFF export composites the masters), and
-  each format's remaining losses (16-bit depth spent at import,
-  pixel tools operating on the preview cache) are named in the
-  decoder fidelity contract.
+  each format's remaining losses are named in the decoder fidelity
+  contract.
+- 16-bit and 32-bit documents share one linear float layer master
+  (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
+  and place) land at full uint16 precision with document bitDepth 16,
+  HDR float at 32, each beside the clamped 8-bit preview cache.
+  Pixel tools (brush, fill, gradient, adjust, mask apply, geometry,
+  transform, merge, eyedropper) edit the master in encoded float
+  space and regenerate the preview; destructive filters/retouch sync
+  their preview edit into the master by encoded-space delta with
+  untouched pixels exact. TIFF export is float at 32-bit and 16-bit
+  integer at 16-bit, PNG export is 16-bit at either depth, and
+  bit-depth conversion clamps/drops/gains masters per layer.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

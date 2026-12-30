@@ -1,5 +1,13 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
+import {
+  depth16MasterTiff,
+  loadLayerPixels,
+  masterFields,
+  masterPixels,
+  type PixelData,
+  resampleFloatRgba,
+} from '../image-depth';
 import { applyFilterRaw } from '../image-filters';
 import { floatTiffInfo } from '../image-hdr';
 import type {
@@ -419,10 +427,39 @@ export async function transformLayer(
         .toBuffer()
     ).toString('base64');
   };
+  const maskPngBase64 = layer.maskPngBase64
+    ? await apply(layer.maskPngBase64)
+    : layer.maskPngBase64;
+  const master = masterPixels(layer);
+  if (!master)
+    return omitUndefined({ ...layer, pngBase64: await apply(layer.pngBase64), maskPngBase64 });
+  // Same affine as the preview path, sampled in linear float so HDR
+  // values survive the transform; the preview regenerates from it.
+  const sx = t.scaleX ?? 1,
+    sy = t.scaleY ?? 1;
+  const rad = ((t.rotate ?? 0) * Math.PI) / 180;
+  const cos = Math.cos(rad),
+    sin = Math.sin(rad);
+  const a = cos * sx,
+    b = -sin * sy,
+    c = sin * sx,
+    d = cos * sy;
+  const det = a * d - b * c || 1;
+  const cx = doc.width / 2,
+    cy = doc.height / 2;
+  const rgba = resampleFloatRgba(master, doc.width, doc.height, (x, y) => {
+    let localX = x - cx - (t.dx ?? 0);
+    let localY = y - cy - (t.dy ?? 0);
+    const sourceX = cx + (d * localX - b * localY) / det;
+    const sourceY = cy + (-c * localX + a * localY) / det;
+    localX = t.flipH ? doc.width - 1 - sourceX : sourceX;
+    localY = t.flipV ? doc.height - 1 - sourceY : sourceY;
+    return [localX, localY];
+  });
   return omitUndefined({
     ...layer,
-    pngBase64: await apply(layer.pngBase64),
-    maskPngBase64: layer.maskPngBase64 ? await apply(layer.maskPngBase64) : layer.maskPngBase64,
+    ...(await masterFields(rgba, doc.width, doc.height, layer.floatMasterBitDepth ?? 32)),
+    maskPngBase64,
   });
 }
 export function convertToSmartObject(layer: ImageLayer): ImageLayer {
@@ -449,17 +486,21 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
     height = meta.height ?? 1;
   const png = await sharp(buffer).ensureAlpha().png().toBuffer();
   // A 32-bit float TIFF (the HDR decoder intermediate) opens as a
-  // 32-bit document: the float bytes are the Background layer master,
-  // the PNG above is its clamped 8-bit preview cache.
+  // 32-bit document and a 16-bit PNG/TIFF as a 16-bit document: the
+  // float master carries the full depth, the PNG above is its clamped
+  // 8-bit preview cache.
   const float = floatTiffInfo(buffer);
   const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
+  const depth16 = isFloat ? null : await depth16MasterTiff(buffer);
+  const master = isFloat ? buffer : depth16;
+  const masterBitDepth = isFloat ? (32 as const) : depth16 ? (16 as const) : undefined;
   return {
     id: newId(),
     name,
     width,
     height,
     updatedAt: new Date().toISOString(),
-    ...(isFloat ? { bitDepth: 32 as const } : {}),
+    ...(masterBitDepth ? { bitDepth: masterBitDepth } : {}),
     layers: [
       {
         id: newId(),
@@ -468,7 +509,9 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
         opacity: 1,
         blendMode: 'normal',
         pngBase64: png.toString('base64'),
-        ...(isFloat ? { floatTiffBase64: buffer.toString('base64') } : {}),
+        ...(master
+          ? { floatTiffBase64: master.toString('base64'), floatMasterBitDepth: masterBitDepth }
+          : {}),
       },
       {
         id: newId(),
@@ -558,15 +601,16 @@ export async function pngOf(data: Buffer, width: number, height: number) {
       .toBuffer()
   ).toString('base64');
 }
-export function blendPixel(data: Buffer, i: number, color: Rgb, a: number) {
+export function blendPixel(data: PixelData, i: number, color: Rgb, a: number) {
   const dstA = data[i + 3]! / 255,
     outA = a + dstA * (1 - a);
   if (outA <= 0) return;
-  const mix = (src: number, dst: number) => Math.round((src * a + dst * dstA * (1 - a)) / outA);
+  const quantize = data instanceof Float32Array ? (value: number) => value : Math.round;
+  const mix = (src: number, dst: number) => quantize((src * a + dst * dstA * (1 - a)) / outA);
   data[i] = mix(color.r, data[i]!);
   data[i + 1] = mix(color.g, data[i + 1]!);
   data[i + 2] = mix(color.b, data[i + 2]!);
-  data[i + 3] = Math.round(outA * 255);
+  data[i + 3] = quantize(outA * 255);
 }
 
 export async function fillLayer(
@@ -575,16 +619,17 @@ export async function fillLayer(
   color: Rgb,
   opacity: number,
 ): Promise<ImageLayer> {
-  const { data, info } = await rawOf(layer.pngBase64);
-  for (let y = 0; y < info.height; y++)
-    for (let x = 0; x < info.width; x++)
+  const pixels = await loadLayerPixels(layer);
+  const { data } = pixels;
+  for (let y = 0; y < pixels.height; y++)
+    for (let x = 0; x < pixels.width; x++)
       blendPixel(
         data,
-        (y * info.width + x) * 4,
+        (y * pixels.width + x) * 4,
         color,
         opacity * selectionAlpha(doc.selection, x, y),
       );
-  return { ...layer, pngBase64: await pngOf(data, info.width, info.height) };
+  return { ...layer, ...(await pixels.commit(data)) };
 }
 
 export async function gradientFill(
@@ -600,28 +645,33 @@ export async function gradientFill(
     reverse?: boolean;
   },
 ): Promise<ImageLayer> {
-  const { data, info } = await rawOf(layer.pngBase64);
+  const pixels = await loadLayerPixels(layer);
+  const { data } = pixels;
   const dx = g.to.x - g.from.x,
     dy = g.to.y - g.from.y;
   const len2 = dx * dx + dy * dy || 1;
-  for (let y = 0; y < info.height; y++)
-    for (let x = 0; x < info.width; x++) {
+  for (let y = 0; y < pixels.height; y++)
+    for (let x = 0; x < pixels.width; x++) {
       let t =
         g.style === 'radial'
           ? Math.hypot(x - g.from.x, y - g.from.y) / Math.sqrt(len2)
           : ((x - g.from.x) * dx + (y - g.from.y) * dy) / len2;
       t = Math.max(0, Math.min(1, g.reverse ? 1 - t : t));
+      const channel = (from: number, to: number) => {
+        const value = from + (to - from) * t;
+        return pixels.float ? value : Math.round(value);
+      };
       const color = {
-        r: Math.round(g.colorA.r + (g.colorB.r - g.colorA.r) * t),
-        g: Math.round(g.colorA.g + (g.colorB.g - g.colorA.g) * t),
-        b: Math.round(g.colorA.b + (g.colorB.b - g.colorA.b) * t),
+        r: channel(g.colorA.r, g.colorB.r),
+        g: channel(g.colorA.g, g.colorB.g),
+        b: channel(g.colorA.b, g.colorB.b),
       };
       blendPixel(
         data,
-        (y * info.width + x) * 4,
+        (y * pixels.width + x) * 4,
         color,
         g.opacity * selectionAlpha(doc.selection, x, y),
       );
     }
-  return { ...layer, pngBase64: await pngOf(data, info.width, info.height) };
+  return { ...layer, ...(await pixels.commit(data)) };
 }
