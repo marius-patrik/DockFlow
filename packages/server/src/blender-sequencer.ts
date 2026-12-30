@@ -6,8 +6,9 @@ import { applySequencerOperator } from '@dockflow/client/lib/blender/sequencer-o
 import { sequencerPlan } from '@dockflow/client/lib/blender/sequencer-plan';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Video Sequencer procedures (slice 34), spread into the blender
  * router so they auto-project as MCP tools. */

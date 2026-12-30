@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
 import { hasThreadFilters } from '@/lib/has-thread-filters';
 import { nextTriageIndex } from '@/lib/panel-ux/next-triage-index';

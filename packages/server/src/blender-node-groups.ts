@@ -8,8 +8,9 @@ import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-mater
 import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Shader node group procedures (slice 25), spread into the
  * blender router so they auto-project as MCP tools. */

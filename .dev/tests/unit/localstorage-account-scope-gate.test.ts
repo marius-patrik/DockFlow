@@ -107,20 +107,20 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ],
   ['lib/context-chips/save-persisted-chips.ts :: storage.setItem(persistedChipsKey())', 'scoped'],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
+    'lib/form-recovery/load-form-recovery.ts :: storage.getItem(formRecoveryStorageKey())',
     'scoped',
   ],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.removeItem(formRecoveryStorageKey())',
+    'lib/form-recovery/save-form-recovery.ts :: storage.removeItem(formRecoveryStorageKey())',
     'scoped',
   ],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.setItem(formRecoveryStorageKey())',
+    'lib/form-recovery/save-form-recovery.ts :: storage.setItem(formRecoveryStorageKey())',
     'scoped',
   ],
   ['lib/invite-link/pending-invite-token.ts :: storage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/invite-link/pending-invite-token.ts :: storage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/invite-link/pending-invite-token.ts :: storage.removeItem(STORAGE_KEY)', 'session'],
+  ['lib/invite-link/set-pending-invite-token.ts :: storage.setItem(STORAGE_KEY)', 'session'],
+  ['lib/invite-link/clear-pending-invite-token.ts :: storage.removeItem(STORAGE_KEY)', 'session'],
   [
     'lib/language-pack/load-language-packs.ts :: storage.getItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',

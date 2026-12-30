@@ -19,9 +19,12 @@ import {
   materialSlotOperatorInput,
   principledInput,
 } from './blender-materials-input';
-import { loadObject, loadScene, saveDocument } from './blender-scene-store';
-import { editableMesh, objectRef } from './blender-sculpt';
+import { objectRef } from './blender-sculpt';
+import { editableMesh } from './editable-mesh';
+import { loadObject } from './load-object';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Material procedures (slice 21), spread into the blender router
  * so they auto-project as MCP tools. Data-blocks, slots and face

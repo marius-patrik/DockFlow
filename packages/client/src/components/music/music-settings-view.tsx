@@ -6,26 +6,22 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { addLibraryRoot } from '@/lib/add-library-root';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { deleteCustomEqPreset } from '@/lib/delete-custom-eq-preset';
+import { moveTrackColumn } from '@/lib/move-track-column';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
-import {
-  deleteCustomEqPreset,
-  moveSection,
-  parseCustomEqPresets,
-  resolveMusicSettings,
-  saveCustomEqPreset,
-  toggleSection,
-} from '@/lib/music-settings';
-import {
-  addLibraryRoot,
-  moveTrackColumn,
-  parseLibraryRoots,
-  parseTrackColumns,
-  removeLibraryRoot,
-  toggleLibraryRoot,
-  toggleTrackColumn,
-} from '@/lib/music-settings-depth';
+import { moveSection } from '@/lib/music-settings-move-section';
+import { parseCustomEqPresets } from '@/lib/parse-custom-eq-presets';
+import { parseLibraryRoots } from '@/lib/parse-library-roots';
+import { parseTrackColumns } from '@/lib/parse-track-columns';
+import { removeLibraryRoot } from '@/lib/remove-library-root';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
+import { saveCustomEqPreset } from '@/lib/save-custom-eq-preset';
 import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
+import { toggleLibraryRoot } from '@/lib/toggle-library-root';
+import { toggleSection } from '@/lib/toggle-section';
+import { toggleTrackColumn } from '@/lib/toggle-track-column';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**

@@ -4,7 +4,7 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '@/components/ui/preview-card';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { closePanelById, openPanel, panelTitle, prefetchPanel } from '@/lib/layout';
 import { clampPinnedHoverDelay } from '@/lib/pinned-hover/clamp-pinned-hover-delay';
 import {

@@ -17,7 +17,6 @@ import type { ItemDraft } from '@/components/keychain/item-editor';
 import { TYPE_LABELS } from '@/components/keychain/type-labels';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
-import { useContextActions } from '@/lib/context-target';
 import { useKeyCommand } from '@/lib/keybindings';
 import {
   type DecryptedItem,
@@ -29,6 +28,7 @@ import type { useKeychainSearch } from '@/lib/keychain-vault';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useContextActions } from '@/lib/use-context-actions';
 import { useAppStore } from '@/store/app-store';
 
 export interface KeychainContributionsProps {

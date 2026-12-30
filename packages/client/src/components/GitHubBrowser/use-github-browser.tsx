@@ -38,7 +38,6 @@ import { openBrowserTab } from '@/lib/browser-engine';
 import { canMoveRouteHistory } from '@/lib/can-move-route-history';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
-import { useContextActions } from '@/lib/context-target';
 import { extractGitHubRouteFromText } from '@/lib/extract-git-hub-route-from-text';
 import { gitHubRouteUrl } from '@/lib/git-hub-route-url';
 import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
@@ -56,6 +55,7 @@ import { routeLabel } from '@/lib/route-label';
 import { routeRepo } from '@/lib/route-repo';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useContextActions } from '@/lib/use-context-actions';
 import { useAppStore } from '@/store/app-store';
 
 export type GitHubTab = GitHubRepoTab;

@@ -158,8 +158,8 @@ import {
 } from '../../packages/client/src/lib/blender/workspaces';
 import { applyWorkspacesOperator } from '../../packages/client/src/lib/blender/workspaces-operators';
 import { sceneObjectStatistics } from '../../packages/server/src/blender-scene-objects';
-import { refreshTextMesh } from '../../packages/server/src/blender-text';
 import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
+import { refreshTextMesh } from '../../packages/server/src/refresh-text-mesh';
 import { appRouter } from '../../packages/server/src/trpc';
 
 let failures = 0;

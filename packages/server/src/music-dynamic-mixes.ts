@@ -7,7 +7,7 @@ import {
   MIX_MOODS,
   type MixOptions,
 } from '@dockflow/client/lib/music-dynamic-mixes';
-import { normalizePlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
+import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
 import { tasteProfile } from '@dockflow/client/lib/taste-profile';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';

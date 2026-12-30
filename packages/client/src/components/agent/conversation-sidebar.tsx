@@ -24,7 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import type { GatewayModels } from './agent-view';
 import type { AcpAgent, Conversation } from './api';

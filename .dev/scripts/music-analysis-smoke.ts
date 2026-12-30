@@ -6,7 +6,7 @@
  */
 import { analyzePcm } from '../../packages/client/src/lib/analyze-pcm';
 import { camelotCompatible } from '../../packages/client/src/lib/camelot-compatible';
-import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/evaluate-smart-playlist';
 import { parseLoudnormJson } from '../../packages/client/src/lib/parse-loudnorm-json';
 
 let failures = 0;

@@ -9,9 +9,9 @@ import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
-import { requestMusicPlayback } from '@/lib/music-shell';
 import { reportBatchOutcome } from '@/lib/panel-states/report-batch-outcome';
 import { runBatch } from '@/lib/panel-states/run-batch';
+import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { useTRPC } from '@/lib/trpc';
 import { type DialogState, type FileEntry, joinPath } from './FileTreeShared';
 

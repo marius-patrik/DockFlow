@@ -1,10 +1,8 @@
-import {
-  classifyAcquisitionInput,
-  fetchLyrics,
-  foldText,
-  mergeCatalogueTracks,
-  searchCatalogue,
-} from '../../packages/server/src/music-catalogue';
+import { classifyAcquisitionInput } from '../../packages/server/src/classify-acquisition-input';
+import { fetchLyrics } from '../../packages/server/src/fetch-lyrics';
+import { foldText } from '../../packages/server/src/fold-text';
+import { mergeCatalogueTracks } from '../../packages/server/src/merge-catalogue-tracks';
+import { searchCatalogue } from '../../packages/server/src/search-catalogue';
 
 function assert(condition: unknown, label: string) {
   if (!condition) throw new Error(`music smoke failed: ${label}`);

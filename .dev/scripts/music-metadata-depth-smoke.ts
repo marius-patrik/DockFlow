@@ -7,7 +7,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeExtendedMetadata } from '../../packages/client/src/lib/music-metadata-depth';
-import { extractEmbeddedArtwork } from '../../packages/server/src/music/artwork-store';
+import { extractEmbeddedArtwork } from '../../packages/server/src/music/extract-embedded-artwork';
 import { OBJECTS_DIR } from '../../packages/server/src/music/music-store-constants';
 import { probeAudio } from '../../packages/server/src/music/probe-audio';
 import { runCommand } from '../../packages/server/src/music/run-command';

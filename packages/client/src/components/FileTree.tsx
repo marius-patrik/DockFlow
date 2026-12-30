@@ -38,7 +38,7 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
 import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
@@ -51,7 +51,7 @@ import { toggleFileFavourite } from '@/lib/file-tree/toggle-file-favourite';
 import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
 import { isBinaryFileName } from '@/lib/is-binary-file-name';
-import { isMusicAudioPath } from '@/lib/music-shell';
+import { isMusicAudioPath } from '@/lib/is-music-audio-path';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, updateSettingsValues, useSetting } from '@/lib/settings';
 import { suggestFileName } from '@/lib/smart-defaults/suggest-file-name';
@@ -60,6 +60,7 @@ import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
+import { useContextActions } from '@/lib/use-context-actions';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { isExcludedPath } from '@/lib/workbench-options/is-excluded-path';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';

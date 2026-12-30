@@ -5,8 +5,9 @@ import { PHYSICS_CATALOGUE } from '@dockflow/client/lib/blender/physics';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Physics procedures (slice 29), spread into the blender router
  * so they auto-project as MCP tools. */

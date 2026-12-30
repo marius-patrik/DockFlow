@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
-import {
-  dedupeRadioStations,
-  isHlsStream,
-  isPlaylistUrl,
-  normalizeRadioStation,
-  normalizeRadioUrl,
-  parseIcyStreamTitle,
-  parseRadioBrowserStation,
-  radioBrowserSearchParams,
-  sortSavedStations,
-  splitIcyTitle,
-  streamUrlFromPlaylist,
-} from '../../packages/client/src/lib/music-radio';
+import { dedupeRadioStations } from '../../packages/client/src/lib/dedupe-radio-stations';
+import { isHlsStream } from '../../packages/client/src/lib/is-hls-stream';
+import { isPlaylistUrl } from '../../packages/client/src/lib/is-playlist-url';
+import { normalizeRadioStation } from '../../packages/client/src/lib/normalize-radio-station';
+import { normalizeRadioUrl } from '../../packages/client/src/lib/normalize-radio-url';
+import { parseIcyStreamTitle } from '../../packages/client/src/lib/parse-icy-stream-title';
+import { parseRadioBrowserStation } from '../../packages/client/src/lib/parse-radio-browser-station';
+import { radioBrowserSearchParams } from '../../packages/client/src/lib/radio-browser-search-params';
+import { sortSavedStations } from '../../packages/client/src/lib/sort-saved-stations';
+import { splitIcyTitle } from '../../packages/client/src/lib/split-icy-title';
+import { streamUrlFromPlaylist } from '../../packages/client/src/lib/stream-url-from-playlist';
 
 // URL validation: http(s) only, no embedded credentials.
 assert.equal(

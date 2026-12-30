@@ -1,9 +1,7 @@
 import { musicHistory, userSettings } from '@dockflow/client/db/schema';
-import {
-  exportMusicHistory,
-  filterMusicHistory,
-  MUSIC_STATS_PERIODS,
-} from '@dockflow/client/lib/music-stats';
+import { exportMusicHistory } from '@dockflow/client/lib/export-music-history';
+import { filterMusicHistory } from '@dockflow/client/lib/filter-music-history';
+import { MUSIC_STATS_PERIODS } from '@dockflow/client/lib/music-stats';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';

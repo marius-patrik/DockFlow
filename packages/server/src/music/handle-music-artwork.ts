@@ -3,7 +3,7 @@ import { normalizeExtendedMetadata } from '@dockflow/client/lib/music-metadata-d
 import { and, eq } from 'drizzle-orm';
 import { getAuth } from '../get-auth';
 import { requireDb } from '../procedure';
-import { artworkObjectPath } from './artwork-store';
+import { artworkObjectPath } from './artwork-object-path';
 
 /**
  * Same-origin artwork for server-stored images:

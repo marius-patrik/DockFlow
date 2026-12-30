@@ -43,24 +43,19 @@ import {
   selectionHtml,
   selectionTextIn,
 } from '@/lib/clipboard';
-import {
-  contextGroupLabel,
-  contextGroupOrder,
-  customizeContextActions,
-  parseContextMenuConfig,
-  resolveContextMenuSections,
-} from '@/lib/context-menu-config';
-import {
-  type ContextTarget,
-  type MenuContext,
-  resolveContextActions,
-  resolveContextTarget,
-} from '@/lib/context-target';
+import { contextGroupLabel } from '@/lib/context-group-label';
+import { contextGroupOrder } from '@/lib/context-group-order';
+import type { ContextTarget, MenuContext } from '@/lib/context-target';
+import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
 import { hasContextProducer } from '@/lib/has-context-producer';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { PANEL_IDS, splitPanelById } from '@/lib/layout';
+import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
 import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
+import { resolveContextActions } from '@/lib/resolve-context-actions';
+import { resolveContextMenuSections } from '@/lib/resolve-context-menu-sections';
+import { resolveContextTarget } from '@/lib/resolve-context-target';
 import { sendTargetToComposer } from '@/lib/send-target-to-composer';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { getToolbarContributions, groupContextActions, type ToolbarAction } from '@/lib/toolbar';

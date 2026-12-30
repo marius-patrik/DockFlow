@@ -3,9 +3,10 @@ import type { SurfaceOperator } from '@dockflow/client/lib/blender/evaluate-surf
 import { surfaceStatistics } from '@dockflow/client/lib/blender/surface-statistics';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadObject, saveDocument } from './blender-scene-store';
 import { surfaceInput, surfaceOperatorInput } from './blender-surface-input';
+import { loadObject } from './load-object';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** NURBS surface procedures (slice 10), spread into the blender
  * router so they auto-project as MCP tools like every other

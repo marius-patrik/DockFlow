@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { commonMusicMetadata } from '../../packages/client/src/lib/common-music-metadata';
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/evaluate-smart-playlist';
 import { groupAlbums } from '../../packages/client/src/lib/group-albums';
 import { groupMusicFacet } from '../../packages/client/src/lib/group-music-facet';
 import { metadataFromFilename } from '../../packages/client/src/lib/metadata-from-filename';
 import { metadataFromProbeTags } from '../../packages/client/src/lib/metadata-from-probe-tags';
-import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
 import { normalizeMusicMetadataPatch } from '../../packages/client/src/lib/normalize-music-metadata-patch';
 import { searchLibrary } from '../../packages/client/src/lib/search-library';
 import { sortLibraryTracks } from '../../packages/client/src/lib/sort-library-tracks';

@@ -40,7 +40,7 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -50,6 +50,7 @@ import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
 import { openPanel } from '@/lib/layout';
+import { useContextActions } from '@/lib/use-context-actions';
 
 export { consumePendingGitDiff } from '@/lib/consume-pending-git-diff';
 export { GIT_DIFF_EVENT, type GitDiffSelection } from '@/lib/git-diff-request';

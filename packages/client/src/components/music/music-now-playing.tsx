@@ -14,35 +14,36 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { activeLyricIndex } from '@/lib/active-lyric-index';
+import { artworkPalette } from '@/lib/artwork-palette';
+import { bassEnergy } from '@/lib/bass-energy';
+import { beatPulse } from '@/lib/beat-pulse';
 import { bestTextOn } from '@/lib/best-text-on';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { frameLevels } from '@/lib/frame-levels';
 import { isColourblindPalette } from '@/lib/is-colourblind-palette';
+import { lyricsOffsetKey } from '@/lib/lyrics-offset-key';
 import { useReducedMotion } from '@/lib/motion-preference';
-import { seekBarModel } from '@/lib/music-playback-engine';
-import { resolveMusicSettings, visualizerModeForDefault } from '@/lib/music-settings';
 import {
   type ArtworkPalette,
-  artworkPalette,
-  bassEnergy,
-  beatPulse,
-  frameLevels,
-  lyricsOffsetKey,
-  parseLyricsOffsets,
-  parseVisualizerPrefs,
-  spectrumBars,
   VISUALIZER_MODES,
   VISUALIZER_PRESETS,
   type VisualizerPrefs,
-  withLyricsOffset,
 } from '@/lib/music-visualizer';
+import { spectrumBars } from '@/lib/music-visualizer-spectrum-bars';
 import { paletteColourAt } from '@/lib/palette-colour-at';
 import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
+import { parseLyricsOffsets } from '@/lib/parse-lyrics-offsets';
 import { parseSyncedLyrics } from '@/lib/parse-synced-lyrics';
+import { parseVisualizerPrefs } from '@/lib/parse-visualizer-prefs';
 import { reducedMotionDecision } from '@/lib/reduced-motion-decision';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { scrimOpacityForContrast } from '@/lib/scrim-opacity-for-contrast';
+import { seekBarModel } from '@/lib/seek-bar-model';
 import { getSettingsValues, useSetting } from '@/lib/settings';
+import { visualizerModeForDefault } from '@/lib/visualizer-mode-for-default';
 import { withContentKeys } from '@/lib/with-content-keys';
+import { withLyricsOffset } from '@/lib/with-lyrics-offset';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;

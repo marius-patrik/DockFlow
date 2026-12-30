@@ -13,7 +13,7 @@ import { ChevronRight } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { FolderTypeIcon } from '@/lib/file-icons';
 import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';

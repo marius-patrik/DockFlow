@@ -3,11 +3,12 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
 import { LocalBlobStore } from './blob-store';
-import { BlobUploadError, uploadBlob } from './blob-upload';
+import { BlobUploadError } from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { isSha256 } from './is-sha256';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { requireNodeReadAccess } from './require-node-read-access';
+import { uploadBlob } from './upload-blob';
 
 /**
  * Blob upload/download procedures (DB-8, issue #323): workspace

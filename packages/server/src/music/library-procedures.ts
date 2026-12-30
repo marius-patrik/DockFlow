@@ -12,9 +12,10 @@ import {
   pickArtworkFilename,
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
-import { validateClientRelPath, validateMusicUpload } from '@dockflow/client/lib/music-privacy';
 import { normalizeMusicMetadata } from '@dockflow/client/lib/normalize-music-metadata';
 import { normalizeMusicMetadataPatch } from '@dockflow/client/lib/normalize-music-metadata-patch';
+import { validateClientRelPath } from '@dockflow/client/lib/validate-client-rel-path';
+import { validateMusicUpload } from '@dockflow/client/lib/validate-music-upload';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';

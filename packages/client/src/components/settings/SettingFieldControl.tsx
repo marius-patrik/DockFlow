@@ -25,7 +25,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import type { SettingField } from '@/lib/settings';
 import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';

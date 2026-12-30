@@ -62,7 +62,7 @@ import {
   selectionTextIn,
   writeClipboardText,
 } from '@/lib/clipboard';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { hasUnseenWhatsNew } from '@/lib/help/has-unseen-whats-new';
 import { LATEST_WHATS_NEW_DATE } from '@/lib/help/latest-whats-new-date';

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { ctxAttrs, resolveContextTarget } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
+import { resolveContextTarget } from '@/lib/resolve-context-target';
 
 /** Minimal element stub: closest() matches exact selector strings. */
 class El {

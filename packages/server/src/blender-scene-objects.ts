@@ -15,8 +15,9 @@ import { speakerGainAt } from '@dockflow/client/lib/blender/speaker-gain-at';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { cameraInput, emptyInput, lightInput, speakerInput } from './blender-scene-objects-input';
-import { loadObject, saveDocument } from './blender-scene-store';
+import { loadObject } from './load-object';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Empty/light/camera/speaker procedures (slice 12), spread into the
  * blender router so they auto-project as MCP tools. Updates normalise

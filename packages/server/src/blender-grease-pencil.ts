@@ -8,8 +8,9 @@ import {
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Grease Pencil procedures (slice 32), spread into the blender
  * router so they auto-project as MCP tools. */

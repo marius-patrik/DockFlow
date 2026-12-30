@@ -1,5 +1,6 @@
-import { mergeContextMenuConfigs, parseContextMenuConfig } from '@/lib/context-menu-config';
+import { mergeContextMenuConfigs } from '@/lib/merge-context-menu-configs';
 import { migrateThemeVars } from '@/lib/migrate-theme-vars';
+import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
 import { isRecord } from './is-record';
 import { parseKeybindingOverrides } from './parse-keybinding-overrides';
 import { parseKeybindingWhenClauses } from './parse-keybinding-when-clauses';

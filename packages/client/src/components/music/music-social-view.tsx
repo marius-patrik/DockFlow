@@ -5,16 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
-import {
-  formatTimestamp,
-  parseShareLink,
-  parseTimestamp,
-  type ShareKind,
-  type ShareVisibility,
-} from '@/lib/music-social';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import type { ShareKind, ShareVisibility } from '@/lib/music-social';
+import { formatTimestamp } from '@/lib/music-social-format-timestamp';
+import { parseShareLink } from '@/lib/parse-share-link';
+import { parseTimestamp } from '@/lib/parse-timestamp';
+import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,

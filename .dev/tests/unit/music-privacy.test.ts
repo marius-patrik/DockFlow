@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { buildMusicDataExport } from '../../../packages/client/src/lib/build-music-data-export';
+import { ccLicenceBadge } from '../../../packages/client/src/lib/cc-licence-badge';
+import { explicitLabel } from '../../../packages/client/src/lib/explicit-label';
 import {
-  buildMusicDataExport,
-  ccLicenceBadge,
-  explicitLabel,
   MUSIC_DELETION_TABLES,
   REMOTE_SOURCE_LICENCES,
-  sniffMusicFormat,
   TokenBucket,
-  validateClientRelPath,
-  validateMusicUpload,
 } from '../../../packages/client/src/lib/music-privacy';
+import { sniffMusicFormat } from '../../../packages/client/src/lib/sniff-music-format';
+import { validateClientRelPath } from '../../../packages/client/src/lib/validate-client-rel-path';
+import { validateMusicUpload } from '../../../packages/client/src/lib/validate-music-upload';
 
 const bytes = (text: string) => [...text].map((char) => char.charCodeAt(0));
 const MP3 = [...bytes('ID3'), 4, 0, 0, 0, 0, 0, 0];

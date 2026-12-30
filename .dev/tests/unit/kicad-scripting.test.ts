@@ -10,7 +10,8 @@ import { scanScriptSafety } from '../../../packages/client/src/lib/kicad/scan-sc
 import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
 import { EXAMPLE_SCRIPTS } from '../../../packages/client/src/lib/kicad/scripting';
 import { splitCommandLine } from '../../../packages/client/src/lib/kicad/split-command-line';
-import { executeCli, runPythonScript } from '../../../packages/server/src/kicad-script-runner';
+import { executeCli } from '../../../packages/server/src/execute-cli';
+import { runPythonScript } from '../../../packages/server/src/run-python-script';
 
 const boardWithR1 = () => {
   const board = emptyBoard();

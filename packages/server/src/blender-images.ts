@@ -16,8 +16,9 @@ import { uniqueImageName } from '@dockflow/client/lib/blender/unique-image-name'
 import { TRPCError } from '@trpc/server';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Image data-block + texture paint procedures (slice 23),
  * spread into the blender router so they auto-project as MCP

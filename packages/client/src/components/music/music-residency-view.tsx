@@ -20,21 +20,18 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { clientSourceCapability } from '@/lib/client-source-capability';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { isClientAudioPath } from '@/lib/is-client-audio-path';
 import {
   LOCATION_KINDS,
   type LocationKind,
   RESIDENCY_FILTERS,
   type ResidencyFilter,
 } from '@/lib/music-residency';
-import {
-  clientSourceCapability,
-  isClientAudioPath,
-  normalizeResidencyDepthPrefs,
-  type RecoveryAction,
-  type ResidencyDepthPrefs,
-  recoveryActionsFor,
-} from '@/lib/music-residency-depth';
+import type { RecoveryAction, ResidencyDepthPrefs } from '@/lib/music-residency-depth';
+import { normalizeResidencyDepthPrefs } from '@/lib/normalize-residency-depth-prefs';
+import { recoveryActionsFor } from '@/lib/recovery-actions-for';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 const DEVICE_KEY = 'dockflow.music.deviceId';

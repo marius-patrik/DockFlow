@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import i18n from '@/i18n';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { formatCount } from '@/lib/number-format/format-count';
 import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';

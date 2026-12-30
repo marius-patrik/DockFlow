@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Separator } from '@/components/ui/separator';
 import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
-import { useContextActions } from '@/lib/context-target';
 import type { SettingsValues } from '@/lib/settings';
 import { buildSettingContextActions } from '@/lib/settings/build-setting-context-actions';
 import type { SETTINGS_SCHEMA } from '@/lib/settings-schema';
+import { useContextActions } from '@/lib/use-context-actions';
 
 type SettingsSection = (typeof SETTINGS_SCHEMA.sections)[number];
 

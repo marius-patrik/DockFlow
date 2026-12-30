@@ -4,8 +4,9 @@ import { latticeStatistics } from '@dockflow/client/lib/blender/lattice-statisti
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { latticeInput, latticeOperatorInput } from './blender-lattice-input';
-import { loadObject, saveDocument } from './blender-scene-store';
+import { loadObject } from './load-object';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Lattice procedures (slice 11), spread into the blender router so
  * they auto-project as MCP tools like every other procedure. */

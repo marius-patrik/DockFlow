@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
-import {
-  buildOpml,
-  episodeProgressState,
-  episodeResumeSec,
-  normalizeFeedUrl,
-  parseItunesDuration,
-  parseOpml,
-  parsePodcastDirectoryResult,
-  parsePodcastFeed,
-  stripHtml,
-} from '../../packages/client/src/lib/music-podcast';
+import { buildOpml } from '../../packages/client/src/lib/build-opml';
+import { episodeProgressState } from '../../packages/client/src/lib/episode-progress-state';
+import { episodeResumeSec } from '../../packages/client/src/lib/episode-resume-sec';
+import { parsePodcastFeed } from '../../packages/client/src/lib/music-podcast-parse-podcast-feed';
+import { normalizeFeedUrl } from '../../packages/client/src/lib/normalize-feed-url';
+import { parseItunesDuration } from '../../packages/client/src/lib/parse-itunes-duration';
+import { parseOpml } from '../../packages/client/src/lib/parse-opml';
+import { parsePodcastDirectoryResult } from '../../packages/client/src/lib/parse-podcast-directory-result';
+import { stripHtml } from '../../packages/client/src/lib/strip-html';
 
 assert.equal(normalizeFeedUrl('https://example.com/feed.xml'), 'https://example.com/feed.xml');
 assert.equal(normalizeFeedUrl('ftp://example.com/feed'), null);

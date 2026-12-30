@@ -12,7 +12,7 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { addWire } from '@/lib/kicad/add-wire';
 import { coordinateReadout } from '@/lib/kicad/coordinate-readout';
 import { cycleSelection, formatMeasurement } from '@/lib/kicad/customisation';

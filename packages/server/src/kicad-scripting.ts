@@ -16,10 +16,11 @@ import {
   PCBNEW_API_SURFACE,
 } from '@dockflow/client/lib/kicad/scripting';
 import { z } from 'zod';
+import { executeCli } from './execute-cli';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
-import { executeCli, runPythonScript } from './kicad-script-runner';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { runPythonScript } from './run-python-script';
 
 /* ------------------------------------------------------------------ */
 /* Router                                                              */

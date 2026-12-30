@@ -3,14 +3,13 @@
  * page, enhance/radio, edits, trash/history and procedure presence.
  * Pure — no DB.
  */
-import {
-  emptyPlaylistDetails,
-  enhanceSuggestions,
-  normalizePlaylistDetails,
-  playlistFolderTree,
-  playlistPage,
-  trashState,
-} from '../../packages/client/src/lib/music-playlist-depth';
+
+import { enhanceSuggestions } from '../../packages/client/src/lib/enhance-suggestions';
+import { emptyPlaylistDetails } from '../../packages/client/src/lib/music-playlist-depth';
+import { normalizePlaylistDetails } from '../../packages/client/src/lib/normalize-playlist-details';
+import { playlistFolderTree } from '../../packages/client/src/lib/playlist-folder-tree';
+import { playlistPage } from '../../packages/client/src/lib/playlist-page';
+import { trashState } from '../../packages/client/src/lib/trash-state';
 import { musicPlaylistDepthProcedures } from '../../packages/server/src/music-playlist-depth';
 
 let failures = 0;

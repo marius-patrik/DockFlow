@@ -1,12 +1,10 @@
-import {
-  buildContextQueue,
-  clearQueuedItems,
-  insertQueuedItems,
-  QUEUE_CONTEXT_KINDS,
-  queueSummary,
-  queueTiming,
-  returnToContextIndex,
-} from '@dockflow/client/lib/music-queue-depth';
+import { buildContextQueue } from '@dockflow/client/lib/build-context-queue';
+import { clearQueuedItems } from '@dockflow/client/lib/clear-queued-items';
+import { insertQueuedItems } from '@dockflow/client/lib/insert-queued-items';
+import { QUEUE_CONTEXT_KINDS } from '@dockflow/client/lib/music-queue-depth';
+import { queueTiming } from '@dockflow/client/lib/music-queue-depth-queue-timing';
+import { queueSummary } from '@dockflow/client/lib/queue-summary';
+import { returnToContextIndex } from '@dockflow/client/lib/return-to-context-index';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

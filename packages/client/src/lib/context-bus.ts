@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib/context-bus-core';
+import { capContextItems } from '@/lib/cap-context-items';
+import type { ContextItem } from '@/lib/context-bus-core';
 import { loadPersistedChips } from '@/lib/context-chips/load-persisted-chips';
 import { persistedChipsKey } from '@/lib/context-chips/persisted-chips-key';
 import { savePersistedChips } from '@/lib/context-chips/save-persisted-chips';
 import type { ContextTarget } from '@/lib/context-target';
+import { isSensitiveContextItem } from '@/lib/is-sensitive-context-item';
 
 function loadDestination(): ContextDestination {
   try {
@@ -25,7 +27,8 @@ function loadDestination(): ContextDestination {
 
 export type { ContextItem } from '@/lib/context-bus-core';
 
-export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
+export { makeContextItem } from '@/lib/make-context-item';
+export { renderContextItems } from '@/lib/render-context-items';
 
 export interface ContextProducer {
   targetTypes: string[];

@@ -1,12 +1,10 @@
-import {
-  capContextItems,
-  isSensitiveContextItem,
-  makeContextItem,
-  renderContextItems,
-} from '../../packages/client/src/lib/context-bus-core';
+import { capContextItems } from '../../packages/client/src/lib/cap-context-items';
+import { isSensitiveContextItem } from '../../packages/client/src/lib/is-sensitive-context-item';
 import { issueBranchName } from '../../packages/client/src/lib/issue-branch-name';
+import { makeContextItem } from '../../packages/client/src/lib/make-context-item';
 import { parseGithubRemote } from '../../packages/client/src/lib/parse-github-remote';
 import { pullRequestPrefill } from '../../packages/client/src/lib/pull-request-prefill';
+import { renderContextItems } from '../../packages/client/src/lib/render-context-items';
 import { singleHunkPatch } from '../../packages/client/src/lib/single-hunk-patch';
 import { splitFileDiff } from '../../packages/client/src/lib/split-file-diff';
 

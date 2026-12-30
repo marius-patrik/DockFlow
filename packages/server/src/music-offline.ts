@@ -4,6 +4,7 @@ import path from 'node:path';
 import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import { buildOfflinePlan } from '@dockflow/client/lib/build-offline-plan';
 import { buildPortablePlaylist } from '@dockflow/client/lib/build-portable-playlist';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import { isOfflineQuality } from '@dockflow/client/lib/is-offline-quality';
 import {
   OFFLINE_QUALITIES,
@@ -11,11 +12,8 @@ import {
   type OfflineQuality,
   type OfflineScopeKind,
 } from '@dockflow/client/lib/music-offline';
-import {
-  evaluateSmartPlaylist,
-  parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
 import { offlineCollections } from '@dockflow/client/lib/offline-collections';
+import { parseSmartPlaylistRules } from '@dockflow/client/lib/parse-smart-playlist-rules';
 import { playlistCollection } from '@dockflow/client/lib/playlist-collection';
 import { portableExportPaths } from '@dockflow/client/lib/portable-export-paths';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';

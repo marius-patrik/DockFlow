@@ -9,17 +9,7 @@ import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';
 import { signAudioscrobblerParams } from './sign-audioscrobbler-params';
 
-/**
- * Audioscrobbler web auth token flow (Last.fm/Libre.fm):
- * auth.getToken (signed) → the user authorises on the service's
- * page → auth.getSession exchanges the token for the session key
- * scrobbling signs with. The shared secret never leaves the server;
- * the browser only sees the authorisation URL and pastes the token
- * back (the service redirects to the API account's callback, whose
- * URL carries ?token=).
- */
-
-async function signedCall(
+export async function signedCall(
   service: ScrobbleService,
   userId: string,
   method: string,
@@ -75,46 +65,4 @@ async function signedCall(
     });
   }
   return parsed;
-}
-
-/** Start: fetch a request token and build the authorisation URL. */
-export async function audioscrobblerAuthStart(
-  service: ScrobbleService,
-  userId: string,
-): Promise<{ authUrl: string; token: string }> {
-  const stored = await getServiceKey(userId, service);
-  if (!stored) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: 'Save the API key and shared secret first, then connect.',
-    });
-  }
-  const config = resolveScrobbleConfig(service, stored.config);
-  const parsed = await signedCall(service, userId, 'auth.getToken', {});
-  const token = typeof parsed.token === 'string' ? parsed.token : '';
-  if (!token) {
-    throw new TRPCError({ code: 'BAD_GATEWAY', message: `${service} returned no token` });
-  }
-  const authBase = SCROBBLE_SERVICE_INFO[service].authUrl ?? '';
-  const authUrl = `${authBase}?api_key=${encodeURIComponent(config.apiKey)}&token=${encodeURIComponent(token)}`;
-  return { authUrl, token };
-}
-
-/** Finish: exchange the authorised token for a session key + username. */
-export async function audioscrobblerAuthFinish(
-  service: ScrobbleService,
-  userId: string,
-  token: string,
-): Promise<{ sessionKey: string; username: string }> {
-  const parsed = await signedCall(service, userId, 'auth.getSession', { token });
-  const session = (parsed.session ?? {}) as Record<string, unknown>;
-  const sessionKey = typeof session.key === 'string' ? session.key : '';
-  const username = typeof session.name === 'string' ? session.name : '';
-  if (!sessionKey) {
-    throw new TRPCError({
-      code: 'BAD_GATEWAY',
-      message: `${service} returned no session — authorise the token first, then finish.`,
-    });
-  }
-  return { sessionKey, username };
 }

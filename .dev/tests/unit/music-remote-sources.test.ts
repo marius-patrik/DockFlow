@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  archiveSearchParams,
-  downloadEligibility,
-  jamendoSearchParams,
-  licenceDisplay,
-  linkOutSearchUrl,
-  parseArchiveItem,
-  parseArchiveSearch,
-  parseAudiusTracks,
-  parseJamendoTracks,
-  parseRemoteSourcePrefs,
-  REMOTE_SOURCES,
-  unifyRemoteResults,
-} from '../../../packages/client/src/lib/music-remote-sources';
+import { archiveSearchParams } from '../../../packages/client/src/lib/archive-search-params';
+import { downloadEligibility } from '../../../packages/client/src/lib/download-eligibility';
+import { jamendoSearchParams } from '../../../packages/client/src/lib/jamendo-search-params';
+import { licenceDisplay } from '../../../packages/client/src/lib/licence-display';
+import { linkOutSearchUrl } from '../../../packages/client/src/lib/link-out-search-url';
+import { REMOTE_SOURCES } from '../../../packages/client/src/lib/music-remote-sources';
+import { parseArchiveItem } from '../../../packages/client/src/lib/parse-archive-item';
+import { parseArchiveSearch } from '../../../packages/client/src/lib/parse-archive-search';
+import { parseAudiusTracks } from '../../../packages/client/src/lib/parse-audius-tracks';
+import { parseJamendoTracks } from '../../../packages/client/src/lib/parse-jamendo-tracks';
+import { parseRemoteSourcePrefs } from '../../../packages/client/src/lib/parse-remote-source-prefs';
+import { unifyRemoteResults } from '../../../packages/client/src/lib/unify-remote-results';
 
 describe('music remote sources (slice 33)', () => {
   test('registry: catalogue + link-out sources, Jamendo key-gated', () => {

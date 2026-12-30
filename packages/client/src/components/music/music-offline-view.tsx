@@ -18,10 +18,10 @@ import {
   type OfflineQuality,
   type OfflineScopeKind,
 } from '@/lib/music-offline';
-import { resolveMusicSettings } from '@/lib/music-settings';
 import { planEviction } from '@/lib/plan-eviction';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { getSettingsValues } from '@/lib/settings';
 import { summarizeCachedDownloads } from '@/lib/summarize-cached-downloads';
 import { useTRPC } from '@/lib/trpc';

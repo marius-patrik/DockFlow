@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowUp, PinOff } from 'lucide-react';
-import { useContextActions } from '@/lib/context-target';
 import type { DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separator-placement';
 import { openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
 import {
@@ -12,6 +11,7 @@ import {
   type PinnedDockPosition,
 } from '@/lib/pinned-placement';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { useContextActions } from '@/lib/use-context-actions';
 import { useAppStore } from '@/store/app-store';
 import { setPinnedPanels } from './set-pinned-panels';
 import { useDockSettings } from './use-dock-settings';

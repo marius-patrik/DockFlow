@@ -9,8 +9,9 @@ import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/sc
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { shaderNodeTreeInput } from './blender-materials-input';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** World + light shader procedures (slice 26), spread into the
  * blender router so they auto-project as MCP tools. */

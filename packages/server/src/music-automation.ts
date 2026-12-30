@@ -3,12 +3,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { musicPlaylists, musicQueue, musicTracks } from '@dockflow/client/db/schema';
 import { buildAutomationEvent } from '@dockflow/client/lib/build-automation-event';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import {
   MUSIC_AUTOMATION_EVENTS,
   type MusicAutomationEvent,
   type MusicAutomationEventType,
 } from '@dockflow/client/lib/music-automation';
-import { evaluateSmartPlaylist } from '@dockflow/client/lib/music-smart-playlist';
 import { parseSmartPlaylistRequest } from '@dockflow/client/lib/parse-smart-playlist-request';
 import { summariseNowPlaying } from '@dockflow/client/lib/summarise-now-playing';
 import { validateWebhookUrl } from '@dockflow/client/lib/validate-webhook-url';
@@ -18,10 +18,10 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { fetchUpstreamStream } from './fetch-upstream';
+import { listMusicDevices } from './list-music-devices';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
-import { listMusicDevices, queueMusicDeviceCommand } from './music-devices';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { queueMusicDeviceCommand } from './queue-music-device-command';
 
 /**
  * Music slice 23: MCP & automation (.agents/notes/requirements/music-mcp-automation.md).

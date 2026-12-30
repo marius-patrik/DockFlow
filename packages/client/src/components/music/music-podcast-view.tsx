@@ -20,7 +20,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { activeCueIndex } from '@/lib/active-cue-index';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { episodeResumeSec } from '@/lib/music-podcast';
+import { episodeResumeSec } from '@/lib/episode-resume-sec';
 import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

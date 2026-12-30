@@ -30,10 +30,10 @@ import {
   type ContextMenuConfig,
   type ContextMenuCustomAction,
   type CustomActionKind,
-  parseContextMenuConfig,
 } from '@/lib/context-menu-config';
 import { listCommands } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
 import { parseYaml } from '@/lib/parse-yaml';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { stringifyYaml } from '@/lib/stringify-yaml';

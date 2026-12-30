@@ -7,11 +7,9 @@
  */
 import { stat } from 'node:fs/promises';
 import { musicTracks } from '@dockflow/client/db/schema';
-import { filterExplicit } from '@dockflow/client/lib/music-settings';
-import {
-  rankSimilarTracks,
-  validateLibraryRootPath,
-} from '@dockflow/client/lib/music-settings-depth';
+import { filterExplicit } from '@dockflow/client/lib/filter-explicit';
+import { rankSimilarTracks } from '@dockflow/client/lib/rank-similar-tracks';
+import { validateLibraryRootPath } from '@dockflow/client/lib/validate-library-root-path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';

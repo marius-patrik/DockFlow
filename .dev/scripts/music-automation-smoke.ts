@@ -7,11 +7,11 @@ import { createHmac } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/evaluate-smart-playlist';
 import {
   MUSIC_MCP_PROMPTS,
   MUSIC_MCP_RESOURCES,
 } from '../../packages/client/src/lib/music-automation';
-import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
 import { parseSmartPlaylistRequest } from '../../packages/client/src/lib/parse-smart-playlist-request';
 import { classifyTool } from '../../packages/server/src/mcp/classify-tool';
 

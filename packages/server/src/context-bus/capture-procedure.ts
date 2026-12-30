@@ -1,10 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  type ContextItem,
-  capContextItems,
-  makeContextItem,
-} from '@dockflow/client/lib/context-bus-core';
+import { capContextItems } from '@dockflow/client/lib/cap-context-items';
+import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
+import { makeContextItem } from '@dockflow/client/lib/make-context-item';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo-root';

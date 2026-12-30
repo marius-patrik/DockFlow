@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { chapterIndexAt } from '@/lib/chapter-index-at';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { filterPlaylistRows } from '@/lib/filter-playlist-rows';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -29,6 +29,7 @@ import { playlistTotals } from '@/lib/playlist-totals';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { sortPlaylistRows } from '@/lib/sort-playlist-rows';
 import { useTRPC } from '@/lib/trpc';
+import { useContextActions } from '@/lib/use-context-actions';
 import type { QueueItem } from '@/lib/video-open';
 import {
   PLAYLIST_SORT_KEYS,

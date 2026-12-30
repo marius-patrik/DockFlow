@@ -4,8 +4,12 @@ import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
 import { CopyPlus, Group, Trash2, Ungroup, WandSparkles } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { DEdge, DNode, VisualPrefs } from './diagram-types';
-import { isTypingTarget } from './is-typing-target';
+import { Copy, Redo, Undo } from '@/components/AnimatedIcon';
+import type { DEdge, DNode, VisualPrefs } from '@/components/diagram/diagram-types';
+import { isTypingTarget } from '@/components/diagram/is-typing-target';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
+import { useContextActions } from '@/lib/use-context-actions';
 
 export interface DiagramContributionsParams {
   nodes: DNode[];

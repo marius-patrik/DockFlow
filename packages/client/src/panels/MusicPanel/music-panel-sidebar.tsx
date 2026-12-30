@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
+import { musicContextType } from '@/lib/music-context-type';
 import type { MusicSidebarSection } from '@/lib/music-settings';
-import { musicContextType, musicTargetPayload } from '@/lib/music-shell';
+import { musicTargetPayload } from '@/lib/music-target-payload';
 import type { MusicPanelContext } from './use-music-panel';
 
 export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {

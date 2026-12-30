@@ -9,11 +9,11 @@ import { alphabetJumpIndex } from '@/lib/alphabet-jump-index';
 import { applyFilterChips } from '@/lib/apply-filter-chips';
 import { browsingColumnValue } from '@/lib/browsing-column-value';
 import { BROWSING_COLUMNS, type FilterChip, type FolderNode } from '@/lib/music-browsing-depth';
-import { requestMusicPlayback } from '@/lib/music-shell';
 import { parseGridDensity } from '@/lib/parse-grid-density';
 import { parseVisibleColumns } from '@/lib/parse-visible-columns';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { requestMusicPlayback } from '@/lib/request-music-playback';
+import { useTRPC } from '@/lib/trpc';
 
 type PageRef =
   | { kind: 'artist'; name: string }

@@ -10,7 +10,7 @@ import { wishlistStatus } from '@dockflow/client/lib/wishlist-status';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicRemoteFetchJson } from './music-privacy';
+import { musicRemoteFetchJson } from './music-remote-fetch-json';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

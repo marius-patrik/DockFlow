@@ -13,9 +13,9 @@ import {
   Sparkles as SparklesAnimated,
   SquarePen,
 } from '@/components/AnimatedIcon';
-import { useContextActions } from '@/lib/context-target';
 import { runOmnibarSubmitBridge, useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useContextActions } from '@/lib/use-context-actions';
 import type { GatewayModels } from './agent-view';
 import type { AcpAgent, Conversation } from './api';
 import { conversationTitle } from './conversation-title';

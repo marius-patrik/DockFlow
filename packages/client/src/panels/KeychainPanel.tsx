@@ -32,7 +32,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { vaultHealth } from '@/lib/keychain-guidance/vault-health';

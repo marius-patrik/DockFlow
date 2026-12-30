@@ -1,9 +1,7 @@
-import {
-  customizeContextActions,
-  fillContextTemplate,
-  mergeContextMenuConfigs,
-  parseContextMenuConfig,
-} from '../../packages/client/src/lib/context-menu-config';
+import { customizeContextActions } from '../../packages/client/src/lib/customize-context-actions';
+import { fillContextTemplate } from '../../packages/client/src/lib/fill-context-template';
+import { mergeContextMenuConfigs } from '../../packages/client/src/lib/merge-context-menu-configs';
+import { parseContextMenuConfig } from '../../packages/client/src/lib/parse-context-menu-config';
 import type { ToolbarAction } from '../../packages/client/src/lib/toolbar';
 
 let passed = 0;

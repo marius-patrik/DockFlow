@@ -10,14 +10,15 @@ import { volumeSlice } from '@dockflow/client/lib/blender/volume-slice';
 import { volumeStatistics } from '@dockflow/client/lib/blender/volume-statistics';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadObject, saveDocument } from './blender-scene-store';
 import {
   pointCloudInput,
   pointCloudOperatorInput,
   volumeInput,
   volumeOperatorInput,
 } from './blender-volume-input';
+import { loadObject } from './load-object';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Volume + point cloud procedures (slice 13), spread into the
  * blender router so they auto-project as MCP tools. Updates and

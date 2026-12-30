@@ -12,30 +12,30 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { dspSpec } from '@/lib/dsp-spec';
+import { effectiveStreamQuality } from '@/lib/effective-stream-quality';
+import { lyricsSourcePlan } from '@/lib/lyrics-source-plan';
 import type { MusicAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
   EQ_FREQUENCIES,
   type PlaybackPrefs,
-  parsePlaybackPrefs,
   type SleepTimer,
-  sleepTimerExpired,
 } from '@/lib/music-playback';
-import { dspSpec, resolvePlaybackGain } from '@/lib/music-playback-engine';
+import { parsePlaybackPrefs } from '@/lib/music-playback-parse-playback-prefs';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '@/lib/music-queue';
-import {
-  effectiveStreamQuality,
-  lyricsSourcePlan,
-  musicStreamUrl,
-  resolveMusicSettings,
-} from '@/lib/music-settings';
-import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { musicStreamUrl } from '@/lib/music-stream-url';
 import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
+import { parseLibraryRoots } from '@/lib/parse-library-roots';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
+import { resolvePlaybackGain } from '@/lib/resolve-playback-gain';
+import { scanDue } from '@/lib/scan-due';
 import { getSettingsValues } from '@/lib/settings';
+import { sleepTimerExpired } from '@/lib/sleep-timer-expired';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';
 

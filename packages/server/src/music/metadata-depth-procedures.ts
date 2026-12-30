@@ -19,14 +19,17 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';
 import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
-import { artworkObjectPath, MAX_ARTWORK_BYTES, storeArtworkBytes } from './artwork-store';
-import { databaseMetadataMap, fileMetadataSnapshot } from './metadata-snapshot';
+import { artworkObjectPath } from './artwork-object-path';
+import { MAX_ARTWORK_BYTES } from './artwork-store';
+import { databaseMetadataMap } from './database-metadata-map';
+import { fileMetadataSnapshot } from './file-metadata-snapshot';
 import { metadataUndoEntry, metadataUndoEntrySchema } from './metadata-undo';
 import { OBJECTS_DIR, STAGING_DIR } from './music-store-constants';
 import { ownedTrackIds } from './owned-track-ids';
 import { parseMetadataFieldMap } from './parse-metadata-field-map';
 import { probeAudio } from './probe-audio';
 import { runCommand } from './run-command';
+import { storeArtworkBytes } from './store-artwork-bytes';
 
 type TrackRow = typeof musicTracks.$inferSelect;
 

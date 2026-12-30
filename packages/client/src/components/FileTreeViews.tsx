@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { formatPreviewSize } from '@/lib/file-tree/format-preview-size';
 import { useTRPC } from '@/lib/trpc';

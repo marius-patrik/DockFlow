@@ -10,7 +10,7 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { instantiateFootprint, netName, parseBoard } from '@/lib/kicad/board';
 import { cycleSelection } from '@/lib/kicad/customisation';
 import { dragFootprintTo } from '@/lib/kicad/placement';

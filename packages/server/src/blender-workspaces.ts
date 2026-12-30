@@ -7,8 +7,9 @@ import {
 import { applyWorkspacesOperator } from '@dockflow/client/lib/blender/workspaces-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Workspaces procedures (slice 37), spread into the blender router
  * so they auto-project as MCP tools. Layout/preference edits are

@@ -28,7 +28,8 @@ import { removeLegacyOpenSubtitlesFile } from '../opensubtitles/remove-legacy-op
 import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';
 import { testOpenSubtitlesConnection } from '../opensubtitles/test-opensubtitles-connection';
 import { protectedProcedure, requireDb, t } from '../procedure';
-import { audioscrobblerAuthFinish, audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth';
+import { audioscrobblerAuthFinish } from '../scrobble/audioscrobbler-auth-finish';
+import { audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth-start';
 import { getServiceKey } from './get-service-key';
 
 /**

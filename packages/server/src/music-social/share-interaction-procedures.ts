@@ -10,12 +10,10 @@ import {
   musicSocialProfiles,
   musicTracks,
 } from '@dockflow/client/db/schema';
-import {
-  buildActivityFeed,
-  normalizeComment,
-  type ShareKind,
-  shareCardSvg,
-} from '@dockflow/client/lib/music-social';
+import { buildActivityFeed } from '@dockflow/client/lib/build-activity-feed';
+import type { ShareKind } from '@dockflow/client/lib/music-social';
+import { normalizeComment } from '@dockflow/client/lib/normalize-comment';
+import { shareCardSvg } from '@dockflow/client/lib/share-card-svg';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';

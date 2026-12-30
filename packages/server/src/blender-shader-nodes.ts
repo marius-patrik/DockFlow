@@ -13,8 +13,9 @@ import { SHADER_NODE_CATALOGUE } from '@dockflow/client/lib/blender/shader-nodes
 import { shaderPreviewSvg } from '@dockflow/client/lib/blender/shader-preview-svg';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Shader node procedures (slice 22), spread into the blender
  * router so they auto-project as MCP tools. Graph edits and

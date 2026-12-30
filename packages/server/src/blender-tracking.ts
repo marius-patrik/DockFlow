@@ -7,8 +7,9 @@ import { TRACKING_CATALOGUE } from '@dockflow/client/lib/blender/tracking';
 import { applyTrackingOperator } from '@dockflow/client/lib/blender/tracking-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Motion Tracking procedures (slice 35), spread into the blender
  * router so they auto-project as MCP tools. */

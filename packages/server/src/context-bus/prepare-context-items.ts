@@ -1,10 +1,8 @@
 import { readFile, stat } from 'node:fs/promises';
-import {
-  type ContextItem,
-  capContextItems,
-  isSensitiveContextItem,
-  renderContextItems,
-} from '@dockflow/client/lib/context-bus-core';
+import { capContextItems } from '@dockflow/client/lib/cap-context-items';
+import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
+import { isSensitiveContextItem } from '@dockflow/client/lib/is-sensitive-context-item';
+import { renderContextItems } from '@dockflow/client/lib/render-context-items';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { activeRepoRoot } from '../active-repo-root';
