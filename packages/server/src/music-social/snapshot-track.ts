@@ -1,5 +1,5 @@
 import type { SharedTrackSnapshot } from '@dockflow/plugin-music/functions/music-social';
-import type { TrackRow } from './social-types';
+import { TrackRow } from './social-types';
 
 export function snapshotTrack(row: TrackRow): SharedTrackSnapshot {
   return {

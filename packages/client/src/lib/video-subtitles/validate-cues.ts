@@ -1,5 +1,5 @@
 import type { Cue } from '../video-more';
-import type { CueIssue } from './part-01';
+import { CueIssue } from './part-01';
 
 export function validateCues(cues: Cue[]): CueIssue[] {
   const issues: CueIssue[] = [];

@@ -1,5 +1,5 @@
 import type { SlideDeckInfo } from '@dockflow/plugin-slide/functions/slide-file';
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { slideStatistics } from './slide-statistics';
 
 export function slideDeckInfo(deck: SlideDeck): SlideDeckInfo {

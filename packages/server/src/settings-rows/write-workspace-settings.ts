@@ -10,7 +10,7 @@ import type { requireDb } from '../procedure';
 import { assembleSettingsObject } from './assemble-settings-object';
 import { diffSettingsObject } from './diff-settings-object';
 import { SETTINGS_VERSION_KEY } from './settings-version-key';
-import type { WriteSettingsOptions } from './write-user-settings';
+import { WriteSettingsOptions } from './write-user-settings';
 
 type Db = ReturnType<typeof requireDb>;
 

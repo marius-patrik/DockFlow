@@ -56,7 +56,7 @@ import {
 } from '@/lib/window-manager/workspace-ops';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
-import type { LayoutBlob } from '@/store/app-store';
+import { LayoutBlob } from '@/store/app-store';
 import { isValidBlob, loadLayout, resetLayout } from './blob';
 import { api, type DockGroup, setPreservingWindowsMeta, setWindowsMeta, windowsMeta } from './core';
 import { floatGroup, openFileInEditor, openPanel } from './panels';

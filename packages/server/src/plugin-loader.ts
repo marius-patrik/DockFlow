@@ -4,7 +4,7 @@ import type {
   PluginIndexDiagnostic,
   PluginScopeState,
 } from '@dockflow/lib/plugin';
-import type { PluginFolderRoots } from './plugin-scan';
+import { PluginFolderRoots } from './plugin-scan';
 
 export interface PluginLoader {
   /** The currently composed index (entries in load order). */

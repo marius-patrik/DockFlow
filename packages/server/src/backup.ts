@@ -17,8 +17,7 @@ import {
   userSettings,
 } from './db/schema';
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
-import { eq, inArray, sql } from 'drizzle-orm';
-import { z } from 'zod';
+import { sql } from 'drizzle-orm';
 import { protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
 

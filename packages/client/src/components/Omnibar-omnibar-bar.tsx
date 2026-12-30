@@ -24,7 +24,7 @@ import { useActiveOmnibarContribution } from '@/lib/use-active-omnibar-contribut
 import { useOmnibarMode } from '@/lib/use-omnibar-mode';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
-import type { OmnibarVariant } from './Omnibar';
+import { OmnibarVariant } from './Omnibar';
 import { SuggestionIcon } from './Omnibar-suggestion-icon';
 import { usePaletteBinding } from './Omnibar-use-palette-binding';
 

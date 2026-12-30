@@ -1,6 +1,6 @@
 import { normalizeViewSettings } from './normalize-view-settings';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import type { SectionInfo } from '@dockflow/plugin-slide/functions/slide-view';
+import { SectionInfo } from '@dockflow/plugin-slide/functions/slide-view';
 
 export function sectionList(deck: SlideDeck): SectionInfo[] {
   const s = normalizeViewSettings(deck.viewSettings);

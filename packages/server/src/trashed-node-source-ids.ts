@@ -2,7 +2,7 @@ import { nodes } from './db/schema';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { legacyNodeId } from './legacy-node-id';
 import type { NodeBackfillKind } from './nodes-backfill';
-import type { Db } from './nodes-writer';
+import { Db } from './nodes-writer';
 
 /**
  * Which of `sourceIds` are currently trashed for this owner + kind.

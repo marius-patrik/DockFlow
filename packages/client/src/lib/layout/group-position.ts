@@ -1,5 +1,5 @@
 import type { SecondaryPanelLocation } from '@/store/app-store';
-import type { DockGroup } from './core';
+import { DockGroup } from './core';
 
 export function groupPosition(group: DockGroup): SecondaryPanelLocation | null {
   const location = group.api.location;

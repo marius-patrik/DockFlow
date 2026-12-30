@@ -1,6 +1,6 @@
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-import type { GalleryShape, ShapeCategory } from '@dockflow/plugin-slide/functions/slide-shape-gallery-basic';
+import { GalleryShape, ShapeCategory } from '@dockflow/plugin-slide/functions/slide-shape-gallery-basic';
 
 export function g(
   preset: string,

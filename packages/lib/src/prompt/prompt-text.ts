@@ -1,5 +1,4 @@
 import { enqueuePrompt, type PromptOptions } from './prompt-store';
-import { enqueuePrompt, type PromptOptions } from '@dockflow/lib/prompt/prompt-store';
 
 export type { PromptOptions };
 

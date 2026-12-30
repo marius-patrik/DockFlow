@@ -9,7 +9,7 @@ import {
   VERTICAL_VALUES,
 } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import type { SheetBorderStyle } from '@dockflow/plugin-sheet/functions/sheet-format';
-import type { SheetCellStyleFormat } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetCellStyleFormat } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function borderFormatFromStyleObject(
   style: Record<string, unknown>,

@@ -1,8 +1,8 @@
 import { nodes } from './db/schema';
 import { and, eq, lt, or, type SQL, sql } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import type { CreatorCursor } from './encode-creator-cursor';
-import type { NodeBackfillKind } from './nodes-backfill';
+import { CreatorCursor } from './encode-creator-cursor';
+import { NodeBackfillKind } from './nodes-backfill';
 
 /**
  * Shared WHERE for the creator lists (database.md §22):

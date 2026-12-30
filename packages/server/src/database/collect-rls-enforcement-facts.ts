@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 import { configuredRoleNames } from './configured-role-names';
 import { RLS_TABLES, type RlsEnforcementFacts } from './rls-enforcement-types';
-import type { RoleAttrs } from './role-health-types';
+import { RoleAttrs } from './role-health-types';
 
 interface RoleRow {
   rolname: string;

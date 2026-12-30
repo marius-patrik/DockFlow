@@ -1,6 +1,6 @@
 import { inkBounds } from './ink-bounds';
 import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Point eraser: remove points within radius, splitting the stroke into
  * the surviving runs (each a new ink shape, or [] when fully erased). */

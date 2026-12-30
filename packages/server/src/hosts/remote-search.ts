@@ -1,10 +1,10 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { parseGlobList } from '@dockflow/plugin-explorer/functions/workspace-search/parse-glob-list';
 import { parseRemoteSearchOutput } from '@dockflow/plugin-explorer/functions/workspace-search/parse-remote-search-output';
-import type { WorkspaceSearchOptions } from '@dockflow/lib/workspace-search/search-options';
+import { WorkspaceSearchOptions } from '@dockflow/lib/workspace-search/search-options';
 import { isEnvFile } from '../is-env-file';
 import { remoteExec } from './remote-exec';
-import type { RemoteSearchResult } from './remote-files';
+import { RemoteSearchResult } from './remote-files';
 import { remotePathExpr } from './remote-path-expr';
 import { shellQuote } from './shell-quote';
 

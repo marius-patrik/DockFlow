@@ -1,7 +1,7 @@
 /** Part 2 of 2 — split from ../image-filter-gallery.ts; entry re-exports all parts. */
 import { clonePixels, type PixelData, quantizer } from '../image-depth';
 import type { FilterParams } from '../image-filters';
-import type { GalleryFilterId } from './part-01';
+import { GalleryFilterId } from './part-01';
 import {
   blendField,
   boxBlur,

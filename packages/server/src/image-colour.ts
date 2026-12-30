@@ -61,7 +61,7 @@ import {
 } from './image-icc';
 import { encodeJxlFromPng } from './image-jxl';
 import sharp from 'sharp';
-import { compositeRaw, type ImageDocument } from './image-core';
+import { compositeRaw } from './image-core';
 
 export function colourReport(doc: ImageDocument, policyInput?: ColourPolicy) {
   const space = workingSpace(doc.profile ?? 'srgb');

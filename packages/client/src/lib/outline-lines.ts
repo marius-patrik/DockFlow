@@ -1,6 +1,6 @@
 import { normalizeViewSettings } from './normalize-view-settings';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import type { OutlineLine } from '@dockflow/plugin-slide/functions/slide-view';
+import { OutlineLine } from '@dockflow/plugin-slide/functions/slide-view';
 
 export function outlineLines(deck: SlideDeck): OutlineLine[] {
   const s = normalizeViewSettings(deck.viewSettings);

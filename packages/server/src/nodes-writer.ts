@@ -1,5 +1,5 @@
 import type { NodeBackfillKind } from './nodes-backfill';
-import type { requireDb } from './require-db';
+import { requireDb } from './require-db';
 
 export type Db = ReturnType<typeof requireDb>;
 

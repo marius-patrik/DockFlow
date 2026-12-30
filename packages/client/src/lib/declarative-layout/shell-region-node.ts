@@ -1,5 +1,5 @@
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
-import type { JsonValue, LayoutContainerNode } from './types';
+import { JsonValue, LayoutContainerNode } from './types';
 
 export function shellRegionNode(
   config: ShellLayoutConfig,

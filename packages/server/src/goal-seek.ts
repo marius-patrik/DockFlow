@@ -1,7 +1,7 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseSheetRef } from './parse-sheet-ref';
 import { withComputedValues } from './sheet-calc';
-import type { GoalSeekResult } from './sheet-what-if';
+import { GoalSeekResult } from './sheet-what-if';
 import { cellAt } from './sheet-what-if-cell-at';
 import { evaluateWith } from './sheet-what-if-evaluate-with';
 import { writeCell } from './sheet-what-if-write-cell';

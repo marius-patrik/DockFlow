@@ -1,5 +1,5 @@
 import type { DisplayZoneLayoutId } from './display-zones';
-import type { WindowRect } from './window-types';
+import { WindowRect } from './window-types';
 
 /** Zone rects as viewport fractions [x, y, width, height]. */
 const ZONE_FRACTIONS: Record<DisplayZoneLayoutId, Array<[number, number, number, number]>> = {

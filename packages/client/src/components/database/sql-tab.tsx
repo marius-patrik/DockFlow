@@ -32,7 +32,7 @@ import { classifySqlRisk } from '@dockflow/lib/panel-ux/classify-sql-risk';
 import { explainPlanSql } from '@dockflow/lib/panel-ux/explain-plan-sql';
 import { type ExplainPlanNode, parseExplainPlan } from '@dockflow/lib/panel-ux/parse-explain-plan';
 import { loadQueryHistoryStore, saveQueryHistoryStore } from '@dockflow/lib/panel-ux/query-history-storage';
-import type { QueryHistoryStore } from '@dockflow/lib/panel-ux/query-history-types';
+import { QueryHistoryStore } from '@dockflow/lib/panel-ux/query-history-types';
 import { recordQueryRun } from '@dockflow/lib/panel-ux/record-query-run';
 import { removeSavedQuery } from '@dockflow/lib/panel-ux/remove-saved-query';
 import { savedQueryName } from '@dockflow/lib/panel-ux/saved-query-name';

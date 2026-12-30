@@ -1,6 +1,6 @@
 import type { FindOptions, SlideTextMatch } from '@dockflow/plugin-slide/functions/slide-editing';
 import { matchOffsets } from './slide-editing-match-offsets';
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 function snippetAround(text: string, start: number, end: number): string {
   const from = Math.max(0, start - 24);

@@ -2,8 +2,8 @@ import { adjustRange } from './adjust-range';
 import { adjustSpan } from './adjust-span';
 import { rewriteFormulaForEdit } from './rewrite-formula-for-edit';
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
-import type { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
+import { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 
 /** Rewrite every reference to the edited sheet across the workbook. */
 export function rewriteWorkbookReferences(

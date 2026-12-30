@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { PinnedDockAlign, PinnedDockPosition } from '@/lib/pinned-placement';
+import { PinnedDockAlign, PinnedDockPosition } from '@/lib/pinned-placement';
 
 /** Dock placement geometry: edge offset, alignment, auto-hide slide. */
 export function dockGeometry(

@@ -15,7 +15,7 @@ import type { Context } from '../procedure';
 import { readBodyWithCap } from '../read-body-with-cap';
 import { requireDb } from '../require-db';
 import { agentMessageMetadata } from './agent-message-metadata';
-import type { AgentRequestBody } from './agent-request-body';
+import { AgentRequestBody } from './agent-request-body';
 import { fetchGatewayModels } from './fetch-gateway-models';
 import { litellmBaseUrl } from './litellm-base-url';
 import { resolveAiProvider } from './resolve-ai-provider';

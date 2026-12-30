@@ -12,7 +12,7 @@ import {
   GALLERY_FILTER_IDS,
   type GalleryFilterId,
 } from '../image-filter-gallery';
-import type { FilterId, FilterParams } from './part-01';
+import { FilterId, FilterParams } from './part-01';
 import {
   boxKernel,
   cellFilter,

@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { keychainItems } from '../db/keychain-schema';
-import type { itemTypeInput } from './keychain-inputs';
+import { keychainItems } from '../db/keychain-schema';
+import { itemTypeInput } from './keychain-inputs';
 
 export function itemToClient(row: typeof keychainItems.$inferSelect) {
   return {

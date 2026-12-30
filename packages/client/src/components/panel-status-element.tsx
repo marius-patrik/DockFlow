@@ -20,11 +20,11 @@ import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
 import { resolveStatusItemDetail } from '@/lib/resolve-status-item-detail';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { statusItemShedClass } from '@/lib/status-item-shed-class';
-import type { ToolbarStatusItem } from '@/lib/toolbar';
+import { ToolbarStatusItem } from '@/lib/toolbar';
 import { useActiveToolbarContributions } from '@/lib/use-active-toolbar-contributions';
 import { useSetting } from '@/lib/use-setting';
 import { visibleStatusItems } from '@/lib/visible-status-items';
-import type { StatusElementProps } from './status-elements';
+import { StatusElementProps } from './status-elements';
 import { statusButtonClass } from './status-elements-status-button-class';
 
 function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: ShellRegionId }) {

@@ -1,5 +1,5 @@
 import type { WindowRect } from './window-types';
-import type { WorkspaceSlot } from './workspace-model';
+import { WorkspaceSlot } from './workspace-model';
 
 /**
  * Desktop operations (slice 5): sticky windows (follow across

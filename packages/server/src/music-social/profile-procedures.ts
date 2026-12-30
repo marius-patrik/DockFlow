@@ -10,11 +10,6 @@ import {
   musicShares,
   musicSocialProfiles,
 } from '../db/schema';
-import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
-import { topArtists } from '@dockflow/client/lib/top-artists';
-import { TRPCError } from '@trpc/server';
-import { and, desc, eq, or } from 'drizzle-orm';
-import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { requireDb } from '../require-db';
 import { blockedPair } from './blocked-pair';

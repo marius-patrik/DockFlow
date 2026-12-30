@@ -5,7 +5,7 @@ import { numberFormatStyle } from './sheet-clipboard-number-format-style';
 import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
 import { setCell } from './sheet-clipboard-set-cell';
-import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Excel 1900 date system serial for a UTC date. */
 function dateToSerial(date: Date): number {

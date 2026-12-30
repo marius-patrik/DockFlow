@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { sessionForPath } from '../session-for-path';
 import { checkedPath } from './checked-path';
-import type { positionInput } from './router-inputs';
+import { positionInput } from './router-inputs';
 
 export async function positionTool(
   userId: string,

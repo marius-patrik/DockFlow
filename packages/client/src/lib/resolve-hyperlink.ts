@@ -4,7 +4,7 @@ import { intersects } from './sheet-links-intersects';
 import { parsePlace } from './sheet-links-parse-place';
 import { pickSheet } from './sheet-links-pick-sheet';
 import { requireRange } from './sheet-links-require-range';
-import type { SheetHyperlink, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetHyperlink, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function actionFor(
   workbook: SheetWorkbook,

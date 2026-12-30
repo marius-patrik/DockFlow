@@ -1,5 +1,5 @@
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import type { SheetAutoSumFunction } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
+import { SheetAutoSumFunction } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
 import { cellAt } from './sheet-clipboard-cell-at';
 import { clone } from './sheet-clipboard-clone';
 import { pickSheet } from './sheet-clipboard-pick-sheet';

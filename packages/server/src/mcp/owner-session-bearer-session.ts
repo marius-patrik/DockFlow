@@ -1,5 +1,5 @@
 import type { Session } from '../auth';
-import type { TokenBinding, UserRow } from './owner-session';
+import { TokenBinding, UserRow } from './owner-session';
 
 export function bearerSession(
   row: UserRow,

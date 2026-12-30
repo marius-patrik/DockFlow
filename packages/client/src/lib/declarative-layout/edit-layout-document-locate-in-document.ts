@@ -1,6 +1,6 @@
 import type { Located } from '@dockflow/plugin-layout/functions/declarative-layout/edit-layout-document';
 import { locate } from './edit-layout-document-locate';
-import type { LayoutDocument } from './types';
+import { LayoutDocument } from './types';
 
 export function locateInDocument(document: LayoutDocument, id: string): Located {
   const found = locate(document.root, '$.root', null, -1, id);

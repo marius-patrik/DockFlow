@@ -2,7 +2,7 @@ import { explodeOffsets } from '@dockflow/plugin-cad/functions/explode-offsets';
 import { sampleStoryboard } from '@dockflow/plugin-cad/functions/sample-storyboard';
 import { trailSegments } from '@dockflow/plugin-cad/functions/trail-segments';
 import type { CadRecomputeResult, CadStoryboard } from '@dockflow/plugin-cad/functions/cad-types';
-import type { RenderFrameOptions } from './cad-render';
+import { RenderFrameOptions } from './cad-render';
 import { instanceCentres } from './instance-centres';
 
 /** Sample a storyboard and derive render overrides for that time. */

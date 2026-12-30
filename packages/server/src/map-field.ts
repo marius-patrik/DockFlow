@@ -1,5 +1,5 @@
 import type { ProjectField } from '@dockflow/lib/github-projects';
-import type { RawField } from './github-projects-graphql';
+import { RawField } from './github-projects-graphql';
 
 export function mapField(raw: RawField): ProjectField {
   return {

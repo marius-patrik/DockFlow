@@ -7,7 +7,7 @@ import { parseDvdVmgIfo } from '@dockflow/client/lib/parse-dvd-vmg-ifo';
 import { parseDvdVtsIfo } from '@dockflow/client/lib/parse-dvd-vts-ifo';
 import { parseMpls } from '@dockflow/client/lib/parse-mpls';
 import type { DvdTitlePlan, DvdVts } from '@dockflow/client/lib/video-disc-navigation';
-import type { DiscNavigation, DvdNav, PlaylistNav } from './disc-source-types';
+import { DiscNavigation, DvdNav, PlaylistNav } from './disc-source-types';
 import { loadDiscSource } from './load-disc-source';
 import { upperPath } from './upper-path';
 

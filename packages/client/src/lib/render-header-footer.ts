@@ -1,6 +1,6 @@
 import { renderHeaderFooterText } from './render-header-footer-text';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import type { HeaderFooterContext } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import { HeaderFooterContext } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 
 /** Pick odd/even/first header+footer for a page and render both. */

@@ -1,5 +1,5 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import type { CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
+import { CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { cellStyleCatalogue } from './sheet-styles-cell-style-catalogue';
 import { sameName } from './sheet-styles-same-name';
 

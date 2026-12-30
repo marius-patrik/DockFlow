@@ -1,7 +1,7 @@
 import { outlineGroups } from './outline-groups';
 import { outlineInfo } from './outline-info';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import type { OutlineAxis } from '@dockflow/plugin-sheet/functions/sheet-outline';
+import { OutlineAxis } from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { applyHidden } from './sheet-outline-apply-hidden';
 import { clone } from './sheet-outline-clone';
 import { pickSheet } from './sheet-outline-pick-sheet';

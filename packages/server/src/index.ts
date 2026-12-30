@@ -33,7 +33,7 @@ import { effectiveHost } from './hosts/effective-host';
 import { getHostCredential } from './hosts/get-host-credential';
 import { materialiseCredential } from './hosts/materialise-credential';
 import { ownedHostById } from './hosts/owned-host-by-id';
-import type { WatchSnapshot } from './hosts/remote-watch';
+import { WatchSnapshot } from './hosts/remote-watch';
 import { remoteWatchSnapshot } from './hosts/remote-watch-snapshot';
 import { shellQuote } from './hosts/shell-quote';
 import { sshArgs } from './hosts/ssh-args';

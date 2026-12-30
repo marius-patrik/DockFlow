@@ -26,7 +26,6 @@ import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { creatorKeysetPage } from '../creator-keyset-page';
 import { creatorListInput } from '../creator-list-input';
 import { creatorListWhere } from '../creator-list-where';
-import { documentStates } from '../db/document-schema';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { appendDocUpdate } from '../doc-log';
 import { compactDocNode } from '../doc-snapshot';

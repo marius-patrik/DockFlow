@@ -1,5 +1,5 @@
 import type { SelectionPaneRow } from '@dockflow/plugin-slide/functions/slide-drawing';
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Selection pane rows: topmost shape first (PowerPoint order). */
 export function selectionPaneRows(shapes: SlideShape[]): SelectionPaneRow[] {

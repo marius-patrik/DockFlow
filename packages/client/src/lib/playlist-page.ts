@@ -1,5 +1,5 @@
 import type { PlaylistDetails, PlaylistPage } from './music-playlist-depth';
-import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { normalizeForMatch } from './normalize-for-match';
 import { playlistStats } from './playlist-stats';
 

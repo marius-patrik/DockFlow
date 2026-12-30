@@ -14,7 +14,6 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { addRecentMedia } from '@/lib/add-recent-media';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getSettingsValues } from '@/lib/get-settings-values';
 import { normalizeOpenWithOptions } from '@/lib/normalize-open-with-options';
 import { parseAudioClientPrefs } from '@/lib/parse-audio-client-prefs';
@@ -24,14 +23,14 @@ import { parseWindowPrefs } from '@/lib/parse-window-prefs';
 import { redactStreamUrl } from '@/lib/redact-stream-url';
 import { retryDelayMs } from '@/lib/retry-delay-ms';
 import { useTRPC } from '@/lib/trpc';
-import type { AudioClientPrefs, AudioEffectsState, AudioPrefs } from '@/lib/video-audio';
+import { AudioClientPrefs, AudioEffectsState, AudioPrefs } from '@/lib/video-audio';
 import {
   DEINTERLACE_MODES,
   type DeinterlaceMode,
   type DisplayPrefs,
   type WindowPrefs,
 } from '@/lib/video-display';
-import type { OpenWithOptions, QueueItem, RecentMedia } from '@/lib/video-open';
+import { OpenWithOptions, QueueItem, RecentMedia } from '@/lib/video-open';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,

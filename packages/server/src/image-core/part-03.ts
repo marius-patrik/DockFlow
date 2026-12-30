@@ -32,7 +32,7 @@ import type {
   ImageSelection,
 } from './part-01';
 import { blankPng, newId } from './part-01';
-import type { Raw } from './part-02';
+import { Raw } from './part-02';
 import {
   adjustmentSpatialRadius,
   applyAdjustmentPixel,

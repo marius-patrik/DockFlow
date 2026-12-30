@@ -3,20 +3,7 @@
 import type { cadDesigns } from '../db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { normalizeStoryboard } from '@dockflow/plugin-cad/functions/animation';
-import type {
-  CadCamBounds,
-  CadCamResult,
-  CadCamSetup,
-  CadConstraint,
-  CadDesign,
-  CadDrawing,
-  CadGenerativeOutcome,
-  CadGenerativeStudy,
-  CadRecomputeResult,
-  CadRenderScene,
-  CadSimulationStudy,
-  CadStoryboard,
-} from '@dockflow/plugin-cad/functions/cad-types';
+import { CadCamBounds, CadCamResult, CadCamSetup, CadConstraint, CadDesign, CadDrawing, CadGenerativeOutcome, CadGenerativeStudy, CadRecomputeResult, CadRenderScene, CadSimulationStudy, CadStoryboard } from '@dockflow/plugin-cad/functions/cad-types';
 import { generateCamToolpaths } from '@dockflow/plugin-cad/functions/cam';
 import { camSetupSheet, simulateCamToolpaths } from '@dockflow/plugin-cad/functions/cam-post';
 import { drawingToPdf } from '@dockflow/plugin-cad/functions/drawing-export';
@@ -32,7 +19,6 @@ import { TRPCError } from '@trpc/server';
 import { assemblyRequest } from '../assembly-request';
 import { hasAssembly } from '../has-assembly';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
-import type { cadDesigns } from '../db/schema';
 
 /**
  * CAD editor (Fusion parity, .agents/plans/fusion360-editor.md): design

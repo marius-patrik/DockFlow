@@ -1,5 +1,5 @@
 import type { LocatedCell } from '@dockflow/plugin-sheet/functions/sheet-find-replace';
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function* locatedCells(
   workbook: SheetWorkbook,

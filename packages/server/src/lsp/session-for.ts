@@ -1,6 +1,6 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { sessions } from './host';
-import type { LanguageServerDefinition } from './registry';
+import { LanguageServerDefinition } from './registry';
 import { LspSession } from './session';
 
 export function sessionFor(

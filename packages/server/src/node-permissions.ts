@@ -1,5 +1,5 @@
 import type { WorkspaceRole } from './db/workspace-schema';
-import type { sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
 export const NODE_ANCESTOR_DEPTH_CAP = 64;
 

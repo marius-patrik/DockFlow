@@ -4,7 +4,6 @@ import { encodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functio
 import { openSubtitlesConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/opensubtitles-config-record';
 import { serviceKeyHint } from '@dockflow/plugin-keychain/functions/service-keys/service-key-hint';
 import { and, eq } from 'drizzle-orm';
-import { serviceKeys } from '../db/tables/service-keys';
 import { encryptPassword } from '../db-drivers';
 import { requireDb } from '../require-db';
 

@@ -15,7 +15,7 @@ import { hasHostAccess } from './has-host-access';
 import { hostAccessChangeAllowed } from './host-access-change-allowed';
 import { listCapabilityGrants } from './list-capability-grants';
 import { nodePermissionCache } from './node-permissions';
-import type { AccountTransferPlan } from './ownership-transfer';
+import { AccountTransferPlan } from './ownership-transfer';
 import { planAccountErasure } from './plan-account-erasure';
 import { planAccountOwnershipTransfer } from './plan-account-ownership-transfer';
 import { protectedProcedure, t } from './procedure';

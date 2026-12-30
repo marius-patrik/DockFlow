@@ -1,7 +1,7 @@
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
 import { isShellRegionHidden, SHELL_REGIONS } from '../shell-layout';
 import { shellRegionNode } from './shell-region-node';
-import type { JsonValue, LayoutDocument, LayoutNode, LayoutSplitNode } from './types';
+import { JsonValue, LayoutDocument, LayoutNode, LayoutSplitNode } from './types';
 
 /**
  * Whole-shell declarative tree (migration slice 2): every structural

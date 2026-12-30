@@ -5,7 +5,7 @@ import { isBlank } from './sheet-clipboard-is-blank';
 import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
 import { setCell } from './sheet-clipboard-set-cell';
-import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { shiftFormula } from './shift-formula';
 
 export function fillRange(

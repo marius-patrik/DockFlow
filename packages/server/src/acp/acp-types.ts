@@ -1,11 +1,6 @@
 import type { ChildProcess } from 'node:child_process';
-import type {
-  ClientConnection,
-  RequestPermissionRequest,
-  RequestPermissionResponse,
-  SessionUpdate,
-} from '@agentclientprotocol/sdk';
-import type { HostInfo } from '@dockflow/lib/host-types';
+import { ClientConnection, RequestPermissionRequest, RequestPermissionResponse, SessionUpdate } from '@agentclientprotocol/sdk';
+import { HostInfo } from '@dockflow/lib/host-types';
 
 export interface AcpAgentPreset {
   id: string;

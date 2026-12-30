@@ -7,7 +7,7 @@ import { shellQuote } from '../hosts/shell-quote';
 import { sshArgs } from '../hosts/ssh-args';
 import { userSshHome } from '../hosts/user-ssh-home';
 import { TERMINAL_TIMEOUT_MS } from './acp-constants';
-import type { AcpSession, AcpTerminal } from './acp-types';
+import { AcpSession, AcpTerminal } from './acp-types';
 import { remoteRel } from './remote-rel';
 
 export async function createRemoteTerminal(

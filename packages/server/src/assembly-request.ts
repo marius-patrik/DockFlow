@@ -7,7 +7,6 @@ import {
 } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { cadDesigns } from './db/schema';
 import { requireDb } from './procedure';
 
 /**

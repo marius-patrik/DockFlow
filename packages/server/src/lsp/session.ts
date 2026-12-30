@@ -21,7 +21,7 @@ import { pollWatchedFiles } from './poll-watched-files';
 import { probeRemoteServer } from './probe-remote-server';
 import { pumpLspStderr } from './pump-lsp-stderr';
 import { pumpLspStdout } from './pump-lsp-stdout';
-import type { LanguageServerDefinition } from './registry';
+import { LanguageServerDefinition } from './registry';
 import { relativeToRoot } from './relative-to-root';
 import { remoteCreateDocument } from './remote-create-document';
 import { remoteDeleteDocument } from './remote-delete-document';
@@ -30,9 +30,9 @@ import { remoteRenameDocument } from './remote-rename-document';
 import { remoteWriteDocument } from './remote-write-document';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
 import { clientCapabilities } from './session-capabilities';
-import type { TextChangeLike } from './session-documents';
+import { TextChangeLike } from './session-documents';
 import { spawnLanguageServer } from './spawn-language-server';
-import type { WorkspaceEditLike } from './workspace-edit';
+import { WorkspaceEditLike } from './workspace-edit';
 import { workspaceEditOperations } from './workspace-edit-operations';
 
 export interface OpenDocument {

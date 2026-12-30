@@ -20,7 +20,6 @@ import { versionDiff } from '@dockflow/client/lib/version-diff';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicPlaylists, musicTracks } from './db/schema';
 import { resolvedPlaylistTrackIds } from './music/resolved-playlist-track-ids';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';

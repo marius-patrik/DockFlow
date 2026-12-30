@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { BlobStore } from './blob-store';
 import { blobs } from './db/schema';
-import type { requireDb } from './procedure';
+import { requireDb } from './procedure';
 
 /**
  * Store clipboard image bytes in the content-addressed blob store

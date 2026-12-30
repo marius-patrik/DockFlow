@@ -5,7 +5,6 @@ import { MUSIC_STATS_PERIODS } from '@dockflow/plugin-music/functions/music-stat
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicHistory } from '../db/schema';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure } from '../procedure';
 import { requireDb } from '../require-db';

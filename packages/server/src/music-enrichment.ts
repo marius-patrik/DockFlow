@@ -22,7 +22,6 @@ import { trackPopularity } from '@dockflow/client/lib/track-popularity';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicHistory, musicTracks } from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';

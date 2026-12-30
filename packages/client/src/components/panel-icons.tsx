@@ -31,7 +31,7 @@ import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
-import type { PanelId } from '@/lib/layout';
+import { PanelId } from '@/lib/layout';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
 
 /**

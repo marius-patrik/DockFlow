@@ -1,7 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { currentRlsContext } from './current-rls-context';
-import type { NormalizedRlsContext } from './rls-context';
+import { NormalizedRlsContext } from './rls-context';
 import {
   APP_SHARE_TOKEN_HASH_GUC,
   APP_SYSTEM_ACTOR_GUC,

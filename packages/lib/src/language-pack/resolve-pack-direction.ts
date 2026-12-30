@@ -9,7 +9,7 @@
  */
 
 import type { LayoutDirection } from '../layout-direction/resolve-layout-direction';
-import type { LanguagePack } from './language-pack-types';
+import { LanguagePack } from './language-pack-types';
 
 export function resolvePackDirection(
   packs: LanguagePack[],

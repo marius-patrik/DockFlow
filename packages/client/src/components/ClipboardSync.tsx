@@ -6,7 +6,6 @@ import {
   setClipboardAccount,
   setClipboardSyncHandler,
 } from '@/lib/clipboard';
-import { setCurrentAccount } from '@/lib/set-current-account';
 import { useTRPCClient } from '@/lib/trpc';
 
 /** Account sync wiring for clipboard history. Kept separate from the

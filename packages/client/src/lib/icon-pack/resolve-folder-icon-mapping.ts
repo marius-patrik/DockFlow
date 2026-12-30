@@ -1,6 +1,6 @@
 import type { IconPackMapping } from './icon-pack-types';
 import { iconVariantPrefix } from './icon-variant-prefix';
-import type { IconThemeVariant } from './resolve-icon-theme-variant';
+import { IconThemeVariant } from './resolve-icon-theme-variant';
 
 /**
  * Folder icon resolution: a per-name mapping (`folder:<name>` /

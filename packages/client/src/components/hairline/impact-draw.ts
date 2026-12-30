@@ -1,5 +1,5 @@
 import type { ImpactData } from './impact-data';
-import type { grainLayer } from './impact-grains';
+import { grainLayer } from './impact-grains';
 
 export type ImpactFrame = {
   width: number;

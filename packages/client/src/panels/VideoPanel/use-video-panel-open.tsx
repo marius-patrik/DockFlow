@@ -28,7 +28,7 @@ import {
 } from '@/lib/video-preferences';
 import { chooseSubtitleTrack } from '@/lib/video-subtitles';
 import { clientCapabilities, type SubtitleTrack, type VideoOptionsState } from './shared';
-import type { VideoPanelCore } from './use-video-panel-core';
+import { VideoPanelCore } from './use-video-panel-core';
 
 export function useVideoPanelOpen(ctx: VideoPanelCore) {
   const {

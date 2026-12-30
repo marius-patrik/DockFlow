@@ -1,5 +1,5 @@
 import type { SettingField } from '@/lib/settings';
-import type { GeneratedFieldControlKind } from './layout-edit-forms';
+import { GeneratedFieldControlKind } from './layout-edit-forms';
 
 export function generatedFieldControlKind(field: SettingField): GeneratedFieldControlKind {
   if (field.type === 'boolean') return 'boolean';

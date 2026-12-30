@@ -1,5 +1,5 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { PdfSearchMatch, TextItemLike } from '@dockflow/plugin-document/functions/pdf-engine';
+import { PdfSearchMatch, TextItemLike } from '@dockflow/plugin-document/functions/pdf-engine';
 
 /**
  * Find all (case-insensitive) occurrences of `query`. Extracts text page

@@ -17,13 +17,7 @@ import {
   resolveVscodeThemeInclude,
   vscodeThemeIncludeTargets,
 } from '../vscode-theme-include';
-import type {
-  ProfileFolder,
-  ProfileSettingsSnapshot,
-  ProfileState,
-  StackLayerRef,
-  ThemeLayerDoc,
-} from './part-01';
+import { ProfileFolder, ProfileSettingsSnapshot, ProfileState, StackLayerRef, ThemeLayerDoc } from './part-01';
 import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
 import {
   allProfiles,

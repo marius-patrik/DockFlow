@@ -10,7 +10,6 @@ import { sortPlaylistsForSidebar } from '@dockflow/client/lib/sort-playlists-for
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicPlaylistItems, musicPlaylists } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure } from '../procedure';

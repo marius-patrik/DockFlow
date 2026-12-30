@@ -1,5 +1,5 @@
 import type { DockviewApi } from 'dockview-react';
-import type { PanelId } from '@/lib/layout/panel-registry';
+import { PanelId } from '@/lib/layout/panel-registry';
 import { panelTitle } from '@/lib/layout/panel-title';
 import { api } from './set-api';
 

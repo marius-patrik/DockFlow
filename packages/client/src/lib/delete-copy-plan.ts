@@ -1,5 +1,5 @@
 import type { LocationKind } from './music-residency';
-import type { DeleteCopyPlan } from './music-residency-depth';
+import { DeleteCopyPlan } from './music-residency-depth';
 
 /** Deleting one copy never silently deletes the recording. */
 export function deleteCopyPlan(input: {

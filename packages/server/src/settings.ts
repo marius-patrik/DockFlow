@@ -8,12 +8,6 @@ import { parseLaunchFile } from '@dockflow/client/lib/parse-launch-file';
 import { resolveLaunch } from '@dockflow/client/lib/resolve-launch';
 import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
-import {
-  launchPickerEntries,
-  parseLaunchFile,
-  resolveLaunch,
-} from '@dockflow/plugin-code/functions/debug-launch';
-import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';

@@ -8,7 +8,6 @@ import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { bindingLabel } from '@/lib/binding-label';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { dismissFeatureTip } from '@/lib/feature-tips/dismiss-feature-tip';
 import { markFeatureTipShown } from '@/lib/feature-tips/mark-feature-tip-shown';
 import { optOutFeatureTips } from '@/lib/feature-tips/opt-out-feature-tips';

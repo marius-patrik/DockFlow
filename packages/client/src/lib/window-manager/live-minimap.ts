@@ -1,5 +1,5 @@
 import type { WindowMode, WindowRect } from './window-types';
-import type { MinimapWindow } from './workspace-minimap';
+import { MinimapWindow } from './workspace-minimap';
 
 /** Normalise live window rects (viewport coords) for the mini-map. */
 export function liveMinimap(

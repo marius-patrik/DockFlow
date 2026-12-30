@@ -1,12 +1,12 @@
 import { formatA1Range } from './format-a1-range';
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import type { ListedHyperlink, SetHyperlinkInput } from '@dockflow/plugin-sheet/functions/sheet-links';
+import { ListedHyperlink, SetHyperlinkInput } from '@dockflow/plugin-sheet/functions/sheet-links';
 import { clone } from './sheet-links-clone';
 import { intersects } from './sheet-links-intersects';
 import { normalizeTarget } from './sheet-links-normalize-target';
 import { pickSheet } from './sheet-links-pick-sheet';
 import { requireRange } from './sheet-links-require-range';
-import type { SheetHyperlink, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetHyperlink, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Excel hyperlink style merged over the cell's existing style. */
 function applyLinkStyle(sheet: SheetWorksheet, range: SheetRange, display: string): void {

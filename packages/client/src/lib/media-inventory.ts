@@ -1,6 +1,6 @@
 import { mediaSizeEstimate } from './media-size-estimate';
 import type { MediaInventoryItem } from '@dockflow/plugin-slide/functions/slide-media';
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function mediaInventory(deck: SlideDeck): {
   items: MediaInventoryItem[];

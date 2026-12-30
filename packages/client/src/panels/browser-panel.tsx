@@ -45,19 +45,13 @@ import { iframeAllow } from '@dockflow/plugin-browser/functions/browser-permissi
 import { parseSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/parse-site-permissions';
 import { recordSitePermission } from '@dockflow/plugin-browser/functions/browser-permissions/record-site-permission';
 import { resolveSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/resolve-site-permissions';
-import type {
-  SitePermissionKey,
-  SitePermissions,
-} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
+import { SitePermissionKey, SitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
 import { addReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/add-reading-list-entry';
 import { parseReadingList } from '@dockflow/plugin-browser/functions/browser-reading-list/parse-reading-list';
-import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
+import { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
 import { updateReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/update-reading-list-entry';
 import { assignBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/assign-browser-tab-group';
-import type {
-  BrowserTabGroup,
-  BrowserTabGroupsState,
-} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
+import { BrowserTabGroup, BrowserTabGroupsState } from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
 import { groupBrowserTabs } from '@dockflow/plugin-browser/functions/browser-tab-groups/group-browser-tabs';
 import { parseBrowserTabGroups } from '@dockflow/plugin-browser/functions/browser-tab-groups/parse-browser-tab-groups';
 import { removeBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/remove-browser-tab-group';

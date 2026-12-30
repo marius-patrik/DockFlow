@@ -1,11 +1,6 @@
 import path from 'node:path';
 import type { DiscEntry, DiscInspection } from '@dockflow/client/lib/video-disc';
-import type {
-  DvdTitlePlan,
-  DvdVmg,
-  DvdVts,
-  MplsPlaylist,
-} from '@dockflow/client/lib/video-disc-navigation';
+import { DvdTitlePlan, DvdVmg, DvdVts, MplsPlaylist } from '@dockflow/client/lib/video-disc-navigation';
 
 export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
 

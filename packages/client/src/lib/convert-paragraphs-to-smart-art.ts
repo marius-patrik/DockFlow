@@ -1,6 +1,6 @@
 import { smartArtLayout } from '@dockflow/plugin-slide/functions/slide-illustrations';
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-import type { ConvertToSmartArtOptions } from '@dockflow/plugin-slide/functions/slide-paragraph';
+import { ConvertToSmartArtOptions } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { smartArtConversionPreview } from './smart-art-conversion-preview';
 
 /** In-place patch turning the shape into a SmartArt graphic; null when

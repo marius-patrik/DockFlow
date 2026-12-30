@@ -11,7 +11,6 @@ import { encodeKeysetCursor } from '../encode-keyset-cursor';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { setRlsUserId } from '../workspace-rls';
-import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 import { ackUiCommand } from './ack-ui-command';
 import { createMcpTokenSecret } from './create-mcp-token-secret';
 import { hashMcpToken } from './hash-mcp-token';

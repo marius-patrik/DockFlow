@@ -9,7 +9,7 @@ import {
   type StylusSample,
 } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import type { FreeTransformHandle } from '@dockflow/plugin-vector/functions/illustrator/drawing-finish';
-import type { DocumentSession } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { DocumentSession } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
 import { loadVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/load-vector-preferences';
 import { makeRecoverySnapshot } from '@dockflow/plugin-vector/functions/illustrator/make-recovery-snapshot';
 import {
@@ -23,25 +23,19 @@ import {
 import { normalizeRecovery } from '@dockflow/plugin-vector/functions/illustrator/normalize-recovery';
 import { VECTOR_PREFERENCES_EVENT } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { recoveryOffer } from '@dockflow/plugin-vector/functions/illustrator/recovery-offer';
-import type {
-  AnchorRef,
-  ClipboardPayload,
-} from '@dockflow/plugin-vector/functions/illustrator/selection';
-import type { selectionBoundsOf } from '@dockflow/plugin-vector/functions/illustrator/selection-bounds-of';
-import type {
-  BoundsHandle,
-  TransformSpec,
-} from '@dockflow/plugin-vector/functions/illustrator/selection-transform';
-import type { ShapeWidget } from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
-import type { ShapeSpec } from '@dockflow/plugin-vector/functions/illustrator/shapes';
-import type { SymbolismTool } from '@dockflow/plugin-vector/functions/illustrator/symbols';
-import type { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
+import { AnchorRef, ClipboardPayload } from '@dockflow/plugin-vector/functions/illustrator/selection';
+import { selectionBoundsOf } from '@dockflow/plugin-vector/functions/illustrator/selection-bounds-of';
+import { BoundsHandle, TransformSpec } from '@dockflow/plugin-vector/functions/illustrator/selection-transform';
+import { ShapeWidget } from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
+import { ShapeSpec } from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import { SymbolismTool } from '@dockflow/plugin-vector/functions/illustrator/symbols';
+import { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { defaultPaintOptions } from '@dockflow/plugin-vector/components/illustrator/default-paint-options';
-import type { WarpBrushOptions } from '@dockflow/plugin-vector/components/illustrator/EffectsPanel';
-import type { PaintOptions } from '@dockflow/plugin-vector/components/illustrator/PaintPanel';
-import type { IsolationState } from '@dockflow/plugin-vector/components/illustrator/use-vector-slice5';
+import { WarpBrushOptions } from '@dockflow/plugin-vector/components/illustrator/EffectsPanel';
+import { PaintOptions } from '@dockflow/plugin-vector/components/illustrator/PaintPanel';
+import { IsolationState } from '@dockflow/plugin-vector/components/illustrator/use-vector-slice5';
 import { IllustratorRenderer, type ViewTransform } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';

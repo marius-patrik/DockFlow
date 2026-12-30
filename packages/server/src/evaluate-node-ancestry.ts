@@ -1,5 +1,5 @@
 import type { WorkspaceRole } from './db/workspace-schema';
-import type { NodeAccess, NodeAncestorRow } from './node-permissions';
+import { NodeAccess, NodeAncestorRow } from './node-permissions';
 
 /**
  * Pure evaluation of one ancestor chain (node first, root last).

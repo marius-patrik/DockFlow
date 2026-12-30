@@ -40,18 +40,6 @@ import {
   musicStations,
   musicTracks,
 } from './db/schema';
-import { buildMusicDataExport } from '@dockflow/client/lib/build-music-data-export';
-import {
-  MUSIC_UPLOAD_FORMATS,
-  MUSIC_UPLOAD_MAX_BYTES,
-  REMOTE_SOURCE_LICENCES,
-  type TokenBucket,
-} from '@dockflow/client/lib/music-privacy';
-import { validateMusicUpload } from '@dockflow/client/lib/validate-music-upload';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { TRPCError } from '@trpc/server';
-import { eq, inArray, ne } from 'drizzle-orm';
-import { z } from 'zod';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { musicRateLimitState } from './music-rate-limit-state';
 import { protectedProcedure } from './procedure';

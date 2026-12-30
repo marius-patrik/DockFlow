@@ -12,7 +12,7 @@ import {
   type PluginScopeState,
 } from '@dockflow/lib/plugin';
 import type { PluginCatalogEntry } from './plugin-availability';
-import type { PluginLoader, PluginLoaderOptions } from './plugin-loader';
+import { PluginLoader, PluginLoaderOptions } from './plugin-loader';
 import { scanPluginFolders } from './plugin-scan';
 import { generatedServerPlugins } from './plugins.generated.server';
 import { registerPluginAvailability } from './register-plugin-availability';

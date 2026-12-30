@@ -19,9 +19,9 @@ import { hidesExplorerArrows } from '@dockflow/lib/vscode-format/hides-explorer-
 import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
 import { isExcludedPath } from '@dockflow/plugin-preferences/functions/is-excluded-path';
 import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
-import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
-import type { resolveExplorerSortOrder } from '@dockflow/plugin-preferences/functions/resolve-explorer-sort-order';
-import type { TreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
+import { resolveExplorerSortOrder } from '@dockflow/plugin-preferences/functions/resolve-explorer-sort-order';
+import { TreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
 import { sortExplorerEntries } from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
 import { type FileEntry, GIT_DECORATION_COLORS, type TreeDragAndDrop } from '@dockflow/plugin-explorer/components/FileTreeShared';
 import { groupNestedEntries } from './group-nested-entries';

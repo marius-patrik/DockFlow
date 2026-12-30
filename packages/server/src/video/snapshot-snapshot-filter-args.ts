@@ -3,10 +3,10 @@ import { snapshotDimensions } from '@dockflow/client/lib/snapshot-dimensions';
 import { DEFAULT_EFFECTS, type DisplayState } from '@dockflow/client/lib/video-display';
 import type { SnapshotOptions } from '@dockflow/client/lib/video-snapshot';
 import { isBitmapSubtitle } from './is-bitmap-subtitle';
-import type { VideoSession } from './session-store';
+import { VideoSession } from './session-store';
 import { subtitleBurnFilter } from './snapshot-subtitle-burn-filter';
 import { videoFilterGraph } from './video-filter-graph';
-import type { VideoOptions } from './video-types';
+import { VideoOptions } from './video-types';
 
 /** Filter args for one snapshot frame honouring the §18 toggles. */
 export function snapshotFilterArgs(

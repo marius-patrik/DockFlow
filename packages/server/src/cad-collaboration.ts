@@ -32,8 +32,6 @@ import { eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput } from './cad-input';
 import { snapshotCadVersion } from './cad-versioning';
-import { user } from './db/auth-schema';
-import { cadDesigns } from './db/schema';
 import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
 import { requireTupleCursor } from './require-keyset-cursor';
 import { sortedKeysetPage } from './sorted-keyset-page';

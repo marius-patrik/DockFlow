@@ -1,7 +1,7 @@
 import type { SecondaryPanelLocation } from '@/store/app-store';
 import { areaGroup } from './area-group';
 import { clampEdgeSize } from './clamp-edge-size';
-import type { DockGroup } from './core';
+import { DockGroup } from './core';
 import { type EdgeArea, panelArea } from './edge-areas';
 import { edgeMaxSize } from './edge-max-size';
 import { edgeMinSize } from './edge-min-size';

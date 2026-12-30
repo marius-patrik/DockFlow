@@ -2,8 +2,6 @@ import { currentAccountEpoch, isCurrentAccount } from '@dockflow/lib/account-epo
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { currentAccountEpoch } from '@/lib/current-account-epoch';
-import { isCurrentAccount } from '@/lib/is-current-account';
 import { loadLayout, setLayoutSyncHandler } from '@/lib/layout';
 import { reportSyncFailure } from '@/lib/report-sync-failure';
 import { reportSyncStart } from '@/lib/report-sync-start';

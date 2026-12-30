@@ -1,5 +1,5 @@
 import type { SlideFormatPaint } from '@dockflow/plugin-slide/functions/slide-clipboard';
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function captureFormat(shape: SlideShape): SlideFormatPaint {
   const {

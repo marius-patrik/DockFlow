@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { keychainVaults } from '../db/keychain-schema';
-import type { kdfParamsInput } from './keychain-inputs';
+import { keychainVaults } from '../db/keychain-schema';
+import { kdfParamsInput } from './keychain-inputs';
 
 export function vaultToClient(row: typeof keychainVaults.$inferSelect) {
   return {

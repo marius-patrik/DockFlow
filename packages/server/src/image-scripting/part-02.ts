@@ -19,7 +19,7 @@ import {
   resizeCanvas,
   selectionMask,
 } from '../image-core';
-import type { ApplyState, ScriptExtras, ScriptOp, ScriptResult } from './part-01';
+import { ApplyState, ScriptExtras, ScriptOp, ScriptResult } from './part-01';
 import {
   BOOTSTRAP,
   clamp,

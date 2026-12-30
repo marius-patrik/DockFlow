@@ -9,9 +9,6 @@ import { calendarGrid } from '../date-time/calendar-grid';
 import { formatIsoDate } from '../date-time/format-iso-date';
 import { localeFirstDay } from '../date-time/locale-first-day';
 import { parseIsoDate } from '../date-time/parse-iso-date';
-import { ChevronLeft, ChevronRight } from './AnimatedIcon';
-import { Button } from './ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 /**
  * Shared date picker (styling rule: no native pickers — the native

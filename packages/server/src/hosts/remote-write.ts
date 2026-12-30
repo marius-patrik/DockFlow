@@ -1,7 +1,7 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { encodeFileContent } from '../encode-file-content';
-import type { FileEncoding } from '../file-encoding';
+import { FileEncoding } from '../file-encoding';
 import { remoteWriteBytes } from './remote-files-remote-write-bytes';
 import { validateRemoteRel } from './validate-remote-rel';
 

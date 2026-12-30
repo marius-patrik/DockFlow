@@ -6,7 +6,7 @@ import type { ContextItem } from '@/lib/context-bus-core';
 import { loadPersistedChips } from '@/lib/context-chips/load-persisted-chips';
 import { persistedChipsKey } from '@/lib/context-chips/persisted-chips-key';
 import { savePersistedChips } from '@/lib/context-chips/save-persisted-chips';
-import type { ContextTarget } from '@/lib/context-target';
+import { ContextTarget } from '@/lib/context-target';
 import { openPanel } from '@/lib/layout';
 
 export type { ContextItem } from '@/lib/context-bus-core';

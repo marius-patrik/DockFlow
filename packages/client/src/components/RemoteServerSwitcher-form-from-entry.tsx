@@ -1,5 +1,5 @@
 import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
-import type { ServerForm } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
+import { ServerForm } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 
 export function formFromEntry(entry: RemoteServerEntry): ServerForm {
   return {

@@ -2,7 +2,7 @@ import { cellRef } from './cell-ref';
 import type { SheetFindHit, SheetFindOptions } from '@dockflow/plugin-sheet/functions/sheet-find-replace';
 import { cellText } from './sheet-find-replace-cell-text';
 import { locatedCells } from './sheet-find-replace-located-cells';
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { wildcardSource } from './wildcard-source';
 
 function matcher(options: SheetFindOptions): RegExp {

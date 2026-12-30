@@ -5,7 +5,7 @@ import { dependencyOrder } from './dependency-order';
 import { externalReferences } from './external-references';
 import { formulaCells } from './formula-cells';
 import { type CellValue, SheetCalculator } from './sheet-calc';
-import type { CalculationStatus } from './sheet-calculation';
+import { CalculationStatus } from './sheet-calculation';
 
 export function calculationStatus(wb: SheetWorkbook): CalculationStatus {
   const settings = calculationSettings(wb);

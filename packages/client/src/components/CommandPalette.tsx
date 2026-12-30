@@ -34,7 +34,6 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
 import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
 import {

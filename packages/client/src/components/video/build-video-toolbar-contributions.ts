@@ -16,7 +16,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { formatAudioTrackLabel } from '@/lib/format-audio-track-label';
 import { formatPlaybackTime } from '@/lib/format-playback-time';
 import type { ToolbarContributions } from '@/lib/toolbar';
-import type { AudioEffectsState } from '@/lib/video-audio';
+import { AudioEffectsState } from '@/lib/video-audio';
 import {
   DEFAULT_EFFECTS,
   DEINTERLACE_MODES,

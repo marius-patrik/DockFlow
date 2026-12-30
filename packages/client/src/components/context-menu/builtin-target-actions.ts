@@ -15,7 +15,6 @@ import type { ContextTarget } from '@/lib/context-target';
 import { buildPanelDeepLink } from '@/lib/deep-links/build-panel-deep-link';
 import { copyDeepLink } from '@/lib/deep-links/copy-deep-link';
 import { isLinkablePanelId } from '@/lib/deep-links/is-linkable-panel-id';
-import { bindingLabel } from '@/lib/keybindings';
 import {
   activatePanelById,
   closeOtherPanels,
@@ -28,7 +27,7 @@ import {
   reopenClosedEditor,
   togglePinPanelById,
 } from '@/lib/layout';
-import type { ToolbarAction } from '@/lib/toolbar';
+import { ToolbarAction } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 /** Built-in actions for tab / link / image targets. */

@@ -1,7 +1,7 @@
 import { smartArtLayout } from '@dockflow/plugin-slide/functions/slide-illustrations';
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { canConvertToSmartArt } from './can-convert-to-smart-art';
-import type { ConvertToSmartArtOptions, SmartArtConversionPreview } from '@dockflow/plugin-slide/functions/slide-paragraph';
+import { ConvertToSmartArtOptions, SmartArtConversionPreview } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { sourceParagraphs } from './slide-paragraph-source-paragraphs';
 import { suggestSmartArtLayout } from './suggest-smart-art-layout';
 

@@ -1,5 +1,5 @@
 import type { ProjectFieldValue } from '@dockflow/lib/github-projects';
-import type { RawFieldValue } from './github-projects-graphql';
+import { RawFieldValue } from './github-projects-graphql';
 import { mapField } from './map-field';
 
 export function mapFieldValue(raw: RawFieldValue): ProjectFieldValue {

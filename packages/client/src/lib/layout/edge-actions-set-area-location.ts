@@ -1,6 +1,6 @@
 import type { SecondaryPanelLocation } from '@/store/app-store';
 import { areaGroup } from './area-group';
-import type { EdgeArea } from './edge-areas';
+import { EdgeArea } from './edge-areas';
 import { ensureAreaGroup } from './ensure-area-group';
 import { saveLayout } from './save-layout';
 import { api } from './set-api';

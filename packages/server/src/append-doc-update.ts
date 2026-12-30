@@ -3,7 +3,7 @@ import { blobs } from './db/blob-schema';
 import { docUpdates, docVersions } from './db/doc-log-schema';
 import { desc, eq, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
-import type { AppendDocUpdateInput, AppendDocUpdateResult } from './doc-log';
+import { AppendDocUpdateInput, AppendDocUpdateResult } from './doc-log';
 import { shouldRecordDocVersion } from './should-record-doc-version';
 
 export async function appendDocUpdate(

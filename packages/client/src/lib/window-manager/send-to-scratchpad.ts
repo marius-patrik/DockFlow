@@ -1,5 +1,5 @@
 import type { ScratchpadEntry } from './scratchpad';
-import type { WindowRect } from './window-types';
+import { WindowRect } from './window-types';
 
 /**
  * Send a panel to the scratchpad (hidden). Re-sending an existing

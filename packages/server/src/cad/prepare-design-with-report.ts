@@ -5,7 +5,7 @@ import { resolveThread } from '@dockflow/plugin-cad/functions/resolve-thread';
 import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import type { CadConstraint, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
-import type { PreparedDesign } from './shared';
+import { PreparedDesign } from './shared';
 
 /**
  * Recompute pipeline: active configuration + timeline marker (§9),

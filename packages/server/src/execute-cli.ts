@@ -23,7 +23,7 @@ import {
   type Schematic,
   serializeSchematic,
 } from '@dockflow/plugin-pcb/functions/schematic';
-import type { CliResult } from './kicad-script-runner';
+import { CliResult } from './kicad-script-runner';
 
 export function executeCli(input: {
   commandLine: string;

@@ -3,7 +3,7 @@ import { parseA1Range } from './parse-a1-range';
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
 import { cloneWorkbook } from './sheet-format-clone-workbook';
 import { findSheet } from './sheet-format-find-sheet';
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function mergeCells(
   workbook: SheetWorkbook,

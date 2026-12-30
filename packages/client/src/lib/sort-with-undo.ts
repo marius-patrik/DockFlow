@@ -1,5 +1,5 @@
 import type { PlaylistSortUndo } from './music-playlist-depth';
-import type { ExportableTrack, PlaylistSortField } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { ExportableTrack, PlaylistSortField } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { sortPlaylistTracks } from './sort-playlist-tracks';
 
 /** Permanent sort plus the undo snapshot that restores prior order. */
