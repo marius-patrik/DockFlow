@@ -30,9 +30,9 @@ const migration = readFileSync(
 );
 
 describe('tenant RLS policies (rows 9/47)', () => {
-  test('policy set is exactly the 25 contract tables', () => {
+  test('policy set is exactly the 26 contract tables', () => {
     expect(TENANT_RLS_TABLES).toEqual(WORKSPACE_CONTRACT_TABLES.map(({ table }) => table));
-    expect(TENANT_RLS_TABLES).toHaveLength(25);
+    expect(TENANT_RLS_TABLES).toHaveLength(26);
     for (const table of TENANT_RLS_TABLES) {
       expect(TENANT_RLS_SQL).toContain(`'${table}'`);
       expect(tenantRlsPolicyName(table)).toBe(`${table}_tenant_member_all`);
@@ -54,7 +54,14 @@ describe('tenant RLS policies (rows 9/47)', () => {
   });
 
   test('migration 0039 carries the builder SQL verbatim and journals cleanly', () => {
-    expect(migration.split(TENANT_RLS_SQL.trim())).toHaveLength(2);
+    expect(
+      migration.split(
+        TENANT_RLS_SQL.trim()
+          .replaceAll('app.%I', 'public.%I')
+          .replaceAll("schemaname = 'app'", "schemaname = 'public'")
+          .replace(", 'media_assets'", ''),
+      ),
+    ).toHaveLength(2);
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
@@ -73,6 +80,8 @@ describe('tenant RLS policies (rows 9/47)', () => {
       'SHARE_RLS_SQL',
       'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
       'NODE_SHARING_RLS_SQL',
+      'MEDIA_ASSET_SQL',
+      'MEDIA_ASSET_BACKFILL_SQL',
     ]);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * RLS for the §1 node comments/tags tables (migration 0057):
+ * RLS for the §1 node comments/tags tables (migration 0060):
  * `node_comments`, `tags`, `node_tags`. Each carries
  * `workspace_id NOT NULL` from birth, so the tenant shape applies
  * directly — workspace members administer the rows — with the narrow
@@ -16,7 +16,7 @@
  *
  * Expand phase like the tenant policies: ENABLE without FORCE, the
  * owner connection bypasses until the host role flip, any non-owner
- * NOBYPASSRLS role is bound immediately. Applied by migration 0057
+ * NOBYPASSRLS role is bound immediately. Applied by migration 0060
  * for production and by `db:push` after drizzle-kit. Idempotent:
  * drop-if-exists then create, table-guarded.
  */
@@ -62,10 +62,10 @@ function policySql(
   // INSERT policies take WITH CHECK only; USING is not valid there.
   const clause = command === 'insert' ? `with check (%s)` : `using (%s)${checkClause}`;
   return (
-    `if exists (select from pg_tables where schemaname = 'public' and tablename = '${table}') then\n` +
-    `  execute 'alter table public.${table} enable row level security';\n` +
-    `  execute 'drop policy if exists ${name} on public.${table}';\n` +
-    `  execute format('create policy ${name} on public.${table} as permissive ` +
+    `if exists (select from pg_tables where schemaname = 'app' and tablename = '${table}') then\n` +
+    `  execute 'alter table app.${table} enable row level security';\n` +
+    `  execute 'drop policy if exists ${name} on app.${table}';\n` +
+    `  execute format('create policy ${name} on app.${table} as permissive ` +
     `for ${command} to public ${clause}', ${args});\n` +
     `end if;`
   );

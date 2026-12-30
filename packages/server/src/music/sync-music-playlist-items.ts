@@ -1,3 +1,4 @@
+import { orderKeysForCount } from '@dockflow/client/db/order-key';
 import { musicPlaylistItems, musicTracks } from '@dockflow/client/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -7,7 +8,9 @@ import { z } from 'zod';
  * playlist's JSONB `track_ids` into `music_playlist_items` join rows so
  * membership is queryable (and FK-integrity-bearing) instead of only
  * inside JSON. The JSONB array stays the ordered read cache; the join
- * rows are the projection. Duplicate ids keep their first position
+ * rows are the projection, ordered by fractional `order_key`
+ * (spread keys on rewrite; single-row moves mint midpoints).
+ * Duplicate ids keep their first position
  * (the join table is unique per playlist+track); ids whose track no
  * longer exists are dropped rather than violating the FK. Safe to call
  * after any playlist write and as a reconcile/rebuild for rows written
@@ -27,7 +30,7 @@ type PlaylistItemsDb = {
   };
   insert: (table: typeof musicPlaylistItems) => {
     values: (
-      rows: Array<{ playlistId: number; trackId: number; position: number }>,
+      rows: Array<{ playlistId: number; trackId: number; orderKey: string }>,
     ) => Promise<unknown>;
   };
 };
@@ -46,9 +49,13 @@ export async function syncMusicPlaylistItems(
     .from(musicTracks)
     .where(inArray(musicTracks.id, requested));
   const existingIds = new Set(existing.map((row) => row.id));
-  const rows = requested
-    .filter((trackId) => existingIds.has(trackId))
-    .map((trackId, position) => ({ playlistId, trackId, position }));
+  const kept = requested.filter((trackId) => existingIds.has(trackId));
+  const orderKeys = orderKeysForCount(kept.length);
+  const rows = kept.map((trackId, index) => ({
+    playlistId,
+    trackId,
+    orderKey: orderKeys[index] as string,
+  }));
   if (rows.length > 0) await db.insert(musicPlaylistItems).values(rows);
   return rows.length;
 }

@@ -48,7 +48,7 @@ describe('migrator session (database.md §13/§21)', () => {
     );
     expect(url.username).toBe('migrator');
     expect(url.searchParams.get('options')).toBe(
-      '-c TimeZone=UTC -c application_name=dockflow-migrator',
+      '-c TimeZone=UTC -c application_name=dockflow-migrator -c search_path=app,auth,system,public,pg_temp',
     );
   });
 

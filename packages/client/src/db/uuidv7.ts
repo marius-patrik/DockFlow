@@ -22,7 +22,7 @@ export { uuidv7TimestampMs } from '../lib/uuidv7-timestamp-ms';
  * Drizzle column for a new user-visible table:
  *
  * ```ts
- * export const widgets = pgTable('widgets', {
+ * export const widgets = appSchema.table('widgets', {
  *   id: uuidv7PrimaryKey(),
  *   userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
  *   ...

@@ -6,17 +6,19 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   real,
   serial,
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { blobs } from '../blob-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { mediaAssets } from '../media-schema';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
@@ -41,7 +43,7 @@ export const MUSIC_TRACK_SOURCES = [
 ] as const;
 export type MusicTrackSource = (typeof MUSIC_TRACK_SOURCES)[number];
 
-export const musicTracks = pgTable(
+export const musicTracks = appSchema.table(
   'music_tracks',
   {
     id: serial('id').primaryKey(),
@@ -62,6 +64,12 @@ export const musicTracks = pgTable(
     /** Registered blob for the server bytes (DB-8, #323): expand step —
      *  `location` stays the read path until the contract step drops it. */
     blobSha: text('blob_sha').references(() => blobs.sha256, { onDelete: 'restrict' }),
+    /** Unified media asset (database.md §1): trigger-maintained
+     *  `media_assets` row this track points at; null only between
+     *  insert and the trigger in the same transaction. */
+    mediaAssetNodeId: uuid('media_asset_node_id').references(() => mediaAssets.nodeId, {
+      onDelete: 'set null',
+    }),
     format: text('format'),
     sizeBytes: bigint('size_bytes', { mode: 'number' }),
     source: text('source').notNull().default('catalogue'),
@@ -103,6 +111,7 @@ export const musicTracks = pgTable(
     index('music_tracks_user_title_idx').on(table.userId, table.title),
     index('music_tracks_user_artist_idx').on(table.userId, table.artist),
     index('music_tracks_blob_idx').on(table.blobSha),
+    uniqueIndex('music_tracks_media_asset_idx').on(table.mediaAssetNodeId),
     index('music_tracks_user_residency_created_idx').on(
       table.userId,
       table.residency,

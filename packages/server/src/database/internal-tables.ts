@@ -53,6 +53,8 @@ export const INTERNAL_TABLES = new Set([
   'sheet_workbooks',
   'cad_designs',
   'music_tracks',
+  'media_assets',
+  'media_derivatives',
   'music_playlists',
   'music_acquisitions',
   'music_queue',

@@ -5,13 +5,13 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { systemSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { workspaceIdColumn } from './workspace-id-column';
 
@@ -31,7 +31,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * with the reason in `last_error`. Payload carries ids and small
  * parameters, never bytes or secrets.
  */
-export const jobs = pgTable(
+export const jobs = systemSchema.table(
   'jobs',
   {
     id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),

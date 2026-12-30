@@ -19,7 +19,7 @@ import {
 } from '../../../packages/server/src/node-comments-tags';
 
 /**
- * Node comments + tags (database.md §1, migration 0057): schema shape
+ * Node comments + tags (database.md §1, migration 0060): schema shape
  * (node FKs, canonical tag names, join PK), the single permission
  * check's capability algebra, input normalisation, and the migration
  * carrying the RLS verbatim from the convergence module.
@@ -30,7 +30,7 @@ import {
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0057_node-comments-tags.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0060_node-comments-tags.sql'),
   'utf8',
 );
 
@@ -115,7 +115,7 @@ describe('node comments/tags schema shape (§1)', () => {
   });
 });
 
-describe('migration 0057 carries RLS verbatim', () => {
+describe('migration 0060 carries RLS verbatim', () => {
   test('all eight RLS policies ride the migration and the module', () => {
     expect(NODE_COMMENTS_TAGS_RLS_POLICIES).toHaveLength(8);
     for (const policy of NODE_COMMENTS_TAGS_RLS_POLICIES) {
@@ -130,10 +130,10 @@ describe('migration 0057 carries RLS verbatim', () => {
     expect(migration).toContain('CREATE TABLE "tags"');
     expect(migration).toContain('CREATE TABLE "node_tags"');
     expect(migration).toContain(
-      '"node_comments_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "public"."nodes"("id") ON DELETE cascade',
+      '"node_comments_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "app"."nodes"("id") ON DELETE cascade',
     );
     expect(migration).toContain(
-      '"node_tags_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "public"."nodes"("id") ON DELETE cascade',
+      '"node_tags_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "app"."nodes"("id") ON DELETE cascade',
     );
   });
 });

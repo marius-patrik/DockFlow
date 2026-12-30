@@ -132,7 +132,7 @@ export function migratorConnectionString(env: Record<string, string | undefined>
   const existing = url.searchParams.get('options');
   const required =
     '-c TimeZone=UTC -c application_name=dockflow-migrator ' +
-    '-c lock_timeout=5000 -c row_security=off';
+    '-c search_path=app,auth,system,public,pg_temp -c lock_timeout=5000 -c row_security=off';
   url.searchParams.set('options', existing ? `${existing} ${required}` : required);
   return url.toString();
 }

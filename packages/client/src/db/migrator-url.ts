@@ -13,7 +13,8 @@ export function migratorUrl(env: Record<string, string | undefined>): string {
     'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
   const url = new URL(base);
   const existing = url.searchParams.get('options');
-  const required = '-c TimeZone=UTC -c application_name=dockflow-migrator';
+  const required =
+    '-c TimeZone=UTC -c application_name=dockflow-migrator -c search_path=app,auth,system,public,pg_temp';
   url.searchParams.set('options', existing ? `${existing} ${required}` : required);
   return url.toString();
 }

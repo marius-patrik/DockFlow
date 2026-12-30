@@ -90,7 +90,7 @@ let emptyClient: Client | undefined;
 try {
   emptyClient = await replay(emptyName, tags);
   const tables = await emptyClient.query(
-    `select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
+    `select count(*)::int as n from information_schema.tables where table_schema in ('app','auth','system')`,
   );
   check(
     `migration chain replays from empty (${tags.length} migrations)`,

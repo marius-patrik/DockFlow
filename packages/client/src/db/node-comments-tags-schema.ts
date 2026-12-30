@@ -3,7 +3,6 @@ import {
   type AnyPgColumn,
   check,
   index,
-  pgTable,
   primaryKey,
   text,
   timestamp,
@@ -11,6 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { appSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaces } from './workspace-schema';
@@ -37,7 +37,7 @@ import { workspaces } from './workspace-schema';
  * `packages/server/src/node-comments-tags.ts`, RLS in
  * `packages/server/src/db/node-comments-tags-rls-sql.ts`.
  */
-export const nodeComments = pgTable(
+export const nodeComments = appSchema.table(
   'node_comments',
   {
     id: uuidv7PrimaryKey(),
@@ -80,7 +80,7 @@ export const nodeComments = pgTable(
 
 export type NodeComment = typeof nodeComments.$inferSelect;
 
-export const tags = pgTable(
+export const tags = appSchema.table(
   'tags',
   {
     id: uuidv7PrimaryKey(),
@@ -113,7 +113,7 @@ export const tags = pgTable(
 
 export type Tag = typeof tags.$inferSelect;
 
-export const nodeTags = pgTable(
+export const nodeTags = appSchema.table(
   'node_tags',
   {
     nodeId: uuid('node_id')

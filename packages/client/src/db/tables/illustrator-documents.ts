@@ -1,13 +1,14 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Illustrator artwork documents, per user. `document` is the scene
  * model (.agents/notes/plans/illustrator-editor.md §2) as jsonb. */
-export const illustratorDocuments = pgTable(
+export const illustratorDocuments = appSchema.table(
   'illustrator_documents',
   {
     id: serial('id').primaryKey(),
