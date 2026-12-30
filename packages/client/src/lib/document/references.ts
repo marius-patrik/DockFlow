@@ -587,21 +587,27 @@ export function formatCitation(
           ? `${surnames[0]} & ${surnames[1]}`
           : `${surnames[0]} et al.`;
   const yearPart = options.suppressYear ? '' : source.year || 'n.d.';
-  const pagesPart = options.pages ? `, p. ${options.pages}` : '';
+  const parenthesised = (parts: Array<string | undefined>, separator: string): string => {
+    const kept = parts.filter(Boolean);
+    return kept.length > 0 ? `(${kept.join(separator)})` : '';
+  };
   let core: string;
   switch (style) {
     case 'ieee':
       core = `[${number}]`;
       break;
     case 'mla':
-      core = `(${[authorPart, options.pages].filter(Boolean).join(' ')})`;
+      core = parenthesised([authorPart, options.pages], ' ');
       break;
     case 'chicago':
     case 'turabian':
-      core = `(${[authorPart, yearPart, options.pages].filter(Boolean).join(' ')})`;
+      core = parenthesised([authorPart, yearPart, options.pages], ' ');
       break;
     default:
-      core = `(${[authorPart, yearPart].filter(Boolean).join(', ')}${pagesPart})`;
+      core = parenthesised(
+        [authorPart, yearPart, options.pages ? `p. ${options.pages}` : ''],
+        ', ',
+      );
   }
   if (!options.suppressTitle && surnames.length === 0 && style !== 'ieee' && source.title) {
     core = `("${source.title}"${yearPart ? `, ${yearPart}` : ''})`;

@@ -48,7 +48,16 @@ document state, mirror, and export paths that already exist:
   `document.insert.crossReferences` consume the merged collector.
 - Source records (book/journal/website/report/conference/film/other),
   placeholder sources, citation formatting + bibliography formatting
-  for APA, MLA, Chicago, Harvard, IEEE, Turabian; static-text convert.
+  for APA, MLA, Chicago, Harvard, IEEE, Turabian.
+- Citation edit + static-text convert (`citation-edit.ts`): junk-tolerant
+  option normalisation (pages, suppress author/year/title, prefix,
+  suffix, style), edit selected (by index/source id) or all citations
+  in a cloned document, convert selected/all citation nodes to plain
+  text nodes with options applied and IEEE numbers by first-citation
+  order; converted citations no longer feed the bibliography. The
+  citation node renders through the same display-text path, so stored
+  options are what the editor shows. References-bar controls for
+  edit/convert are the remaining §7 clause in document.md.
 - Index entry building (main/sub, cross-reference, page range,
   mark-all-occurrences over text, concordance AutoMark), sorting
   with diacritics folding.
