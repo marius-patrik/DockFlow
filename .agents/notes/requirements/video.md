@@ -274,8 +274,8 @@ probing and transcoding on the server.
 - [ ] Closed captions CEA-608/708 extraction + display — partial slice 10: detection + server extraction to SRT (subtitleExtractCaptions); live display of extracted captions pending fixture verification
 - [x] Teletext subtitles status documented — slice 10 (CC/teletext/font status stated in Subtitles section; subtitleInfo auto-MCP)
 - [x] Subtitle delay + fps-based resync (23.976↔25 etc.) — slice 9 controls + slice 10 section (delay ms + fps from/to applied to native cues)
-- [ ] Download subtitles from OpenSubtitles-class provider (account, hash match) — partial slice 10 + user-setting slice: hash-match download + save-alongside; API key + account are the account's own Keychain service key (Keychain → Service keys, also editable in Video → Subtitles; encrypted per user, never returned, no env credential, test-connection in Keychain), honest unconfigured state; live download with a real key not verified
-- [ ] Subtitle search by title/episode with language filter + rating — partial slice 10 + user-setting slice: provider search by title/hash with language filter + rating/downloads ranking; key via the account's own Keychain service key (no env credential); live search with a real key not verified
+- [ ] Download subtitles from OpenSubtitles-class provider (account, hash match) — partial slice 10 + user-setting slice: hash-match download + save-alongside; API key + account are the account's own Keychain service key (Keychain → Service keys, also editable in Video → Subtitles; encrypted per user, never returned, no env credential, test-connection in Keychain), honest unconfigured state in EN/CS/SK; provider calls run through the shared upstream fetch (SSRF guard, body caps, Api-Key stripped cross-origin, signed file link fetched key-free) and are proven with a mocked provider boundary in `opensubtitles-provider.test.ts`; live download with a real key not verified
+- [ ] Subtitle search by title/episode with language filter + rating — partial slice 10 + user-setting slice: provider search by title/hash with language filter + rating/downloads ranking; key via the account's own Keychain service key (no env credential), fail-closed not-configured/account-required states, mocked-provider tests; live search with a real key not verified
 - [x] Save downloaded/edited subtitles alongside media (host-access gated) — slice 10 (subtitleSave host-gated, no silent overwrite)
 - [x] Subtitle editor: timing shift, split/merge cues, text edit, export SRT/VTT/ASS — slice 10 (shift/split/merge/text+timing edit, validation, export SRT/VTT/ASS; unit tests)
 - [x] Burn-in subtitles on export/convert (§20) — slice 4 convert burn-in + slice 2 playback burn-in
@@ -587,7 +587,7 @@ video-smoke all ok).
 
 - [x] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
 - [x] No telemetry; watch history local/account only, clearable
-- [x] Stream URL credentials never logged/shown in UI/history raw
+- [x] Stream URL credentials never logged/shown in UI/history raw (branch agent/annie-even-94-96 hardening: signed-URL X-Amz-*/X-Goog-* params, hyphenated/suffixed keys, fragment tokens, duplicate params preserved, Bearer/Basic in log text; unit-tested, live re-verification pending)
 - [x] SSRF guard on server stream fetching (private ranges, redirects, §28)
 - [x] Host-access gating: local files, recording, convert output, sout, DLNA serve
 - [x] Per-account isolation: library, history, playlists, jobs

@@ -4,7 +4,7 @@ import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
 import { nodes } from '@dockflow/client/db/nodes-schema';
 import { and, eq, sql } from 'drizzle-orm';
 import type { OutboxConsumer } from './outbox-relay';
-import { replaceSearchChunks } from './search-projection';
+import { deleteSearchChunks, replaceSearchChunks } from './search-projection';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
 /**
@@ -15,6 +15,8 @@ import { settingsCache, settingsCacheKey } from './settings-cache';
  * visibly (`last_error` kept) instead of silently dropping the
  * event. Every lookup is owner/workspace scoped from the event row
  * itself, never trusted from the payload alone.
+ * Search projection rebuilds are consumed below (`search.reindex` /
+ * `search.remove`).
  */
 
 function payloadString(payload: Record<string, unknown>, key: string): string | null {
@@ -164,6 +166,46 @@ export const blobUploadedConsumer: OutboxConsumer = {
       body: [row.nodeName, row.nodeKind, row.contentType, `version ${versionNo}`]
         .filter((part): part is string => Boolean(part?.trim()))
         .join(' '),
+      workspaceId,
+      nodeId,
+    });
+  },
+};
+
+/**
+ * Search projection rebuilds (DB slice 7, issue #299): a business write
+ * enqueues `search.reindex` (full title/body payload) or `search.remove`
+ * in its own transaction; this consumer applies it idempotently in the
+ * relay transaction, so redelivery re-projects the same chunks and a
+ * trashed/purged entity's chunks clear with the event. Malformed
+ * payloads throw — the relay retries and dead-letters visibly instead
+ * of silently dropping an index update.
+ */
+export const searchProjectionConsumer: OutboxConsumer = {
+  name: 'search-projection',
+  topics: ['search.reindex', 'search.remove'],
+  handle: async (event, tx) => {
+    const payload = (event.payload ?? {}) as Record<string, unknown>;
+    const userId = payloadString(payload, 'userId') ?? event.userId;
+    const entityType = payloadString(payload, 'entityType');
+    const entityId = payloadString(payload, 'entityId');
+    if (!userId || !entityType || !entityId) {
+      throw new Error(
+        `search projection event ${event.id}: userId, entityType and entityId are required`,
+      );
+    }
+    if (event.topic === 'search.remove') {
+      await deleteSearchChunks(tx, { userId, entityType, entityId });
+      return;
+    }
+    await replaceSearchChunks(tx, {
+      userId,
+      entityType,
+      entityId,
+      title: typeof payload.title === 'string' ? payload.title : '',
+      body: typeof payload.body === 'string' ? payload.body : '',
+      workspaceId: payloadString(payload, 'workspaceId') ?? event.workspaceId,
+      nodeId: payloadString(payload, 'nodeId'),
     });
   },
 };
@@ -266,6 +308,7 @@ export const mcpTokenChangedConsumer: OutboxConsumer = {
 export const builtInOutboxConsumers: readonly OutboxConsumer[] = [
   settingsCacheInvalidationConsumer,
   blobUploadedConsumer,
+  searchProjectionConsumer,
   mcpWriteConsumer,
   mcpTokenChangedConsumer,
 ];

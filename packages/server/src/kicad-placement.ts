@@ -11,6 +11,7 @@ import {
   arrangeGrid,
   arrayFootprint,
   distributeFootprints,
+  dragFootprintWithConnectedTracks,
   duplicateFootprint,
   footprintBounds,
   nextReference,
@@ -168,6 +169,18 @@ export const kicadPlacementRouter = t.router({
       const { board, uuid, ...position } = input;
       return setFootprintPosition(toBoard(board), uuid, omitUndefined(position));
     }),
+  dragConnected: protectedProcedure
+    .input(
+      z.object({
+        board: boardInput,
+        uuid: z.string().max(64),
+        dx: finite,
+        dy: finite,
+      }),
+    )
+    .mutation(({ input }) =>
+      dragFootprintWithConnectedTracks(toBoard(input.board), input.uuid, input.dx, input.dy),
+    ),
   setLocked: protectedProcedure
     .input(z.object({ board: boardInput, uuids, locked: z.boolean() }))
     .mutation(({ input }) => setFootprintsLocked(toBoard(input.board), input.uuids, input.locked)),

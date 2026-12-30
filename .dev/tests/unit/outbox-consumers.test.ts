@@ -178,6 +178,7 @@ describe('built-in outbox consumers registry', () => {
     expect(builtInOutboxConsumers.map((consumer) => consumer.name)).toEqual([
       'settings-cache-invalidate',
       'blob-uploaded-index',
+      'search-projection',
       'mcp-write-audit-verify',
       'mcp-token-changed-invalidate',
     ]);

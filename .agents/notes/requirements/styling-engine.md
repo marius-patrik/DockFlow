@@ -275,27 +275,18 @@ parameter values. Every row must be a Dockflow parameter:
   `--window-control-{foreground,hover-background,size}` →
   `--window-control-{glyph-foreground,button-hover-background,disc-size}`,
   legacy registry/CSS/profile entries removed
-- [x] Contrast pairs declared per token pair; editor warns below
-  WCAG AA (`packages/client/src/lib/contrast/`, §K)
-- [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/color()/
-  named colours/color-mix (recursive, 7 mix spaces) accepted everywhere
-  a colour var is consumed — `parseCssColor` resolves them for canvas
-  consumers (Monaco/xterm/picker), `isCssColor` is the one validator
-  for settings/theme values (var()/relative/system colours pass as
-  browser-resolved)
 - [x] Alpha is part of the colour value, never a separate opacity
   hack in components (hex alpha digits, `/ alpha`, mix alpha scaling;
   picker emits #rrggbbaa, `withAlpha` rewrites the value itself)
 - [x] Contrast pairs declared per token pair (`packages/client/src/lib/contrast/`:
   every `*-foreground` on its surface, AA 4.5:1, soft tiers + ring
   3:1); theme editor warns below WCAG AA (see §K)
-- [x] Colour format freedom: hex/oklch/lab/color-mix accepted
-  everywhere a colour var is consumed
 - [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/
   color()/color-mix() (srgb, srgb-linear, oklab, oklch interpolation,
   premultiplied alpha, percentage normalisation) and the 148 named
   colours all parse in `parseCssColor`, so canvas consumers (Monaco,
-  xterm, Mermaid) accept every format CSS does
+  xterm, Mermaid) accept every format CSS does; `isCssColor` is the
+  one validator for settings/theme values
 
 ## B. Layout regions & geometry
 
@@ -598,19 +589,10 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Header height/font/icon-display vars
 - [x] Section switcher (Explorer/Source Control/Repository/
   Outline/Search) as general component
-- [x] Sidebar material var separate from shell (vibrancy)
-  (`--sidebar-material-tint/-blur/-saturation` on the sidebar region,
-  blur/saturation chain to the shell material vars, tint transparent =
-  stock; reduce-transparency collapses them like the shell material)
-- [x] Tree row height/indent/guide-line vars (`--tree-row-height`
-  chains to the density row, `--tree-indent` 14px drives file-tree
-  padding, `--tree-guide-color/-width` paint one guide per level over
-  the indent area; guide colour transparent = stock)
 - [x] Sidebar material vars separate from shell (vibrancy):
   `--sidebar-material-background/-blur/-saturation` on the sidebar
   region container, stock transparent; macOS profile ships vibrancy +
   sidebar material as data; reduce-transparency collapses it
-- [x] Tree row height/indent/guide-line vars
 - [x] Tree row height/indent/guide-line vars (`--tree-row-*`
   height/font/radius/gap/padding + `--tree-guide-color/-width/-offset`,
   consumed by `[data-tree-row]`; VS Code ships 22px square rows +
@@ -627,18 +609,10 @@ parameter values. Every row must be a Dockflow parameter:
   stock = former utility classes, collapsed rail geometry still
   wins; macOS/ChatGPT ship circular avatar, VS Code tighter row as
   data; `.agents/notes/plans/styling-account-control.md`)
-- [x] Sidebar footer height + account control size vars (footer
-  height §B; `--account-avatar-size` 2rem + `--account-avatar-radius`
-  chain to `--radius-lg` size the sidebar-footer avatar; the rail
-  avatar keeps deriving from the rail button + spacing contract)
 - [x] Collapsed rail button size var
   (`--collapsed-rail-button-size`, default
   `max(var(--chrome-element-height), 24px)`; rail width/avatar inset
   derive from it as before)
-- [x] Tree row height/indent/guide-line vars (§C `--list-row-*` /
-  `--tree-*`, consumed by sidebar sub-menu)
-- [x] Collapsed rail button size var (derived from element height
-  today)
 
 ## N. Navigation rail: dock / taskbar / activity bar
 
@@ -831,8 +805,6 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] No secondary headers; tools in global titlebar toolbar
 - [x] Panel interior padding token (`--panel-padding` +
   `--panel-section-gap`, shared panel states; panels adopt on touch)
-- [x] Empty-state icon size/opacity vars (§F)
-- [x] Panel interior padding token (§C)
 - [x] Panel sidebar width default var (apps may have own sidebars,
   consistent with main; `--panel-sidebar-default-width` plus
   `-min-width`/`-max-width`, stock 0 = each panel's own prop
@@ -916,8 +888,10 @@ parameter values. Every row must be a Dockflow parameter:
   (`.dev/scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
 - [x] Headless screenshot diff per profile vs reference set
-  (`.dev/scripts/visual-regression.ts`: signed-out shell + every built-in
-  profile seeded via profileState, reviewed reference images in
+  (`.dev/scripts/visual-regression.ts` in verify's headless section,
+  measure-and-report with exact changed-pixel counts and no pixel
+  budget: signed-out shell + every built-in profile seeded via
+  profileState, reviewed reference images in
   `.dev/tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
   pinned to resourcepack manifests by unit test)
 - [x] Geometry assertions: junction spacing equal, dock offset =

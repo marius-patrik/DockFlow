@@ -13,10 +13,18 @@
  *
  * Usage: bun .dev/scripts/install-hooks.ts [--force]
  */
-import { chmodSync, copyFileSync, readdirSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../..');
+// prepare also runs where there is no clone to hook into: the app
+// container's install layer (Dockerfile copies only this script in
+// before `bun install`) and source tarballs. Hooks are a clone-only
+// concern, so skip instead of failing the install.
+if (!existsSync(path.join(root, '.git')) || !existsSync(path.join(root, '.githooks'))) {
+  console.log('install-hooks: skipping, not a git checkout with .githooks');
+  process.exit(0);
+}
 async function git(args: string[]): Promise<{ code: number; out: string }> {
   const proc = Bun.spawn(['git', ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   const out = await new Response(proc.stdout).text();

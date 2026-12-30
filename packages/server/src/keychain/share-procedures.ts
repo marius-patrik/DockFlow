@@ -17,7 +17,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, publicProcedure, requireDb, t } from '../procedure';
 import { base64Input, idInput, itemTypeInput } from './keychain-inputs';
 
 function hashToken(token: string): string {
@@ -121,7 +121,7 @@ export const shareProcedures = t.router({
     return shareToClient(row);
   }),
   /** Public: token in, ciphertext out — only while active. Counts the view. */
-  redeem: t.procedure
+  redeem: publicProcedure
     .input(
       z.object({
         token: z

@@ -142,17 +142,18 @@ export const FORMAT_MATRIX: FormatEntry[] = [
     label: 'BMP',
     extensions: ['bmp'],
     read: 'partial',
-    write: 'status-only',
-    notes: 'Placed/read via image pipeline; export pending (sharp has no BMP encoder).',
+    write: 'full',
+    notes:
+      'Raster export 24/32bpp (alpha) via pure BMP codec (sharp has no BMP encoder); 24/32bpp uncompressed decode in raster-codecs.',
   },
   {
     id: 'tga',
     label: 'TGA',
     extensions: ['tga'],
-    read: 'status-only',
-    write: 'status-only',
-    notes: 'Legacy raster; no codec wired.',
-    gate: 'Legacy raster codec decision.',
+    read: 'partial',
+    write: 'full',
+    notes:
+      'Raster export raw/RLE 24/32bpp via pure TGA codec; decode type 2/3/10/11 in raster-codecs.',
   },
   {
     id: 'emf',
@@ -236,6 +237,11 @@ export function detectFormat(
     ['tiff', head.startsWith('II*\0') || head.startsWith('MM\0*')],
     ['psd', head.startsWith('8BPS')],
     ['bmp', head.startsWith('BM')],
+    [
+      'tga',
+      bytes.length >= 26 &&
+        new TextDecoder('latin1').decode(bytes.slice(-18)) === 'TRUEVISION-XFILE.\0',
+    ],
     ['svgz', bytes[0] === 0x1f && bytes[1] === 0x8b],
     ['dwg', /^AC10\d\d/.test(head)],
     ['dxf', /(^|\n)\s*SECTION\s*\n/.test(head) || head.includes('AutoCAD Binary DXF')],

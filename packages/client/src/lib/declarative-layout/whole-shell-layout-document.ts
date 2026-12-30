@@ -152,11 +152,13 @@ export function wholeShellLayoutDocument(
       collapsible: true,
     };
     (seeds.sidebarPosition === 'right' ? rightPanes : leftPanes).unshift(pane);
-  } else if (pinned === 'floating-dock') {
+  } else if (pinned === 'dock-floating' || pinned === 'floating-dock') {
+    // Canonical placement value is `dock-floating` (settings schema);
+    // `floating-dock` is the node id and an accepted legacy seed.
     overlayChildren.push({
       element: 'pinned-list',
       id: 'floating-dock',
-      props: { placement: pinned, dockPosition: seeds.pinnedDockPosition ?? 'bottom' },
+      props: { placement: 'dock-floating', dockPosition: seeds.pinnedDockPosition ?? 'bottom' },
     });
   } else if (pinned === 'hidden') {
     detached.push({ element: 'pinned-list', id: 'pinned-list', props: { placement: pinned } });

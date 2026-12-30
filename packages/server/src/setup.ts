@@ -14,7 +14,7 @@ import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { eq } from 'drizzle-orm';
 import { fetchGatewayModels } from './agent';
 import { configuredProviders } from './auth';
-import { t } from './procedure';
+import { publicProcedure, t } from './procedure';
 
 export type SetupItemState = 'ok' | 'attention' | 'unknown';
 export type SetupAction = { kind: 'sign-in' } | { kind: 'panel'; panel: string } | null;
@@ -215,7 +215,7 @@ async function gatherFacts(userId: string | null): Promise<SetupFacts> {
 }
 
 export const setupRouter = t.router({
-  status: t.procedure.query(async ({ ctx }) => {
+  status: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.session) {
       const items = [accountItem(false)];
       return { items, attention: 1 };

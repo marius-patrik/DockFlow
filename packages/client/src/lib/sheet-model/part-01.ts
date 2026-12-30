@@ -299,6 +299,8 @@ export const sheetChartTypeSchema = z.enum([
   'scatter',
   'scatterLines',
   'scatterSmooth',
+  'histogram',
+  'pareto',
 ]);
 export type SheetChartType = z.infer<typeof sheetChartTypeSchema>;
 

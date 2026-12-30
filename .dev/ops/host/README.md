@@ -9,14 +9,23 @@ configuration, outside this scaffold). The in-app update feature
 planned successor.
 
 Windows (PowerShell):
-`.dev\ops\host\dockflow-host.ps1 install|autostart|no-autostart|start|stop|restart|status|update|supervise`
-- `autostart` = Scheduled Task at logon (supervise + health restart)
-  and `Dockflow-Update` every 5 min (ff-only `dev`; restart only what changed — client-only via HMR, API only server/db/deps batched 1/10min, db:push only schema, `.dev/scripts/classify-update.ts`).
+`.dev\ops\host\dockflow-host.ps1 install|autostart|no-autostart|start|stop|restart|status|update|watchdog|supervise|seed-e2e`
+- `autostart` registers Scheduled Tasks `Dockflow` at logon
+  (supervise + health restart) and `DockflowWatchdog` every 5 min,
+  and removes the legacy `Dockflow-Update` task. `no-autostart`
+  removes all three.
+- `watchdog` is one 5-minute tick: clear a stale `.git/index.lock`
+  (older than 10 min), probe health and restart the stack when
+  unhealthy, then apply the ff-only `dev` update — restart only what
+  changed (client-only via HMR, API only server/db/deps batched
+  1/10min, db:push only schema, `.dev/scripts/classify-update.ts`).
+  `update` runs the same ff-only update on its own.
 - Embedded Postgres runs on `PGPORT=55432` (5432 often sits in
   Windows excluded port ranges).
 
 macOS/Linux:
 `.dev/ops/host/dockflow-host.sh install|autostart|no-autostart|start|stop|restart|status|update|supervise [branch]`
+`.dev/ops/host/dockflow-host.sh seed-e2e --apply [--confirm-live-host]`
 - `install` sets up deps/.env/schema and does not start anything.
 - `autostart` registers LaunchAgent / systemd user unit (explicit only).
 - `update` applies the same ff-only, restart-only-what-changed
@@ -31,6 +40,27 @@ macOS/Linux, fail-soft at start; `bun .dev/scripts/provision-tools.ts
 --check` reports each tool's source and version, `--install` repairs
 a missing one. The server resolves env override, then `tools/`, then
 PATH, and a missing decoder fails plainly in-product.
+
+E2E seed (operator-only): seeding the known-password, host-access
+e2e account is an explicit operator action — supervise, watchdog,
+update and autostart never seed. The guard
+(`.dev/scripts/serving-host.ts`) requires `--apply`, a
+non-localhost (live) target also requires `--confirm-live-host`,
+and unknown flags refuse. Flow: seed, verify, then delete the test
+accounts.
+
+```powershell
+.dev\ops\host\dockflow-host.ps1 seed-e2e -Apply -ConfirmLiveHost
+# verify against the host, then:
+bun .dev/scripts/delete-test-accounts.ts --apply
+```
+
+```sh
+.dev/ops/host/dockflow-host.sh seed-e2e --apply --confirm-live-host
+bun .dev/scripts/delete-test-accounts.ts --apply
+```
+
+CI passes `--apply` against its own throwaway database.
 
 Health: `GET /api/health` answers `{ ok, database }` — 200/`ok:true`
 only when `database:'connected'`, otherwise 503/`ok:false`. The

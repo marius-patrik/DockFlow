@@ -6,32 +6,95 @@
 
 const SENSITIVE_QUERY_KEYS = new Set([
   'token',
-  'access_token',
+  'accesstoken',
+  'refreshtoken',
+  'idtoken',
+  'authtoken',
   'key',
-  'api_key',
   'apikey',
   'password',
   'passwd',
   'auth',
   'authorization',
+  'bearer',
+  'jwt',
   'signature',
   'sig',
   'secret',
+  'clientsecret',
   'session',
+  'sessionid',
   'cookie',
+  'credential',
+  'credentials',
+  'privatekey',
+  'otp',
+  'csrf',
+  'xsrf',
+  'hmac',
 ]);
 
-const MASK = '•••';
+const SENSITIVE_KEY_SUFFIXES = [
+  'token',
+  'secret',
+  'password',
+  'passwd',
+  'signature',
+  'apikey',
+  'credential',
+  'credentials',
+];
 
-/** True when the URL carries userinfo password or a sensitive query value. */
+const MASK = '\u2022\u2022\u2022';
+
+/**
+ * Sensitive query/fragment key test. Keys are normalised by dropping
+ * '-'/'_' and case, so `api-key`, `api_key` and `apiKey` all match, and
+ * signed-URL parameters match by suffix (`X-Amz-Signature`,
+ * `X-Amz-Security-Token`, `X-Goog-Signature`, `auth_token`).
+ */
+export function isSensitiveQueryKey(key: string): boolean {
+  const normalised = key.toLowerCase().replace(/[-_]/g, '');
+  if (SENSITIVE_QUERY_KEYS.has(normalised)) return true;
+  return SENSITIVE_KEY_SUFFIXES.some(
+    (suffix) => normalised.length > suffix.length && normalised.endsWith(suffix),
+  );
+}
+
+function paramsHaveCredentials(params: URLSearchParams): boolean {
+  for (const key of params.keys()) if (isSensitiveQueryKey(key)) return true;
+  return false;
+}
+
+function redactParams(params: URLSearchParams): URLSearchParams {
+  const out = new URLSearchParams();
+  for (const [key, value] of params.entries()) {
+    out.append(key, isSensitiveQueryKey(key) ? MASK : value);
+  }
+  return out;
+}
+
+/** Fragment parameters (`#access_token=...`, OAuth implicit flow). */
+function fragmentParams(hash: string): URLSearchParams | null {
+  if (!hash || hash === '#') return null;
+  const body = hash.slice(1);
+  if (!body.includes('=')) return null;
+  return new URLSearchParams(body);
+}
+
+/** True when the URL carries userinfo password or a sensitive query/fragment value. */
 export function streamUrlHasCredentials(input: string): boolean {
   const url = parseUrl(input);
-  if (!url) return /\/\/[^/@\s]+:[^/@\s]+@/.test(input);
+  if (!url)
+    return (
+      /\/\/[^/@\s]+:[^/@\s]+@/.test(input) ||
+      (/[#?&][^=\s&]+=[^&\s]+/.test(input) &&
+        [...input.matchAll(/[#?&]([^=\s&]+)=/g)].some((m) => isSensitiveQueryKey(m[1] ?? '')))
+    );
   if (url.password) return true;
-  for (const key of url.searchParams.keys()) {
-    if (SENSITIVE_QUERY_KEYS.has(key.toLowerCase())) return true;
-  }
-  return false;
+  if (paramsHaveCredentials(url.searchParams)) return true;
+  const fragment = fragmentParams(url.hash);
+  return fragment !== null && paramsHaveCredentials(fragment);
 }
 
 function parseUrl(input: string): URL | null {
@@ -44,19 +107,21 @@ function parseUrl(input: string): URL | null {
 
 /**
  * Mask credentials in a stream URL for display, history and logs:
- * userinfo password and sensitive query values become `•••`. The
- * username stays (it identifies the account, it is not a secret);
- * scheme/host/path stay so the entry remains recognisable. Junk
- * input gets credential-shaped substrings masked in place.
+ * userinfo password and sensitive query/fragment values become the
+ * mask. The username stays (it identifies the account, it is not a
+ * secret); scheme/host/path stay so the entry remains recognisable.
+ * Duplicate parameters are preserved. Junk input gets
+ * credential-shaped substrings masked in place.
  */
 export function redactStreamUrl(input: string): string {
   const trimmed = input.trim();
   const url = parseUrl(trimmed);
   if (!url) return redactText(trimmed);
   if (url.password) url.password = MASK;
-  for (const key of [...url.searchParams.keys()]) {
-    if (SENSITIVE_QUERY_KEYS.has(key.toLowerCase())) url.searchParams.set(key, MASK);
-  }
+  const query = redactParams(url.searchParams).toString();
+  url.search = query ? `?${query}` : '';
+  const fragment = fragmentParams(url.hash);
+  if (fragment) url.hash = redactParams(fragment).toString();
   return url.toString();
 }
 
@@ -64,9 +129,9 @@ export function redactStreamUrl(input: string): string {
 export function redactText(text: string): string {
   return text
     .replace(/(\/\/[^/@\s:]+):[^/@\s]+@/g, `$1:${MASK}@`)
-    .replace(
-      /([?&](?:token|access_token|key|api_key|apikey|password|passwd|auth|authorization|signature|sig|secret|session|cookie)=)[^&\s]+/gi,
-      `$1${MASK}`,
+    .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, `$1 ${MASK}`)
+    .replace(/([#?&]([^=\s&]+)=)[^&\s]+/g, (match, prefix: string, key: string) =>
+      isSensitiveQueryKey(key) ? `${prefix}${MASK}` : match,
     );
 }
 
@@ -144,7 +209,7 @@ export const VIDEO_PRIVACY_CATALOGUE: VideoPrivacyEntry[] = [
   {
     surface: 'Stream URL credentials never logged/shown raw',
     mechanism:
-      'redactStreamUrl masks userinfo passwords and sensitive query values; recents persist and display only the redacted form.',
+      'redactStreamUrl masks userinfo passwords and sensitive query/fragment values (incl. signed-URL X-Amz-*/X-Goog-* parameters); recents persist and display only the redacted form; redactText also masks Bearer/Basic credentials in log text.',
     enforcedAt: 'packages/client/src/lib/video-privacy.ts, recordRecent, video.redactStreamUrl',
   },
   {

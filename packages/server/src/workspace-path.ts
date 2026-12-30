@@ -1,6 +1,7 @@
 import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
+import { lexicallyResolveSymlinks } from './lexically-resolve-symlinks';
 
 /**
  * Single source of truth for workspace path safety (files, document, pdf,
@@ -137,44 +138,42 @@ export async function assertWorkspacePathAllowed(
     const info = await lstat(abs).catch(() => null);
     if (info?.isSymbolicLink()) current = path.dirname(abs);
   }
-  for (;;) {
-    try {
-      const real = await realpath(current);
-      if (real !== root && !real.startsWith(root + path.sep)) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Path resolves outside the project root',
-        });
-      }
-      const realRel = path.relative(root, real).split(path.sep).join('/');
-      // When checking an ancestor of a not-yet-existing path, the final
-      // requested name was already env-checked by resolveWorkspacePath;
-      // here the resolved ancestor itself must not be an env file, and
-      // a fully-resolved existing target must not be one either.
-      if (isEnvFile(realRel)) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: 'Secret files are not accessible through the file explorer',
-        });
-      }
-      if (isInternalWorkspacePath(realRel, options.root ?? WORKSPACE_ROOT)) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: 'App-internal directories are not accessible through the file explorer',
-        });
-      }
-      return;
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
-      const parent = path.dirname(current);
-      if (parent === current) return;
-      current = parent;
-    }
+  // Existing paths resolve through the kernel; a path that does not
+  // exist (yet) resolves lexically, following every symlink component
+  // into its target even when that target is absent — a dangling link
+  // into `.git/` or onto `.env` is refused exactly like a live one.
+  const real =
+    (await realpath(current).catch(() => null)) ??
+    (await lexicallyResolveSymlinks(current).catch(() => {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Path resolves through too many symbolic links',
+      });
+    }));
+  const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep;
+  if (real !== root && !real.startsWith(rootPrefix)) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Path resolves outside the project root',
+    });
+  }
+  const realRel = path.relative(root, real).split(path.sep).join('/');
+  if (realRel.split('/').some((segment) => isEnvFile(segment))) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Secret files are not accessible through the file explorer',
+    });
+  }
+  if (isInternalWorkspacePath(realRel, options.root ?? WORKSPACE_ROOT)) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'App-internal directories are not accessible through the file explorer',
+    });
   }
 }
 
 /**
- * True when `abs` exists and symlink-resolves to a forbidden target
+ * True when `abs` symlink-resolves (lexically when dangling) to a forbidden target
  * (env file, internal directory, or outside the project root). Listings
  * hide such entries entirely.
  */
@@ -184,11 +183,17 @@ export async function resolvesToForbiddenWorkspacePath(
 ): Promise<boolean> {
   try {
     const root = await getRootRealPath(rootDir);
-    const real = await realpath(abs);
-    if (real !== root && !real.startsWith(root + path.sep)) return true;
+    // Dangling links resolve lexically, so a link into an absent `.git/`
+    // or onto an absent `.env` is hidden exactly like a live one.
+    const real = (await realpath(abs).catch(() => null)) ?? (await lexicallyResolveSymlinks(abs));
+    const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep;
+    if (real !== root && !real.startsWith(rootPrefix)) return true;
     const realRel = path.relative(root, real).split(path.sep).join('/');
-    return isEnvFile(realRel) || isInternalWorkspacePath(realRel, rootDir);
+    return (
+      realRel.split('/').some((segment) => isEnvFile(segment)) ||
+      isInternalWorkspacePath(realRel, rootDir)
+    );
   } catch {
-    return false;
+    return true;
   }
 }

@@ -12,6 +12,7 @@ import { effectiveHost } from '../hosts/effective-host';
 import { remotePathExpr } from '../hosts/remote-workspace';
 import { runOnHost } from '../hosts/run-on-host';
 import { shellQuote, sshArgs } from '../hosts/ssh-args';
+import { userSshHome } from '../hosts/user-ssh-dir';
 import { dockflowMcpServersForAcp } from '../mcp/acp-servers';
 import { acpAgentPresets } from './acp-agent-presets';
 import { MAX_AGENT_LINE_BYTES, ROOT, START_TIMEOUT_MS } from './acp-constants';
@@ -58,7 +59,9 @@ export async function startAcpSession(options: {
     : args;
   const proc = spawn(spawnCommand, spawnArgs, {
     cwd: ROOT,
-    env: remote ? { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '' } : agentEnv(),
+    env: remote
+      ? { PATH: process.env.PATH ?? '', HOME: remote.ownerId ? userSshHome(remote.ownerId) : '' }
+      : agentEnv(),
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 

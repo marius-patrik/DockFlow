@@ -1,3 +1,7 @@
+import {
+  resolveContextMenu,
+  validateContextMenuConfig,
+} from '@dockflow/client/lib/illustrator/context-menu';
 import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
 import {
   alignNodeToPixelGrid,
@@ -213,4 +217,43 @@ export const illustratorViewProcedures = {
         }
       }
     }),
+  contextMenu: protectedProcedure
+    .input(
+      z.object({
+        target: z.enum([
+          'object',
+          'group',
+          'layer',
+          'artboard',
+          'canvas',
+          'text',
+          'placed-image',
+          'guide',
+        ]),
+        selectionCount: z.number().int().min(0).max(100000),
+        locked: z.boolean().optional(),
+        hidden: z.boolean().optional(),
+        hasClipboard: z.boolean().optional(),
+        config: z
+          .object({
+            hidden: z.array(id).max(200).optional(),
+            order: z.array(id).max(200).optional(),
+            separatorsAfter: z.array(id).max(200).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      ...resolveContextMenu(
+        input.target,
+        {
+          selectionCount: input.selectionCount,
+          locked: input.locked,
+          hidden: input.hidden,
+          hasClipboard: input.hasClipboard,
+        },
+        input.config ?? {},
+      ),
+      configIssues: validateContextMenuConfig(input.target, input.config ?? {}),
+    })),
 };

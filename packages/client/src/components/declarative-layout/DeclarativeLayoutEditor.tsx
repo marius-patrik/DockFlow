@@ -100,8 +100,12 @@ export function DeclarativeLayoutEditor() {
 
   const apply = (next: LayoutDocument) => {
     setError(null);
+    // Editing the tree makes it the shell: renderer `tree` lets the
+    // stored tree win over placement settings until switched back
+    // to Auto in Appearance (general.declarativeShellRenderer).
     updateSettingsValues({
       'general.declarativeLayout': JSON.parse(JSON.stringify(next)) as Record<string, unknown>,
+      'general.declarativeShellRenderer': 'tree',
     });
   };
   const attempt = (edit: () => LayoutDocument) => {
@@ -211,7 +215,10 @@ export function DeclarativeLayoutEditor() {
           type="button"
           onClick={() => {
             setError(null);
-            updateSettingsValues({ 'general.declarativeLayout': null });
+            updateSettingsValues({
+              'general.declarativeLayout': null,
+              'general.declarativeShellRenderer': 'auto',
+            });
           }}
         >
           Reset tree
