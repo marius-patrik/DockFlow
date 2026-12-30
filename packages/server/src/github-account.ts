@@ -4,6 +4,7 @@ import {
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
 import { githubSecurityLogUrl, githubSessionsUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubPersonalAccessTokensState } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
@@ -14,9 +15,10 @@ import { protectedProcedure, providerAccessToken } from './procedure';
  * contract .agents/notes/plans/github-client.md): SSH authentication + signing
  * keys, GPG keys, email addresses (+ primary-email privacy), blocked
  * users, social accounts, and Sponsors state. Personal access tokens
- * have no user-token API; sessions/security-log are web-only, so
- * githubSessions returns the connected host's pages for them instead
- * of faking a list. Octokit server-side; auto-MCP via the
+ * and sessions/security-log have no user-token API, so
+ * githubPersonalAccessTokens / githubSessions return the connected
+ * host's pages for them instead of faking a list. Octokit
+ * server-side; auto-MCP via the
  * integrations router spread in packages/server/src/trpc.ts.
  */
 
@@ -52,6 +54,22 @@ interface SponsorsData {
       } | null>;
     };
   };
+}
+
+/**
+ * Connected host for web-only account pages. Verifies the connection
+ * first (fail-closed: no connection, no state), then mirrors
+ * githubClient's host choice: a linked provider token is github.com;
+ * the stored device-flow/PAT connection carries its host.
+ */
+async function connectedGithubHostname(headers: Headers, userId: string): Promise<string> {
+  await githubClient(headers, userId);
+  try {
+    await providerAccessToken(headers, 'github');
+    return 'github.com';
+  } catch {
+    return (await getStoredGitHubConnection(userId))?.hostname ?? 'github.com';
+  }
 }
 
 export const githubAccountProcedures = {
@@ -276,21 +294,25 @@ export const githubAccountProcedures = {
    * connected host's own pages (github.com or GHES) to open.
    */
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
-    await githubClient(ctx.headers, ctx.session.user.id);
-    // Mirror githubClient's host choice: a linked provider token is
-    // github.com; the stored device-flow/PAT connection carries its host.
-    let hostname = 'github.com';
-    try {
-      await providerAccessToken(ctx.headers, 'github');
-    } catch {
-      hostname = (await getStoredGitHubConnection(ctx.session.user.id))?.hostname ?? hostname;
-    }
+    const hostname = await connectedGithubHostname(ctx.headers, ctx.session.user.id);
     return {
       apiAvailable: false,
       hostname,
       sessionsUrl: githubSessionsUrl(hostname),
       securityLogUrl: githubSecurityLogUrl(hostname),
     };
+  }),
+
+  /**
+   * Personal access tokens (PLAN row 57): GitHub has no user-token
+   * API to list/create/revoke PATs, so this verifies the connection
+   * and returns the honest refusal state with the connected host's
+   * classic + fine-grained token pages. No token material is read
+   * or returned.
+   */
+  githubPersonalAccessTokens: protectedProcedure.query(async ({ ctx }) => {
+    const hostname = await connectedGithubHostname(ctx.headers, ctx.session.user.id);
+    return githubPersonalAccessTokensState(hostname);
   }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */
