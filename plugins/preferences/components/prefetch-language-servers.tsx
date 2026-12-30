@@ -1,1 +1,1 @@
-export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
+export const prefetchLanguageServers = () => void import('./LanguageServersSettings');

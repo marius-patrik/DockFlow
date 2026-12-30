@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getSettingsValues } from '@/lib/settings';
 import {
   type CachedDownload,
   collectionRef,
@@ -15,9 +16,8 @@ import {
   type OfflineScopeKind,
   planEviction,
   summarizeCachedDownloads,
-} from '@/lib/music-offline';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { getSettingsValues } from '@/lib/settings';
+} from '../../functions/music-offline';
+import { resolveMusicSettings } from '../../functions/music-settings';
 import {
   clearOfflineCache,
   downloadToOfflineCache,

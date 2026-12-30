@@ -1,6 +1,6 @@
-import { SMARTART_PALETTE, smartArtNodes } from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
 import { withContentKeys } from '@/lib/with-content-keys';
+import { SMARTART_PALETTE, smartArtNodes } from '../../../functions/slide-illustrations';
+import type { SlideShape } from '../../../functions/slide-model';
 
 export function SmartArtView({ shape, fontScale }: { shape: SlideShape; fontScale: number }) {
   const nodes = smartArtNodes(shape.smartArtLayout, shape.smartArtItems);

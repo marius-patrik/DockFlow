@@ -1,6 +1,6 @@
-import { type DocumentPageSetup, PAPER_SIZES, pageMargins } from '@/lib/document';
-import { gutterMarginAdjust } from '@/lib/document/gutter-margin-adjust';
-import { layoutTypst } from '@/lib/document/layout-typst';
+import { type DocumentPageSetup, PAPER_SIZES, pageMargins } from './document';
+import { gutterMarginAdjust } from './gutter-margin-adjust';
+import { layoutTypst } from './layout-typst';
 
 function typstCm(value: number): string {
   return `${Number(value.toFixed(3))}cm`;

@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { THEME_COLOUR_SLOTS } from './design-storage';
 import { escapeXml } from './escape-xml';
 

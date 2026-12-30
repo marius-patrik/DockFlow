@@ -4,7 +4,7 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { Table2, Trash2 } from 'lucide-react';
-import { blankWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
+import { blankWorkbook, sheetWorkbookSchema } from '../functions/sheet-model';
 import { SheetSidebarSections } from './SheetPanel/sidebar-sections';
 import { useSheetPanel } from './SheetPanel/use-sheet-panel';
 import { SheetCalculationSection } from './sheet/sheet-calculation-section';

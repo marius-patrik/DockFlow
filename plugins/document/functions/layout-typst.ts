@@ -1,4 +1,4 @@
-import type { PageSetup } from '../document-types';
+import type { PageSetup } from '@dockflow/lib/document-types';
 import { resolveLayout } from './resolve-layout';
 
 function cm(value: number): string {

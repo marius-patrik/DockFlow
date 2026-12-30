@@ -1,4 +1,4 @@
-import type { DocumentDesign, ThemeColours } from '../../document-types';
+import type { DocumentDesign, ThemeColours } from '@dockflow/lib/document-types';
 
 export const SAVED_THEMES_STORAGE_KEY = 'dockflow-document-themes';
 

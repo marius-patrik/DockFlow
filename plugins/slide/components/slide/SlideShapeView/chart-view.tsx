@@ -1,11 +1,11 @@
+import { withContentKeys } from '@/lib/with-content-keys';
 import {
   histogramBins,
   quartiles,
   SMARTART_PALETTE,
   waterfallSteps,
-} from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
-import { withContentKeys } from '@/lib/with-content-keys';
+} from '../../../functions/slide-illustrations';
+import type { SlideShape } from '../../../functions/slide-model';
 
 export function ChartView({ shape }: { shape: SlideShape }) {
   const chart = shape.chart;

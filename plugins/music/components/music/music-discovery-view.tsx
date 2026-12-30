@@ -8,8 +8,12 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
-import { MUSIC_HOME_SECTIONS, normaliseSections, orderHomeSections } from '@/lib/music-settings';
 import { useSetting } from '@/lib/settings';
+import {
+  MUSIC_HOME_SECTIONS,
+  normaliseSections,
+  orderHomeSections,
+} from '../../functions/music-settings';
 
 /**
  * Music slice 15: Discover view — instant typo-tolerant global search

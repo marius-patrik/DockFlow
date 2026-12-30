@@ -1,6 +1,6 @@
+import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
 import { assertApiPath } from './active-endpoint-assert-api-path';
 import { activeEndpointState } from './active-endpoint-state';
-import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 
 /**
  * URL for an HTTP endpoint on the active server. Same-origin keeps

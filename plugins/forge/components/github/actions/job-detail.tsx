@@ -1,3 +1,5 @@
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { filterLogLines } from '@dockflow/lib/panel-ux/filter-log-lines';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -8,8 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import i18n from '@/i18n';
-import { formatCount } from '@/lib/number-format/format-count';
-import { filterLogLines } from '@/lib/panel-ux/filter-log-lines';
 import { useTRPC } from '@/lib/trpc';
 import { saveBase64Download } from '../save-base64-download';
 import { splitRepo } from '../split-repo';

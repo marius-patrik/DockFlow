@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { BUILTIN_TABLE_STYLES, type TableStyleOptions } from '@/lib/sheet-styles';
+import { BUILTIN_TABLE_STYLES, type TableStyleOptions } from '../../../functions/sheet-styles';
 import { btnCls, headCls, inputCls, type TableStyleControlsProps } from './part-01';
 
 /** Format-as-Table gallery, options and custom table styles (slice 12). */

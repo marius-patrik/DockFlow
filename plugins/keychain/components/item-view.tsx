@@ -9,7 +9,7 @@ import type {
   OtpPayload,
   OtpSecretConfig,
   PasskeyPayload,
-} from '@/lib/keychain-types';
+} from '../functions/keychain-types';
 import { OtpCodeView } from './otp-code-view';
 import { SecretField } from './secret-field';
 

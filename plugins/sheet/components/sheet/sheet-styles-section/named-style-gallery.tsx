@@ -5,7 +5,7 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import type { SheetWorkbook } from '@/lib/sheet-model';
+import type { SheetWorkbook } from '../../../functions/sheet-model';
 import {
   btnCls,
   CATEGORIES,

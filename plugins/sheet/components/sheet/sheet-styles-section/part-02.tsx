@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from '@/lib/sheet-model';
-import type { CellStyleEntry } from '@/lib/sheet-styles';
+import type { SheetWorkbook } from '../../../functions/sheet-model';
+import type { CellStyleEntry } from '../../../functions/sheet-styles';
 
 export interface MergeControlsProps {
   onConflict: 'skip' | 'overwrite' | 'rename';

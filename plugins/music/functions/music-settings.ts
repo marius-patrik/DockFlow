@@ -1,4 +1,4 @@
-import type { OfflineQuality } from '@/lib/music-offline';
+import type { OfflineQuality } from './music-offline';
 
 export type MusicQuality = OfflineQuality;
 

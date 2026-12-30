@@ -1,7 +1,7 @@
-import { normalizeColumns } from '@/lib/document/normalize-columns';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
-import { normalizeLineNumbers } from '@/lib/document/normalize-line-numbers';
 import type { SectionProperties } from '@/lib/document-types';
+import { normalizeColumns } from './normalize-columns';
+import { normalizeHeaderFooter } from './normalize-header-footer';
+import { normalizeLineNumbers } from './normalize-line-numbers';
 import { PAPERS } from './sections';
 import { oneOf } from './sections-one-of';
 

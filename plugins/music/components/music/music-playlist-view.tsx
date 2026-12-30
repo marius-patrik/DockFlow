@@ -1,8 +1,8 @@
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import { Copy, Disc3, Pencil, Play, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { formatMusicDuration } from './format-music-duration';
 import type { PlaylistViewProps } from './music-queue-playlist-views';
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RouterOutputs } from './trpc';
+import type { RouterOutputs } from '@/lib/trpc';
 
 export type PdfSource =
   | { kind: 'path'; path: string }

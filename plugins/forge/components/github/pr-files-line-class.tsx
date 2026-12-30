@@ -1,4 +1,4 @@
-import type { DiffLine } from '@/lib/github-diff';
+import type { DiffLine } from '../../functions/github-diff';
 
 export function lineClass(kind: DiffLine['kind']): string {
   if (kind === 'add') return 'bg-success/10';

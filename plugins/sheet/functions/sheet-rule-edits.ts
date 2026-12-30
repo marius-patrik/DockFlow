@@ -1,4 +1,4 @@
-import type { SheetWorkbook, SheetWorksheet } from '@/lib/sheet-model';
+import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
 
 export type DefinedName = SheetWorkbook['definedNames'][number];
 

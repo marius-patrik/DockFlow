@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { collectBookmarks } from './collect-bookmarks';
 import { collectHeadings } from './collect-headings';
 import { documentNodeText } from './document-node-text';

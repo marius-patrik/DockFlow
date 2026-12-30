@@ -1,4 +1,4 @@
-import type { LineNumberSettings } from '../document-types';
+import type { LineNumberSettings } from '@dockflow/lib/document-types';
 import { DEFAULT_LINE_NUMBERS } from './layout';
 import { clamp } from './layout-clamp';
 

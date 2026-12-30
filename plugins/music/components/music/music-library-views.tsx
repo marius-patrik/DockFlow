@@ -10,14 +10,14 @@ import {
   searchLibrary,
   sortLibraryTracks,
 } from '@/lib/music-library';
-import { groupMusicFacet, type MusicFacet } from '@/lib/music-metadata';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
-import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { useSetting } from '@/lib/settings';
 import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
+import { groupMusicFacet, type MusicFacet } from '../../functions/music-metadata';
+import { parseTrackColumns, trackColumnLine } from '../../functions/music-settings-depth';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =

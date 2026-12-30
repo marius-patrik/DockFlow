@@ -11,6 +11,19 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getSettingsValues, useSetting } from '@/lib/settings';
+import { withContentKeys } from '@/lib/with-content-keys';
+import {
+  bestTextOn,
+  isColourblindPalette,
+  paletteColourAt,
+  parseAccessibilityPrefs,
+  reducedMotionDecision,
+  scrimOpacityForContrast,
+} from '../../functions/music-accessibility';
+import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
+import { seekBarModel } from '../../functions/music-playback-engine';
+import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
 import {
   type ArtworkPalette,
   artworkPalette,
@@ -25,20 +38,7 @@ import {
   VISUALIZER_PRESETS,
   type VisualizerPrefs,
   withLyricsOffset,
-} from '@/lib/music-visualizer';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { withContentKeys } from '@/lib/with-content-keys';
-import {
-  bestTextOn,
-  isColourblindPalette,
-  paletteColourAt,
-  parseAccessibilityPrefs,
-  reducedMotionDecision,
-  scrimOpacityForContrast,
-} from '../../functions/music-accessibility';
-import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
-import { seekBarModel } from '../../functions/music-playback-engine';
-import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
+} from '../../functions/music-visualizer';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;

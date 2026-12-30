@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   buildTestCommand,
   buildTestOutputLines,
@@ -37,7 +38,6 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { omitUndefined } from '@/lib/omit-undefined';
 import { requestLineReveal } from '@/lib/request-line-reveal';
 import { getCodeHost } from '../code-host/get-code-host';
 

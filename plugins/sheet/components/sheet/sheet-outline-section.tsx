@@ -4,8 +4,8 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { outlineInfo } from '@/lib/outline-info';
-import type { SheetWorkbook } from '@/lib/sheet-model';
-import type { OutlineAxis, SubtotalFunction } from '@/lib/sheet-outline';
+import type { SheetWorkbook } from '../../functions/sheet-model';
+import type { OutlineAxis, SubtotalFunction } from '../../functions/sheet-outline';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

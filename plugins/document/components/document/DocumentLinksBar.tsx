@@ -23,8 +23,8 @@ import {
   suggestBookmarkName,
   TARGET_FRAMES,
   validateBookmarkName,
-} from '@/lib/document/links';
-import { collectAllCrossReferenceTargets } from '@/lib/document/references';
+} from '../../functions/links';
+import { collectAllCrossReferenceTargets } from '../../functions/references';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

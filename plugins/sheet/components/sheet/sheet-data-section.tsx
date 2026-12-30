@@ -7,7 +7,7 @@ import { createCustomList } from '@/lib/create-custom-list';
 import { deleteCustomList } from '@/lib/delete-custom-list';
 import { listCustomLists } from '@/lib/list-custom-lists';
 import { parseA1Range } from '@/lib/parse-a1-range';
-import type { SheetWorkbook } from '@/lib/sheet-model';
+import type { SheetWorkbook } from '../../functions/sheet-model';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

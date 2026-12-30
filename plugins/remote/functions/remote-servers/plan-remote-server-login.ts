@@ -1,6 +1,6 @@
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { buildSshLoginTarget } from './build-ssh-login-target';
 import type { RemoteServerLoginOptions, RemoteServerLoginPlan } from './remote-server-session';
-import type { RemoteServerEntry } from './remote-server-types';
 
 export function planRemoteServerLogin(
   entry: RemoteServerEntry,

@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { EFFECTS_SETS } from './design-catalogue';
 
 /** CSS variables the editor page surface + galleries consume. */

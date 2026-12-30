@@ -11,8 +11,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, FileUp, GitMerge, ListMusic } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
-import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '@/lib/music-playlist-tools';
+import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
+import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '../../functions/music-playlist-tools';
 
 /**
  * Music slice 14: playlist import/export + tools view. Import parses

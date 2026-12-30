@@ -8,7 +8,7 @@
  * `references.ts`; this module never edits a source, only one citation
  * instance's presentation options.
  */
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   CITATION_STYLES,
   type CitationOptions,
