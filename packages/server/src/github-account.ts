@@ -3,9 +3,9 @@ import {
   isValidEmail,
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
+import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
 import { githubSessionsHandoff } from '@dockflow/client/lib/github-sessions-handoff';
 import { TRPCError } from '@trpc/server';
-import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
 import { z } from 'zod';
 import { githubClient, githubConnection, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
