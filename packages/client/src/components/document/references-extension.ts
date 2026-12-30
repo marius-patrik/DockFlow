@@ -1,5 +1,5 @@
 import { Node } from '@tiptap/react';
-import { citationDisplayText, normalizeCitationOptions } from '@/lib/document/citation-edit';
+import { normalizeCitationOptions } from '@/lib/document/citation-edit';
 import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
 import type { TiptapNode } from '@/lib/document-types';
 
@@ -34,7 +34,7 @@ const textAttr = (key: string, dataName = key) => ({
     [`data-${dataName}`]: String(attributes[key] ?? ''),
   }),
 });
-const boolAttr = (key: string, dataName = key) => ({
+const _boolAttr = (key: string, dataName = key) => ({
   default: false,
   parseHTML: (element: HTMLElement) => element.getAttribute(`data-${dataName}`) === 'true',
   renderHTML: (attributes: Record<string, unknown>) =>
