@@ -76,6 +76,8 @@ export function routeLabel(route: GitHubRoute): string {
     case 'profile':
       return `@${route.login}`;
     case 'account':
+      if (route.section === 'sessions') return 'Account settings · Sessions';
+      if (route.section === 'security-log') return 'Account settings · Security log';
       return 'Account settings';
     case 'explore':
       return 'Explore GitHub';
@@ -150,8 +152,12 @@ export function parsePersistedRoute(raw: string | null): GitHubRoute | null {
     case 'notifications':
     case 'gists':
     case 'orgs':
-    case 'account':
       return { kind: route.kind };
+    case 'account':
+      // Junk sections drop to the plain account view, never a bad route.
+      return route.section === 'sessions' || route.section === 'security-log'
+        ? { kind: 'account', section: route.section }
+        : { kind: 'account' };
     case 'explore':
       return {
         kind: 'explore',

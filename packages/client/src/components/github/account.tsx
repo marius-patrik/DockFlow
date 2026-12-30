@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Heart, KeyRound, Mail, Plus, ShieldBan, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
@@ -20,7 +20,7 @@ import {
   parseSshPublicKey,
   shortenKeyBlob,
 } from '@/lib/github-account';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubAccountSection, GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
@@ -690,49 +690,64 @@ function SocialAccountsSection() {
   );
 }
 
-function SessionsSection() {
+function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
+  const anchorRef = useRef<HTMLDivElement>(null);
+  // Deep links to /settings/sessions or /settings/security-log land
+  // here: bring the web-only handoff into view instead of leaving
+  // the user at the top of account settings.
+  useEffect(() => {
+    if (focused) anchorRef.current?.scrollIntoView({ block: 'start' });
+  }, [focused]);
   return (
-    <SettingsSection
-      title={t('repository.accountPage.sessionsTitle')}
-      description={t('repository.accountPage.sessionsDescription')}
-    >
-      {sessions.isPending ? (
-        <Skeleton className="h-12" />
-      ) : sessions.isError ? (
-        <PanelError error={sessions.error} />
-      ) : (
-        <>
-          <p className="text-sm text-muted-foreground">
-            {t('repository.accountPage.sessionsNote', { hostname: sessions.data.hostname })}
-          </p>
-          <div className="flex flex-wrap gap-3 text-sm">
-            <a
-              className="underline"
-              href={sessions.data.sessionsUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('repository.accountPage.sessionsOpen')}
-            </a>
-            <a
-              className="underline"
-              href={sessions.data.securityLogUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('repository.accountPage.securityLogOpen')}
-            </a>
-          </div>
-        </>
-      )}
-    </SettingsSection>
+    <div ref={anchorRef} data-github-account-section="sessions">
+      <SettingsSection
+        title={t('repository.accountPage.sessionsTitle')}
+        description={t('repository.accountPage.sessionsDescription')}
+      >
+        {sessions.isPending ? (
+          <Skeleton className="h-12" />
+        ) : sessions.isError ? (
+          <PanelError error={sessions.error} />
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {t('repository.accountPage.sessionsNote', { hostname: sessions.data.hostname })}
+            </p>
+            <div className="flex flex-wrap gap-3 text-sm">
+              <a
+                className="underline"
+                href={sessions.data.sessionsUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('repository.accountPage.sessionsOpen')}
+              </a>
+              <a
+                className="underline"
+                href={sessions.data.securityLogUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('repository.accountPage.securityLogOpen')}
+              </a>
+            </div>
+          </>
+        )}
+      </SettingsSection>
+    </div>
   );
 }
 
-export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+export function AccountSettings({
+  navigate,
+  section,
+}: {
+  navigate: (route: GitHubRoute) => void;
+  section?: GitHubAccountSection | undefined;
+}) {
   const { t } = useTranslation();
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -745,7 +760,7 @@ export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) =
         <SocialAccountsSection />
         <CodespacesSection />
         <CopilotSection />
-        <SessionsSection />
+        <SessionsSection focused={section === 'sessions' || section === 'security-log'} />
         <p className="text-xs text-muted-foreground">{t('repository.accountPage.tokensNote')}</p>
       </div>
     </ScrollArea>
