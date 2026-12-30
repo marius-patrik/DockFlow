@@ -26,7 +26,6 @@ import {
   updateLiveShape,
 } from '@/lib/illustrator/shapes';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
-import { useVectorPreferences } from './use-vector-preferences';
 
 const KINDS: [PrimitiveKind, string][] = [
   ['rectangle', 'Rectangle (M)'],

@@ -12,19 +12,12 @@ import {
   PREFERENCE_CATALOGUE,
   preferenceDiff,
   preferenceFieldCount,
-  pushVectorHistory,
   resetPreferences,
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
-  trimVectorHistory,
-  vectorAccessibility,
-  vectorAnchorDisplay,
-  vectorPerformance,
   vectorRulerUnit,
-  vectorSelectionAnnouncement,
   vectorTypePreferences,
-  vectorZoomFrame,
 } from '../../../packages/client/src/lib/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 

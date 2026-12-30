@@ -8,7 +8,6 @@ import {
   strokePreview,
 } from '@/lib/illustrator/drawing-finish';
 import { filterVectorSmartGuides } from '@/lib/illustrator/filter-vector-smart-guides';
-import { vectorRulerUnit } from '@/lib/illustrator/format-vector-measurement';
 import { nodeBounds } from '@/lib/illustrator/model';
 import {
   ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
