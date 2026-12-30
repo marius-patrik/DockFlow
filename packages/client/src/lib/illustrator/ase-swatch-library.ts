@@ -12,14 +12,18 @@
  * skipped by their declared length so newer files still import.
  */
 
-export interface AseSwatchEntry {
+/** One imported colour-book swatch in Dockflow units, shared by the
+ * ASE, ACB and ACO parsers (HSB only arrives via ACO). */
+export interface ColourBookEntry {
   name: string;
   group?: string;
   kind: 'process' | 'spot';
   global: boolean;
-  colorMode: 'rgb' | 'cmyk' | 'lab' | 'grayscale';
+  colorMode: 'rgb' | 'cmyk' | 'hsb' | 'lab' | 'grayscale';
   values: number[];
 }
+
+export type AseSwatchEntry = ColourBookEntry;
 
 const BLOCK_GROUP_START = 0xc001;
 const BLOCK_GROUP_END = 0xc002;

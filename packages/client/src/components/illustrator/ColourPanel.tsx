@@ -44,7 +44,7 @@ import {
   sortSwatches,
   type VariationKind,
 } from '@/lib/illustrator/colour-system';
-import { importAseColourBook } from '@/lib/illustrator/import-ase-colour-book';
+import { importColourBook } from '@/lib/illustrator/import-ase-colour-book';
 import {
   type Appearance,
   newId,
@@ -144,7 +144,7 @@ export function ColourPanel({
   const importColourBookFile = async (file: File) => {
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const result = importAseColourBook(doc, file.name, bytes);
+      const result = importColourBook(doc, file.name, bytes);
       onDoc(result.document);
       onStatus(
         result.added > 0
@@ -551,13 +551,13 @@ export function ColourPanel({
           className={btn}
           onClick={() => colourBookInputRef.current?.click()}
         >
-          Import colour book (.ase)…
+          Import colour book (.ase/.acb/.aco)…
         </Button>
         <input
           ref={colourBookInputRef}
           type="file"
-          accept=".ase"
-          aria-label="Colour book file (.ase)"
+          accept=".ase,.acb,.aco"
+          aria-label="Colour book file (.ase, .acb or .aco)"
           className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -568,8 +568,8 @@ export function ColourPanel({
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Licensed colour books are import-only: supply your own .ase book file and its exact
-        spot/process definitions become swatches. Nothing licensed is bundled.
+        Licensed colour books are import-only: supply your own .ase, .acb or .aco book file and its
+        exact spot/process definitions become swatches. Nothing licensed is bundled.
       </p>
       <label htmlFor="illustrator-swatch-library-json" className="text-xs">
         Swatch library JSON
