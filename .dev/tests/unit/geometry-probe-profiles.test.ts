@@ -86,7 +86,10 @@ describe('geometry assertions per profile', () => {
     expect(result.problems.length).toBeGreaterThan(0);
   });
 
-  test('a rail-only profile (no shell regions) passes on pitch alone', () => {
+  test('a rail-only profile (no shell regions) fails shell-spacing coverage', () => {
+    // Rail pitch alone never proves the shell junctions sit on the
+    // spacing token: the headless gate asserts shell spacing, so a
+    // profile whose regions went uncollected fails, not passes.
     const input = profileInput();
     input.regions = [];
     input.pinned = {
@@ -97,7 +100,34 @@ describe('geometry assertions per profile', () => {
     };
     input.dockOffset = undefined;
     const result = evaluateProfileGeometry('windows', input);
-    expect(result.ok).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(' ')).toContain('no shell regions');
+    expect(result.problems.join(' ')).toContain('shell junction');
+  });
+
+  test('a missing main card or unobserved spacing token fails coverage', () => {
+    const noCard = profileInput();
+    noCard.mainCard = undefined;
+    const cardResult = evaluateProfileGeometry('dockflow', noCard);
+    expect(cardResult.ok).toBe(false);
+    expect(cardResult.problems.join(' ')).toContain('main card not collected');
+
+    const noToken = profileInput();
+    noToken.spacing = 0;
+    const tokenResult = evaluateProfileGeometry('dockflow', noToken);
+    expect(tokenResult.ok).toBe(false);
+    expect(tokenResult.problems.join(' ')).toContain('spacing token unobserved');
+  });
+
+  test('a main card far from every window edge fails main-inset coverage', () => {
+    const input = profileInput();
+    // Card inset from all edges by far more than half the gap: the
+    // engine emits no main-inset, and coverage must name that instead
+    // of passing the card junction unmeasured.
+    input.mainCard = rect('main', 400, 200, 1200, 800);
+    const result = evaluateProfileGeometry('dockflow', input);
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(' ')).toContain('main-inset');
   });
 
   test('arguments select profiles, screenshots and the signed-in pass', () => {
