@@ -762,9 +762,9 @@ const { findReplaceInDocument } = await import(
 const { resolveTextAttrs } = await import(
   '@dockflow/plugin-vector/functions/illustrator/resolve-text-attrs'
 );
-const { layoutTextNode, listFonts, listGlyphs } = await import(
-  '../../packages/server/src/illustrator-text'
-);
+const { layoutTextNode } = await import('../../packages/server/src/layout-text-node');
+const { listFonts } = await import('../../packages/server/src/list-fonts');
+const { listGlyphs } = await import('../../packages/server/src/list-glyphs');
 check('change case title', changeCase('hello brave WORLD', 'title') === 'Hello Brave World');
 check(
   'change case sentence',
@@ -1001,11 +1001,19 @@ check(
 );
 
 // Slice 7: formats + prepress.
-const { exportDxf, exportEps, importDxf, importEps } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/formats'
+const { exportDxf } = await import('@dockflow/plugin-vector/functions/illustrator/export-dxf');
+const { exportEps } = await import('@dockflow/plugin-vector/functions/illustrator/export-eps');
+const { importDxf } = await import('@dockflow/plugin-pcb/functions/import-dxf');
+const { importEps } = await import('@dockflow/plugin-vector/functions/illustrator/import-eps');
+const { separations } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/separations'
 );
-const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/prepress'
+const { preflight } = await import('@dockflow/plugin-pcb/functions/preflight');
+const { planPrintPages } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/plan-print-pages'
+);
+const { defaultPrintSettings } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/default-print-settings'
 );
 const slice7Doc = createDocument('Slice 7');
 slice7Doc.colorMode = 'cmyk';
@@ -1043,9 +1051,11 @@ check('eps export cmyk + marks', eps.includes('setcmykcolor') && eps.includes('%
 check('eps import round-trip', importEps(eps).document.nodes.length >= 1);
 check('dxf round-trip', importDxf(exportDxf(slice7Doc)).report.objects === 1);
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { illustratorFormatsProcedures, renderPdf, importPdf } = await import(
-  '../../packages/server/src/illustrator-formats'
+const { illustratorFormatsProcedures } = await import(
+  '../../packages/server/src/illustrator-formats/part-03'
 );
+const { renderPdf } = await import('../../packages/server/src/illustrator-formats/render-pdf');
+const { importPdf } = await import('../../packages/server/src/illustrator-formats/part-02');
 check(
   'slice-7 procedures present for MCP projection',
   'exportPdf' in illustratorFormatsProcedures &&
@@ -1146,11 +1156,15 @@ check(
 );
 
 // Slice 8: trace, perspective, variables, graphs, actions, script.
-const { tracePixels, defaultTraceOptions } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/trace'
+const { tracePixels } = await import('@dockflow/plugin-vector/functions/illustrator/trace-pixels');
+const { defaultTraceOptions } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/default-trace-options'
 );
-const { createGraph, playAction, runScript, captureDataSet } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/automation'
+const { createGraph } = await import('@dockflow/plugin-vector/functions/illustrator/create-graph');
+const { playAction } = await import('@dockflow/plugin-vector/functions/illustrator/play-action');
+const { runScript } = await import('@dockflow/plugin-vector/functions/illustrator/run-script');
+const { captureDataSet } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/capture-data-set'
 );
 const { applyDataSet } = await import(
   '@dockflow/plugin-vector/functions/illustrator/apply-data-set'
@@ -1232,8 +1246,14 @@ const { evaluateThreeD } = await import(
 const { defaultEffect: defaultEffect9 } = await import(
   '@dockflow/plugin-vector/functions/illustrator/effect-catalog'
 );
-const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/web-export'
+const { planArtboardExports } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/web-export/plan-artboard-exports'
+);
+const { quantizePalette } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/quantize-palette'
+);
+const { slicesFromGuides } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/web-export/slices-from-guides'
 );
 const { illustratorWebProcedures } = await import('../../packages/server/src/illustrator-web');
 check(

@@ -13,7 +13,7 @@ import {
 } from '@dockflow/lib/plugins/build-plugin-rows';
 import { reorderPluginOrder } from '@dockflow/lib/plugins/reorder-plugin-order';
 import { useSetting } from '@dockflow/lib/settings';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PluginListSections } from './PluginListSections';
@@ -32,8 +32,8 @@ import { getPreferencesHost } from './preferences-host/get-preferences-host';
  */
 export function PluginsSettings() {
   const { t } = useTranslation();
-  const _trpc = getPreferencesHost().usePreferencesApi();
-  const _queryClient = useQueryClient();
+  const host = getPreferencesHost();
+  const queryClient = useQueryClient();
   const defaultScope = useSetting<string>('plugins.defaultScope');
   const showDiagnostics = useSetting<boolean>('plugins.showDiagnostics') !== false;
   const showDormant = useSetting<boolean>('plugins.showDormantChoices') !== false;
@@ -49,10 +49,15 @@ export function PluginsSettings() {
       title: t('plugins.changeFailed', { defaultValue: 'Plugin change failed' }),
       description: error.message,
     });
-  const { state, setEnabled, setOrder, reset } = host.usePluginsApi({
-    onSuccess: () => undefined,
+  const pluginsApi = host.usePreferencesApi().plugins;
+  const state = useQuery(pluginsApi.state.queryOptions());
+  const mutationOptions = {
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: pluginsApi.state.queryKey() }),
     onError,
-  });
+  };
+  const setEnabled = useMutation(pluginsApi.setEnabled.mutationOptions(mutationOptions));
+  const setOrder = useMutation(pluginsApi.setOrder.mutationOptions(mutationOptions));
+  const reset = useMutation(pluginsApi.reset.mutationOptions(mutationOptions));
   const busy = setEnabled.isPending || setOrder.isPending || reset.isPending;
 
   if (state.isPending) {
