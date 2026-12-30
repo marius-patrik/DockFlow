@@ -19,8 +19,11 @@ describe('settings tab deep-link (setup pick-a-look)', () => {
       dispatchEvent: (event: { type: string; detail: unknown }) => events.push(event),
     };
     try {
-      const { consumePendingSettingsTab, requestSettingsTab, SETTINGS_TAB_EVENT } = await import(
+      const { requestSettingsTab, SETTINGS_TAB_EVENT } = await import(
         '@/lib/palette/settings-tab-request'
+      );
+      const { consumePendingSettingsTab } = await import(
+        '@/lib/palette/consume-pending-settings-tab'
       );
       requestSettingsTab('profiles');
       expect(events.map((event) => [event.type, event.detail])).toEqual([
