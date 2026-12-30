@@ -64,7 +64,12 @@ export const workspaces = pgTable(
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('workspaces_owner_slug_idx').on(table.ownerId, table.slug),
+    // Live-only slug uniqueness (§11): a soft-deleted workspace frees
+    // its slug for reuse; restoring over a reused live slug surfaces
+    // the unique violation as a real conflict.
+    uniqueIndex('workspaces_owner_slug_idx')
+      .on(table.ownerId, table.slug)
+      .where(sql`${table.deletedAt} is null`),
     // One live personal workspace per account — the backfill and the
     // runtime ensure both rely on this to stay idempotent under races.
     uniqueIndex('workspaces_personal_owner_idx')
