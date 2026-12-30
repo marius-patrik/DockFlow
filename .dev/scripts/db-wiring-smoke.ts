@@ -1740,7 +1740,10 @@ try {
          where user_id = ${userId} and deleted_at is null
          order by updated_at desc, id desc limit 50`,
   );
-  await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`set local statement_timeout = 0`);
+    await tx.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+  });
 
   // --- Index audit (§6): redundant/unused/extension verdicts -------
   // Scratch table with a prefix-redundant index, a cold index and a
