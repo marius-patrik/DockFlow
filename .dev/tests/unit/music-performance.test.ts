@@ -80,7 +80,7 @@ describe('search index', () => {
       hits = searchMusicIndex(big, 'yzomandias', 50);
       elapsed = Math.min(elapsed, performance.now() - started);
     }
-    expect(hits.length).toBeGreaterThan(50 - 1);
+    expect(hits.length).toBe(50);
     expect(elapsed).toBeLessThan(100);
   }, 30_000);
 });

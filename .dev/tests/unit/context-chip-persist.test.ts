@@ -61,8 +61,7 @@ describe('parsePersistedChips', () => {
       [{ ...chip(), evil: 'x', ref: { path: 'a.ts', evil: 1, number: 7 } }],
       NOW,
     );
-    expect(parsed[0]?.ref).toEqual({ path: 'a.ts', number: 7 });
-    expect(parsed[0]).not.toHaveProperty('evil');
+    expect(parsed).toEqual([{ ...chip(), ref: { path: 'a.ts', number: 7 } }]);
   });
 });
 

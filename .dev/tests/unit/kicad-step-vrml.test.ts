@@ -193,7 +193,7 @@ Transform { translation 10 0 5 children [
       '#VRML V2.0 utf8\nShape { geometry Sphere { radius 2 } }\nShape { geometry Cylinder { radius 1 height 4 } }\nShape { geometry Cone { bottomRadius 1 height 3 } }',
     );
     expect(parsed.meshes).toHaveLength(3);
-    for (const mesh of parsed.meshes) expect(mesh.faces.length).toBeGreaterThan(20);
+    expect(parsed.meshes.map((mesh) => mesh.faces.length)).toEqual([528, 96, 48]);
     expect(meshBounds([parsed.meshes[0]!])!.max[2]).toBeCloseTo(2);
   });
 });
@@ -262,7 +262,7 @@ describe('view3d models + presentation (slice 41)', () => {
     });
     expect(wrl).toContain('IndexedFaceSet');
     const parsed = parseVrmlModel(wrl);
-    expect(parsed.meshes.length).toBeGreaterThan(3);
+    expect(parsed.meshes.length).toBe(7);
     expect(meshBounds(parsed.meshes)!.max[0]).toBeCloseTo(50);
   });
 

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
+import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -7,6 +8,7 @@ import { writeAuditAndOutbox } from '../audit-outbox';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { encodeKeysetCursor } from '../encode-keyset-cursor';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { setRlsUserId } from '../workspace-rls';
 import { DEFAULT_MCP_TOKEN_SCOPES, normalizeMcpTokenScopes } from './normalize-mcp-token-scopes';
 import { mcpBearerConfigured } from './owner-session';
 import {
@@ -81,6 +83,8 @@ export const mcpRouter = t.router({
           name: row.name,
           prefix: row.prefix,
           scopes: normalizeMcpTokenScopes(row.scopes),
+          workspaceId: row.workspaceId,
+          workspaceRole: row.workspaceRole,
           createdAt: row.createdAt,
           lastUsedAt: row.lastUsedAt,
           expiresAt: row.expiresAt,
@@ -102,6 +106,9 @@ export const mcpRouter = t.router({
           .min(1)
           .max(3)
           .optional(),
+        // Optional workspace binding (§22): the token then only
+        // reaches this workspace and dies with the membership.
+        workspaceId: z.string().uuid().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -114,7 +121,34 @@ export const mcpRouter = t.router({
         ? new Date(Date.now() + input.expiresInDays * 24 * 60 * 60 * 1000)
         : null;
       const db = requireDb();
+      const workspaceId = input.workspaceId ?? null;
+      let workspaceRole: string | null = null;
       await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        if (workspaceId) {
+          // Binding snapshots the live membership role; minting a
+          // token for a workspace the account does not belong to
+          // (or a deleted one) is refused, never stored unbound.
+          const [membership] = await tx
+            .select({ role: workspaceMembers.role })
+            .from(workspaceMembers)
+            .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
+            .where(
+              and(
+                eq(workspaceMembers.workspaceId, workspaceId),
+                eq(workspaceMembers.userId, ctx.session.user.id),
+                isNull(workspaces.deletedAt),
+              ),
+            )
+            .limit(1);
+          if (!membership) {
+            throw new TRPCError({
+              code: 'FORBIDDEN',
+              message: 'Cannot bind an MCP token to a workspace you are not a member of',
+            });
+          }
+          workspaceRole = membership.role;
+        }
         await tx.insert(mcpTokens).values({
           id,
           userId: ctx.session.user.id,
@@ -122,6 +156,8 @@ export const mcpRouter = t.router({
           tokenHash: hashMcpToken(secret),
           prefix: mcpTokenPrefix(secret),
           scopes,
+          workspaceId,
+          workspaceRole,
           expiresAt,
         });
         await writeAuditAndOutbox(tx, {
@@ -131,13 +167,23 @@ export const mcpRouter = t.router({
           action: 'mcp.token.created',
           entityType: 'mcp_token',
           entityId: id,
-          metadata: { name, prefix: mcpTokenPrefix(secret), scopes },
+          workspaceId,
+          metadata: { name, prefix: mcpTokenPrefix(secret), scopes, workspaceId, workspaceRole },
           topic: 'mcp.token.changed',
           payload: { tokenId: id, change: 'created' },
         });
       });
       // The secret is returned exactly once; only its hash is stored.
-      return { id, name, prefix: mcpTokenPrefix(secret), scopes, expiresAt, secret };
+      return {
+        id,
+        name,
+        prefix: mcpTokenPrefix(secret),
+        scopes,
+        workspaceId,
+        workspaceRole,
+        expiresAt,
+        secret,
+      };
     }),
   revokeToken: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))

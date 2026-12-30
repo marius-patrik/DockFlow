@@ -115,7 +115,7 @@ describe('collision / walk-around / shove', () => {
   });
   test('walk-around detours clear of the obstacle', () => {
     const points = walkAroundPath(board, [0, 0], [10, 0], 0.25, 'F.Cu', 1, 0.2);
-    expect(points.length).toBeGreaterThan(2);
+    expect(points.length).toBe(4);
     expect(routingCollisions(board, points, 0.25, 'F.Cu', 1, 0.2)).toHaveLength(0);
   });
   test('shove moves the conflicting track away by the deficit', () => {
@@ -409,7 +409,7 @@ describe('fanout / arc / teardrop / stitching / shielding', () => {
   test('arc length, teardrop tip, stitching grid, shielding rows', () => {
     const arc = arcTrack([0, 0], 10, 0, 90, 0.25, 'F.Cu', 1);
     expect(arc.lengthMm).toBeCloseTo((Math.PI / 2) * 10, 6);
-    expect(arc.tracks.length).toBeGreaterThan(4);
+    expect(arc.tracks.length).toBe(18);
     const drop = teardropPolygon([0, 0], 0.5, [1, 0], 1);
     expect(drop[0]?.[0]).toBeCloseTo(1.5, 6);
     const stitched = viaStitching(
@@ -423,7 +423,7 @@ describe('fanout / arc / teardrop / stitching / shielding', () => {
       2,
       2.5,
     );
-    expect(stitched.vias.length).toBeGreaterThan(8);
+    expect(stitched.vias.length).toBe(14);
     expect(stitched.vias.every((via) => via.netId === 2)).toBe(true);
     const shielded = viaShielding(boardWith([track('a', [0, 0], [20, 0])]), 'a', 2, 5, 1);
     expect(shielded.vias).toHaveLength(8);

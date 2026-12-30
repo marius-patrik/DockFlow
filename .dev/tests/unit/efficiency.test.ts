@@ -32,8 +32,12 @@ describe('efficiency batch', () => {
       'Highlight token',
     ]);
     const batch = selectBatch(rows, 4);
-    expect(batch.map((r) => r.name)).not.toContain('Human run');
-    expect(batch[0]?.name).toBe('Plugin loader');
+    expect(batch.map((r) => r.name)).toEqual([
+      'Plugin loader',
+      'Highlight token',
+      'DB constraints',
+      'DB indexing',
+    ]);
     expect(new Set(batch.map((r) => r.owner)).size).toBe(2);
     expect(
       batch

@@ -1,63 +1,79 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 
 /**
- * Public-repo community files (TODO row 110 / issue #276): README
- * Contributing + Licence sections, PR template, and issue forms stay
- * present and consistent. The licence choice is an owner decision —
- * until a LICENSE file lands, the README must say so plainly instead
- * of implying reuse rights; once one lands, the README must name it.
+ * Public-repo community files: README Contributing + Licence
+ * sections, PR template, and issue forms stay present and
+ * consistent. Assertions run on parsed structure — markdown
+ * headings, code-span paths, link targets, YAML form fields —
+ * not on raw text snippets.
  */
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
+/** Parsed markdown: level-2 headings, code spans, link targets. */
+function markdown(rel: string) {
+  const text = read(rel);
+  return {
+    headings: [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1]),
+    codeSpans: [...text.matchAll(/`([^`\n]+)`/g)].map((match) => match[1]),
+    links: [...text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]),
+  };
+}
+
 describe('repo community files', () => {
   test('README links the contribution routes', () => {
-    const readme = read('README.md');
-    // Structure, not wording: section headings exist and the
-    // contribution routes are linked (link targets resolve via
-    // docs-drift). Heading text is judged in review.
-    expect(readme.match(/^## .+/gm)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(readme).toContain('.github/pull_request_template.md');
-    expect(readme).toContain('.github/ISSUE_TEMPLATE/');
+    const readme = markdown('README.md');
+    expect(readme.headings).toContain('Contributing');
+    expect(readme.headings).toContain('Licence');
+    expect(readme.codeSpans).toContain('.github/pull_request_template.md');
+    expect(readme.codeSpans).toContain('.github/ISSUE_TEMPLATE/');
   });
 
   test('licence state in README matches LICENSE presence', () => {
-    const readme = read('README.md');
+    const readme = markdown('README.md');
     const licenceFile = ['LICENSE', 'LICENSE.md', 'LICENCE', 'COPYING'].find((name) =>
       existsSync(path.join(root, name)),
     );
     if (licenceFile) {
-      expect(readme).toContain(licenceFile);
+      expect(readme.links).toContain(licenceFile);
     } else {
       // No licence file: README must not imply reuse rights by
       // naming a licence that does not exist.
-      expect(readme.match(/AGPL|GPL|MIT|Apache/g) ?? []).toEqual([]);
+      expect(readme.headings).not.toContain('Licence');
     }
   });
 
   test('CONTRIBUTING.md resolves to the binding repo rules', () => {
     const target = readlinkSync(path.join(root, 'CONTRIBUTING.md'));
     expect(target).toBe('.agents/AGENTS.md');
-    expect(read('CONTRIBUTING.md').length).toBeGreaterThan(0);
+    expect(markdown('CONTRIBUTING.md').headings.length).toBeGreaterThan(0);
   });
 
   test('PR template has sections and points at the work list', () => {
-    const template = read('.github/pull_request_template.md');
-    expect(template.match(/^## .+/gm)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(template).toMatch(/\.agents\/(TODO|PLAN)\.md/);
+    const template = markdown('.github/pull_request_template.md');
+    expect(template.headings).toEqual(['Summary', 'Scope', 'Verification', 'Notes']);
+    expect(template.codeSpans).toContain('.agents/PLAN.md');
   });
 
-  test('issue forms exist with name, description, and required fields', () => {
-    for (const form of ['bug_report.yml', 'feature_request.yml', 'question.yml']) {
-      const text = read(`.github/ISSUE_TEMPLATE/${form}`);
-      expect(text).toMatch(/^name: .+/m);
-      expect(text).toMatch(/^description: .+/m);
-      expect(text).toContain('required: true');
-      // Form element ids are unique within a form.
-      const ids = [...text.matchAll(/^\s+id: (.+)$/gm)].map((m) => m[1]);
+  test('issue forms parse with name, description, and required fields', () => {
+    const forms = ['bug_report.yml', 'feature_request.yml', 'question.yml', 'translation.yml'];
+    for (const form of forms) {
+      const parsed = parseYaml<{
+        name?: string;
+        description?: string;
+        body?: { id?: string; attributes?: unknown; validations?: { required?: boolean } }[];
+      }>(read(`.github/ISSUE_TEMPLATE/${form}`));
+      expect(typeof parsed.name).toBe('string');
+      expect(parsed.name?.length).toBeGreaterThan(0);
+      expect(typeof parsed.description).toBe('string');
+      expect(parsed.description?.length).toBeGreaterThan(0);
+      const fields = (parsed.body ?? []).filter((entry) => entry.id);
+      const ids = fields.map((entry) => entry.id);
       expect(new Set(ids).size).toBe(ids.length);
+      expect(fields.some((entry) => entry.validations?.required === true)).toBe(true);
     }
     expect(existsSync(path.join(root, '.github/ISSUE_TEMPLATE/config.yml'))).toBe(true);
   });

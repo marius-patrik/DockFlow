@@ -121,9 +121,19 @@ describe('kicad project settings (slice 39)', () => {
       modelSearchPaths: ['${KIPRJMOD}/models'],
       pinnedSymbolLibs: ['Device'],
     };
+    const schematicKeysBefore = Object.keys(
+      project.raw.schematic as Record<string, unknown>,
+    ).sort();
     const written = writeProjectSettings(project, settings);
     expect(written.raw.future_key).toEqual({ keep: true });
-    expect(project.raw.schematic).not.toHaveProperty('spice_library_paths');
+    // Writing returns a new project; the source schematic keeps its
+    // exact original key set, the written one carries the paths.
+    expect(Object.keys(project.raw.schematic as Record<string, unknown>).sort()).toEqual(
+      schematicKeysBefore,
+    );
+    expect((written.raw.schematic as Record<string, unknown>).spice_library_paths).toEqual([
+      '${KIPRJMOD}/spice',
+    ]);
     const reread = readProjectSettings(written);
     expect(reread.spiceLibraryPaths).toEqual(['${KIPRJMOD}/spice']);
     expect(reread.modelSearchPaths).toEqual(['${KIPRJMOD}/models']);

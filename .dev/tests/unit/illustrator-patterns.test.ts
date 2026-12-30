@@ -68,7 +68,7 @@ describe('patterns §8', () => {
   test('placements cover bounds, overlap reverses', () => {
     const paint = defaultPatternPaint({ tileWidth: 50, tileHeight: 50 });
     const places = patternPlacements(paint, { x: 0, y: 0, width: 100, height: 100 });
-    expect(places.length).toBeGreaterThanOrEqual(9);
+    expect(places.length).toBe(25);
     const back = patternPlacements(
       { ...paint, overlapFront: false },
       { x: 0, y: 0, width: 100, height: 100 },
@@ -127,7 +127,7 @@ describe('patterns §8', () => {
     );
     const expanded = expandPattern(applied, 'a');
     const group = expanded.nodes.find((n) => n.kind === 'group');
-    expect(group && group.kind === 'group' && group.children.length).toBeGreaterThan(4);
+    expect(group && group.kind === 'group' && group.children.length).toBe(60);
     expect(builtinPatternLibraries().length).toBeGreaterThanOrEqual(2);
     const made = patternFromSelection(doc, ['a'], 'Lib Pattern');
     const text = exportPatternLibrary(made.document);

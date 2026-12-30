@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { type ClosableSocket, closeSocketQuietly } from '@/lib/close-socket-quietly';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
+import { tsStructure } from '../../scripts/ts-structure';
+
+const root = path.resolve(import.meta.dir, '../../..');
+const structure = (file: string) => tsStructure(readFileSync(path.join(root, file), 'utf8'));
 
 function fakeSocket(readyState: number) {
   const socket: ClosableSocket & { closes: number } = {
@@ -66,49 +71,47 @@ describe('closeSocketQuietly', () => {
 });
 
 describe('useFileWatch wiring', () => {
-  const source = readFileSync(
-    new URL('../../../packages/client/src/lib/watch.ts', import.meta.url),
-    'utf8',
-  );
+  const watch = structure('packages/client/src/lib/watch.ts');
 
   test('watcherExclude is read via ref, not an effect dep (no socket reopen)', () => {
-    expect(source).toContain('watcherExcludeRef.current');
-    expect(source).toContain('[signedIn, queryClient, endpointEpoch]');
+    expect(watch.memberChains).toContain('watcherExcludeRef.current');
+    expect(watch.identifierArrays).toContainEqual(['signedIn', 'queryClient', 'endpointEpoch']);
+    expect(watch.identifierArrays.filter((deps) => deps.includes('watcherExclude'))).toEqual([]);
   });
 
   test('cleanup goes through closeSocketQuietly', () => {
-    expect(source).toContain('closeSocketQuietly(socket)');
+    expect(watch.imports).toContain('@/lib/close-socket-quietly:closeSocketQuietly');
+    expect(watch.callArgs).toContain('closeSocketQuietly(socket)');
   });
 
   test('backoff resets only after a stable open, via watchReconnectDelay', () => {
-    expect(source).toContain('watchReconnectDelay(attempts)');
-    expect(source).toContain('STABLE_OPEN_MS');
+    expect(watch.imports).toContain('@/lib/watch-reconnect-delay:watchReconnectDelay');
+    expect(watch.callArgs).toContain('watchReconnectDelay(attempts)');
+    expect(watch.identifiers).toContain('STABLE_OPEN_MS');
   });
 });
 
 describe('dock error boundary', () => {
   test('both PinnedAppsHost mounts in App are wrapped compact', () => {
-    const app = readFileSync(
-      new URL('../../../packages/client/src/App.tsx', import.meta.url),
-      'utf8',
-    );
-    const wraps = app.match(/<PanelErrorBoundary compact label="Dock">/g) ?? [];
-    expect(wraps).toHaveLength(2);
+    const app = structure('packages/client/src/App.tsx');
+    expect(app.jsxUsages.filter((usage) => usage.startsWith('PanelErrorBoundary'))).toEqual([
+      'PanelErrorBoundary compact label="Dock"',
+      'PanelErrorBoundary compact label="Dock"',
+    ]);
   });
 });
 
 describe('TerminalPanel socket wiring', () => {
-  const source = readFileSync(
-    new URL('../../../packages/client/src/panels/TerminalPanel.tsx', import.meta.url),
-    'utf8',
-  );
+  const terminal = structure('packages/client/src/panels/TerminalPanel.tsx');
 
   test('connect is deferred a tick and cleanup closes quietly', () => {
     // StrictMode mount-unmount-remount must cancel before a socket
     // exists; a mid-handshake unmount must not log "closed before
     // the connection is established".
-    expect(source).toContain('const connectTimer = setTimeout(() => {');
-    expect(source).toContain('clearTimeout(connectTimer)');
-    expect(source).toContain('closeSocketQuietly(socket)');
+    expect(terminal.identifiers).toContain('connectTimer');
+    expect(terminal.calls).toContain('setTimeout');
+    expect(terminal.callArgs).toContain('clearTimeout(connectTimer)');
+    expect(terminal.imports).toContain('@/lib/close-socket-quietly:closeSocketQuietly');
+    expect(terminal.callArgs).toContain('closeSocketQuietly(socket)');
   });
 });

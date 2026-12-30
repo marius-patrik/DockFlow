@@ -159,7 +159,25 @@ describe('slide drawing (slice 8)', () => {
       'wedgeRectCallout',
       'wedgeRoundRectCallout',
     ]);
-    expect(searchShapeGallery('arrow').length).toBeGreaterThan(8);
+    expect(searchShapeGallery('arrow').map((s) => s.preset)).toEqual([
+      'straightConnector1',
+      'rightArrow',
+      'leftArrow',
+      'upArrow',
+      'downArrow',
+      'leftRightArrow',
+      'upDownArrow',
+      'quadArrow',
+      'bentArrow',
+      'uTurnArrow',
+      'circularArrow',
+      'stripedRightArrow',
+      'notchedRightArrow',
+      'homePlate',
+      'chevron',
+      'rightArrowCallout',
+      'leftRightUpArrow',
+    ]);
     expect(searchShapeGallery('flowchart decision')[0]?.preset).toBe('flowChartDecision');
     expect(searchShapeGallery('no-such-shape-xyz')).toEqual([]);
   });

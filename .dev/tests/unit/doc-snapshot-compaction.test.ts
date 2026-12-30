@@ -4,6 +4,7 @@ import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { docSnapshots } from '../../../packages/client/src/db/doc-log-schema';
+import { APPEND_ONLY_TABLES } from '../../../packages/server/src/db/append-only-sql';
 import {
   DOC_SNAPSHOT_DEFAULT_POLICY,
   docPlaintextProjection,
@@ -19,8 +20,6 @@ import { t } from '../../../packages/server/src/procedure';
  * doc_snapshots + configurable compaction policy + plaintext
  * projection, exposed through document.snapshot.* (auto-MCP).
  */
-
-const root = path.join(import.meta.dir, '..', '..', '..');
 
 describe('doc snapshot schema + migration', () => {
   test('doc_snapshots carries state, upto_seq, workspace and plaintext', () => {
@@ -40,14 +39,35 @@ describe('doc snapshot schema + migration', () => {
     );
   });
 
+  test('workspace_id is NOT NULL and the append-only guard covers the table', () => {
+    expect(getTableColumns(docSnapshots).workspaceId?.notNull).toBe(true);
+    expect(APPEND_ONLY_TABLES.map((entry) => entry.table)).toContain('doc_snapshots');
+  });
+
   test('migration 0028 creates the table with the append-only guard', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
+      path.join(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0028_doc_snapshots.sql',
+      ),
       'utf8',
     );
-    expect(sql).toContain('CREATE TABLE "doc_snapshots"');
-    expect(sql).toContain('"workspace_id" uuid NOT NULL');
-    expect(sql).toContain('doc_snapshots_append_only');
+    // Parsed segments: created tables, column definitions of the
+    // CREATE TABLE body, and append-only trigger names.
+    const segments = sql.split('--> statement-breakpoint');
+    const created = segments.flatMap((body) =>
+      [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
+    );
+    expect(created).toEqual(['doc_snapshots']);
+    const columns = new Map(
+      [...(segments[0] ?? '').matchAll(/^\t"([^"]+)" (.+),?$/gm)].map(
+        (match) => [match[1], match[2]?.replace(/,$/, '')] as const,
+      ),
+    );
+    expect(columns.get('workspace_id')).toBe('uuid NOT NULL');
+    expect([...sql.matchAll(/create trigger (\w+)/g)].map((match) => match[1])).toEqual([
+      'doc_snapshots_append_only',
+    ]);
   });
 });
 

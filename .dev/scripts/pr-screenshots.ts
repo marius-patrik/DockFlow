@@ -75,6 +75,13 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
 ];
 
 export const MAX_SURFACES = 6;
+/**
+ * Exact text only (same fix as e2e-flow.ts): the statusbar's
+ * "sign in for git" contains "Sign in" as a case-insensitive
+ * substring and opens no auth dialog, so a substring locator clicks
+ * it and capture dies with "auth dialog did not open".
+ */
+export const SIGN_IN_BUTTON_TEXT = /^Sign in$/;
 export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
 
 /**
@@ -369,16 +376,50 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
     const keepTour = plan.keepTour || process.env.DOCKFLOW_KEEP_TOUR === '1';
     if (!keepTour) await seedCoachMarksSeen(page);
     await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+    const exactSignIn = () => page.locator('button', { hasText: SIGN_IN_BUTTON_TEXT });
+    // Wait for the shell, not Sign in itself: with the sidebar
+    // collapsed the account button is not mounted at all, so waiting
+    // on it would burn the full 90s before the expand step below.
     await page
-      .locator('button', { hasText: 'Sign in' })
-      .first()
-      .waitFor({ state: 'attached', timeout: 90_000 })
+      .waitForFunction(
+        () =>
+          [...document.querySelectorAll('button')].some(
+            (button) =>
+              button.textContent?.trim() === 'Sign in' ||
+              ['Show sidebar', 'Hide sidebar'].includes(button.getAttribute('aria-label') ?? ''),
+          ),
+        undefined,
+        { timeout: 90_000 },
+      )
       .catch(() => undefined);
     await dismissServerDialog();
+    // Expand the sidebar when the default layout collapsed it, as a
+    // user would to reach Sign in (same flow as e2e-flow.ts). Retry:
+    // the toggle click can land before the shell finishes mounting.
+    const visibleExactSignIn = async () => {
+      const buttons = exactSignIn();
+      for (let i = 0; i < (await buttons.count().catch(() => 0)); i++) {
+        if (
+          await buttons
+            .nth(i)
+            .isVisible()
+            .catch(() => false)
+        )
+          return true;
+      }
+      return false;
+    };
+    for (let attempt = 0; attempt < 6 && !(await visibleExactSignIn()); attempt++) {
+      const showSidebarButton = page
+        .getByRole('button', { name: 'Show sidebar', exact: true })
+        .first();
+      if ((await showSidebarButton.count().catch(() => 0)) > 0) await domClick(showSidebarButton);
+      await page.waitForTimeout(1500);
+    }
 
     // Sign in with the e2e test account (same flow as e2e-flow.ts;
     // CI seeds it via .dev/scripts/ci-seed-e2e.ts, local creates it).
-    const signInButtons = page.locator('button', { hasText: 'Sign in' });
+    const signInButtons = exactSignIn();
     if ((await signInButtons.count().catch(() => 0)) > 0) {
       let signInButton = signInButtons.first();
       for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {

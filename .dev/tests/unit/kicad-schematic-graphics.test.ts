@@ -187,11 +187,18 @@ describe('schematic graphics slice 32', () => {
   test('plot formats colour/BW and all sheets', () => {
     const s = fixture();
     s.subsheets = { 'sub.kicad_sch': emptySchematic() };
+    const expectedContentLengths = {
+      svg: 3238,
+      pdf: 2750,
+      dxf: 2930,
+      hpgl: 1238,
+      ps: 3090,
+    } as const;
     for (const format of ['svg', 'pdf', 'dxf', 'hpgl', 'ps'] as const) {
       const files = plotSchematic(s, { format, scope: 'all' });
       expect(files).toHaveLength(2);
       expect(files[0]!.filename.endsWith(`.${format}`)).toBe(true);
-      expect(files[0]!.content.length).toBeGreaterThan(100);
+      expect(files[0]!.content.length).toBe(expectedContentLengths[format]);
     }
     const colour = plotSchematic(s, { format: 'svg', colour: true })[0]!.content;
     const bw = plotSchematic(s, { format: 'svg', colour: false })[0]!.content;

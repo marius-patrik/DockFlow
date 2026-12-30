@@ -28,7 +28,7 @@ import {
  * its real runner, and the prepared flip SQL asserts before it alters,
  * creates before it drops, and replays as a no-op. The parent-derived
  * children gained `workspace_id` in the row 9 expand phase and
- * `outbox_deliveries` in migration 0030 (ADR-0039), so no candidate
+ * `outbox_deliveries` in migration 0032 (ADR-0039), so no candidate
  * is blocked: 13 composite-ready, 1 composite-ready-system-nullable,
  * 4 missing-fk.
  */
@@ -118,9 +118,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 70 tables, 39 workspace-carrying', () => {
+  test('measured schema shape: 70 tables, 40 workspace-carrying', () => {
     expect(tables.size).toBe(70);
-    expect(workspaceTables.size).toBe(39);
+    expect(workspaceTables.size).toBe(40);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {

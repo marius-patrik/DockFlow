@@ -150,7 +150,7 @@ describe('kicad customisation (slice 19)', () => {
     expect(contrastRatio('#777777', '#777777')).toBeCloseTo(1, 5);
     for (const theme of PCB_THEMES) {
       const report = themeContrastReport(theme);
-      expect(report.length).toBeGreaterThanOrEqual(10);
+      expect(report.length).toBe(12);
       const text = report.find((e) => e.surface === 'schematic' && e.role === 'text');
       expect(text?.passesAa).toBe(true);
     }

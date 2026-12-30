@@ -94,6 +94,32 @@ check(
 const unknown = await callDockflowTool(ctx, 'dockflow_nope', {});
 check('unknown tool errors', !unknown.ok && 'error' in unknown);
 
+// Workspace-bound token (database.md §22): foreign-workspace and
+// workspace-less calls are refused in callDockflowTool before any
+// execution or membership lookup.
+const boundCtx = {
+  session: {
+    user: { id: 'smoke-user', email: 'smoke@example.com', name: 'Smoke' },
+    session: { id: 'mcp-token:smoke-token' },
+    mcpScopes: ['read', 'write', 'delete'],
+    mcpWorkspaceId: '11111111-1111-4111-8111-111111111111',
+    mcpWorkspaceRole: 'admin',
+  },
+  headers: new Headers(),
+} as unknown as Context;
+const foreign = await callDockflowTool(boundCtx, 'dockflow_workspaces_members', {
+  workspaceId: '22222222-2222-4222-8222-222222222222',
+});
+check(
+  'bound token refused for another workspace',
+  !foreign.ok && 'error' in foreign && foreign.error.includes('cannot access workspace'),
+);
+const unscoped = await callDockflowTool(boundCtx, 'dockflow_workspaces_list', {});
+check(
+  'bound token refused for workspace-less call',
+  !unscoped.ok && 'error' in unscoped && unscoped.error.includes('names no workspace'),
+);
+
 // Full MCP round-trip over in-memory transport.
 const server = await createDockflowMcpServer(ctx);
 const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

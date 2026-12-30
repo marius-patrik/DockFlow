@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { vscodeThemeProfile } from '@/lib/theme-stack';
 import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import vscodeColor from '../../../.data/resourcepacks/vscode/themes/vscode.json';
+import { parseCss } from '../../scripts/css-rules';
 
 const darkVars = (
   vscodeColor.settings['appearance.themeVars'] as {
@@ -28,20 +29,23 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     }
   });
 
-  test('covers at least 100 VS Code colour keys', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBeGreaterThanOrEqual(100);
+  test('covers the exact VS Code colour key catalogue', () => {
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(150);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(143);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
-    const css =
+    const sheet = parseCss(
       readFileSync(join(import.meta.dir, '../../../packages/client/src/index.css'), 'utf8') +
-      readFileSync(
-        join(import.meta.dir, '../../../packages/client/src/theme-defaults.generated.css'),
-        'utf8',
-      );
-    for (const varName of new Set(Object.values(VSCODE_COLOR_MAP))) {
-      expect(css).toContain(`${varName}:`);
-    }
+        readFileSync(
+          join(import.meta.dir, '../../../packages/client/src/theme-defaults.generated.css'),
+          'utf8',
+        ),
+    );
+    const missing = [...new Set(Object.values(VSCODE_COLOR_MAP))].filter(
+      (varName) => !sheet.customProperties.has(varName),
+    );
+    expect(missing).toEqual([]);
   });
 
   test('VS Code profile colour layer sets every mapped var (Dark Modern)', () => {

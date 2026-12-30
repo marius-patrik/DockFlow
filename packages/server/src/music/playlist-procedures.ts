@@ -28,7 +28,7 @@ export const musicPlaylistProcedures = {
       .select()
       .from(musicPlaylists)
       .where(eq(musicPlaylists.userId, ctx.session.user.id))
-      .orderBy(musicPlaylists.createdAt);
+      .orderBy(asc(musicPlaylists.createdAt), asc(musicPlaylists.id));
     const visible = rows
       .map((row) => ({ ...row, details: normalizePlaylistDetails(row.details) }))
       .filter((row) => !row.details.deletedAt);

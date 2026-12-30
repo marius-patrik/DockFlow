@@ -370,7 +370,7 @@ export const musicPodcastProcedures = {
               )
             : eq(musicPodcastBookmarks.userId, ctx.session.user.id),
         )
-        .orderBy(desc(musicPodcastBookmarks.createdAt))
+        .orderBy(desc(musicPodcastBookmarks.createdAt), desc(musicPodcastBookmarks.id))
         .limit(500);
       return rows.map((row) => ({
         ...row.bookmark,

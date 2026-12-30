@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { workspaces } from './workspace-schema';
 
 /**
  * Per-user MCP bearer tokens (anyone programme, TODO 102). Each token
@@ -31,6 +32,17 @@ export const mcpTokens = pgTable(
      * read-only at mint time.
      */
     scopes: text('scopes').array().notNull().default(sql`'{"read","write","delete"}'::text[]`),
+    /**
+     * Optional workspace binding (database.md §22): null = account-wide
+     * token; set = the token may only call tools naming exactly this
+     * workspace, and dies the moment the owner's membership (or the
+     * role held at mint time, snapshotted in `workspaceRole`) is lost.
+     * Deleting the workspace deletes its bound tokens — never unbinds
+     * them into wider access.
+     */
+    workspaceId: uuid('workspace_id').references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** Membership role at mint time; bound tokens require it or higher live. */
+    workspaceRole: text('workspace_role'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
@@ -38,12 +50,17 @@ export const mcpTokens = pgTable(
   },
   (table) => [
     index('mcp_tokens_user_idx').on(table.userId),
+    index('mcp_tokens_workspace_idx').on(table.workspaceId),
     uniqueIndex('mcp_tokens_hash_idx').on(table.tokenHash),
     check('mcp_tokens_name_nonempty', sql`length(trim(${table.name})) > 0`),
     check('mcp_tokens_hash_sha256', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check(
       'mcp_tokens_scopes_subset',
       sql`cardinality(${table.scopes}) > 0 and ${table.scopes} <@ array['read','write','delete']::text[]`,
+    ),
+    check(
+      'mcp_tokens_workspace_binding_pair',
+      sql`(${table.workspaceId} is null and ${table.workspaceRole} is null) or (${table.workspaceId} is not null and ${table.workspaceRole} in ('owner','admin','member'))`,
     ),
   ],
 );

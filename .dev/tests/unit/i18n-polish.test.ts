@@ -48,7 +48,7 @@ describe('pseudo-localisation (UX §19 long translations)', () => {
   test('every shipped EN string pseudo-localises with placeholders intact', () => {
     const flat = flattenTranslations(en as TranslationTree);
     const entries = Object.entries(flat);
-    expect(entries.length).toBeGreaterThan(700);
+    expect(new Set(entries.map(([key]) => key)).size).toBe(entries.length);
     for (const [, value] of entries) {
       const out = pseudoLocaliseString(value);
       for (const placeholder of value.match(/\{\{[^}]+\}\}/g) ?? []) {

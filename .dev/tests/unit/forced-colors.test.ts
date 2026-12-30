@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseCss } from '../../scripts/css-rules';
 
 const root = path.join(import.meta.dir, '../../..');
-const css = readFileSync(path.join(root, 'packages/client/src/forced-colors.css'), 'utf8');
-const indexCss =
+const sheet = parseCss(
+  readFileSync(path.join(root, 'packages/client/src/forced-colors.css'), 'utf8'),
+);
+const theme = parseCss(
   readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8') +
-  readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8');
+    readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8'),
+);
 const entry = readFileSync(path.join(root, 'packages/client/src/index.tsx'), 'utf8');
 
 const SYSTEM =
@@ -20,12 +24,15 @@ describe('forced-colors completeness (UX §8)', () => {
   });
 
   test('every mapped var exists in the theme CSS and maps to a system value', () => {
-    const mappings = [...css.matchAll(/^\s+(--[a-z0-9-]+):\s*([^;]+);/gm)];
-    expect(mappings.length).toBeGreaterThan(80);
-    for (const [, name, value] of mappings) {
-      expect(indexCss, `${name} must be a real theme var`).toContain(`${name}:`);
-      expect(value!.trim(), `${name} must map to a system colour`).toMatch(SYSTEM);
-    }
+    expect(sheet.contexts).toEqual(new Set(['@media (forced-colors: active)']));
+    const mappings = sheet.rules.flatMap((rule) =>
+      Object.entries(rule.declarations).filter(([name]) => name.startsWith('--')),
+    );
+    expect(mappings.length).toBe(112);
+    const offenders = mappings
+      .filter(([name, value]) => !theme.customProperties.has(name) || !SYSTEM.test(value))
+      .map(([name, value]) => `${name}: ${value}`);
+    expect(offenders).toEqual([]);
   });
 
   test('core surfaces and state cues are covered', () => {
@@ -39,12 +46,11 @@ describe('forced-colors completeness (UX §8)', () => {
       '--destructive',
       '--selection-background',
     ]) {
-      expect(css).toContain(`${name}:`);
+      expect(sheet.customProperties.has(name), name).toBe(true);
     }
     // Focus/selection/disabled survive colour forcing without colour alone.
-    expect(css).toContain(':focus-visible');
-    expect(css).toContain('outline: 2px solid Highlight');
-    expect(css).toContain('::selection');
-    expect(css).toContain('color: GrayText');
+    expect(sheet.declaration(':focus-visible', 'outline')).toBe('2px solid Highlight');
+    expect(sheet.declaration('::selection', 'background')).toBe('Highlight');
+    expect(sheet.declaration(':disabled', 'color')).toBe('GrayText');
   });
 });

@@ -108,7 +108,7 @@ describe('kicad view3d', () => {
     expect(measure3d([0, 0, 0], [3, 4, 0]).distance).toBe(5);
     const gltf = JSON.parse(exportGltf(board()));
     expect(gltf.asset.version).toBe('2.0');
-    expect(gltf.nodes.length).toBeGreaterThan(5);
+    expect(gltf.nodes.length).toBe(11);
     expect(gltf.buffers[0].uri).toStartWith('data:application/octet-stream;base64,');
     const substrate = gltf.nodes.find((n: { name: string }) => n.name === 'substrate');
     expect(substrate.scale[0]).toBeCloseTo(0.05);
