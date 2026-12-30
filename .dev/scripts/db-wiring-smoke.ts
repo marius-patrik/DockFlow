@@ -103,7 +103,11 @@ import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/ser
 import { syncNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
-import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
+import {
+  replaceSearchChunks,
+  SEARCH_EMBEDDING_DIMENSIONS,
+  searchProjection,
+} from '../../packages/server/src/search-projection';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
 import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
@@ -749,6 +753,51 @@ try {
     userId,
     entityType: 'document',
     entityId: `untitled:${suffix}`,
+    title: '',
+    body: '',
+  });
+  // Hybrid RRF fusion (row 26): a semantic-only chunk (no lexical or
+  // fuzzy match) fuses into the same ranked list via its embedding,
+  // and the fixed-dimension CHECK refuses a short embedding.
+  const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
+    i === 3 ? 1 : 0,
+  );
+  await replaceSearchChunks(db as never, {
+    userId,
+    entityType: 'document',
+    entityId: `semantic:${suffix}`,
+    title: 'Unrelated heading',
+    body: 'words that share nothing with the probe',
+    embeddings: [probeEmbedding],
+    embeddingModel: 'db-wiring-probe',
+  });
+  const hybridHits = await searchProjection(db as never, userId, suffix, {
+    queryEmbedding: probeEmbedding,
+    embeddingModel: 'db-wiring-probe',
+  });
+  const semanticHit = hybridHits.find((hit) => hit.entityId === `semantic:${suffix}`);
+  check(
+    'hybrid RRF search fuses a semantic-only hit with cosine score',
+    semanticHit !== undefined &&
+      semanticHit.scores.semantic !== null &&
+      semanticHit.scores.semantic > 0.99 &&
+      semanticHit.scores.lexical === null,
+    JSON.stringify(semanticHit?.scores ?? null),
+  );
+  let dimensionRefused = false;
+  try {
+    await db.execute(
+      sql`insert into search_chunks (user_id, entity_type, entity_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, 'document', ${`bad-dim:${suffix}`}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+    );
+  } catch {
+    dimensionRefused = true;
+  }
+  check('embedding dimension CHECK refuses a short vector', dimensionRefused);
+  await replaceSearchChunks(db as never, {
+    userId,
+    entityType: 'document',
+    entityId: `semantic:${suffix}`,
     title: '',
     body: '',
   });

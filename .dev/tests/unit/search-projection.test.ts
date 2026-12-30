@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { searchChunks } from '../../../packages/client/src/db/search-schema';
+import { SEARCH_EMBEDDING_HNSW_SQL } from '../../../packages/server/src/db/search-embedding-sql';
 import {
   chunkSearchBody,
   deleteSearchChunks,
+  reciprocalRankFusion,
   replaceSearchChunks,
   SEARCH_CHUNK_CHARS,
+  SEARCH_EMBEDDING_DIMENSIONS,
   searchProjection,
+  validateSearchEmbedding,
 } from '../../../packages/server/src/search-projection';
 
 describe('search projection schema', () => {
@@ -26,6 +30,13 @@ describe('search projection schema', () => {
     expect(config.checks.map((check) => check.name)).toContain(
       'search_chunks_chunk_index_nonnegative',
     );
+    expect(config.checks.map((check) => check.name)).toContain('search_chunks_embedding_dimension');
+    expect(config.checks.map((check) => check.name)).toContain(
+      'search_chunks_embedding_model_pair',
+    );
+    const columnNames = config.columns.map((column) => column.name);
+    expect(columnNames).toContain('embedding');
+    expect(columnNames).toContain('embedding_model');
     const vector = config.columns.find((column) => column.name === 'search_vector');
     expect(vector?.generated?.type).toBe('always');
   });
@@ -90,6 +101,8 @@ describe('replaceSearchChunks', () => {
     expect(Object.keys(inserted[0]!).sort()).toEqual([
       'body',
       'chunkIndex',
+      'embedding',
+      'embeddingModel',
       'entityId',
       'entityType',
       'nodeId',
@@ -118,7 +131,15 @@ describe('searchProjection', () => {
       }),
     };
     expect(await searchProjection(db, 'u1', 'hello')).toEqual([
-      { entityType: 'document', entityId: 'd1', nodeId: null, title: 'T', snippet: 's', rank: 0.5 },
+      {
+        entityType: 'document',
+        entityId: 'd1',
+        nodeId: null,
+        title: 'T',
+        snippet: 's',
+        rank: 0.5,
+        scores: { lexical: null, fuzzy: null, semantic: null },
+      },
     ]);
     await expect(searchProjection(db, '', 'hello')).rejects.toThrow('userId');
     await expect(searchProjection(db, 'u1', ' ')).rejects.toThrow('query');
@@ -179,6 +200,9 @@ describe('searchProjection fused ranking options', () => {
             title: 'Quarterly notes',
             snippet: 'quarterly',
             rank: 1.25,
+            lexical_score: 0.6,
+            fuzzy_score: null,
+            semantic_score: 0.9,
           },
         ],
       }),
@@ -191,10 +215,117 @@ describe('searchProjection fused ranking options', () => {
         title: 'Quarterly notes',
         snippet: 'quarterly',
         rank: 1.25,
+        scores: { lexical: 0.6, fuzzy: null, semantic: 0.9 },
       },
     ]);
     await expect(searchProjection(db, 'u1', 'x', { fuzzyThreshold: 1.5 })).rejects.toThrow(
       'fuzzyThreshold',
     );
+  });
+});
+
+describe('hybrid search fusion (row 26)', () => {
+  const embedding = (hot: number): number[] =>
+    Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) => (i === hot ? 1 : 0));
+
+  test('reciprocalRankFusion sums 1/(k+rank) across lists', () => {
+    expect(reciprocalRankFusion([1, 1, 1])).toBeCloseTo(3 / 61);
+    expect(reciprocalRankFusion([1, null, 2], 60)).toBeCloseTo(1 / 61 + 1 / 62);
+    expect(reciprocalRankFusion([null, undefined])).toBe(0);
+    // Consensus across lists beats a single-list hit; within one
+    // list, better rank always scores higher.
+    expect(reciprocalRankFusion([10, 10])).toBeGreaterThan(reciprocalRankFusion([1]));
+    expect(reciprocalRankFusion([1])).toBeGreaterThan(reciprocalRankFusion([2]));
+    expect(() => reciprocalRankFusion([0])).toThrow('rank');
+    expect(() => reciprocalRankFusion([1], 0)).toThrow('rrfK');
+  });
+
+  test('validateSearchEmbedding enforces fixed dimension and finite values', () => {
+    expect(validateSearchEmbedding(embedding(3))).toHaveLength(SEARCH_EMBEDDING_DIMENSIONS);
+    expect(() => validateSearchEmbedding([1, 2, 3])).toThrow('384 dimensions');
+    expect(() => validateSearchEmbedding(embedding(0).map(() => 0))).toThrow('zero vector');
+    const nan = embedding(0);
+    nan[5] = Number.NaN;
+    expect(() => validateSearchEmbedding(nan)).toThrow('finite');
+  });
+
+  test('writer stamps embeddings with their model and refuses misalignment', async () => {
+    let inserted: Array<Record<string, unknown>> = [];
+    const tx = {
+      delete: () => ({ where: async () => {} }),
+      insert: () => ({
+        values: async (rows: Array<Record<string, unknown>>) => {
+          inserted = rows;
+        },
+      }),
+    };
+    await replaceSearchChunks(tx, {
+      userId: 'u1',
+      entityType: 'document',
+      entityId: 'd1',
+      title: 'Notes',
+      body: 'semantic body',
+      embeddings: [embedding(7)],
+      embeddingModel: 'test-embed-v1',
+    });
+    expect(inserted[0]?.embeddingModel).toBe('test-embed-v1');
+    expect(inserted[0]?.embedding).toEqual(embedding(7));
+    await expect(
+      replaceSearchChunks(tx, {
+        userId: 'u1',
+        entityType: 'document',
+        entityId: 'd1',
+        title: 'Notes',
+        body: 'semantic body',
+        embeddings: [embedding(7), null],
+        embeddingModel: 'test-embed-v1',
+      }),
+    ).rejects.toThrow('align with chunks');
+    await expect(
+      replaceSearchChunks(tx, {
+        userId: 'u1',
+        entityType: 'document',
+        entityId: 'd1',
+        title: 'Notes',
+        body: 'semantic body',
+        embeddings: [embedding(7)],
+      }),
+    ).rejects.toThrow('embeddingModel is required');
+  });
+
+  test('query validates embedding/model pairing, rrfK and semantic threshold', async () => {
+    const db = { execute: async () => ({ rows: [] }) };
+    await expect(
+      searchProjection(db, 'u1', 'hello', { queryEmbedding: embedding(1) }),
+    ).rejects.toThrow('embeddingModel is required');
+    await expect(
+      searchProjection(db, 'u1', 'hello', {
+        queryEmbedding: [1, 2],
+        embeddingModel: 'test-embed-v1',
+      }),
+    ).rejects.toThrow('384 dimensions');
+    await expect(searchProjection(db, 'u1', 'hello', { rrfK: 0 })).rejects.toThrow('rrfK');
+    await expect(searchProjection(db, 'u1', 'hello', { semanticThreshold: 2 })).rejects.toThrow(
+      'semanticThreshold',
+    );
+    expect(
+      await searchProjection(db, 'u1', 'hello', {
+        queryEmbedding: embedding(1),
+        embeddingModel: 'test-embed-v1',
+      }),
+    ).toEqual([]);
+  });
+
+  test('migration 0053 carries the pgvector HNSW block verbatim', async () => {
+    const migration = await Bun.file(
+      new URL(
+        '../../../packages/server/src/db/migrations/0053_search_embedding_rrf.sql',
+        import.meta.url,
+      ),
+    ).text();
+    expect(migration).toContain(SEARCH_EMBEDDING_HNSW_SQL.trim());
+    expect(migration).toContain('maintenance_work_mem');
+    expect(migration).toContain('vector_cosine_ops');
+    expect(migration).toContain('cardinality("search_chunks"."embedding") = 384');
   });
 });
