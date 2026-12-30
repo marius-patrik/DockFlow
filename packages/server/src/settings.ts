@@ -34,6 +34,7 @@ import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builti
 import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-extension-statusbar';
 import { planExtensionTreeView } from '@dockflow/client/lib/vscode-extension-tree-view';
 import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
+import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -263,44 +264,39 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension Input Box (parity §1/§14, PLAN row 49):
-   * normalise raw showInputBox options, apply value/selection/
-   * button/focus/accept/hide operations, and project the surface
-   * with validation state. Pure computation; nothing is rendered
-   * or persisted.
+   * VS Code extension Progress (parity §1/§14, PLAN row 49):
+   * normalise raw withProgress options per task, replay
+   * report/cancel/complete/fail operations, and project each task
+   * plus the per-location aggregates. Pure computation; nothing is
+   * rendered or persisted.
    */
-  extensionsInputBox: protectedProcedure
+  extensionsProgress: protectedProcedure
     .input(
       z.object({
-        options: z.unknown().optional(),
-        operations: z
+        tasks: z
           .array(
             z.object({
-              type: z.enum([
-                'setValue',
-                'setSelection',
-                'setEnabled',
-                'setBusy',
-                'triggerButton',
-                'focusOut',
-                'accept',
-                'hide',
-              ]),
-              value: z.string().max(10000).optional(),
-              selection: z.tuple([z.number().int(), z.number().int()]).optional(),
-              enabled: z.boolean().optional(),
-              busy: z.boolean().optional(),
-              id: z.string().max(500).optional(),
+              id: z.string().max(500),
+              options: z.unknown().optional(),
+              operations: z
+                .array(
+                  z.object({
+                    type: z.enum(['report', 'requestCancel', 'complete', 'fail']),
+                    message: z.string().max(2000).optional(),
+                    increment: z.number().optional(),
+                  }),
+                )
+                .max(10000)
+                .optional(),
             }),
           )
-          .max(10000)
+          .max(100)
           .optional(),
       }),
     )
     .mutation(({ input }) =>
-      planInputBox({
-        options: input.options,
-        operations: input.operations as Parameters<typeof planInputBox>[0]['operations'],
+      planProgress({
+        tasks: input.tasks as Parameters<typeof planProgress>[0]['tasks'],
       }),
     ),
 });
