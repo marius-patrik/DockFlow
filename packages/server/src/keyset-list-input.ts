@@ -15,5 +15,3 @@ export const keysetListInput = z
     limit: z.number().int().min(1).max(KEYSET_PAGE_MAX).optional(),
   })
   .optional();
-
-type KeysetListInput = z.infer<typeof keysetListInput>;

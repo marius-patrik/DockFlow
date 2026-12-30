@@ -1,4 +1,4 @@
-import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Data > What-If Analysis, Consolidate and Flash Fill (slice 20,

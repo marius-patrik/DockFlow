@@ -17,7 +17,7 @@ import { shellQuote } from './shell-quote';
 export const IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
 export const MAX_READ = 1024 * 1024;
 
-async function remoteList(host: HostInfo, inputPath: string) {
+async function _remoteList(host: HostInfo, inputPath: string) {
   const rel = validateRemoteRel(inputPath);
   const dir = remotePathExpr(host, rel);
   const out = await remoteExec(
@@ -82,7 +82,7 @@ async function remoteWriteBytes(host: HostInfo, rel: string, base64: string, exc
   );
 }
 
-async function remoteWrite(
+async function _remoteWrite(
   host: HostInfo,
   inputPath: string,
   content: string,
@@ -103,7 +103,7 @@ async function remoteWrite(
   return { path: rel, bytes: bytes.length };
 }
 
-async function remoteCreate(host: HostInfo, inputPath: string, type: 'file' | 'directory') {
+async function _remoteCreate(host: HostInfo, inputPath: string, type: 'file' | 'directory') {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Cannot create the root' });
   const target = remotePathExpr(host, rel);
@@ -117,7 +117,7 @@ async function remoteCreate(host: HostInfo, inputPath: string, type: 'file' | 'd
   return { path: rel };
 }
 
-async function remoteRename(host: HostInfo, fromInput: string, toInput: string) {
+async function _remoteRename(host: HostInfo, fromInput: string, toInput: string) {
   const from = validateRemoteRel(fromInput);
   const to = validateRemoteRel(toInput);
   if (!from || !to) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot rename the root' });
@@ -130,7 +130,7 @@ async function remoteRename(host: HostInfo, fromInput: string, toInput: string) 
   return { path: to };
 }
 
-async function remoteDelete(host: HostInfo, inputPath: string) {
+async function _remoteDelete(host: HostInfo, inputPath: string) {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot delete the root' });
   await remoteExec(
@@ -140,7 +140,7 @@ async function remoteDelete(host: HostInfo, inputPath: string) {
   return { path: rel };
 }
 
-async function remoteCopy(host: HostInfo, fromInput: string, toInput: string) {
+async function _remoteCopy(host: HostInfo, fromInput: string, toInput: string) {
   const from = validateRemoteRel(fromInput);
   const to = validateRemoteRel(toInput);
   if (!from || !to) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot copy the root' });
@@ -154,12 +154,7 @@ async function remoteCopy(host: HostInfo, fromInput: string, toInput: string) {
   return { path: to };
 }
 
-async function remoteUpload(
-  host: HostInfo,
-  inputPath: string,
-  base64: string,
-  bytes: number,
-) {
+async function _remoteUpload(host: HostInfo, inputPath: string, base64: string, bytes: number) {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Cannot upload to the root' });
   await remoteWriteBytes(host, rel, base64, true);
@@ -168,7 +163,7 @@ async function remoteUpload(
 
 export type RemoteSearchResult = SearchMatchResult;
 
-async function remoteSearch(
+async function _remoteSearch(
   host: HostInfo,
   query: string,
   options: WorkspaceSearchOptions = {},

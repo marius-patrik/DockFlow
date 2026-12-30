@@ -9,8 +9,8 @@
  * bounding-box handles). Pure shared client/server; coordinates are
  * points, y-down. No profile special cases.
  */
-import { type SnapResult } from './drawing';
-import { type Subpath, type Vec, type WidthPoint } from './model';
+import type { SnapResult } from './drawing';
+import type { Subpath, Vec, WidthPoint } from './model';
 
 export interface Segment {
   a: Vec;

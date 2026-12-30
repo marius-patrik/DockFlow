@@ -4,7 +4,7 @@
 import { getSettingsValues } from '@/lib/get-settings-values';
 import { subscribeSettings } from '@/lib/subscribe-settings';
 import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
-import { type WindowMode, type WindowRect } from '@/lib/window-manager/window-types';
+import type { WindowMode, WindowRect } from '@/lib/window-manager/window-types';
 import { applyTilingLayout } from './apply-tiling-layout';
 import { windowsMeta } from './set-windows-meta';
 

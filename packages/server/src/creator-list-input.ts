@@ -15,5 +15,3 @@ export const creatorListInput = z
     limit: z.number().int().min(1).max(CREATOR_PAGE_MAX).optional(),
   })
   .optional();
-
-type CreatorListInput = z.infer<typeof creatorListInput>;
