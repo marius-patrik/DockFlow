@@ -21,6 +21,7 @@ import {
   type BrushDef,
   normalizeDocument,
 } from '@dockflow/client/lib/illustrator/model';
+import { applyRasterize, planRasterize } from '@dockflow/client/lib/illustrator/rasterize-object';
 import {
   applySymbolismTool,
   breakSymbolLink,
@@ -356,37 +357,57 @@ export const illustratorObjectProcedures = {
       );
       return preview;
     }),
-  expandArtwork: protectedProcedure
+  /** Rasterize object command (§6/§17): plan, then apply rendered pixels. */
+  rasterizePlan: protectedProcedure
     .input(
       z.object({
         document: documentInput,
         ids: z.array(z.string().max(200)).min(1).max(512),
-        pattern: z.boolean().optional(),
-        brush: z.boolean().optional(),
-        symbol: z.boolean().optional(),
-        liveEffect: z.boolean().optional(),
+        resolutionPpi: z.number(),
+        colorModel: z.enum(['rgb', 'cmyk', 'grayscale', 'bitmap']),
+        background: z.enum(['transparent', 'white', 'black']),
+        antiAlias: z.enum(['none', 'art', 'type']),
+        paddingPt: z.number().optional(),
+        createClippingMask: z.boolean().optional(),
       }),
     )
     .mutation(async ({ input }) =>
-      expandArtwork(
+      planRasterize(normalizeDocument(input.document), input.ids, {
+        resolutionPpi: input.resolutionPpi,
+        colorModel: input.colorModel,
+        background: input.background,
+        antiAlias: input.antiAlias,
+        paddingPt: input.paddingPt,
+        createClippingMask: input.createClippingMask,
+      }),
+    ),
+  rasterizeApply: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).min(1).max(512),
+        resolutionPpi: z.number(),
+        colorModel: z.enum(['rgb', 'cmyk', 'grayscale', 'bitmap']),
+        background: z.enum(['transparent', 'white', 'black']),
+        antiAlias: z.enum(['none', 'art', 'type']),
+        paddingPt: z.number().optional(),
+        createClippingMask: z.boolean().optional(),
+        renderedSrc: z.string().max(64_000_000).optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      applyRasterize(
         normalizeDocument(input.document),
         input.ids,
-        omitUndefined({
-          pattern: input.pattern,
-          brush: input.brush,
-          symbol: input.symbol,
-          liveEffect: input.liveEffect,
-        }),
+        {
+          resolutionPpi: input.resolutionPpi,
+          colorModel: input.colorModel,
+          background: input.background,
+          antiAlias: input.antiAlias,
+          paddingPt: input.paddingPt,
+          createClippingMask: input.createClippingMask,
+        },
+        input.renderedSrc,
       ),
     ),
-  flattenTransparency: protectedProcedure
-  .input(
-    z.object({
-      document: documentInput,
-      preset: z.enum(['high', 'medium', 'low']).default('high'),
-    }),
-  )
-  .mutation(async ({ input }) => ({
-    document: flattenTransparency(normalizeDocument(input.document), input.preset),
-  })),
 };
