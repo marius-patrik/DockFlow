@@ -418,6 +418,6 @@ export function mailingsCatalogue() {
       'set-bookmark',
       'skip-record-if',
     ],
-    statusOnly: ['send-email', 'print', 'docx-mergefield-roundtrip', 'contacts-source'],
+    statusOnly: ['send-email', 'print', 'contacts-source'],
   };
 }

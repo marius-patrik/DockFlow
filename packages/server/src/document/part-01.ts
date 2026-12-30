@@ -113,6 +113,12 @@ import {
   removeMergeData,
   reopenMergeDocument,
 } from '@dockflow/client/lib/document/mailings-data-source';
+import {
+  docxMergeFieldCatalogue,
+  docxXmlToSegments,
+  mailingsDocxRoundTrip,
+  templateToDocxXml,
+} from '@dockflow/client/lib/document/mailings-docx-fields';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -172,6 +178,30 @@ export const documentProceduresPart01 = {
   /** Mailings §8 (.agents/notes/requirements/document-mailings.md), server-side merge. */
   mailings: t.router({
     catalogue: protectedProcedure.query(() => mailingsCatalogue()),
+    docxFieldCatalogue: protectedProcedure.query(() => docxMergeFieldCatalogue()),
+    templateToDocx: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          record: z.record(z.string(), z.string()).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        templateToDocxXml(input.template, omitUndefined({ record: input.record })),
+      ),
+    docxToTemplate: protectedProcedure
+      .input(z.object({ xml: z.string().max(2_000_000) }))
+      .mutation(({ input }) => docxXmlToSegments(input.xml)),
+    docxRoundTrip: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          record: z.record(z.string(), z.string()).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        mailingsDocxRoundTrip(input.template, omitUndefined({ record: input.record })),
+      ),
     parseRecipients: protectedProcedure
       .input(z.object({ text: z.string().max(2_000_000) }))
       .mutation(({ input }) => parseRecipientText(input.text)),
