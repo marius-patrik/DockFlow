@@ -128,6 +128,9 @@ export const GATED_SCOPES: string[] = [
   'packages/client/src/components/shell-elements/',
   'packages/client/src/components/slide/',
   'packages/client/src/components/source-control/',
+  'packages/client/src/components/cad/',
+  'packages/client/src/components/sheet/',
+  'packages/client/src/components/video/',
 ];
 
 const EXCLUDED = [

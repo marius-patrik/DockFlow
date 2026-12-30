@@ -1,8 +1,10 @@
 /** Part 1 of 2 — split from ../sheet-styles-section.tsx; entry re-exports all parts. */
+
 import { type CSSProperties, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetFormatPatch } from '@/lib/sheet-format';
 import type { SheetCellStyle, SheetWorkbook } from '@/lib/sheet-model';
 import {
@@ -226,17 +228,20 @@ export function SheetStylesSection(props: Props) {
   ) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        after?.(result);
-        toast.add({ type: 'success', title: t('sheet.styles.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet styles action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          after?.(result);
+          toast.add({ type: 'success', title: t('sheet.styles.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
 
   const select = (style: CellStyleEntry) => {

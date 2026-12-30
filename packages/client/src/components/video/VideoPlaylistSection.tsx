@@ -17,6 +17,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -259,7 +260,10 @@ export function VideoPlaylistSection(props: {
     if (activeId === null) return;
     const result = await queryClient
       .fetchQuery(trpc.video.playlistExport.queryOptions({ id: activeId, format }))
-      .catch(() => null);
+      .catch((error) => {
+        reportCaughtError('export video playlist', error);
+        return null;
+      });
     if (result) download(`${result.name}.${format}`, result.text);
   };
 
@@ -745,7 +749,10 @@ export function VideoPlaylistSection(props: {
           onClick={async () => {
             const result = await queryClient
               .fetchQuery(trpc.video.bookmarkExport.queryOptions({}))
-              .catch(() => null);
+              .catch((error) => {
+                reportCaughtError('export video bookmarks', error);
+                return null;
+              });
             if (result) download('video-bookmarks.json', result.text);
           }}
         >

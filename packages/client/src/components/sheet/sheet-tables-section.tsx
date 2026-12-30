@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import { BUILTIN_TABLE_STYLES } from '@/lib/sheet-styles';
 import { listTables, type TableInfo, type TableTotalFunction } from '@/lib/sheet-tables';
@@ -89,17 +90,20 @@ export function SheetTablesSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Result, done?: (wb: SheetWorkbook) => void) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        done?.(result.workbook);
-        toast.add({ type: 'success', title: t('sheet.tables.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet tables action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          done?.(result.workbook);
+          toast.add({ type: 'success', title: t('sheet.tables.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
 
   const optionToggles: { key: keyof TableInfo['options']; label: string }[] = [

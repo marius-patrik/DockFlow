@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { useTRPC } from '@/lib/trpc';
 import {
   normalizeOpenWithOptions,
@@ -88,7 +89,10 @@ export function VideoOpenSection({
     });
 
   const inspectFile = async (path: string) => {
-    const result = await inspect.mutateAsync({ path }).catch(() => null);
+    const result = await inspect.mutateAsync({ path }).catch((error) => {
+      reportCaughtError('inspect video file', error);
+      return null;
+    });
     if (result && result.state !== 'ok') toast.add({ title: result.message });
     return result;
   };
