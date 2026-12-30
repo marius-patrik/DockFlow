@@ -22,6 +22,7 @@
  * Extension ids are case-insensitive (`publisher.name`) and
  * normalise to lowercase.
  */
+import { omitUndefined } from './omit-undefined';
 
 import { omitUndefined } from './omit-undefined';
 

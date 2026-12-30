@@ -157,7 +157,11 @@ function tableFromRows(fields: string[], rows: string[][], issues: string[]): Re
  */
 export function recipientTableFromGrid(
   grid: unknown,
-  options: { headerRow?: boolean; format?: ExistingListFormat; sourceName?: string } = {},
+  options: {
+    headerRow?: boolean | undefined;
+    format?: ExistingListFormat | undefined;
+    sourceName?: string | undefined;
+  } = {},
 ): SourceConversion {
   const format = options.format ?? 'excel';
   const sourceName = options.sourceName ?? null;
@@ -263,7 +267,7 @@ function selectPart(
  */
 export function recipientTableFromWorkbook(
   workbook: unknown,
-  options: { sheet?: string | number; headerRow?: boolean } = {},
+  options: { sheet?: string | number | undefined; headerRow?: boolean | undefined } = {},
 ): SourceConversion {
   const parts = namedParts(workbook, ['sheets', 'worksheets']);
   if (parts.length === 0 && Array.isArray(workbook))
@@ -287,7 +291,7 @@ const DROPPED_ACCESS_TYPES = new Set(['attachment', 'ole', 'binary', 'image']);
  */
 export function recipientTableFromAccess(
   database: unknown,
-  options: { table?: string | number } = {},
+  options: { table?: string | number | undefined } = {},
 ): SourceConversion {
   let parts = namedParts(database, ['tables', 'queries', 'views']);
   if (parts.length === 0 && isRecord(database) && Array.isArray(database.rows))
@@ -497,10 +501,10 @@ export function outlookContactsToRecipientTable(contacts: unknown): SourceConver
 }
 
 export interface ExistingListSourceInput {
-  fileName?: string;
-  format?: ExistingListFormat;
+  fileName?: string | undefined;
+  format?: ExistingListFormat | undefined;
   /** CSV/TSV text. */
-  text?: string;
+  text?: string | undefined;
   /** Decoded Excel workbook payload. */
   workbook?: unknown;
   /** Decoded Access database payload. */
@@ -509,9 +513,9 @@ export interface ExistingListSourceInput {
   payload?: unknown;
   /** Outlook/Graph contacts. */
   contacts?: unknown;
-  sheet?: string | number;
-  table?: string | number;
-  headerRow?: boolean;
+  sheet?: string | number | undefined;
+  table?: string | number | undefined;
+  headerRow?: boolean | undefined;
 }
 
 /**
