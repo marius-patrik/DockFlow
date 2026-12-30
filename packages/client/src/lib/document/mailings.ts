@@ -304,18 +304,80 @@ export interface MergeResult {
   issues: RecipientIssue[];
 }
 
+interface MergeSegment {
+  text: string;
+  /** Advance to the next included record before this segment; a field
+   * condition (NextRecordIf) is tested against the current record. */
+  advance: { field: string; value: string } | 'always' | null;
+}
+
+const NEXT_RECORD = /\{\{Next\s?Record(?:If\s+([^}=]+)=([^}]*))?\}\}|«Next\s?Record»/g;
+
+/** Split a template on {{NextRecord}} / {{NextRecordIf Field=value}} /
+ * «Next Record» rule tokens, keeping each advance condition. */
+function mergeSegments(template: string): MergeSegment[] {
+  const segments: MergeSegment[] = [];
+  let advance: MergeSegment['advance'] = null;
+  let last = 0;
+  for (const match of template.matchAll(NEXT_RECORD)) {
+    segments.push({ text: template.slice(last, match.index), advance });
+    advance =
+      match[1] === undefined
+        ? 'always'
+        : { field: match[1].trim(), value: (match[2] ?? '').trim() };
+    last = match.index + match[0].length;
+  }
+  segments.push({ text: template.slice(last), advance });
+  return segments;
+}
+
+/**
+ * Merge the template over every included record. A NextRecord rule
+ * advances to the next included record mid-document, so the fields
+ * after it read that record and the outer pass continues after the
+ * last consumed record (directory/label style, no repeats). Advancing
+ * past the final record renders the remaining fields blank. A SkipIf
+ * matching the document's first record skips that record without
+ * consuming the records a later segment would have read.
+ */
 export function runMerge(template: string, table: RecipientTable): MergeResult {
   const mapping = matchFields(table.fields);
+  const segments = mergeSegments(template);
+  const included = table.records.flatMap((_, index) => (table.included[index] ? [index] : []));
   const documents: MergeResult['documents'] = [];
   const skipped: number[] = [];
-  let recordNumber = 0;
-  table.records.forEach((record, index) => {
-    if (!table.included[index]) return;
-    recordNumber++;
-    const text = renderMerge(template, record, { mapping, recordNumber });
-    if (text === null) skipped.push(index);
-    else documents.push({ index, text });
-  });
+  let cursor = 0;
+  while (cursor < included.length) {
+    const index = included[cursor] as number;
+    cursor++;
+    let record: Record<string, string> = table.records[index] as Record<string, string>;
+    let recordNumber = cursor;
+    const parts: string[] = [];
+    let skipDocument = false;
+    for (const [position, segment] of segments.entries()) {
+      if (
+        segment.advance === 'always' ||
+        (segment.advance !== null &&
+          fold(record[segment.advance.field] ?? '') === fold(segment.advance.value))
+      ) {
+        recordNumber++;
+        const next = included[cursor];
+        if (next === undefined) record = {};
+        else {
+          cursor++;
+          record = table.records[next] as Record<string, string>;
+        }
+      }
+      const text = renderMerge(segment.text, record, { mapping, recordNumber });
+      if (text === null && position === 0) {
+        skipDocument = true;
+        break;
+      }
+      parts.push(text ?? '');
+    }
+    if (skipDocument) skipped.push(index);
+    else documents.push({ index, text: parts.join('') });
+  }
   return { documents, skipped, issues: validateRecipients(table) };
 }
 
