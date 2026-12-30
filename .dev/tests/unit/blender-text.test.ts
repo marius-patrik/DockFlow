@@ -43,6 +43,39 @@ describe('blender text evaluation', () => {
     expect(stats.looseVertices).toBe(0);
   });
 
+  test('stem glyph with collinear diagonal vertices extrudes manifold', () => {
+    // DejaVu Sans "k" outline: the inner stem edge x=0.1812 carries
+    // vertices at y=0, 0.2671, 0.311 and 0.7598, so cap diagonals
+    // along that line pass through other contour vertices. Clipping
+    // such an ear leaves cap holes and non-manifold edges.
+    const stem: ShapedTextGlyph = {
+      advance: 0.65,
+      subpaths: [
+        {
+          closed: true,
+          anchors: [
+            [0.0908, 0.7598],
+            [0.0908, 0],
+            [0.1812, 0],
+            [0.1812, 0.2671],
+            [0.459, 0],
+            [0.5762, 0],
+            [0.2739, 0.291],
+            [0.564, 0.5469],
+            [0.4492, 0.5469],
+            [0.1812, 0.311],
+            [0.1812, 0.7598],
+          ].map(([x, y]) => ({ point: { x: x as number, y: y as number } })),
+        },
+      ],
+    };
+    const mesh = evaluateTextMesh(text({ extrudeDepth: 0.1, bevelDepth: 0.01 }), lines([stem]));
+    const stats = meshStatistics(mesh);
+    expect(stats.nonManifoldEdges).toBe(0);
+    expect(stats.looseVertices).toBe(0);
+    expect(stats.volume).toBeGreaterThan(0);
+  });
+
   test('flat fill modes control caps', () => {
     expect(evaluateTextMesh(text(), lines([ring])).faces.length).toBe(8);
     expect(
