@@ -477,7 +477,7 @@ export interface VectorProcedureTypesPart02 {
               hyperlink?: string | undefined;
               layerId?: string | undefined;
               glyphSubpaths: import('../../functions/illustrator/model').Subpath[];
-              overflowText: string | undefined;
+              overflowText?: string | undefined;
             }
           | {
               kind: 'shape';
@@ -498,7 +498,7 @@ export interface VectorProcedureTypesPart02 {
               hyperlink?: string | undefined;
               layerId?: string | undefined;
               glyphSubpaths: import('../../functions/illustrator/model').Subpath[];
-              overflowText: string | undefined;
+              overflowText?: string | undefined;
             }
           | {
               kind: 'group';
@@ -531,7 +531,7 @@ export interface VectorProcedureTypesPart02 {
               hyperlink?: string | undefined;
               layerId?: string | undefined;
               glyphSubpaths: import('../../functions/illustrator/model').Subpath[];
-              overflowText: string | undefined;
+              overflowText?: string | undefined;
             }
           | {
               kind: 'symbol';
@@ -558,7 +558,7 @@ export interface VectorProcedureTypesPart02 {
               hyperlink?: string | undefined;
               layerId?: string | undefined;
               glyphSubpaths: import('../../functions/illustrator/model').Subpath[];
-              overflowText: string | undefined;
+              overflowText?: string | undefined;
             }
           | {
               kind: 'image';
@@ -592,7 +592,7 @@ export interface VectorProcedureTypesPart02 {
               hyperlink?: string | undefined;
               layerId?: string | undefined;
               glyphSubpaths: import('../../functions/illustrator/model').Subpath[];
-              overflowText: string | undefined;
+              overflowText?: string | undefined;
             }
         )[];
       };
@@ -1200,20 +1200,20 @@ export interface VectorProcedureTypesPart02 {
                   layerId?: string | undefined;
                 }
               | {
-                  kind: 'image' | undefined;
-                  id: string | undefined;
-                  name: string | undefined;
-                  x: number | undefined;
-                  y: number | undefined;
-                  width: number | undefined;
-                  height: number | undefined;
+                  kind?: 'image' | undefined;
+                  id?: string | undefined;
+                  name?: string | undefined;
+                  x?: number | undefined;
+                  y?: number | undefined;
+                  width?: number | undefined;
+                  height?: number | undefined;
                   src?: string | undefined;
                   linkPath?: string | undefined;
-                  embedded: boolean | undefined;
-                  naturalWidth: number | undefined;
-                  naturalHeight: number | undefined;
-                  colorSpace: string | undefined;
-                  format: string | undefined;
+                  embedded?: boolean | undefined;
+                  naturalWidth?: number | undefined;
+                  naturalHeight?: number | undefined;
+                  colorSpace?: string | undefined;
+                  format?: string | undefined;
                   crop?:
                     | {
                         top: number;
@@ -1226,8 +1226,8 @@ export interface VectorProcedureTypesPart02 {
                   appearance:
                     | import('../../functions/illustrator/model/part-01').Appearance
                     | undefined;
-                  visible: boolean | undefined;
-                  locked: boolean | undefined;
+                  visible?: boolean | undefined;
+                  locked?: boolean | undefined;
                   altText?: string | undefined;
                   decorative?: boolean | undefined;
                   hyperlink?: string | undefined;

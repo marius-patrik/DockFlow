@@ -39,9 +39,10 @@ export interface VectorQueryProcedure<Input, Output> {
 }
 
 export interface VectorMutationProcedure<Input, Output> {
-  mutationOptions: (
-    options?: UseMutationOptions<Output, Error, Input>,
-  ) => UseMutationOptions<Output, Error, Input>;
+  mutationOptions: (options?: {
+    onSuccess?: (data: Output, variables: Input) => unknown;
+    onError?: (error: { message: string }, variables: Input) => unknown;
+  }) => UseMutationOptions<Output, Error, Input>;
 }
 
 export type VectorTrpc = {
