@@ -36,3 +36,45 @@ describe('import boundaries: core zone', () => {
     ).toEqual([]);
   });
 });
+
+/** plugins/<name> (@dockflow/plugin-<name>, first: diagram) never
+ * imports client/server/db/lib or another plugin; apps may import
+ * plugin functions (multipackage plan dependency direction). */
+describe('import boundaries: plugin zone', () => {
+  const file = 'plugins/diagram/functions/diagram/example.ts';
+
+  test('plugin files are plugin zone, plugin specifiers resolve to it', () => {
+    expect(zoneOf(file)).toBe('plugin');
+    expect(
+      targetZone(
+        'plugins/diagram/components/FlowPanel/part-01.tsx',
+        '@dockflow/plugin-diagram/functions/diagram-model',
+      ),
+    ).toBe('plugin');
+  });
+
+  test('plugin importing client, lib, node or another plugin is a violation', () => {
+    expect(checkFile(file, "import { x } from '@/lib/settings';")).toHaveLength(1);
+    expect(checkFile(file, "import { x } from '@dockflow/client/lib/settings';")).toHaveLength(1);
+    expect(checkFile(file, "import { readFileSync } from 'node:fs';")).toHaveLength(1);
+    expect(
+      checkFile(file, "import { x } from '@dockflow/plugin-terminal/functions/example';"),
+    ).toHaveLength(1);
+    expect(
+      checkFile(file, "import { x } from '../../../terminal/functions/example';"),
+    ).toHaveLength(1);
+  });
+
+  test('plugin importing itself and client importing plugin functions is clean', () => {
+    expect(checkFile(file, "import { x } from './types';")).toEqual([]);
+    expect(
+      checkFile(file, "import { x } from '@dockflow/plugin-diagram/functions/diagram/types';"),
+    ).toEqual([]);
+    expect(
+      checkFile(
+        'plugins/diagram/components/FlowPanel/part-01.tsx',
+        "import { generateMermaid } from '@dockflow/plugin-diagram/functions/diagram-model';",
+      ),
+    ).toEqual([]);
+  });
+});

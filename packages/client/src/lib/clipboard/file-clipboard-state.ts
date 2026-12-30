@@ -1,7 +1,4 @@
-import type { FileClipboard } from './clipboard-types';
-
-/** Shared internal file-clipboard state. */
-export const fileClipboardState: { current: FileClipboard | null; listeners: Set<() => void> } = {
-  current: null,
-  listeners: new Set(),
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/file-clipboard-state' in new code. */
+export * from '@dockflow/lib/clipboard/file-clipboard-state';

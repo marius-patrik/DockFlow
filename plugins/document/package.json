@@ -1,0 +1,43 @@
+{
+  "name": "@dockflow/plugin-document",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/pdf/animated-icon": {
+      "types": "./components/pdf/animated-icon.tsx",
+      "default": "./components/pdf/animated-icon.tsx"
+    },
+    "./components/document-host/*": {
+      "types": "./components/document-host/*.ts",
+      "default": "./components/document-host/*.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "lucide-animated": "^1.0.5",
+    "lucide-react": "^1.96.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "zod": "^4.6.7"
+  }
+}

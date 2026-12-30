@@ -1,6 +1,4 @@
-import type { MotionPreference } from './resolve-motion-preference';
-
-/** Decorative/hover motion runs only at the full preference. */
-export function motionAllowsAnimation(preference: MotionPreference): boolean {
-  return preference === 'full';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/motion-preference/motion-allows-animation' in new code. */
+export * from '@dockflow/lib/motion-preference/motion-allows-animation';

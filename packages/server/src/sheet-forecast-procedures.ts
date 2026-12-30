@@ -1,4 +1,4 @@
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import { createForecastSheet, forecastPreview } from './sheet-forecast';

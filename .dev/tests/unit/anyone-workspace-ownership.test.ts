@@ -86,7 +86,6 @@ describe('per-user workspace data (TODO row 43)', () => {
     expect(config.indexes.map((index) => index.config.name).sort()).toEqual([
       'host_capability_grants_granted_by_idx',
       'host_capability_grants_unique_idx',
-      'host_capability_grants_user_idx',
     ]);
   });
 });

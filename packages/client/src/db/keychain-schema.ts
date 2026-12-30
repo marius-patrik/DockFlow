@@ -81,7 +81,6 @@ export const keychainItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('keychain_items_user_idx').on(table.userId),
     index('keychain_items_user_type_idx').on(table.userId, table.type),
     check(
       'keychain_items_type',

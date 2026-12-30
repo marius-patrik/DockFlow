@@ -54,6 +54,8 @@
   "dependencies": {
     "@dockflow/client": "workspace:*",
     "@dockflow/lib": "workspace:*",
+    "@dockflow/plugin-sheet": "workspace:*",
+    "@dockflow/plugin-diagram": "workspace:*",
     "@agentclientprotocol/sdk": "^2.16.1",
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@better-auth/passkey": "1.7.32",

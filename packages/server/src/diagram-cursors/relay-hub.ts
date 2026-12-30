@@ -17,7 +17,7 @@
  * socket; leave frames always pass.
  */
 
-import { parseDiagramCursorMessage } from '@dockflow/client/lib/diagram-cursors/parse-diagram-cursor-message';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
 
 export interface DiagramCursorSocketData {
   kind: 'diagram-cursors';

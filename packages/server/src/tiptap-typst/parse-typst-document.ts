@@ -6,7 +6,7 @@ import { normalizeTextObject } from '@dockflow/client/lib/document/insert-text';
 import { listFormatFromTypstSet } from '@dockflow/client/lib/document/list-format';
 import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
 import { normalizeSmartArt } from '@dockflow/client/lib/document/smartart';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { listNodeFromLines } from './list-node-from-lines';
 import { paragraphNode } from './paragraph-node';
 import { parseTypstInlines } from './parse-typst-inlines';

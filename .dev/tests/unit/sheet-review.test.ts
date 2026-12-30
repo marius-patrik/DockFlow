@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, sheetChartSchema } from '../../../packages/client/src/lib/sheet-model';
 import {
   addComment,
   addNote,
@@ -14,6 +13,7 @@ import {
   sortedComments,
   workbookStatistics,
 } from '../../../packages/server/src/sheet-review';
+import { blankWorkbook, sheetChartSchema } from '../../../plugins/sheet/functions/sheet-model';
 
 describe('sheet review (slice 22)', () => {
   test('threaded comment lifecycle with mentions and resolve/reopen on reply', () => {

@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { inlineToTypst } from './inline-to-typst';
 
 export function inlinesToTypst(node: TiptapNode, unsupported: Set<string>): string {

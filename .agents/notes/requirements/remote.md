@@ -1,7 +1,7 @@
 ---
 title: Remote requirements
 status: partial
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Remote
@@ -38,7 +38,10 @@ link and QR, and reaches their machines from the same tab.
   node respawns on the updated binary; system: the CLI's own updater).
 - SSH hosts section: list, active-host switch, add/edit/delete/test,
   import ssh config; a tailnet peer becomes an SSH host in one click,
-  and the host switcher menu gains "Open Remote…".
+  and the host switcher menu gains "Open Remote…". `hosts.list` pages
+  by keyset cursor on `(created_at, id)` (database.md §22, local host
+  on the first page only); the switcher and this panel page through
+  every host via `fetchAllHostPages`, gate `hosts-keyset.test.ts`.
 - Tools register through the global toolbar, omnibar, context menus,
   and keybindings; EN/CS/SK throughout.
 

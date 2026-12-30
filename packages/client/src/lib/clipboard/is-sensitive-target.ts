@@ -1,5 +1,4 @@
-export function isSensitiveTarget(target: EventTarget | null): boolean {
-  const element = target as HTMLElement | null;
-  if (!element?.closest) return false;
-  return Boolean(element.closest('input[type="password"], [data-clipboard-sensitive]'));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/is-sensitive-target' in new code. */
+export * from '@dockflow/lib/clipboard/is-sensitive-target';

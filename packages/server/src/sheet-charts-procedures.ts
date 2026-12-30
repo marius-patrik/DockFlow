@@ -9,8 +9,11 @@ import {
   setChartSeries,
   switchChartRowColumn,
   updateChart,
-} from '@dockflow/client/lib/sheet-charts';
-import { sheetChartTypeSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-charts';
+import {
+  sheetChartTypeSchema,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -1,4 +1,4 @@
-import { isControlCharacter } from '../is-control-character';
+import { isControlCharacter } from '@dockflow/lib/is-control-character';
 
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
