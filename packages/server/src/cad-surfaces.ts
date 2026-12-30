@@ -6,6 +6,7 @@ import {
   resolveTrim,
   surfaceCatalogue,
 } from '@dockflow/client/lib/cad/surfaces';
+import { orientedSweepSections } from '@dockflow/client/lib/cad/sweep-orientation';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure } from './procedure';
@@ -35,6 +36,25 @@ export const cadSurfaceCreationProcedures = {
       }),
     )
     .query(({ input }) => resolveSweepSurface(input)),
+  // Solid sweep orientation/twist/scale (fusion360 §4): section
+  // polylines per path station for the kernel to loft.
+  sweepOrientation: protectedProcedure
+    .input(
+      z.object({
+        profile: polyline,
+        path: polyline,
+        orientation: z.enum(['perpendicular', 'parallel', 'fixed-twist']).optional(),
+        twistDeg: num.min(-3600).max(3600).optional(),
+        scaleStart: num.positive().max(1000).optional(),
+        scaleEnd: num.positive().max(1000).optional(),
+        scaleStops: z
+          .array(z.object({ t: num.min(0).max(1), scale: num.positive().max(1000) }))
+          .max(64)
+          .optional(),
+        origin: vec3.optional(),
+      }),
+    )
+    .query(({ input }) => orientedSweepSections(input)),
   resolvePatch: protectedProcedure
     .input(
       z.object({
