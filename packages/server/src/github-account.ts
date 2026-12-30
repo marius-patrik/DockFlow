@@ -3,7 +3,7 @@ import {
   isValidEmail,
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
-import { githubSecurityLogUrl, githubSessionsUrl } from '@dockflow/client/lib/github-enterprise';
+import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
@@ -278,19 +278,21 @@ export const githubAccountProcedures = {
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
     await githubClient(ctx.headers, ctx.session.user.id);
     // Mirror githubClient's host choice: a linked provider token is
-    // github.com; the stored device-flow/PAT connection carries its host.
-    let hostname = 'github.com';
+    // github.com; the stored device-flow/PAT connection carries its
+    // host. Neither resolving refuses (resolveGithubSessionsLinks)
+    // rather than linking github.com for an unknown host.
+    let hasProviderToken = true;
     try {
       await providerAccessToken(ctx.headers, 'github');
     } catch {
-      hostname = (await getStoredGitHubConnection(ctx.session.user.id))?.hostname ?? hostname;
+      hasProviderToken = false;
     }
-    return {
-      apiAvailable: false,
-      hostname,
-      sessionsUrl: githubSessionsUrl(hostname),
-      securityLogUrl: githubSecurityLogUrl(hostname),
-    };
+    return resolveGithubSessionsLinks({
+      hasProviderToken,
+      storedHostname: hasProviderToken
+        ? null
+        : (await getStoredGitHubConnection(ctx.session.user.id))?.hostname,
+    });
   }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */

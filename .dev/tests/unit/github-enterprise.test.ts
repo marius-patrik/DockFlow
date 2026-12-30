@@ -11,6 +11,7 @@ import {
   githubWikiCloneUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
+  resolveGithubSessionsLinks,
 } from '../../../packages/client/src/lib/github-enterprise';
 
 describe('normalizeGithubHostname', () => {
@@ -78,5 +79,46 @@ describe('derived URLs', () => {
       'https://github.example.com:8443/acme/app.wiki.git',
     );
     expect(githubHostLabel(host)).toContain('GitHub Enterprise');
+  });
+});
+
+describe('resolveGithubSessionsLinks', () => {
+  test('provider token links github.com, ignoring any stored GHES host', () => {
+    expect(
+      resolveGithubSessionsLinks({
+        hasProviderToken: true,
+        storedHostname: 'github.example.com',
+      }),
+    ).toEqual({
+      apiAvailable: false,
+      hostname: 'github.com',
+      sessionsUrl: 'https://github.com/settings/sessions',
+      securityLogUrl: 'https://github.com/settings/security-log',
+    });
+  });
+  test('stored connection links its normalised host', () => {
+    expect(
+      resolveGithubSessionsLinks({
+        hasProviderToken: false,
+        storedHostname: 'https://GitHub.Example.com:8443/',
+      }),
+    ).toEqual({
+      apiAvailable: false,
+      hostname: 'github.example.com:8443',
+      sessionsUrl: 'https://github.example.com:8443/settings/sessions',
+      securityLogUrl: 'https://github.example.com:8443/settings/security-log',
+    });
+  });
+  test('neither provider nor stored host refuses instead of defaulting to github.com', () => {
+    for (const storedHostname of [null, undefined, '', '  ']) {
+      expect(() => resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname })).toThrow(
+        'GitHub is not connected',
+      );
+    }
+  });
+  test('invalid stored host refuses', () => {
+    expect(() =>
+      resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname: '127.0.0.1' }),
+    ).toThrow('loopback or private');
   });
 });

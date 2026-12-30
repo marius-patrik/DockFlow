@@ -99,7 +99,7 @@ only with end-to-end verification.
 - [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up)
 - [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails)
 - [ ] Personal access tokens (list/create/revoke where API allows) — no user-token API exists; annotated in account UI slice 10
-- [ ] Sessions / security log — no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only
+- [ ] Sessions / security log — no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware; `resolveGithubSessionsLinks` fail-closed: provider token links github.com, stored connection links its normalised host, neither/invalid host refuses instead of defaulting to github.com); listing/revoke remain web-only
 - [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
 - [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4

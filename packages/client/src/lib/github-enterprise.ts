@@ -107,6 +107,38 @@ export function githubSecurityLogUrl(hostname: string): string {
   return `${githubWebOrigin(hostname)}/settings/security-log`;
 }
 
+export interface GithubSessionsLinks {
+  apiAvailable: false;
+  hostname: string;
+  sessionsUrl: string;
+  securityLogUrl: string;
+}
+
+/**
+ * Sessions/security-log links for the connected host. A linked
+ * provider token is github.com only; a stored device-flow/PAT
+ * connection carries its own (possibly GHES) hostname. Neither
+ * present — or a stored hostname that does not normalise — refuses
+ * instead of defaulting to github.com links for an unknown host.
+ */
+export function resolveGithubSessionsLinks(input: {
+  hasProviderToken: boolean;
+  storedHostname: string | null | undefined;
+}): GithubSessionsLinks {
+  if (!input.hasProviderToken && !input.storedHostname?.trim()) {
+    throw new Error('GitHub is not connected; no sessions page to link to.');
+  }
+  const hostname = normalizeGithubHostname(
+    input.hasProviderToken ? GITHUB_DOTCOM : input.storedHostname,
+  );
+  return {
+    apiAvailable: false,
+    hostname,
+    sessionsUrl: githubSessionsUrl(hostname),
+    securityLogUrl: githubSecurityLogUrl(hostname),
+  };
+}
+
 /** HTTPS clone URL for owner/repo on the connected host. */
 export function githubCloneUrl(hostname: string, owner: string, repo: string): string {
   return `${githubWebOrigin(hostname)}/${owner}/${repo}.git`;
