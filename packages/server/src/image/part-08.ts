@@ -425,16 +425,47 @@ export const imageProceduresPart08 = {
         exrCompression: z.enum(['none', 'rle', 'zips', 'zip']).optional(),
         exrAlpha: z.boolean().optional(),
         hdrRle: z.boolean().optional(),
+        legacyBitDepth: z
+          .union([z.literal(8), z.literal(10), z.literal(12), z.literal(16), z.literal(32)])
+          .optional(),
+        legacyAlpha: z.boolean().optional(),
+        legacyCompression: z.boolean().optional(),
+        cineonMode: z.enum(['density', 'rec709']).optional(),
+        dpxTransfer: z.enum(['density', 'srgb', 'bt709', 'linear']).optional(),
+        jp2BitDepth: z.union([z.literal(8), z.literal(16)]).optional(),
+        jp2Alpha: z.boolean().optional(),
+        jp2Lossless: z.boolean().optional(),
+        jp2CompressionRatio: z.number().gt(1).max(1000).optional(),
+        jp2Container: z.enum(['jp2', 'j2k']).optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
       const doc = await load(ctx.session.user.id, input.id);
-      return exportDocumentFormat(doc, input.format, input.quality ?? 90, {
-        exrPixelType: input.exrPixelType,
-        exrCompression: input.exrCompression,
-        exrAlpha: input.exrAlpha,
-        hdrRle: input.hdrRle,
-      });
+      return exportDocumentFormat(
+        doc,
+        input.format,
+        input.quality ?? 90,
+        {
+          exrPixelType: input.exrPixelType,
+          exrCompression: input.exrCompression,
+          exrAlpha: input.exrAlpha,
+          hdrRle: input.hdrRle,
+        },
+        {
+          bitDepth: input.legacyBitDepth,
+          alpha: input.legacyAlpha,
+          compression: input.legacyCompression,
+          cineonMode: input.cineonMode,
+          dpxTransfer: input.dpxTransfer,
+        },
+        {
+          bitDepth: input.jp2BitDepth,
+          alpha: input.jp2Alpha,
+          lossless: input.jp2Lossless,
+          compressionRatio: input.jp2CompressionRatio,
+          container: input.jp2Container,
+        },
+      );
     }),
   importFormat: protectedProcedure
     .input(z.object({ name: z.string().min(1).max(255), dataBase64: z.string().max(64_000_000) }))

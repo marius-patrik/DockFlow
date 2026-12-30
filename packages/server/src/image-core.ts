@@ -14,8 +14,10 @@ export {
 } from './image-core/part-01';
 export {
   ADJUSTMENT_TYPES,
+  adjustmentSpatialRadius,
   applyAdjustmentPixel,
   blendPixelMode,
+  blurredLuminance,
   compositePixel,
   savePsd,
 } from './image-core/part-02';
