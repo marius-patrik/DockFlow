@@ -344,7 +344,7 @@ sections:
             label: All
       - key: update.channel
         label: Update channel
-        description: "Release channel for app updates: none, stable, or insider."
+        description: "Release channel for app updates. Stable is the default and checks automatically on launch; insider (dev) is opt-in only; none turns update checks off and wins whenever set."
         type: select
         default: stable
         options:
