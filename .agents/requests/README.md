@@ -2,8 +2,7 @@
 
 Every Dockflow-related message Patrik gives Percy is recorded here
 verbatim (Patrik, 2026-12-28). This log is the source of truth for what
-was actually asked; rules in `.agents/AGENTS.md`, rows in
-`.agents/PLAN.md` and parity checklists are audited
+was actually asked; rules in `.agents/AGENTS.md`, issues and parity checklists are audited
 against it.
 
 ## Format

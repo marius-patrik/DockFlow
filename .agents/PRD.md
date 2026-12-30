@@ -13,8 +13,8 @@ Dockflow is a desktop-style web app suite for anyone: one dockable
 workspace holding the apps its user works in, with per-account state and
 server-side processing. This file states what the product is, what it
 does now, and its intended direction. Rules and conventions live in
-`.agents/AGENTS.md`; the work list and orchestration live in
-`.agents/PLAN.md`; architecture decisions live
+`.agents/AGENTS.md`; the work list lives in GitHub
+issues; architecture decisions live
 in `.agents/decisions/`; implemented-surface requirements and feature-by-feature parity detail
 live in `.agents/requirements/`; detailed future slice plans live in
 `.agents/plans/`. Every change that adds or removes a panel or
@@ -580,17 +580,20 @@ asserts every panel renders signed in from its own host
 
 ## 10. Direction and scope boundaries
 
-TODO holds everything except editor parity checklist work and explicitly later work (companion browser extension, hosted instance, dual licence), which live in BACKLOG; approval-gated rows live in DECISIONS. The work
-list itself lives in `.agents/PLAN.md`; this section records the
-product direction that list implements.
+Work is tracked as GitHub issues, one task per issue with its full
+plan, acceptance criteria and current progress; editor parity
+checklist work and explicitly later work (companion browser
+extension, hosted instance, dual licence) are issues too, and
+approval-gated work names its blocker on its issue. This section
+records the product direction those issues implement.
 
-- **TODO sequence:** the human-run first-success check, auth/secrets
+- **Sequence:** the human-run first-success check, auth/secrets
   foundations, database-foundations wiring (workspace tenancy,
   identity, search projection, and the contracts in
   `.agents/plans/database-contracts.md`) and the remaining
-  non-editor-parity programmes in PLAN order. Editor parity
+  non-editor-parity programmes in issue order. Editor parity
   checklists in `.agents/requirements/` remain the record for
-  the BACKLOG parity rows.
+  parity work.
 - **Under review, approval deferred:** the Cordis plugin system (each
   plugin package removable, disableable, and addable at runtime, one
   manifest projecting its surfaces, typed services and events, core
@@ -643,8 +646,7 @@ tests, build, smokes, headless checks) and CI requires defect counts at
 zero; size and latency measurements report real numbers. For UI
 changes, attach a screenshot or say plainly that the change is not
 verified in the live app — headless checks alone are not UI
-acceptance. Update the owning row in the canonical `.agents/PLAN.md`
-(TODO/BACKLOG/DECISIONS sections, root `PLAN.md` symlink) in the same change when
+acceptance. Update the owning GitHub issue in the same change when
 a slice lands or its status changes. Binding repo rules live in
 `.agents/AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
 secrets or `.env` values.

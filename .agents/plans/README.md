@@ -1,8 +1,7 @@
 # Plans — index and retention rule
 
-`.agents/PLAN.md` is the canonical work list (TODO / BACKLOG /
-DECISIONS). This directory holds the detailed plan or contract
-behind a PLAN row, a governing system contract, or a module
+GitHub issues are the canonical work list. This directory holds the detailed plan or contract
+behind an issue, a governing system contract, or a module
 contract that code or artefacts link to. Product requirements live in
 `.agents/PRD.md`; rules live in `.agents/AGENTS.md`; remaining
 parity work lives in `.agents/requirements/`; every implemented panel
@@ -13,11 +12,9 @@ directory.
 
 ## Retention rule
 
-- A plan for BACKLOG or DECISIONS work stays while its PLAN row
-  stays, and its status line names the gate (approved, deferred,
-  under review, do-not-implement) and issue. PLAN row numbers are
-  volatile positions and live in PLAN only; plans and this index
-  name the programme or issue, never a row number.
+- A plan for later or approval-gated work stays while its issue
+  stays, and its status line names the current issue and gate
+  (approved, deferred, under review, do-not-implement).
 - A governing contract (database, toolbar, test floor, autonomy,
   release/version, profile and app master plans) stays while it
   governs, and is updated in the same change when reality moves.
@@ -25,7 +22,7 @@ directory.
   requirements checklist and nothing links is removed in the same
   change, with any dangling references stripped; git history is
   the record, and current counts live in the parity checklist and
-  PLAN, never in slice-time status lines. An implemented module
+  the owning issue, never in slice-time status lines. An implemented module
   contract that code links is requirements, not a plan: it lives in
   `.agents/requirements/` beside the owning checklist (the Sheet, Document and implemented module-contract families
   are converted; code links the requirements file),
@@ -36,38 +33,30 @@ directory.
   into the governing plan first. Docs state what the system is
   and does now, with current facts and next actions.
 
-## Live plans (next actions)
+## Live plans (issues)
 
-PLAN is canonical for sequencing; this index names each live plan's
-gate and next action. Every other retained plan is a governing
-contract, a future plan requirements link to
-(`github-without-gh-cli.md`, `vscode-theme-format.md`,
-`vscode-format-extended.md` — no dedicated PLAN row), or a module
-contract code or requirements link to (complete index below);
-implemented slice plans whose behaviour the requirements
+The numbers below are legacy PLAN positions at the last index
+update (2026-12-30, 126 plans retained); the owning GitHub
+issue is canonical. Every other retained plan is a governing contract or a
+module contract code or requirements link to (complete index
+below); implemented slice plans whose behaviour the requirements
 checklists and master plans carry inline are removed, with
-references stripped in the same change. No retained plan is both
-implemented and unreferenced — every plan except the three future
-plans above and `uuidv7-serial-migration.md` is linked from code,
-requirements, PRD, AGENTS, or PLAN, so further retirement is
-conversion of code-linked module contracts to requirements (with
-code-link updates), not deletion.
+references stripped in the same change.
 
-| Plan | Gate / next action |
+| Plan | Legacy PLAN rows |
 | --- | --- |
-| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | TODO implementation (per-account SSH home, invite links); invite mechanism decision in DECISIONS · Issue #275 |
-| [autonomy.md](autonomy.md) | Governing contract; mutation testing awaits dependency approval (ADR-0038) |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | Approved; per-app plugin extraction, then runtime `.data` drop-ins · Issue #319 |
-| [custom-links.md](custom-links.md) | Approved; copy-link affordances and installed-app verification; signed share links deferred · Issue #507 |
-| [game-dev.md](game-dev.md) | Approval deferred in DECISIONS; do not implement until approved |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | Future plan requirements link to, no dedicated PLAN row; governing contract for the GitHub connection options (device flow, own OAuth app, PAT) |
-| [language-pack-format.md](language-pack-format.md) | Approved; pack payload/distribution and RTL constituents · Issue #301 |
-| [multipackage-workspace.md](multipackage-workspace.md) | Approved; strangler extraction per app · Issue #319 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | DECISIONS ceremony: renew free-team signing · Issue #253 |
-| [project-management.md](project-management.md) | Approval deferred in DECISIONS; do not implement until approved |
-| [update-and-version-switching.md](update-and-version-switching.md) | D1 implemented; D2 auto-update defaults approval in DECISIONS · Issue #218 |
-| [uuidv7-serial-migration.md](uuidv7-serial-migration.md) | TODO contract phase per table (expand complete); db-audit ratchet count in PLAN · Issue #305 |
-| [vscode-format-extended.md](vscode-format-extended.md) | Future plan requirements link to, no dedicated PLAN row; governing contract for VS Code format/profile parity constituents |
+| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
+| [autonomy.md](autonomy.md) | 30 |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
+| [custom-links.md](custom-links.md) | 48, 103 |
+| [game-dev.md](game-dev.md) | 110-117 |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
+| [language-pack-format.md](language-pack-format.md) | 45 |
+| [multipackage-workspace.md](multipackage-workspace.md) | 33 |
+| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
+| [project-management.md](project-management.md) | 109 |
+| [update-and-version-switching.md](update-and-version-switching.md) | 96 |
+| [vscode-format-extended.md](vscode-format-extended.md) | 26 |
 
 ## Governing entry points
 

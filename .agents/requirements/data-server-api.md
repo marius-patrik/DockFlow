@@ -103,7 +103,7 @@ flows. Health is `GET /api/health` locally and on the serving host.
 ## Links
 
 - Product: [PRD §3, §6, §9](../PRD.md); rules:
-  [AGENTS.md](../AGENTS.md); work list: [PLAN.md](../PLAN.md)
+  [AGENTS.md](../AGENTS.md); work list: GitHub issues
 - Decisions: [ADR-0002 plain Postgres](../decisions/0002-plain-postgres-not-supabase.md),
   [ADR-0005 tRPC](../decisions/0005-trpc-api.md),
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),

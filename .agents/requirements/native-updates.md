@@ -105,7 +105,7 @@ with health green and the client signed in.
 ## Links
 
 - Product: [PRD §1, §6, §10](../PRD.md); rules:
-  [AGENTS.md](../AGENTS.md); work list: [PLAN.md](../PLAN.md)
+  [AGENTS.md](../AGENTS.md); work list: GitHub issues
 - Decisions: [ADR-0001 Tauri](../decisions/0001-tauri-not-electron.md),
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md)
 - Plans: [update-and-version-switching](../plans/update-and-version-switching.md),

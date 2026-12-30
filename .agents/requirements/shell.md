@@ -126,7 +126,7 @@ console.
 ## Links
 
 - Product: [PRD §4–§5](../PRD.md); rules: [AGENTS.md](../AGENTS.md);
-  work list: [PLAN.md](../PLAN.md)
+  work list: GitHub issues
 - Decisions: [ADR-0003 Dockview](../decisions/0003-dockview-layout.md),
   [ADR-0007 contribution systems](../decisions/0007-hook-contribution-systems.md),
   [ADR-0008 omnibar](../decisions/0008-omnibar-contributions.md),
