@@ -47,6 +47,32 @@ describe('document mailings', () => {
     expect(result.documents).toHaveLength(2);
     expect(result.skipped).toEqual([1]);
   });
+  test('next record advances mid-document without repeats', () => {
+    const table = parseRecipientText(csv);
+    const result = runMerge('{{FirstName}}#{{MergeRecord}};{{NextRecord}}{{FirstName}}', table);
+    expect(result.documents).toEqual([
+      { index: 0, text: 'Ján#1;Eva' },
+      { index: 2, text: 'Ján#3;' },
+    ]);
+    expect(result.skipped).toEqual([]);
+    const excluded = { ...table, included: [true, false, true] };
+    expect(runMerge('«FirstName»/«Next Record»«FirstName»', excluded).documents).toEqual([
+      { index: 0, text: 'Ján/Ján' },
+    ]);
+  });
+  test('next record if advances only on a folded match, skip consumes nothing extra', () => {
+    const table = parseRecipientText('FirstName,City\nEva,Košice\nJán,Bratislava\nAnna,Košice');
+    const conditional = runMerge('{{FirstName}}{{NextRecordIf City=kosice}}>{{FirstName}}', table);
+    expect(conditional.documents.map((d) => d.text)).toEqual(['Eva>Ján', 'Anna>']);
+    const stayed = runMerge('{{FirstName}}{{NextRecordIf City=Praha}}>{{FirstName}}', table);
+    expect(stayed.documents.map((d) => d.text)).toEqual(['Eva>Eva', 'Ján>Ján', 'Anna>Anna']);
+    const skippedFirst = runMerge(
+      '{{SkipIf City=Košice}}{{FirstName}};{{NextRecord}}{{FirstName}}',
+      table,
+    );
+    expect(skippedFirst.skipped).toEqual([0]);
+    expect(skippedFirst.documents).toEqual([{ index: 1, text: 'Ján;Anna' }]);
+  });
   test('labels grid and single', () => {
     const label = LABELS[0]!;
     expect(labelSheet(label, ['a', 'b', 'c', 'd'])[1]?.[0]).toBe('d');
