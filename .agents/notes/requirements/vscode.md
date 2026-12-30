@@ -46,7 +46,7 @@
 - [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb (2026-12-27: centre + bell + DND live, suppressed toasts still record; progress toasts remain)
 - [ ] Progress indicators: window progress bar in title/activity area, badge counts
 - [ ] Context menus: VS Code menu styling, separators, checkmarks, submenu arrows, keyboard navigation, mnemonics
-- [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned
+- [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned (match-highlight ranges engine `packages/client/src/lib/palette/fuzzy-match-ranges.ts`: best-alignment ranges folding like the ranker, diacritic/expansion-safe offsets, unit + property tested; row rendering wiring remains)
 - [ ] Dialogs: modal confirm with VS Code button styling, file/folder pickers
 - [ ] Welcome tab: getting-started walkthroughs, recent workspaces, start actions
 - [ ] Empty editor watermark: logo + keybinding hints (Show All Commands, Go to File, Find in Files, Start Debugging, Toggle Terminal) — hints for commands/go-to-file/terminal/sidebar/zen landed 2026-12-27 (`data-empty-watermark`); logo, find-in-files and debug hints remain
