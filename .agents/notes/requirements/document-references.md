@@ -99,6 +99,15 @@ document state, mirror, and export paths that already exist:
   AutoMark applies `term`, `term<TAB>main` and `term<TAB>main:sub`
   lines in file order with duplicates collapsed. References-bar
   controls for mark-all are the remaining §7 clause in document.md.
+  for APA, MLA, Chicago, Harvard, IEEE, Turabian.
+- Static-text convert (`document/citation-static.ts`): live citation
+  atoms become ordinary text nodes (all, or selected by source id /
+  occurrence; style override over node style; IEEE numbers by
+  first-citation order; marks preserved; input unmutated;
+  bibliography blocks counted so callers can warn).
+- Index entry building (main/sub, cross-reference, page range,
+  mark-all-occurrences over text, concordance AutoMark), sorting
+  with diacritics folding.
 - Table of authorities building (category grouping, passim when a
   citation appears on 5+ pages — page data estimated, see below).
 - Junk-repair normalisers for every options/record shape.
