@@ -98,11 +98,15 @@ describe('visual regression per-profile surfaces', () => {
       .map((entry) => entry.name)
       .sort();
     expect([...VISUAL_PROFILE_IDS].sort() as string[]).toEqual(packIds);
+    const offenders: string[] = [];
     for (const id of VISUAL_PROFILE_IDS) {
       const manifest = readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8');
-      expect(manifest).toContain(`id: ${id}`);
-      for (const kind of VISUAL_LAYER_KINDS) expect(manifest).toContain(`- ${kind}`);
+      if (manifest.match(/^id:\s*(\S+)/m)?.[1] !== id) offenders.push(`${id}: manifest id`);
+      const kinds = new Set([...manifest.matchAll(/^\s*-\s+(\S+)/gm)].map((m) => m[1]));
+      for (const kind of VISUAL_LAYER_KINDS)
+        if (!kinds.has(kind)) offenders.push(`${id}: layer ${kind}`);
     }
+    expect(offenders).toEqual([]);
   });
 
   test('every profile has one surface with its own baseline', () => {

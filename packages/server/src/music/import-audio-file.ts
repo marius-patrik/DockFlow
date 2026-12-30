@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { blobs, musicTracks } from '@dockflow/client/db/schema';
+import { blobs, type MusicTrackSource, musicTracks } from '@dockflow/client/db/schema';
 import { metadataFromFilename } from '@dockflow/client/lib/music-metadata';
 import {
   normalizeExtendedMetadata,
@@ -21,7 +21,7 @@ import { probeAudio } from './probe-audio';
 export interface ImportAudioFallback {
   title: string;
   artist?: string;
-  source: string;
+  source: MusicTrackSource;
   /** Folder artwork beside the source file (local path, already fetched). */
   artworkPath?: string | undefined;
   /** Artist image beside the source file (local path, already fetched). */

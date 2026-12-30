@@ -1,4 +1,5 @@
 import { docSnapshots, docUpdates } from '@dockflow/client/db/doc-log-schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
 
@@ -96,7 +97,12 @@ export function docPlaintextProjection(payload: string): string {
   let parsed: unknown;
   try {
     parsed = JSON.parse(payload);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'doc snapshot plaintext projection',
+      error,
+      'unparseable payloads project to empty; state bytes stay authoritative',
+    );
     return '';
   }
   if (parsed === null || typeof parsed !== 'object') return '';

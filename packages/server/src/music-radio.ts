@@ -125,7 +125,7 @@ export const musicRadioProcedures = {
       .select()
       .from(musicStations)
       .where(eq(musicStations.userId, ctx.session.user.id))
-      .orderBy(desc(musicStations.createdAt))
+      .orderBy(desc(musicStations.createdAt), desc(musicStations.id))
       .limit(500);
     return sortSavedStations(rows).map((station) => ({
       ...station,

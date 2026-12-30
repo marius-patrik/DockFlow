@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { docSnapshots } from '../../../packages/client/src/db/doc-log-schema';
+import { APPEND_ONLY_TABLES } from '../../../packages/server/src/db/append-only-sql';
 import {
   DOC_SNAPSHOT_DEFAULT_POLICY,
   docPlaintextProjection,
@@ -19,8 +18,6 @@ import { t } from '../../../packages/server/src/procedure';
  * doc_snapshots + configurable compaction policy + plaintext
  * projection, exposed through document.snapshot.* (auto-MCP).
  */
-
-const root = path.join(import.meta.dir, '..', '..', '..');
 
 describe('doc snapshot schema + migration', () => {
   test('doc_snapshots carries state, upto_seq, workspace and plaintext', () => {
@@ -40,14 +37,9 @@ describe('doc snapshot schema + migration', () => {
     );
   });
 
-  test('migration 0028 creates the table with the append-only guard', () => {
-    const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
-      'utf8',
-    );
-    expect(sql).toContain('CREATE TABLE "doc_snapshots"');
-    expect(sql).toContain('"workspace_id" uuid NOT NULL');
-    expect(sql).toContain('doc_snapshots_append_only');
+  test('workspace_id is NOT NULL and the append-only guard covers the table', () => {
+    expect(getTableColumns(docSnapshots).workspaceId?.notNull).toBe(true);
+    expect(APPEND_ONLY_TABLES.map((entry) => entry.table)).toContain('doc_snapshots');
   });
 });
 

@@ -9,7 +9,7 @@ describe('tree/list row density and alignment', () => {
     const classes = buttonVariants({ variant: 'row', size: 'none' });
     expect(classes).toContain('justify-start');
     expect(classes).toContain('w-full');
-    expect(classes).toContain('text-left');
+    expect(classes).toContain('text-start');
   });
 
   test('explorer file and folder rows both use the row system', () => {
