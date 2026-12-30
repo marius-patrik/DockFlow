@@ -2,6 +2,11 @@ import {
   arrangeAvailability,
   arrangeSelection,
 } from '@dockflow/client/lib/illustrator/arrange-selection';
+import {
+  applyArtboardResize,
+  artboardResizeHandles,
+  artboardResizeReadout,
+} from '@dockflow/client/lib/illustrator/artboard-resize';
 import { artboardGuides, visibleArtboards } from '@dockflow/client/lib/illustrator/artboard-view';
 import {
   normalizeDocument,
@@ -201,6 +206,38 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: fitArtboardToArtwork(doc(input), input.artboardId, input.nodeIds),
     })),
+  /** Resize-handle drag (§2): handles + live readout for the resized board. */
+  resizeArtboard: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        artboardId: id,
+        handle: z.enum(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']),
+        point: z.object({ x: z.number(), y: z.number() }),
+        constrainProportions: z.boolean().default(false),
+        fromCentre: z.boolean().default(false),
+        snap: z.number().min(0).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const document = applyArtboardResize(
+        doc(input),
+        input.artboardId,
+        input.handle,
+        input.point,
+        {
+          constrainProportions: input.constrainProportions,
+          fromCentre: input.fromCentre,
+          snap: input.snap,
+        },
+      );
+      const board = document.artboards.find((b) => b.id === input.artboardId);
+      return {
+        document,
+        handles: board ? artboardResizeHandles(board) : [],
+        readout: board ? artboardResizeReadout(board) : null,
+      };
+    }),
   convertRectangleToArtboard: protectedProcedure
     .input(z.object({ document: documentInput, nodeId: id }))
     .mutation(({ input }) => ({
