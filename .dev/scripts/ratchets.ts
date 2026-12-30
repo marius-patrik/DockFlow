@@ -4,6 +4,9 @@
  * packages/client/src/ minus vendored hairline/react-bits.
  *
  * Usage: bun .dev/scripts/ratchets.ts
+ * Scope covers client, lib and server source (2026-12-30 row-2
+ * audit: server measured zero on every pattern, so the gate
+ * extends there instead of leaving the server unscanned).
  */
 import path from 'node:path';
 import type { BiomeIgnoreEntry } from './biome-ignore-allowlist';

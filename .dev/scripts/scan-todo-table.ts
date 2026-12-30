@@ -6,7 +6,12 @@ import { todoRowIsBacklog } from './todo-row-is-backlog';
 import { todoRowNeedsMaintainerApproval } from './todo-row-needs-maintainer-approval';
 import { todoRowNotAgentClosable } from './todo-row-not-agent-closable';
 import { todoSectionForRow } from './todo-section-for-row';
-import { PLAN_OPEN_BOX_CAP, PLAN_SECTIONS, PLAN_UMBRELLA_TITLE, type PlanSection } from './todo-table';
+import {
+  PLAN_OPEN_BOX_CAP,
+  PLAN_SECTIONS,
+  PLAN_UMBRELLA_TITLE,
+  type PlanSection,
+} from './todo-table';
 
 // dropped cell must be a finding, not invisible to the gate.
 export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
@@ -34,6 +39,20 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           detail: `${count} ## ${section} sections, expected exactly 1`,
         });
     }
+    // Exact columns, no Section column (AGENTS PLAN rule).
+    lines.forEach((raw, index) => {
+      if (
+        /^\|\s*Item\s*\|/.test(raw) &&
+        raw.trim() !== '| Item | Priority | Active | Branch | Files | Status/counts |'
+      )
+        findings.push({
+          rule: 'plan-table-header',
+          path: filePath,
+          line: index + 1,
+          detail:
+            'PLAN table header is exactly Item | Priority | Active | Branch | Files | Status/counts',
+        });
+    });
     // Sections contain only their table: prose lives in frontmatter.
     let inSection = false;
     lines.forEach((raw, index) => {
@@ -55,10 +74,14 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
     : filePath.includes('BACKLOG')
       ? 'BACKLOG'
       : 'TODO';
+  let lastPriorityBand = -1;
   lines.forEach((raw, index) => {
     const line = index + 1;
     const heading = raw.match(/^## (TODO|BACKLOG|DECISIONS)\s*$/);
-    if (heading) section = heading[1] as PlanSection;
+    if (heading) {
+      section = heading[1] as PlanSection;
+      lastPriorityBand = -1;
+    }
     // New rows: `| 88. Name | P0 | …` (6 cells). Legacy rows from
     // older branches: `| 88 | Name | Section | …` (8 cells).
     if (!/^\|\s*\d+(?:\.\s|\s*\|)/.test(raw)) return;
@@ -157,6 +180,29 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       // the Branch cell or an open PR linked in Status/counts. The
       // scan is offline, so it checks the evidence is recorded; the
       // audit that the branch/PR still exists is same-change upkeep.
+      // Rows order within each section by priority band (AGENTS
+      // PLAN rule); sequence inside a band is judgement.
+      const band = /^P([0-3])$/.exec(normalized[1] ?? '');
+      if (band) {
+        const value = Number(band[1]);
+        if (value < lastPriorityBand)
+          findings.push({
+            rule: 'plan-priority-band-order',
+            path: filePath,
+            line,
+            detail: `row ${num} is ${normalized[1]} after a P${lastPriorityBand} row in ## ${section} (rows order by priority band)`,
+          });
+        lastPriorityBand = Math.max(lastPriorityBand, value);
+      }
+      // BACKLOG and DECISIONS rows are Active: no (AGENTS PLAN
+      // rule): parity/later/approval work is not live work.
+      if (isPlanPath(filePath) && section !== 'TODO' && normalized[2] !== 'no')
+        findings.push({
+          rule: 'plan-backlog-decisions-active',
+          path: filePath,
+          line,
+          detail: `row ${num} in ## ${section} is Active: ${normalized[2]} (BACKLOG/DECISIONS rows are Active: no)`,
+        });
       const branchCell = (normalized[3] ?? '').replace(/`/g, '').trim();
       if (
         normalized[2] === 'yes' &&

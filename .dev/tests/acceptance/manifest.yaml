@@ -1,0 +1,5 @@
+# Frozen acceptance tests: sha256 per file, verified by
+# .dev/tests/unit/standing-rules-gates.test.ts. Updating a hash is
+# a tier-3 change alongside the acceptance edit it pins.
+files:
+  spec-acceptance.test.ts: 4bfb7c25b2620e44cfb925a3b4f9b19e3cdd3c07dcbbab29f78d59bf91b4d4e1
