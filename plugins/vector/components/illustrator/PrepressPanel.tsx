@@ -153,13 +153,17 @@ export function PrepressPanel({
       } else {
         const result = await client.illustrator.exportRaster.mutate({
           document,
-          format: format as 'png' | 'jpeg' | 'tiff' | 'webp' | 'gif' | 'bmp' | 'tga',
+          format: format as 'png' | 'jpeg' | 'tiff' | 'webp' | 'gif' | 'bmp' | 'tga' | 'psd',
           scale: 2,
         });
         downloadBase64(
           result.filename,
           result.base64,
-          format === 'tga' ? 'image/x-tga' : `image/${format}`,
+          format === 'tga'
+            ? 'image/x-tga'
+            : format === 'psd'
+              ? 'image/vnd.adobe.photoshop'
+              : `image/${format}`,
         );
       }
     });
@@ -776,6 +780,7 @@ export function PrepressPanel({
           'gif',
           'bmp',
           'tga',
+          'psd',
           'package',
         ].map((format) => (
           <Button key={format} size="sm" variant="outline" onClick={() => void exportAs(format)}>
