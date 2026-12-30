@@ -441,14 +441,11 @@ human only for irreversible risk.
   surfaced via `reportCaughtError`/`fireAndForget` or carries a reason
   comment at the site, and each triage tranche adds its scope to the
   gate. A nonzero count is a TODO item to fix, never a baseline
-  to pin. Sole exception: the source-snippet pin burn-down
-  (`.dev/tests/unit/source-pin-budget.test.ts`, PLAN row 31) pins the
-  measured pin/file counts of a pre-existing defect class being
-  purged class by class — the budget only ever goes down in the
-  same change that removes pins, a new pin fails it, and the gate
-  is deleted when the count reaches zero; absence assertions
-  (`not.toContain`/`not.toMatch`/`not.toHaveProperty`) are already
-  gated at zero by `.dev/tests/unit/source-pin-audit.test.ts`.
+  to pin. Source-snippet test pins and catalogue floors are gated
+  at zero (`.dev/tests/unit/source-pin-budget.test.ts`,
+  `.dev/tests/unit/catalogue-floor-budget.test.ts`); absence
+  assertions (`not.toContain`/`not.toMatch`/`not.toHaveProperty`)
+  are gated at zero by `.dev/tests/unit/source-pin-audit.test.ts`.
   Arbitrary-number gates (file-size, coverage %, bundle/latency
   budgets) do not exist — measure and report, do the best. Size/complexity
   limits warn only; one function per file is the convention, measured

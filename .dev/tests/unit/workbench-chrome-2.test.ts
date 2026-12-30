@@ -10,6 +10,7 @@ import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-settin
 import type { SettingField } from '../../../packages/client/src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import schemaJsonYaml from '../../../settings.yaml';
+import { parseCss } from '../../scripts/css-rules';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);
 
@@ -76,19 +77,18 @@ describe('workbench chrome 2 settings contract', () => {
     ).toEqual(['default', 'titleBar', 'hidden']);
   });
 
-  test('consumers read the settings, no profile branches', () => {
-    const read = (path: string) =>
-      readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(read('packages/client/src/components/TitleBar.tsx')).toContain('window.titleBarStyle');
-    expect(read('packages/client/src/lib/settings.ts')).toContain('workbench.editor.showTabs');
-    expect(read('packages/client/src/index.css')).toContain('data-show-tabs="single"');
-    expect(read('packages/client/src/index.css')).toContain('data-show-tabs="none"');
-    expect(read('packages/client/src/components/GlobalToolbar.tsx')).toContain(
-      'workbench.editor.editorActionsLocation',
+  test('show-tabs modes hide tabs through parsed shell CSS', () => {
+    const sheet = parseCss(
+      readFileSync(new URL('../../../packages/client/src/index.css', import.meta.url), 'utf8'),
     );
-    expect(read('packages/client/src/lib/icon-theme.ts')).toContain('appearance.uiIconPack');
-    expect(read('packages/client/src/components/EmptyWorkspace.tsx')).toContain(
-      'workbench.welcomePage.walkthroughs.openOnInstall',
-    );
+    const showTabs = [...sheet.selectors].filter((selector) => selector.includes('data-show-tabs'));
+    expect(showTabs.sort()).toEqual([
+      'html[data-show-tabs="none"] .dv-tabs-and-actions-container',
+      'html[data-show-tabs="single"] .dv-tabs-container .dv-tab.dv-inactive-tab',
+      'html[data-show-tabs="single"] .dv-tabs-container .dv-tab:not(.dv-active-tab):not(:has([data-pinned-tab]))',
+    ]);
+    expect(
+      sheet.declaration('html[data-show-tabs="none"] .dv-tabs-and-actions-container', 'display'),
+    ).toBe('none');
   });
 });

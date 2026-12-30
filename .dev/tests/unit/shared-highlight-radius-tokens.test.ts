@@ -2,15 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
+import { parseCss } from '../../scripts/css-rules';
 
 const root = join(import.meta.dir, '../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const generated = parseCss(read('packages/client/src/theme-defaults.generated.css'));
+const indexSheet = parseCss(read('packages/client/src/index.css'));
 
 /**
  * Shared highlight/radius tokens (PLAN row 2 rules audit): token
- * values are asserted on the theme registry (the generated CSS sync
- * is gated by theme-css-generation.test.ts), and surface usage is a
- * general scanner over shell components — no source-snippet pins.
+ * values are asserted on the theme registry and on the parsed
+ * generated CSS, and surface usage is a general scanner over shell
+ * components — no source-snippet pins.
  */
 describe('shared highlight/radius tokens', () => {
   test('omnibar, pill tab and hover tokens derive from the shared tokens', () => {
@@ -25,7 +28,18 @@ describe('shared highlight/radius tokens', () => {
     for (const [name, value] of Object.entries(derived)) {
       expect(byName.get(name)?.dark, name).toBe(value);
       expect(byName.get(name)?.light, name).toBe(value);
+      // Registry defaults reach CSS through the generated stylesheet,
+      // which index.css imports before its own rules.
+      expect(generated.customProperties.get(name), name).toBe(value);
     }
+    expect(indexSheet.imports).toContain('./theme-defaults.generated.css');
+    expect(generated.customPropertyValues('--omnibar-radius')).toEqual(['var(--input-radius)']);
+    expect(byName.get('--omnibar-radius')?.label).toBe('Omnibar radius');
+    // Statusbar blanket button paint skips omnibar internals, so the
+    // inner global-mode button cannot paint square inside the pill.
+    expect(indexSheet.hasSelector('[data-shell-element]:not([data-shell-element="omnibar"])')).toBe(
+      true,
+    );
   });
 
   test('shell surfaces use radius tokens, not fixed rounded utilities', () => {

@@ -215,6 +215,15 @@ export const widgets = pgTable(
   });
 });
 
+/** Parsed SQL: statements split on breakpoints, whitespace-normalised. */
+function sqlStatements(sql: string): string[] {
+  return sql
+    .replace(/--[^\n]*/g, '')
+    .split(/--> statement-breakpoint|;\s*(?=\n|$)/)
+    .map((statement) => statement.replace(/\s+/g, ' ').trim())
+    .filter((statement) => statement.length > 0);
+}
+
 describe('serial -> UUIDv7 expand phase (row 67)', () => {
   // The exact statement sequence of an expand migration: add the
   // nullable column, backfill it, index it. The contract phase owns
@@ -231,13 +240,20 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
       );
   const expandVerbs = ['ALTER TABLE', 'UPDATE', 'CREATE UNIQUE INDEX'];
   test('expand SQL adds, backfills and indexes uuid_id, keeping the serial PK', () => {
-    const sql = uuidv7ExpandSql('video_bookmarks');
-    expect(sql).toContain('ALTER TABLE "video_bookmarks" ADD COLUMN IF NOT EXISTS "uuid_id" uuid;');
-    expect(sql).toContain('WHERE "uuid_id" IS NULL');
-    expect(sql).toContain(
-      'CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx" ON "video_bookmarks" ("uuid_id");',
+    const statements = sqlStatements(uuidv7ExpandSql('video_bookmarks'));
+    expect(statements.map((statement) => statement.split(' ').slice(0, 2).join(' '))).toEqual([
+      'ALTER TABLE',
+      'UPDATE "video_bookmarks"',
+      'CREATE UNIQUE',
+    ]);
+    expect(statements[0]).toBe(
+      'ALTER TABLE "video_bookmarks" ADD COLUMN IF NOT EXISTS "uuid_id" uuid',
     );
-    expect(statementVerbs(sql)).toEqual(expandVerbs);
+    expect(statements[1]).toContain('WHERE "uuid_id" IS NULL');
+    expect(statements[2]).toBe(
+      'CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx" ON "video_bookmarks" ("uuid_id")',
+    );
+    expect(statementVerbs(uuidv7ExpandSql('video_bookmarks'))).toEqual(expandVerbs);
   });
 
   test('backfill hex assembly yields a v7 id timestamped from created_at', () => {
@@ -281,8 +297,9 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
       ),
       'utf8',
     );
-    expect(migration).toContain(uuidv7ExpandSql('video_bookmarks').split('\n')[0]!);
-    expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx"');
+    // The checked-in migration is exactly the generated expand SQL,
+    // statement for statement.
+    expect(sqlStatements(migration)).toEqual(sqlStatements(uuidv7ExpandSql('video_bookmarks')));
   });
 
   test('chat_messages carries the expand column beside its serial PK', () => {
@@ -298,9 +315,11 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
       ),
       'utf8',
     );
-    expect(migration).toContain(uuidv7ExpandSql('chat_messages').split('\n')[0] ?? '');
-    expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "chat_messages_uuid_id_idx"');
-    expect(statementVerbs(migration)).toEqual(expandVerbs);
+    // The checked-in migration is exactly the generated expand SQL,
+    // statement for statement.
+    expect(sqlStatements(migration)).toEqual(sqlStatements(uuidv7ExpandSql('chat_messages')));
+    const verbs = sqlStatements(migration).map((statement) => statement.split(' ')[0]);
+    expect(verbs).toEqual(['ALTER', 'UPDATE', 'CREATE']);
   });
 
   test('diagrams carries the expand column beside its serial PK', () => {
@@ -316,9 +335,11 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
       ),
       'utf8',
     );
-    expect(migration).toContain(uuidv7ExpandSql('diagrams').split('\n')[0] ?? '');
-    expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "diagrams_uuid_id_idx"');
-    expect(statementVerbs(migration)).toEqual(expandVerbs);
+    // The checked-in migration is exactly the generated expand SQL,
+    // statement for statement.
+    expect(sqlStatements(migration)).toEqual(sqlStatements(uuidv7ExpandSql('diagrams')));
+    const verbs = sqlStatements(migration).map((statement) => statement.split(' ')[0]);
+    expect(verbs).toEqual(['ALTER', 'UPDATE', 'CREATE']);
   });
 });
 

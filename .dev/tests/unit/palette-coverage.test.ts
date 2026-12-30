@@ -33,7 +33,7 @@ describe('paletteCoverageOrphans', () => {
       aliases: panelSearchAliases(id),
     }));
     expect(paletteCoverageOrphans(entries)).toEqual([]);
-    expect(entries.length).toBeGreaterThanOrEqual(24);
+    expect(entries.map((entry) => entry.id)).toEqual([...PANEL_IDS]);
   });
 
   test('every settings field is palette-reachable by its haystack', () => {
@@ -45,6 +45,7 @@ describe('paletteCoverageOrphans', () => {
       })),
     );
     expect(paletteCoverageOrphans(entries)).toEqual([]);
-    expect(entries.length).toBeGreaterThan(100);
+    expect(entries.length).toBe(464);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(464);
   });
 });

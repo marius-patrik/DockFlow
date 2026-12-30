@@ -58,8 +58,32 @@ describe('music_tracks.source CHECK (§14)', () => {
       path.join(root, 'packages/server/src/db/migrations/0030_music-track-source-check.sql'),
       'utf8',
     );
-    for (const source of MUSIC_TRACK_SOURCES) expect(sql).toContain(`'${source}'`);
-    expect(sql.indexOf('UPDATE "music_tracks"')).toBeLessThan(sql.indexOf('ADD CONSTRAINT'));
+    // Parsed statements: normalize first, then the CHECK, each over
+    // exactly the closed provenance set in registry order.
+    const statements = sql
+      .split('--> statement-breakpoint')
+      .map((chunk) =>
+        chunk
+          .split('\n')
+          .filter((line) => !line.startsWith('--'))
+          .join('\n')
+          .trim(),
+      )
+      .filter((statement) => statement.length > 0);
+    expect(statements).toHaveLength(2);
+    const quotedSources = (statement: string) =>
+      [...statement.matchAll(/'([a-z-]+)'/g)].map((match) => match[1]);
+    expect(statements[0]?.startsWith('UPDATE "music_tracks"')).toBe(true);
+    expect(quotedSources(statements[0] ?? '')).toEqual([
+      'catalogue',
+      ...MUSIC_TRACK_SOURCES,
+    ]);
+    expect(
+      statements[1]?.startsWith(
+        'ALTER TABLE "music_tracks" ADD CONSTRAINT "music_tracks_source" CHECK',
+      ),
+    ).toBe(true);
+    expect(quotedSources(statements[1] ?? '')).toEqual([...MUSIC_TRACK_SOURCES]);
   });
 });
 

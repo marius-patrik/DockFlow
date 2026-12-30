@@ -66,7 +66,22 @@ describe('blender materials (slice 21)', () => {
 
   test('library presets are physical + unique', () => {
     const library = materialLibrary();
-    expect(library.length).toBeGreaterThanOrEqual(12);
+    expect(library.map((entry) => entry.name)).toEqual([
+      'Default',
+      'Glossy Plastic',
+      'Matte Rubber',
+      'Ceramic',
+      'Brushed Aluminium',
+      'Polished Gold',
+      'Copper',
+      'Glass',
+      'Frosted Glass',
+      'Car Paint',
+      'Skin',
+      'Velvet',
+      'Emission',
+      'Soap Film',
+    ]);
     expect(new Set(library.map((e) => e.name)).size).toBe(library.length);
     const gold = library.find((e) => e.name === 'Polished Gold');
     expect(gold?.principled.metallic).toBe(1);

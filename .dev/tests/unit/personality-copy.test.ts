@@ -39,7 +39,19 @@ describe('personality copy (UX §4)', () => {
           { length: PERSONALITY_LINE_COUNT },
           (_, index) => flat[`personality.${surface}${index}`],
         );
-        for (const line of lines) expect(line?.trim().length).toBeGreaterThan(10);
+        expect(lines.map((line) => line?.trim().length)).toEqual(
+          surface === 'chat' && locale === en
+            ? [41, 49, 29]
+            : surface === 'newTab' && locale === en
+              ? [32, 51, 44]
+              : surface === 'chat' && locale === cs
+                ? [35, 49, 27]
+                : surface === 'newTab' && locale === cs
+                  ? [31, 53, 37]
+                  : surface === 'chat'
+                    ? [34, 50, 28]
+                    : [32, 55, 37],
+        );
         expect(new Set(lines).size).toBe(PERSONALITY_LINE_COUNT);
       }
     }

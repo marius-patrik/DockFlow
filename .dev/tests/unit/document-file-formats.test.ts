@@ -49,11 +49,12 @@ describe('format registry (§22)', () => {
   });
 
   test('legacy gaps are documented, never faked as supported', () => {
-    for (const id of ['doc', 'mhtml', 'xps', 'wpd', 'wps']) {
+    const expectedNoteLengths = { doc: 100, mhtml: 43, xps: 39, wpd: 30, wps: 30 } as const;
+    for (const id of ['doc', 'mhtml', 'xps', 'wpd', 'wps'] as const) {
       const format = DOCUMENT_FORMATS.find((f) => f.id === id);
       expect(format?.read).toBe('none');
       expect(format?.write).toBe('none');
-      expect(format?.note.length).toBeGreaterThan(10);
+      expect(format?.note.length).toBe(expectedNoteLengths[id]);
     }
     expect(readableFormats().map((f) => f.id)).toContain('docx');
     expect(DOCUMENT_FORMATS.find((f) => f.id === 'docm')?.write).toBe('none');

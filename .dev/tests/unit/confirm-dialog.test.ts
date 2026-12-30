@@ -4,8 +4,10 @@ import { requestConfirm } from '../../../packages/client/src/lib/confirm/request
 import { resetConfirmForTests } from '../../../packages/client/src/lib/confirm/reset-confirm-for-tests';
 import { resolveConfirm } from '../../../packages/client/src/lib/confirm/resolve-confirm';
 import { subscribeConfirm } from '../../../packages/client/src/lib/confirm/subscribe-confirm';
+import { tsStructure } from '../../scripts/ts-structure';
 
-const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
+const structure = (path: string) =>
+  tsStructure(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
 
 describe('requestConfirm', () => {
   test('resolves true only on action, false on dismissal', async () => {
@@ -84,20 +86,21 @@ describe('native confirm migration (row 42)', () => {
       'packages/client/src/components/GroupHeaderActions.tsx',
       'packages/client/src/components/SourceControl.tsx',
     ]) {
-      const source = read(path);
-      expect(source).toContain('requestConfirm');
+      const surface = structure(path);
+      expect(surface.imports).toContain('@/lib/confirm/request-confirm:requestConfirm');
+      expect(surface.calls).toContain('requestConfirm');
     }
   });
 
   test('host is mounted once in App and copy exists in EN/CS/SK', () => {
-    expect(read('packages/client/src/App.tsx')).toContain('<ConfirmDialogHost />');
+    expect(structure('packages/client/src/App.tsx').jsxUsages).toContain('ConfirmDialogHost');
     for (const locale of ['en', 'cs', 'sk']) {
-      const source = read(
+      const copy = structure(
         `packages/client/src/i18n/${locale}/${locale === 'en' ? 'part-17' : 'part-17b'}.ts`,
       );
-      expect(source).toContain('confirmDialog:');
-      expect(source).toContain('closeDirtyTitle');
-      expect(source).toContain('syncTitle');
+      expect(copy.identifiers).toContain('confirmDialog');
+      expect(copy.identifiers).toContain('closeDirtyTitle');
+      expect(copy.identifiers).toContain('syncTitle');
     }
   });
 });

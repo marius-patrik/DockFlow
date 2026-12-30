@@ -6,6 +6,7 @@ import {
   iconSizeTokenClass,
 } from '../../../packages/client/src/lib/icon-size-token';
 import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { parseCss } from '../../scripts/css-rules';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const TOKENS = ['--icon-size-sm', '--icon-size', '--icon-size-lg'];
@@ -83,15 +84,16 @@ describe('icon size tokens', () => {
   }, 30_000);
 
   test('CSS buckets legacy classes into the three tokens', () => {
-    const css =
+    const css = parseCss(
       readFileSync(path.join(root, 'packages/client/src/index.css'), 'utf8') +
-      readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8');
+        readFileSync(path.join(root, 'packages/client/src/theme-defaults.generated.css'), 'utf8'),
+    );
     const factor = (name: string) =>
-      Number(css.match(new RegExp(`${name}: calc\\(var\\(--icon-size\\) \\* ([\\d.]+)\\)`))?.[1]);
+      Number(css.customPropertyValues(name)[0]?.match(/\* ([\d.]+)\)/)?.[1]);
     expect(factor('--icon-size-sm')).toBeLessThan(1);
     expect(factor('--icon-size-lg')).toBeGreaterThan(1);
     for (const token of TOKENS) {
-      expect(css).toMatch(new RegExp(`width:\\s*var\\(${token}\\)`));
+      expect(css.values('width')).toContain(`var(${token})`);
     }
   });
 });

@@ -43,7 +43,20 @@ describe('parseFileNestingPatterns', () => {
 
   test('default pattern set parses', () => {
     const patterns = parseFileNestingPatterns(DEFAULT_FILE_NESTING_PATTERNS);
-    expect(patterns.length).toBeGreaterThanOrEqual(8);
+    expect(patterns.map((pattern) => pattern.parent)).toEqual([
+      '*.ts',
+      '*.js',
+      '*.jsx',
+      '*.tsx',
+      'tsconfig.json',
+      'package.json',
+      '*.css',
+      '*.scss',
+      '*.sass',
+      '*.less',
+      '.env',
+      '*.md',
+    ]);
     expect(patterns[0]).toEqual({
       parent: '*.ts',
       children: ['${capture}.js', '${capture}.d.ts', '${capture}.js.map'],

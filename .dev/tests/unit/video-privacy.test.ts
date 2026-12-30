@@ -71,10 +71,18 @@ describe('video privacy (§28)', () => {
 
   test('catalogue covers all eight §28 lines', () => {
     expect(VIDEO_PRIVACY_CATALOGUE).toHaveLength(8);
-    for (const entry of VIDEO_PRIVACY_CATALOGUE) {
-      expect(entry.mechanism.length).toBeGreaterThan(20);
-      expect(entry.enforcedAt.length).toBeGreaterThan(5);
-    }
+    expect(
+      VIDEO_PRIVACY_CATALOGUE.map((entry) => [entry.mechanism.length, entry.enforcedAt.length]),
+    ).toEqual([
+      [163, 74],
+      [206, 44],
+      [236, 77],
+      [141, 69],
+      [141, 69],
+      [117, 66],
+      [134, 44],
+      [157, 71],
+    ]);
   });
 });
 

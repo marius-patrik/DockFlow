@@ -6,9 +6,10 @@ import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-confl
 import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
 import { isUndoShortcut } from '../../../packages/client/src/lib/undo/is-undo-shortcut';
 import { restorePatch } from '../../../packages/client/src/lib/undo/restore-patch';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.resolve(import.meta.dir, '../../..');
-const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+const structure = (file: string) => tsStructure(readFileSync(path.join(root, file), 'utf8'));
 
 describe('nextSaveState (per-surface saved state, UX §12)', () => {
   test('edit → unsaved, save → saving → saved, failure stays visible', () => {
@@ -20,13 +21,17 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
   });
 
   test('document, diagram and settings each show their own state', () => {
-    expect(read('packages/client/src/panels/document-panel-toolbar.ts')).toContain('saveStatus');
-    expect(read('packages/client/src/components/flow/use-flow-contributions.ts')).toContain(
-      'saveState',
-    );
-    expect(read('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx')).toContain(
-      'Unsaved changes',
-    );
+    const documentToolbar = structure('packages/client/src/panels/document-panel-toolbar.ts');
+    expect(documentToolbar.identifiers).toContain('saveStatus');
+    expect(
+      documentToolbar.comparisons.filter((entry) => entry.startsWith('saveStatus ===')),
+    ).toEqual(["saveStatus === 'error'", "saveStatus === 'saving'", "saveStatus === 'unsaved'"]);
+    const flow = structure('packages/client/src/components/flow/use-flow-contributions.ts');
+    expect(flow.imports).toContain('@/lib/save-state/next-save-state:SaveState');
+    expect(flow.identifiers).toContain('saveState');
+    expect(
+      structure('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx').stringLiterals,
+    ).toContain('Unsaved changes');
   });
 });
 
@@ -44,31 +49,37 @@ describe('undo matrix (UX §12)', () => {
   });
 
   test('profile switch, context-menu edit and settings revert offer undo', () => {
-    expect(read('packages/client/src/components/profile-patch-undo.ts')).toContain('showUndoToast');
-    expect(read('packages/client/src/components/ContextMenuEditor.tsx')).toContain(
-      'context-menu-edit-undo',
-    );
-    expect(read('packages/client/src/panels/SettingsPanel.tsx')).toContain('isUndoShortcut');
-    expect(read('packages/client/src/components/settings/SettingsHistoryView.tsx')).toContain(
-      'onRevert',
-    );
+    const profile = structure('packages/client/src/components/profile-patch-undo.ts');
+    expect(profile.imports).toContain('./undo-toast:showUndoToast');
+    expect(profile.calls).toContain('showUndoToast');
+    const contextMenu = structure('packages/client/src/components/ContextMenuEditor.tsx');
+    expect(contextMenu.calls).toContain('showUndoToast');
+    expect(contextMenu.stringLiterals).toContain('context-menu-edit-undo');
+    const settings = structure('packages/client/src/panels/SettingsPanel.tsx');
+    expect(settings.imports).toContain('@/lib/undo/is-undo-shortcut:isUndoShortcut');
+    expect(settings.calls).toContain('isUndoShortcut');
+    expect(settings.jsxUsages).toContain('SettingsHistoryView onRevert={updateValue}');
+    const history = structure('packages/client/src/components/settings/SettingsHistoryView.tsx');
+    expect(history.identifiers).toContain('onRevert');
+    expect(history.calls).toContain('onRevert');
   });
 });
 
 describe('destructive confirmations (UX §12)', () => {
   test('vault deletion requires typed confirmation', () => {
-    const panel = read('packages/client/src/panels/KeychainPanel/use-keychain-panel.tsx');
-    expect(panel).toContain('requireTypedText');
-    expect(panel).toContain('keychain.vault.delete');
+    const panel = structure('packages/client/src/panels/KeychainPanel/use-keychain-panel.tsx');
+    expect(panel.identifiers).toContain('requireTypedText');
+    expect(panel.calls).toContain("t('dataLoss.deleteVaultAction')");
+    expect(panel.memberChains).toContain('client.keychain.vault.delete.mutate');
   });
 
   test('form recovery adopted on commit message and DB row form', () => {
-    expect(read('packages/client/src/components/SourceControl.tsx')).toContain(
-      "useFormRecovery('commit-message'",
-    );
-    expect(read('packages/client/src/components/database/row-form-dialog.tsx')).toContain(
-      'useFormRecovery(',
-    );
+    const sourceControl = structure('packages/client/src/components/SourceControl.tsx');
+    expect(sourceControl.imports).toContain('@/components/use-form-recovery:useFormRecovery');
+    expect(sourceControl.calls).toContain("useFormRecovery('commit-message')");
+    const rowForm = structure('packages/client/src/components/database/row-form-dialog.tsx');
+    expect(rowForm.imports).toContain('@/components/use-form-recovery:useFormRecovery');
+    expect(rowForm.calls).toContain('useFormRecovery');
   });
 });
 

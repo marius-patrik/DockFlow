@@ -1,4 +1,4 @@
-/** Source-snippet test pin audit (PLAN row 31).
+/** Source-snippet test pin audit (PLAN 34).
  *
  * Two classes hide in source-reading unit tests and only one is the
  * problem:
@@ -179,17 +179,40 @@ function sourceReaders(text: string): Set<string> {
   return readers;
 }
 
+/** Index just past the balanced `)` closing the call whose `(` is
+ * at `openAt`, string/template-aware. */
+function callEnd(text: string, openAt: number): number {
+  let depth = 1;
+  let i = openAt + 1;
+  let quote = '';
+  while (i < text.length && depth > 0) {
+    const ch = text[i] ?? '';
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+    } else if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+    else if (ch === '(') depth += 1;
+    else if (ch === ')') depth -= 1;
+    i += 1;
+  }
+  return i;
+}
+
 /** Identifiers bound to source text in one test file. */
 function sourceIdentifiers(text: string, readers: Set<string>): Set<string> {
   const ids = new Set<string>();
   const known = [...readers].join('|');
   // const css = read('index.css');  const joined = [read('a'), read('b')].join('\n');
+  // A `.split(...)` binding is parsed lines, not source text:
+  // expect(lines).toContain('> exact line') asserts an exact element.
   for (const match of text.matchAll(
     new RegExp(
       `(?:const|let|var)\\s+(${IDENT})\\s*(?::[^=;]+)?=\\s*(?:\\[\\s*)?(?:${known})\\s*\\(`,
       'g',
     ),
   )) {
+    const openAt = (match.index ?? 0) + match[0].length - 1;
+    if (/^\.split\s*\(/.test(text.slice(callEnd(text, openAt)))) continue;
     if (match[1]) ids.add(match[1]);
   }
   // Reassignment: text = read('a.ts');
@@ -212,15 +235,14 @@ export function auditSourcePins(path: string, text: string): SourcePinFile {
     if (match[1] && ids.has(match[1])) snippetPins++;
   }
   // Direct form: expect(read('a.ts')).toContain('...') — including
-  // the negative form, which pins spelling just as hard.
+  // the negative form, which pins spelling just as hard. The reader
+  // call is scanned with balanced parens (string-aware) so a
+  // behavioural expect(readFileSync(f)).toBe(...) followed later by
+  // an unrelated toContain never counts as one pin.
   const known = [...readers].join('|');
-  for (const _match of text.matchAll(
-    new RegExp(
-      `expect\\(\\s*(?:${known})\\s*\\([\\s\\S]*?\\)\\s*\\)\\s*\\.(?:not\\.)?(?:toContain|toMatch)\\s*\\(`,
-      'g',
-    ),
-  )) {
-    snippetPins++;
+  for (const match of text.matchAll(new RegExp(`expect\\(\\s*(?:${known})\\s*\\(`, 'g'))) {
+    const rest = text.slice(callEnd(text, (match.index ?? 0) + match[0].length - 1));
+    if (/^\s*\)\s*\.(?:not\.)?(?:toContain|toMatch)\s*\(/.test(rest)) snippetPins++;
   }
   const readsSource = /readFileSync|readSourceWithParts|globSync|readdirSync/.test(text);
   const scannerGate =

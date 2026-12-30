@@ -20,7 +20,27 @@ describe('slide transitions', () => {
     expect(c.exciting).toHaveLength(24);
     expect(c.exciting).toContain('morph');
     expect(c.exciting).toContain('dynamicContent');
-    expect(c.sounds.length).toBeGreaterThan(10);
+    expect(c.sounds.map((sound) => sound.id)).toEqual([
+      'none',
+      'applause',
+      'arrow',
+      'bomb',
+      'breeze',
+      'camera',
+      'cashRegister',
+      'chime',
+      'click',
+      'coin',
+      'drumRoll',
+      'explosion',
+      'hammer',
+      'laser',
+      'push',
+      'sweep',
+      'typewriter',
+      'whoosh',
+      'wind',
+    ]);
   });
 
   test('normalize prunes options a kind does not take', () => {

@@ -98,7 +98,7 @@ describe('brushes', () => {
       { ...defaultStrokeStyle(2), widthPoints: points },
     );
     expect(outline[0]!.closed).toBe(true);
-    expect(outline[0]!.anchors.length).toBeGreaterThan(10);
+    expect(outline[0]!.anchors.length).toBe(70);
   });
 
   test('scatter/art/pattern/bristle brushes expand deterministically', () => {

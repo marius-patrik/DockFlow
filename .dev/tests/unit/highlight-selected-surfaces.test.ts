@@ -60,7 +60,11 @@ describe('selected surfaces use the highlight token hooks', () => {
     );
     expect(html.match(/data-highlight-active="true"/g)).toHaveLength(1);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(html).not.toContain('bg-accent text-accent-foreground');
+    // Exact paint suffix per chip: hover tint plus muted/emphasis
+    // text; the active chip paints through the highlight hook above.
+    expect(
+      [...html.matchAll(/text-xs ([^"]*)"/g)].map((match) => match[1]),
+    ).toEqual(['hover:bg-accent text-muted-foreground', 'hover:bg-accent font-medium']);
   });
 
   test('illustrator drawing mode marks only the chosen mode active', () => {

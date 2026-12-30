@@ -22,10 +22,29 @@ import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tipta
 describe('symbol catalogue', () => {
   test('covers every subset with unique chars per subset', () => {
     const catalogue = symbolCatalogue();
-    expect(catalogue.length).toBeGreaterThan(1400);
+    expect(catalogue.length).toBe(1533);
+    expect(
+      SYMBOL_SUBSETS.map((subset) => [
+        subset.id,
+        catalogue.filter((entry) => entry.subset === subset.id).length,
+      ]),
+    ).toEqual([
+      ['latin1', 94],
+      ['latin-ext-a', 128],
+      ['greek', 56],
+      ['cyrillic', 66],
+      ['punctuation', 33],
+      ['currency', 35],
+      ['letterlike', 56],
+      ['arrows', 112],
+      ['math', 256],
+      ['technical', 153],
+      ['geometric', 96],
+      ['misc', 256],
+      ['dingbats', 192],
+    ]);
     for (const subset of SYMBOL_SUBSETS) {
       const entries = catalogue.filter((entry) => entry.subset === subset.id);
-      expect(entries.length).toBeGreaterThan(10);
       expect(new Set(entries.map((entry) => entry.char)).size).toBe(entries.length);
     }
   });
@@ -35,7 +54,9 @@ describe('symbol catalogue', () => {
     expect(searchSymbols('©').map((entry) => entry.code)).toContain('U+00A9');
     expect(searchSymbols('U+03C0').map((entry) => entry.char)).toEqual(['π']);
     expect(searchSymbols('00a9').map((entry) => entry.char)).toEqual(['©']);
-    expect(searchSymbols('arrow').length).toBeGreaterThan(20);
+    expect(searchSymbols('arrow').map((entry) => entry.subset)).toEqual(
+      Array.from({ length: 112 }, () => 'arrows'),
+    );
   });
 
   test('font and subset filters narrow the catalogue', () => {
@@ -72,8 +93,17 @@ describe('special characters and emoji', () => {
       'travel',
     ]);
     expect(searchEmoji('rocket').map((entry) => entry.char)).toContain('🚀');
-    expect(searchEmoji('heart').length).toBeGreaterThan(5);
-    expect(searchEmoji('').length).toBeGreaterThan(150);
+    expect(searchEmoji('heart').map((entry) => entry.char)).toEqual([
+      '😍',
+      '❤️',
+      '🧡',
+      '💛',
+      '💚',
+      '💙',
+      '💜',
+      '🖤',
+    ]);
+    expect(searchEmoji('').length).toBe(181);
   });
 });
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   decodePng,
   diffImage,
@@ -98,15 +99,13 @@ describe('visual regression per-profile surfaces', () => {
       .map((entry) => entry.name)
       .sort();
     expect([...VISUAL_PROFILE_IDS].sort() as string[]).toEqual(packIds);
-    const offenders: string[] = [];
     for (const id of VISUAL_PROFILE_IDS) {
-      const manifest = readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8');
-      if (manifest.match(/^id:\s*(\S+)/m)?.[1] !== id) offenders.push(`${id}: manifest id`);
-      const kinds = new Set([...manifest.matchAll(/^\s*-\s+(\S+)/gm)].map((m) => m[1]));
-      for (const kind of VISUAL_LAYER_KINDS)
-        if (!kinds.has(kind)) offenders.push(`${id}: layer ${kind}`);
+      const profile = parseYaml<{ id: string; stack: string[] }>(
+        readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8'),
+      );
+      expect(profile.id).toBe(id);
+      expect(profile.stack).toEqual([...VISUAL_LAYER_KINDS]);
     }
-    expect(offenders).toEqual([]);
   });
 
   test('every profile has one surface with its own baseline', () => {
