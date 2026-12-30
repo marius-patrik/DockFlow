@@ -127,7 +127,21 @@
       "scrollLineUp": "mod+arrowup",
       "scrollLineDown": "mod+arrowdown",
       "scrollPageUp": "alt+pageup",
-      "scrollPageDown": "alt+pagedown"
+      "scrollPageDown": "alt+pagedown",
+      "editor.foldAllExcept": "mod+k mod+-",
+      "editor.unfoldAllExcept": "mod+k mod+=",
+      "editor.createFoldingRangeFromSelection": "mod+k mod+,",
+      "editor.removeManualFoldingRanges": "mod+k mod+.",
+      "cursorHome": "home",
+      "cursorEnd": "end",
+      "cursorTop": "mod+home",
+      "cursorBottom": "mod+end",
+      "cursorPageUp": "pageup",
+      "cursorPageDown": "pagedown",
+      "cursorWordLeft": "mod+arrowleft",
+      "cursorWordEndRight": "mod+arrowright",
+      "deleteWordLeft": "mod+backspace",
+      "deleteWordRight": "mod+delete"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -144,7 +158,17 @@
       "scrollLineUp": "editorTextFocus",
       "scrollLineDown": "editorTextFocus",
       "scrollPageUp": "editorTextFocus",
-      "scrollPageDown": "editorTextFocus"
+      "scrollPageDown": "editorTextFocus",
+      "cursorHome": "editorTextFocus",
+      "cursorEnd": "editorTextFocus",
+      "cursorTop": "editorTextFocus",
+      "cursorBottom": "editorTextFocus",
+      "cursorPageUp": "editorTextFocus",
+      "cursorPageDown": "editorTextFocus",
+      "cursorWordLeft": "editorTextFocus",
+      "cursorWordEndRight": "editorTextFocus",
+      "deleteWordLeft": "editorTextFocus",
+      "deleteWordRight": "editorTextFocus"
     }
   }
 }

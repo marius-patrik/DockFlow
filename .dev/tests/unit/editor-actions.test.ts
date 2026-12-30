@@ -44,14 +44,17 @@ describe('editor-action bus', () => {
     expect(ids.length).toBe(37);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
       // Monaco's find action id is actions.find, folding lives under
-      // editor.fold*/editor.unfold* and scrolling under bare
-      // scrollLine*/scrollPage*, not editor.action.*.
+      // editor.fold*/editor.unfold*/editor.create*/editor.remove* and
+      // cursor/word ops under bare cursor*/deleteWord*, not
+      // editor.action.*.
       expect(
     id.startsWith('editor.action.') ||
           id.startsWith('editor.fold') ||
           id.startsWith('editor.unfold') ||
-          id.startsWith('scrollLine') ||
-          id.startsWith('scrollPage') ||
+          id.startsWith('editor.createFolding') ||
+          id.startsWith('editor.removeManual') ||
+          id.startsWith('cursor') ||
+          id.startsWith('deleteWord') ||
           id === 'actions.find',).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }

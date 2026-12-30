@@ -53,23 +53,23 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  // next29: find-match/refactor/tab-focus/inline-suggest/fold-region/
-  // scroll long tail. Ids are Monaco's own (fold regions live under
-  // editor.foldAll*, scrolling under bare scrollLine*/scrollPage*).
-  ['editor.action.nextMatchFindAction', 'Find next'],
-  ['editor.action.previousMatchFindAction', 'Find previous'],
-  ['editor.action.nextSelectionMatchFindAction', 'Find next selection'],
-  ['editor.action.previousSelectionMatchFindAction', 'Find previous selection'],
-  ['editor.action.refactor', 'Refactor'],
-  ['editor.action.toggleTabFocusMode', 'Toggle tab key moves focus'],
-  ['editor.action.inlineSuggest.trigger', 'Trigger inline suggestion'],
-  ['editor.foldAllBlockComments', 'Fold all block comments'],
-  ['editor.foldAllMarkerRegions', 'Fold all regions'],
-  ['editor.unfoldAllMarkerRegions', 'Unfold all regions'],
-  ['scrollLineUp', 'Scroll line up'],
-  ['scrollLineDown', 'Scroll line down'],
-  ['scrollPageUp', 'Scroll page up'],
-  ['scrollPageDown', 'Scroll page down'],
+  // next30: folding-except/manual-range + cursor/word navigation long
+  // tail. Ids are Monaco's own (folding under editor.fold*/editor.*,
+  // cursor/word ops under bare cursor*/deleteWord*).
+  ['editor.foldAllExcept', 'Fold all except selected'],
+  ['editor.unfoldAllExcept', 'Unfold all except selected'],
+  ['editor.createFoldingRangeFromSelection', 'Create folding range from selection'],
+  ['editor.removeManualFoldingRanges', 'Remove manual folding ranges'],
+  ['cursorHome', 'Go to beginning of line'],
+  ['cursorEnd', 'Go to end of line'],
+  ['cursorTop', 'Go to beginning of file'],
+  ['cursorBottom', 'Go to end of file'],
+  ['cursorPageUp', 'Cursor page up'],
+  ['cursorPageDown', 'Cursor page down'],
+  ['cursorWordLeft', 'Move cursor word left'],
+  ['cursorWordEndRight', 'Move cursor word right'],
+  ['deleteWordLeft', 'Delete word left'],
+  ['deleteWordRight', 'Delete word right'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
