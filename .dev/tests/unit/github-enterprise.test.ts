@@ -113,6 +113,27 @@ describe('dotcom custom port', () => {
       'https://github.example.com:8443/settings/sessions',
     );
   });
+  test('non-blank input with no authority refuses instead of defaulting to dotcom', () => {
+    for (const bad of [
+      '//github.example.com',
+      '/settings/sessions',
+      '?host=github.example.com',
+      '#sessions',
+      'https://',
+      'https:///github.example.com',
+      'https://?host=github.example.com',
+      '.',
+      'https://.',
+    ]) {
+      expect(() => normalizeGithubHostname(bad)).toThrow('is not a valid hostname');
+    }
+    // Sessions/security pages inherit the refusal, never dotcom pages.
+    expect(() => githubSessionsUrl('//github.example.com')).toThrow('is not a valid hostname');
+    expect(() => githubSecurityLogUrl('/settings/security-log')).toThrow('is not a valid hostname');
+    // Blank input alone still defaults to github.com.
+    expect(normalizeGithubHostname('   ')).toBe('github.com');
+    expect(normalizeGithubHostname(undefined)).toBe('github.com');
+  });
 });
 
 describe('derived URLs', () => {

@@ -64,12 +64,13 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   value = value.split(/[/?#]/)[0] ?? '';
   if (value.includes('@')) throw new Error('Enter a hostname only, without credentials.');
   if (value.endsWith('.')) value = value.slice(0, -1);
-  // Non-empty input that strips to nothing ("https://", "/",
-  // "//github.example.com", ".") is junk, not an empty field:
-  // refuse it instead of silently defaulting the sessions/
-  // security-log handoff (and every other derived URL) to
-  // github.com, which could be the wrong account's host.
-  if (!value) throw new Error(`"${input}" is not a valid hostname.`);
+  // Non-blank input with no authority ("//host", "/path", "?q", "#f",
+  // "https://", ".") is junk, not a request for github.com: refusing
+  // keeps a mistyped/stored enterprise host from silently resolving to
+  // dotcom sessions/security pages. Only blank input defaults (above).
+  if (!value) {
+    throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
+  }
 
   let host = value;
   let port: number | null = null;
