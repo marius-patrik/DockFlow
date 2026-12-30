@@ -556,7 +556,7 @@
 - [x] Clearance check: minimum gap below threshold flagged
 - [ ] Section view through assembly (§2)
 - [ ] Exploded view: auto-explode by hierarchy/distance (partial: exploded transforms computed server-side by depth/distance; viewport toggle pending)
-- [ ] Exploded view: manual tweak component along axes, trail lines
+- [ ] Exploded view: manual tweak component along axes, trail lines (engine `cad.viewport.explodeTweak` — axis/plane/free drag over auto/manual offset, snap + max-travel clamp, grounded/unknown/duplicate refused by name fail-closed, straight or axis-elbow trail polylines with lengths; viewport drag handles pending)
 - [x] Exploded view saved as named view / animation storyboard (§15)
 - [x] Assembly mass properties: total mass, centroid, inertia (§4)
 - [ ] Centre-of-mass marker follows joint motion (partial: assembly centroid readout updates; viewport marker pending)
