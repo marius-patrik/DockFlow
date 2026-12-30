@@ -4498,6 +4498,7 @@ try {
     .values([
       {
         userId: creatorId,
+        workspaceId: workspace.id,
         fileKey: 'smoke.pdf',
         page: 2,
         type: 'note',
@@ -4506,6 +4507,7 @@ try {
       },
       {
         userId: creatorId,
+        workspaceId: workspace.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4514,6 +4516,7 @@ try {
       },
       {
         userId: creatorId,
+        workspaceId: workspace.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'highlight',
@@ -4522,6 +4525,7 @@ try {
       },
       {
         userId: creatorId,
+        workspaceId: workspace.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4530,6 +4534,7 @@ try {
       },
       {
         userId: creatorId,
+        workspaceId: workspace.id,
         fileKey: 'other.pdf',
         page: 1,
         type: 'note',
@@ -4538,6 +4543,7 @@ try {
       },
       {
         userId: otherId,
+        workspaceId: workspace.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
