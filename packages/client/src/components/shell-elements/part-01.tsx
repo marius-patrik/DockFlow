@@ -572,11 +572,11 @@ export function PinnedListElement({ region }: ShellElementProps) {
               >
                 <Icon className="size-4" animateOnHover />
                 {id === 'git' && changedCount > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-micro leading-badge-compact text-primary-foreground">
+                  <span className="absolute -top-0.5 -end-0.5 rounded-full bg-primary px-1 text-micro leading-badge-compact text-primary-foreground">
                     {changedCount}
                   </span>
                 ) : panelIds.includes(id) ? (
-                  <span className="absolute right-0.5 bottom-0.5 size-1.5 rounded-full bg-primary" />
+                  <span className="absolute end-0.5 bottom-0.5 size-1.5 rounded-full bg-primary" />
                 ) : null}
               </Button>
             </Tip>
@@ -645,7 +645,7 @@ export function PinnedListElement({ region }: ShellElementProps) {
                     <span
                       aria-hidden
                       data-panel-menu-indicator=""
-                      className="absolute top-1/2 left-0 -translate-y-1/2 rounded-full group-data-[collapsible=icon]:hidden"
+                      className="absolute top-1/2 start-0 -translate-y-1/2 rounded-full group-data-[collapsible=icon]:hidden"
                       style={{
                         width: '3px',
                         height: '55%',

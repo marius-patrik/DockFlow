@@ -134,7 +134,7 @@ function OutlineTree({
       {items.map((item, index) => (
         <div key={`${depth}-${item.title}-${item.page ?? item.url ?? index}`}>
           <div
-            className="group flex h-7 items-center gap-0.5 rounded-md pr-1 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
+            className="group flex h-7 items-center gap-0.5 rounded-md pe-1 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
             style={{ paddingLeft: 4 + depth * 14 }}
           >
             {item.items.length > 0 ? (
@@ -166,7 +166,7 @@ function OutlineTree({
               size="none"
               type="button"
               disabled={item.page === null && !item.url}
-              className="min-w-0 flex-1 truncate text-left text-sm disabled:opacity-50"
+              className="min-w-0 flex-1 truncate text-start text-sm disabled:opacity-50"
               onClick={() => {
                 if (item.page !== null) onJumpToPage(item.page);
                 else if (item.url) window.open(item.url, '_blank', 'noopener');
@@ -281,7 +281,7 @@ export function PdfSidebar({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="min-w-0 flex-1 text-left"
+                  className="min-w-0 flex-1 text-start"
                   onClick={() => onAnnotationJump(annotation)}
                 >
                   <span className="block truncate text-sm">

@@ -9,7 +9,7 @@ export function CreationGuidance({ type }: { type: KeychainItemType }) {
   return (
     <div className="flex flex-col gap-1 rounded-md border border-border bg-muted/40 p-2.5">
       <p className="text-xs font-medium">{t(guidance.purposeKey)}</p>
-      <ul className="list-disc pl-4 text-xs text-muted-foreground">
+      <ul className="list-disc ps-4 text-xs text-muted-foreground">
         {guidance.stepKeys.map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
