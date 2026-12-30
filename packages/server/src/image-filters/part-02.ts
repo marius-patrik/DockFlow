@@ -1,7 +1,13 @@
 /** Part 2 of 3 — split from ../image-filters.ts; entry re-exports all parts. */
 import sharp from 'sharp';
 import type { ImageLayer } from '../image-core';
-import { syncPreviewEdit } from '../image-depth';
+import {
+  allocPixels,
+  clonePixels,
+  loadLayerPixels,
+  type PixelData,
+  quantizer,
+} from '../image-depth';
 import {
   applyGalleryFilterRaw,
   GALLERY_FILTER_IDS,
@@ -11,7 +17,6 @@ import type { FilterId, FilterParams, Raw } from './part-01';
 import {
   boxKernel,
   cellFilter,
-  clamp,
   clamp01,
   clouds,
   convolve,
@@ -24,12 +29,13 @@ import {
 } from './part-01';
 
 export function filterRaw(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   filter: FilterId,
   p: FilterParams,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   if ((GALLERY_FILTER_IDS as string[]).includes(filter))
     return applyGalleryFilterRaw(src, w, h, filter as GalleryFilterId, p);
   const radius = p.radius ?? 4;
@@ -48,12 +54,12 @@ export function filterRaw(
         b += src[i + 2]!;
         a += src[i + 3]!;
       }
-      const out = Buffer.alloc(src.length);
+      const out = allocPixels(src, src.length);
       for (let i = 0; i < src.length; i += 4) {
-        out[i] = clamp(r / n);
-        out[i + 1] = clamp(g / n);
-        out[i + 2] = clamp(b / n);
-        out[i + 3] = clamp(a / n);
+        out[i] = q(r / n);
+        out[i + 1] = q(g / n);
+        out[i + 2] = q(b / n);
+        out[i + 3] = q(a / n);
       }
       return out;
     }
@@ -70,7 +76,7 @@ export function filterRaw(
       const rad = ((p.angle ?? 0) * Math.PI) / 180;
       const dx = Math.cos(rad);
       const dy = Math.sin(rad);
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const px = [0, 0, 0, 0];
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -80,7 +86,7 @@ export function filterRaw(
             for (let c = 0; c < 3; c++) acc[c]! += px[c]!;
           }
           const i = (y * w + x) * 4;
-          for (let c = 0; c < 3; c++) out[i + c] = clamp(acc[c]! / (dist * 2 + 1));
+          for (let c = 0; c < 3; c++) out[i + c] = q(acc[c]! / (dist * 2 + 1));
         }
       return out;
     }
@@ -89,7 +95,7 @@ export function filterRaw(
       const cy = (p.centerY ?? 0.5) * h;
       const steps = 12;
       const spread = (amount * Math.PI) / 180;
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const px = [0, 0, 0, 0];
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -109,7 +115,7 @@ export function filterRaw(
             for (let c = 0; c < 3; c++) acc[c]! += px[c]!;
           }
           const i = (y * w + x) * 4;
-          for (let c = 0; c < 3; c++) out[i + c] = clamp(acc[c]! / steps);
+          for (let c = 0; c < 3; c++) out[i + c] = q(acc[c]! / steps);
         }
       return out;
     }
@@ -118,7 +124,7 @@ export function filterRaw(
       // Edge-preserving: bilateral approximation over a small window.
       const r = Math.max(1, Math.min(8, Math.round(radius)));
       const threshold = Math.max(1, p.threshold ?? 25);
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
           const i = (y * w + x) * 4;
@@ -135,7 +141,7 @@ export function filterRaw(
               for (let c = 0; c < 3; c++) acc[c]! += src[j + c]! * weight;
               weightSum += weight;
             }
-          for (let c = 0; c < 3; c++) out[i + c] = clamp(acc[c]! / weightSum);
+          for (let c = 0; c < 3; c++) out[i + c] = q(acc[c]! / weightSum);
         }
       return out;
     }
@@ -146,10 +152,10 @@ export function filterRaw(
     case 'sharpen-edges': {
       const sharp = convolve(src, w, h, [0, -1, 0, -1, 5, -1, 0, -1, 0], 1, 0);
       const edges = filterRaw(src, w, h, 'find-edges', p);
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i += 4) {
         const e = Math.max(edges[i]!, edges[i + 1]!, edges[i + 2]!) / 255;
-        for (let c = 0; c < 3; c++) out[i + c] = clamp(src[i + c]! * (1 - e) + sharp[i + c]! * e);
+        for (let c = 0; c < 3; c++) out[i + c] = q(src[i + c]! * (1 - e) + sharp[i + c]! * e);
       }
       return out;
     }
@@ -157,24 +163,23 @@ export function filterRaw(
     case 'smart-sharpen': {
       const blurred = separable(src, w, h, gaussianKernel(radius));
       const threshold = p.threshold ?? 0;
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i += 4)
         for (let c = 0; c < 3; c++) {
           const diff = src[i + c]! - blurred[i + c]!;
-          out[i + c] =
-            Math.abs(diff) > threshold ? clamp(src[i + c]! + diff * amount) : src[i + c]!;
+          out[i + c] = Math.abs(diff) > threshold ? q(src[i + c]! + diff * amount) : src[i + c]!;
         }
       return out;
     }
     case 'add-noise': {
       const rand = rng(seed);
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const strength = amount * 127;
       for (let i = 0; i < src.length; i += 4) {
         if (!src[i + 3]) continue;
         const mono = (rand() * 2 - 1) * strength;
         for (let c = 0; c < 3; c++)
-          out[i + c] = clamp(src[i + c]! + (p.monochromatic ? mono : (rand() * 2 - 1) * strength));
+          out[i + c] = q(src[i + c]! + (p.monochromatic ? mono : (rand() * 2 - 1) * strength));
       }
       return out;
     }
@@ -189,9 +194,9 @@ export function filterRaw(
         radius: Math.max(1, radius),
         threshold: 20 + amount * 30,
       });
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i++)
-        out[i] = clamp(src[i]! * (1 - clamp01(amount)) + denoised[i]! * clamp01(amount));
+        out[i] = q(src[i]! * (1 - clamp01(amount)) + denoised[i]! * clamp01(amount));
       return out;
     }
     case 'mosaic':
@@ -201,17 +206,17 @@ export function filterRaw(
     case 'pointillize':
       return cellFilter(src, w, h, p.cellSize ?? radius * 2, 'points', seed);
     case 'facet': {
-      const quantised = Buffer.from(src);
+      const quantised = clonePixels(src);
       const levels = Math.max(2, Math.round(amount * 8) || 8);
       for (let i = 0; i < src.length; i += 4)
         for (let c = 0; c < 3; c++)
-          quantised[i + c] = clamp(
+          quantised[i + c] = q(
             Math.round((src[i + c]! / 255) * (levels - 1)) * (255 / (levels - 1)),
           );
       return medianFilter(quantised, w, h, Math.max(1, radius / 2));
     }
     case 'fragment': {
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const d = Math.max(1, Math.round(radius));
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -228,14 +233,14 @@ export function filterRaw(
               const yy = Math.max(0, Math.min(h - 1, y + dy));
               sum += src[(yy * w + xx) * 4 + c]!;
             }
-            out[i + c] = clamp(sum / 5);
+            out[i + c] = q(sum / 5);
           }
         }
       return out;
     }
     case 'mezzotint': {
       const rand = rng(seed);
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i += 4) {
         const lum = (0.299 * src[i]! + 0.587 * src[i + 1]! + 0.114 * src[i + 2]!) / 255;
         const v = rand() < lum ? 255 : 0;
@@ -331,14 +336,14 @@ export function filterRaw(
     case 'find-edges': {
       const gx = convolve(src, w, h, [-1, 0, 1, -2, 0, 2, -1, 0, 1], 1, 0);
       const gy = convolve(src, w, h, [-1, -2, -1, 0, 0, 0, 1, 2, 1], 1, 0);
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i += 4)
-        for (let c = 0; c < 3; c++) out[i + c] = clamp(255 - Math.hypot(gx[i + c]!, gy[i + c]!));
+        for (let c = 0; c < 3; c++) out[i + c] = q(255 - Math.hypot(gx[i + c]!, gy[i + c]!));
       return out;
     }
     case 'solarize': {
       const threshold = p.threshold ?? 128;
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i += 4)
         for (let c = 0; c < 3; c++)
           out[i + c] = src[i + c]! > threshold ? 255 - src[i + c]! : src[i + c]!;
@@ -346,7 +351,7 @@ export function filterRaw(
     }
     case 'trace-contour': {
       const threshold = p.threshold ?? 128;
-      const out = Buffer.alloc(src.length);
+      const out = allocPixels(src, src.length);
       const lum = (x: number, y: number) => {
         const i = (Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))) * 4;
         return 0.299 * src[i]! + 0.587 * src[i + 1]! + 0.114 * src[i + 2]!;
@@ -365,7 +370,7 @@ export function filterRaw(
       return out;
     }
     case 'wind': {
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const rand = rng(seed);
       const length = Math.max(2, Math.round(radius * 3));
       for (let y = 0; y < h; y++) {
@@ -378,7 +383,7 @@ export function filterRaw(
             const j = (y * w + x + s) * 4;
             const fade = 1 - s / (length + 1);
             for (let c = 0; c < 3; c++)
-              out[j + c] = clamp(out[j + c]! * (1 - fade * 0.5) + src[i + c]! * fade * 0.5);
+              out[j + c] = q(out[j + c]! * (1 - fade * 0.5) + src[i + c]! * fade * 0.5);
           }
         }
       }
@@ -391,7 +396,7 @@ export function filterRaw(
     case 'lens-flare': {
       const cx = (p.centerX ?? 0.7) * w;
       const cy = (p.centerY ?? 0.3) * h;
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const maxR = Math.max(w, h) * 0.6;
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -399,9 +404,9 @@ export function filterRaw(
           const glow = Math.max(0, 1 - d / maxR) ** 3 * amount;
           const ring = Math.max(0, 1 - Math.abs(d - maxR * 0.35) / 6) * 0.3 * amount;
           const i = (y * w + x) * 4;
-          out[i] = clamp(src[i]! + (glow + ring) * 255);
-          out[i + 1] = clamp(src[i + 1]! + (glow * 0.95 + ring * 0.8) * 255);
-          out[i + 2] = clamp(src[i + 2]! + (glow * 0.85 + ring * 0.6) * 255);
+          out[i] = q(src[i]! + (glow + ring) * 255);
+          out[i + 1] = q(src[i + 1]! + (glow * 0.95 + ring * 0.8) * 255);
+          out[i + 2] = q(src[i + 2]! + (glow * 0.85 + ring * 0.6) * 255);
         }
       return out;
     }
@@ -411,15 +416,15 @@ export function filterRaw(
     }
     case 'high-pass': {
       const blurred = separable(src, w, h, gaussianKernel(radius));
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let i = 0; i < src.length; i += 4)
-        for (let c = 0; c < 3; c++) out[i + c] = clamp(src[i + c]! - blurred[i + c]! + 128);
+        for (let c = 0; c < 3; c++) out[i + c] = q(src[i + c]! - blurred[i + c]! + 128);
       return out;
     }
     case 'maximum':
     case 'minimum': {
       const r = Math.max(1, Math.min(20, Math.round(radius)));
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const pick = filter === 'maximum' ? Math.max : Math.min;
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -437,7 +442,7 @@ export function filterRaw(
     case 'offset': {
       const dx = Math.round(p.offsetX ?? 0);
       const dy = Math.round(p.offsetY ?? 0);
-      const out = Buffer.alloc(src.length);
+      const out = allocPixels(src, src.length);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
           let sx = x - dx;
@@ -460,7 +465,11 @@ export function filterRaw(
   }
 }
 
-/** Apply a filter to raw RGBA, blended through the selection mask. */
+/**
+ * Apply a filter to raw RGBA, blended through the selection mask.
+ * Float data is encoded-space master pixels: the kernel runs
+ * unclamped and the result stays float; 8-bit data is unchanged.
+ */
 export function applyFilterRaw(
   data: Buffer,
   width: number,
@@ -468,16 +477,44 @@ export function applyFilterRaw(
   filter: FilterId,
   params: FilterParams,
   mask?: Float32Array | null,
+  opacity?: number,
+): Buffer;
+export function applyFilterRaw(
+  data: Float32Array,
+  width: number,
+  height: number,
+  filter: FilterId,
+  params: FilterParams,
+  mask?: Float32Array | null,
+  opacity?: number,
+): Float32Array;
+export function applyFilterRaw(
+  data: PixelData,
+  width: number,
+  height: number,
+  filter: FilterId,
+  params: FilterParams,
+  mask?: Float32Array | null,
+  opacity?: number,
+): PixelData;
+export function applyFilterRaw(
+  data: PixelData,
+  width: number,
+  height: number,
+  filter: FilterId,
+  params: FilterParams,
+  mask?: Float32Array | null,
   opacity = 1,
-): Buffer {
+): PixelData {
+  const q = quantizer(data);
   const filtered = filterRaw(data, width, height, filter, params);
   if (!mask && opacity >= 1) return filtered;
-  const out = Buffer.from(data);
+  const out = clonePixels(data);
   for (let p = 0; p < width * height; p++) {
     const a = clamp01((mask ? mask[p]! : 1) * opacity);
     if (a <= 0) continue;
     const i = p * 4;
-    for (let c = 0; c < 4; c++) out[i + c] = clamp(data[i + c]! * (1 - a) + filtered[i + c]! * a);
+    for (let c = 0; c < 4; c++) out[i + c] = q(data[i + c]! * (1 - a) + filtered[i + c]! * a);
   }
   return out;
 }
@@ -504,12 +541,11 @@ export async function applyFilterToLayer(
   params: FilterParams,
   mask?: Float32Array | null,
 ): Promise<ImageLayer> {
-  const raw = await rawOf(layer.pngBase64);
-  const before = Buffer.from(raw.data);
-  const data = applyFilterRaw(raw.data, raw.width, raw.height, filter, params, mask);
-  // Buffer kernels edit the preview; the edit syncs into the float
-  // master so a destructive filter never leaves it stale.
-  return { ...layer, ...(await syncPreviewEdit(layer, before, data, raw.width, raw.height)) };
+  // The kernel runs on the layer's own pixels: encoded float master
+  // when one exists (unclamped), the 8-bit preview otherwise.
+  const pixels = await loadLayerPixels(layer);
+  const data = applyFilterRaw(pixels.data, pixels.width, pixels.height, filter, params, mask);
+  return { ...layer, ...(await pixels.commit(data)) };
 }
 
 export type RetouchTool =
@@ -545,7 +581,7 @@ export interface RetouchStroke {
 }
 
 /** Local mean colour around a point (for healing colour matching). */
-export function localMean(src: Buffer, w: number, h: number, cx: number, cy: number, r: number) {
+export function localMean(src: PixelData, w: number, h: number, cx: number, cy: number, r: number) {
   const acc = [0, 0, 0];
   let n = 0;
   for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(h - 1, Math.ceil(cy + r)); y++)

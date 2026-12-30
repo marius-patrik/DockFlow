@@ -191,6 +191,9 @@ export function parseGainMapXmp(xmp: string): GainMapMetadata | null {
 
 /** sRGB electro-optical transfer: encoded 0..1 to linear light. */
 export function srgbToLinear(encoded: number): number {
+  // Sign-preserving, the exact inverse of linearToSrgbEncoded, so
+  // negative HDR channels survive an encoded-space round trip.
+  if (encoded < 0) return -srgbToLinear(-encoded);
   return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4;
 }
 

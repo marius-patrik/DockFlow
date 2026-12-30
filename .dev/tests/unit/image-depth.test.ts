@@ -20,9 +20,15 @@ import {
   depth16MasterTiff,
   encodeDepth16,
   isDepth16Image,
+  linearToSrgbEncoded,
   masterPixels,
 } from '../../../packages/server/src/image-depth';
-import { applyFilterToLayer, applyRetouchStroke } from '../../../packages/server/src/image-filters';
+import {
+  applyFilterToLayer,
+  applyRetouchStroke,
+  contentAwareFillLayer,
+  patchLayer,
+} from '../../../packages/server/src/image-filters';
 import { floatTiff, floatTiffPixels, srgbToLinear } from '../../../packages/server/src/image-hdr';
 import { placeIntoDocument } from '../../../packages/server/src/image-import';
 
@@ -184,7 +190,7 @@ describe('float pixel tools (PLAN 27)', () => {
     expect(masterPixels(merged)?.rgba[5]).toBeCloseTo(2, 6);
   });
 
-  test('destructive filter and retouch sync into the master, untouched exact', async () => {
+  test('destructive filter and retouch run on the master, untouched exact', async () => {
     const doc = await hdrDoc();
     const mask = new Float32Array([0, 1, 0]);
     const filtered = await applyFilterToLayer(doc.layers[0]!, 'gaussian-blur', { radius: 2 }, mask);
@@ -207,6 +213,72 @@ describe('float pixel tools (PLAN 27)', () => {
     const dodgedRgba = masterPixels(dodged)?.rgba;
     expect(dodgedRgba?.[0]).toBe(4);
     expect(dodgedRgba?.[5]).toBe(2);
+  });
+
+  test('filters compute on exact float highlights, not the clamped preview', async () => {
+    const doc = await hdrDoc();
+    const encodedHdr = linearToSrgbEncoded(4) * 255;
+    // Box blur spreads the HDR highlight by its encoded value: the
+    // centre pixel gains a third of it, far above what a clamped
+    // 255 preview could carry into it.
+    const blurred = await applyFilterToLayer(doc.layers[0]!, 'box-blur', { radius: 1 });
+    const blurredRgba = masterPixels(blurred)?.rgba;
+    expect(blurredRgba?.[0]).toBeCloseTo(srgbToLinear((encodedHdr * 2) / 3 / 255), 5);
+    expect(blurredRgba?.[4]).toBeCloseTo(srgbToLinear((encodedHdr + 255) / 3 / 255), 5);
+    expect(blurredRgba?.[4]).toBeGreaterThan(0.8);
+    // Unsharp overshoot pushes the highlight past its master value
+    // instead of clamping at the preview's 255.
+    const sharpened = await applyFilterToLayer(doc.layers[0]!, 'unsharp-mask', {
+      radius: 1,
+      amount: 1,
+    });
+    expect(masterPixels(sharpened)?.rgba[0]).toBeGreaterThan(4);
+    // Gallery kernels take the same float path (diamond average).
+    const gallery = await applyFilterToLayer(doc.layers[0]!, 'shape-blur', {
+      radius: 1,
+      amount: 1,
+    });
+    expect(masterPixels(gallery)?.rgba[0]).toBeCloseTo(srgbToLinear((encodedHdr * 4) / 5 / 255), 5);
+    // Halftone dot maths stays finite above white.
+    for (const filter of ['colour-halftone', 'halftone-pattern'] as const) {
+      const dotted = await applyFilterToLayer(doc.layers[0]!, filter, {});
+      expect([...(masterPixels(dotted)?.rgba ?? [])].every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  test('clone, patch and content-aware fill copy exact HDR values', async () => {
+    const doc = await hdrDoc();
+    const cloned = await applyRetouchStroke(
+      doc.layers[0]!,
+      {
+        tool: 'clone',
+        points: [{ x: 2, y: 0 }],
+        size: 1,
+        hardness: 1,
+        strength: 1,
+        source: { x: 0, y: 0 },
+      },
+      null,
+    );
+    const clonedRgba = masterPixels(cloned)?.rgba;
+    expect(clonedRgba?.[8]).toBeCloseTo(4, 6);
+    expect(clonedRgba?.[9]).toBeCloseTo(0.5, 6);
+    expect(clonedRgba?.[10]).toBeCloseTo(-0.25, 6);
+
+    const patched = await patchLayer(
+      doc.layers[0]!,
+      new Float32Array([0, 0, 1]),
+      { x: -2, y: 0 },
+      true,
+    );
+    expect(masterPixels(patched)?.rgba[8]).toBeCloseTo(4, 6);
+    expect(masterPixels(patched)?.rgba[10]).toBeCloseTo(-0.25, 6);
+
+    const filled = await contentAwareFillLayer(doc.layers[0]!, new Float32Array([0, 1, 0]));
+    // Diffusion between the HDR pixel and white stays above white in
+    // red; the clamped preview could only diffuse toward 255.
+    expect(masterPixels(filled)?.rgba[4]).toBeGreaterThan(1);
+    expect(masterPixels(filled)?.rgba[0]).toBe(4);
   });
 
   test('bit-depth conversion clamps, drops and gains masters', async () => {

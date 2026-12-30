@@ -188,9 +188,9 @@ export interface DecoderFidelity {
 const DOWNSTREAM_FLOAT =
   'decodes land on the layer as a linear float master beside the 8-bit ' +
   'preview cache (document bitDepth 16 for 16-bit decodes, 32 for HDR ' +
-  'float); pixel tools edit the master and regenerate the preview, ' +
-  'destructive filters/retouch sync their preview edit into the master ' +
-  'by encoded-space delta, and 16-bit PNG/TIFF export encodes the ' +
+  'float); pixel tools, destructive filters and retouch edit the ' +
+  'master in encoded float space and regenerate the preview, and ' +
+  '16-bit PNG/TIFF export encodes the ' +
   'master back at full depth';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {

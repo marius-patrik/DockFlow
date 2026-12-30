@@ -13,9 +13,9 @@
  * sub-8-bit 16-bit detail survive an edit and untouched pixels keep
  * their exact master values. The preview is regenerated from the
  * master on every commit, so the two never diverge. Destructive
- * filters/retouch run Buffer kernels; their preview edit is synced
- * into the master by encoded-space delta (`syncPreviewEdit`), which
- * leaves unchanged pixels exact.
+ * filters and retouch run the same kernels on the encoded float
+ * pixels, unclamped, so a blurred or cloned HDR highlight keeps its
+ * exact value instead of the clamped preview's.
  */
 import { deflateSync } from 'node:zlib';
 import sharp from 'sharp';
@@ -120,6 +120,27 @@ export function linearFromToolPixels(data: Float32Array): Float32Array {
 
 export type PixelData = Buffer | Float32Array;
 
+/** Copy pixel data in its own storage kind (8-bit bytes or float). */
+export function clonePixels(src: PixelData): PixelData {
+  return src instanceof Float32Array ? new Float32Array(src) : Buffer.from(src);
+}
+
+/** Zeroed pixel data in the same storage kind as `src`. */
+export function allocPixels(src: PixelData, length: number): PixelData {
+  return src instanceof Float32Array ? new Float32Array(length) : Buffer.alloc(length);
+}
+
+/**
+ * Write quantiser for pixel kernels: 8-bit data clamps and rounds to
+ * bytes as before; float data passes through unclamped and unrounded,
+ * so HDR highlights and sub-8-bit detail survive the kernel exactly.
+ */
+export function quantizer(src: PixelData): (value: number) => number {
+  return src instanceof Float32Array
+    ? (value) => value
+    : (value) => Math.max(0, Math.min(255, Math.round(value)));
+}
+
 export interface LayerPixels {
   /** 8-bit preview bytes, or encoded float when the layer has a master. */
   data: PixelData;
@@ -183,45 +204,6 @@ export async function loadLayerPixels(layer: FloatMasterLayer): Promise<LayerPix
       return masterFields(rgba, master.width, master.height, bitDepth);
     },
   };
-}
-
-/**
- * Sync a Buffer-kernel preview edit (destructive filter, retouch) into
- * the float master: unchanged pixels keep their exact master values,
- * changed pixels move by the edit's encoded-space delta. Without a
- * master the edited preview is the layer, as before.
- */
-export async function syncPreviewEdit(
-  layer: FloatMasterLayer,
-  before: Buffer,
-  after: Buffer,
-  width: number,
-  height: number,
-): Promise<Partial<FloatMasterLayer>> {
-  const master = masterPixels(layer);
-  if (!master) {
-    return {
-      pngBase64: (
-        await sharp(after, { raw: { width, height, channels: 4 } })
-          .png()
-          .toBuffer()
-      ).toString('base64'),
-    };
-  }
-  if (master.width !== width || master.height !== height)
-    throw new Error(
-      `Layer float master is ${master.width}x${master.height} but the edit is ` +
-        `${width}x${height} — refusing to edit a desynced layer.`,
-    );
-  const encoded = encodedToolPixels(master.rgba);
-  for (let at = 0; at < encoded.length; at++)
-    encoded[at] = (encoded[at] ?? 0) + ((after[at] ?? 0) - (before[at] ?? 0));
-  return masterFields(
-    linearFromToolPixels(encoded),
-    width,
-    height,
-    layer.floatMasterBitDepth ?? 32,
-  );
 }
 
 /** TIFF IFD facts needed for depth detection; null when not a TIFF. */

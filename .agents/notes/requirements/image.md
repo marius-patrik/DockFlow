@@ -49,9 +49,11 @@ processing on the server.
   HDR float at 32, each beside the clamped 8-bit preview cache.
   Pixel tools (brush, fill, gradient, adjust, mask apply, geometry,
   transform, merge, eyedropper) edit the master in encoded float
-  space and regenerate the preview; destructive filters/retouch sync
-  their preview edit into the master by encoded-space delta with
-  untouched pixels exact. TIFF export is float at 32-bit and 16-bit
+  space and regenerate the preview; destructive filters (classic and
+  gallery), retouch, content-aware fill and patch run the same
+  kernels on the encoded float pixels unclamped, so blurred, cloned
+  or sharpened HDR highlights keep their exact values and untouched
+  pixels stay exact. TIFF export is float at 32-bit and 16-bit
   integer at 16-bit, PNG export is 16-bit at either depth, and
   bit-depth conversion clamps/drops/gains masters per layer.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
