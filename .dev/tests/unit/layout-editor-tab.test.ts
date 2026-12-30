@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
+import { readSourceWithParts } from './read-source-with-parts';
 
 /**
  * 2026-12-28: the layout editor is an actual tab, opening as a
