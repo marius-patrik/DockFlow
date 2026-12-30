@@ -12,22 +12,41 @@ export const GITHUB_DOTCOM = 'github.com';
 
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
-/** Private/loopback literal IPs are never a GHES host (SSRF guard). */
+/** Private/loopback/reserved literal IPs are never a GHES host (SSRF guard). */
 function isPrivateIpLiteral(host: string): boolean {
   const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    const [a, b, c] = [Number(v4[1]), Number(v4[2]), Number(v4[3])];
     return (
       a === 0 ||
       a === 10 ||
       a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) || // CGNAT shared address space
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
+      (a === 192 && (b === 0 || b === 168)) || // 192.0.0.0/16 special + TEST-NET-1
       (a === 169 && b === 254) ||
+      (a === 198 && (b === 18 || b === 19)) || // benchmarking
+      (a === 198 && b === 51 && c === 100) || // TEST-NET-2
+      (a === 203 && b === 0 && c === 113) || // TEST-NET-3
       a >= 224
     );
   }
   return host.includes(':') && (host === '::1' || /^(fe80|fc|fd)/.test(host));
+}
+
+/**
+ * True for an all-numeric host that is not a canonical dotted quad.
+ * URL parsers read shorthand/octal/hex forms as IPv4 (`127.1`,
+ * `0177.0.0.1` and `0x7f.1` are all 127.0.0.1), so accepting them as
+ * DNS names would walk straight past the private-IP guard above and
+ * point the sessions/security-log handoff at loopback.
+ */
+function isNonCanonicalNumericHost(labels: string[]): boolean {
+  if (!labels.every((label) => /^(?:0x[0-9a-f]+|\d+)$/.test(label))) return false;
+  return !(
+    labels.length === 4 &&
+    labels.every((label) => /^(?:0|[1-9]\d*)$/.test(label) && Number(label) <= 255)
+  );
 }
 
 /**
@@ -56,10 +75,16 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
     throw new Error(`"${input}" is not a valid hostname.`);
   }
 
+  const labels = host.split('.');
+  if (isNonCanonicalNumericHost(labels)) {
+    throw new Error(
+      `GitHub Enterprise hostname "${input}" is a non-canonical IP address; ` +
+        'use a DNS hostname or a canonical dotted-quad IPv4 address.',
+    );
+  }
   if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
     throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
   }
-  const labels = host.split('.');
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
   }

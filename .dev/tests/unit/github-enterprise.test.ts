@@ -97,3 +97,54 @@ describe('derived URLs', () => {
     expect(githubHostLabel(host)).toContain('GitHub Enterprise');
   });
 });
+
+describe('numeric IP host forms (sessions handoff guard)', () => {
+  test('shorthand, octal and hex loopback/private forms are refused by name', () => {
+    // URL parsers read every one of these as a private/loopback IPv4
+    // address (127.1, 0177.0.0.1, 0x7f.1 are all 127.0.0.1), so the
+    // sessions/security-log handoff must never be built from them.
+    for (const bad of [
+      '127.1',
+      '127.0.1',
+      '0177.0.0.1',
+      '0x7f.0.0.1',
+      '0x7f.1',
+      '10.1',
+      '192.168.1',
+      '172.16.1',
+      '169.254.1',
+      '0.1',
+      '2130706433',
+      '1.2.3.4.5',
+      '123.456',
+      '999.1.1.1',
+      '01.2.3.4',
+    ]) {
+      expect(() => normalizeGithubHostname(bad)).toThrow('non-canonical IP address');
+      expect(() => githubSessionsUrl(bad)).toThrow('non-canonical IP address');
+      expect(() => githubSecurityLogUrl(bad)).toThrow('non-canonical IP address');
+    }
+  });
+  test('CGNAT, benchmarking and documentation ranges are refused', () => {
+    for (const bad of [
+      '100.64.0.1',
+      '100.127.255.254',
+      '198.18.0.1',
+      '192.0.2.1',
+      '198.51.100.1',
+      '203.0.113.1',
+    ]) {
+      expect(() => normalizeGithubHostname(bad)).toThrow(
+        'must not be a loopback or private address',
+      );
+    }
+  });
+  test('canonical public IPv4 and numeric-label DNS names still work', () => {
+    expect(normalizeGithubHostname('140.82.112.3')).toBe('140.82.112.3');
+    expect(githubSessionsUrl('140.82.112.3:8443')).toBe(
+      'https://140.82.112.3:8443/settings/sessions',
+    );
+    expect(normalizeGithubHostname('123.github.example.com')).toBe('123.github.example.com');
+    expect(normalizeGithubHostname('0x7f.example.com')).toBe('0x7f.example.com');
+  });
+});
