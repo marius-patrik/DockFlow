@@ -166,12 +166,14 @@ function unionValues(values: string[], sep = '; '): string {
 /** Merge every variant of each item across the given texts into unique rows with sections. */
 export function mergeTodoRowsWithSections(
   texts: string[],
+  excludeKeys: ReadonlySet<string> = new Set(),
 ): { cells: string[]; section: PlanSection; first: number }[] {
   const groups = new Map<string, { rows: TodoRow[]; first: number }>();
   let seq = 0;
   for (const text of texts)
     for (const row of parseTodoRows(text)) {
       const key = todoItemKey(row.cells[0]!);
+      if (excludeKeys.has(key)) continue;
       const group = groups.get(key) ?? { rows: [], first: seq++ };
       group.rows.push(row);
       groups.set(key, group);
@@ -207,8 +209,23 @@ export function mergeTodoRowsWithSections(
   return merged;
 }
 
-export function mergeTodoRows(texts: string[]): string[][] {
-  return mergeTodoRowsWithSections(texts).map((m) => m.cells);
+export function mergeTodoRows(texts: string[], excludeKeys?: ReadonlySet<string>): string[][] {
+  return mergeTodoRowsWithSections(texts, excludeKeys).map((m) => m.cells);
+}
+
+/**
+ * 3-way deletion: a row present in base but absent from ours or theirs
+ * was removed on that side (done rows are deleted, never archived), so
+ * the union must not resurrect it from the other side or from base.
+ * Delete wins over a stale status edit on the other side. An empty
+ * base (canonicalisation, legacy union) deletes nothing.
+ */
+export function deletedTodoKeys(ours: string, base: string, theirs: string): Set<string> {
+  if (!base.trim()) return new Set();
+  const keys = (text: string) => new Set(parseTodoRows(text).map((r) => todoItemKey(r.cells[0]!)));
+  const oursKeys = keys(ours);
+  const theirsKeys = keys(theirs);
+  return new Set([...keys(base)].filter((k) => !oursKeys.has(k) || !theirsKeys.has(k)));
 }
 
 /** One canonical table: header (prose above the first table row) from
@@ -221,8 +238,12 @@ export function mergeTodoTables(headerText: string, ...texts: string[]): string 
   const tableSep = '|---|---|---|---|---|---|';
   if (/^## TODO\s*$/m.test(headerText)) {
     const frontEnd = lines.findIndex((l) => /^## TODO\s*$/.test(l));
-    const frontmatter = lines.slice(0, frontEnd).join('\n').trimEnd();
-    const merged = mergeTodoRowsWithSections([headerText, ...texts]);
+    const frontmatterRaw = lines.slice(0, frontEnd).join('\n').trimEnd();
+    const merged = mergeTodoRowsWithSections(
+      [headerText, ...texts],
+      texts.length >= 2 ? deletedTodoKeys(headerText, texts[0]!, texts[1]!) : undefined,
+    );
+    const frontmatter = frontmatterRaw.replace(/^rows: \d+$/m, `rows: ${merged.length}`);
     const out = [frontmatter, ''];
     for (const section of PLAN_SECTIONS) {
       out.push(`## ${section}`, '', tableHead, tableSep);
@@ -234,7 +255,10 @@ export function mergeTodoTables(headerText: string, ...texts: string[]): string 
   }
   const headerEnd = lines.findIndex((l) => /^\| (?:# \| )?Item \|/.test(l));
   const header = (headerEnd >= 0 ? lines.slice(0, headerEnd) : lines).join('\n').trimEnd();
-  const rows = mergeTodoRows([headerText, ...texts]);
+  const rows = mergeTodoRows(
+    [headerText, ...texts],
+    texts.length >= 2 ? deletedTodoKeys(headerText, texts[0]!, texts[1]!) : undefined,
+  );
   return renumberPlanText(
     [header, '', tableHead, tableSep, ...rows.map((c) => `| ${c.join(' | ')} |`), ''].join('\n'),
   );

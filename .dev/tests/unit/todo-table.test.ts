@@ -43,6 +43,26 @@ describe('todo-table merge', () => {
     expect(scanTodoTable('.agents/TODO.md', out)).toEqual([]);
   });
 
+  test('row deleted on one side is not resurrected by base or the other side', () => {
+    const base = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'open')}\n${row(3, 'Gamma', 'open')}\n`;
+    const ours = `${header}\n${row(1, 'Alpha', 'open · touched')}\n${row(2, 'Beta', 'open')}\n${row(3, 'Gamma', 'open')}\n`;
+    const theirs = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Gamma', 'open')}\n`;
+    const rows = parseTodoRows(mergeTodoTables(ours, base, theirs));
+    expect(rows.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Gamma']);
+    expect(rows[0]!.cells[5]).toContain('touched');
+    // Symmetric: deletion on ours wins over a stale edit on theirs.
+    const edited = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'stale edit')}\n${row(3, 'Gamma', 'open')}\n`;
+    const rows2 = parseTodoRows(mergeTodoTables(theirs, base, edited));
+    expect(rows2.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Gamma']);
+  });
+
+  test('empty base deletes nothing (canonicalisation union)', () => {
+    const ours = `${header}\n${row(1, 'Alpha', 'open')}\n`;
+    const theirs = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'open')}\n`;
+    const rows = parseTodoRows(mergeTodoTables(ours, '', theirs));
+    expect(rows.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Beta']);
+  });
+
   test('fused second table and checklist tail collapse to one table', () => {
     const fused = `${header}\n${row(1, 'Alpha', 'a')}\n\n${header}\n${row(1, 'Alpha', 'b')}\n\n## 🚨 Urgent\n\n- [ ] **1** Alpha\n`;
     const out = mergeTodoTables(fused, '', fused);
