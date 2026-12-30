@@ -71,6 +71,8 @@ describe('tenant RLS policies (rows 9/47)', () => {
       'TENANT_RLS_SQL',
       'AUDIT_OUTBOX_RLS_SQL',
       'SHARE_RLS_SQL',
+      'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
+      'NODE_SHARING_RLS_SQL',
     ]);
   });
 });

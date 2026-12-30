@@ -55,7 +55,6 @@ const TENANT_TABLES = [
 const WRITER_AUDIT: Record<string, string> = {
   'agent/agent-seq.ts': 'helper: conversation/message procedures',
   'agent/conversation-procedures.ts': 'procedure: protected/host middleware context',
-  'agent/message-procedures.ts': 'procedure: protected/host middleware context',
   'agent/touch-conversation.ts': 'helper: message procedures',
   'audit-outbox.ts': 'explicit: setRlsContext in writer',
   'backup.ts': 'procedure: protected/host middleware context',
@@ -69,6 +68,7 @@ const WRITER_AUDIT: Record<string, string> = {
   'cad-versioning.ts': 'procedure: protected/host middleware context',
   'context-bus/append-context-user-message.ts': 'helper: context-bus send procedure',
   'context-bus/send-procedure.ts': 'procedure: protected/host middleware context',
+  'conversation-participants.ts': 'helper: conversation/backup/context-bus procedures',
   'database/connection-procedures.ts': 'procedure: protected/host middleware context',
   'diagrams.ts': 'procedure: protected/host middleware context',
   'document/part-03.ts': 'procedure: protected/host middleware context',

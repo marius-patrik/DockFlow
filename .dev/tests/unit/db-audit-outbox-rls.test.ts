@@ -85,12 +85,15 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
       'WORKSPACE_OWNER_STAMP_SQL',
       'WORKSPACE_OWNER_BACKFILL_SQL',
       'DB_PUSH_CHAT_SEQ_BACKFILL_SQL',
+      'NODE_SIBLING_DEDUPE_SQL',
       'WORKSPACE_STAMP_SQL',
       'WORKSPACE_BACKFILL_SQL',
       'APPEND_ONLY_SQL',
       'TENANT_RLS_SQL',
       'AUDIT_OUTBOX_RLS_SQL',
       'SHARE_RLS_SQL',
+      'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
+      'NODE_SHARING_RLS_SQL',
     ]);
   });
 
