@@ -22,6 +22,7 @@ import { runWithRlsContext } from '../../../packages/client/src/db/run-with-rls-
 const root = path.join(import.meta.dir, '..', '..', '..');
 
 const TENANT_TABLES = [
+  'agentMessages',
   'diagrams',
   'illustratorDocuments',
   'presentations',
@@ -45,6 +46,12 @@ const TENANT_TABLES = [
   'sshHosts',
   'layouts',
   'nodes',
+  'nodeComments',
+  'nodeShares',
+  'shareLinks',
+  'tags',
+  'nodeTags',
+  'conversationParticipants',
   'searchChunks',
   'auditEvents',
   'outboxEvents',
@@ -95,6 +102,8 @@ const WRITER_AUDIT: Record<string, string> = {
   'music-residency-depth.ts': 'procedure: protected/host middleware context',
   'music-residency.ts': 'procedure: protected/host middleware context',
   'music-social/share-interaction-procedures.ts': 'procedure: protected/host middleware context',
+  'node-comments-tags.ts': 'helper: nodes procedures',
+  'node-sharing.ts': 'helper: nodes procedures',
   'node-trash.ts': 'helper: nodes procedures; retention purge per-owner maintenance',
   'nodes-backfill.ts': 'maintenance: per-owner context',
   'nodes-tree.ts': 'helper: no router caller yet; caller establishes context',

@@ -40,13 +40,16 @@ import {
   musicPlaylistItems,
   musicPlaylists,
   musicTracks,
+  nodeComments,
   nodeShares,
   nodes,
+  nodeTags,
   outboxEvents,
   searchChunks,
   shareLinks,
   sheetWorkbooks,
   userSettings,
+  tags,
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
@@ -98,6 +101,23 @@ import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-w
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
+import {
+  requireNodeCapability,
+  resolveNodeCapability,
+} from '../../packages/server/src/node-access';
+import {
+  createNodeComment,
+  deleteNodeComment,
+  deleteTag,
+  editNodeComment,
+  ensureTag,
+  listNodeComments,
+  listNodeTags,
+  listWorkspaceTags,
+  setNodeCommentResolved,
+  tagNode,
+  untagNode,
+} from '../../packages/server/src/node-comments-tags';
 import {
   createShareLink,
   effectiveNodeShareRole,
@@ -3005,6 +3025,251 @@ try {
       brinRows.rows.every((row) =>
         String((row as { indexdef: string }).indexdef).includes('USING brin'),
       ),
+  );
+
+  // --- Node comments + tags (database.md §1, migration 0057) -------
+  // The single permission check: owner resolves owner, a commenter
+  // share on the folder resolves commenter on the child (inherited),
+  // and a stranger resolves nothing.
+  const ownerCapability = await resolveNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId,
+  });
+  const strangerCapability = await resolveNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: `stranger-${suffix}`,
+  });
+  const commentGrant = await grantNodeShare(db, {
+    nodeId: shareFolder.id,
+    workspaceId: workspace.id,
+    subjectUserId: otherId,
+    role: 'commenter',
+    grantedBy: userId,
+  });
+  const commenterCapability = await requireNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+    action: 'comment',
+  });
+  const commenterTagAttempt = await requireNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+    action: 'tag',
+  });
+  check(
+    'single permission check: owner/commenter-share/stranger resolve exactly',
+    ownerCapability?.capability === 'owner' &&
+      commenterCapability?.capability === 'commenter' &&
+      commenterTagAttempt === null &&
+      strangerCapability?.capability === null,
+    `${ownerCapability?.capability}/${commenterCapability?.capability}/${strangerCapability?.capability}`,
+  );
+  const rootComment = await createNodeComment(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    authorId: otherId,
+    body: '  First thread  ',
+  });
+  const replyComment = await createNodeComment(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    authorId: userId,
+    body: 'Reply',
+    parentCommentId: rootComment.id,
+  });
+  await refused('reply parented on another node is refused', () =>
+    createNodeComment(db, {
+      nodeId: shareFolder.id,
+      workspaceId: workspace.id,
+      authorId: userId,
+      body: 'cross-node reply',
+      parentCommentId: rootComment.id,
+    }),
+  );
+  const edited = await editNodeComment(db, {
+    commentId: rootComment.id,
+    nodeId: shareChild.id,
+    authorId: otherId,
+    body: 'First thread (edited)',
+  });
+  const foreignEdit = await editNodeComment(db, {
+    commentId: rootComment.id,
+    nodeId: shareChild.id,
+    authorId: userId,
+    body: 'hijack',
+  });
+  const resolvedComment = await setNodeCommentResolved(db, {
+    commentId: rootComment.id,
+    nodeId: shareChild.id,
+    userId,
+    resolved: true,
+  });
+  const thread = await listNodeComments(db, shareChild.id);
+  check(
+    'comments thread, edit author-only, resolve, and list in order',
+    rootComment.body === 'First thread' &&
+      replyComment.parentCommentId === rootComment.id &&
+      edited?.body === 'First thread (edited)' &&
+      foreignEdit === null &&
+      resolvedComment?.resolvedAt !== null &&
+      resolvedComment?.resolvedBy === userId &&
+      thread.length === 2 &&
+      thread[0]?.id === rootComment.id,
+    `${thread.length} comments`,
+  );
+  await refused('empty comment body is refused by CHECK', () =>
+    db.insert(nodeComments).values({
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      authorId: userId,
+      body: '   ',
+    }),
+  );
+  const deletedReply = await deleteNodeComment(db, {
+    commentId: replyComment.id,
+    nodeId: shareChild.id,
+    userId: otherId,
+    moderate: false,
+  });
+  const moderatedReply = await deleteNodeComment(db, {
+    commentId: replyComment.id,
+    nodeId: shareChild.id,
+    userId,
+    moderate: true,
+  });
+  const threadAfterDelete = await listNodeComments(db, shareChild.id);
+  check(
+    'comment soft-delete is author-or-moderator and leaves the thread',
+    deletedReply === false && moderatedReply === true && threadAfterDelete.length === 1,
+  );
+  const urgentTag = await ensureTag(db, {
+    workspaceId: workspace.id,
+    name: '  URGENT ',
+    color: '#FF0000',
+    createdBy: userId,
+  });
+  const urgentAgain = await ensureTag(db, {
+    workspaceId: workspace.id,
+    name: 'urgent',
+    createdBy: userId,
+  });
+  await tagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+    addedBy: userId,
+  });
+  await tagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+    addedBy: userId,
+  });
+  const foreignTag = await ensureTag(db, {
+    workspaceId: otherWorkspace.id,
+    name: 'foreign',
+    createdBy: otherId,
+  });
+  await refused('tag from another workspace applies to nothing', () =>
+    tagNode(db, {
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      tagId: foreignTag.id,
+      addedBy: userId,
+    }),
+  );
+  const nodeTagRows = await listNodeTags(db, shareChild.id);
+  const workspaceTagRows = await listWorkspaceTags(db, workspace.id);
+  check(
+    'tags canonicalise, ensure converges, node join is idempotent',
+    urgentTag.name === 'urgent' &&
+      urgentTag.color === '#ff0000' &&
+      urgentAgain.id === urgentTag.id &&
+      nodeTagRows.length === 1 &&
+      nodeTagRows[0]?.name === 'urgent' &&
+      workspaceTagRows.find((row) => row.id === urgentTag.id)?.nodeCount === 1,
+    `${nodeTagRows.length} node tags`,
+  );
+  await refused('non-canonical tag name is refused by CHECK', () =>
+    db.insert(tags).values({ workspaceId: workspace.id, name: 'Shouty', createdBy: userId }),
+  );
+  const untagged = await untagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+  });
+  await tagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+    addedBy: userId,
+  });
+  const tagDeleted = await deleteTag(db, { tagId: urgentTag.id, workspaceId: workspace.id });
+  const tagsAfterDelete = await listNodeTags(db, shareChild.id);
+  const recreatedTag = await ensureTag(db, {
+    workspaceId: workspace.id,
+    name: 'urgent',
+    createdBy: userId,
+  });
+  check(
+    'untag, tag soft-delete frees the name for a fresh definition',
+    untagged === true &&
+      tagDeleted === true &&
+      tagsAfterDelete.length === 0 &&
+      recreatedTag.id !== urgentTag.id,
+  );
+  if (commentGrant) {
+    await revokeNodeShare(db, { shareId: commentGrant.id, workspaceId: workspace.id });
+  }
+  const afterCommentRevoke = await resolveNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+  });
+  check(
+    'revoked commenter share resolves to no capability at once',
+    afterCommentRevoke?.capability === null,
+  );
+  const commentTagPolicies = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+      and tablename in ('node_comments', 'tags', 'node_tags')`,
+  );
+  check(
+    'node comments/tags RLS policies installed (8)',
+    commentTagPolicies.rows[0]?.count === 8,
+    `${commentTagPolicies.rows[0]?.count} policies`,
+  );
+  // Node purge cascades comments and tag joins with the identity row.
+  const [cascadeNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: `Cascade ${suffix}`,
+    })
+    .returning();
+  if (!cascadeNode) throw new Error('cascade node seed failed');
+  await createNodeComment(db, {
+    nodeId: cascadeNode.id,
+    workspaceId: workspace.id,
+    authorId: userId,
+    body: 'cascade me',
+  });
+  await tagNode(db, {
+    nodeId: cascadeNode.id,
+    workspaceId: workspace.id,
+    tagId: recreatedTag.id,
+    addedBy: userId,
+  });
+  await db.delete(nodes).where(eq(nodes.id, cascadeNode.id));
+  const cascadeComments = await db
+    .select()
+    .from(nodeComments)
+    .where(eq(nodeComments.nodeId, cascadeNode.id));
+  const cascadeJoins = await db.select().from(nodeTags).where(eq(nodeTags.nodeId, cascadeNode.id));
+  check(
+    'deleting a node cascades its comments and tag joins',
+    cascadeComments.length === 0 && cascadeJoins.length === 0,
   );
 
   // --- Observability snapshot (database.md §21) against live PG -----
