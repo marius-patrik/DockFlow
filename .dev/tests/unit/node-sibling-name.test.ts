@@ -7,7 +7,7 @@ import { NODE_SIBLING_DEDUPE_SQL } from '../../../packages/server/src/db/node-si
 import { allocateNodeSiblingName } from '../../../packages/server/src/node-sibling-name';
 
 /**
- * Unique live sibling names (database.md §1/§11, migration 0039):
+ * Unique live sibling names (database.md §1/§11, migration 0043):
  * the allocator writers use, the partial unique index shape in the
  * schema, and the migration carrying dedupe-then-unique to existing
  * data. Live-Postgres proof (duplicate refused, allocator suffixes,
@@ -57,11 +57,11 @@ describe('nodes_live_parent_lower_name_idx schema shape (§1)', () => {
   });
 });
 
-describe('migration 0039 carries dedupe before the unique index', () => {
+describe('migration 0043 carries dedupe before the unique index', () => {
   const sql = readFileSync(
     path.join(
       import.meta.dir,
-      '../../../packages/server/src/db/migrations/0039_nodes-live-sibling-unique.sql',
+      '../../../packages/server/src/db/migrations/0043_nodes-live-sibling-unique.sql',
     ),
     'utf8',
   );
@@ -83,7 +83,7 @@ describe('migration 0039 carries dedupe before the unique index', () => {
     expect(sql).toContain('WHERE "nodes"."deleted_at" is null');
   });
 
-  test('journal registers 0039 after 0038', () => {
+  test('journal registers 0043 after 0042', () => {
     const journal = JSON.parse(
       readFileSync(
         path.join(import.meta.dir, '../../../packages/server/src/db/migrations/meta/_journal.json'),
@@ -91,12 +91,12 @@ describe('migration 0039 carries dedupe before the unique index', () => {
       ),
     ) as { entries: Array<{ idx: number; tag: string }> };
     const tags = journal.entries.map((entry) => entry.tag);
-    expect(tags.indexOf('0039_nodes-live-sibling-unique')).toBe(
-      tags.indexOf('0038_jobs-updated-at-rls-refresh') + 1,
+    expect(tags.indexOf('0043_nodes-live-sibling-unique')).toBe(
+      tags.indexOf('0042_share_rls_policies') + 1,
     );
     expect(journal.entries.at(-1)).toMatchObject({
-      idx: 39,
-      tag: '0039_nodes-live-sibling-unique',
+      idx: 43,
+      tag: '0043_nodes-live-sibling-unique',
     });
   });
 });

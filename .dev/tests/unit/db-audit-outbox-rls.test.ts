@@ -1,0 +1,86 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import {
+  AUDIT_OUTBOX_RLS_SQL,
+  AUDIT_OUTBOX_RLS_TABLES,
+  auditOutboxRlsPolicyName,
+} from '../../../packages/server/src/db/audit-outbox-rls-sql';
+import { parseMigrationJournal } from '../../../packages/server/src/db/migrate';
+
+/**
+ * Audit/outbox RLS + audited system path (rows 9/18/47,
+ * database.md §15): member rows, self rows and system rows each
+ * have exactly one admission path, unset principal fails closed,
+ * ENABLE without FORCE until the host role separation.
+ * Cross-tenant behaviour against real Postgres is
+ * `.dev/scripts/tenant-rls-smoke.ts`; these gates pin the wiring,
+ * the migration verbatim-identity and journal validity.
+ */
+
+const root = path.join(import.meta.dir, '..', '..', '..');
+const migration = readFileSync(
+  path.join(root, 'packages/server/src/db/migrations/0041_audit_outbox_rls_system_path.sql'),
+  'utf8',
+);
+
+describe('audit/outbox RLS policies (rows 9/18/47)', () => {
+  test('policy set is exactly audit, outbox and the delivery ledger', () => {
+    expect(AUDIT_OUTBOX_RLS_TABLES).toEqual(['audit_events', 'outbox_events', 'outbox_deliveries']);
+    for (const table of AUDIT_OUTBOX_RLS_TABLES) {
+      expect(AUDIT_OUTBOX_RLS_SQL).toContain(
+        `alter table public.${table} enable row level security`,
+      );
+      expect(AUDIT_OUTBOX_RLS_SQL).toContain(auditOutboxRlsPolicyName(table));
+    }
+  });
+
+  test('member, self and system paths are each explicit, fail-closed', () => {
+    // Audited system path: transaction-local GUC, exact 'on'.
+    expect(AUDIT_OUTBOX_RLS_SQL).toContain(
+      "(select nullif(current_setting('app.system_actor', true), '')) = 'on'",
+    );
+    // Workspace rows: membership via the definer helper + shard pin.
+    expect(AUDIT_OUTBOX_RLS_SQL).toContain(
+      "dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), null)",
+    );
+    expect(AUDIT_OUTBOX_RLS_SQL).toContain(
+      "(select nullif(current_setting('app.workspace_id', true), '')::uuid)",
+    );
+    // Workspace-less rows: only the named principal itself.
+    expect(AUDIT_OUTBOX_RLS_SQL).toContain(
+      "workspace_id is null and user_id is not null and user_id = nullif(current_setting('app.user_id', true), '')",
+    );
+    // Delivery ledger scopes through the parent event.
+    expect(AUDIT_OUTBOX_RLS_SQL).toContain(
+      'exists (select 1 from public.outbox_events e where e.id = outbox_deliveries.event_id',
+    );
+    // Expand phase is ENABLE-only (owner bypass remains until the
+    // host role flip); the smoke proves the non-owner role is bound
+    // while the owner path still writes.
+  });
+
+  test('migration 0040 carries the builder SQL verbatim and journals cleanly', () => {
+    expect(migration).toContain(AUDIT_OUTBOX_RLS_SQL.trim());
+    const journal = parseMigrationJournal(
+      readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
+    );
+    expect(journal.map((entry) => entry.tag)).toContain('0041_audit_outbox_rls_system_path');
+  });
+
+  test('db:push converges the same policies after the tenant policies', () => {
+    const push = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
+    expect(push).toContain('AUDIT_OUTBOX_RLS_SQL');
+    expect(push.indexOf('AUDIT_OUTBOX_RLS_SQL')).toBeGreaterThan(push.indexOf('TENANT_RLS_SQL'));
+  });
+
+  test('writer and relay stamp the RLS context their rows need', () => {
+    const writer = readFileSync(path.join(root, 'packages/server/src/audit-outbox.ts'), 'utf8');
+    expect(writer).toContain('setRlsContext(tx, {');
+    expect(writer).toContain("input.actorType === 'system' || !input.userId");
+    const relay = readFileSync(path.join(root, 'packages/server/src/outbox-relay.ts'), 'utf8');
+    expect(relay).toContain('withSystemActor(db, (tx) =>');
+    expect(relay).toContain('{ userId: event.userId, workspaceId: event.workspaceId }');
+    expect(relay).toContain('withWorkspace(db, { userId: input.userId }, read)');
+  });
+});

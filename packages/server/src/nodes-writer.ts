@@ -49,7 +49,9 @@ export function planNodeIdentity(input: NodeIdentityInput): typeof nodes.$inferI
     parentId: null,
     kind: input.kind,
     name: input.name,
-    workspaceId: input.workspaceId ?? null,
+    // Omit when unknown: DEFAULT NULL + stamp trigger resolve the
+    // owner's personal workspace (workspace_id is NOT NULL, row 21).
+    ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
     version: 1,
     deletedAt: null,
   };
@@ -86,7 +88,7 @@ export async function syncNodeIdentity(db: Db, input: NodeIdentityInput): Promis
         target: nodes.id,
         set: {
           name,
-          workspaceId: planned.workspaceId,
+          ...(planned.workspaceId ? { workspaceId: planned.workspaceId } : {}),
           updatedAt: now,
           version: sql`${nodes.version} + 1`,
         },

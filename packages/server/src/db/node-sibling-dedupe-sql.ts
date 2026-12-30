@@ -1,5 +1,5 @@
 /**
- * Live sibling-name dedupe (database.md §1/§11, migration 0039):
+ * Live sibling-name dedupe (database.md §1/§11, migration 0043):
  * rename every live `nodes` row after the first in its
  * (owner, parent, lower(name)) group to the first free
  * `name (n)` suffix — the same allocation the runtime writers use

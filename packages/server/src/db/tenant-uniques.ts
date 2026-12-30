@@ -16,7 +16,7 @@
  *   (row 21): a unique key containing a nullable `workspace_id` would
  *   treat null-workspace rows as distinct and silently stop enforcing.
  * - `promote-to-unique`: live sibling-name partial unique on `nodes`
- *   (owner-keyed since migration 0039, §1 sibling names); the flip
+ *   (owner-keyed since migration 0043, §1 sibling names); the flip
  *   re-keys it on `workspace_id` with NULLS NOT DISTINCT.
  * - `parent-scoped`: keyed by a parent row id; tenant safety comes
  *   from the composite FK on that parent column, no re-key needed.
@@ -112,7 +112,7 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
       'lower(name)',
     ],
     disposition: 'promote-to-unique',
-    reason: 'owner-keyed live sibling-name unique (0039) re-keys on workspace_id at the flip (§1)',
+    reason: 'owner-keyed live sibling-name unique (0043) re-keys on workspace_id at the flip (§1)',
     newName: 'nodes_live_workspace_parent_lower_name_idx',
     newColumns: ['workspace_id', 'parent_id', 'lower(name)'],
     partialWhere: 'deleted_at is null',

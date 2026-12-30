@@ -500,7 +500,7 @@ const ThemeVarRow = memo(function ThemeVarRow({
       <div className="min-w-40 flex-1">
         <Label htmlFor={id} className="text-sm">
           {variable.label}
-          {overridden ? <span className="ml-1.5 text-xs text-warning">●</span> : null}
+          {overridden ? <span className="ms-1.5 text-xs text-warning">●</span> : null}
         </Label>
         <p className="truncate font-mono text-caption text-muted-foreground">{variable.name}</p>
         <Tip content={WHERE_USED.get(variable.name) ?? ''}>

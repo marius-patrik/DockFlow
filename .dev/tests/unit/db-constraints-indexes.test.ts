@@ -187,7 +187,7 @@ describe('partial, expression and covering indexes (§6)', () => {
     expect(indexOf(workspaceInvites, 'workspace_invites_pending_idx').where).toBeDefined();
   });
 
-  test('nodes live sibling names are a partial unique index (§1, 0039)', () => {
+  test('nodes live sibling names are a partial unique index (§1, 0043)', () => {
     const idx = indexOf(nodes, 'nodes_live_parent_lower_name_idx');
     expect(idx.unique).toBe(true);
     expect(idx.where).toBeDefined();

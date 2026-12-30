@@ -313,7 +313,7 @@ export function WindowOverview() {
                       aria-current={isActive || undefined}
                       data-workspace-card={slot.id}
                       className={cn(
-                        'flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border p-2 text-left',
+                        'flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border p-2 text-start',
                         isActive
                           ? 'bg-(--highlight-fill) text-(--highlight-foreground)'
                           : 'bg-popover',
@@ -494,7 +494,7 @@ export function WindowOverview() {
                         defaultValue: 'Apply layout preset {{name}}',
                         name: preset.name,
                       })}
-                      className="flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border bg-popover p-2 text-left"
+                      className="flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border bg-popover p-2 text-start"
                       onClick={() => {
                         applyLayoutPreset(preset.id);
                         setWindows(listWindows());
@@ -631,7 +631,7 @@ export function WindowOverview() {
                     key={entry.groupId}
                     type="button"
                     data-overview-window={entry.activePanelId ?? entry.panelIds[0]}
-                    className="flex min-w-0 flex-col gap-1 rounded-[var(--radius)] border border-border bg-popover p-3 text-left shadow-(--dialog-shadow)"
+                    className="flex min-w-0 flex-col gap-1 rounded-[var(--radius)] border border-border bg-popover p-3 text-start shadow-(--dialog-shadow)"
                     onClick={() => activate(entry)}
                   >
                     <span className="min-w-0 truncate text-sm font-medium">

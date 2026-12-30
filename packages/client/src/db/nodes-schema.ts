@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from './workspace-id-column';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * Unified node identity (DB slice 6, issue #298, TODO row 119;
@@ -52,7 +52,6 @@ export const nodes = pgTable(
   },
   (table) => [
     index('nodes_workspace_idx').on(table.workspaceId, table.ownerId),
-    workspaceIdNotNullCheck('nodes', table.workspaceId),
     index('nodes_parent_idx').on(table.parentId),
     index('nodes_owner_parent_idx').on(table.ownerId, table.parentId),
     index('nodes_owner_kind_idx').on(table.ownerId, table.kind),
@@ -67,7 +66,7 @@ export const nodes = pgTable(
     // plain (owner, parent, lower(name)) would treat every root row
     // as distinct. Writers allocate a free name under a per-owner
     // advisory lock (`packages/server/src/node-sibling-name.ts`);
-    // migration 0039 dedupes existing rows before creating it.
+    // migration 0043 dedupes existing rows before creating it.
     uniqueIndex('nodes_live_parent_lower_name_idx')
       .on(
         table.ownerId,

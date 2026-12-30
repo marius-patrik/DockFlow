@@ -30,7 +30,7 @@ import type { requireDb } from './procedure';
  * with a named conflict when a live sibling already reused the name
  * (case-insensitive, same owner + parent) instead of silently
  * creating two live rows with one name; the partial unique index
- * (§1/§11, migration 0039) plus the per-owner sibling lock make
+ * (§1/§11, migration 0043) plus the per-owner sibling lock make
  * that check race-proof.
  *
  * Hard delete is the purge below (retention job, or the owner's
@@ -425,7 +425,7 @@ export async function purgeAllTrashedNodes(
  */
 export async function purgeExpiredTrashedNodes(
   db: Db,
-  input: { now?: Date; retentionDays?: number; limit?: number } = {},
+  input: { now?: Date; retentionDays?: number; limit?: number; ownerId?: string } = {},
 ): Promise<{ purged: number; cutoff: Date; cascade: NodePurgeCascade }> {
   const cutoff = nodeTrashCutoff(
     input.now ?? new Date(),
@@ -438,7 +438,13 @@ export async function purgeExpiredTrashedNodes(
   const expired = await db
     .select({ id: nodes.id })
     .from(nodes)
-    .where(and(isNotNull(nodes.deletedAt), lt(nodes.deletedAt, cutoff)))
+    .where(
+      and(
+        input.ownerId ? eq(nodes.ownerId, input.ownerId) : undefined,
+        isNotNull(nodes.deletedAt),
+        lt(nodes.deletedAt, cutoff),
+      ),
+    )
     .orderBy(asc(nodes.deletedAt), asc(nodes.id))
     .limit(limit);
   if (expired.length === 0) return { purged: 0, cutoff, cascade: { ...EMPTY_CASCADE } };
