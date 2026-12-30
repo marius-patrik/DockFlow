@@ -63,6 +63,7 @@ import { useAppStore } from '@/store/app-store';
 export {
   ContextMenuEditor,
   LanguageServersSettings,
+  PluginsSettings,
   ProfileStackEditor,
   ThemeEditor,
 } from './lazy-editors';

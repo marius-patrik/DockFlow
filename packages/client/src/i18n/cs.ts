@@ -22,6 +22,7 @@ import part17b from './cs/part-17b';
 import part17c from './cs/part-17c';
 import part18 from './cs/part-18';
 import part19 from './cs/part-19';
+import part20 from './cs/part-20';
 import { mergeLocaleParts } from './merge-locale-parts';
 
 export default mergeLocaleParts(
@@ -48,4 +49,5 @@ export default mergeLocaleParts(
   part17c,
   part18,
   part19,
+  part20,
 );
