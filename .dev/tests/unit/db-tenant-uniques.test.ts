@@ -114,9 +114,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 69 tables, 37 workspace-carrying', () => {
-    expect(tables.size).toBe(69);
-    expect(workspaceTables.size).toBe(37);
+  test('measured schema shape: 70 tables, 38 workspace-carrying', () => {
+    expect(tables.size).toBe(70);
+    expect(workspaceTables.size).toBe(38);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -131,7 +131,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     // The promote candidate is a non-unique index today, by design.
     derived.push('nodes_live_parent_lower_name_idx');
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(48);
+    expect(UNIQUE_INVENTORY).toHaveLength(49);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -161,7 +161,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'composite-pk': 5,
       'global-identity': 13,
       'owner-pk': 7,
-      'parent-scoped': 9,
+      'parent-scoped': 10,
       'promote-to-unique': 1,
       'rekey-workspace': 3,
       'tenant-defining': 2,
@@ -189,7 +189,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       (entry) => `${entry.child}.${entry.column}`,
     );
     expect(classified.sort()).toEqual(derived.sort());
-    expect(TENANT_FK_INVENTORY).toHaveLength(17);
+    expect(TENANT_FK_INVENTORY).toHaveLength(18);
   });
 
   test('FK inventory matches schema reality per disposition', () => {
@@ -225,6 +225,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     expect(TENANT_FLIP_TABLES).toEqual([
       'chat_messages',
       'conversations',
+      'doc_snapshots',
       'doc_updates',
       'doc_versions',
       'document_states',
@@ -257,8 +258,8 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 16,
-      'null-workspace': 23,
+      'cross-tenant': 17,
+      'null-workspace': 24,
       'orphan-reference': 4,
       'parent-mismatch': 2,
       'unique-collision': 4,

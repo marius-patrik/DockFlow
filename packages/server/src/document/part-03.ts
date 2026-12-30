@@ -23,6 +23,11 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { appendDocUpdate } from '../doc-log';
+import { compactDocNode } from '../doc-snapshot';
+import {
+  docSnapshotPolicyForUser,
+  documentSnapshotProcedures,
+} from '../document-snapshot-procedures';
 import {
   convertToPdf,
   isBinaryPandocFormat,
@@ -201,6 +206,7 @@ export const documentProceduresPart03 = {
         // Dual-write (row 27): stamp the personal workspace and append
         // history (row 25) in the same transaction as the state save.
         const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+        const snapshotPolicy = await docSnapshotPolicyForUser(db, ctx.session.user.id);
         const values = {
           userId: ctx.session.user.id,
           workspaceId,
@@ -254,6 +260,15 @@ export const documentProceduresPart03 = {
               sourceText: values.sourceText,
               settings: values.settings,
             }),
+            now: updatedAt,
+          });
+          // §22 compaction: thresholds are the account's settings;
+          // below them this is a counted no-op in the same tx.
+          await compactDocNode(tx, {
+            nodeId,
+            workspaceId,
+            actorId: ctx.session.user.id,
+            policy: snapshotPolicy,
             now: updatedAt,
           });
         });
@@ -533,4 +548,6 @@ export const documentProceduresPart03 = {
   references: referencesProcedures,
   /** Design tab themes/background (.agents/notes/plans/document-design.md). */
   design: designProcedures,
+  /** Snapshot compaction status/load/compact (database.md §22); auto-MCP. */
+  snapshot: documentSnapshotProcedures,
 };

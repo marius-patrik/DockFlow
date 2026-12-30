@@ -127,6 +127,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
   },
   {
+    table: 'doc_snapshots',
+    name: 'doc_snapshots_node_upto_idx',
+    columns: ['node_id', 'upto_seq'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
     table: 'doc_versions',
     name: 'doc_versions_node_version_idx',
     columns: ['node_id', 'version_no'],
@@ -454,7 +461,7 @@ export interface TenantFkInventoryEntry {
 const READY = 'child and parent both carry workspace_id; swap to composite FK at the flip';
 
 export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
-  // --- composite-ready (5) ---
+  // --- composite-ready (6) ---
   {
     child: 'nodes',
     column: 'parent_id',
@@ -497,6 +504,15 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parent: 'nodes',
     disposition: 'composite-ready',
     currentFkName: 'search_chunks_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'doc_snapshots',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'doc_snapshots_node_id_nodes_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },

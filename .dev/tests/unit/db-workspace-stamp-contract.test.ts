@@ -331,6 +331,7 @@ describe('workspace_id registry classification (row 49)', () => {
     // otherwise it silently produces nulls the NOT NULL flip would
     // later choke on.
     const alreadyNotNull = [
+      'doc_snapshots',
       'doc_updates',
       'doc_versions',
       'file_versions',
