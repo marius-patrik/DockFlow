@@ -506,7 +506,7 @@ export function DeckHero({
           backgroundRepeat: "no-repeat",
         }}
       />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[20px] bottom-0 -z-10 px-5 @min-[720px]:pr-10 @min-[720px]:pl-[60px]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[20px] bottom-0 -z-10 px-5 @min-[720px]:pe-10 @min-[720px]:ps-[60px]">
         <div className="mx-auto grid h-full max-w-[1320px] grid-cols-4 gap-4 @min-[720px]:grid-cols-12 @min-[720px]:gap-6">
           {Array.from({ length: 12 }, (_, i) => (
             <span key={i} className={i >= 4 ? "hidden @min-[720px]:block" : ""} style={{ background: "var(--dh-column)" }} />
@@ -514,7 +514,7 @@ export function DeckHero({
         </div>
       </div>
 
-      <div className="relative px-5 @min-[720px]:pr-10 @min-[720px]:pl-[60px]">
+      <div className="relative px-5 @min-[720px]:pe-10 @min-[720px]:ps-[60px]">
         <div className="mx-auto max-w-[1320px]">
           {/* Nav */}
           <header className="relative z-20 flex h-[68px] items-center gap-6 border-b" style={{ borderColor: "var(--dh-rule)" }}>
@@ -529,7 +529,7 @@ export function DeckHero({
                 </a>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="ms-auto flex items-center gap-1.5">
               {navSecondaryAction && (
                 <ActionLink action={navSecondaryAction} className={`${navButton} hidden @min-[560px]:inline-flex`} style={{ color: "var(--dh-ink)" }}>
                   {navSecondaryAction.label}
@@ -653,7 +653,7 @@ export function DeckHero({
                     <span className="truncate" style={{ color: "var(--dh-ink)" }}>
                       {p.name}
                     </span>
-                    <span className="relative shrink-0 text-right">
+                    <span className="relative shrink-0 text-end">
                       <span className="block transition-opacity duration-300 [[data-selected]_&]:opacity-0" style={{ color: "var(--dh-ink-3)" }}>
                         {[p.kind, p.year].filter(Boolean).join(" · ")}
                       </span>

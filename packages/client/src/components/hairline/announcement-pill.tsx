@@ -186,7 +186,7 @@ export function AnnouncementPill({
             { '--more': `${moreWidth}px`, transitionTimingFunction: EASE } as React.CSSProperties
           }
         >
-          <span ref={moreRef} className="flex w-max shrink-0 items-center gap-1.5 pl-0.5">
+          <span ref={moreRef} className="flex w-max shrink-0 items-center gap-1.5 ps-0.5">
             <span aria-hidden="true" className="text-border">
               ·
             </span>
@@ -198,7 +198,7 @@ export function AnnouncementPill({
     </>
   );
 
-  const pillClass = `group/pill inline-flex h-8 items-center gap-2 rounded-full bg-background pl-1 pr-3 shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow] duration-300 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent)] ${FOCUS}`;
+  const pillClass = `group/pill inline-flex h-8 items-center gap-2 rounded-full bg-background ps-1 pe-3 shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow] duration-300 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent)] ${FOCUS}`;
 
   if (!card) {
     return (
@@ -228,7 +228,7 @@ export function AnnouncementPill({
           id={`${id}-card`}
           role="dialog"
           aria-label={typeof children === 'string' ? children : 'Announcement'}
-          className="absolute left-1/2 top-0 z-50 overflow-hidden bg-popover text-left text-popover-foreground"
+          className="absolute left-1/2 top-0 z-50 overflow-hidden bg-popover text-start text-popover-foreground"
           style={{
             width: expanded ? cardSize.width : pill.width,
             height: expanded ? cardSize.height : pill.height,
@@ -243,7 +243,7 @@ export function AnnouncementPill({
           {/* The pill's line, fading out as the card grows and back in as it folds. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 flex h-8 -translate-x-1/2 items-center gap-2 pl-1 pr-3"
+            className="pointer-events-none absolute left-1/2 top-0 flex h-8 -translate-x-1/2 items-center gap-2 ps-1 pe-3"
             style={{
               opacity: expanded ? 0 : 1,
               transition: reduced

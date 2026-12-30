@@ -200,7 +200,7 @@ const MENU_HIGHLIGHT =
   'pointer-events-none absolute left-[5px] right-[5px] top-0 h-6 rounded-md opacity-0 [background:var(--dock-accent)] [transition:transform_0.16s_cubic-bezier(0.3,0.8,0.3,1),height_0.16s_cubic-bezier(0.3,0.8,0.3,1),opacity_0.12s_ease] motion-reduce:!transition-none';
 
 const MENU_ROW =
-  'relative m-0 box-border flex h-6 w-full cursor-default items-center gap-[5px] whitespace-nowrap rounded-md border-0 bg-transparent pl-[7px] pr-2.5 text-left outline-none [-webkit-tap-highlight-color:transparent] [font:inherit]';
+  'relative m-0 box-border flex h-6 w-full cursor-default items-center gap-[5px] whitespace-nowrap rounded-md border-0 bg-transparent ps-[7px] pe-2.5 text-start outline-none [-webkit-tap-highlight-color:transparent] [font:inherit]';
 
 const MENU_SEPARATOR = 'mx-2.5 my-[5px] h-px flex-none [background:var(--dock-menu-separator)]';
 
@@ -588,14 +588,14 @@ function DockMenu({
                     </span>
                   ) : null}
                   {row.icon ? (
-                    <span className="mr-px flex flex-none items-center justify-center text-[15px]">{row.icon}</span>
+                    <span className="me-px flex flex-none items-center justify-center text-[15px]">{row.icon}</span>
                   ) : null}
                   <span className="min-w-0 flex-1 overflow-hidden text-ellipsis">{row.label}</span>
                   {row.shortcut ? (
-                    <span className={`ml-[18px] flex-none ${lit ? 'text-white/70' : MUTED}`}>{row.shortcut}</span>
+                    <span className={`ms-[18px] flex-none ${lit ? 'text-white/70' : MUTED}`}>{row.shortcut}</span>
                   ) : null}
                   {submenu ? (
-                    <span className={`ml-[14px] flex flex-none ${lit ? 'text-inherit' : MUTED}`}>
+                    <span className={`ms-[14px] flex flex-none ${lit ? 'text-inherit' : MUTED}`}>
                       <ChevronGlyph />
                     </span>
                   ) : null}

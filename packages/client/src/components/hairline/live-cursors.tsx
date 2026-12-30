@@ -550,7 +550,7 @@ export function LiveCursors({
                           style={{ backgroundColor: color }}
                         />
                         {!folded && (
-                          <span className="pr-0.5 text-[11.5px] font-medium leading-4 text-foreground">
+                          <span className="pe-0.5 text-[11.5px] font-medium leading-4 text-foreground">
                             {c.name}
                           </span>
                         )}

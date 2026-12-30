@@ -161,7 +161,7 @@ export function WaitlistField({
             if (invalid) setInvalid(false);
           }}
           placeholder={placeholder}
-          className="h-full min-w-0 flex-1 bg-transparent pl-4 text-[14px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-0"
+          className="h-full min-w-0 flex-1 bg-transparent ps-4 text-[14px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-0"
           style={{
             paddingRight: restWidth + 12,
             transition: reduced ? 'none' : 'opacity 200ms ease-out',
@@ -243,7 +243,7 @@ export function WaitlistField({
 
       <p
         id={`${id}-hint`}
-        className="mt-2 h-4 pl-4 text-[12px] text-red-600 transition-[opacity,transform] duration-300 dark:text-red-400"
+        className="mt-2 h-4 ps-4 text-[12px] text-red-600 transition-[opacity,transform] duration-300 dark:text-red-400"
         style={{ opacity: invalid ? 1 : 0, transform: invalid ? 'none' : 'translateY(-3px)' }}
       >
         {invalid ? text.invalid : ''}

@@ -257,7 +257,7 @@ const EventBlock = React.memo(function EventBlock(p: BlockProps) {
       onKeyDown={(e) => a.current.key(e, p.id)}
       onFocus={() => a.current.focus(p.id)}
       onBlur={() => a.current.blur(p.id)}
-      className={`group/event absolute flex flex-col overflow-hidden rounded-[8px] px-1.5 text-left outline-none ${p.tall ? 'py-1' : 'justify-center'} ${
+      className={`group/event absolute flex flex-col overflow-hidden rounded-[8px] px-1.5 text-start outline-none ${p.tall ? 'py-1' : 'justify-center'} ${
         p.lifted ? 'cursor-grabbing' : 'cursor-grab'
       } ${p.saving ? SHEEN : ''}`}
       style={{
@@ -297,7 +297,7 @@ const EventBlock = React.memo(function EventBlock(p: BlockProps) {
         >
           {p.title || 'New event'}
           {!p.tall && (
-            <span className="ml-1 font-normal text-muted-foreground tabular-nums">
+            <span className="ms-1 font-normal text-muted-foreground tabular-nums">
               <Clock minutes={p.start} hour12={p.hour12} live={p.live} />
             </span>
           )}
@@ -361,7 +361,7 @@ const DayHead = React.memo(function DayHead({
 }) {
   return (
     <div
-      className="flex flex-col items-center gap-0.5 border-l border-border py-2"
+      className="flex flex-col items-center gap-0.5 border-s border-border py-2"
       aria-hidden="true"
     >
       <span className="text-[11px] uppercase tracking-[0.04em] text-muted-foreground">
@@ -909,7 +909,7 @@ export function WeekCalendar({
           <button
             type="button"
             onClick={() => go(0)}
-            className={`mr-1 inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-[12px] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-accent ${FOCUS}`}
+            className={`me-1 inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-[12px] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-accent ${FOCUS}`}
           >
             Today
           </button>
@@ -1007,7 +1007,7 @@ export function WeekCalendar({
                 aria-hidden="true"
               >
                 {days.map((_, i) => (
-                  <div key={i} className="border-l border-border" />
+                  <div key={i} className="border-s border-border" />
                 ))}
               </div>
 

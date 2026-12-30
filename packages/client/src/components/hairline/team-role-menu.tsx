@@ -101,7 +101,7 @@ function PillFace({
     <>
       {prefix && <span className="text-muted-foreground">{prefix}&nbsp;</span>}
       <TextMorph>{label}</TextMorph>
-      <span className="relative ml-1 grid size-3 place-items-center text-muted-foreground">
+      <span className="relative ms-1 grid size-3 place-items-center text-muted-foreground">
         <span
           className="absolute inset-0 grid place-items-center"
           style={{

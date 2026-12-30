@@ -137,7 +137,7 @@ const Row = React.memo(function Row({ item, reduced, canArchive, act }: RowProps
       <Body
         {...(item.href ? { href: item.href } : { type: 'button' as const })}
         onClick={() => act.current.open(item)}
-        className={`flex w-full cursor-pointer items-start gap-3 rounded-[12px] px-3 py-2.5 pr-16 text-left transition-colors hover:bg-accent/60 ${FOCUS}`}
+        className={`flex w-full cursor-pointer items-start gap-3 rounded-[12px] px-3 py-2.5 pe-16 text-start transition-colors hover:bg-accent/60 ${FOCUS}`}
       >
         <span className="relative mt-0.5">
           <Avatar item={item} />
@@ -576,7 +576,7 @@ export function NotificationInbox({
                   </button>
                 ))}
               </div>
-              <span className="ml-auto" />
+              <span className="ms-auto" />
               {onRead && (
                 <StatusButton
                   size="sm"

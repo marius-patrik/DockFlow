@@ -78,7 +78,7 @@ const RUNNING_LABEL: Record<ThinkingVariant, string> = {
 
 const SOURCE_TONES = ['bg-blue-600', 'bg-orange-500', 'bg-emerald-600', 'bg-violet-600'];
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
-const ROW = 'flex min-h-7 w-full gap-2 rounded-md px-1.5 py-0.5 text-left';
+const ROW = 'flex min-h-7 w-full gap-2 rounded-md px-1.5 py-0.5 text-start';
 const MORPH = 'cubic-bezier(0.16,1,0.3,1)';
 // A light that sweeps across the label. A mask, not a text clip, so it reaches letters that are mid-morph.
 const SHEEN =
@@ -341,7 +341,7 @@ export function ThinkingTrace({
           </span>
           {(startedAt !== undefined || duration !== undefined) && (
             <Reveal show={showTime} reduced={reduced} className="shrink-0">
-              <span className="pl-1.5 text-[12.5px] font-normal tabular-nums text-muted-foreground">
+              <span className="ps-1.5 text-[12.5px] font-normal tabular-nums text-muted-foreground">
                 <Elapsed ms={time} reduced={reduced} />
               </span>
             </Reveal>
@@ -371,7 +371,7 @@ export function ThinkingTrace({
         }}
       >
         <div ref={listRef}>
-          <div className="relative ml-[5px] mt-1 pl-4">
+          <div className="relative ms-[5px] mt-1 ps-4">
             <span
               aria-hidden="true"
               className="absolute bottom-1.5 left-[3px] top-0 w-px bg-border"
@@ -445,7 +445,7 @@ export function ThinkingTrace({
 
                 const trailing =
                   variant === 'search' || variant === 'tools' ? (
-                    <span className="ml-auto flex shrink-0 items-center pl-2">
+                    <span className="ms-auto flex shrink-0 items-center ps-2">
                       <span
                         className="flex justify-end overflow-hidden"
                         style={{

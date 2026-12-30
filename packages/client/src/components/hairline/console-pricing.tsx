@@ -684,7 +684,7 @@ export function ConsolePricing({
 
                       {/* Right price & mechanical action block */}
                       <div className="flex flex-col justify-between gap-4 @[38rem]:col-span-5 @[38rem]:items-end">
-                        <div className="@[38rem]:text-right">
+                        <div className="@[38rem]:text-end">
                           <div
                             className="text-[34px] leading-none font-semibold tracking-[-0.035em] @[48rem]:text-[40px]"
                             style={{

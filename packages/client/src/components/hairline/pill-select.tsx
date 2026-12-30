@@ -68,7 +68,7 @@ type Phase = 'closed' | 'opening' | 'open' | 'closing';
 const EASE = 'cubic-bezier(0.16,1,0.3,1)';
 const DURATION = 420;
 const MAX_LIST = 280;
-const PILL_SIZE = { sm: 'h-7 px-2.5 text-[12px]', md: 'h-9 pl-4 pr-3.5 text-[13.5px]' };
+const PILL_SIZE = { sm: 'h-7 px-2.5 text-[12px]', md: 'h-9 ps-4 pe-3.5 text-[13.5px]' };
 // The theme travels with the list, so it matches the pill wherever the pill's colours were set.
 const TOKENS = [
   '--background',
@@ -386,7 +386,7 @@ export function PillSelect({
   const pillText = renderValue ? null : (
     <>
       <span
-        className={`min-w-0 flex-1 truncate text-left ${mono ? 'font-mono text-[11.5px]' : ''} ${muted || !selected ? 'text-muted-foreground' : 'text-foreground'}`}
+        className={`min-w-0 flex-1 truncate text-start ${mono ? 'font-mono text-[11.5px]' : ''} ${muted || !selected ? 'text-muted-foreground' : 'text-foreground'}`}
       >
         {block ? text : <TextMorph>{text}</TextMorph>}
       </span>

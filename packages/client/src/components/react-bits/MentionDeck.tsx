@@ -187,7 +187,7 @@ export default function MentionDeck({
               <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} aria-hidden="true" />
             </motion.button>
           ))}
-          <div className="flex items-center min-w-0 gap-[6px] [flex:1_1_146px] h-[36px] pl-[8px]">
+          <div className="flex items-center min-w-0 gap-[6px] [flex:1_1_146px] h-[36px] ps-[8px]">
             {!query && !full && (
               <span className="flex items-center opacity-[.62]" aria-hidden="true">
                 <HugeiconsIcon icon={AtIcon} size={17} strokeWidth={1.85} />

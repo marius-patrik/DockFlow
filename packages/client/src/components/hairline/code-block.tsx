@@ -213,12 +213,12 @@ export function CodeBlock({
       className={`w-full overflow-hidden rounded-[16px] border border-border bg-background ${className}`}
       {...props}
     >
-      <div className="flex h-10 items-center gap-2 border-b border-border/70 pl-3.5 pr-1.5">
+      <div className="flex h-10 items-center gap-2 border-b border-border/70 ps-3.5 pe-1.5">
         <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-muted-foreground">
           {filename ? (
             <>
               <span className="text-foreground/80">{filename}</span>
-              {language && <span className="ml-2 opacity-70">{language}</span>}
+              {language && <span className="ms-2 opacity-70">{language}</span>}
             </>
           ) : (
             (language ?? 'code')
@@ -309,20 +309,20 @@ export function CodeBlock({
                   {lineNumbers && (
                     <span
                       aria-hidden="true"
-                      className="sticky left-0 shrink-0 select-none bg-background pl-3.5 pr-4 text-right tabular-nums text-muted-foreground/50"
+                      className="sticky left-0 shrink-0 select-none bg-background ps-3.5 pe-4 text-end tabular-nums text-muted-foreground/50"
                       style={{ width: `calc(${gutter}ch + 2.25rem)` }}
                     >
                       {i + 1}
                     </span>
                   )}
                   <span
-                    className={`min-w-0 ${lineNumbers ? 'pr-4' : 'px-4'} ${wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}
+                    className={`min-w-0 ${lineNumbers ? 'pe-4' : 'px-4'} ${wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}
                   >
                     {tokens.length ? tokens : ' '}
                     {streaming && i === rendered.length - 1 && (
                       <span
                         aria-hidden="true"
-                        className="ml-px inline-block h-[15px] w-[7px] translate-y-[3px] bg-foreground/60 animate-[ui-blink_1s_steps(1)_infinite]"
+                        className="ms-px inline-block h-[15px] w-[7px] translate-y-[3px] bg-foreground/60 animate-[ui-blink_1s_steps(1)_infinite]"
                       />
                     )}
                   </span>

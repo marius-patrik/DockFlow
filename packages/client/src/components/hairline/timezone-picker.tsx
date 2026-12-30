@@ -861,7 +861,7 @@ export function TimezonePicker({
                 data-tz-option={entry.iana}
                 onMouseEnter={() => setActiveIdx(idx)}
                 onClick={() => commitSelection(entry.iana, info)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[9px] px-2.5 py-2 text-left transition-colors duration-75 ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[9px] px-2.5 py-2 text-start transition-colors duration-75 ${
                   isActive ? 'bg-accent text-foreground' : 'text-foreground/90 hover:bg-accent/60'
                 }`}
               >
@@ -885,7 +885,7 @@ export function TimezonePicker({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                  <div className="text-right font-mono tabular-nums">
+                  <div className="text-end font-mono tabular-nums">
                     <div className="text-[12px] font-medium text-foreground">{info.timeText}</div>
                     {diff && <div className="text-[10px] text-muted-foreground">{diff}</div>}
                   </div>
@@ -932,7 +932,7 @@ export function TimezonePicker({
         aria-expanded={open}
         aria-label={label}
         onClick={handleOpenPopover}
-        className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-[12px] border border-border bg-card px-3 text-left text-card-foreground shadow-[inset_0_0.5px_0_rgb(255_255_255/0.75)] transition-colors hover:border-foreground/20 disabled:cursor-not-allowed disabled:opacity-50 dark:shadow-[inset_0_0.5px_0_rgb(255_255_255/0.06)] ${INTERACTION_FOCUS}`}
+        className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-[12px] border border-border bg-card px-3 text-start text-card-foreground shadow-[inset_0_0.5px_0_rgb(255_255_255/0.75)] transition-colors hover:border-foreground/20 disabled:cursor-not-allowed disabled:opacity-50 dark:shadow-[inset_0_0.5px_0_rgb(255_255_255/0.06)] ${INTERACTION_FOCUS}`}
       >
         {selectedRecord ? (
           <>

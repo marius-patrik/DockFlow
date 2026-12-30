@@ -538,7 +538,7 @@ export function AgentPlayback({
       </p>
 
       {header && (
-        <div className="flex h-11 shrink-0 items-center border-b border-border px-4 pr-12 text-[13px] font-medium text-foreground">
+        <div className="flex h-11 shrink-0 items-center border-b border-border px-4 pe-12 text-[13px] font-medium text-foreground">
           {header}
         </div>
       )}

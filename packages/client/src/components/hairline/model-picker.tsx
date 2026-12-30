@@ -191,7 +191,7 @@ function PillLabel({
         <TextMorph>{model?.name ?? 'Choose a model'}</TextMorph>
       </span>
       <span
-        className="-ml-1.5 grid"
+        className="-ms-1.5 grid"
         style={{
           gridTemplateColumns: showEffort ? '1fr' : '0fr',
           opacity: showEffort ? 1 : 0,
@@ -200,7 +200,7 @@ function PillLabel({
             : `grid-template-columns 380ms ${MORPH}, opacity ${showEffort ? '280ms' : '140ms'} ${MORPH}`,
         }}
       >
-        <span className="min-w-0 overflow-hidden whitespace-nowrap pl-1.5 text-muted-foreground">
+        <span className="min-w-0 overflow-hidden whitespace-nowrap ps-1.5 text-muted-foreground">
           <TextMorph>{effort ?? lastEffort ?? ''}</TextMorph>
         </span>
       </span>

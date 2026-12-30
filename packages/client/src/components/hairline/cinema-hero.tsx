@@ -627,7 +627,7 @@ export function CinemaHero({
           {logo ?? <ReelMark />}
           <span>{brand}</span>
         </a>
-        <nav aria-label="Primary" className="ml-6 hidden items-center gap-0.5 @[900px]:flex">
+        <nav aria-label="Primary" className="ms-6 hidden items-center gap-0.5 @[900px]:flex">
           {navLinks.map((l) => (
             <a
               key={l.label}
@@ -638,7 +638,7 @@ export function CinemaHero({
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ms-auto flex items-center gap-1.5">
           {navSecondaryAction && (
             <ActionLink
               action={navSecondaryAction}
@@ -708,7 +708,7 @@ export function CinemaHero({
           style={display}
         >
           {headline.map((line, i) => (
-            <span key={i} className={`block overflow-clip pb-[0.04em] @[1100px]:inline-block ${i > 0 ? "@[1100px]:ml-[0.24em]" : ""}`}>
+            <span key={i} className={`block overflow-clip pb-[0.04em] @[1100px]:inline-block ${i > 0 ? "@[1100px]:ms-[0.24em]" : ""}`}>
               <span className="ch-rise block" style={{ animationDelay: `${60 + i * 80}ms` }}>
                 <HeadlineLine line={line} highlight={highlight} marker={tone === "light"} />
               </span>
@@ -932,7 +932,7 @@ function FilmFrame({
           />
         </span>
         <span
-          className={`absolute inset-x-[9px] bottom-[14px] truncate text-left ${print} ${active ? "text-[var(--ch-signal)]" : "text-[#8b7a5a] group-hover:text-[#b9a57c]"}`}
+          className={`absolute inset-x-[9px] bottom-[14px] truncate text-start ${print} ${active ? "text-[var(--ch-signal)]" : "text-[#8b7a5a] group-hover:text-[#b9a57c]"}`}
           style={{ fontFamily: "var(--ch-display, inherit)" }}
         >
           {c.title}

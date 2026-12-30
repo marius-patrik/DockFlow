@@ -499,7 +499,7 @@ export function SignaturePad({
               alt={name ? `Signature of ${name}` : 'Signature'}
               className="mb-[-6px] h-[52px] w-auto max-w-[70%] object-contain object-left-bottom"
             />
-            <span className="ml-auto mb-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="ms-auto mb-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400">
               <Check className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
               Signed
             </span>

@@ -334,7 +334,7 @@ function SourceGroup({ sources, reduced }: { sources: ResearchSource[]; reduced:
   const listId = React.useId();
   const shown = sources.slice(0, 5);
   return (
-    <div className="relative mb-1 ml-6">
+    <div className="relative mb-1 ms-6">
       <span
         aria-hidden="true"
         className="absolute -left-3.5 -top-1 h-[13px] w-2.5 rounded-bl-[5px] border-b border-l border-border"
@@ -358,7 +358,7 @@ function SourceGroup({ sources, reduced }: { sources: ResearchSource[]; reduced:
             </span>
           ))}
           {sources.length > shown.length && (
-            <span className="ml-1 font-mono text-[10px]">+{sources.length - shown.length}</span>
+            <span className="ms-1 font-mono text-[10px]">+{sources.length - shown.length}</span>
           )}
         </span>
         <ChevronDown
@@ -466,7 +466,7 @@ export function WebResearch({
         aria-expanded={working ? undefined : open}
         aria-controls={working ? undefined : listId}
         onClick={() => setOpen(!open)}
-        className="group flex min-h-9 w-full items-center gap-2.5 rounded-lg py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default"
+        className="group flex min-h-9 w-full items-center gap-2.5 rounded-lg py-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default"
       >
         <span aria-hidden="true" className="relative flex h-5 shrink-0 items-center">
           <StackIcon shown={sources.length === 0} first enter={false} reduced={reduced} z={0}>
@@ -490,13 +490,13 @@ export function WebResearch({
             </StackIcon>
           ))}
           <Reveal show={extra > 0} reduced={reduced} className="relative z-[999]">
-            <span className="ml-[-6px] flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1 font-mono text-[9.5px] text-muted-foreground ring-2 ring-background">
+            <span className="ms-[-6px] flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1 font-mono text-[9.5px] text-muted-foreground ring-2 ring-background">
               <NumberRoll value={extra} prefix="+" duration={600} />
             </span>
           </Reveal>
         </span>
 
-        <span className="min-w-0 flex-1 text-left">
+        <span className="min-w-0 flex-1 text-start">
           <span
             className={`flex min-w-0 items-center text-[13px] leading-5 transition-colors duration-300 ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
           >
@@ -533,7 +533,7 @@ export function WebResearch({
               reduced={reduced}
               className="shrink"
             >
-              <span className="block truncate pl-1.5">“{typed}”</span>
+              <span className="block truncate ps-1.5">“{typed}”</span>
             </Reveal>
           </span>
           {/* The page being read; the row folds shut when the work is done. */}
@@ -587,7 +587,7 @@ export function WebResearch({
         }}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="ml-[9px] mt-1 pl-[19px]">
+          <div className="ms-[9px] mt-1 ps-[19px]">
             {queries.length > 0 && (
               <ul className="pb-1">
                 {queries.map((raw, i) => {

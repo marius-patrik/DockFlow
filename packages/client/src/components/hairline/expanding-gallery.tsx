@@ -67,7 +67,7 @@ export function ExpandingGallery({
               else triggers.current.delete(image.id);
             }}
             onClick={() => select(i)}
-            className={`group min-w-0 cursor-zoom-in rounded-2xl text-left ${INTERACTION_FOCUS}`}
+            className={`group min-w-0 cursor-zoom-in rounded-2xl text-start ${INTERACTION_FOCUS}`}
           >
             <div
               ref={(el) => {

@@ -149,7 +149,7 @@ export function CohortLens({
               <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                 <div className="flex items-baseline text-[28px] font-medium leading-none tracking-[-0.03em] text-foreground">
                   <NumberRoll value={heroValue} duration={340} format={PCT_FMT} />
-                  <span className="ml-0.5 text-[18px] font-normal text-muted-foreground">%</span>
+                  <span className="ms-0.5 text-[18px] font-normal text-muted-foreground">%</span>
                 </div>
 
                 <span className="text-xs text-muted-foreground">
@@ -320,7 +320,7 @@ export function CohortLens({
                       onPointerLeave={() => setHoveredCohortId(null)}
                       onClick={() => toggleCohortPin(s.id)}
                       style={{ top: `${s.rowCenterYPct}%` }}
-                      className={`absolute left-0 flex w-full -translate-y-1/2 cursor-pointer items-center gap-1.5 pr-1.5 text-left text-[11px] transition-opacity duration-300 motion-reduce:transition-none ${
+                      className={`absolute left-0 flex w-full -translate-y-1/2 cursor-pointer items-center gap-1.5 pe-1.5 text-start text-[11px] transition-opacity duration-300 motion-reduce:transition-none ${
                         mode === 'grid'
                           ? dimmed
                             ? 'opacity-35'

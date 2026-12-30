@@ -387,7 +387,7 @@ export function Waitlist({
                   )}
                 </p>
                 {mine?.link && !admitted && (
-                  <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-border bg-background pl-3.5 pr-1">
+                  <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-border bg-background ps-3.5 pe-1">
                     <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted-foreground">
                       {mine.link}
                     </span>

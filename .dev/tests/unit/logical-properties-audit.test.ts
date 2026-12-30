@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -41,11 +41,46 @@ const CONVERTED_SURFACES = [
 const PHYSICAL =
   /^-?(?:ml|mr|pl|pr|left|right)-.+|^-?text-(?:left|right)$|^-?border-(?:l|r)(?:-.+)?$|^-?rounded-(?:l|r)(?:-.+)?$/;
 
-function countPhysicalUtilities(source: string): number {
+/**
+ * Vendor clusters (hairline, react-bits) convert spacing, text
+ * alignment, border and radius utilities cluster-wide; `left-`/
+ * `right-` positioning stays physical this tranche because glide
+ * indicators, chart markers and decorative effects drive it from
+ * JS geometry (`style={{ left }}`), where `start-` would fight the
+ * inline offset under rtl. The allowance is the exact remaining
+ * count per file, each keyed to a physical mechanism: a physical
+ * edge/side API (float tuck tab, sidebar drawer, BranchedMenu
+ * indent highlight), a fill/gradient/connector anchored to a
+ * physical edge (agent-history fade, deck-hero rail, stage-bars,
+ * retrieval-results, task-log/web-research tree connectors), or a
+ * centring margin paired with physical `left-1/2`/`left-0`
+ * (Dock dot, ElasticSlider ticks/thumb).
+ */
+const CLUSTER_DIRS = [
+  'packages/client/src/components/hairline',
+  'packages/client/src/components/react-bits',
+];
+const PHYSICAL_SPACING =
+  /^-?(?:ml|mr|pl|pr)-.+|^-?text-(?:left|right)$|^-?border-(?:l|r)(?:-.+)?$|^-?rounded-(?:l|r)(?:-.+)?$/;
+const CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/hairline/agent-history.tsx': 3,
+  'packages/client/src/components/hairline/deck-hero.tsx': 1,
+  'packages/client/src/components/hairline/float.tsx': 6,
+  'packages/client/src/components/hairline/retrieval-results.tsx': 1,
+  'packages/client/src/components/hairline/sidebar.tsx': 1,
+  'packages/client/src/components/hairline/stage-bars.tsx': 1,
+  'packages/client/src/components/hairline/task-log.tsx': 1,
+  'packages/client/src/components/hairline/web-research.tsx': 1,
+  'packages/client/src/components/react-bits/BranchedMenu.tsx': 2,
+  'packages/client/src/components/react-bits/Dock.tsx': 2,
+  'packages/client/src/components/react-bits/ElasticSlider.tsx': 3,
+};
+
+function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
     const utility = token.split(':').pop() ?? '';
-    if (PHYSICAL.test(utility)) count += 1;
+    if (pattern.test(utility)) count += 1;
   }
   return count;
 }
@@ -66,6 +101,25 @@ describe('logical properties audit (PLAN 54)', () => {
       const source = readFileSync(path.join(root, surface), 'utf8');
       expect(countPhysicalUtilities(source)).toBe(0);
     }
+  });
+
+  test('hairline/react-bits clusters hold the exact physical-spacing allowance', () => {
+    expect(countPhysicalUtilities('ml-2 text-right left-1/2', PHYSICAL_SPACING)).toBe(2);
+    expect(countPhysicalUtilities('ms-2 text-end left-1/2', PHYSICAL_SPACING)).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of CLUSTER_DIRS) {
+      for (const file of readdirSync(path.join(root, dir)).sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(
+          readFileSync(path.join(root, surface), 'utf8'),
+          PHYSICAL_SPACING,
+        );
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(CLUSTER_ALLOWANCE);
   });
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {

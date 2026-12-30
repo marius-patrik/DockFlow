@@ -393,7 +393,7 @@ export function SortableList<T extends { id: string }>({
               style={{ zIndex: up ? 2 : undefined }}
             >
               <div
-                className="relative flex min-h-12 items-center gap-2.5 rounded-[12px] border bg-card py-2 pl-1.5 pr-3"
+                className="relative flex min-h-12 items-center gap-2.5 rounded-[12px] border bg-card py-2 ps-1.5 pe-3"
                 style={{
                   borderColor: up
                     ? 'color-mix(in oklab, var(--foreground) 28%, transparent)'

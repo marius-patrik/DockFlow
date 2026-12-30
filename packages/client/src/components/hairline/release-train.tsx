@@ -425,7 +425,7 @@ function Station({
               <StatusButton
                 size="sm"
                 variant="ghost"
-                className="-ml-2"
+                className="-ms-2"
                 status={rollback?.status ?? 'idle'}
                 icon={<RollbackIcon />}
                 labels={{
@@ -460,7 +460,7 @@ function Station({
             ref={transitRef}
             key={`transit|${transit}`}
             data-chip={`transit|${s.key}|${transit}`}
-            className="absolute right-0 top-[-29px] z-10 inline-flex h-6 items-center gap-1.5 rounded-full bg-background pl-1.5 pr-2.5 font-mono text-[11.5px] text-foreground tabular-nums shadow-[0_0_0_1px_var(--border)]"
+            className="absolute right-0 top-[-29px] z-10 inline-flex h-6 items-center gap-1.5 rounded-full bg-background ps-1.5 pe-2.5 font-mono text-[11.5px] text-foreground tabular-nums shadow-[0_0_0_1px_var(--border)]"
           >
             <Ring progress={s.progress} failed={failed} color={color} />
             {transit}

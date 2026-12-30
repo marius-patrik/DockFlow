@@ -448,7 +448,7 @@ export function FileShare({
                   </p>
                 </div>
                 {/* The files, fanned as the stack they folded into. */}
-                <span aria-hidden="true" className="relative mr-2 mt-1 h-12 w-14 shrink-0">
+                <span aria-hidden="true" className="relative me-2 mt-1 h-12 w-14 shrink-0">
                   {shared.slice(0, 3).map((it, i, all) => {
                     const turn = (i - (all.length - 1) / 2) * 10;
                     return (
@@ -474,7 +474,7 @@ export function FileShare({
                 </span>
               </div>
               <div
-                className="mt-3 flex h-10 items-center gap-2 rounded-full pl-4 pr-1"
+                className="mt-3 flex h-10 items-center gap-2 rounded-full ps-4 pe-1"
                 style={{
                   background: mix('black', 14),
                   boxShadow: `inset 0 1px 0 ${mix('black', 12)}, inset 0 0 0 1px ${mix('var(--primary-foreground)', 10)}`,
@@ -593,7 +593,7 @@ export function FileShare({
                       aria-label={`Remove ${it.file.name}`}
                       disabled={busy}
                       onClick={() => remove(it)}
-                      className={`-mr-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                      className={`-me-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                     >
                       <X aria-hidden="true" className="size-3.5" />
                     </button>

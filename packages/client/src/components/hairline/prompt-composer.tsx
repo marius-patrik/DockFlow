@@ -270,7 +270,7 @@ export function PromptComposer({
           }}
           onScroll={() => paint(true)}
           className={`block max-h-[200px] w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-[16px] leading-6 text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-3.5 sm:pt-3 sm:text-[14px] ${
-            overflows ? 'pr-5 sm:pr-6' : ''
+            overflows ? 'pe-5 sm:pe-6' : ''
           }`}
         />
         {overflows && (
@@ -344,7 +344,7 @@ export function PromptComposer({
           </div>
         )}
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-2">
           {maxLength !== undefined && (
             // Opens in near the limit and rolls as you type; red once you're over.
             <span

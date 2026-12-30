@@ -711,7 +711,7 @@ export function ImageViewer({
                 </button>
                 <button
                   type="button"
-                  className={`${round} ml-2`}
+                  className={`${round} ms-2`}
                   aria-label={labels?.close ?? 'Close'}
                   onClick={close}
                 >

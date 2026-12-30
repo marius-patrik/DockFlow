@@ -978,7 +978,7 @@ export function PhoneInput({
               return next;
             });
           }}
-          className={`relative z-10 flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-l-[12px] pl-2.5 pr-2 text-foreground hover:bg-accent/70 disabled:cursor-not-allowed ${INTERACTION_FOCUS}`}
+          className={`relative z-10 flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-s-[12px] ps-2.5 pe-2 text-foreground hover:bg-accent/70 disabled:cursor-not-allowed ${INTERACTION_FOCUS}`}
         >
           <span className="inline-flex h-5 items-center rounded-[5px] border border-border bg-background px-1.5 font-mono text-[10.5px] font-semibold tracking-[0.04em] text-foreground">
             <TextMorph>{activeCountry.iso}</TextMorph>
@@ -1014,7 +1014,7 @@ export function PhoneInput({
         />
 
         {/* Right slot: self-drawing valid check + optional clear */}
-        <div className="relative z-10 flex shrink-0 items-center gap-0.5 pr-2">
+        <div className="relative z-10 flex shrink-0 items-center gap-0.5 pe-2">
           <span
             aria-hidden="true"
             className="flex size-6 items-center justify-center text-emerald-600 dark:text-emerald-400"
@@ -1101,7 +1101,7 @@ export function PhoneInput({
                       type="button"
                       onMouseEnter={() => setActiveIdx(idx)}
                       onClick={() => selectCountry(c)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[9px] px-2.5 py-2 text-left text-[13px] transition-colors duration-100 ${
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[9px] px-2.5 py-2 text-start text-[13px] transition-colors duration-100 ${
                         highlighted ? 'bg-accent text-foreground' : 'text-foreground/90'
                       }`}
                     >

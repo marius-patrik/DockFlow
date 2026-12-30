@@ -188,7 +188,7 @@ export default function SourceStack({
           <button
             type="button"
             ref={trigger}
-            className="box-border cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] p-0 border-0 m-0 [font-family:inherit] flex items-center bg-transparent [color:inherit] focus-visible:[outline:2px_solid_color-mix(in_srgb,currentColor_40%,transparent)] focus-visible:[outline-offset:1px] absolute inset-0 justify-between text-[14px] font-[540] tracking-[-.015em] gap-[4px] pr-[2px] rounded-[var(--ss-inner)]"
+            className="box-border cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] p-0 border-0 m-0 [font-family:inherit] flex items-center bg-transparent [color:inherit] focus-visible:[outline:2px_solid_color-mix(in_srgb,currentColor_40%,transparent)] focus-visible:[outline-offset:1px] absolute inset-0 justify-between text-[14px] font-[540] tracking-[-.015em] gap-[4px] pe-[2px] rounded-[var(--ss-inner)]"
             aria-expanded={open}
             aria-controls={id}
             aria-label={open ? 'Collapse sources' : `${count} ${label}`}

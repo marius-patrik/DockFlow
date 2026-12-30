@@ -208,7 +208,7 @@ export function StageBars({
                 {i > 0 && (
                   <p
                     aria-hidden="true"
-                    className="flex h-5 items-center gap-1 pl-1 text-[10.5px] tabular-nums @md:h-6 @md:text-[11.5px] text-muted-foreground transition-opacity duration-300"
+                    className="flex h-5 items-center gap-1 ps-1 text-[10.5px] tabular-nums @md:h-6 @md:text-[11.5px] text-muted-foreground transition-opacity duration-300"
                     style={{ opacity: dim && focused !== i - 1 ? 0.35 : 1 }}
                   >
                     <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
@@ -244,7 +244,7 @@ export function StageBars({
                           duration={900}
                         />
                       </span>
-                      <span className="w-10 text-right text-[11px] text-muted-foreground @md:w-11 @md:text-[12px]">
+                      <span className="w-10 text-end text-[11px] text-muted-foreground @md:w-11 @md:text-[12px]">
                         <NumberRoll
                           value={visible ? share : 0}
                           format={{ style: 'percent', maximumFractionDigits: share < 0.1 ? 1 : 0 }}

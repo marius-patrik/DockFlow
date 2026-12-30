@@ -201,12 +201,12 @@ const Row = React.memo(function Row({ line, open, query, enter, reduced, toggle 
           type="button"
           aria-expanded={open}
           onClick={() => toggle(line.id)}
-          className={`relative flex h-7 w-full cursor-pointer items-center gap-3 rounded-[6px] pr-2 pl-3 text-left transition-colors hover:bg-accent/70 ${open ? 'bg-accent/70' : ''} ${FOCUS}`}
+          className={`relative flex h-7 w-full cursor-pointer items-center gap-3 rounded-[6px] pe-2 ps-3 text-start transition-colors hover:bg-accent/70 ${open ? 'bg-accent/70' : ''} ${FOCUS}`}
         >
           {head}
         </button>
       ) : (
-        <div className="relative flex h-7 items-center gap-3 pr-2 pl-3">{head}</div>
+        <div className="relative flex h-7 items-center gap-3 pe-2 ps-3">{head}</div>
       )}
       {has && (
         <div
@@ -219,7 +219,7 @@ const Row = React.memo(function Row({ line, open, query, enter, reduced, toggle 
         >
           <div className="min-h-0 min-w-0 overflow-clip">
             {open && (
-              <div className="relative my-1 ml-3 rounded-[10px] px-3 py-2 shadow-[inset_0_0_0_1px_var(--border)] @md:ml-[7.6rem]">
+              <div className="relative my-1 ms-3 rounded-[10px] px-3 py-2 shadow-[inset_0_0_0_1px_var(--border)] @md:ms-[7.6rem]">
                 <button
                   type="button"
                   onClick={async () => {
@@ -515,7 +515,7 @@ export function LogStream({
           <TextMorph>{paused ? 'Paused' : 'Live'}</TextMorph>
           <span
             aria-hidden={!(paused && held) || undefined}
-            className="-ml-2 inline-grid text-muted-foreground"
+            className="-ms-2 inline-grid text-muted-foreground"
             style={{
               gridTemplateColumns: paused && held ? '1fr' : '0fr',
               opacity: paused && held ? 1 : 0,
@@ -525,7 +525,7 @@ export function LogStream({
             }}
           >
             <span className="min-w-0 [clip-path:inset(-4px_0)]">
-              <span className="inline-flex items-baseline pl-2 font-normal whitespace-nowrap tabular-nums">
+              <span className="inline-flex items-baseline ps-2 font-normal whitespace-nowrap tabular-nums">
                 ·&nbsp;
                 <NumberRoll value={held || 1} />
                 &nbsp;waiting

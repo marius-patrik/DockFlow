@@ -413,7 +413,7 @@ export function BuyBox({
                 {name}
               </h2>
             </div>
-            <div className="shrink-0 text-right">
+            <div className="shrink-0 text-end">
               <p className="text-[22px] font-medium leading-none tracking-[-0.03em] tabular-nums">
                 <NumberRoll value={price} locales={locale} format={fmt(price)} duration={800} />
               </p>

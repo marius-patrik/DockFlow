@@ -300,13 +300,13 @@ export function Terms({
           <div
             ref={owl}
             aria-hidden="true"
-            className="relative mb-1 ml-1 shrink-0"
+            className="relative mb-1 ms-1 shrink-0"
             style={{ height: OWL_FRAME_H, width: OWL_FRAME_W, transformOrigin: '50% 100%' }}
           >
             <div ref={sprite} className="size-full" />
           </div>
           {/* his bubble: the section in one plain line */}
-          <div className="relative mb-auto mr-3 mt-4 min-w-0 flex-1">
+          <div className="relative mb-auto me-3 mt-4 min-w-0 flex-1">
             <span
               aria-hidden="true"
               className="absolute -left-[5px] top-6 size-2.5 rotate-45 rounded-[2px]"

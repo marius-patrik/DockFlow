@@ -556,7 +556,7 @@ function SheetSurface({
                         data-shortcut-row={item.id}
                         data-matched={isMatched ? 'true' : 'false'}
                         onClick={() => fireMatch(item)}
-                        className={`flex w-full cursor-pointer items-center justify-between gap-3 px-2.5 py-2 text-left transition-colors first:rounded-t-[11px] last:rounded-b-[11px] ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 px-2.5 py-2 text-start transition-colors first:rounded-t-[11px] last:rounded-b-[11px] ${
                           isMatched ? 'bg-emerald-500/[0.09]' : 'hover:bg-accent/55'
                         } ${INTERACTION_FOCUS}`}
                       >

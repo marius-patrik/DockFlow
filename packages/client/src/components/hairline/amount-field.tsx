@@ -791,7 +791,7 @@ export function AmountField({
             >
               {symbolPosition === 'prefix' && (
                 <span
-                  className={`mr-1 text-[0.62em] font-normal tracking-normal transition-colors duration-200 ${
+                  className={`me-1 text-[0.62em] font-normal tracking-normal transition-colors duration-200 ${
                     isOverBalance
                       ? 'text-red-500/80 dark:text-red-400/80'
                       : shownDraft
@@ -838,7 +838,7 @@ export function AmountField({
 
               {symbolPosition === 'suffix' && (
                 <span
-                  className={`ml-2 text-[0.42em] font-medium tracking-normal uppercase transition-colors duration-200 ${
+                  className={`ms-2 text-[0.42em] font-medium tracking-normal uppercase transition-colors duration-200 ${
                     isOverBalance ? 'text-red-500/80 dark:text-red-400/80' : 'text-muted-foreground'
                   }`}
                 >
@@ -892,7 +892,7 @@ export function AmountField({
             )}
 
             {conversion && !isOverBalance && (
-              <div className="ml-auto flex items-center gap-1.5 text-right tabular-nums">
+              <div className="ms-auto flex items-center gap-1.5 text-end tabular-nums">
                 <span className="font-medium text-foreground">≈ {convertedText}</span>
                 {conversion.rateLabel && (
                   <span className="hidden text-muted-foreground sm:inline">

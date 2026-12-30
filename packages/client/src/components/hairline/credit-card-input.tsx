@@ -678,7 +678,7 @@ export function CreditCardInput({
         {/* Row 1 (mobile) / Left section (desktop): Network emblem + Card number */}
         <div className="relative z-10 flex h-11 min-w-0 flex-1 items-center px-3 @[440px]:h-full @[440px]:px-0">
           {/* Dynamic network emblem -> flips 180° to CVC back-stripe when CVC has focus */}
-          <span className="mr-2.5 flex shrink-0 items-center">
+          <span className="me-2.5 flex shrink-0 items-center">
             <CardEmblem brand={brand} flipped={activeSlot === 'cvc'} reduced={reduced} />
           </span>
 
@@ -689,7 +689,7 @@ export function CreditCardInput({
               disabled={disabled}
               aria-label={`Card ending in ${cleanNum.slice(-4)}. Click to edit card number.`}
               onClick={expandNumber}
-              className={`mr-1 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[7px] bg-muted/60 px-2 font-mono text-[13px] tabular-nums text-foreground transition-colors hover:bg-accent ${INTERACTION_FOCUS}`}
+              className={`me-1 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[7px] bg-muted/60 px-2 font-mono text-[13px] tabular-nums text-foreground transition-colors hover:bg-accent ${INTERACTION_FOCUS}`}
             >
               <span className="tracking-[0.12em] text-muted-foreground">••••</span>
               <span>{cleanNum.slice(-4)}</span>
@@ -708,7 +708,7 @@ export function CreditCardInput({
               onChange={handleNumberChange}
               onFocus={() => setActiveSlot('number')}
               onBlur={() => setActiveSlot((s) => (s === 'number' ? null : s))}
-              className={`h-full min-w-0 flex-1 bg-transparent text-left font-mono text-[13.5px] tracking-[-0.01em] tabular-nums placeholder:text-muted-foreground/45 focus:outline-none ${
+              className={`h-full min-w-0 flex-1 bg-transparent text-start font-mono text-[13.5px] tracking-[-0.01em] tabular-nums placeholder:text-muted-foreground/45 focus:outline-none ${
                 numError ? 'text-red-600 dark:text-red-400' : 'text-foreground'
               }`}
             />
@@ -717,7 +717,7 @@ export function CreditCardInput({
           {/* Drawn verification check (mobile top-right slot) */}
           <span
             aria-hidden="true"
-            className="ml-2 flex size-5 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400 @[440px]:hidden"
+            className="ms-2 flex size-5 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400 @[440px]:hidden"
           >
             <svg viewBox="0 0 16 16" fill="none" className="size-4">
               <path
@@ -771,7 +771,7 @@ export function CreditCardInput({
             }}
             onFocus={() => setActiveSlot('expiry')}
             onBlur={() => setActiveSlot((s) => (s === 'expiry' ? null : s))}
-            className={`h-full min-w-0 flex-1 bg-transparent text-left font-mono text-[13.5px] tabular-nums placeholder:text-muted-foreground/45 focus:outline-none @[440px]:w-[62px] @[440px]:flex-none ${
+            className={`h-full min-w-0 flex-1 bg-transparent text-start font-mono text-[13.5px] tabular-nums placeholder:text-muted-foreground/45 focus:outline-none @[440px]:w-[62px] @[440px]:flex-none ${
               expCheck.complete && !expCheck.valid
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-foreground'
@@ -805,7 +805,7 @@ export function CreditCardInput({
             }}
             onFocus={() => setActiveSlot('cvc')}
             onBlur={() => setActiveSlot((s) => (s === 'cvc' ? null : s))}
-            className="h-full min-w-0 flex-1 bg-transparent text-left font-mono text-[13.5px] tabular-nums text-foreground placeholder:text-muted-foreground/45 focus:outline-none @[440px]:w-[40px] @[440px]:flex-none"
+            className="h-full min-w-0 flex-1 bg-transparent text-start font-mono text-[13.5px] tabular-nums text-foreground placeholder:text-muted-foreground/45 focus:outline-none @[440px]:w-[40px] @[440px]:flex-none"
           />
 
           {showPostal && (
@@ -835,7 +835,7 @@ export function CreditCardInput({
                 }}
                 onFocus={() => setActiveSlot('postal')}
                 onBlur={() => setActiveSlot((s) => (s === 'postal' ? null : s))}
-                className="h-full min-w-0 flex-1 bg-transparent text-left font-mono text-[13px] text-foreground placeholder:text-muted-foreground/45 focus:outline-none @[440px]:w-[58px] @[440px]:flex-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-start font-mono text-[13px] text-foreground placeholder:text-muted-foreground/45 focus:outline-none @[440px]:w-[58px] @[440px]:flex-none"
               />
             </>
           )}
@@ -843,7 +843,7 @@ export function CreditCardInput({
           {/* Drawn verification check (desktop right slot) */}
           <span
             aria-hidden="true"
-            className="ml-1 hidden size-5 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400 @[440px]:flex"
+            className="ms-1 hidden size-5 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400 @[440px]:flex"
           >
             <svg viewBox="0 0 16 16" fill="none" className="size-4">
               <path

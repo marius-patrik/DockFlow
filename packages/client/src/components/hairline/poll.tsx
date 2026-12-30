@@ -246,7 +246,7 @@ export function Poll({
                       closed || (mine?.pending ?? false) || (showing && (!changing || yours))
                     }
                     onClick={() => void cast(o.id)}
-                    className={`relative flex h-11 w-full cursor-pointer items-center gap-2 overflow-clip rounded-[14px] px-3.5 text-left text-[14px] disabled:cursor-default ${INTERACTION_PRESS} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70 ${!showing || (changing && !yours) ? 'hover:brightness-110' : ''}`}
+                    className={`relative flex h-11 w-full cursor-pointer items-center gap-2 overflow-clip rounded-[14px] px-3.5 text-start text-[14px] disabled:cursor-default ${INTERACTION_PRESS} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70 ${!showing || (changing && !yours) ? 'hover:brightness-110' : ''}`}
                     style={{
                       ...ROW,
                       boxShadow:

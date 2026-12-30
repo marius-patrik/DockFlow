@@ -405,7 +405,7 @@ export function Checkout({
               const reachable =
                 isDone || i <= index || STEPS.slice(0, i).every((p) => done.has(p.id));
               return (
-                <li key={s.id} className="relative py-2.5 pl-9">
+                <li key={s.id} className="relative py-2.5 ps-9">
                   <span
                     aria-hidden="true"
                     className="absolute left-0 top-[13px] flex size-6 items-center justify-center rounded-full text-[11.5px] font-medium tabular-nums"
@@ -451,7 +451,7 @@ export function Checkout({
                         type="button"
                         onClick={() => open(s.id)}
                         aria-label={`Change ${s.title.toLowerCase()}`}
-                        className={`-mr-1.5 h-7 cursor-pointer rounded-full px-2.5 text-[12.5px] text-primary hover:bg-primary/10 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                        className={`-me-1.5 h-7 cursor-pointer rounded-full px-2.5 text-[12.5px] text-primary hover:bg-primary/10 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                       >
                         Change
                       </button>
@@ -567,7 +567,7 @@ export function Checkout({
                                     )?.focus();
                                   }}
                                   tabIndex={on || (!deliveryId && d === deliveries[0]) ? 0 : -1}
-                                  className={`flex w-full cursor-pointer items-center gap-3 border-t border-border px-3.5 py-2.5 text-left first:border-t-0 ${on ? 'bg-primary/[0.05]' : 'hover:bg-accent/60'} ${INTERACTION_FOCUS} focus-visible:ring-inset focus-visible:ring-offset-0`}
+                                  className={`flex w-full cursor-pointer items-center gap-3 border-t border-border px-3.5 py-2.5 text-start first:border-t-0 ${on ? 'bg-primary/[0.05]' : 'hover:bg-accent/60'} ${INTERACTION_FOCUS} focus-visible:ring-inset focus-visible:ring-offset-0`}
                                 >
                                   <span
                                     aria-hidden="true"

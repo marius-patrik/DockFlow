@@ -518,7 +518,7 @@ export function Cart({
                             <button
                               type="button"
                               onClick={() => remove(item)}
-                              className={`-mr-1 h-7 cursor-pointer rounded-full px-2 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                              className={`-me-1 h-7 cursor-pointer rounded-full px-2 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                             >
                               Remove
                             </button>
@@ -541,7 +541,7 @@ export function Cart({
                         <button
                           type="button"
                           onClick={() => undo(item)}
-                          className={`-mr-1.5 h-7 shrink-0 cursor-pointer rounded-full px-2.5 font-medium text-primary hover:bg-primary/10 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                          className={`-me-1.5 h-7 shrink-0 cursor-pointer rounded-full px-2.5 font-medium text-primary hover:bg-primary/10 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                         >
                           Undo
                         </button>
@@ -611,7 +611,7 @@ export function Cart({
                     status={codeStatus === 'error' ? 'idle' : codeStatus}
                     labels={{ idle: 'Apply', pending: 'Checking' }}
                     disabled={codeStatus === 'pending'}
-                    className="mr-0.5 text-foreground disabled:opacity-40"
+                    className="me-0.5 text-foreground disabled:opacity-40"
                   />
                 }
               />
@@ -619,7 +619,7 @@ export function Cart({
             <div className="flex h-9 items-center">
               <div
                 ref={chipRef}
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-dashed border-primary/45 bg-primary/[0.06] pl-3 pr-1 text-[13px] text-primary"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-dashed border-primary/45 bg-primary/[0.06] ps-3 pe-1 text-[13px] text-primary"
               >
                 <Tag aria-hidden="true" className="size-3.5" />
                 <span className="font-mono text-[12.5px] font-medium tracking-[0.06em]">

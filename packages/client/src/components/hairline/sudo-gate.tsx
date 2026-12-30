@@ -209,9 +209,9 @@ function Badge({
         }}
       >
         <span className="flex min-w-0 justify-end [clip-path:inset(-2px_0_-2px_0)]">
-          <span className="flex w-max items-center pl-[7px] pr-[3px] text-[11px] font-medium leading-[14px] tabular-nums text-foreground">
+          <span className="flex w-max items-center ps-[7px] pe-[3px] text-[11px] font-medium leading-[14px] tabular-nums text-foreground">
             <NumberRoll value={shown.n} direction="down" duration={700} />
-            <TextMorph className={shown.unit === 'min' ? 'ml-[2px]' : ''}>{shown.unit}</TextMorph>
+            <TextMorph className={shown.unit === 'min' ? 'ms-[2px]' : ''}>{shown.unit}</TextMorph>
           </span>
         </span>
       </span>

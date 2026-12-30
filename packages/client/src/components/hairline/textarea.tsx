@@ -235,7 +235,7 @@ export function Textarea({
               height: height ?? undefined,
               transition: reduced ? 'none' : `height 260ms ${EASE_OUT}`,
             }}
-            className={`block w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground/70 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overflows ? 'pr-6' : ''} ${TYPE} ${textareaClassName}`}
+            className={`block w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground/70 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overflows ? 'pe-6' : ''} ${TYPE} ${textareaClassName}`}
             {...props}
           />
           {/* Our scroll thumb: 3px, inside the padding, shown while scrolling; a wider strip takes the drag. */}

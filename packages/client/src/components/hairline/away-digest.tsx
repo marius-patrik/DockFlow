@@ -713,7 +713,7 @@ export function AwayDigest({
                           if (e.pointerType === 'mouse') setActiveId(ev.id);
                         }}
                         onClick={() => setActiveId(ev.id)}
-                        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors ${
+                        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-start text-xs transition-colors ${
                           isActive
                             ? 'bg-card text-foreground'
                             : 'text-muted-foreground hover:bg-card/55 hover:text-foreground'

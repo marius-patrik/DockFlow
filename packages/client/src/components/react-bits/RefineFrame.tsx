@@ -399,7 +399,7 @@ const RefineFrame: React.FC<RefineFrameProps> = ({
       {showStatus ? (
         <div
           data-hidden={!chip || undefined}
-          className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex h-[30px] translate-y-0 items-center gap-1.5 rounded-[10px] pr-2.5 pl-2 opacity-100 backdrop-blur-[12px] shadow-[inset_0_1px_light-dark(rgb(255_255_255/0.14),transparent),0_1px_4px_rgb(0_0_0/0.12)] data-[hidden]:opacity-0 motion-safe:data-[hidden]:translate-y-1 [background:color-mix(in_srgb,var(--rf-bg)_84%,transparent)] [transition:opacity_200ms_ease,translate_200ms_cubic-bezier(0.23,1,0.32,1)] starting:translate-y-1 starting:opacity-0 motion-reduce:[transition:opacity_200ms_ease]"
+          className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex h-[30px] translate-y-0 items-center gap-1.5 rounded-[10px] pe-2.5 ps-2 opacity-100 backdrop-blur-[12px] shadow-[inset_0_1px_light-dark(rgb(255_255_255/0.14),transparent),0_1px_4px_rgb(0_0_0/0.12)] data-[hidden]:opacity-0 motion-safe:data-[hidden]:translate-y-1 [background:color-mix(in_srgb,var(--rf-bg)_84%,transparent)] [transition:opacity_200ms_ease,translate_200ms_cubic-bezier(0.23,1,0.32,1)] starting:translate-y-1 starting:opacity-0 motion-reduce:[transition:opacity_200ms_ease]"
           aria-hidden="true"
         >
           <span
@@ -422,7 +422,7 @@ const RefineFrame: React.FC<RefineFrameProps> = ({
       {status === 'error' && onRetry ? (
         <button
           type="button"
-          className="absolute top-1/2 left-1/2 inline-flex h-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-[10px] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current border-0 pr-3.5 pl-3 text-[13px] font-medium opacity-100 outline-none [background:color-mix(in_srgb,var(--rf-ink)_14%,var(--rf-bg))] [color:var(--rf-ink)] [font-family:inherit] [-webkit-tap-highlight-color:transparent] [transition:opacity_200ms_ease,scale_160ms_cubic-bezier(0.23,1,0.32,1),background-color_150ms_ease] starting:scale-[0.96] starting:opacity-0 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--rf-ink)_20%,var(--rf-bg))] motion-reduce:[transition:opacity_200ms_ease] motion-reduce:active:scale-100"
+          className="absolute top-1/2 left-1/2 inline-flex h-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-[10px] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current border-0 pe-3.5 ps-3 text-[13px] font-medium opacity-100 outline-none [background:color-mix(in_srgb,var(--rf-ink)_14%,var(--rf-bg))] [color:var(--rf-ink)] [font-family:inherit] [-webkit-tap-highlight-color:transparent] [transition:opacity_200ms_ease,scale_160ms_cubic-bezier(0.23,1,0.32,1),background-color_150ms_ease] starting:scale-[0.96] starting:opacity-0 active:scale-[0.96] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--rf-ink)_20%,var(--rf-bg))] motion-reduce:[transition:opacity_200ms_ease] motion-reduce:active:scale-100"
           onClick={onRetry}
         >
           <HugeiconsIcon icon={RefreshIcon} size={14} strokeWidth={2.2} />

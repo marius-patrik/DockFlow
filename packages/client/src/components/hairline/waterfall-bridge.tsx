@@ -130,7 +130,7 @@ export function WaterfallBridge({
                   ) : null}
                   <NumberRoll value={layout.endValue} duration={360} format={COMPACT_FMT} />
                   {suffix ? (
-                    <span className="ml-0.5 text-sm font-normal text-muted-foreground">
+                    <span className="ms-0.5 text-sm font-normal text-muted-foreground">
                       {suffix}
                     </span>
                   ) : null}

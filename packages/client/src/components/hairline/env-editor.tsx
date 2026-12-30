@@ -831,8 +831,8 @@ export function EnvEditor({
                           placeholder="Value"
                           value={row.value}
                           onChange={(e) => updateRow(row.id, { value: e.currentTarget.value })}
-                          className={`h-8 w-full rounded-[8px] border border-border/80 bg-background pl-2.5 font-mono text-[12.5px] tracking-[-0.01em] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none ${
-                            row.secret ? 'pr-8' : 'pr-2.5'
+                          className={`h-8 w-full rounded-[8px] border border-border/80 bg-background ps-2.5 font-mono text-[12.5px] tracking-[-0.01em] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none ${
+                            row.secret ? 'pe-8' : 'pe-2.5'
                           }`}
                         />
                         {row.secret && (
@@ -949,7 +949,7 @@ export function EnvEditor({
 
                 {/* Optional Prod / Prev / Dev environment scope chips */}
                 {showScopes && (
-                  <div className="flex items-center gap-1 pl-0.5">
+                  <div className="flex items-center gap-1 ps-0.5">
                     {ALL_SCOPES.map((s) => {
                       const on = activeScopes.includes(s.id);
                       return (

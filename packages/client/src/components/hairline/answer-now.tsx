@@ -329,7 +329,7 @@ export function AnswerNow({
                 className="inline-flex items-baseline text-[26px] font-medium leading-none tracking-[-0.03em] text-foreground tabular-nums @[24rem]:text-[30px]"
               >
                 <NumberRoll value={seconds} direction="up" duration={360} />
-                <span className="ml-0.5 text-[22px] font-normal text-foreground/85 @[24rem]:text-[24px]">
+                <span className="ms-0.5 text-[22px] font-normal text-foreground/85 @[24rem]:text-[24px]">
                   s
                 </span>
               </span>

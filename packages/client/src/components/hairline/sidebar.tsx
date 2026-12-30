@@ -833,10 +833,10 @@ export function Sidebar({
     const glideDelay = !inFooter
       ? '[transition-delay:300ms] [transition-duration:0ms] motion-reduce:[transition-delay:0ms]'
       : '';
-    const rowClass = `group/row relative z-[1] flex cursor-pointer items-center gap-2.5 rounded-[10px] text-left outline-none transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 ${
+    const rowClass = `group/row relative z-[1] flex cursor-pointer items-center gap-2.5 rounded-[10px] text-start outline-none transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 ${
       depth
-        ? 'ml-[33px] h-8 w-[calc(100%_-_33px)] pl-3 pr-2 text-[13px]'
-        : 'h-9 w-full pl-[14px] pr-2 text-[13.5px]'
+        ? 'ms-[33px] h-8 w-[calc(100%_-_33px)] ps-3 pe-2 text-[13px]'
+        : 'h-9 w-full ps-[14px] pe-2 text-[13.5px]'
     } ${
       active
         ? `bg-[var(--ui-sb-active)] font-medium text-foreground ${glideDelay}`
@@ -1000,8 +1000,8 @@ export function Sidebar({
                   ? `Expand sidebar (${workspace.name})`
                   : `Workspace: ${workspace.name}`
               }
-              className={`flex h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[10px] pl-2 text-left outline-none transition-colors duration-150 hover:bg-[var(--ui-sb-hover)] focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                showDesktopToggle ? 'pr-10' : 'pr-2.5'
+              className={`flex h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[10px] ps-2 text-start outline-none transition-colors duration-150 hover:bg-[var(--ui-sb-hover)] focus-visible:ring-2 focus-visible:ring-ring/50 ${
+                showDesktopToggle ? 'pe-10' : 'pe-2.5'
               } ${rail && showDesktopToggle ? 'group/ws' : ''}`}
             >
               <span className="relative flex size-7 shrink-0 items-center justify-center">
@@ -1053,7 +1053,7 @@ export function Sidebar({
   ) : drawer ? (
     <div className="flex h-14 shrink-0 items-center justify-end px-2.5">{drawerCloseButton}</div>
   ) : showDesktopToggle ? (
-    <div className="flex h-14 shrink-0 items-center pl-[14px]">{desktopToggleButton}</div>
+    <div className="flex h-14 shrink-0 items-center ps-[14px]">{desktopToggleButton}</div>
   ) : null;
 
   const search = onSearch && (
@@ -1069,7 +1069,7 @@ export function Sidebar({
           showPeek({ id: '__search', label: searchLabel, icon: Search }, e.currentTarget)
         }
         onPointerLeave={(e) => e.pointerType === 'mouse' && rail && hidePeek()}
-        className="relative flex h-9 w-full cursor-pointer items-center gap-2.5 overflow-clip rounded-[10px] bg-background pl-[14px] text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="relative flex h-9 w-full cursor-pointer items-center gap-2.5 overflow-clip rounded-[10px] bg-background ps-[14px] text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <Search className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="whitespace-nowrap" style={LABEL}>
@@ -1100,7 +1100,7 @@ export function Sidebar({
               <button
                 type="button"
                 aria-label={`Account: ${user.name}`}
-                className="flex h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[10px] pl-2 pr-2 text-left outline-none transition-colors duration-150 hover:bg-[var(--ui-sb-hover)] focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="flex h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[10px] ps-2 pe-2 text-start outline-none transition-colors duration-150 hover:bg-[var(--ui-sb-hover)] focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <Avatar name={user.name} src={user.avatar} size="sm" />
                 <span
@@ -1124,7 +1124,7 @@ export function Sidebar({
           />
         </div>
       ) : (
-        <div className="flex h-11 items-center gap-2.5 pl-2">
+        <div className="flex h-11 items-center gap-2.5 ps-2">
           <Avatar name={user.name} src={user.avatar} size="sm" />
           <span
             className="min-w-0 flex-1 overflow-clip whitespace-nowrap leading-tight"
@@ -1186,7 +1186,7 @@ export function Sidebar({
           className={`flex h-full shrink-0 flex-col bg-[var(--ui-sb-bg)] text-foreground ${
             drawer
               ? 'absolute inset-y-0 left-0 z-30 rounded-r-[20px] shadow-[0_0_0_1px_var(--border)] will-change-transform'
-              : 'relative z-[2] border-r border-border'
+              : 'relative z-[2] border-e border-border'
           } ${measured ? '' : '@max-3xl:hidden'}`}
           style={{ width: initial.width, '--p': initial.p } as React.CSSProperties}
         >
@@ -1224,7 +1224,7 @@ export function Sidebar({
                 {sections.map((section, i) => (
                   <div key={section.id} className={i ? 'pt-3' : ''}>
                     {section.label && (
-                      <div className="relative flex h-7 items-end pb-1.5 pl-[14px] text-[11.5px] font-medium text-muted-foreground">
+                      <div className="relative flex h-7 items-end pb-1.5 ps-[14px] text-[11.5px] font-medium text-muted-foreground">
                         <span className="whitespace-nowrap" style={LABEL}>
                           {section.label}
                         </span>
@@ -1319,7 +1319,7 @@ export function Sidebar({
                   if (peekItem.id === '__search') return onSearch?.();
                   if (!peekItem.items?.length) choose(peekItem);
                 }}
-                className="flex h-9 w-full cursor-pointer items-center pl-[14px] pr-1 text-[13.5px]"
+                className="flex h-9 w-full cursor-pointer items-center ps-[14px] pe-1 text-[13.5px]"
               >
                 <span className="relative flex size-4 shrink-0 items-center justify-center">
                   {PeekIcon ? (
@@ -1336,7 +1336,7 @@ export function Sidebar({
                   style={{ gridTemplateColumns: peekShown ? '1fr' : '0fr' }}
                 >
                   <span className="flex min-w-0 items-center overflow-clip">
-                    <span className="flex items-center gap-2 whitespace-nowrap pl-2.5 pr-2.5">
+                    <span className="flex items-center gap-2 whitespace-nowrap ps-2.5 pe-2.5">
                       <TextMorph>{peekItem.label}</TextMorph>
                       {!!peekItem.badge && (
                         <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-background px-[5px] text-[11px] font-medium tabular-nums text-muted-foreground">
@@ -1359,7 +1359,7 @@ export function Sidebar({
                           type="button"
                           tabIndex={-1}
                           onClick={() => choose(child)}
-                          className={`flex h-8 w-full cursor-pointer items-center justify-between gap-3 whitespace-nowrap rounded-[8px] pl-[34px] pr-2 text-left text-[13px] transition-colors duration-150 ${
+                          className={`flex h-8 w-full cursor-pointer items-center justify-between gap-3 whitespace-nowrap rounded-[8px] ps-[34px] pe-2 text-start text-[13px] transition-colors duration-150 ${
                             value === child.id
                               ? 'bg-background font-medium text-foreground'
                               : 'font-normal text-muted-foreground hover:bg-[color-mix(in_oklab,var(--background)_55%,transparent)] hover:text-foreground'

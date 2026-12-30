@@ -569,7 +569,7 @@ export function Timeline({
                         style={{ background: color }}
                       />
                       <span
-                        className={`pointer-events-none flex items-center gap-1 whitespace-nowrap pl-3.5 pr-2 text-[12px] font-medium text-foreground ${short ? 'absolute left-full ml-1.5 pl-0' : 'min-w-0 truncate'}`}
+                        className={`pointer-events-none flex items-center gap-1 whitespace-nowrap ps-3.5 pe-2 text-[12px] font-medium text-foreground ${short ? 'absolute left-full ms-1.5 ps-0' : 'min-w-0 truncate'}`}
                       >
                         {t.locked && (
                           <Lock

@@ -186,7 +186,7 @@ export function QuorumTrack({
                   }`}
                 >
                   <NumberRoll value={quorum.approvedCount} duration={300} format={INT_FMT} />
-                  <span className="ml-1 text-[19px] font-normal text-muted-foreground">
+                  <span className="ms-1 text-[19px] font-normal text-muted-foreground">
                     / {quorum.required}
                   </span>
                 </div>
@@ -421,7 +421,7 @@ export function QuorumTrack({
                     <button
                       type="button"
                       onClick={() => setSelectedId((prev) => (prev === rev.id ? null : rev.id))}
-                      className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left ${INTERACTION_FOCUS}`}
+                      className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-start ${INTERACTION_FOCUS}`}
                     >
                       <span
                         aria-hidden="true"

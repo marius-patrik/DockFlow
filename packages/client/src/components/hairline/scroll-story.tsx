@@ -294,7 +294,7 @@ export function ScrollStory({
                   stepRefs.current[i] = el;
                 }}
                 aria-current={on ? 'step' : undefined}
-                className="relative min-h-[calc(var(--story-h)*0.42)] pl-7 @min-[520px]:min-h-[calc(var(--story-h)*0.55)]"
+                className="relative min-h-[calc(var(--story-h)*0.42)] ps-7 @min-[520px]:min-h-[calc(var(--story-h)*0.55)]"
               >
                 <span
                   ref={(el) => {
@@ -324,7 +324,7 @@ export function ScrollStory({
                     <button
                       type="button"
                       onClick={() => jump(i)}
-                      className="cursor-pointer rounded-[4px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="cursor-pointer rounded-[4px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                     >
                       {s.title}
                     </button>

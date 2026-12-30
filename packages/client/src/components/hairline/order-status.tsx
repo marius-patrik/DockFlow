@@ -373,7 +373,7 @@ export function OrderStatus({
                 href={trackingUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={`-mr-1 inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full px-2 text-[12.5px] text-primary hover:bg-primary/10 ${INTERACTION_FOCUS}`}
+                className={`-me-1 inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full px-2 text-[12.5px] text-primary hover:bg-primary/10 ${INTERACTION_FOCUS}`}
               >
                 Track
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -391,7 +391,7 @@ export function OrderStatus({
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setExpanded((v) => !v)}
-                  className={`-mr-2 cursor-pointer rounded-full px-2 py-1 text-[12.5px] text-foreground hover:bg-accent ${INTERACTION_FOCUS}`}
+                  className={`-me-2 cursor-pointer rounded-full px-2 py-1 text-[12.5px] text-foreground hover:bg-accent ${INTERACTION_FOCUS}`}
                 >
                   <TextMorph>{expanded ? 'Show less' : `Show all ${events.length}`}</TextMorph>
                 </button>
@@ -407,7 +407,7 @@ export function OrderStatus({
                 {rows.map((e, i) => {
                   const when = new Date(e.at);
                   return (
-                    <li key={e.id} data-row-id={e.id} className="relative flex gap-3 py-2 pl-4">
+                    <li key={e.id} data-row-id={e.id} className="relative flex gap-3 py-2 ps-4">
                       <span
                         aria-hidden="true"
                         className={`absolute left-0 top-[13px] size-[7px] rounded-full ${i === 0 && !cancelled ? 'bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_18%,transparent)]' : 'bg-border'}`}
@@ -431,7 +431,7 @@ export function OrderStatus({
                         )}
                       </span>
                       <span
-                        className="shrink-0 pt-px text-right text-[12px] tabular-nums text-muted-foreground"
+                        className="shrink-0 pt-px text-end text-[12px] tabular-nums text-muted-foreground"
                         suppressHydrationWarning
                       >
                         {hydrated ? fmt.day.format(when) : ''}

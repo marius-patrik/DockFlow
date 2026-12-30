@@ -444,7 +444,7 @@ export function ContextWindow({
               return (
                 <span
                   key={it.id}
-                  className="h-full shrink-0 first:rounded-l-full last:rounded-r-full"
+                  className="h-full shrink-0 first:rounded-s-full last:rounded-e-full"
                   style={{
                     width: `${Math.min(100, segPct)}%`,
                     background: it.color ?? CHART[idx % CHART.length],

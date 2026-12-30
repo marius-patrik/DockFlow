@@ -189,7 +189,7 @@ function PillFace({ label, keys }: { label: string; keys: string[] }) {
   return (
     <>
       <SearchIcon />
-      <span className="pr-6">{label}</span>
+      <span className="pe-6">{label}</span>
       {keys.length > 0 && (
         <span className="flex items-center gap-0.5">
           {keys.map((k) => (
@@ -295,7 +295,7 @@ function Results({
                 </span>
               )}
               {/* The right edge: shortcut or chevron, which blurs into a spinner and then a check while it runs. */}
-              <span className="relative ml-auto flex h-5 shrink-0 items-center justify-end">
+              <span className="relative ms-auto flex h-5 shrink-0 items-center justify-end">
                 <span className="flex items-center gap-1" style={swap(!state, reduced)}>
                   {item.items ? (
                     <svg
@@ -731,7 +731,7 @@ export function CommandPalette({
           {from && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap pl-3 pr-1.5 text-[13px] text-muted-foreground"
+              className="pointer-events-none absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap ps-3 pe-1.5 text-[13px] text-muted-foreground"
               style={{
                 height: from.height,
                 opacity: isOpen ? 0 : 1,
@@ -773,7 +773,7 @@ export function CommandPalette({
                 }}
               >
                 <span className="min-w-0 overflow-hidden">
-                  <span className="mr-0.5 flex h-6 items-center whitespace-nowrap rounded-md bg-muted px-2 text-[12px] font-medium text-foreground">
+                  <span className="me-0.5 flex h-6 items-center whitespace-nowrap rounded-md bg-muted px-2 text-[12px] font-medium text-foreground">
                     <TextMorph>{page?.title ?? ''}</TextMorph>
                   </span>
                 </span>
@@ -911,7 +911,7 @@ export function CommandPalette({
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           onClick={() => setOpen(true)}
-          className={`cursor-pointer group inline-flex h-9 items-center gap-2 rounded-full bg-background pl-3 pr-1.5 text-[13px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,color] duration-300 hover:text-foreground hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent)] ${FOCUS}`}
+          className={`cursor-pointer group inline-flex h-9 items-center gap-2 rounded-full bg-background ps-3 pe-1.5 text-[13px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,color] duration-300 hover:text-foreground hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent)] ${FOCUS}`}
           // When the palette folded back into the pill, it already looks exactly like it: take over without a fade.
           style={{
             opacity: mounted ? 0 : 1,

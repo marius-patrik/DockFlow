@@ -672,7 +672,7 @@ export function CronInput({
 
       <p
         id={`${uid}-line`}
-        className={`mt-2 min-h-[1.45em] pl-1 text-[12.5px] leading-[1.45] transition-colors duration-300 ${read.kind === 'error' ? errorTone : 'text-muted-foreground'}`}
+        className={`mt-2 min-h-[1.45em] ps-1 text-[12.5px] leading-[1.45] transition-colors duration-300 ${read.kind === 'error' ? errorTone : 'text-muted-foreground'}`}
       >
         <Line text={lineText} reduced={reduced} />
       </p>
@@ -729,7 +729,7 @@ export function CronInput({
                         duration={700}
                       />
                       {hour12 && (
-                        <TextMorph className="ml-0.5">{w.hour < 12 ? 'am' : 'pm'}</TextMorph>
+                        <TextMorph className="ms-0.5">{w.hour < 12 ? 'am' : 'pm'}</TextMorph>
                       )}
                     </span>
                     {note && (
@@ -748,7 +748,7 @@ export function CronInput({
                         <circle cx="8" cy="11" r="1" fill="currentColor" />
                       </svg>
                     )}
-                    <span className="ml-auto truncate text-[12px] text-muted-foreground">
+                    <span className="ms-auto truncate text-[12px] text-muted-foreground">
                       <TextMorph>{now ? relative(r.at.getTime() - now.getTime()) : ''}</TextMorph>
                     </span>
                   </span>
