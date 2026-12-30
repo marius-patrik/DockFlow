@@ -245,7 +245,6 @@ describe('s3 blob store', () => {
   });
 });
 
-
 describe('s3 presigned multipart upload (row 27)', () => {
   function multipartBucket() {
     const calls: { method: string; url: string; body: string }[] = [];
