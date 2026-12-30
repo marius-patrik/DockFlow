@@ -9,6 +9,7 @@ import type { SettingsSurface } from '@dockflow/lib/settings-surface';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { KeybindingsEditor } from './KeybindingsEditor';
 import { PinnedPanelsEditor } from './PinnedPanelsEditor';
@@ -42,7 +43,7 @@ function ViewFallback({ label }: { label: string }) {
  */
 export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
   const host = getPreferencesHost();
-  const showSearchInput = host.useShowSearchInput();
+  const showSearchInput = useAppSearchInputVisible();
   const {
     ThemeEditor,
     ProfileStackEditor,
