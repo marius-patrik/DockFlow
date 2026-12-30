@@ -30,3 +30,5 @@ export function unseenWhatsNew(
   if (index <= 0) return { kind: 'first-run', seenKey };
   return { kind: 'unseen', seenKey, unseen: entries.slice(0, index) };
 }
+export { hasUnseenWhatsNew } from './has-unseen-whats-new';
+export { loadWhatsNewSeenDate } from './load-whats-new-seen-date';

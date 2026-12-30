@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  codespaceStateLabel,
-  copilotPlanLabel,
-  copilotPolicyLabel,
-} from '@dockflow/plugin-forge/components/github/codespaces-copilot';
 import { codespaceCanStart } from '../../../packages/client/src/lib/codespace-can-start';
 import { codespaceCanStop } from '../../../packages/client/src/lib/codespace-can-stop';
 import { parseOwnerRepo } from '../../../packages/client/src/lib/parse-owner-repo';
 import { validateCopilotUsernames } from '../../../packages/client/src/lib/validate-copilot-usernames';
 import { validateCreateCodespace } from '../../../packages/client/src/lib/validate-create-codespace';
 import {
+  codespaceStateLabel,
+  copilotPlanLabel,
+  copilotPolicyLabel,
   machineLabel,
   summarizeCopilotSeats,
   validateCodespaceSecretName,

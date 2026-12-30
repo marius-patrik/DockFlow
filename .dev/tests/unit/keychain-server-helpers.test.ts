@@ -25,7 +25,7 @@ type Exact<A, B> =
 type AssertTrue<T extends true> = T;
 export type KeychainWireContract = [
   AssertTrue<Exact<NonNullable<RouterOutputs['keychain']['vault']['get']>, VaultRecord>>,
-  AssertTrue<Exact<RouterOutputs['keychain']['items']['list'][number], VaultItemRecord>>,
+  AssertTrue<Exact<RouterOutputs['keychain']['items']['list']['items'][number], VaultItemRecord>>,
   AssertTrue<Exact<RouterInputs['keychain']['vault']['create']['kdfParams'], KdfParams>>,
 ];
 

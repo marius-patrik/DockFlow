@@ -13,3 +13,4 @@ export const panelHistoryState: { shellHistory: PanelHistory; navigating: boolea
   shellHistory: createPanelHistory(),
   navigating: false,
 };
+export { recordShellPanelActivation } from './record-shell-panel-activation';

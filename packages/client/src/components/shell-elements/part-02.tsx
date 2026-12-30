@@ -44,6 +44,7 @@ import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 import { useAppStore } from '@/store/app-store';
+import { type ShellElementProps } from './part-01';
 import {
   ActivePanelElement,
   DbHealthElement,
@@ -61,6 +62,14 @@ const RepoSelector = lazy(() =>
   import('@/store/register-forge-host')
     .then(() => import('@dockflow/plugin-forge/components/RepoSelector'))
     .then((m) => ({ default: m.RepoSelector })),
+);
+
+// Music status loads with the music plugin (host registration first),
+// keeping the music tree out of the shell's initial bundle.
+const MusicStatusElement = lazy(() =>
+  import('@/store/register-music-host')
+    .then(() => import('@dockflow/plugin-music/components/MusicStatusElement'))
+    .then((m) => ({ default: m.MusicStatusElement })),
 );
 
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */

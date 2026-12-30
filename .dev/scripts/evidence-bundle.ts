@@ -56,6 +56,14 @@ export interface EvidenceBundle {
   mergeReady: boolean;
 }
 
+function git(args: string[]): string {
+  const proc = Bun.spawnSync(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
+  if (proc.exitCode !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${proc.stderr.toString().trim()}`);
+  }
+  return proc.stdout.toString();
+}
+
 if (import.meta.main) {
   const argv = process.argv.slice(2);
   let branch = '';

@@ -412,12 +412,12 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
     // Exact dropped set: every non-system-nullable FK with a current
     // name drops; the retained MATCH SIMPLE FK is not in the set.
     const dropped = [...sql.matchAll(/DROP CONSTRAINT IF EXISTS "([^"]+)"/g)]
-      .map((match) => match[1])
+      .flatMap((match) => (match[1] ? [match[1]] : []))
       .sort();
     const expectedDropped = TENANT_FK_INVENTORY.filter(
       (entry) => entry.disposition !== 'composite-ready-system-nullable' && entry.currentFkName,
     )
-      .map((entry) => entry.currentFkName)
+      .flatMap((entry) => (entry.currentFkName ? [entry.currentFkName] : []))
       .sort();
     expect(dropped).toEqual(expectedDropped);
     expect(sql).toContain('ON DELETE SET NULL ("track_id")');

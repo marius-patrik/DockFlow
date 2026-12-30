@@ -610,3 +610,16 @@ if (import.meta.main) {
   }
   if (gate) console.log('ok silent-catch gate: gated scopes clean');
 }
+
+/**
+ * The only exclusions inside gated scopes: vendored component trees
+ * (upstream code, not edited here), checked-in db migrations, and
+ * node_modules. Pinned by the audit gate test so the exclusion set
+ * cannot silently grow.
+ */
+export const EXCLUDED_SCOPES: string[] = [
+  'components/hairline/',
+  'components/react-bits/',
+  'src/db/migrations/',
+  'node_modules/',
+];

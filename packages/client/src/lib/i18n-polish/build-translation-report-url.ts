@@ -32,3 +32,4 @@ export function buildTranslationReportUrl(input: {
   });
   return `${REPO}/issues/new?${params.toString()}`;
 }
+export { translationContributionUrl } from './translation-contribution-url';

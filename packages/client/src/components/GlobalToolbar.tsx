@@ -41,8 +41,8 @@ import { useToolbarContributionsFor } from '../lib/use-toolbar-contributions-for
  * (`PanelToolbar`, general.panelToolbar: auto|always|never).
  */
 
-const GAP_PX = 2;
-const OVERFLOW_BUTTON_PX = 30;
+export const GAP_PX = 2;
+export const OVERFLOW_BUTTON_PX = 30;
 
 function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel: boolean }) {
   useKeybindingsVersion();

@@ -23,7 +23,8 @@ import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } f
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
 import { setOmnibarPanelContext } from '@/lib/set-omnibar-panel-context';
 import { setOmnibarWorkspaceContext } from '@/lib/set-omnibar-workspace-context';
-import { useTRPC } from '@/lib/trpc';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useOmnibarMode } from '@/lib/use-omnibar-mode';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';

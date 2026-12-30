@@ -28,4 +28,4 @@ export interface NodeBackfillResult {
 
 export const BATCH = 500;
 
-export { fileNodeId } from './file-node-id';
+export { fileNodeId, legacyNodeId } from './legacy-node-id';

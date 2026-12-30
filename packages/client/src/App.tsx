@@ -1,3 +1,8 @@
+import {
+  currentAccountEpoch,
+  isCurrentAccount,
+  setCurrentAccount,
+} from '@dockflow/lib/account-epoch';
 import { endpointFetch, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -41,6 +46,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
@@ -436,12 +442,15 @@ function DockflowShell() {
           if (!isCurrentAccount(epoch)) return;
           reportSyncStart();
           const result = await saveSettingsWithConflictChoice(
-            (baseUpdatedAt, baseVersion) =>
-              client.settings.save.mutate({ data, baseUpdatedAt, baseVersion }),
+            (baseUpdatedAt) =>
+              client.settings.save.mutate({
+                data,
+                baseUpdatedAt,
+                baseVersion: settingsServerVersion(),
+              }),
             () => client.settings.get.query(),
             data,
             settingsServerUpdatedAt() ?? undefined,
-            settingsServerVersion(),
           );
           reportSyncSuccess();
           noteSettingsServerUpdatedAt(result.updatedAt);
