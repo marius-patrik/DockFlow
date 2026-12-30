@@ -1,8 +1,15 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
-import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
+import { matchPreferredLanguage, languageFallbackChain } from '@/lib/language-pack/fallback-chain';
+import {
+  packResourceBundle,
+  renderIcuPackMessage,
+} from '@/lib/language-pack/format-pack-message';
+import {
+  installedPackLanguages,
+  loadLanguagePacks,
+} from '@/lib/language-pack/language-pack-registry';
 import { applyHtmlDirection } from '@/lib/layout-direction/apply-html-direction';
 import { createLocaleBundleLoader } from './locale-bundle-loader';
 import { createMissingKeyReloader } from './missing-key-reloader';
@@ -51,8 +58,12 @@ function applyLanguagePacks(): void {
 }
 
 export async function ensureLanguage(code: string): Promise<void> {
-  // English is the fallback locale: always registered alongside.
-  await Promise.all([localeBundles.load('en'), localeBundles.load(code)]);
+  // Fallback chain (plan §4.3 layer 5): truncation + declared pack
+  // fallbacks + English; every built-in step registers alongside so a
+  // missing key falls through the chain, not straight to English.
+  const chain = languageFallbackChain(code, loadLanguagePacks());
+  i18n.options.fallbackLng = chain.filter((step) => step !== code);
+  await Promise.all(chain.map((step) => localeBundles.load(step)));
   applyLanguagePacks();
   if (i18n.language !== code) await i18n.changeLanguage(code);
   // A pack installed for the already-active language changes no
@@ -60,12 +71,42 @@ export async function ensureLanguage(code: string): Promise<void> {
   syncHtmlLang(code);
 }
 
+// First run (plan §4.4): best installed pack or built-in locale for
+// the browser's language list, exact id then truncation.
 const detectedLanguage =
   typeof navigator !== 'undefined'
-    ? navigator.languages
-        ?.map((language) => language.slice(0, 2).toLowerCase())
-        .find((language) => ['en', 'cs', 'sk'].includes(language))
+    ? matchPreferredLanguage(navigator.languages ?? [], [
+        'en',
+        'cs',
+        'sk',
+        ...installedPackLanguages(loadLanguagePacks()).map((entry) => entry.code),
+      ])
     : undefined;
+
+// ICU packs render through the ICU formatter (rows 85/86): i18next
+// resolves the key (raw pattern registered by packResourceBundle, or
+// the fallback string), this renders the pack pattern with the
+// call's interpolation values. Non-ICU keys pass through untouched.
+i18n.use({
+  type: 'postProcessor',
+  name: 'dockflow-icu-packs',
+  process(value: string, key: string | string[], options: Record<string, unknown>) {
+    const single = Array.isArray(key) ? key[0] : key;
+    if (!single) return value;
+    const values: Record<string, string | number | Date | boolean> = {};
+    for (const [name, entry] of Object.entries(options ?? {})) {
+      if (
+        typeof entry === 'string' ||
+        typeof entry === 'number' ||
+        typeof entry === 'boolean' ||
+        entry instanceof Date
+      ) {
+        values[name] = entry;
+      }
+    }
+    return renderIcuPackMessage(loadLanguagePacks(), i18n.language, single, values) ?? value;
+  },
+});
 
 fireAndForget(
   'initialise i18n in index',
@@ -73,6 +114,7 @@ fireAndForget(
     resources: {},
     lng: detectedLanguage ?? 'en',
     fallbackLng: 'en',
+    postProcess: ['dockflow-icu-packs'],
     // A raw key means the registered bundle predates the calling code;
     // reload the bundles once per key instead of leaving it raw.
     saveMissing: true,
