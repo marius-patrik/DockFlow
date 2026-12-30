@@ -41,16 +41,19 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(34);
+    expect(ids.length).toBe(42);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco's find action id is actions.find and folding lives under
-      // editor.fold/editor.unfold, not editor.action.*.
+      // Monaco's find action id is actions.find, folding lives under
+      // editor.fold*/editor.toggleFold, and line selection / cursor
+      // undo under bare expandLineSelection/cursorUndo.
       expect(
-        id.startsWith('editor.action.') ||
+      id.startsWith('editor.action.') ||
+          id.startsWith('editor.fold') ||
+          id.startsWith('editor.unfold') ||
+          id === 'editor.toggleFold' ||
           id === 'actions.find' ||
-          id === 'editor.fold' ||
-          id === 'editor.unfold',
-      ).toBe(true);
+          id === 'expandLineSelection' ||
+          id === 'cursorUndo',).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');

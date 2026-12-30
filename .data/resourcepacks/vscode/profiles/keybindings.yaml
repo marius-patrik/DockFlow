@@ -48,6 +48,25 @@ settings:
     editor.action.showHover: mod+k mod+i
     editor.action.marker.next: f8
     editor.action.marker.prev: shift+f8
+    editor.action.jumpToBracket: "mod+shift+\\"
+    editor.action.addCommentLine: mod+k mod+c
+    editor.action.removeCommentLine: mod+k mod+u
+    editor.foldAll: mod+k mod+0
+    editor.unfoldAll: mod+k mod+j
+    editor.toggleFold: mod+k mod+l
+    editor.foldRecursively: "mod+k mod+["
+    editor.unfoldRecursively: "mod+k mod+]"
+    editor.action.insertCursorAtEndOfEachLineSelected: alt+shift+i
+    editor.action.changeAll: mod+f2
+    editor.action.moveSelectionToNextFindMatch: mod+k mod+d
+    editor.action.revealDefinitionAside: mod+k f12
+    editor.action.goToImplementation: mod+f12
+    editor.action.marker.nextInFiles: alt+f8
+    editor.action.marker.prevInFiles: alt+shift+f8
+    editor.action.smartSelect.expand: alt+shift+arrowright
+    editor.action.smartSelect.shrink: alt+shift+arrowleft
+    expandLineSelection: mod+l
+    cursorUndo: mod+u
     workbench.action.gotoLine: mod+g
     workbench.action.gotoSymbol: mod+shift+o
     workbench.action.replaceInFiles: mod+shift+h
@@ -98,3 +117,8 @@ settings:
     editor.action.insertLineAfter: editorTextFocus
     actions.find: editorTextFocus
     editor.action.startFindReplaceAction: editorTextFocus
+  keybindings.whenClauses:
+    editor.action.smartSelect.expand: editorTextFocus
+    editor.action.smartSelect.shrink: editorTextFocus
+    expandLineSelection: editorTextFocus
+    cursorUndo: editorTextFocus

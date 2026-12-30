@@ -777,6 +777,25 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.showHover`
 - [x] Command `editor.action.marker.next`
 - [x] Command `editor.action.marker.prev`
+- [x] Command `editor.action.jumpToBracket` — next27
+- [x] Command `editor.action.addCommentLine` — next27
+- [x] Command `editor.action.removeCommentLine` — next27
+- [x] Command `editor.foldAll` — next27
+- [x] Command `editor.unfoldAll` — next27
+- [x] Command `editor.toggleFold` — next27
+- [x] Command `editor.foldRecursively` — next27
+- [x] Command `editor.unfoldRecursively` — next27
+- [x] Command `editor.action.insertCursorAtEndOfEachLineSelected` — next27
+- [x] Command `editor.action.changeAll` — next27
+- [x] Command `editor.action.moveSelectionToNextFindMatch` — next27
+- [x] Command `editor.action.revealDefinitionAside` — next27
+- [x] Command `editor.action.goToImplementation` — next27
+- [x] Command `editor.action.marker.nextInFiles` — next27
+- [x] Command `editor.action.marker.prevInFiles` — next27
+- [x] Command `editor.action.smartSelect.expand` — next27
+- [x] Command `editor.action.smartSelect.shrink` — next27
+- [x] Command `expandLineSelection` — next27
+- [x] Command `cursorUndo` — next27
 - [x] Command `workbench.action.gotoLine` (Monaco goto-line quick access)
 - [x] Command `workbench.action.gotoSymbol` (Monaco quick outline)
 - [x] Command `workbench.action.showAllSymbols` — 2026-12-28 commands batch 4: server definition search across the workspace as dynamic palette commands; picking one opens the file at the line
