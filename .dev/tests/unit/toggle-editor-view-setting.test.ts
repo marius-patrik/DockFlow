@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { toggleEditorViewSetting } from '../../../packages/client/src/lib/editor-options/toggle-editor-view-setting';
+import { toggleEditorViewSetting } from '@dockflow/plugin-code/functions/editor-options/toggle-editor-view-setting';
 
 describe('toggleEditorViewSetting', () => {
   test('minimap flips on from unset/off and off from on', () => {

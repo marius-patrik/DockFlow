@@ -4,7 +4,7 @@
  * Run: bun run .dev/scripts/monaco-theme-smoke.ts
  */
 import { readFileSync } from 'node:fs';
-import { buildMonacoTheme } from '../../packages/client/src/lib/build-monaco-theme';
+import { buildMonacoTheme } from '@dockflow/plugin-code/functions/build-monaco-theme';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 

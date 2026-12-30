@@ -83,7 +83,7 @@ describe('silent-catch scanner', () => {
     expect(isGated('packages/client/src/lib/save-queue/create-revisioned-save-queue.ts')).toBe(
       true,
     );
-    expect(isGated('packages/client/src/lib/browser-url/site-origin.ts')).toBe(true);
+    expect(isGated('plugins/browser/functions/browser-url/site-origin.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/diagram/parse-mermaid.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/keybinding-when/evaluate-when-clause.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/remote-servers/connect-remote-server.ts')).toBe(true);

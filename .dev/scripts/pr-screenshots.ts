@@ -133,7 +133,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/sheet/components/sheet/', surfaces: ['sheet'] },
   { prefix: 'packages/client/src/components/slide/', surfaces: ['slide'] },
   { prefix: 'packages/client/src/components/database/', surfaces: ['database'] },
-  { prefix: 'packages/client/src/components/browser/', surfaces: ['browser'] },
+  { prefix: 'plugins/browser/components/browser/', surfaces: ['browser'] },
   { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
   { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
   { prefix: 'packages/client/src/components/terminal/', surfaces: ['terminal'] },
