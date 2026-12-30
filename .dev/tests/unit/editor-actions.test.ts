@@ -42,13 +42,13 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(34);
+    expect(ids.length).toBe(33);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco ids: editor.action.* plus bare core commands
-      // (actions.find, cursorColumnSelect*, …).
+      // Monaco ids: editor.action.* / editor.* (fold levels), plus
+      // actions.find for find.
       expect(
-        id.startsWith('editor.action.') || id.startsWith('actions.') || id.startsWith('cursor'),
-      ).toBe(true);
+      id.startsWith('editor.') || id.startsWith('actions.') || id.startsWith('cursor'),
+    ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');

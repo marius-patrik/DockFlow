@@ -301,7 +301,14 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
     ? event.code.slice(3).toLowerCase()
     : /^Digit([0-9])$/.test(event.code)
       ? event.code.slice(5)
-      : null;
+      : // Brackets likewise: macOS Option+] composes '‘' and Shift+]
+        // is '}', but bindings spell the physical key (`alt+]`,
+        // `mod+shift+]` — VS Code inline-suggestion / fold defaults).
+        event.code === 'BracketLeft'
+        ? '['
+        : event.code === 'BracketRight'
+          ? ']'
+          : null;
   // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
   // sheet) matches the physical key the user pressed.
   parts.push(physical ?? (key === ' ' ? 'space' : key === '?' ? '/' : key));

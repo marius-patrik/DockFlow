@@ -191,7 +191,17 @@
       "editor.action.wordHighlight.prev": "shift+f7",
       "editor.action.clipboardCopyAction": "mod+c",
       "editor.action.clipboardCutAction": "mod+x",
-      "editor.action.clipboardPasteAction": "mod+v"
+      "editor.action.clipboardPasteAction": "mod+v",
+      "editor.foldLevel1": "mod+k mod+1",
+      "editor.foldLevel2": "mod+k mod+2",
+      "editor.foldLevel3": "mod+k mod+3",
+      "editor.foldLevel4": "mod+k mod+4",
+      "editor.foldLevel5": "mod+k mod+5",
+      "editor.foldLevel6": "mod+k mod+6",
+      "editor.foldLevel7": "mod+k mod+7",
+      "editor.action.peekImplementation": "mod+shift+f12",
+      "editor.action.inlineSuggest.showNext": "alt+]",
+      "editor.action.inlineSuggest.showPrevious": "alt+["
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -268,7 +278,17 @@
       "editor.action.wordHighlight.prev": "editorTextFocus",
       "editor.action.clipboardCopyAction": "editorTextFocus",
       "editor.action.clipboardCutAction": "editorTextFocus",
-      "editor.action.clipboardPasteAction": "editorTextFocus"
+      "editor.action.clipboardPasteAction": "editorTextFocus",
+      "editor.foldLevel1": "editorTextFocus",
+      "editor.foldLevel2": "editorTextFocus",
+      "editor.foldLevel3": "editorTextFocus",
+      "editor.foldLevel4": "editorTextFocus",
+      "editor.foldLevel5": "editorTextFocus",
+      "editor.foldLevel6": "editorTextFocus",
+      "editor.foldLevel7": "editorTextFocus",
+      "editor.action.peekImplementation": "editorTextFocus",
+      "editor.action.inlineSuggest.showNext": "editorTextFocus",
+      "editor.action.inlineSuggest.showPrevious": "editorTextFocus"
     }
   }
 }

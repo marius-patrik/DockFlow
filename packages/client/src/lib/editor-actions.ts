@@ -53,17 +53,16 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  ['cursorColumnSelectUp', 'Column select up'],
-  ['cursorColumnSelectDown', 'Column select down'],
-  ['cursorColumnSelectLeft', 'Column select left'],
-  ['cursorColumnSelectRight', 'Column select right'],
-  ['editor.action.inPlaceReplace.up', 'Replace with previous value'],
-  ['editor.action.inPlaceReplace.down', 'Replace with next value'],
-  ['editor.action.wordHighlight.next', 'Go to next symbol highlight'],
-  ['editor.action.wordHighlight.prev', 'Go to previous symbol highlight'],
-  ['editor.action.clipboardCopyAction', 'Copy'],
-  ['editor.action.clipboardCutAction', 'Cut'],
-  ['editor.action.clipboardPasteAction', 'Paste'],
+  ['editor.foldLevel1', 'Fold level 1'],
+  ['editor.foldLevel2', 'Fold level 2'],
+  ['editor.foldLevel3', 'Fold level 3'],
+  ['editor.foldLevel4', 'Fold level 4'],
+  ['editor.foldLevel5', 'Fold level 5'],
+  ['editor.foldLevel6', 'Fold level 6'],
+  ['editor.foldLevel7', 'Fold level 7'],
+  ['editor.action.peekImplementation', 'Peek implementations'],
+  ['editor.action.inlineSuggest.showNext', 'Show next inline suggestion'],
+  ['editor.action.inlineSuggest.showPrevious', 'Show previous inline suggestion'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
