@@ -8,10 +8,15 @@
  * and the generated index itself are excluded. A unit test re-scans and fails when the index is
  * stale; regenerate with `bun .dev/scripts/theme-var-usage.ts`.
  */
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 import { buildThemeVarUsage } from './build-theme-var-usage';
+import { usage } from './music-library-health-smoke';
 import { renderThemeVarUsageParts } from './render-theme-var-usage-parts';
 
 export type ThemeVarUsage = Record<string, { area: string; count: number }[]>;
