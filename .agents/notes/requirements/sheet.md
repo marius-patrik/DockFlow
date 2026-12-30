@@ -667,7 +667,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Parameters (create/manage, parameter queries, type/allowed values)
 - [ ] Custom functions (create from query, invoke custom function)
 - [ ] Query dependencies view
-- [ ] Data profiling: column quality, column distribution, column profile (value distribution, statistics)
+- [ ] Data profiling: column quality, column distribution, column profile (value distribution, statistics) — partial: pure engine `plugins/sheet/functions/sheet-data-profile.ts` (valid/error/empty quality counts+shares, ranked value distribution with cap+other total, distinct/unique, type counts, numeric sum/min/max/average/median/sample-deviation and text-length statistics, table profiling over ragged rows, unit-tested); profiling pane remains
 - [ ] Query settings: name, description, load destinations (table, pivot, chart, connection only, data model)
 - [ ] Close & Load / Close & Load To
 - [ ] Refresh query / refresh all, background refresh, refresh on open, refresh every N minutes
