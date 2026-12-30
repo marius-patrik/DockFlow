@@ -29,6 +29,7 @@ import {
 import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-detail';
 import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-host';
 import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview';
+import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extension-settings';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -255,40 +256,59 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension webview panels (parity §14, PLAN row 49):
-   * plan one panel from its options + resolved theme vars — option
-   * validation, --vscode-* theme variables, body class and the CSP
-   * the document must carry. Pure computation; no extension
-   * document is hosted or run.
+   * VS Code extension settings UI + badges/notifications (parity
+   * §14, PLAN row 49): plan the settings-editor rows from contributed
+   * configuration + layer values, the activity badge and the
+   * notification list. Pure computation; nothing is rendered or
+   * persisted.
    */
-  extensionsWebviewPlan: protectedProcedure
+  extensionsSettingsPlan: protectedProcedure
     .input(
       z.object({
-        options: z.object({
-          viewType: z.string().max(200),
-          title: z.string().max(500),
-          enableScripts: z.boolean().optional(),
-          retainContextWhenHidden: z.boolean().optional(),
-          localResourceRoots: z.array(z.string().max(2000)).max(100).optional(),
-          portMapping: z
-            .array(
-              z.object({
-                webviewPort: z.number(),
-                extensionHostPort: z.number(),
-              }),
-            )
-            .max(100)
-            .optional(),
-          enableCommandUris: z
-            .union([z.boolean(), z.array(z.string().max(200)).max(500)])
-            .optional(),
-          enableFindWidget: z.boolean().optional(),
-        }),
-        themeKind: z.enum(['light', 'dark', 'high-contrast', 'high-contrast-light']),
-        dockflowVars: z.record(z.string().max(200), z.string().max(500)),
-        cspSource: z.string().max(500),
-        nonce: z.string().max(200).optional(),
+        extensions: z
+          .array(
+            z.object({
+              id: z.string().max(200),
+              displayName: z.string().max(200).optional(),
+              configuration: z.unknown(),
+            }),
+          )
+          .max(200),
+        layers: z
+          .object({
+            user: z.record(z.string().max(200), z.unknown()).optional(),
+            remote: z.record(z.string().max(200), z.unknown()).optional(),
+            workspace: z.record(z.string().max(200), z.unknown()).optional(),
+            folder: z.record(z.string().max(200), z.unknown()).optional(),
+            language: z.record(z.string().max(200), z.unknown()).optional(),
+          })
+          .optional(),
+        query: z.string().max(500).optional(),
+        badges: z
+          .array(
+            z.object({
+              extensionId: z.string().max(200),
+              kind: z.enum(['updates', 'recommendations', 'problems']),
+              count: z.number(),
+            }),
+          )
+          .max(500)
+          .optional(),
+        notifications: z
+          .array(
+            z.object({
+              extensionId: z.string().max(200),
+              severity: z.enum(['info', 'warning', 'error']),
+              message: z.string().max(2000),
+              actions: z.array(z.string().max(200)).max(20).optional(),
+              progress: z.number().optional(),
+              modal: z.boolean().optional(),
+            }),
+          )
+          .max(500)
+          .optional(),
+        maxVisibleNotifications: z.number().int().min(0).max(50).optional(),
       }),
     )
-    .mutation(({ input }) => planWebviewPanel(input)),
+    .mutation(({ input }) => planExtensionSettingsSurface(input)),
 });
