@@ -827,7 +827,7 @@ check(
     '../../packages/server/src/github-auth.ts',
     '../../packages/server/src/github/github-client.ts',
     '../../plugins/forge/components/GitHubConnectDialog.tsx',
-    '../../packages/client/src/db/github-auth-schema.ts',
+    '../../packages/server/src/db/github-auth-schema.ts',
   ]).then(
     ([lib, auth, server, ui, schema]) =>
       lib!.includes('normalizeGithubHostname') &&

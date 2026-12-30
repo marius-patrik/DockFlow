@@ -1146,10 +1146,10 @@ try {
   try {
     await transformClient.query(`create schema "${scratch}"`);
     await transformClient.query(
-      `create table "${scratch}".user_settings (user_id text primary key references public."user"(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now())`,
+      `create table "${scratch}".user_settings (user_id text primary key references auth."user"(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now())`,
     );
     await transformClient.query(
-      `create table "${scratch}".layouts (user_id text primary key references public."user"(id) on delete cascade, workspace_id uuid not null references public.workspaces(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now(), constraint layouts_data_size_cap check (pg_column_size(data) <= 4194304))`,
+      `create table "${scratch}".layouts (user_id text primary key references auth."user"(id) on delete cascade, workspace_id uuid not null references app.workspaces(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now(), constraint layouts_data_size_cap check (pg_column_size(data) <= 4194304))`,
     );
     await transformClient.query(
       `insert into "${scratch}".user_settings (user_id, data, version) values ($1, '{"general.language":"cs","smoke.n":3}', 5)`,

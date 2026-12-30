@@ -762,9 +762,9 @@ const { findReplaceInDocument } = await import(
 const { resolveTextAttrs } = await import(
   '@dockflow/plugin-vector/functions/illustrator/resolve-text-attrs'
 );
-const { layoutTextNode, listFonts, listGlyphs } = await import(
-  '../../packages/server/src/illustrator-text'
-);
+const { layoutTextNode } = await import('../../packages/server/src/layout-text-node');
+const { listFonts } = await import('../../packages/server/src/list-fonts');
+const { listGlyphs } = await import('../../packages/server/src/list-glyphs');
 check('change case title', changeCase('hello brave WORLD', 'title') === 'Hello Brave World');
 check(
   'change case sentence',
