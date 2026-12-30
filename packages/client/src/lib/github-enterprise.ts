@@ -65,6 +65,11 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   }
   // api.github.com is the API host, not a web host to connect to.
   if (host === 'api.github.com') return GITHUB_DOTCOM;
+  // www.github.com is the same dotcom web host (sessions/security-log
+  // links are often pasted with it); canonicalise so the handoff
+  // hostname, enterprise check and API base agree it is dotcom, not
+  // GHES. A non-default port is a distinct endpoint — keep it as-is.
+  if (host === 'www.github.com' && !port) return GITHUB_DOTCOM;
   return port ? `${host}:${port}` : host;
 }
 

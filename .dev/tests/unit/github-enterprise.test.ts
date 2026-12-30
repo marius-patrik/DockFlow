@@ -21,6 +21,23 @@ describe('normalizeGithubHostname', () => {
     expect(normalizeGithubHostname('api.github.com')).toBe('github.com');
     expect(normalizeGithubHostname('github.com:443')).toBe('github.com');
   });
+  test('www.github.com canonicalises to dotcom, not GHES (sessions handoff)', () => {
+    for (const input of [
+      'www.github.com',
+      'https://www.GitHub.com/settings/sessions',
+      'www.github.com:443',
+    ]) {
+      expect(normalizeGithubHostname(input)).toBe('github.com');
+      expect(isEnterpriseHostname(input)).toBe(false);
+      expect(githubSessionsUrl(input)).toBe('https://github.com/settings/sessions');
+      expect(githubSecurityLogUrl(input)).toBe('https://github.com/settings/security-log');
+      expect(githubApiBaseUrl(input)).toBe('https://api.github.com');
+      expect(githubHostLabel(input)).toBe('github.com');
+    }
+    // A non-default port is a distinct endpoint, kept verbatim.
+    expect(normalizeGithubHostname('www.github.com:8443')).toBe('www.github.com:8443');
+    expect(isEnterpriseHostname('www.github.com:8443')).toBe(true);
+  });
   test('enterprise hostnames, scheme/path/port handling', () => {
     expect(normalizeGithubHostname('github.example.com')).toBe('github.example.com');
     expect(normalizeGithubHostname('https://GitHub.Corp.Example.com/login')).toBe(
