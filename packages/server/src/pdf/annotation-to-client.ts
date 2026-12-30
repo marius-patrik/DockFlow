@@ -1,4 +1,4 @@
-import type { pdfAnnotations } from '@dockflow/client/db/pdf-schema';
+import type { pdfAnnotations } from '../db/pdf-schema';
 
 export function annotationToClient(row: typeof pdfAnnotations.$inferSelect) {
   return {

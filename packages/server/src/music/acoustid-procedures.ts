@@ -1,10 +1,10 @@
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
 import { parseAcoustIdResponse } from '@dockflow/lib/service-keys/parse-acoustid-response';
 import { parseFpcalcOutput } from '@dockflow/lib/service-keys/parse-fpcalc-output';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from '../db/schema';
 import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';
 import { protectedProcedure, requireDb } from '../procedure';

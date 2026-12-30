@@ -1,5 +1,5 @@
-import { agentMessages, conversations } from '@dockflow/client/db/schema';
 import { and, eq, isNull, sql } from 'drizzle-orm';
+import { agentMessages, conversations } from '../db/schema';
 import type { requireDb } from '../procedure';
 
 /**

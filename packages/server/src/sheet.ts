@@ -1,6 +1,5 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sheetWorkbooks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   autoSum,
@@ -46,6 +45,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { sheetWorkbooks } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';

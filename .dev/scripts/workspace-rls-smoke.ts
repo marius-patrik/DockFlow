@@ -18,13 +18,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolClient } from 'pg';
-import * as authSchema from '../../packages/client/src/db/auth-schema';
-import * as appSchema from '../../packages/client/src/db/schema';
 import { eraseAccountData, planAccountErasure } from '../../packages/server/src/account-erasure';
 import { LocalBlobStore } from '../../packages/server/src/blob-store';
 import { runBlobGc } from '../../packages/server/src/blob-upload';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
+import * as authSchema from '../../packages/server/src/db/auth-schema';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
+import * as appSchema from '../../packages/server/src/db/schema';
 import { resolveNodeAccess } from '../../packages/server/src/node-permissions';
 import { eraseWorkspaceData, exportWorkspaceData } from '../../packages/server/src/workspace-data';
 

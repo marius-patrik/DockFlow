@@ -24,7 +24,7 @@ describe('classifyUpdate', () => {
     expect(c.clientOnly).toBe(false);
   });
   test('schema pushes db and restarts api; deps install', () => {
-    expect(classifyUpdate(['packages/client/src/db/schema.ts']).dbPush).toBe(true);
+    expect(classifyUpdate(['packages/server/src/db/schema.ts']).dbPush).toBe(true);
     expect(classifyUpdate(['packages/server/src/db/migrations/0006_next.sql']).dbPush).toBe(true);
     expect(classifyUpdate(['bun.lock']).install).toBe(true);
     expect(classifyUpdate(['packages/client/package.json']).install).toBe(true);

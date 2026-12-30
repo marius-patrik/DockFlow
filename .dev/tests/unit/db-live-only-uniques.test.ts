@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import { UNIQUE_INVENTORY } from '../../../packages/server/src/db/tenant-uniques';
 
 /**

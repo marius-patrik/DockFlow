@@ -1,6 +1,6 @@
-import { type NewSearchChunk, searchChunks } from '@dockflow/client/db/search-schema';
 import { and, eq, type SQL, sql } from 'drizzle-orm';
 import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
+import { type NewSearchChunk, searchChunks } from './db/search-schema';
 
 /**
  * Search projection writer + query (PLAN row 23, issue #299;

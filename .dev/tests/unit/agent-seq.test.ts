@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableColumns } from 'drizzle-orm';
-import { agentMessages, conversations } from '../../../packages/client/src/db/schema';
 import {
   agentPage,
   clampReadSeq,
   legacySeqBackfillSql,
   unreadCount,
 } from '../../../packages/server/src/agent/agent-seq';
+import { agentMessages, conversations } from '../../../packages/server/src/db/schema';
 
 const rows = (...seqs: number[]) => seqs.map((seq) => ({ seq }));
 

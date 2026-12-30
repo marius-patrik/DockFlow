@@ -1,7 +1,7 @@
-import { keychainItems } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, isNotNull, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { keychainItems } from '../db/keychain-schema';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { decodeKeychainItemCursor } from './decode-keychain-item-cursor';
 import { itemToClient } from './item-to-client';

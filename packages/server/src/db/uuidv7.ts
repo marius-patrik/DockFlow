@@ -1,5 +1,5 @@
+import { uuidv7 } from '@dockflow/client/lib/uuidv7';
 import { uuid } from 'drizzle-orm/pg-core';
-import { uuidv7 } from '../lib/uuidv7';
 
 /**
  * UUIDv7 primary keys for new user-visible tables (issue #305,
@@ -10,13 +10,13 @@ import { uuidv7 } from '../lib/uuidv7';
  * `serial('id')`. `.dev/scripts/db-audit.ts` enforces this: the legacy
  * serial tables are an allowlist ratchet that only shrinks.
  *
- * The pure mint/validate helpers live in `../lib/` so the client send
+ * The pure mint/validate helpers live in `@dockflow/client/lib/` so the client send
  * path shares them without importing the DB layer; re-exported here
  * for existing DB-side imports.
  */
-export { isUuidv7 } from '../lib/is-uuidv7';
-export { type Uuidv7Options, uuidv7 } from '../lib/uuidv7';
-export { uuidv7TimestampMs } from '../lib/uuidv7-timestamp-ms';
+export { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
+export { type Uuidv7Options, uuidv7 } from '@dockflow/client/lib/uuidv7';
+export { uuidv7TimestampMs } from '@dockflow/client/lib/uuidv7-timestamp-ms';
 
 /**
  * Drizzle column for a new user-visible table:

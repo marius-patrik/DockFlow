@@ -15,7 +15,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
 /**
  * Clipboard history, per user (owner-scoped; every query in
  * packages/server/src/clipboard.ts filters by userId). Integration: re-export from
- * packages/client/src/db/schema.ts and run db:push.
+ * packages/server/src/db/schema.ts and run db:push.
  *
  * `kind` is 'text' | 'html' | 'image' | 'files'. `text` holds the plain
  * text (or the file paths, one per line, for kind 'files'); `html` the

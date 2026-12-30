@@ -5,7 +5,7 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
   MUSIC_TRACK_SOURCES,
   musicTracks,
-} from '../../../packages/client/src/db/tables/music-tracks';
+} from '../../../packages/server/src/db/tables/music-tracks';
 import { auditDbSources } from '../../scripts/db-audit';
 import {
   factorySuffix,

@@ -23,7 +23,7 @@ const systemVars = new Set([
 function sourceFiles(): string[] {
   // Env vars are read server-side; scanning all of src (vendor trees
   // included) is slow enough to time out under load.
-  return ['packages/server/src', 'packages/client/src/db']
+  return ['packages/server/src']
     .flatMap((dir) =>
       readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' }).map((entry) =>
         path.join(dir, entry),

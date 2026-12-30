@@ -1,6 +1,6 @@
-import type { getDb } from '@dockflow/client/db/index';
 import type { SQL } from 'drizzle-orm';
 import type { BlobStore } from '../blob-store';
+import type { getDb } from '../db/index';
 
 /**
  * Background job queue shared types (database.md §1/§19/§23).

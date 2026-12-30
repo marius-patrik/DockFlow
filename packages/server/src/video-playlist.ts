@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
 import {
   matchesSmartRules,
   parseVideoFilename,
@@ -25,6 +24,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 
 /** Video slice 13 (parity §11 + §14): playlist table operations

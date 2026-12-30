@@ -1,8 +1,8 @@
-import { agentMessages, conversations } from '@dockflow/client/db/schema';
 import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { allocateAgentSeq, ensureAgentSeq } from '../agent/agent-seq';
+import { agentMessages, conversations } from '../db/schema';
 import { requireDb } from '../procedure';
 
 export async function appendContextUserMessage(

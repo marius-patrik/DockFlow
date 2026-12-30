@@ -1,7 +1,7 @@
-import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { keychainVaults } from '../db/keychain-schema';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { findOwnVault } from './find-own-vault';
 import { base64Input, idInput, kdfParamsInput } from './keychain-inputs';

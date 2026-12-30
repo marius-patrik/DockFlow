@@ -1,5 +1,5 @@
-import type { keychainItems } from '@dockflow/client/db/keychain-schema';
 import type { z } from 'zod';
+import type { keychainItems } from '../db/keychain-schema';
 import type { itemTypeInput } from './keychain-inputs';
 
 export function itemToClient(row: typeof keychainItems.$inferSelect) {

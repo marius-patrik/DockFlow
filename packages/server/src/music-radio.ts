@@ -1,4 +1,3 @@
-import { musicHistory, musicStations } from '@dockflow/client/db/schema';
 import {
   dedupeRadioStations,
   isHlsStream,
@@ -16,6 +15,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getAuth } from './auth';
+import { musicHistory, musicStations } from './db/schema';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 import { requireTupleCursor } from './require-keyset-cursor';

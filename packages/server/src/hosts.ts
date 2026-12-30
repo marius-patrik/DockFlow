@@ -1,8 +1,8 @@
-import { sshHosts, userActiveHost } from '@dockflow/client/db/schema';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { sshHosts, userActiveHost } from './db/schema';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { activeHost, hostInfo } from './hosts/active-host';
 import {

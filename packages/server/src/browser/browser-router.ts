@@ -1,14 +1,14 @@
-import {
-  browserBookmarks,
-  browserDownloads,
-  browserHistory,
-  browserSessions,
-} from '@dockflow/client/db/browser-schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { browserDownloadsKeysetPage } from '../browser-downloads-keyset-page';
 import { browserHistoryKeysetPage } from '../browser-history-keyset-page';
+import {
+  browserBookmarks,
+  browserDownloads,
+  browserHistory,
+  browserSessions,
+} from '../db/browser-schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { downloadToWorkspace } from './download-to-workspace';

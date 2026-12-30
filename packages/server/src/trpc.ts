@@ -1,6 +1,3 @@
-import { checkDatabase } from '@dockflow/client/db/index';
-import { layouts } from '@dockflow/client/db/schema';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
 import { canonicalJson } from '@dockflow/client/lib/save-queue/canonical-json';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -18,7 +15,10 @@ import { cadRouter } from './cad';
 import { clipboardRouter } from './clipboard';
 import { contextRouter } from './context-bus';
 import { databaseRouter } from './database';
+import { checkDatabase } from './db/index';
 import { readValidatedPayload } from './db/read-validated-payload';
+import { layouts } from './db/schema';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import { diagramsRouter } from './diagrams';
 import { documentRouter } from './document';
 import { filesRouter } from './files';

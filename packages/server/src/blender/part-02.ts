@@ -1,6 +1,5 @@
 /** Part 2 of 2 — split from ../blender.ts; entry re-exports all parts. */
 import { randomUUID } from 'node:crypto';
-import { blenderScenes } from '@dockflow/client/db/schema';
 import {
   defaultConstraint,
   evaluateTransform,
@@ -83,6 +82,7 @@ import { volumeProcedures } from '../blender-volume';
 import { pointCloudPresetInput, volumePresetInput } from '../blender-volume-input';
 import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
+import { blenderScenes } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb, t } from '../procedure';

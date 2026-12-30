@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { auditEvents, outboxEvents } from '../../../packages/client/src/db/audit-schema';
 import {
   type AuditOutboxTx,
   redactAuditValue,
   writeAuditAndOutbox,
 } from '../../../packages/server/src/audit-outbox';
+import { auditEvents, outboxEvents } from '../../../packages/server/src/db/audit-schema';
 
 function fakeTx() {
   const inserts: { table: unknown; row: Record<string, unknown> }[] = [];

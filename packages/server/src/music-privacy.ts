@@ -10,6 +10,19 @@
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import {
+  buildMusicDataExport,
+  MUSIC_RATE_LIMITS,
+  MUSIC_UPLOAD_FORMATS,
+  MUSIC_UPLOAD_MAX_BYTES,
+  REMOTE_SOURCE_LICENCES,
+  TokenBucket,
+  validateMusicUpload,
+} from '@dockflow/client/lib/music-privacy';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { TRPCError } from '@trpc/server';
+import { eq, inArray, ne } from 'drizzle-orm';
+import { z } from 'zod';
+import {
   musicAcquisitions,
   musicBlocks,
   musicFollows,
@@ -26,20 +39,7 @@ import {
   musicSocialProfiles,
   musicStations,
   musicTracks,
-} from '@dockflow/client/db/schema';
-import {
-  buildMusicDataExport,
-  MUSIC_RATE_LIMITS,
-  MUSIC_UPLOAD_FORMATS,
-  MUSIC_UPLOAD_MAX_BYTES,
-  REMOTE_SOURCE_LICENCES,
-  TokenBucket,
-  validateMusicUpload,
-} from '@dockflow/client/lib/music-privacy';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { TRPCError } from '@trpc/server';
-import { eq, inArray, ne } from 'drizzle-orm';
-import { z } from 'zod';
+} from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { protectedProcedure, requireDb } from './procedure';

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { idempotencyKeys } from '@dockflow/client/db/idempotency-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { and, eq, lte, sql } from 'drizzle-orm';
+import { idempotencyKeys } from './db/idempotency-schema';
 import type { requireDb } from './procedure';
 
 /**

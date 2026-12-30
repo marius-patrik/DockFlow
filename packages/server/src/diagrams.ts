@@ -1,8 +1,8 @@
-import { diagrams } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { diagrams } from './db/schema';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { diagramsKeysetPage } from './diagrams-keyset-page';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';

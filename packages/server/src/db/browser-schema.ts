@@ -19,7 +19,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
 
 /**
  * Browser panel tables (owner-scoped; every query in packages/server/src/browser.ts
- * filters by userId). Integration: re-export from packages/client/src/db/schema.ts with
+ * filters by userId). Integration: re-export from packages/server/src/db/schema.ts with
  * `export * from './browser-schema';` and run db:generate/db:push.
  * Private/incognito tabs never write history or session rows.
  */

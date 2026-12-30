@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { mcpTokens } from '../../../packages/client/src/db/mcp-token-schema';
+import { mcpTokens } from '../../../packages/server/src/db/mcp-token-schema';
 import { decodeKeysetCursor } from '../../../packages/server/src/decode-keyset-cursor';
 import { encodeKeysetCursor } from '../../../packages/server/src/encode-keyset-cursor';
 import { mcpScopeDenial } from '../../../packages/server/src/mcp/mcp-scope-denial';

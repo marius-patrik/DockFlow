@@ -8,7 +8,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat, utimes } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
 import {
   ARTWORK_THUMBNAIL_SIZES,
   BoundedCache,
@@ -20,6 +19,7 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, gt, ilike, lt, or } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { decodeMusicLibraryCursor } from './decode-music-library-cursor';
 import { fetchUpstream } from './fetch-upstream';
 import { findAudioFiles } from './music/find-audio-files';

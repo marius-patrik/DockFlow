@@ -1,4 +1,4 @@
-import type { Conversation } from '@dockflow/client/db/schema';
+import type { Conversation } from '../db/schema';
 import type { ConversationKind } from './conversation-kind';
 
 export function serializeConversation(row: Conversation) {

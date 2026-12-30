@@ -1,4 +1,4 @@
-import { musicHistory } from '@dockflow/client/db/schema';
+import { musicHistory } from './db/schema';
 import { type MusicStatsPeriod, musicStatsPeriodStart } from '@dockflow/client/lib/music-stats';
 import { and, eq, gte, lt, lte, or, type SQL, sql } from 'drizzle-orm';
 
