@@ -71,7 +71,35 @@ describe('content control catalogue', () => {
 
   test('building-block gallery seeds options from Quick Parts', () => {
     const gallery = createContentControl('building-block-gallery');
-    expect(gallery.options.length).toBeGreaterThan(10);
+    expect(gallery.options.map((option) => option.value)).toEqual([
+      'autotext-address',
+      'autotext-closing',
+      'autotext-disclaimer',
+      'autotext-attention',
+      'property-title',
+      'property-author',
+      'property-subject',
+      'property-keywords',
+      'property-category',
+      'property-comments',
+      'property-company',
+      'property-manager',
+      'field-page',
+      'field-numpages',
+      'field-date',
+      'field-time',
+      'field-filename',
+      'field-author',
+      'field-title',
+      'field-subject',
+      'field-keywords',
+      'field-comments',
+      'header-title-date',
+      'footer-page-x-of-y',
+      'cover-title',
+      'table-simple',
+      'textbox-sidebar',
+    ]);
     expect(gallery.options.some((option) => option.value === 'autotext-closing')).toBe(true);
     const picked = { ...gallery, value: 'autotext-closing' };
     expect(contentControlDisplayText(picked)).toBe('Kind regards,');

@@ -3,6 +3,7 @@ import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { setAccountLocale } from '@/lib/date-time/account-locale';
 import { resolveAccountLocale } from '@/lib/date-time/resolve-account-locale';
 import { resolveTimeZone } from '@/lib/date-time/resolve-time-zone';
@@ -62,7 +63,7 @@ import {
   withShellRegionVisibility,
 } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
-import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
+import { setSoundPreferences } from '@/lib/sound-cues/set-sound-preferences';
 import { resolveTabBarVisibility } from '@/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
@@ -303,7 +304,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   });
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
-    void ensureLanguage(language);
+    fireAndForget('load language pack', ensureLanguage(language));
   }
   // Mirrored chrome (UX §19): html dir follows the layout-direction
   // setting, auto = the interface locale's script direction.

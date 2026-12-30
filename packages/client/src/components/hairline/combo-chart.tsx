@@ -504,7 +504,7 @@ export function ComboChart({
             { label: 'Daily average', value: daily, note: `over ${n} days` },
             { label: 'Quietest day', value: values[quiet] ?? 0, note: days[quiet]?.label },
           ].map((t) => (
-            <div key={t.label} className="min-w-0 px-2.5 first:pl-0 last:pr-0 @md:px-3.5">
+            <div key={t.label} className="min-w-0 px-2.5 first:ps-0 last:pe-0 @md:px-3.5">
               <dt className="truncate text-[11px] text-muted-foreground @md:text-[11.5px]">
                 {t.label}
               </dt>

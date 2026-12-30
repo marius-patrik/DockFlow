@@ -7,6 +7,7 @@
  * No I/O here.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PartialUndefined } from './omit-undefined';
 
 // ------------------------------------------------------------- caching ----
@@ -150,7 +151,12 @@ export function normalizeAdvancedOpen(input: {
       if (['http:', 'https:', 'socks5:', 'socks5h:'].includes(url.protocol)) {
         proxyUrl = url.toString();
       }
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse proxy url',
+        error,
+        'an unparseable URL is the invalid-input outcome',
+      );
       proxyUrl = null;
     }
   }
@@ -373,7 +379,12 @@ export function classifyPageUrl(raw: string): PageUrlInfo | null {
   let url: URL;
   try {
     url = new URL(raw.trim());
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'classify page url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
   const host = url.hostname.toLowerCase().replace(/^(www\.|m\.)/, '');

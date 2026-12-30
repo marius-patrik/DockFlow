@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * Cursor affordances (UX §14, TODO row 49): the base layer in
@@ -64,8 +65,9 @@ describe('cursor affordances', () => {
       'packages/client/src/components/ui/button.tsx',
       'packages/client/src/components/ui/input.tsx',
     ]) {
-      const source = readFileSync(path.join(root, file), 'utf8');
-      expect(source).toContain('disabled:cursor-not-allowed');
+      const primitive = tsStructure(readFileSync(path.join(root, file), 'utf8'));
+      const classTokens = primitive.stringLiterals.flatMap((text) => text.split(/\s+/));
+      expect(classTokens).toContain('disabled:cursor-not-allowed');
     }
   });
 });

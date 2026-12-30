@@ -29,10 +29,20 @@ describe('database helpers', () => {
       updatedAt: new Date('2026-12-27T11:00:00.000Z'),
     };
     const pub = publicConnection(row);
-    expect(pub.hasPassword).toBe(true);
-    expect(pub).not.toHaveProperty('passwordEncrypted');
-    expect(pub).not.toHaveProperty('userId');
-    expect(pub.createdAt).toBe('2026-12-27T10:00:00.000Z');
+    expect(pub).toEqual({
+      id: 7,
+      name: 'analytics',
+      engine: 'postgres',
+      host: 'db.example.com',
+      port: 5432,
+      database: 'analytics',
+      username: 'reader',
+      hasPassword: true,
+      ssl: true,
+      filePath: null,
+      createdAt: '2026-12-27T10:00:00.000Z',
+      updatedAt: '2026-12-27T11:00:00.000Z',
+    });
     expect(publicConnection({ ...row, passwordEncrypted: null }).hasPassword).toBe(false);
   });
 });

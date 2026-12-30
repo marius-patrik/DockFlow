@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { captureInviteFromUrl } from '@/lib/invite-link/capture-invite-from-url';
 import { clearPendingInviteToken } from '@/lib/invite-link/pending-invite-token';
 import { useTRPC } from '@/lib/trpc';
@@ -51,7 +52,10 @@ export function InviteAcceptDialog() {
       onSuccess: (result) => {
         clearPendingInviteToken();
         setToken(null);
-        void queryClient.invalidateQueries(trpc.workspaces.pathFilter());
+        fireAndForget(
+          'invalidate workspaces queries',
+          queryClient.invalidateQueries(trpc.workspaces.pathFilter()),
+        );
         toast.add({
           title: result.alreadyMember
             ? t('workspaces.alreadyMember', {

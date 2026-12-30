@@ -600,7 +600,7 @@ export function TrendChart({
             style={{ top: TOP + (plotH - TOP) * (1 - f) }}
           >
             <span
-              className="absolute left-0 top-0 -translate-y-1/2 whitespace-nowrap text-right text-[10.5px] leading-none tabular-nums text-muted-foreground"
+              className="absolute left-0 top-0 -translate-y-1/2 whitespace-nowrap text-end text-[10.5px] leading-none tabular-nums text-muted-foreground"
               style={{ width: 'calc(var(--gutter) - 10px)' }}
             >
               {to ? scale(f) : null}

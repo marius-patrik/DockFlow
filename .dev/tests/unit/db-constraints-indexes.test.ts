@@ -44,6 +44,66 @@ function columnNames(table: PgTable, name: string): string[] {
   return indexOf(table, name).columns.map((c) => (c as { name?: string }).name ?? 'expression');
 }
 
+/**
+ * Parsed migration shape (PLAN 34): each statement reduced to its
+ * kind, target and predicate, in file order. Exact-list assertions
+ * below prove normalization/dedupe runs before the constraints that
+ * need it, without pinning SQL spelling or whitespace.
+ */
+function migrationShape(sql: string): string[] {
+  return sql
+    .split('--> statement-breakpoint')
+    .map((chunk) =>
+      chunk
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('--'))
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/;$/, ''),
+    )
+    .filter(Boolean)
+    .map((statement) => {
+      const bare = statement.replaceAll('"', '');
+      let match = bare.match(/^UPDATE (\w+) SET (\w+) = (.+?) WHERE/);
+      if (match) return `update ${match[1]}.${match[2]} = ${match[3]}`;
+      match = bare.match(/UPDATE (\w+) \w+ SET (\w+) = (\S+) FROM/);
+      if (match) return `update ${match[1]}.${match[2]} = ${match[3]}`;
+      match = bare.match(
+        /^DELETE FROM (\w+).*ROW_NUMBER\(\) OVER \(PARTITION BY (.+?) ORDER BY ([^)]+)\)/,
+      );
+      if (match) {
+        return `dedupe ${match[1]}(${match[2]?.replaceAll(' ', '')}) keep ${match[3]}`;
+      }
+      match = bare.match(/^DELETE FROM (\w+) WHERE (.+)$/);
+      if (match) return `delete ${match[1]} where ${match[2]}`;
+      match = bare.match(/^DROP INDEX (\w+)$/);
+      if (match) return `drop-index ${match[1]}`;
+      match = bare.match(/^ALTER TABLE (\w+) ADD COLUMN (\w+) (.+)$/);
+      if (match) return `add-column ${match[1]}.${match[2]} ${match[3]}`;
+      match = bare.match(
+        /^CREATE (UNIQUE )?INDEX (\w+) ON (\w+) USING btree \((.+)\)(?: WHERE (.+))?$/,
+      );
+      if (match) {
+        const kind = match[1] ? 'create-unique-index' : 'create-index';
+        const cols = match[4]?.replaceAll(' ', '');
+        return `${kind} ${match[2]} on ${match[3]}(${cols})${match[5] ? ` where ${match[5]}` : ''}`;
+      }
+      match = bare.match(/^ALTER TABLE (\w+) ADD CONSTRAINT (\w+) CHECK \((.+)\)$/);
+      if (match) return `add-constraint ${match[1]}.${match[2]} check ${match[3]}`;
+      return `unparsed: ${bare}`;
+    });
+}
+
+function readMigration(name: string): string[] {
+  return migrationShape(
+    readFileSync(
+      path.join(import.meta.dir, '..', '..', '..', `packages/server/src/db/migrations/${name}.sql`),
+      'utf8',
+    ),
+  );
+}
+
 describe('natural-key unique indexes (§14)', () => {
   test('browser history (user_id, url), clipboard (user_id, hash)', () => {
     expect(indexOf(browserHistory, 'browser_history_user_url_unique').unique).toBe(true);
@@ -153,36 +213,59 @@ describe('partial, expression and covering indexes (§6)', () => {
   });
 });
 
-describe('migration 0014 carries the change to existing data', () => {
-  const sql = readFileSync(
-    path.join(
-      import.meta.dir,
-      '..',
-      '..',
-      '..',
-      'packages/server/src/db/migrations/0015_constraints_indexes.sql',
-    ),
-    'utf8',
-  );
-
-  test('normalizes legacy values and dedupes before constraints apply', () => {
-    expect(sql).toContain(`UPDATE "conversations" SET "kind" = 'agent'`);
-    expect(sql).toContain('ROW_NUMBER() OVER (PARTITION BY "user_id", "url"');
-    expect(sql).toContain('ROW_NUMBER() OVER (PARTITION BY "user_id", "hash"');
-    expect(sql).toContain('ROW_NUMBER() OVER (PARTITION BY "podcast_id", "guid"');
-    expect(sql).toContain('ROW_NUMBER() OVER (PARTITION BY "user_id", "source", "external_id"');
-    expect(sql.indexOf('DELETE FROM "browser_history"')).toBeLessThan(
-      sql.indexOf('CREATE UNIQUE INDEX "browser_history_user_url_unique"'),
-    );
-  });
-
-  test('creates the unique/partial indexes and CHECKs', () => {
-    expect(sql).toContain('CREATE UNIQUE INDEX "clipboard_items_user_hash_unique"');
-    expect(sql).toContain('CREATE INDEX "nodes_live_parent_lower_name_idx"');
-    expect(sql).toContain('lower("name")');
-    expect(sql).toContain('ADD CONSTRAINT "music_reports_has_target"');
-    expect(sql).toContain('ADD COLUMN "kind" text DEFAULT \'shared\' NOT NULL');
-    expect(sql).toContain('ADD COLUMN "client_id" text');
+describe('migration 0015 carries the change to existing data', () => {
+  test('exact statement sequence', () => {
+    expect(readMigration('0015_constraints_indexes')).toEqual([
+      "update conversations.kind = 'agent'",
+      "update browser_downloads.status = 'failed'",
+      'update browser_downloads.completed_at = created_at',
+      'update browser_history.visit_count = 1',
+      "update clipboard_items.kind = 'text'",
+      "update music_stations.source = 'custom'",
+      'update music_stations.bitrate = 0',
+      'update music_stations.play_count = 0',
+      'update music_podcast_episodes.duration_sec = NULL',
+      'update music_podcast_episodes.position_sec = 0',
+      'update music_podcast_episodes.episode_no = NULL',
+      'update music_podcast_episodes.season_no = NULL',
+      'delete music_reports where share_id IS NULL AND comment_id IS NULL',
+      'update browser_history.visit_count = ranked.total',
+      'dedupe browser_history(user_id,url) keep last_visited_at DESC, id DESC',
+      'dedupe clipboard_items(user_id,hash) keep pinned DESC, updated_at DESC, id DESC',
+      'dedupe music_podcast_episodes(podcast_id,guid) keep position_sec DESC, id ASC',
+      'dedupe music_stations(user_id,source,external_id) keep id ASC',
+      'drop-index browser_history_user_url_idx',
+      'drop-index clipboard_items_user_hash_idx',
+      'drop-index music_podcast_episodes_podcast_idx',
+      'drop-index browser_history_user_idx',
+      'drop-index conversations_user_updated_idx',
+      'add-column chat_messages.client_id text',
+      "add-column workspaces.kind text DEFAULT 'shared' NOT NULL",
+      'add-column workspaces.storage_bytes bigint DEFAULT 0 NOT NULL',
+      'create-unique-index browser_history_user_url_unique on browser_history(user_id,url)',
+      'create-unique-index clipboard_items_user_hash_unique on clipboard_items(user_id,hash)',
+      'create-index clipboard_items_unpinned_prune_idx on clipboard_items(user_id,updated_at,id) where clipboard_items.pinned = false',
+      'create-index nodes_live_parent_updated_idx on nodes(owner_id,parent_id,updated_at) where nodes.deleted_at is null',
+      'create-index nodes_live_parent_lower_name_idx on nodes(owner_id,parent_id,lower(name)) where nodes.deleted_at is null',
+      'create-unique-index chat_messages_conversation_client_idx on chat_messages(conversation_id,client_id) where chat_messages.client_id is not null',
+      'create-index conversations_user_trash_idx on conversations(user_id,deleted_at,id) where conversations.deleted_at is not null',
+      'create-unique-index music_podcast_episodes_podcast_guid_unique on music_podcast_episodes(podcast_id,guid)',
+      "create-unique-index music_stations_user_source_external_unique on music_stations(user_id,source,external_id) where music_stations.external_id <> ''",
+      'create-index workspace_invites_pending_idx on workspace_invites(workspace_id,expires_at) where workspace_invites.accepted_at is null and workspace_invites.revoked_at is null',
+      'create-index browser_history_user_idx on browser_history(user_id,last_visited_at,id)',
+      'create-index conversations_user_updated_idx on conversations(user_id,updated_at,id) where conversations.deleted_at is null',
+      "add-constraint browser_downloads.browser_downloads_status check browser_downloads.status in ('downloading', 'complete', 'failed')",
+      'add-constraint browser_downloads.browser_downloads_completed_after_created check browser_downloads.completed_at is null or browser_downloads.completed_at >= browser_downloads.created_at',
+      'add-constraint browser_history.browser_history_visit_count_positive check browser_history.visit_count >= 1',
+      "add-constraint clipboard_items.clipboard_items_kind check clipboard_items.kind in ('text', 'html', 'image', 'files')",
+      "add-constraint conversations.conversations_kind check conversations.kind in ('agent', 'acp', 'assistant', 'chat', 'percy')",
+      'add-constraint music_podcast_episodes.music_podcast_episodes_ranges check (music_podcast_episodes.duration_sec is null or music_podcast_episodes.duration_sec >= 0) and music_podcast_episodes.position_sec >= 0 and (music_podcast_episodes.episode_no is null or music_podcast_episodes.episode_no >= 0) and (music_podcast_episodes.season_no is null or music_podcast_episodes.season_no >= 0)',
+      'add-constraint music_reports.music_reports_has_target check num_nonnulls(music_reports.share_id, music_reports.comment_id) >= 1',
+      "add-constraint music_stations.music_stations_source check music_stations.source in ('custom', 'radio-browser')",
+      'add-constraint music_stations.music_stations_ranges check music_stations.bitrate >= 0 and music_stations.play_count >= 0',
+      "add-constraint workspaces.workspaces_kind check workspaces.kind in ('personal', 'shared')",
+      'add-constraint workspaces.workspaces_storage_bytes_nonnegative check workspaces.storage_bytes >= 0',
+    ]);
   });
 });
 
@@ -237,32 +320,39 @@ describe('owner-first kind/status indexes (§6, PLAN row 12)', () => {
 });
 
 describe('migration 0024 carries the change to existing data', () => {
-  const sql = readFileSync(
-    path.join(
-      import.meta.dir,
-      '..',
-      '..',
-      '..',
-      'packages/server/src/db/migrations/0024_status_kind_checks_indexes.sql',
-    ),
-    'utf8',
-  );
-
-  test('normalizes legacy values before the CHECKs apply', () => {
-    expect(sql).toContain(`UPDATE "music_tracks" SET "residency" = 'remote'`);
-    expect(sql).toContain(`UPDATE "music_acquisitions" SET "status" = 'failed'`);
-    expect(sql).toContain(`UPDATE "keychain_items" SET "type" = 'note'`);
-    expect(sql.indexOf('UPDATE "ssh_hosts"')).toBeLessThan(
-      sql.indexOf('ADD CONSTRAINT "ssh_hosts_source"'),
-    );
-  });
-
-  test('creates the indexes and CHECKs', () => {
-    expect(sql).toContain('CREATE INDEX "music_acquisitions_active_idx"');
-    expect(sql).toContain('CREATE INDEX "music_shares_live_idx"');
-    expect(sql).toContain('ADD CONSTRAINT "music_tracks_residency"');
-    expect(sql).toContain('ADD CONSTRAINT "db_connections_engine"');
-    expect(sql).toContain(`CHECK ("video_library_items"."kind" in ('movie', 'show', 'other'))`);
+  test('exact statement sequence', () => {
+    expect(readMigration('0024_status_kind_checks_indexes')).toEqual([
+      "update music_tracks.residency = 'remote'",
+      "update music_acquisitions.kind = 'http'",
+      "update music_acquisitions.status = 'failed'",
+      "update music_playlists.kind = 'manual'",
+      "update music_shares.kind = 'track'",
+      "update music_shares.visibility = 'link'",
+      "update keychain_items.type = 'note'",
+      "update keychain_shares.type = 'login'",
+      "update pdf_annotations.type = 'note'",
+      "update video_library_items.kind = 'other'",
+      "update db_connections.engine = 'postgres'",
+      "update ssh_hosts.source = 'manual'",
+      'create-index keychain_items_user_type_idx on keychain_items(user_id,type)',
+      "create-index music_acquisitions_active_idx on music_acquisitions(user_id,created_at)WHEREmusic_acquisitions.statusin('queued','downloading')",
+      'create-index music_playlists_user_kind_updated_idx on music_playlists(user_id,kind,updated_at)',
+      'create-index music_shares_live_idx on music_shares(user_id,created_at) where music_shares.revoked = false',
+      'create-index music_tracks_user_residency_created_idx on music_tracks(user_id,residency,created_at)',
+      'create-index video_library_items_user_kind_updated_idx on video_library_items(user_id,kind,updated_at)',
+      "add-constraint keychain_items.keychain_items_type check keychain_items.type in ('login', 'passkey', 'otp', 'card', 'identity', 'note', 'key')",
+      "add-constraint keychain_shares.keychain_shares_type check keychain_shares.type in ('login', 'passkey', 'otp', 'card', 'identity', 'note', 'key')",
+      "add-constraint pdf_annotations.pdf_annotations_type check pdf_annotations.type in ('highlight', 'note')",
+      "add-constraint db_connections.db_connections_engine check db_connections.engine in ('postgres', 'mysql', 'sqlite')",
+      "add-constraint music_acquisitions.music_acquisitions_kind check music_acquisitions.kind in ('magnet', 'youtube', 'http')",
+      "add-constraint music_acquisitions.music_acquisitions_status check music_acquisitions.status in ('queued', 'downloading', 'done', 'failed')",
+      "add-constraint music_playlists.music_playlists_kind check music_playlists.kind in ('manual', 'smart')",
+      "add-constraint music_shares.music_shares_kind check music_shares.kind in ('track', 'album', 'playlist')",
+      "add-constraint music_shares.music_shares_visibility check music_shares.visibility in ('link', 'public')",
+      "add-constraint music_tracks.music_tracks_residency check music_tracks.residency in ('client', 'server', 'remote')",
+      "add-constraint ssh_hosts.ssh_hosts_source check ssh_hosts.source in ('manual', 'ssh-config')",
+      "add-constraint video_library_items.video_library_items_kind check video_library_items.kind in ('movie', 'show', 'other')",
+    ]);
   });
 });
 

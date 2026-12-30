@@ -29,6 +29,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -46,14 +47,15 @@ import { openPanel, panelTitle } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
+import { consumePendingPaletteQuery } from '@/lib/palette/consume-pending-palette-query';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
+import { loadPaletteUsage } from '@/lib/palette/load-palette-usage';
 import { nextPaletteScope } from '@/lib/palette/next-palette-scope';
-import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
 import { PALETTE_SCOPES, type PaletteScope } from '@/lib/palette/palette-scope';
 import { paletteScopeCounts } from '@/lib/palette/palette-scope-counts';
-import { loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
 import { panelSearchAliases } from '@/lib/palette/panel-search-aliases';
 import { rankPaletteItems } from '@/lib/palette/rank-palette-items';
+import { recordPaletteUse } from '@/lib/palette/record-palette-use';
 import { scopeShowsGroup } from '@/lib/palette/scope-shows-group';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { requestSignOut } from '@/lib/session/request-sign-out';
@@ -411,13 +413,14 @@ export function CommandPalette({
                 key={chip}
                 type="button"
                 aria-pressed={scope === chip}
+                data-highlight-active={scope === chip || undefined}
                 onClick={() => {
                   setScope(chip);
                   document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus();
                 }}
                 className={
                   scope === chip
-                    ? 'flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 text-caption font-medium text-accent-foreground'
+                    ? 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption font-medium'
                     : 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'
                 }
               >
@@ -590,10 +593,13 @@ export function CommandPalette({
                   value="sign-out"
                   onSelect={() =>
                     run('sign-out', () => {
-                      void requestSignOut(t, async () => {
-                        await signOut();
-                        await queryClient.invalidateQueries();
-                      });
+                      fireAndForget(
+                        'request sign out',
+                        requestSignOut(t, async () => {
+                          await signOut();
+                          await queryClient.invalidateQueries();
+                        }),
+                      );
                     })
                   }
                 >

@@ -369,7 +369,7 @@ export function ParallelAttempts({
               </div>
             </div>
             {hasCost ? (
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 text-end">
                 <div className="flex items-baseline justify-end text-[24px] font-medium leading-none tracking-[-0.03em] text-foreground @[24rem]:text-[26px]">
                   <span
                     aria-hidden="true"
@@ -545,7 +545,7 @@ export function ParallelAttempts({
                         if (!isSelected)
                           setExpandedId((prev) => (prev === attempt.id ? null : attempt.id));
                       }}
-                      className={`group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left ${INTERACTION_FOCUS} rounded-[8px]`}
+                      className={`group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-start ${INTERACTION_FOCUS} rounded-[8px]`}
                     >
                       <StatusGlyph status={attempt.status} />
                       <div className="min-w-0 flex-1">
@@ -613,7 +613,7 @@ export function ParallelAttempts({
                     </button>
 
                     <div className="flex shrink-0 items-center gap-2 @[24rem]:gap-3">
-                      <div className="hidden text-right tabular-nums @[24rem]:block">
+                      <div className="hidden text-end tabular-nums @[24rem]:block">
                         <div
                           className={`text-xs ${
                             activeFact === 'fastest' && isFastest
@@ -699,7 +699,7 @@ export function ParallelAttempts({
                   </div>
 
                   {/* Synchronized telemetry strip: step rail OR scaled diff bar + test ribbon */}
-                  <div className="mt-2.5 flex flex-col gap-2 pl-[26px] @[25rem]:flex-row @[25rem]:items-center @[25rem]:justify-between @[25rem]:gap-x-4">
+                  <div className="mt-2.5 flex flex-col gap-2 ps-[26px] @[25rem]:flex-row @[25rem]:items-center @[25rem]:justify-between @[25rem]:gap-x-4">
                     {attempt.status === 'running' && attempt.totalSteps ? (
                       <div className="flex min-w-0 items-center gap-2.5">
                         <div
@@ -799,7 +799,7 @@ export function ParallelAttempts({
                     <div
                       className={`min-h-0 min-w-0 overflow-clip ${isExpanded ? '' : 'pointer-events-none'}`}
                     >
-                      <div className="mt-3 pl-[26px]">
+                      <div className="mt-3 ps-[26px]">
                         <div
                           className={`rounded-[11px] px-3 py-2.5 text-xs ${isSelected ? 'bg-card/75' : 'bg-muted/45'}`}
                         >

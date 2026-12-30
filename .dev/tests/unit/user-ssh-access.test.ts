@@ -156,9 +156,34 @@ describe('ssh argv and spawn env', () => {
   });
 
   test('alias hosts connect via the account config alias', () => {
-    const args = sshArgs(sshHost({ sshAlias: 'box', identityFile: '/etc/passwd' }));
-    expect(args.at(-1)).toBe('box');
-    expect(args).not.toContain('-i');
+    const dirs = userSshDir('user-a');
+    expect(sshArgs(sshHost({ sshAlias: 'box', identityFile: '/etc/passwd' }))).toEqual([
+      '-F',
+      dirs.config,
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'ConnectTimeout=10',
+      '-o',
+      'StrictHostKeyChecking=accept-new',
+      '-o',
+      `UserKnownHostsFile=${dirs.knownHosts}`,
+      '-o',
+      'GlobalKnownHostsFile=/dev/null',
+      '-o',
+      'ProxyCommand=none',
+      '-o',
+      'PermitLocalCommand=no',
+      '-o',
+      'KnownHostsCommand=none',
+      '-o',
+      'GSSAPIAuthentication=no',
+      '-o',
+      'HostbasedAuthentication=no',
+      '-o',
+      'ForwardX11=no',
+      'box',
+    ]);
   });
 
   test('credential BatchMode override wins; ownerless and escaping identity refuse', () => {

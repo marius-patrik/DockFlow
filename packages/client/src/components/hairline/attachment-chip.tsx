@@ -154,7 +154,7 @@ export function AttachmentChip({
 
   return (
     <div
-      className={`group relative inline-flex h-12 max-w-[260px] items-center gap-2.5 rounded-xl border bg-background pl-1.5 pr-3 animate-[ui-fade-up_260ms_cubic-bezier(0.23,1,0.32,1)_both] motion-reduce:animate-none ${
+      className={`group relative inline-flex h-12 max-w-[260px] items-center gap-2.5 rounded-xl border bg-background ps-1.5 pe-3 animate-[ui-fade-up_260ms_cubic-bezier(0.23,1,0.32,1)_both] motion-reduce:animate-none ${
         failed ? 'border-red-500/40' : 'border-border'
       } ${className}`}
       {...props}
@@ -249,7 +249,7 @@ export function AttachmentChip({
           type="button"
           aria-label={`Remove ${name}`}
           onClick={onRemove}
-          className={`cursor-pointer absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${FOCUS}`}
+          className={`cursor-pointer absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${FOCUS}`}
         >
           <X className="size-3" />
         </button>

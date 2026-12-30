@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Web-client protocol handler (PLAN row 50): where the browser allows
  * it, register `web+dockflow:` links to open this client on the
@@ -24,14 +25,24 @@ export function registerWebProtocolHandler(
   let url: URL;
   try {
     url = new URL(origin);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse protocol-handler origin',
+      error,
+      'an unparseable origin is reported to the caller as refused',
+    );
     return 'refused';
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return 'refused';
   try {
     navigatorLike.registerProtocolHandler('web+dockflow', `${url.origin}/?deepLink=%s`);
     return 'registered';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'register web protocol handler',
+      error,
+      'browser refusal is reported to the caller as refused; HTTPS links keep working',
+    );
     return 'refused';
   }
 }

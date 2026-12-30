@@ -6,6 +6,7 @@ import {
   performanceEstimate,
   type WorkspaceState,
 } from '@dockflow/client/lib/image-workspace';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /**
  * Slice 12 server side: per-account workspace + preferences state
@@ -58,7 +59,12 @@ export async function performanceReadout(
   let scratchDiskBytes = 0;
   try {
     scratchDiskBytes = (await stat(dirFor(userId))).size;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'performance readout in image workspace',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     scratchDiskBytes = 0;
   }
   return {

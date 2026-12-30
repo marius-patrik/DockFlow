@@ -7,6 +7,8 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   MUSIC_PERFORMANCE_BUDGETS,
   parseScanCheckpoint,
@@ -44,7 +46,12 @@ export function MusicPerformanceView() {
     (() => {
       try {
         return JSON.parse(readScopedMirror(CHECKPOINT_KEY) ?? 'null');
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'read music scan checkpoint',
+          error,
+          'an unreadable scan checkpoint reads as none',
+        );
         return null;
       }
     })(),
@@ -106,7 +113,10 @@ export function MusicPerformanceView() {
       });
       setScanState((state) => (state ? { ...state, running: false } : state));
     }
-    void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+    fireAndForget(
+      'invalidate music library queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+    );
   };
 
   const budgets = catalogue.data?.budgets ?? MUSIC_PERFORMANCE_BUDGETS;
@@ -195,9 +205,12 @@ export function MusicPerformanceView() {
           onClick={() =>
             clearCache.mutate(undefined, {
               onSuccess: () => {
-                void queryClient.invalidateQueries({
-                  queryKey: trpc.music.artworkCacheStats.queryKey(),
-                });
+                fireAndForget(
+                  'invalidate music artwork cache stats queries',
+                  queryClient.invalidateQueries({
+                    queryKey: trpc.music.artworkCacheStats.queryKey(),
+                  }),
+                );
                 toast.add({ type: 'success', title: t('music.perfArtworkCleared') });
               },
               onError: (error) => toast.add({ type: 'error', title: error.message }),

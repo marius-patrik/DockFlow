@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { BUILDING_BLOCKS } from '@/lib/document/insert-text';
 import {
   extractPrintStyles,
@@ -31,7 +32,12 @@ export const PRINT_SETTINGS_KEY = 'dockflow-document-printing';
 function loadSettings(): PrintSettings {
   try {
     return normalizePrintSettings(JSON.parse(readScopedMirror(PRINT_SETTINGS_KEY) ?? '{}'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document print settings',
+      error,
+      'unreadable print settings read as the defaults',
+    );
     return normalizePrintSettings(null);
   }
 }
@@ -42,7 +48,12 @@ function storedProperties(): Record<string, string> {
       metadata?: Record<string, string>;
     };
     return raw.metadata ?? {};
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document accessibility properties',
+      error,
+      'unreadable accessibility properties read as empty',
+    );
     return {};
   }
 }
@@ -100,7 +111,7 @@ function PrintSelect({
  * markup/hidden/background/update options, paper sources, booklet,
  * and a Backstage-style preview (page navigation, zoom, margins
  * ruler) driven by the printing engine plan. Contract:
- * .agents/notes/plans/document-printing.md.
+ * .agents/notes/requirements/document-printing.md.
  */
 export function DocumentPrintBar({
   editor,

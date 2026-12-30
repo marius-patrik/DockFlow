@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { parseHealthDatabase } from './parse-health-database';
 import type { RemoteServerEntry } from './remote-server-types';
 import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
@@ -48,7 +49,14 @@ export async function handshakeRemoteServer(
       signal: controller.signal,
       credentials: 'omit',
     });
-    const body: unknown = await response.json().catch(() => null);
+    const body: unknown = await response.json().catch((error) => {
+      ignoreCaughtError(
+        'parse remote handshake body',
+        error,
+        'a non-JSON health body reads as no version or database state',
+      );
+      return null;
+    });
     const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
     const database = parseHealthDatabase(record.database);
     const version =

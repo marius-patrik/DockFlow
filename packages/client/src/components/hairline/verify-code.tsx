@@ -302,7 +302,7 @@ export function VerifyCode({
                       status={send === 'pending' ? 'idle' : send}
                       labels={{ idle: 'Resend code', success: 'Sent', error: 'Try again' }}
                       onClick={resend}
-                      className="-ml-2"
+                      className="-ms-2"
                     />
                   </span>
                 </span>

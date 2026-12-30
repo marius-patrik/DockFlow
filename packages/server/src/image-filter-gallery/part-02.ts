@@ -1,4 +1,5 @@
 /** Part 2 of 2 — split from ../image-filter-gallery.ts; entry re-exports all parts. */
+import { clonePixels, type PixelData, quantizer } from '../image-depth';
 import type { FilterParams } from '../image-filters';
 import type { GalleryFilterId } from './part-01';
 import {
@@ -6,7 +7,6 @@ import {
   boxBlur,
   cellAverage,
   cellBorders,
-  clamp,
   clamp01,
   edgeField,
   embossGray,
@@ -23,12 +23,13 @@ import {
 } from './part-01';
 
 export function applyGalleryFilterRaw(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   filter: GalleryFilterId,
   p: FilterParams,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   const radius = p.radius ?? 4;
   const amount = p.amount ?? 1;
   const seed = p.seed ?? 7;
@@ -50,7 +51,7 @@ export function applyGalleryFilterRaw(
     case 'shape-blur': {
       // Diamond-aperture bokeh: average over a diamond neighbourhood.
       const r = Math.max(1, Math.round(radius));
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
           const acc = [0, 0, 0];
@@ -65,7 +66,7 @@ export function applyGalleryFilterRaw(
             }
           const i = (y * w + x) * 4;
           for (let c = 0; c < 3; c++)
-            out[i + c] = clamp(src[i + c]! * (1 - amount) + (acc[c]! / n) * amount);
+            out[i + c] = q(src[i + c]! * (1 - amount) + (acc[c]! / n) * amount);
         }
       return out;
     }
@@ -100,7 +101,7 @@ export function applyGalleryFilterRaw(
     case 'path-blur': {
       const dist = Math.max(2, Math.round(p.distance ?? 18));
       const base = ((p.angle ?? 20) * Math.PI) / 180;
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const px = [0, 0, 0, 0];
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -113,14 +114,14 @@ export function applyGalleryFilterRaw(
             for (let c = 0; c < 3; c++) acc[c]! += px[c]!;
           }
           const i = (y * w + x) * 4;
-          for (let c = 0; c < 3; c++) out[i + c] = clamp(acc[c]! / steps);
+          for (let c = 0; c < 3; c++) out[i + c] = q(acc[c]! / steps);
         }
       return out;
     }
     case 'spin-blur': {
       const spread = (amount * Math.PI) / 180;
       const maxR = Math.max(w, h) * 0.55;
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const px = [0, 0, 0, 0];
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -143,7 +144,7 @@ export function applyGalleryFilterRaw(
             for (let c = 0; c < 3; c++) acc[c]! += px[c]!;
           }
           const i = (y * w + x) * 4;
-          for (let c = 0; c < 3; c++) out[i + c] = clamp(acc[c]! / steps);
+          for (let c = 0; c < 3; c++) out[i + c] = q(acc[c]! / steps);
         }
       return out;
     }
@@ -188,7 +189,7 @@ export function applyGalleryFilterRaw(
           const sin = Math.sin(angles[c]!);
           const u = ((((x * cos + y * sin) % cell) + cell) % cell) - cell / 2;
           const vv = ((((-x * sin + y * cos) % cell) + cell) % cell) - cell / 2;
-          const dotR = (cell / 2) * Math.sqrt(1 - v / 255) * amount;
+          const dotR = (cell / 2) * Math.sqrt(Math.max(0, 1 - v / 255)) * amount;
           return Math.hypot(u, vv) < dotR ? 40 : 245;
         }) as [number, number, number];
       });
@@ -220,9 +221,9 @@ export function applyGalleryFilterRaw(
           Math.max(0.02, 1 - v) * (0.55 + 0.45 * Math.sin(Math.min(1, Math.max(0, v)) * Math.PI));
         const inside = v > -0.05 && v < 1.05 ? clamp01(1 - Math.abs(u + sway) / widthAt) : 0;
         const heat = inside * (1 - Math.max(0, v) * 0.75) * amount;
-        const fr = clamp(heat * 510);
-        const fg = clamp(heat * heat * 420);
-        const fb = clamp(Math.max(0, heat - 0.75) * 600);
+        const fr = q(heat * 510);
+        const fg = q(heat * heat * 420);
+        const fb = q(Math.max(0, heat - 0.75) * 600);
         return [Math.max(r, fr), Math.max(g, fg), Math.max(b, fb)];
       });
     }
@@ -239,7 +240,7 @@ export function applyGalleryFilterRaw(
       });
     }
     case 'tree': {
-      const out = Buffer.from(src);
+      const out = clonePixels(src);
       const rand = rng(seed);
       const drawDisc = (
         x: number,
@@ -254,7 +255,7 @@ export function applyGalleryFilterRaw(
             if (Math.hypot(xx - x, yy - y) > rad) continue;
             const i = (yy * w + xx) * 4;
             for (let c = 0; c < 3; c++)
-              out[i + c] = clamp(out[i + c]! * (1 - alpha) + (col[c] ?? 0) * alpha);
+              out[i + c] = q(out[i + c]! * (1 - alpha) + (col[c] ?? 0) * alpha);
           }
       };
       const branch = (
@@ -376,7 +377,7 @@ export function applyGalleryFilterRaw(
       const blurred = boxBlur(src, w, h, 1);
       return mapPixels(blurred, w, h, (r, g, b) => {
         const n = (rand() * 2 - 1) * 42 * amount;
-        const curve = (v: number) => clamp(((v / 255 - 0.5) * 1.12 + 0.5) * 255 + n);
+        const curve = (v: number) => q(((v / 255 - 0.5) * 1.12 + 0.5) * 255 + n);
         return [curve(r), curve(g), curve(b)];
       });
     }
@@ -582,7 +583,7 @@ export function applyGalleryFilterRaw(
         const l = lum(r, g, b) / 255;
         const u = (x % cell) - cell / 2;
         const v = (y % cell) - cell / 2;
-        const dotR = (cell / 2) * Math.sqrt(1 - l) * amount;
+        const dotR = (cell / 2) * Math.sqrt(Math.max(0, 1 - l)) * amount;
         const out = Math.hypot(u, v) < dotR ? 30 : 245;
         return [out, out, out];
       });

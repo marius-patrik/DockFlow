@@ -325,8 +325,8 @@ function SteppedRailList({ items, activeId, showTrail, reduced, onJump }: Steppe
                 type="button"
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => onJump(item.id)}
-                className={`block w-full cursor-pointer rounded-[8px] py-1.5 pr-2 text-left text-[13px] leading-5 transition-colors duration-150 ${
-                  isNested ? 'pl-6' : 'pl-4'
+                className={`block w-full cursor-pointer rounded-[8px] py-1.5 pe-2 text-start text-[13px] leading-5 transition-colors duration-150 ${
+                  isNested ? 'ps-6' : 'ps-4'
                 } ${
                   isActive
                     ? 'font-medium text-foreground'

@@ -1,4 +1,5 @@
 import { Database } from 'bun:sqlite';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { countSqlStatements } from '../sql/count-sql-statements';
 import { stripSqlStringsAndComments } from '../sql/strip-sql-strings-and-comments';
@@ -119,7 +120,8 @@ export class SqliteDriver implements Driver {
             `select count(*) as total from ${quoteSqlite(row.name)}`,
           );
           rowEstimate = Number(counted[0]?.total ?? 0);
-        } catch {
+        } catch (error) {
+          ignoreCaughtError('tables in sqlite driver', error, 'row estimate is optional metadata');
           rowEstimate = 0;
         }
       }

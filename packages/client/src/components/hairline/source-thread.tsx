@@ -1072,7 +1072,7 @@ export function SourceThread({
       >
         <div
           ref={answerColRef}
-          className="relative min-w-0 pr-7 @[44rem]:pr-0"
+          className="relative min-w-0 pe-7 @[44rem]:pe-0"
           onClick={onAnswerClick}
           onPointerMove={onAnswerMove}
           onPointerLeave={() => engineRef.current?.setHover(-1)}
@@ -1085,7 +1085,7 @@ export function SourceThread({
           aria-label={sourceTitle}
           className="relative flex min-w-0 flex-col overflow-clip rounded-[16px] border border-border bg-card text-card-foreground @[44rem]:min-h-[340px]"
         >
-          <header className="flex h-10 shrink-0 items-center gap-2.5 border-b border-border pl-3.5 pr-7 @[44rem]:pr-3">
+          <header className="flex h-10 shrink-0 items-center gap-2.5 border-b border-border ps-3.5 pe-7 @[44rem]:pe-3">
             <DocGlyph />
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium tracking-[-0.01em] text-foreground">
               {sourceTitle}
@@ -1117,13 +1117,13 @@ export function SourceThread({
               role="region"
               tabIndex={0}
               aria-label={`${sourceTitle}, text`}
-              className={`absolute inset-0 overflow-y-auto overscroll-contain py-4 pl-4 pr-8 outline-none [mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%_-_18px),transparent)] [scrollbar-width:none] @[44rem]:pl-5 @[44rem]:pr-5 [&::-webkit-scrollbar]:hidden`}
+              className={`absolute inset-0 overflow-y-auto overscroll-contain py-4 ps-4 pe-8 outline-none [mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%_-_18px),transparent)] [scrollbar-width:none] @[44rem]:ps-5 @[44rem]:pe-5 [&::-webkit-scrollbar]:hidden`}
             >
               <div ref={sourceRef}>{source}</div>
             </div>
           </div>
 
-          <footer className="flex h-10 shrink-0 items-center gap-2 border-t border-border pl-3.5 pr-2 text-[12.5px]">
+          <footer className="flex h-10 shrink-0 items-center gap-2 border-t border-border ps-3.5 pe-2 text-[12.5px]">
             <div className="min-w-0 flex-1 self-stretch">
               <SwapLine id={verdictId} reduced={reduced}>
                 {verdict}
@@ -1134,7 +1134,7 @@ export function SourceThread({
                 type="button"
                 onClick={() => active != null && select(active, (cursor + 1) % passages)}
                 aria-label={`Next passage (${(cursor % passages) + 1} of ${passages})`}
-                className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full pl-2.5 pr-1.5 text-[12px] font-medium tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full ps-2.5 pe-1.5 text-[12px] font-medium tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
               >
                 <span aria-hidden="true">
                   <NumberRoll value={(cursor % passages) + 1} /> of {passages}

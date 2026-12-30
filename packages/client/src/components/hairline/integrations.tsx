@@ -270,7 +270,7 @@ const Row = React.memo(function Row({
                   className={`flex shrink-0 items-center rounded-full shadow-[inset_0_0_0_1px_var(--border)] transition-all duration-300 ${
                     askingDisconnect
                       ? 'size-7 justify-center p-0'
-                      : 'max-w-[5.5rem] gap-1.5 py-1 pr-2 pl-1 text-[12px] @xs:max-w-[7.5rem] @xs:pr-2.5 @sm:max-w-[11rem] @md:max-w-[14rem]'
+                      : 'max-w-[5.5rem] gap-1.5 py-1 pe-2 ps-1 text-[12px] @xs:max-w-[7.5rem] @xs:pe-2.5 @sm:max-w-[11rem] @md:max-w-[14rem]'
                   }`}
                 >
                   <Avatar account={account} />
@@ -325,8 +325,8 @@ const Row = React.memo(function Row({
       </div>
 
       <Fold open={connected && Boolean(item.scopes?.length || account?.detail)} reduced={reduced}>
-        <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3 pl-16 text-[11.5px] text-muted-foreground @md:px-5 @md:pl-[4.25rem]">
-          {account?.detail && <span className="mr-1">{account.detail}</span>}
+        <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3 ps-16 text-[11.5px] text-muted-foreground @md:px-5 @md:ps-[4.25rem]">
+          {account?.detail && <span className="me-1">{account.detail}</span>}
           {item.scopes?.map((s) => (
             <span
               key={s}
@@ -502,7 +502,7 @@ export function Integrations({
               ))}
             </div>
           )}
-          <label className="flex h-7 w-full items-center gap-1.5 rounded-full px-2.5 shadow-[inset_0_0_0_1px_var(--border)] transition-shadow focus-within:shadow-[inset_0_0_0_1px_var(--ring)] @sm:ml-auto @sm:w-auto @sm:min-w-[9rem] @sm:flex-1 @lg:max-w-[14rem]">
+          <label className="flex h-7 w-full items-center gap-1.5 rounded-full px-2.5 shadow-[inset_0_0_0_1px_var(--border)] transition-shadow focus-within:shadow-[inset_0_0_0_1px_var(--ring)] @sm:ms-auto @sm:w-auto @sm:min-w-[9rem] @sm:flex-1 @lg:max-w-[14rem]">
             <Search
               className="size-3.5 shrink-0 text-muted-foreground"
               strokeWidth={1.75}

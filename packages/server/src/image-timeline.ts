@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import {
   type AnimationFrame,
   type DataSet,
-  gifDisposalPlan,
   type ImageTimeline,
   type ImageVariable,
   keyframeValueAt,
@@ -153,7 +152,6 @@ export async function exportAnimatedGif(
       effort: 7,
     })
     .toBuffer();
-  void gifDisposalPlan(frames);
   return joined;
 }
 

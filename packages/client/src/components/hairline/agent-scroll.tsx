@@ -231,7 +231,7 @@ export function AgentScroll({
             }}
           >
             <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
-              <span className="flex shrink-0 items-center gap-1.5 pl-1 pr-1.5">
+              <span className="flex shrink-0 items-center gap-1.5 ps-1 pe-1.5">
                 <span className="relative flex size-1.5">
                   <span
                     className={`absolute inset-0 rounded-full bg-primary motion-reduce:animate-none ${streaming ? 'animate-[ui-ping_1.4s_cubic-bezier(0,0,0.2,1)_infinite]' : 'opacity-0'}`}

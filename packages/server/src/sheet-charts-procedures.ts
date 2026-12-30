@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
- * Insert > Charts procedures (slice 18, .agents/notes/plans/sheet-charts.md),
+ * Insert > Charts procedures (slice 18, .agents/notes/requirements/sheet-charts.md),
  * spread into the sheet router; auto-project as MCP tools. Chart
  * computation runs here on the server; the panel only renders.
  */

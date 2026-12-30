@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentShape,
   normalizeDocumentShape,
@@ -12,7 +13,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * the normalised DocumentShape model; the node view renders the pure
  * engine's SVG at real cm size with rotation/flips, and HTML carries
  * `data-document-shape` JSON so export agrees with the editor.
- * Contract: .agents/notes/plans/document-shapes-icons.md.
+ * Contract: .agents/notes/requirements/document-shapes-icons.md.
  */
 export const DocumentShapeNode = Node.create({
   name: 'documentShape',
@@ -30,7 +31,12 @@ export const DocumentShapeNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeDocumentShape(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document shape attribute',
+              error,
+              'a malformed shape attribute reads as no shape',
+            );
             return null;
           }
         },

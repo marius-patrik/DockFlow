@@ -1,4 +1,5 @@
 /** Video panel view (split from ../VideoPanel.tsx). */
+
 import { FolderOpen, Link2 } from 'lucide-react';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { VideoSnapshotSection } from '@/components/video/VideoSnapshotSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getSettingsValues } from '@/lib/settings';
 import { fadeInFactor, fadeOutFactor, resolveAudioPrefs } from '@/lib/video-audio';
 import { displayStyle } from '@/lib/video-display';
@@ -260,7 +262,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
               onPlayRecent={(item) =>
                 item.kind === 'url'
                   ? void openNetworkUrl(item.target)
-                  : void playTargets([item.target], openWith)
+                  : fireAndForget('play video targets', playTargets([item.target], openWith))
               }
             />
           }

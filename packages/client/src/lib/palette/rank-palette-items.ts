@@ -1,5 +1,6 @@
+import { frecencyBoost } from './frecency-boost';
 import { fuzzyScore } from './fuzzy-score';
-import { frecencyBoost, type PaletteUsage } from './palette-usage';
+import type { PaletteUsage } from './palette-usage';
 
 /**
  * Command-palette ranking (UX §2): fuzzy subsequence score plus the

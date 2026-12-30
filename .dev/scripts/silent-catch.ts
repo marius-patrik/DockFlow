@@ -1,5 +1,5 @@
 /**
- * Silent-catch / fire-and-forget scanner + gate (PLAN row 41, issue #206).
+ * Silent-catch / fire-and-forget scanner + gate (issue #206).
  *
  * A failure may be recovered from locally, but it is never silent: it is
  * either surfaced (reportCaughtError / console.* / a log/report/capture
@@ -22,11 +22,10 @@
  * catch blocks (clearTimeout, delete from a pending map, …) are
  * handling, not silence, and are not findings.
  *
- * Gate: GATED_SCOPES lists the scopes already triaged to zero; verify
- * runs `--gate`, which fails on any finding inside a gated scope and
- * reports the measured remainder across all of packages/. Each triage
- * tranche adds its scope here in the same change — the gated set only
- * grows, and there is no baseline count to pin.
+ * Gate: GATED_SCOPES covers every package source tree, triaged to
+ * zero; verify runs `--gate`, which fails on any finding inside a
+ * gated scope. There is no baseline count to pin — a new silent
+ * catch anywhere in packages/ fails the gate.
  *
  * The scan is a small tokenizer (strings, comments, template literals
  * and regex literals are single tokens) plus brace matching, so sites
@@ -52,13 +51,9 @@ export interface SilentCatchFinding {
 
 /** Scopes triaged to zero findings; the gate enforces exactly these. */
 export const GATED_SCOPES: string[] = [
-  'packages/client/src/lib/account-mirror/',
-  'packages/client/src/lib/agent-attachments/',
-  'packages/client/src/lib/agent-drafts/',
-  'packages/client/src/lib/caught-error/',
-  'packages/client/src/lib/clipboard/',
-  'packages/client/src/lib/document/',
-  'packages/client/src/lib/palette/',
+  'packages/client/src/',
+  'packages/lib/src/',
+  'packages/server/src/',
 ];
 
 const EXCLUDED = [

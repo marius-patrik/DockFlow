@@ -439,13 +439,13 @@ export function ActionReceipts({
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen((o) => !o)}
-          className="cursor-pointer group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="cursor-pointer group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <span aria-hidden="true" className="flex shrink-0 items-center">
             {actions.slice(0, 3).map((a, i) => (
               <span
                 key={a.id}
-                className={`flex size-6 items-center justify-center rounded-full ring-2 ring-background [&_svg]:size-3.5 [&_svg]:stroke-[1.8] ${i ? '-ml-2' : ''} ${
+                className={`flex size-6 items-center justify-center rounded-full ring-2 ring-background [&_svg]:size-3.5 [&_svg]:stroke-[1.8] ${i ? '-ms-2' : ''} ${
                   a.status === 'failed'
                     ? 'bg-red-500/10 text-red-600 dark:text-red-400'
                     : 'bg-muted text-muted-foreground'
@@ -524,7 +524,7 @@ export function ActionReceipts({
         }}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="ml-3 border-l border-border pl-[18px]">{lines}</div>
+          <div className="ms-3 border-s border-border ps-[18px]">{lines}</div>
         </div>
       </div>
     </div>

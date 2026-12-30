@@ -1,11 +1,12 @@
 import { Table } from '@tiptap/extension-table';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { arrangeCssStyle, isDefaultArrange, normalizeObjectArrange } from '@/lib/document/arrange';
 
 /**
  * Table node with the shared Arrange state (Word parity §6): wrap,
  * align and z-order apply to tables through the same engine as every
  * other object; column geometry stays with the Table bar.
- * Contract: .agents/notes/plans/document-arrange.md.
+ * Contract: .agents/notes/requirements/document-arrange.md.
  */
 export const ArrangeTable = Table.extend({
   addAttributes() {
@@ -19,7 +20,12 @@ export const ArrangeTable = Table.extend({
           try {
             const arrange = normalizeObjectArrange(JSON.parse(raw));
             return isDefaultArrange(arrange) ? null : arrange;
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document table arrange attribute',
+              error,
+              'a malformed arrange attribute reads as the default arrange',
+            );
             return null;
           }
         },

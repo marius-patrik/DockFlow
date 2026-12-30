@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { type ResumableAudioContext, resumeAudioContext } from '@/lib/resume-audio-context';
+import { tsStructure } from '../../scripts/ts-structure';
 
 function fakeContext(state: AudioContextState, reject = false) {
   const context: ResumableAudioContext & { resumes: number } = {
@@ -40,15 +41,18 @@ describe('resumeAudioContext', () => {
   });
 
   test('music wiring: guarded resume, closed graph dropped, deferred close', () => {
-    const read = (file: string) => readFileSync(path.join(process.cwd(), file), 'utf8');
-    const playback = read('packages/client/src/panels/MusicPanel/use-music-panel-playback.tsx');
-    expect(playback).toContain('resumeAudioContext(graphRef.current?.ctx)');
-    const core = read('packages/client/src/panels/MusicPanel/use-music-panel-core.tsx');
-    expect(core).toContain("graphRef.current?.ctx.state === 'closed'");
-    const shell = read('packages/client/src/panels/MusicPanel/use-music-panel-shell.tsx');
+    const structure = (file: string) =>
+      tsStructure(readFileSync(path.join(process.cwd(), file), 'utf8'));
+    const playback = structure(
+      'packages/client/src/panels/MusicPanel/use-music-panel-playback.tsx',
+    );
+    expect(playback.callArgs).toContain('resumeAudioContext(graphRef.current?.ctx)');
+    const core = structure('packages/client/src/panels/MusicPanel/use-music-panel-core.tsx');
+    expect(core.comparisons).toContain("graphRef.current?.ctx.state === 'closed'");
+    const shell = structure('packages/client/src/panels/MusicPanel/use-music-panel-shell.tsx');
     // StrictMode remount cancels the pending close instead of
     // closing the live graph the media element is bound to.
-    expect(shell).toContain('pendingGraphCloseRef');
-    expect(shell).toContain('clearTimeout(pendingGraphCloseRef.current)');
+    expect(shell.identifiers).toContain('pendingGraphCloseRef');
+    expect(shell.callArgs).toContain('clearTimeout(pendingGraphCloseRef.current)');
   });
 });

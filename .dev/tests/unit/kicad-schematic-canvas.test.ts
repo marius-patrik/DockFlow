@@ -84,7 +84,7 @@ describe('kicad schematic canvas (slice 42)', () => {
     expect(gridStepMm(-5, 'mm')).toBe(1.27);
     const grid = visibleGrid(view, viewport, 1.27);
     expect(grid.stepMm).toBe(1.27);
-    expect(grid.xs.length).toBeGreaterThan(100);
+    expect(grid.xs.length).toBe(157);
     expect(
       grid.xs.every((line) => Math.abs(line.at / 1.27 - Math.round(line.at / 1.27)) < 1e-9),
     ).toBe(true);
@@ -125,7 +125,7 @@ describe('kicad schematic canvas (slice 42)', () => {
   test('rulers: nice steps, labels on majors, minors between', () => {
     const ticks = rulerTicks(view, viewport, 'x');
     const majors = ticks.filter((tick) => tick.major);
-    expect(majors.length).toBeGreaterThan(3);
+    expect(majors.length).toBe(10);
     expect(majors.every((tick) => tick.label !== '')).toBe(true);
     expect(ticks.filter((tick) => !tick.major).every((tick) => tick.label === '')).toBe(true);
     const step = majors[1]!.at - majors[0]!.at;

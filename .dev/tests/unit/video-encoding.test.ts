@@ -32,7 +32,39 @@ describe('video encoding matrix §35', () => {
       'mjpeg',
       'prores_ks',
     ]);
-    for (const enc of VIDEO_ENCODERS.slice(0, 3)) expect(enc.presets.length).toBeGreaterThan(9);
+    expect(VIDEO_ENCODERS.slice(0, 3).map((enc) => [enc.id, enc.presets])).toEqual([
+      [
+        'x264',
+        [
+          'ultrafast',
+          'superfast',
+          'veryfast',
+          'faster',
+          'fast',
+          'medium',
+          'slow',
+          'slower',
+          'veryslow',
+          'placebo',
+        ],
+      ],
+      [
+        'x265',
+        [
+          'ultrafast',
+          'superfast',
+          'veryfast',
+          'faster',
+          'fast',
+          'medium',
+          'slow',
+          'slower',
+          'veryslow',
+          'placebo',
+        ],
+      ],
+      ['svt-av1', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13']],
+    ]);
   });
   test('CBR shaping + GOP/B-frames/tune/profile/level', () => {
     const args = buildEncodingArgs({

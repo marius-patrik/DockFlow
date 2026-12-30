@@ -36,9 +36,10 @@ import { TENANT_AUDIT_CHECKS } from './tenant-uniques-audit';
  * then validated before the old single-column FK drops (the invariant
  * never has a gap, and a replay after completion is a no-op), and
  * re-keyed uniques are created before the owner-scoped index drops.
- * Blocked children (no `workspace_id` column yet, see
- * `tenant-uniques.ts`) are excluded; their parents still get
- * `UNIQUE(workspace_id, id)` here so that phase is mechanical.
+ * The one blocked child (`outbox_deliveries`, MATCH semantics
+ * undecided — see `tenant-uniques.ts`) is excluded; every other
+ * candidate, including the parent-derived children from the row 9
+ * expand phase, swaps here.
  * PostgreSQL 15+ is asserted: `NULLS NOT DISTINCT` (live sibling
  * names, root parent is null) and `ON DELETE SET NULL (track_id)`
  * need it; the fleet runs postgres:17.

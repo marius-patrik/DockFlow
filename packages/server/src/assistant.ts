@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { user } from '@dockflow/client/db/auth-schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { asc } from 'drizzle-orm';
 import { z } from 'zod';
@@ -84,7 +85,12 @@ export async function accountRoleFor(candidate: { id: string; email: string }) {
       role: 'member',
     };
     return effectiveAccountRole(self, accounts, configuredOwnerEmail());
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'self in assistant',
+      error,
+      'optional status query; the fallback reports unknown',
+    );
     return 'member' as const;
   }
 }
@@ -147,7 +153,12 @@ async function readJsonFile(file: string): Promise<Record<string, unknown> | nul
   try {
     const parsed: unknown = JSON.parse(await readFile(file, 'utf8'));
     return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read json file in assistant',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }
@@ -156,7 +167,12 @@ async function exists(file: string): Promise<boolean> {
   try {
     await readFile(file);
     return true;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'exists in assistant',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return false;
   }
 }
@@ -189,8 +205,22 @@ export async function pollAssistantMessage(id: string): Promise<AssistantPollRes
   if (status === 'done' || status === 'error') {
     // Archive both sides; ignore failures (already moved, races, ...).
     await mkdir(dirs.processed, { recursive: true }).catch(() => {});
-    await rename(inboxFile, path.join(dirs.processed, `${id}.inbox.json`)).catch(() => {});
-    await rename(outboxFile, processedOutbox).catch(() => {});
+    await rename(inboxFile, path.join(dirs.processed, `${id}.inbox.json`)).catch(
+      (error: unknown) => {
+        ignoreCaughtError(
+          'poll assistant message in assistant',
+          error,
+          'best-effort filesystem bookkeeping; the primary outcome stands',
+        );
+      },
+    );
+    await rename(outboxFile, processedOutbox).catch((error: unknown) => {
+      ignoreCaughtError(
+        'poll assistant message in assistant',
+        error,
+        'best-effort filesystem bookkeeping; the primary outcome stands',
+      );
+    });
   }
 
   return text === undefined ? { status } : { status, text };

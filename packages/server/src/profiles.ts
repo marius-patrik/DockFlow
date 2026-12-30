@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { parseYaml } from '@/lib/parse-yaml';
@@ -84,11 +85,16 @@ export const profilesRouter = t.router({
       const base = userDir(ctx.session.user.id);
       await mkdir(path.dirname(base), { recursive: true, mode: 0o700 });
       await writeFile(path.join(path.dirname(base), '.gitignore'), '*\n', { flag: 'wx' }).catch(
-        () => {},
+        (error: unknown) => {
+          ignoreCaughtError('sync in profiles', error, 'create-only guard file may already exist');
+        },
       );
       await mkdir(base, { recursive: true, mode: 0o700 });
       const keep = new Set(input.profiles.map((profile) => profile.manifest.id));
-      for (const entry of await readdir(base).catch(() => [])) {
+      for (const entry of await readdir(base).catch((error: unknown) => {
+        ignoreCaughtError('sync in profiles', error, 'create-only guard file may already exist');
+        return [];
+      })) {
         if (!keep.has(entry)) await rm(path.join(base, entry), { recursive: true, force: true });
       }
       for (const profile of input.profiles) await writeProfileFolder(base, profile);
@@ -98,7 +104,14 @@ export const profilesRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
     const base = userDir(ctx.session.user.id);
     const profiles: unknown[] = [];
-    for (const entry of await readdir(base).catch(() => [])) {
+    for (const entry of await readdir(base).catch((error: unknown) => {
+      ignoreCaughtError(
+        'list in profiles',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [];
+    })) {
       try {
         const manifest = parseYaml(
           await readFile(path.join(base, entry, 'profile.yaml'), 'utf8').catch(() =>

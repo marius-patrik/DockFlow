@@ -102,7 +102,7 @@ describe('illustrator 3D effects (slice 9)', () => {
 
   test('revolve sweep, inflate rings, rotate plane, presets, clamping', () => {
     const revolve = evaluateThreeD(rect, defaultEffect('3d-revolve') as never);
-    expect(revolve.length).toBeGreaterThan(50);
+    expect(revolve.length).toBe(192);
     const half = evaluateThreeD(rect, {
       ...defaultEffect('3d-revolve'),
       revolveAngle: 180,
@@ -123,7 +123,7 @@ describe('illustrator 3D effects (slice 9)', () => {
     const doc = docWithShape();
     doc.nodes[0]!.appearance.effects = [defaultEffect('3d-extrude')];
     const evaluated = evaluateDocument(doc);
-    expect(evaluated.length).toBeGreaterThan(4);
+    expect(evaluated.length).toBe(6);
     const expanded = expandAppearance(doc, ['n1']);
     expect(expanded.nodes.length).toBeGreaterThan(1);
     expect(expanded.nodes.every((n) => !(n.appearance.effects ?? []).length)).toBe(true);
@@ -136,7 +136,7 @@ describe('illustrator 3D effects (slice 9)', () => {
     ];
     const evaluated = evaluateDocument(doc);
     // Faces plus mapped symbol artwork.
-    expect(evaluated.length).toBeGreaterThan(6);
+    expect(evaluated.length).toBe(7);
   });
 });
 

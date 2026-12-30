@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { parsePodcastFeed } from './video-network';
 
 /**
@@ -117,7 +118,12 @@ function templateError(template: unknown, placeholder: string, label: string): s
   let url: URL;
   try {
     url = new URL(probe);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'validate extension url template',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return `${label} template is not a valid URL`;
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:')
@@ -326,7 +332,8 @@ export function matchExtensions(extensions: VideoExtension[], rawUrl: string): V
   let url: URL;
   try {
     url = new URL(rawUrl);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('match extensions', error, 'an unparseable URL is the invalid-input outcome');
     return [];
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return [];
@@ -346,7 +353,12 @@ function playableUrl(raw: string, baseUrl: string): string | null {
   try {
     const url = new URL(raw.trim(), baseUrl);
     return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'resolve playable url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
 }
@@ -355,7 +367,12 @@ function jsonItems(ext: VideoExtension, text: string, baseUrl: string): Resolved
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse extension playlist json',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return [];
   }
   let list: unknown = parsed;

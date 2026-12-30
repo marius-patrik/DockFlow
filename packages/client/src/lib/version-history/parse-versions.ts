@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { MAX_VERSIONS, type VersionEntry } from './version-history-types';
 
 /** Defensive parse of a stored version ring; junk entries drop. */
@@ -16,7 +17,12 @@ export function parseVersions(raw: string | null): VersionEntry[] {
           'payload' in (entry as VersionEntry),
       )
       .slice(0, MAX_VERSIONS);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse version history',
+      error,
+      'junk persisted versions read as an empty ring',
+    );
     return [];
   }
 }

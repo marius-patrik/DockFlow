@@ -441,7 +441,7 @@ export function HistoryScrub({
                   }`}
                 >
                   <span className="size-2 rounded-full border border-dashed border-foreground/65 bg-card" />
-                  <span className="w-px flex-1 border-l border-dashed border-foreground/45" />
+                  <span className="w-px flex-1 border-s border-dashed border-foreground/45" />
                 </div>
 
                 {/* Spring-driven vertical scrub needle */}
@@ -492,7 +492,7 @@ export function HistoryScrub({
                 >
                   <ChevronRight className="size-3.5" />
                 </button>
-                <span className="ml-1 tabular-nums">
+                <span className="ms-1 tabular-nums">
                   {activeIdx + 1} / {timeline.length}
                 </span>
               </div>
@@ -545,7 +545,7 @@ export function HistoryScrub({
                       </div>
                     ))}
                     {cumulative.revertedTitles.length > 4 ? (
-                      <div className="pl-5 text-[11px] text-muted-foreground/80">
+                      <div className="ps-5 text-[11px] text-muted-foreground/80">
                         +{cumulative.revertedTitles.length - 4} more checkpoints
                       </div>
                     ) : null}

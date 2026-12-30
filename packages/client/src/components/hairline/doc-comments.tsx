@@ -433,7 +433,7 @@ function Card({
           : `${first?.author.name ?? 'Comment'} on “${quote}”${replies ? `, ${replies} ${replies === 1 ? 'reply' : 'replies'}` : ''}`
       }
       onClick={() => thread && !active && actions.current.activate(thread.id)}
-      className={`overflow-clip rounded-[14px] bg-background text-left ${active ? '' : 'cursor-pointer'} ${FOCUS}`}
+      className={`overflow-clip rounded-[14px] bg-background text-start ${active ? '' : 'cursor-pointer'} ${FOCUS}`}
       style={{
         height: h ?? undefined,
         boxShadow: active
@@ -555,7 +555,7 @@ function Card({
                       e.stopPropagation();
                       actions.current.resolve(thread);
                     }}
-                    className={`-my-1 -mr-1 ml-auto flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS}`}
+                    className={`-my-1 -me-1 ms-auto flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS}`}
                   >
                     <Check className="size-3.5" strokeWidth={2} />
                   </button>
@@ -1199,7 +1199,7 @@ export function DocComments({
     >
       <div className={narrow ? '' : 'flex items-start gap-6'}>
         {/* The document, with the highlights drawn under it. */}
-        <div className={`relative min-w-0 flex-1 ${narrow ? 'pr-9' : ''}`}>
+        <div className={`relative min-w-0 flex-1 ${narrow ? 'pe-9' : ''}`}>
           <div
             ref={innerRef}
             className="relative"
@@ -1254,7 +1254,7 @@ export function DocComments({
                       e.stopPropagation();
                       setActive((a) => (a === f.id ? null : f.id));
                     }}
-                    className={`absolute -right-9 flex h-6 cursor-pointer items-center gap-1 rounded-full px-1.5 text-[11px] tabular-nums transition-colors ${openId === f.id ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'} ${FOCUS}`}
+                    className={`absolute -end-9 flex h-6 cursor-pointer items-center gap-1 rounded-full px-1.5 text-[11px] tabular-nums transition-colors ${openId === f.id ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'} ${FOCUS}`}
                     style={{ top: f.top - 2 }}
                   >
                     <MessageSquare className="size-3" strokeWidth={2} aria-hidden="true" />

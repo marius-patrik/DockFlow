@@ -14,14 +14,12 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-
 import { useSession } from '@/lib/auth-client';
 import {
   type BrushAsset,
   builtinBrushAssets,
   normalizeBrushAssets,
 } from '@/lib/blender/brush-assets';
-
 import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
@@ -37,6 +35,7 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 import { useTRPC } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
@@ -116,21 +115,24 @@ export function BlenderPanel() {
   // Open the most recent scene, or create the default scene on first run.
   useEffect(() => {
     if (!session || sceneId !== null || list.isPending) return;
-    void (async () => {
-      try {
-        const first = list.data?.[0];
-        const scene = first
-          ? await queryClient.fetchQuery(trpc.blender.get.queryOptions({ id: first.id }))
-          : await create.mutateAsync({});
-        setSceneId(scene.id);
-        setDocument(scene.document);
-        baseUpdatedAt.current = scene.updatedAt;
-        setSelectedId(scene.document.objects[0]?.id ?? null);
-        writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not open scene');
-      }
-    })();
+    fireAndForget(
+      'open blender scene',
+      (async () => {
+        try {
+          const first = list.data?.[0];
+          const scene = first
+            ? await queryClient.fetchQuery(trpc.blender.get.queryOptions({ id: first.id }))
+            : await create.mutateAsync({});
+          setSceneId(scene.id);
+          setDocument(scene.document);
+          baseUpdatedAt.current = scene.updatedAt;
+          setSelectedId(scene.document.objects[0]?.id ?? null);
+          writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
+        } catch (e) {
+          setError(e instanceof Error ? e.message : 'Could not open scene');
+        }
+      })(),
+    );
   }, [
     session,
     list.isPending,
@@ -206,11 +208,17 @@ export function BlenderPanel() {
     const asset: BrushAsset = paintMode
       ? { id: `asset:${crypto.randomUUID()}`, name, mode: paintMode, paintBrush }
       : { id: `asset:${crypto.randomUUID()}`, name, mode: 'sculpt', sculptBrush };
-    void runOperator(() => brushAssetSave.mutateAsync({ sceneId, asset }));
+    fireAndForget(
+      'run blender operator: brush asset save',
+      runOperator(() => brushAssetSave.mutateAsync({ sceneId, asset })),
+    );
   };
   const deleteBrushAsset = (assetId: string) => {
     if (sceneId === null) return;
-    void runOperator(() => brushAssetDelete.mutateAsync({ sceneId, assetId }));
+    fireAndForget(
+      'run blender operator: brush asset delete',
+      runOperator(() => brushAssetDelete.mutateAsync({ sceneId, assetId })),
+    );
   };
 
   const selectedMesh = selected ? displayMesh(selected) : null;
@@ -218,15 +226,18 @@ export function BlenderPanel() {
 
   const runMeshOperator = (operator: MeshOperator) => {
     if (sceneId === null || !selected) return;
-    void runOperator(async () => {
-      const result = await meshOperator.mutateAsync({
-        sceneId,
-        objectId: selected.id,
-        operator,
-      });
-      setEditSelection({ vertices: [], edges: [], faces: [] });
-      return result;
-    });
+    fireAndForget(
+      'run blender operator: mesh operator',
+      runOperator(async () => {
+        const result = await meshOperator.mutateAsync({
+          sceneId,
+          objectId: selected.id,
+          operator,
+        });
+        setEditSelection({ vertices: [], edges: [], faces: [] });
+        return result;
+      }),
+    );
   };
 
   const selectedEdges = (): Array<[number, number]> =>
@@ -336,22 +347,25 @@ export function BlenderPanel() {
     pointCloudPreset?: PointCloudPreset,
   ) => {
     if (sceneId === null) return;
-    void runOperator(async () => {
-      const result = await addObject.mutateAsync({
-        sceneId,
-        kind,
-        primitive,
-        curvePreset,
-        metaballPreset,
-        surfacePreset,
-        lightPreset,
-        emptyPreset,
-        volumePreset,
-        pointCloudPreset,
-      });
-      setSelectedId(result.object.id);
-      return result;
-    });
+    fireAndForget(
+      'run blender operator: add object',
+      runOperator(async () => {
+        const result = await addObject.mutateAsync({
+          sceneId,
+          kind,
+          primitive,
+          curvePreset,
+          metaballPreset,
+          surfacePreset,
+          lightPreset,
+          emptyPreset,
+          volumePreset,
+          pointCloudPreset,
+        });
+        setSelectedId(result.object.id);
+        return result;
+      }),
+    );
   };
 
   const exportScene = async () => {
@@ -377,8 +391,11 @@ export function BlenderPanel() {
     const buffer = new Uint8Array(await file.arrayBuffer());
     let binary = '';
     for (const byte of buffer) binary += String.fromCharCode(byte);
-    void runOperator(() =>
-      importGltf.mutateAsync({ sceneId, fileName: file.name, dataBase64: btoa(binary) }),
+    fireAndForget(
+      'run blender operator: import gltf',
+      runOperator(() =>
+        importGltf.mutateAsync({ sceneId, fileName: file.name, dataBase64: btoa(binary) }),
+      ),
     );
   };
 
@@ -599,40 +616,46 @@ export function BlenderPanel() {
         particleFrame={particleFrame}
         onSculptStroke={(points) => {
           if (sceneId === null || !selected) return;
-          void runOperator(() =>
-            paintMode
-              ? paintStroke.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  brush: paintBrush,
-                  points,
-                })
-              : sculptStroke.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  brush: sculptBrush,
-                  points,
-                }),
+          fireAndForget(
+            'run blender operator: paint stroke',
+            runOperator(() =>
+              paintMode
+                ? paintStroke.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    brush: paintBrush,
+                    points,
+                  })
+                : sculptStroke.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    brush: sculptBrush,
+                    points,
+                  }),
+            ),
           );
         }}
         onSculptLasso={(polygon, normal) => {
           if (sceneId === null || !selected) return;
-          void runOperator(() =>
-            sculptBrush.type === 'mask'
-              ? sculptMaskBy.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  operator: 'lasso',
-                  polygon,
-                  normal,
-                })
-              : sculptHide.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  operator: 'hideLasso',
-                  polygon,
-                  normal,
-                }),
+          fireAndForget(
+            'run blender operator: sculpt mask by',
+            runOperator(() =>
+              sculptBrush.type === 'mask'
+                ? sculptMaskBy.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator: 'lasso',
+                    polygon,
+                    normal,
+                  })
+                : sculptHide.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator: 'hideLasso',
+                    polygon,
+                    normal,
+                  }),
+            ),
           );
         }}
         knifeActive={editMode && knifeActive}

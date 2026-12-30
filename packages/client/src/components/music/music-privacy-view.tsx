@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -149,7 +150,10 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
                         files: result.filesRemoved,
                       }),
                     });
-                    void queryClient.invalidateQueries();
+                    fireAndForget(
+                      'invalidate all queries after music privacy deletion',
+                      queryClient.invalidateQueries(),
+                    );
                   },
                   onError: (error) => toast.add({ type: 'error', title: error.message }),
                 },

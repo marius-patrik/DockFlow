@@ -479,7 +479,7 @@ export function TokenBucket({
                 </p>
               )}
             </div>
-            <p className="relative h-5 shrink-0 text-right text-[12px] tabular-nums">
+            <p className="relative h-5 shrink-0 text-end text-[12px] tabular-nums">
               <span
                 className="block whitespace-nowrap text-muted-foreground transition-[opacity,filter,translate] duration-300"
                 style={{

@@ -102,7 +102,7 @@ function WorkflowNodeButton({
           onFocusNode(nodes[(index + offset + nodes.length) % nodes.length].id);
         }
       }}
-      className={`cursor-pointer absolute left-0 top-0 flex flex-col justify-between rounded-xl border bg-card px-3 py-2.5 text-left text-card-foreground transition-[border-color] duration-300 ${INTERACTION_FOCUS} ${
+      className={`cursor-pointer absolute left-0 top-0 flex flex-col justify-between rounded-xl border bg-card px-3 py-2.5 text-start text-card-foreground transition-[border-color] duration-300 ${INTERACTION_FOCUS} ${
         status === 'error'
           ? 'border-destructive/50'
           : selected || status === 'running'
@@ -233,7 +233,7 @@ export function WorkflowCanvas({
         </div>
         <div
           data-workflow-control
-          className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-xl border border-border bg-background p-1"
+          className="absolute bottom-3 start-3 flex items-center gap-0.5 rounded-xl border border-border bg-background p-1"
         >
           <button
             type="button"

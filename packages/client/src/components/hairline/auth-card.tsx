@@ -424,7 +424,7 @@ function Resend({
         }}
       >
         <span className="min-w-0 [clip-path:inset(-4px_0)]">
-          <span className="inline-flex items-baseline pl-[0.25em]">
+          <span className="inline-flex items-baseline ps-[0.25em]">
             <NumberRoll value={Math.floor(s / 60)} direction="down" />:
             <NumberRoll value={s % 60} format={{ minimumIntegerDigits: 2 }} direction="down" />
           </span>
@@ -738,7 +738,7 @@ export function AuthCard({
             Password
           </label>
           <div
-            className={`mt-1.5 flex h-10 items-center rounded-[12px] pr-1 transition-shadow ${error ? 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-red-500)_45%,transparent)]' : 'shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1px_var(--ring)]'}`}
+            className={`mt-1.5 flex h-10 items-center rounded-[12px] pe-1 transition-shadow ${error ? 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-red-500)_45%,transparent)]' : 'shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1px_var(--ring)]'}`}
           >
             <input
               ref={passwordRef}
@@ -1013,7 +1013,7 @@ export function AuthCard({
                     setPassword('');
                     go('email');
                   }}
-                  className={`mr-1 h-6 cursor-pointer rounded-full px-2 text-[12px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
+                  className={`me-1 h-6 cursor-pointer rounded-full px-2 text-[12px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
                 >
                   Change
                 </button>
@@ -1058,7 +1058,7 @@ function ForgotButton({ onForgot }: { onForgot: () => Promise<void> }) {
           setStatus('error');
         }
       }}
-      className={`-ml-2 h-7 cursor-pointer rounded-full px-2 text-[12px] font-medium transition-colors hover:bg-accent ${FOCUS} ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground hover:text-foreground'}`}
+      className={`-ms-2 h-7 cursor-pointer rounded-full px-2 text-[12px] font-medium transition-colors hover:bg-accent ${FOCUS} ${status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground hover:text-foreground'}`}
     >
       <TextMorph>
         {status === 'pending'

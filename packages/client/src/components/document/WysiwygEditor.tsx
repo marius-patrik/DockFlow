@@ -19,6 +19,7 @@ import {
   loadUserAutoText,
 } from '@/components/document/document-editing';
 import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import {
@@ -184,7 +185,12 @@ export function WysiwygEditor({
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(readScopedMirror(VIEW_SETTINGS_KEY) ?? '{}'));
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read document view settings',
+        error,
+        'unreadable view settings read as the defaults',
+      );
       return normalizeViewSettings({});
     }
   });
@@ -237,14 +243,24 @@ export function WysiwygEditor({
     try {
       const raw = JSON.parse(readScopedMirror('dockflow-document-recent-fonts') ?? '[]');
       return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string').slice(0, 5) : [];
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read document recent font families',
+        error,
+        'an unreadable recent-fonts list reads as empty',
+      );
       return [];
     }
   });
   const [zoom, setZoom] = useState(() => {
     try {
       return clampZoom(Number(readScopedMirror(ZOOM_STORAGE_KEY)) || 100);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read document zoom',
+        error,
+        'an unreadable saved zoom reads as 100 percent',
+      );
       return 100;
     }
   });

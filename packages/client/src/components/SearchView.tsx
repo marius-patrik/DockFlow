@@ -12,6 +12,8 @@ import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { openSearchEditor } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
@@ -30,7 +32,8 @@ function loadHistory(): string[] {
     return Array.isArray(parsed)
       ? parsed.filter((item): item is string => typeof item === 'string').slice(0, 20)
       : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('read search history', error, 'an unreadable search history reads as empty');
     return [];
   }
 }
@@ -190,7 +193,10 @@ export function SearchView() {
               files: result.files.length,
             }),
           });
-          void queryClient.invalidateQueries();
+          fireAndForget(
+            'invalidate all queries after search replace',
+            queryClient.invalidateQueries(),
+          );
         }
       },
       onError: (error) =>

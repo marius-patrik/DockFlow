@@ -5,6 +5,7 @@ import {
   capContextItems,
   makeContextItem,
 } from '@dockflow/client/lib/context-bus-core';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
 import { filterEnvFileDiffSections, gitForUser, runGit } from '../git';
@@ -71,7 +72,14 @@ export const captureContextProcedure = hostProcedure
       const prepared = await prepareContextItems(userId, [item]);
       return { items: prepared.items };
     }
-    const entries = await readdir(abs, { withFileTypes: true }).catch(() => []);
+    const entries = await readdir(abs, { withFileTypes: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'capture procedure',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [];
+    });
     const listing = entries
       .filter((entry) => entry.name !== 'node_modules' && entry.name !== '.git')
       .slice(0, 500)

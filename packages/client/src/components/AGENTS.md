@@ -11,5 +11,5 @@ Form follows function.
 - Base UI trigger wrappers overwrite `data-slot` (target `[data-sidebar="menu-button"]` etc.); variants are `data-horizontal:`, not `data-orientation`. cmdk selected state is `data-[selected=true]`.
 - Button-based cards/rows inherit `whitespace-nowrap shrink-0` — override `min-w-0 shrink whitespace-normal`; bare `grid` columns size to min-content, use `minmax(0,1fr)`.
 - Sidebar sizing: fixed elements intrinsic-height shrink-0, growing section flex-basis 0% + internal scroll; list rows min-w-0 + truncate. Derive file highlighting from active panel id, never the never-cleared `selectedFile`.
-- Vendor dirs (`hairline/`, `react-bits/`) are lint-exempt; edit them only for exact-optional widening / token colours.
+- Vendor dirs (`hairline/`, `react-bits/`) are lint-exempt; edit them only for exact-optional widening / token colours / RTL logical-property conversion (physical Tailwind utilities to `ms/me/ps/pe/start/end/text-start/border-s/e/rounded-s/e` where the mechanism mirrors; JS-geometry, physical side APIs and axis surfaces stay physical per the exact per-file allowances in `.dev/tests/unit/logical-properties-audit.test.ts`).
 - `animateOnHover` belongs to the AnimatedIcon wrapper only; never spread it into static lucide-react glyphs (DOM prop warning).

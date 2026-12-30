@@ -5,6 +5,7 @@
  * saved-replies API), and the issue-to-discussion body (GitHub exposes
  * no convert mutation, so conversion recreates + cross-links).
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface IssueReference {
   owner: string;
@@ -149,7 +150,12 @@ export function parseSavedReplies(raw: string | null): SavedReply[] {
         name: item.name.trim().slice(0, 80),
         body: item.body.slice(0, SAVED_REPLY_BODY_LIMIT),
       }));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse saved replies',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return [];
   }
 }

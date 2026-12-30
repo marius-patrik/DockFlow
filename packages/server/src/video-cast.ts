@@ -38,6 +38,7 @@ import {
   parseSsdpResponse,
   parseUpnpDeviceDescription,
 } from '@dockflow/client/lib/video-streaming';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -145,7 +146,14 @@ async function sinkFor(descriptionUrl: string): Promise<SinkProtocol[]> {
     CONNECTION_MANAGER_SERVICE,
     'GetProtocolInfo',
     {},
-  ).catch(() => '');
+  ).catch((error: unknown) => {
+    ignoreCaughtError(
+      'sink for in video cast',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
+    return '';
+  });
   return parseSinkProtocolInfo(xml);
 }
 
@@ -189,7 +197,14 @@ export const videoCastProcedures = {
       const devices = await Promise.all(
         unique.slice(0, 32).map(async (response) => {
           const kind = classifySsdpDevice(response.searchTarget, response.usn);
-          const device = await deviceFor(response.location as string).catch(() => null);
+          const device = await deviceFor(response.location as string).catch((error: unknown) => {
+            ignoreCaughtError(
+              'upnp discover in video cast',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+            return null;
+          });
           return {
             descriptionUrl: response.location as string,
             server: response.server,
@@ -365,14 +380,28 @@ export const videoCastProcedures = {
         ? parseTransportInfo(
             await soapCall(device.avTransportControlUrl, AV_TRANSPORT_SERVICE, 'GetTransportInfo', {
               InstanceID: 0,
-            }).catch(() => ''),
+            }).catch((error: unknown) => {
+              ignoreCaughtError(
+                'renderer control in video cast',
+                error,
+                'optional remote data; the fallback renders without it',
+              );
+              return '';
+            }),
           )
         : { state: null, status: null, speed: null };
       const position = device.avTransportControlUrl
         ? parsePositionInfo(
             await soapCall(device.avTransportControlUrl, AV_TRANSPORT_SERVICE, 'GetPositionInfo', {
               InstanceID: 0,
-            }).catch(() => ''),
+            }).catch((error: unknown) => {
+              ignoreCaughtError(
+                'renderer control in video cast',
+                error,
+                'optional remote data; the fallback renders without it',
+              );
+              return '';
+            }),
           )
         : { trackUri: null, durationSec: null, positionSec: null };
       const volume = device.renderingControlUrl
@@ -380,7 +409,14 @@ export const videoCastProcedures = {
             await soapCall(device.renderingControlUrl, RENDERING_CONTROL_SERVICE, 'GetVolume', {
               InstanceID: 0,
               Channel: 'Master',
-            }).catch(() => ''),
+            }).catch((error: unknown) => {
+              ignoreCaughtError(
+                'renderer control in video cast',
+                error,
+                'optional remote data; the fallback renders without it',
+              );
+              return '';
+            }),
             'CurrentVolume',
           )
         : null;
@@ -451,8 +487,25 @@ export async function handleDlnaRequest(request: Request): Promise<Response | nu
   }
 
   if (rest === 'content-directory' || rest === 'content-directory.xml') {
-    const rows = await libraryRows(share.userId).catch(() => []);
-    const body = request.method === 'POST' ? await request.text().catch(() => '') : '';
+    const rows = await libraryRows(share.userId).catch((error: unknown) => {
+      ignoreCaughtError(
+        'handle dlna request in video cast',
+        error,
+        'optional remote data; the fallback renders without it',
+      );
+      return [];
+    });
+    const body =
+      request.method === 'POST'
+        ? await request.text().catch((error: unknown) => {
+            ignoreCaughtError(
+              'rows in video cast',
+              error,
+              'unreadable response body is an expected probe outcome',
+            );
+            return '';
+          })
+        : '';
     const start = Number(parseSoapValue(body, 'StartingIndex') ?? 0) || 0;
     const countRaw = Number(parseSoapValue(body, 'RequestedCount') ?? 0) || 0;
     const page = rows.slice(start, countRaw > 0 ? start + countRaw : undefined);
@@ -476,7 +529,14 @@ export async function handleDlnaRequest(request: Request): Promise<Response | nu
 
   const itemMatch = /^item\/(\d+)$/.exec(rest);
   if (itemMatch) {
-    const rows = await libraryRows(share.userId).catch(() => []);
+    const rows = await libraryRows(share.userId).catch((error: unknown) => {
+      ignoreCaughtError(
+        'body in video cast',
+        error,
+        'optional remote data; the fallback renders without it',
+      );
+      return [];
+    });
     const item = rows.find((row) => row.id === Number(itemMatch[1]));
     if (!item) return Response.json({ error: 'unknown item' }, { status: 404 });
     const { abs } = resolveWorkspacePath(item.path);

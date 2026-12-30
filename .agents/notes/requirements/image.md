@@ -8,10 +8,11 @@ updated: 2026-12-29
 
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is
 live through slice 24 of its plan; the checklist in
-[requirements/photoshop.md](photoshop.md) holds 748
-compound boxes that flip only as every clause verifies, so slice
+[requirements/photoshop.md](photoshop.md) holds 746 open compound
+boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
+only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include ICC
-embedding, HEIC/JXL/EXR/HDR/PSB/EPS export depth, Adobe-binary preset
+embedding, HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
@@ -31,11 +32,56 @@ processing on the server.
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
 - External decoders (HEIC/JXL/EXR/RAW, server-side) preserve HDR
-  bit depth into the decoded intermediate: JXL/EXR force 16-bit PNG
-  with fail-closed depth verification, RAW decodes to 16-bit TIFF,
-  and each format's remaining losses (HEIC gain-map composition,
-  EXR float headroom, the 8-bit document model) are named in the
-  decoder fidelity contract.
+  into the decoded intermediate: JXL forces 16-bit PNG, EXR decodes
+  to 32-bit float TIFF (values outside 0..1 preserved, source
+  chromaticities converted to linear sRGB with Bradford white
+  adaptation), HEIC gain-map auxiliary images compose to linear
+  float TIFF from ISO 21496-1 `hdrgm` XMP, binary `tmap` item
+  metadata, or Apple MakerNote/XMP headroom, RAW decodes to 16-bit
+  TIFF, and forced depth is verified fail-closed. Float decodes
+  land on the layer as a canvas-sized linear float master beside
+  the 8-bit preview cache (document bitDepth 32; placed HDR sources
+  resample in float, and TIFF export composites the masters), and
+  each format's remaining losses are named in the decoder fidelity
+  contract.
+- OpenEXR and Radiance HDR are built-in server codecs
+  (`image-exr.ts`, `image-radiance-hdr.ts`): EXR scanline read/write
+  with half/float/uint arbitrary channels (sampling included),
+  none/RLE/ZIPS/ZIP compression, associated alpha unpremultiplied
+  into the straight-alpha master, and chromaticities converted to
+  linear sRGB; tiled/deep/PIZ/B44/DWA EXR reads fall back to ffmpeg.
+  Radiance RGBE read/write (RLE and flat, all orientations,
+  PRIMARIES/EXPOSURE honoured, XYZE read) premultiplies alpha over
+  black on export, as the format carries no alpha. Both open,
+  import and place as 32-bit float-master documents and export from
+  the float composite at any document depth, with EXR channel
+  depth/compression/alpha and Radiance RLE configurable at export.
+- 16-bit and 32-bit documents share one linear float layer master
+  (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
+  and place) land at full uint16 precision with document bitDepth 16,
+  HDR float at 32, each beside the clamped 8-bit preview cache.
+  Pixel tools (brush, fill, gradient, adjust, mask apply, geometry,
+  transform, merge, eyedropper) edit the master in encoded float
+  space and regenerate the preview; destructive filters (classic and
+  gallery), retouch, content-aware fill and patch run the same
+  kernels on the encoded float pixels unclamped, so blurred, cloned
+  or sharpened HDR highlights keep their exact values and untouched
+  pixels stay exact. Smart-filter stacks render through the same
+  float path at composite time — float export, merge/stamp and
+  rasterise bake the stack exact-float, and the preview composite
+  clamps the float-filtered master rather than filtering the clamped
+  preview cache; disabled entries and per-filter opacity blend in
+  encoded float space. The float compositor carries the full stack
+  semantics of the preview composite — blend modes (encoded-float
+  formulas, unclamped, so linear dodge adds past white and multiply
+  scales a highlight; HSL modes clamp into the display cube),
+  masks, clipping, layer styles in the same paint order, fill
+  opacity, adjustment layers (encoded-float, unclamped) and fill
+  layers — with alpha compositing in linear light, so an in-range
+  stack exports what the preview shows and HDR values survive every
+  layer kind. TIFF export is float at 32-bit and 16-bit
+  integer at 16-bit, PNG export is 16-bit at either depth, and
+  bit-depth conversion clamps/drops/gains masters per layer.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

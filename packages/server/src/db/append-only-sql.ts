@@ -1,7 +1,7 @@
 /**
  * Append-only enforcement for history tables (database.md §4, PLAN
- * row 25): `audit_events`, `doc_updates`, `doc_versions` and
- * `file_versions` are insert-only. A trigger refuses UPDATE and DELETE
+ * row 25): `audit_events`, `doc_updates`, `doc_versions`, `doc_snapshots`
+ * and `file_versions` are insert-only. A trigger refuses UPDATE and DELETE
  * at the database, so no writer — app, panel SQL or script — can
  * rewrite history. Two narrow exceptions, both explicit:
  *
@@ -23,6 +23,7 @@ export const APPEND_ONLY_TABLES: ReadonlyArray<{
   { table: 'audit_events', nullableActorColumns: 'user_id,actor_id' },
   { table: 'doc_updates', nullableActorColumns: 'actor_id' },
   { table: 'doc_versions', nullableActorColumns: 'created_by' },
+  { table: 'doc_snapshots', nullableActorColumns: 'created_by' },
   { table: 'file_versions', nullableActorColumns: 'created_by' },
 ];
 

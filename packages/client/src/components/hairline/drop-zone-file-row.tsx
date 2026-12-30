@@ -56,7 +56,7 @@ export function DropZoneFileRow({
               <>
                 {formatBytes(file.size)}
                 {uploading && (
-                  <span className="ml-1">
+                  <span className="ms-1">
                     <span aria-hidden="true">· </span>
                     <NumberRoll value={Math.floor(progress * 100)} suffix="%" duration={400} />
                   </span>
@@ -101,7 +101,7 @@ export function DropZoneFileRow({
       {error && (
         <p
           id={errorId}
-          className="pb-2.5 pl-[26px] pr-1 text-[11.5px] leading-relaxed text-red-600 [overflow-wrap:anywhere] dark:text-red-400"
+          className="pb-2.5 ps-[26px] pe-1 text-[11.5px] leading-relaxed text-red-600 [overflow-wrap:anywhere] dark:text-red-400"
         >
           {error}
         </p>

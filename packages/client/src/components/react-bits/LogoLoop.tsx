@@ -1171,7 +1171,7 @@ export const LogoLoop = memo<LogoLoopProps>(
     const lists = useMemo(() => {
       const itemClass = cx(
         'group/item relative flex-none text-[length:var(--logoloop-logoHeight)] leading-none group-data-[intro]/loop:opacity-0',
-        vertical ? 'mb-[var(--logoloop-gap)]' : 'mr-[var(--logoloop-gap)]'
+        vertical ? 'mb-[var(--logoloop-gap)]' : 'me-[var(--logoloop-gap)]'
       );
       const contentClass = (item: LogoItem) =>
         cx(
@@ -1196,7 +1196,7 @@ export const LogoLoop = memo<LogoLoopProps>(
       const tipClass = cx(
         'pointer-events-none absolute whitespace-nowrap text-[length:max(11px,calc(var(--logoloop-logoHeight)*0.26))] font-medium leading-[1.2] opacity-0 transition-[opacity,translate] duration-[250ms] ease-[ease] motion-reduce:transition-none group-hover/item:opacity-80 group-focus-within/item:opacity-80 group-data-[active]/item:opacity-80',
         vertical
-          ? 'left-full top-1/2 ml-[calc(var(--logoloop-logoHeight)*0.25)] [translate:4px_-50%] group-hover/item:[translate:0_-50%] group-focus-within/item:[translate:0_-50%] group-data-[active]/item:[translate:0_-50%]'
+          ? 'left-full top-1/2 ms-[calc(var(--logoloop-logoHeight)*0.25)] [translate:4px_-50%] group-hover/item:[translate:0_-50%] group-focus-within/item:[translate:0_-50%] group-data-[active]/item:[translate:0_-50%]'
           : 'left-1/2 top-full mt-[calc(var(--logoloop-logoHeight)*0.2)] [translate:-50%_4px] group-hover/item:[translate:-50%_0] group-focus-within/item:[translate:-50%_0] group-data-[active]/item:[translate:-50%_0]'
       );
       return Array.from({ length: copies }, (_, copyIndex) => {

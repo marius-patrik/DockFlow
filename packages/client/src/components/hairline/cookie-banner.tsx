@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { TextMorph } from './text-morph';
 
 /* ─────────────────────────────────────────────────────────
@@ -47,6 +49,7 @@ export interface CookieBannerProps extends Omit<React.HTMLAttributes<HTMLDivElem
    * server; the button waits for it.
    */
   onConsentChange?: (consent: CookieConsent, reason: 'load' | 'save') => void | Promise<unknown>;
+  /** Base key for the remembered choice; stored scoped to the current account. */
   storageKey?: string;
   /** Days before asking again. */
   expiresAfter?: number;
@@ -73,7 +76,7 @@ export function openCookiePreferences() {
 export function getCookieConsent(storageKey = 'cookie-consent'): CookieConsent | null {
   try {
     return (
-      (JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Saved | null)?.choices ?? null
+      (JSON.parse(readScopedMirror(storageKey) ?? 'null') as Saved | null)?.choices ?? null
     );
   } catch {
     return null;
@@ -308,7 +311,7 @@ export function CookieBanner({
   React.useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Saved | null;
+        const stored = JSON.parse(readScopedMirror(storageKey) ?? 'null') as Saved | null;
         if (stored?.choices) {
           setChoice({ ...required(), ...stored.choices });
           const fresh = Date.now() - stored.savedAt < expiresAfter * 864e5;
@@ -441,13 +444,16 @@ export function CookieBanner({
         setWork({ action, stage: 'busy' });
         await pending;
       }
-      try {
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ choices: final, savedAt: Date.now() } satisfies Saved),
-        );
-      } catch (err) {
-        if (!change.current) throw err;
+      const serialized = JSON.stringify({
+        choices: final,
+        savedAt: Date.now(),
+      } satisfies Saved);
+      writeScopedMirror(storageKey, serialized);
+      // The mirror write is best-effort and reports failures itself;
+      // without a server handler the local copy is the only record,
+      // so a write that did not land still surfaces as a save error.
+      if (!change.current && readScopedMirror(storageKey) !== serialized) {
+        throw new Error('Couldn’t save your choices. Try again.');
       }
       saved.current = final;
     } catch (err) {
@@ -523,7 +529,7 @@ export function CookieBanner({
           ref={askRef}
           inert={phase !== 'ask'}
           aria-hidden={phase !== 'ask' || undefined}
-          className="absolute bottom-0 left-0 p-4"
+          className="absolute bottom-0 start-0 p-4"
           style={{
             width: Math.min(400, room - 32),
             opacity: phase === 'ask' ? 1 : 0,
@@ -565,11 +571,11 @@ export function CookieBanner({
               type="button"
               onClick={openPrefs}
               aria-disabled={locked || undefined}
-              className={`cursor-pointer disabled:cursor-default aria-disabled:cursor-default -ml-1.5 h-8 shrink-0 rounded-full px-2.5 text-[12.5px] font-medium ${FOCUS} ${TONES.ghost}`}
+              className={`cursor-pointer disabled:cursor-default aria-disabled:cursor-default -ms-1.5 h-8 shrink-0 rounded-full px-2.5 text-[12.5px] font-medium ${FOCUS} ${TONES.ghost}`}
             >
               Customise
             </button>
-            <div className="ml-auto flex min-w-[200px] max-w-[248px] flex-1 gap-2">
+            <div className="ms-auto flex min-w-[200px] max-w-[248px] flex-1 gap-2">
               <ActionButton
                 label="Reject all"
                 doneLabel="Rejected"
@@ -601,7 +607,7 @@ export function CookieBanner({
           aria-labelledby={`${id}-title`}
           inert={!prefs}
           aria-hidden={!prefs || undefined}
-          className="absolute bottom-0 left-0 p-4"
+          className="absolute bottom-0 start-0 p-4"
           style={{
             width: Math.min(420, room - 32),
             opacity: prefs ? 1 : 0,
@@ -625,7 +631,7 @@ export function CookieBanner({
               type="button"
               aria-label="Close"
               onClick={close}
-              className={`cursor-pointer -mr-1.5 -mt-1 grid size-7 shrink-0 place-items-center rounded-full ${FOCUS} ${TONES.ghost}`}
+              className={`cursor-pointer -me-1.5 -mt-1 grid size-7 shrink-0 place-items-center rounded-full ${FOCUS} ${TONES.ghost}`}
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-3.5">
                 <path
@@ -639,7 +645,7 @@ export function CookieBanner({
           </div>
           <ul className="mt-3 max-h-[min(55vh,360px)] divide-y divide-border overflow-y-auto overscroll-contain border-y border-border">
             {categories.map((c) => (
-              <li key={c.id} className="flex items-start gap-4 py-3 pr-1">
+              <li key={c.id} className="flex items-start gap-4 py-3 pe-1">
                 <div className="min-w-0 flex-1">
                   {c.required ? (
                     <p className="text-[13px] font-medium text-foreground">{c.label}</p>

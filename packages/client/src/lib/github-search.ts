@@ -4,6 +4,7 @@
  * saved-search persistence shape, notification grouping/filtering.
  * Server traffic lives in packages/server/src/github-search-notifications.ts.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export const GITHUB_SEARCH_TYPES = [
   'code',
@@ -123,7 +124,12 @@ export function parseSavedSearches(raw: string | null): SavedGitHubSearch[] {
       if (result.length >= MAX_SAVED_SEARCHES) break;
     }
     return result;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse saved searches',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return [];
   }
 }
@@ -211,7 +217,12 @@ export function parseSavedNotificationIds(raw: string | null): string[] {
     return [
       ...new Set(parsed.filter((id): id is string => typeof id === 'string' && /^\d+$/.test(id))),
     ].slice(0, 500);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse saved notification ids',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return [];
   }
 }

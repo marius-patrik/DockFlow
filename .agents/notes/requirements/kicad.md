@@ -77,7 +77,7 @@ with simulation and output generation on the server.
 - Requirements: [`kicad.md`](kicad.md)
 - Plan: [`../plans/kicad-editor.md`](../plans/kicad-editor.md)
   (slice plans alongside it: `kicad-board-canvas.md`,
-  `kicad-board-graphics.md`, `kicad-board-navigation.md`,
+  `kicad-board-navigation.md`,
   `kicad-board-setup.md`, `kicad-board-sync.md`,
   `kicad-custom-rules.md`, `kicad-design-rule-settings.md`,
   `kicad-placement-depth.md`, `kicad-schematic-clipboard.md`,

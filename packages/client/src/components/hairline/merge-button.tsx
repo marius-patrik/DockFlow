@@ -296,7 +296,7 @@ export function MergeButton({
         onClick={click}
         aria-disabled={busy || finished || disabled || undefined}
         aria-busy={busy || undefined}
-        className={`group inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full pl-2.5 pr-5 text-[13.5px] font-medium aria-disabled:cursor-default ${
+        className={`group inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full ps-2.5 pe-5 text-[13.5px] font-medium aria-disabled:cursor-default ${
           phase === 'error'
             ? 'bg-background text-foreground shadow-[inset_0_0_0_1px_var(--border)]'
             : 'bg-primary text-primary-foreground'

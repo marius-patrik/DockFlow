@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetCalculation, SheetWorkbook } from '@/lib/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
@@ -59,13 +60,16 @@ export function SheetCalculationSection(props: Props) {
     const wb = props.snapshot();
     if (!wb) return;
     if (!settings) setSettingsState(wb.calculation);
-    void (async () => {
-      try {
-        await action(wb);
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet calculation action',
+      (async () => {
+        try {
+          await action(wb);
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (next: Partial<SheetCalculation>) =>
     run(async (wb) => {

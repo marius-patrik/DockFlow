@@ -100,7 +100,7 @@ const SLICE_B = {
   hidden: 'hidden'
 };
 const CHAR_CLASS =
-  'relative data-[glyph]:invisible after:visible after:absolute after:top-0 after:right-0 after:left-0 after:overflow-hidden after:text-center after:content-[attr(data-glyph)] after:[color:var(--glitch-glyph,currentColor)]';
+  'relative data-[glyph]:invisible after:visible after:absolute after:top-0 after:end-0 after:start-0 after:overflow-hidden after:text-center after:content-[attr(data-glyph)] after:[color:var(--glitch-glyph,currentColor)]';
 
 const bandMask = (band: 'a' | 'b') =>
   `linear-gradient(#000 var(--glitch-${band}-top, 0%), transparent var(--glitch-${band}-top, 0%), transparent calc(100% - var(--glitch-${band}-bottom, 100%)), #000 calc(100% - var(--glitch-${band}-bottom, 100%)))`;

@@ -23,6 +23,11 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { appendDocUpdate } from '../doc-log';
+import { compactDocNode } from '../doc-snapshot';
+import {
+  docSnapshotPolicyForUser,
+  documentSnapshotProcedures,
+} from '../document-snapshot-procedures';
 import {
   convertToPdf,
   isBinaryPandocFormat,
@@ -59,7 +64,7 @@ import {
 } from './shared';
 
 export const documentProceduresPart03 = {
-  /** Lists & multilevel (.agents/notes/plans/document-lists.md). */
+  /** Lists & multilevel (.agents/notes/requirements/document-lists.md). */
   lists: t.router({
     catalogue: protectedProcedure.query(() => ({
       gallery: MULTILEVEL_GALLERY,
@@ -201,6 +206,7 @@ export const documentProceduresPart03 = {
         // Dual-write (row 27): stamp the personal workspace and append
         // history (row 25) in the same transaction as the state save.
         const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+        const snapshotPolicy = await docSnapshotPolicyForUser(db, ctx.session.user.id);
         const values = {
           userId: ctx.session.user.id,
           workspaceId,
@@ -256,6 +262,15 @@ export const documentProceduresPart03 = {
             }),
             now: updatedAt,
           });
+          // §22 compaction: thresholds are the account's settings;
+          // below them this is a counted no-op in the same tx.
+          await compactDocNode(tx, {
+            nodeId,
+            workspaceId,
+            actorId: ctx.session.user.id,
+            policy: snapshotPolicy,
+            now: updatedAt,
+          });
         });
         return { updatedAt: updatedAt.toISOString() };
       }),
@@ -295,7 +310,7 @@ export const documentProceduresPart03 = {
         })
         .from(documentStates)
         .where(eq(documentStates.userId, ctx.session.user.id))
-        .orderBy(desc(documentStates.updatedAt))
+        .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
         .limit(100);
       const trashed = await trashedNodeSourceIds(db, {
         ownerId: ctx.session.user.id,
@@ -525,12 +540,14 @@ export const documentProceduresPart03 = {
       }
       throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
     }),
-  /** Sections, Headers & Footers (.agents/notes/plans/document-sections.md); pure. */
+  /** Sections, Headers & Footers (.agents/notes/requirements/document-sections.md); pure. */
   sections: sectionsProcedures,
-  /** Printing §18 (.agents/notes/plans/document-printing.md); auto-MCP. */
+  /** Printing §18 (.agents/notes/requirements/document-printing.md); auto-MCP. */
   printing: printingProcedures,
-  /** References §7 (.agents/notes/plans/document-references.md). */
+  /** References §7 (.agents/notes/requirements/document-references.md). */
   references: referencesProcedures,
-  /** Design tab themes/background (.agents/notes/plans/document-design.md). */
+  /** Design tab themes/background (.agents/notes/requirements/document-design.md). */
   design: designProcedures,
+  /** Snapshot compaction status/load/compact (database.md §22); auto-MCP. */
+  snapshot: documentSnapshotProcedures,
 };

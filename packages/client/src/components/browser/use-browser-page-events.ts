@@ -12,6 +12,8 @@ import {
 import { openBrowserTab } from '@/lib/browser-engine';
 import type { SitePermissions } from '@/lib/browser-permissions/site-permission-keys';
 import { faviconUrlFor, hostnameOf } from '@/lib/browser-url';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   type ClipboardContextProvider,
   readClipboardText,
@@ -109,7 +111,7 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
                 faviconUrl: faviconUrlFor(event.url),
               })
               .then(() => invalidate('history'))
-              .catch(() => undefined);
+              .catch((error) => reportCaughtError('record browser history visit', error));
           }
           break;
         }
@@ -160,7 +162,14 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
               const result = await sendBrowserCommand<{ text: string }>(
                 iframe,
                 'clipboard-cut',
-              ).catch(() => null);
+              ).catch((error) => {
+                ignoreCaughtError(
+                  'cut browser page selection',
+                  error,
+                  'the reported selection text is used instead',
+                );
+                return null;
+              });
               const text = result?.text || event.selection;
               if (text) {
                 await writeClipboardText(text, {
@@ -172,13 +181,15 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
             paste: async () => {
               const text = await readClipboardText();
               if (text !== null) {
-                await sendBrowserCommand(iframe, 'clipboard-paste', { text }).catch(
-                  () => undefined,
+                await sendBrowserCommand(iframe, 'clipboard-paste', { text }).catch((error) =>
+                  reportCaughtError('paste into browser page', error),
                 );
               }
             },
             selectAll: () => {
-              void sendBrowserCommand(iframe, 'clipboard-select-all').catch(() => undefined);
+              void sendBrowserCommand(iframe, 'clipboard-select-all').catch((error) =>
+                reportCaughtError('select all in browser page', error),
+              );
             },
             extraItems: [
               ...(event.linkUrl
