@@ -15,6 +15,7 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
+  vectorAnchorDisplay,
 } from '../../../packages/client/src/lib/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 
@@ -124,5 +125,53 @@ describe('vector preferences (§23 slice 29)', () => {
     expect(convertUnit(5, 'bogus', 'pt')).toBe(5);
     expect(scratchQuotaCheck(prefs, 3000).over).toBe(true);
     expect(scratchQuotaCheck(prefs, 100).remainingMb).toBe(1948);
+  });
+
+  test('anchor display: stock reproduces hardcoded overlay, every field drives it', () => {
+    expect(vectorAnchorDisplay(defaultVectorPreferences())).toEqual({
+      anchorPx: 7,
+      handlePx: 7,
+      hoverPx: 11,
+      hoverRadiusPx: 8,
+      anchorStyle: 'square',
+      handleStyle: 'round',
+      color: 'var(--ring)',
+      showHandles: true,
+      highlightOnHover: true,
+    });
+    const custom = vectorAnchorDisplay(
+      normalizePreferencesStrict({
+        selectionAnchor: {
+          tolerance: 12,
+          anchorSize: 6,
+          handleSize: 1,
+          highlightOnHover: false,
+          showHandles: false,
+          anchorStyle: 'round',
+          handleStyle: 'square',
+          anchorColor: '#e03131',
+        },
+      }),
+    );
+    expect(custom).toEqual({
+      anchorPx: 13,
+      handlePx: 3,
+      hoverPx: 17,
+      hoverRadiusPx: 12,
+      anchorStyle: 'round',
+      handleStyle: 'square',
+      color: '#e03131',
+      showHandles: false,
+      highlightOnHover: false,
+    });
+    // Junk colour / out-of-range sizes never reach the overlay.
+    const junk = defaultVectorPreferences();
+    junk.selectionAnchor.anchorColor = 'red';
+    junk.selectionAnchor.anchorSize = 999;
+    junk.selectionAnchor.tolerance = Number.NaN;
+    const resolved = vectorAnchorDisplay(junk);
+    expect(resolved.color).toBe('var(--ring)');
+    expect(resolved.anchorPx).toBe(25);
+    expect(resolved.hoverRadiusPx).toBe(8);
   });
 });
