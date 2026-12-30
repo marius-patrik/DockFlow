@@ -98,6 +98,12 @@ import {
   renderLabelGrid,
   updateLabels,
 } from '@dockflow/client/lib/document/mailings-update-labels';
+import {
+  addEnvelopeSection,
+  envelopePlan,
+  envelopesLabelsCatalogue,
+  labelsDocumentPlan,
+} from '@dockflow/client/lib/document/mailings-envelopes-labels';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -350,6 +356,19 @@ export const documentProceduresPart01 = {
           excludeDuplicates: input.excludeDuplicates,
         }),
       ),
+    envelopesLabelsCatalogue: protectedProcedure.query(() => envelopesLabelsCatalogue()),
+    envelopePlan: protectedProcedure
+      .input(z.object({ input: z.unknown(), sections: z.unknown().optional() }))
+      .mutation(({ input }) => {
+        const plan = envelopePlan(input.input);
+        return {
+          ...plan,
+          document: input.sections === undefined ? null : addEnvelopeSection(input.sections, plan),
+        };
+      }),
+    labelsPlan: protectedProcedure
+      .input(z.object({ input: z.unknown() }))
+      .mutation(({ input }) => labelsDocumentPlan(input.input)),
   }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({
