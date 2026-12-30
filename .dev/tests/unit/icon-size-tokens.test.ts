@@ -12,9 +12,12 @@ const root = path.resolve(import.meta.dir, '../../..');
 const TOKENS = ['--icon-size-sm', '--icon-size', '--icon-size-lg'];
 
 function sourceFiles(): string[] {
-  return globSync('{packages/client/src,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}', {
-    cwd: root,
-  }).filter(
+  return globSync(
+    '{packages/client/src,packages/lib/src,plugins,apps,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}',
+    {
+      cwd: root,
+    },
+  ).filter(
     (file) => !file.includes('components/hairline/') && !file.includes('components/react-bits/'),
   );
 }
@@ -71,11 +74,13 @@ describe('icon size tokens', () => {
           if (!derivation) offenders.push(`${file}: ${line.trim()}`);
         }
       }
-      if (file.endsWith('.tsx') && text.includes('size={')) {
-        for (const match of text.matchAll(/size=\{(\d+)\}/g)) {
+      if (file.endsWith('.tsx') && text.includes('size=')) {
+        // Both literal forms: size={14} and size="14".
+        for (const match of text.matchAll(/size=(?:\{(\d+)\}|"(\d+)")/g)) {
+          const value = match[1] ?? match[2] ?? '';
           // size={1} is the diagram background dot, not an icon.
-          if (!['1', '14', '16', '20'].includes(match[1]!)) {
-            offenders.push(`${file}: size={${match[1]}}`);
+          if (!['1', '14', '16', '20'].includes(value)) {
+            offenders.push(`${file}: size=${value}`);
           }
         }
       }
