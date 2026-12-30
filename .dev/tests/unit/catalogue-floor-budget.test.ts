@@ -15,8 +15,8 @@ import { auditCatalogueFloors } from '../../scripts/catalogue-floor-audit';
  * This file and catalogue-floor-audit.test.ts are excluded: the
  * audit test's fixture literals are example floors, not real ones.
  */
-const FLOOR_BUDGET = 126;
-const FILE_BUDGET = 90;
+const FLOOR_BUDGET = 66;
+const FILE_BUDGET = 44;
 
 const unitDir = import.meta.dir;
 const EXCLUDED = new Set(['catalogue-floor-budget.test.ts', 'catalogue-floor-audit.test.ts']);
