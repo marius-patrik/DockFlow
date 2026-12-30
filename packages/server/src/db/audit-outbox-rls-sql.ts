@@ -38,7 +38,7 @@
  * production app-role shape after `db:roles`) is bound immediately.
  * FORCE flips with the host role separation, never before.
  *
- * Applied by migration 0029 for production and by `db:push` after
+ * Applied by migration 0030 for production and by `db:push` after
  * drizzle-kit (which does not model these policies) so both
  * convergence paths land the same state. Idempotent: drop-if-exists
  * then create, guarded per table so a partial schema converges.

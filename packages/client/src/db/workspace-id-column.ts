@@ -14,7 +14,7 @@ import { workspaces } from './workspace-schema';
  * restore, panel SQL — can produce a null. The serving host reported
  * zero nulls across all 26 workspace tables, so contract tables now
  * carry the literal `SET NOT NULL` (migration
- * `0027_workspace_id_not_null`); the validated CHECKs that guarded
+ * `0028_workspace_id_not_null`); the validated CHECKs that guarded
  * the interim are dropped in the same migration, after NOT NULL is
  * in force, so the invariant never has a gap.
  *

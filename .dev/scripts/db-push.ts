@@ -114,10 +114,10 @@ if (import.meta.main) {
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
       // Tenant-table RLS policies (rows 9/47) converge on the push
-      // path too: drizzle-kit does not model them, migration 0028
+      // path too: drizzle-kit does not model them, migration 0029
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
-      // Audit/outbox member-or-system policies (migration 0029)
+      // Audit/outbox member-or-system policies (migration 0030)
       // converge the same way; idempotent.
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'

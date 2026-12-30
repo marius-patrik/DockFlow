@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { closeSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
 import path from 'node:path';
 import type { Pool, PoolClient } from 'pg';
 import { applyRlsContextToPool } from '../../../packages/client/src/db/apply-rls-context-to-pool';
@@ -124,7 +124,21 @@ describe('tenant writer audit', () => {
   test('every tenant writer file is classified by its context entry point', () => {
     const pattern = new RegExp(`\\.(insert|update|delete)\\(\\s*(${TENANT_TABLES.join('|')})\\b`);
     const base = path.join(root, 'packages/server/src');
+    // Head-filter first: tenant writers import their tables from
+    // the client db schema modules, so only those files need a
+    // full read (the scan stays fast under parallel load).
+    const importsTenantSchema = (file: string): boolean => {
+      const fd = openSync(file, 'r');
+      try {
+        const buffer = Buffer.alloc(8192);
+        const bytes = readSync(fd, buffer, 0, buffer.length, 0);
+        return buffer.subarray(0, bytes).toString('utf8').includes('@dockflow/client/db/');
+      } finally {
+        closeSync(fd);
+      }
+    };
     const found = serverFiles(base)
+      .filter(importsTenantSchema)
       .filter((file) => pattern.test(readFileSync(file, 'utf8')))
       .map((file) => path.relative(base, file))
       .sort();

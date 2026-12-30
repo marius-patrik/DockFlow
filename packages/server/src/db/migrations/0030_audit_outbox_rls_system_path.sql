@@ -6,7 +6,7 @@
 -- user on workspace-less rows; system rows (null user/workspace)
 -- are system-path only and an unset principal fails closed under a
 -- non-owner role. outbox_deliveries scopes through its parent
--- event. ENABLE without FORCE, like migration 0028: the owner
+-- event. ENABLE without FORCE, like migration 0029: the owner
 -- connection keeps bypassing until the host role flip (db:roles);
 -- FORCE never precedes host role separation. Panel SQL holds no
 -- grant on these internal tables, so it cannot reach the system

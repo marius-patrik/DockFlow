@@ -1,5 +1,5 @@
 -- expand: tenant-table RLS policies on the 24 contract tables (rows 9/47).
--- workspace_id is NOT NULL on every contract table (migration 0027), so
+-- workspace_id is NOT NULL on every contract table (migration 0028), so
 -- each row names exactly one workspace. ENABLE row level security plus
 -- a FOR ALL policy requiring app.user_id membership of the row's
 -- workspace (SECURITY DEFINER helper, migration 0009) and, when

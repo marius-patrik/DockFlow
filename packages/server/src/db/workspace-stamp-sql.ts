@@ -27,7 +27,7 @@ import { WORKSPACE_BACKFILL_TABLES } from './workspace-backfill-sql';
  * Applied by the checked-in migration and by `bun run db:push`
  * (before and after the push), idempotent like the backfill SQL.
  * With the trigger live, contract tables carry a literal
- * `SET NOT NULL` + `DEFAULT NULL` (migration 0027): an omitted
+ * `SET NOT NULL` + `DEFAULT NULL` (migration 0028): an omitted
  * `workspace_id` defaults to null, this trigger stamps it, and only
  * then does NOT NULL check the row.
  */

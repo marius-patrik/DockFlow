@@ -14,12 +14,12 @@ import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migra
  * DB workspace_id NOT NULL flip (PLAN row 21, issue #322): the
  * serving host reported zero nulls, migration 0026 landed DEFAULT
  * NULL first (Drizzle keeps `workspaceId` insert-optional under
- * `.notNull()`), and migration 0027 flipped the 24 contract tables
+ * `.notNull()`), and migration 0028 flipped the 24 contract tables
  * to literal NOT NULL. This gate proves the flipped state: every
  * contract column is NOT NULL + DEFAULT NULL, audit/outbox stay
  * nullable and default-free, every workspace-owned table has a
  * stamp trigger resolving an omitted/null `workspace_id` to the
- * row owner's personal workspace, and 0026/0027 journal in order.
+ * row owner's personal workspace, and 0027/0028 journal in order.
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
@@ -83,9 +83,9 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     expect(migrationGateFailures(migration)).toEqual([]);
   });
 
-  test('migration 0027 flip passes the migration safety gate', () => {
+  test('migration 0028 flip passes the migration safety gate', () => {
     const flip = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0027_workspace_id_not_null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0028_workspace_id_not_null.sql'),
       'utf8',
     );
     expect(hasContractMarker(flip)).toBe(true);
@@ -94,8 +94,8 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     ) as { entries: { idx: number; tag: string }[] };
     const tags = journal.entries.map((entry) => entry.tag);
-    expect(tags.indexOf('0027_workspace_id_not_null')).toBe(
-      tags.indexOf('0026_workspace-id-default-null') + 1,
+    expect(tags.indexOf('0028_workspace_id_not_null')).toBe(
+      tags.indexOf('0027_mcp-token-scopes') + 1,
     );
     expect(journal.entries.map((entry) => entry.idx)).toEqual(
       journal.entries.map((_, index) => index),

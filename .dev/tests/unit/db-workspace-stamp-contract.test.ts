@@ -16,7 +16,7 @@ import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-s
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
  * trigger fills a null `workspace_id` from the row owner's personal
  * workspace on every workspace-owned table, contract tables carry a
- * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0027, gated on
+ * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0028, gated on
  * the serving host reporting zero nulls across all 26 workspace
  * tables), and the backfill job reports convergence. Cross-tenant behaviour (each row stamps
  * its own owner's workspace, explicit shared workspaces preserved,
@@ -138,9 +138,9 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
     }
   });
 
-  test('migration 0027 backfills, asserts zero nulls, then flips', () => {
+  test('migration 0028 backfills, asserts zero nulls, then flips', () => {
     const flip = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0027_workspace_id_not_null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0028_workspace_id_not_null.sql'),
       'utf8',
     );
     expect(flip).toContain('-- contract:');

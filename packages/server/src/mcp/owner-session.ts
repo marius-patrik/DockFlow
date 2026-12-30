@@ -7,7 +7,7 @@ import { hashMcpToken, mcpTokenFromHeader } from './token-secret';
 
 type UserRow = typeof user.$inferSelect;
 
-function bearerSession(row: UserRow, sessionId: string): Session {
+function bearerSession(row: UserRow, sessionId: string, mcpScopes?: unknown): Session {
   return {
     user: row,
     session: {
@@ -20,6 +20,7 @@ function bearerSession(row: UserRow, sessionId: string): Session {
       ipAddress: null,
       userAgent: 'dockflow-mcp',
     },
+    ...(mcpScopes === undefined ? {} : { mcpScopes }),
   } as unknown as Session;
 }
 
@@ -41,7 +42,7 @@ async function userSessionForToken(request: Request): Promise<Session | null> {
   const [row] = await db.select().from(user).where(eq(user.id, token.userId)).limit(1);
   if (!row) return null;
   await db.update(mcpTokens).set({ lastUsedAt: new Date() }).where(eq(mcpTokens.id, token.id));
-  return bearerSession(row, `mcp-token:${token.id}`);
+  return bearerSession(row, `mcp-token:${token.id}`, token.scopes);
 }
 
 /**
