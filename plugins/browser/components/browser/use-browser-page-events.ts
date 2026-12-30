@@ -1,30 +1,30 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import {
+  type ClipboardContextProvider,
+  readClipboardText,
+  writeClipboardText,
+} from '@dockflow/lib/clipboard';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { handleBinding, listActiveBindings } from '@dockflow/lib/keybindings';
+import type { TFunction } from 'i18next';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   dispatchOpenPdf,
   installCredentialsOverride,
   onBrowserPageEvent,
   sendBrowserCommand,
   syncBrowserKeybindings,
-} from '@dockflow/plugin-browser/functions/browser-bridge';
-import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
-import type { SitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
-import { faviconUrlFor, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
-import type { TFunction } from 'i18next';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { useEffect, useRef } from 'react';
-import { toast } from '@/components/ui/toast';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import {
-  type ClipboardContextProvider,
-  readClipboardText,
-  writeClipboardText,
-} from '@/lib/clipboard';
-import { handleBinding, listActiveBindings } from '@/lib/keybindings';
-import type { useTRPCClient } from '@/lib/trpc';
+} from '../../functions/browser-bridge';
+import { openBrowserTab } from '../../functions/browser-engine';
+import type { SitePermissions } from '../../functions/browser-permissions/site-permission-keys';
+import { faviconUrlFor, hostnameOf } from '../../functions/browser-url';
+import type { BrowserApi } from '../browser-host/browser-host-types';
 import type { BrowserPanelProps } from './browser-panel-props';
 
 interface BrowserPageEventsOptions {
-  api: ReturnType<typeof useTRPCClient>['browser'];
+  api: BrowserApi;
   downloadUrl: (target: string, filename?: string) => Promise<void>;
   frameNonce: number;
   iframeRef: RefObject<HTMLIFrameElement | null>;

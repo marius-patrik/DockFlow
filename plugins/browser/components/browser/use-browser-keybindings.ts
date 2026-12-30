@@ -1,6 +1,6 @@
+import { useKeyCommand } from '@dockflow/lib/keybindings';
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
-import { useKeyCommand } from '@/lib/keybindings';
 
 interface BrowserKeybindingsOptions {
   applyZoom: (factor: number) => void;

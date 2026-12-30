@@ -1,9 +1,9 @@
-import { displayUrl, siteIdentity } from '@dockflow/plugin-browser/functions/browser-url';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
+import type { ToolbarContributions } from '@dockflow/lib/toolbar';
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
-import { BrowserIcons, toolbarIcon } from '@/components/browser/icons';
-import { writeClipboardText } from '@/lib/clipboard';
-import type { ToolbarContributions } from '@/lib/toolbar';
+import { displayUrl, siteIdentity } from '../../functions/browser-url';
+import { BrowserIcons, toolbarIcon } from './icons';
 
 interface BrowserToolbarOptions {
   adBlock: boolean;

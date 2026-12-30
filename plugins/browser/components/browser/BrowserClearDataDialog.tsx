@@ -1,6 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -8,8 +6,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
+} from '@dockflow/lib/components/ui/dialog';
+import { Switch } from '@dockflow/lib/components/ui/switch';
+import type { Dispatch, SetStateAction } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export interface BrowserClearChoices {
   history: boolean;

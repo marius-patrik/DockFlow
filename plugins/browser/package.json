@@ -6,6 +6,18 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/browser/*": {
+      "types": "./components/browser/*.tsx",
+      "default": "./components/browser/*.tsx"
+    },
+    "./components/browser-host/*": {
+      "types": "./components/browser-host/*.ts",
+      "default": "./components/browser-host/*.ts"
+    },
     "./functions/*": {
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
@@ -41,12 +53,18 @@
     }
   },
   "files": [
+    "components",
     "functions"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@dockflow/lib": "workspace:*"
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "i18next": "^27.2.17",
+    "lucide-animated": "^1.0.5",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
   }
 }

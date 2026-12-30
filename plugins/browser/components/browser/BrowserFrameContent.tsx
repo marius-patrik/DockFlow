@@ -1,14 +1,11 @@
-import {
-  type BrowserTabState,
-  browserFrameName,
-} from '@dockflow/plugin-browser/functions/browser-engine';
+import { PanelLoading } from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserIcons } from '@/components/browser/icons';
-import { NewTabPage } from '@/components/browser/NewTabPage';
-import { PanelLoading } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
+import { type BrowserTabState, browserFrameName } from '../../functions/browser-engine';
+import type { BrowserBookmark, BrowserHistoryEntry } from '../browser-host/browser-host-types';
+import { BrowserIcons } from './icons';
+import { NewTabPage } from './NewTabPage';
 
 interface BrowserFrameContentProps {
   bookmarks: BrowserBookmark[];

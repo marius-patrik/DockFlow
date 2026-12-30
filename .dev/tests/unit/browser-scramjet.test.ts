@@ -26,7 +26,7 @@ describe('scramjet frame wiring', () => {
   });
 
   test('panel iframe is named', () => {
-    const frame = structure('packages/client/src/components/browser/BrowserFrameContent.tsx');
+    const frame = structure('plugins/browser/components/browser/BrowserFrameContent.tsx');
     const iframes = frame.jsxUsages.filter((usage) => usage.startsWith('iframe '));
     expect(iframes).toHaveLength(1);
     expect(iframes[0]).toContain('name={browserFrameName(tabId)}');

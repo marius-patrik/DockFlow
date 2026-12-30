@@ -1,14 +1,18 @@
-import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
-import { displayUrl, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
+import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import type { BrowserBookmark, BrowserDownload, BrowserHistoryEntry } from '@/lib/browser-client';
+import type { ReadingListEntry } from '../../functions/browser-reading-list/reading-list-entry';
+import { displayUrl, hostnameOf } from '../../functions/browser-url';
+import type {
+  BrowserBookmark,
+  BrowserDownload,
+  BrowserHistoryEntry,
+} from '../browser-host/browser-host-types';
+import { BrowserIconButton, BrowserIcons } from './icons';
 
 /**
  * History/bookmarks/downloads sidebar, styled like the main sidebar and

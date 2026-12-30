@@ -1,3 +1,6 @@
+import { animatedIcon, type IconProps } from '@dockflow/lib/components/AnimatedIcon';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -30,13 +33,10 @@ import {
   XIcon,
 } from 'lucide-animated';
 import type { ComponentType, ReactNode } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
 
 /**
  * All Browser panel icons are lucide-animated via the shared
- * packages/client/src/components/AnimatedIcon.tsx wrapper (parent-button/row hover
+ * @dockflow/lib/components/AnimatedIcon wrapper (parent-button/row hover
  * trigger, sizing, reduced-motion + appearance.animateIcons). No static
  * lucide-react icons: star -> Bookmark/BookmarkCheck, trash -> X/Ban,
  * zoom -> Search + label, code -> FolderCode, devtools -> Terminal,

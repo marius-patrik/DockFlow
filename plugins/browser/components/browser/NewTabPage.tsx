@@ -1,12 +1,12 @@
-import type { BrowserTabState } from '@dockflow/plugin-browser/functions/browser-engine';
-import { displayUrl, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { personalityDay } from '@dockflow/lib/microcopy/personality-day';
+import { personalityLineKey } from '@dockflow/lib/microcopy/personality-line-key';
+import { focusOmnibar } from '@dockflow/lib/omnibar';
 import { useTranslation } from 'react-i18next';
-import { BrowserIcons } from '@/components/browser/icons';
-import { Button } from '@/components/ui/button';
-import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
-import { personalityDay } from '@/lib/microcopy/personality-day';
-import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
-import { focusOmnibar } from '@/lib/omnibar';
+import type { BrowserTabState } from '../../functions/browser-engine';
+import { displayUrl, hostnameOf } from '../../functions/browser-url';
+import type { BrowserBookmark, BrowserHistoryEntry } from '../browser-host/browser-host-types';
+import { BrowserIcons } from './icons';
 
 /** New-tab page: omnibar focus prompt, bookmarks, recent history, session restore. */
 

@@ -351,6 +351,24 @@ functions, and server imports the browser blocklist. The
 Scramjet assets stay at `packages/client/assets/scramjet`,
 served from `/scramjet/sw.js` unchanged. Client browser
 inventory 86 → 20.
+Browser components/panel tranche (2026-12-30) moved the browser
+components (18) and BrowserPanel into `plugins/browser` importing
+`@dockflow/lib/...` directly (shell AnimatedIcon/PanelSidebar/
+PanelStates/Tip, ui alert-dialog/button/dialog/input/progress/
+skeleton/switch/toast, account-mirror, caught-error, clipboard,
+keybindings, omnibar, prompt, remote-server endpoint, settings,
+toolbar and zoom-steps already live in `packages/lib`), with the
+microcopy personality-day/personality-line-key helpers moved into
+`packages/lib` behind shims; session, the typed imperative browser
+tRPC client (4 queries, 11 mutations, names asserted at
+registration), the layout openers, the app-store selected-file
+setter and plugin-document's isDocumentPath (injected, never a
+plugin→plugin edge) reach the panel through a typed browser-host
+registry the client registers before the panel loads (loader and
+prefetch), and the router-derived entry types now live in the
+browser host types. The Scramjet assets stay at
+`packages/client/assets/scramjet`, served from `/scramjet/sw.js`
+unchanged. Client browser inventory 20 → 0.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
