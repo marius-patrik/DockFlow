@@ -1,5 +1,6 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type CachedDownload,
   normalizeCachedDownloads,
@@ -33,7 +34,12 @@ function indexKey(): string {
 export function loadOfflineIndex(): CachedDownload[] {
   try {
     return normalizeCachedDownloads(JSON.parse(readScopedMirror(indexKey()) ?? '[]'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read music offline index',
+      error,
+      'an unreadable offline index reads as empty',
+    );
     return [];
   }
 }

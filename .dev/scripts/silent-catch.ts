@@ -132,6 +132,7 @@ export const GATED_SCOPES: string[] = [
   'packages/client/src/components/sheet/',
   'packages/client/src/components/video/',
   'packages/client/src/components/document/',
+  'packages/client/src/components/music/',
 ];
 
 const EXCLUDED = [
