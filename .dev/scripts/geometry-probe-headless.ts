@@ -6,9 +6,9 @@
  * run the shared probe engine, and fail on any `fail` measurement —
  * junction spacing equal to the token, dock offset = the
  * `general.pinnedDockOffset` setting, rail pitch = button + surface
- * gap, min target. A profile that produces no junction measurement,
- * or a floating dock / rail without its offset/pitch measurement,
- * fails too: silence is not a pass. A seeded pass waits for the
+ * gap, min target. A profile that produces no shell junction or
+ * main-card inset measurement, or a floating dock / rail without its
+ * offset/pitch measurement, fails too: silence is not a pass. A seeded pass waits for the
  * applied-profile stamp naming its profile before measuring (and
  * throws on timeout), so a profile still rendering the pre-load
  * default look is never measured as that profile. One screenshot per

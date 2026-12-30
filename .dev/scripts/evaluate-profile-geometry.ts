@@ -16,8 +16,18 @@ export function evaluateProfileGeometry(
   const problems: string[] = [];
   const kinds = new Set(measurements.map((m) => m.kind));
   if (measurements.length === 0) problems.push('no measurements collected');
-  if (!kinds.has('region-inset') && !kinds.has('sibling-gap') && !kinds.has('rail-pitch'))
-    problems.push('no junction spacing measurement (region inset, sibling gap or rail pitch)');
+  // Shell spacing is the assertion: a rail pitch alone (or a dock
+  // offset alone) never proves the chrome junctions sit on the token,
+  // and a missing main card / main inset means the card junction went
+  // unmeasured. Silence on any of these is a failure, not a pass.
+  if (!Number.isFinite(input.spacing) || input.spacing <= 0)
+    problems.push(`shell spacing token unobserved (${input.spacing}px)`);
+  if (input.regions.length === 0) problems.push('no shell regions collected');
+  if (!kinds.has('region-inset') && !kinds.has('sibling-gap'))
+    problems.push('no shell junction spacing measurement (region inset or sibling gap)');
+  if (!input.mainCard) problems.push('main card not collected');
+  else if (!kinds.has('main-inset'))
+    problems.push('main card present but no main-inset measurement');
   if (input.pinned?.kind === 'dock-floating' && !kinds.has('dock-offset'))
     problems.push('floating dock present but no dock-offset measurement');
   if ((input.pinned?.buttons.length ?? 0) >= 2 && !kinds.has('rail-pitch'))
