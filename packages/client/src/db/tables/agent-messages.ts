@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   bigint,
   check,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -13,6 +14,7 @@ import {
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
+import { workspaceIdColumn } from '../workspace-id-column';
 import { conversations } from './conversations';
 
 /**
@@ -37,6 +39,9 @@ export const agentMessages = pgTable(
     conversationId: integer('conversation_id')
       .notNull()
       .references(() => conversations.id, { onDelete: 'cascade' }),
+    // Expand phase (row 9): parent-derived workspace, stamped from the
+    // conversation by trigger; composite FK rides the NOT NULL flip.
+    workspaceId: workspaceIdColumn(),
     seq: bigint('seq', { mode: 'number' }),
     /** Client-minted id for idempotent send (§12); null for server rows. */
     clientId: text('client_id'),
@@ -46,6 +51,7 @@ export const agentMessages = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('chat_messages_workspace_idx').on(table.workspaceId, table.conversationId),
     uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
     uniqueIndex('chat_messages_uuid_id_idx').on(table.uuidId),
     uniqueIndex('chat_messages_conversation_client_idx')
