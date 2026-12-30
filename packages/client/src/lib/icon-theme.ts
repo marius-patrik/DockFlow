@@ -12,9 +12,14 @@
 
 import { useEffect } from 'react';
 import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
+import {
+  type IconThemeVariant,
+  resolveIconThemeVariant,
+} from '@/lib/icon-pack/resolve-icon-theme-variant';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
 import { ensureIconThemeFonts } from '@/lib/vscode-format/ensure-icon-theme-fonts';
+import { useAppStore } from '@/store/app-store';
 
 export { sanitizeSvg };
 
@@ -41,8 +46,8 @@ export interface IconTheme {
   panelMappings: Record<string, IconMapping>;
   fileMappings: Record<string, IconMapping>;
   customIcons: CustomIcon[];
-  /** VS Code icon-theme variant tables to apply, from the colour mode. */
-  variant: 'light' | null;
+  /** VS Code icon-theme variant table to apply (light / highContrast). */
+  variant: IconThemeVariant;
 }
 
 export function parseCustomIcons(raw: unknown): CustomIcon[] {
@@ -73,7 +78,8 @@ export function useIconTheme(): IconTheme {
   const panelMappings = useSetting<unknown>('appearance.panelIconMappings');
   const fileMappings = useSetting<unknown>('appearance.fileIconMappings');
   const customIcons = useSetting<unknown>('appearance.customIcons');
-  const colourMode = useSetting<string>('appearance.theme');
+  const resolvedMode = useAppStore((state) => state.resolvedTheme);
+  const increaseContrast = useSetting<unknown>('appearance.increaseContrast');
   const iconThemeDocuments = useSetting<unknown>('appearance.vscodeIconThemeDocuments');
   // Imported VS Code icon-theme fonts register once per family so
   // font-glyph custom icons render (PLAN 29).
@@ -94,7 +100,7 @@ export function useIconTheme(): IconTheme {
     panelMappings: parseIconMappings(panelMappings),
     fileMappings: parseIconMappings(fileMappings),
     customIcons: parseCustomIcons(customIcons),
-    variant: colourMode === 'light' ? 'light' : null,
+    variant: resolveIconThemeVariant({ resolvedMode, increaseContrast }),
   };
 }
 
