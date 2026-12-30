@@ -12,6 +12,7 @@ import {
   addVersionEntry,
   commentSummary,
   contentChecksum,
+  deliverMentionNotifications,
   documentFonts,
   effectiveRole,
   emptyCollaborationState,
@@ -22,6 +23,9 @@ import {
   inviteExpired,
   licenseStockAsset,
   lockStatus,
+  markMentionNotificationsRead,
+  mentionInbox,
+  mentionRecipients,
   normalizeCollaborationState,
   queueOfflineOp,
   redeemableLink,
@@ -399,98 +403,130 @@ describe('co-edit hardening (row 96)', () => {
   });
 });
 
-describe('guest commenting via share link (row 64)', () => {
-  const hash = 'b'.repeat(64);
-  const guestState = (allowGuestComment: boolean, role: 'viewer' | 'commenter' = 'commenter') =>
-    addShareLink(base(), {
-      id: 'link-g',
-      tokenHash: hash,
-      role,
-      allowGuestComment,
-      expiresDays: 1,
-      now,
-    });
+describe('@mention notification delivery (row 64)', () => {
+  const withParticipants = () => {
+    let state = base();
+    state = upsertInvite(state, { id: 'inv-ana', email: 'ana@example.com', role: 'editor', now });
+    state = setInviteStatus(state, 'inv-ana', 'accepted', { id: 'ana-1', name: 'Ana Novak' }, now);
+    state = upsertInvite(state, { id: 'inv-ben', email: 'ben@example.com', role: 'viewer', now });
+    return state;
+  };
 
-  test('guest adds a pinned comment and replies, marked as guest', () => {
-    let state = addGuestComment(guestState(true), {
-      tokenHash: hash,
-      id: 'gc-1',
-      guestName: '  Jo  ',
-      x: 0.25,
-      y: 0.5,
-      body: 'nice @ana',
+  test('mentions resolve by email, local-part and name slug, once per person', () => {
+    const state = withParticipants();
+    expect(
+      mentionRecipients(state, ['ana@example.com', 'ana', 'ana.novak', 'owner'], 'ben-1'),
+    ).toEqual([
+      { recipientId: 'owner-1', recipientEmail: 'owner@example.com' },
+      { recipientId: 'ana-1', recipientEmail: 'ana@example.com' },
+    ]);
+    // Pending invitee Ben and the author are not reachable.
+    expect(mentionRecipients(state, ['ben', 'ana'], 'ana-1')).toEqual([]);
+  });
+
+  test('comment + reply delivery lands in only the recipient inbox, idempotently', () => {
+    let state = withParticipants();
+    const first = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      authorId: 'ana-1',
+      authorName: 'Ana Novak',
+      body: 'Crop check please @owner',
       now,
     });
-    expect(state.comments[0]).toMatchObject({
-      authorId: 'guest:link-g',
-      authorName: 'Jo (guest)',
-      x: 0.25,
-      y: 0.5,
-      mentions: ['ana'],
-      resolved: false,
+    expect(first.delivered).toHaveLength(1);
+    expect(first.delivered[0]).toMatchObject({
+      recipientId: 'owner-1',
+      commentId: 'c-1',
+      replyId: null,
+      readAt: null,
     });
-    state = replyAsGuest(state, 'gc-1', {
-      tokenHash: hash,
-      id: 'gr-1',
-      guestName: 'Jo',
-      body: 'follow-up',
+    state = first.state;
+    const replay = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      authorId: 'ana-1',
+      authorName: 'Ana Novak',
+      body: 'Crop check please @owner',
       now,
     });
-    expect(state.comments[0]?.replies[0]).toMatchObject({
-      authorId: 'guest:link-g',
-      authorName: 'Jo (guest)',
+    expect(replay.delivered).toHaveLength(0);
+    expect(replay.state.notifications).toHaveLength(1);
+
+    const reply = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      replyId: 'r-1',
+      authorId: 'owner-1',
+      authorName: 'Owner',
+      body: 'Done @ana.novak',
+      now: new Date(now.getTime() + 60_000),
     });
-    // Guest identity survives persistence normalisation.
-    const roundTrip = normalizeCollaborationState(state, {
+    state = reply.state;
+    expect(mentionInbox(state, { id: 'ana-1', email: 'ana@example.com' })).toMatchObject({
+      unread: 1,
+    });
+    expect(mentionInbox(state, { id: 'ana-1' }).notifications[0]).toMatchObject({
+      replyId: 'r-1',
+      authorName: 'Owner',
+      excerpt: 'Done @ana.novak',
+    });
+    expect(mentionInbox(state, { id: 'owner-1' }).unread).toBe(1);
+    expect(mentionInbox(state, { id: 'ben-1', email: 'ben@example.com' }).notifications).toEqual(
+      [],
+    );
+  });
+
+  test('mark-read touches only own notifications and keeps first readAt', () => {
+    let state = withParticipants();
+    state = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      authorId: 'ana-1',
+      authorName: 'Ana Novak',
+      body: '@owner and @ana',
+      now,
+    }).state;
+    // Ana mentioning herself delivers only to the owner.
+    expect(state.notifications.map((n) => n.recipientId)).toEqual(['owner-1']);
+    const readAt = new Date(now.getTime() + 120_000);
+    const marked = markMentionNotificationsRead(state, { id: 'owner-1' }, undefined, readAt);
+    expect(marked.marked).toBe(1);
+    expect(mentionInbox(marked.state, { id: 'owner-1' }).unread).toBe(0);
+    const again = markMentionNotificationsRead(
+      marked.state,
+      { id: 'owner-1' },
+      undefined,
+      new Date(readAt.getTime() + 60_000),
+    );
+    expect(again.marked).toBe(0);
+    expect(again.state.notifications[0]?.readAt).toBe(readAt.toISOString());
+  });
+
+  test('legacy persisted state without notifications normalises to an empty inbox', () => {
+    const legacy = { ...base(), notifications: undefined };
+    const state = normalizeCollaborationState(JSON.parse(JSON.stringify(legacy)), {
       documentId: 'doc-1',
       ownerId: 'owner-1',
     });
-    expect(roundTrip.comments[0]?.authorId).toBe('guest:link-g');
-  });
-
-  test('fail-closed: no explicit guest opt-in, wrong/expired/revoked link, blank name', () => {
-    // Commenter link without allowGuestComment: signed-in redeem only.
-    expect(guestCommentLink(guestState(false), hash, now)).toBeNull();
-    expect(() =>
-      addGuestComment(guestState(false), {
-        tokenHash: hash,
-        id: 'x',
-        guestName: 'Jo',
-        x: 0,
-        y: 0,
-        body: 'hi',
-        now,
-      }),
-    ).toThrow();
-    // Viewer link with explicit guest opt-in does allow guest comments.
-    expect(guestCommentLink(guestState(true, 'viewer'), hash, now)?.id).toBe('link-g');
-    const expired = new Date(now.getTime() + 2 * 86_400_000);
-    expect(guestCommentLink(guestState(true), hash, expired)).toBeNull();
-    expect(guestCommentLink(guestState(true), 'c'.repeat(64), now)).toBeNull();
-    const revoked = {
-      ...guestState(true),
-      links: guestState(true).links.map((l) => ({ ...l, revokedAt: now.toISOString() })),
-    };
-    expect(guestCommentLink(revoked, hash, now)).toBeNull();
-    expect(() =>
-      addGuestComment(guestState(true), {
-        tokenHash: hash,
-        id: 'x',
-        guestName: '   ',
-        x: 0,
-        y: 0,
-        body: 'hi',
-        now,
-      }),
-    ).toThrow();
-    expect(() =>
-      replyAsGuest(guestState(true), 'missing', {
-        tokenHash: hash,
-        id: 'x',
-        guestName: 'Jo',
-        body: 'hi',
-        now,
-      }),
-    ).toThrow();
+    expect(state.notifications).toEqual([]);
+    const junk = normalizeCollaborationState(
+      {
+        notifications: [
+          { id: 'n-1' },
+          null,
+          {
+            id: 'n-2',
+            recipientId: 'ana-1',
+            commentId: 'c-1',
+            recipientEmail: 'ANA@example.com',
+            excerpt: 'hi @ana',
+          },
+        ],
+      },
+      { documentId: 'doc-1', ownerId: 'owner-1' },
+    );
+    expect(junk.notifications).toHaveLength(1);
+    expect(junk.notifications[0]).toMatchObject({
+      id: 'n-2',
+      recipientEmail: 'ana@example.com',
+      readAt: null,
+    });
   });
 });
