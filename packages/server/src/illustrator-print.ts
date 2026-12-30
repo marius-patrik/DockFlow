@@ -1,3 +1,4 @@
+import { planFlattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency-options';
 import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { planPrintPages } from '@dockflow/plugin-vector/functions/illustrator/prepress';
 import {
@@ -18,7 +19,6 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
-
 /** Illustrator slice-35 procedures (parity §21 Print & Prepress depth),
  * auto-MCP. Pure computation over supplied JSON; no host/DB access. */
 const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
@@ -124,4 +124,32 @@ export const illustratorPrintProcedures = {
           };
       }
     }),
+  /** Flatten Transparency dialog plan (§6/§16): preset/balance/
+   * resolutions/convert/clip fields resolved against the document's
+   * transparency regions; refusals named, nothing rewritten. */
+  flattenTransparencyPlan: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).max(512).default([]),
+        preset: z.enum(['high', 'medium', 'low']).optional(),
+        rasterVectorBalance: z.number().optional(),
+        lineArtTextPpi: z.number().optional(),
+        gradientMeshPpi: z.number().optional(),
+        convertTextToOutlines: z.boolean().optional(),
+        convertStrokesToOutlines: z.boolean().optional(),
+        clipComplexRegions: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      planFlattenTransparency(normalizeDocument(input.document), input.ids, {
+        preset: input.preset,
+        rasterVectorBalance: input.rasterVectorBalance,
+        lineArtTextPpi: input.lineArtTextPpi,
+        gradientMeshPpi: input.gradientMeshPpi,
+        convertTextToOutlines: input.convertTextToOutlines,
+        convertStrokesToOutlines: input.convertStrokesToOutlines,
+        clipComplexRegions: input.clipComplexRegions,
+      }),
+    ),
 };
