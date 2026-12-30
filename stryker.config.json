@@ -15,7 +15,7 @@
   ],
   "testRunner": "command",
   "commandRunner": {
-    "command": "bun test ./.dev/tests/unit/keychain-crypto.test.ts ./.dev/tests/unit/context-bus-helpers.test.ts ./.dev/tests/unit/sheet-calculation.test.ts ./.dev/tests/unit/cad-sketch-geometry.test.ts ./.dev/tests/unit/planegcs-primitives.test.ts ./.dev/tests/unit/keybindings-json.test.ts ./.dev/tests/unit/code-profile.test.ts ./.dev/tests/unit/dwg-convert.test.ts ./.dev/tests/unit/todo-odd-format-media.test.ts"
+    "command": "bun test --bail=1 ./.dev/tests/unit/keychain-crypto.test.ts ./.dev/tests/unit/context-bus-helpers.test.ts ./.dev/tests/unit/sheet-calculation.test.ts ./.dev/tests/unit/cad-sketch-geometry.test.ts ./.dev/tests/unit/planegcs-primitives.test.ts ./.dev/tests/unit/keybindings-json.test.ts ./.dev/tests/unit/code-profile.test.ts ./.dev/tests/unit/dwg-convert.test.ts ./.dev/tests/unit/todo-odd-format-media.test.ts"
   },
   "reporters": ["clear-text", "progress", "json"],
   "jsonReporter": {

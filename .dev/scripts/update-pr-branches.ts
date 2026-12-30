@@ -192,12 +192,26 @@ function biomeFormat(files: string[]): string[] {
   return failed;
 }
 
+/**
+ * Return the shared checkout to a clean state between PRs. One PR's
+ * conflict, failed push or format residue must never poison the next
+ * PR's checkout ("you need to resolve your current index first"
+ * cascaded through a whole sweep, 2026-12-30).
+ */
+function resetWorktree(): void {
+  gitOk('rebase', '--abort');
+  gitOk('merge', '--abort');
+  gitOk('reset', '--hard', 'HEAD');
+  gitOk('clean', '-fd');
+}
+
 /** Rebase (when behind) + format + bot push one PR. Returns a report line. */
 async function rebaseAndFormat(pr: PullRequestSummary, behind: number): Promise<string> {
+  resetWorktree();
   git('fetch', 'origin', pr.headRef, pr.baseRef);
   git('checkout', '-B', pr.headRef, `origin/${pr.headRef}`);
   if (behind > 0 && !gitOk('rebase', `origin/${pr.baseRef}`)) {
-    gitOk('rebase', '--abort');
+    resetWorktree();
     await setNeedsRebaseLabel(pr, true);
     return `#${pr.number} CONFLICT rebasing onto ${pr.baseRef} (behind ${behind}), aborted`;
   }
@@ -236,8 +250,7 @@ async function updatePull(pr: PullRequestSummary): Promise<string> {
   try {
     return await rebaseAndFormat(pr, behind);
   } catch (error) {
-    gitOk('rebase', '--abort');
-    gitOk('checkout', '--', '.');
+    resetWorktree();
     return `#${pr.number} ERROR: ${error instanceof Error ? error.message.slice(0, 300) : String(error)}`;
   }
 }

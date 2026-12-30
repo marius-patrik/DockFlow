@@ -36,7 +36,8 @@ export const VERIFY_SHARDS: Record<string, readonly VerifySection[]> = {
   // docs drift, secret scan, merge artefacts.
   // This is also the whole gate for docs-only changes.
   docs: ['docs'],
-  'static-tests': ['static', 'tests'],
+  static: ['static'],
+  tests: ['tests'],
   build: ['build'],
   headless: ['headless'],
 };

@@ -2,7 +2,7 @@
 # (.dev/scripts/verify.ts), sharded across parallel jobs (2026-12-28
 # efficiency pass; measured before: median 5.7m wall, Verify job
 # ~4.8-5.7m of it sequential). .dev/scripts/verify-shards.ts partitions
-# verify's sections across the docs / static-tests / build /
+# verify's sections across the docs / static / tests / build /
 # headless shard jobs plus the named Typecheck/Lint/Format/Dead
 # code required-check jobs (identical package scripts, so those
 # sections run once, not twice). The smoke suite runs exactly once,
@@ -85,7 +85,9 @@ concurrency:
   # if the newest tree is red, bisecting which merge broke it is
   # on us — the queue was costing more than that is worth.)
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Cancel stale dev/PR runs; main push + promotion PRs queue
+  # (every main tree gets its full proof).
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' }}
 
 jobs:
   changes:
@@ -129,7 +131,7 @@ jobs:
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -139,6 +141,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Bun
+        if: runner.environment == 'github-hosted'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -147,8 +150,30 @@ jobs:
       - name: Verify docs shard
         run: bun .dev/scripts/verify.ts --shard=docs
 
-  static-tests:
-    name: Verify (static+tests)
+  static:
+    name: Verify (static)
+    needs: changes
+    if: >-
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
+      BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Verify static shard
+        run: bun .dev/scripts/verify.ts --shard=static
+
+  tests:
+    name: Verify (tests)
     needs: changes
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
@@ -228,8 +253,8 @@ jobs:
           tools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libjxl '
           tools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libx264 '
 
-      - name: Verify static+tests shard (unit + acceptance + coverage)
-        run: bun .dev/scripts/verify.ts --shard=static-tests
+      - name: Verify tests shard (unit + acceptance + coverage)
+        run: bun .dev/scripts/verify.ts --shard=tests
 
   build:
     name: Verify (build)
@@ -308,7 +333,17 @@ jobs:
         run: bun .dev/scripts/smoke-container.ts
 
   headless:
-    name: Verify (headless e2e)
+    name: Verify (headless ${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: smoke, smoke_shard: "0/3" }
+          - { part: smoke, smoke_shard: "1/3" }
+          - { part: smoke, smoke_shard: "2/3" }
+          - { part: flow, smoke_shard: "" }
+          - { part: geometry, smoke_shard: "" }
+          - { part: shell, smoke_shard: "" }
     needs: changes
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
@@ -336,6 +371,8 @@ jobs:
       BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
       BETTER_AUTH_URL: http://127.0.0.1:5173
       API_PORT: "3001"
+      DOCKFLOW_HEADLESS_PART: ${{ matrix.part }}
+      DOCKFLOW_SMOKE_SHARD: ${{ matrix.smoke_shard }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -420,7 +457,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-server-logs
+          name: ci-server-logs-${{ matrix.part }}-${{ strategy.job-index }}
           path: |
             ${{ runner.temp }}/api.log
             ${{ runner.temp }}/dev.log
@@ -439,19 +476,19 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    # The self-hosted runner is opt-in via the repo variable
-    # DOCKFLOW_DESKTOP_RUNNER=true. Route is decided live by the
-    # Changes job (.dev/scripts/ci-changes.ts typecheckRunner):
-    # self-hosted only when variable true AND runner online AND head non-fork;
-    # variable false, runner offline, fork, or probe failure all
-    # fall back to ubuntu. (2026-12-28: runs-on pinned at run
-    # creation queued 12 Typechecks on an offline runner for
-    # hours and flipping the variable did not reroute them.)
-    # Named jobs (Typecheck/Lint/Format/Dead code) route to the
-    # self-hosted runner pool when online; heavy shards
-    # stay ubuntu (postgres services, linux tools). Queue measured
-    # 2026-12-28 22:25: 100 runs queued / 5 in progress hosted.
-    runs-on: ${{ fromJSON(needs.changes.outputs.typecheck_runner || '["ubuntu-24.04"]') }}
+    # Runner pools, sharded for max throughput (2026-12-30):
+    # desktop pool x3 (dockflow-desktop) takes Typecheck/Lint/
+    # Dead code; Linux VM pool (dockflow-linux: Percy + Annie VMs)
+    # takes Format plus the docs/static shards; ubuntu takes
+    # tests/build/smoke-container/headless matrix (postgres
+    # services, docker, browser deps). Routing is a runs-on
+    # expression gated on repo variables + non-fork head, not a
+    # Changes-job probe: the workflow token cannot list
+    # self-hosted runners, so the probe always reported offline
+    # and every named job fell back to ubuntu (measured
+    # 2026-12-30, pool online, 0 routed). Flip the variable to
+    # false to drain a pool back to ubuntu.
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -470,7 +507,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -489,7 +526,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -508,7 +545,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -579,7 +616,8 @@ jobs:
       [
         changes,
         docs,
-        static-tests,
+        static,
+        tests,
         build,
         smoke-container,
         headless,
