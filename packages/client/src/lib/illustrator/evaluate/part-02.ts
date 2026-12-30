@@ -115,7 +115,7 @@ export function evaluateBlend(
   for (let i = 0; i <= steps + 1; i++) {
     const t = i / (steps + 1);
     const source =
-      i === 0 ? first : i === steps + 1 ? second : blendIntermediate(doc, first, second, t);
+      i === 0 ? first : i === steps + 1 ? second : blendIntermediate(doc, first, second, t, spec);
     let evaluated = evaluateNodes(doc, [source], ctx);
     if (spec.spine && i > 0 && i <= steps) {
       const spine = spinePointAt(spec, first, second, t);
