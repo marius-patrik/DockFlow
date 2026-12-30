@@ -287,6 +287,14 @@ if (import.meta.main) {
         '../../packages/client/src/db/updated-at-trigger-sql'
       );
       await pool.query(updatedAtTriggerSql());
+      // pgvector HNSW expression index (row 26): created only where
+      // the extension is available; stock Postgres no-ops and
+      // semantic search runs exact cosine. Migration 0053 carries
+      // the same SQL verbatim for the migrate path.
+      const { SEARCH_EMBEDDING_HNSW_SQL } = await import(
+        '../../packages/server/src/db/search-embedding-sql'
+      );
+      await pool.query(SEARCH_EMBEDDING_HNSW_SQL);
       await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(
         rlsEnforcementSql(

@@ -3,7 +3,14 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
 import { type BlobStore, isSha256 } from './blob-store';
-import { BlobUploadError, uploadBlob } from './blob-upload';
+import {
+  abortMultipartBlobUpload,
+  BlobUploadError,
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+  MULTIPART_MAX_BYTES,
+  uploadBlob,
+} from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { encodeTupleCursor } from './encode-tuple-cursor';
 import { keysetPage } from './keyset-page';
@@ -29,6 +36,12 @@ let store: BlobStore | undefined;
 function blobStore(): BlobStore {
   store ??= resolveBlobStore();
   return store;
+}
+
+function multipartMaxBytes(): number {
+  const raw = process.env.DOCKFLOW_BLOB_MULTIPART_MAX_BYTES;
+  const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : MULTIPART_MAX_BYTES;
 }
 
 function workspaceQuotaBytes(): number | null {
@@ -74,6 +87,120 @@ export const blobsRouter = t.router({
           expectedSha256: input.expectedSha256,
           quotaBytes: workspaceQuotaBytes(),
           requestId: ctx.requestId ?? null,
+        });
+      } catch (error) {
+        if (error instanceof BlobUploadError) {
+          throw new TRPCError({ code: error.code, message: error.message });
+        }
+        throw error;
+      }
+    }),
+
+  /**
+   * Presigned multipart direct-to-bucket upload for large files
+   * (row 27): initiate mints part URLs after membership/node/quota
+   * gates, the client PUTs parts to the bucket, complete verifies
+   * hash/size server-side and commits version + outbox event.
+   */
+  multipartInitiate: protectedProcedure
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        nodeId: z.string().uuid().optional(),
+        name: z.string().min(1).max(255).optional(),
+        versionName: z.string().trim().min(1).max(255).optional(),
+        contentType: z.string().min(1).max(255).nullish(),
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+        sizeBytes: z.number().int().min(1),
+        partSizeBytes: z.number().int().min(1).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await initiateMultipartBlobUpload(requireDb(), blobStore(), {
+          userId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          nodeId: input.nodeId,
+          name: input.name,
+          versionName: input.versionName,
+          contentType: input.contentType ?? null,
+          sha256: input.sha256,
+          sizeBytes: input.sizeBytes,
+          partSizeBytes: input.partSizeBytes,
+          maxBytes: multipartMaxBytes(),
+          quotaBytes: workspaceQuotaBytes(),
+          requestId: ctx.requestId ?? null,
+        });
+      } catch (error) {
+        if (error instanceof BlobUploadError) {
+          throw new TRPCError({ code: error.code, message: error.message });
+        }
+        throw error;
+      }
+    }),
+
+  multipartComplete: protectedProcedure
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        nodeId: z.string().uuid().optional(),
+        name: z.string().min(1).max(255).optional(),
+        versionName: z.string().trim().min(1).max(255).optional(),
+        contentType: z.string().min(1).max(255).nullish(),
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+        sizeBytes: z.number().int().min(1),
+        uploadId: z.string().min(1).max(1024).nullish(),
+        parts: z
+          .array(
+            z.object({
+              partNumber: z.number().int().min(1).max(10_000),
+              etag: z.string().min(1).max(512),
+            }),
+          )
+          .max(10_000)
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await completeMultipartBlobUpload(requireDb(), blobStore(), {
+          userId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          nodeId: input.nodeId,
+          name: input.name,
+          versionName: input.versionName,
+          contentType: input.contentType ?? null,
+          sha256: input.sha256,
+          sizeBytes: input.sizeBytes,
+          maxBytes: multipartMaxBytes(),
+          quotaBytes: workspaceQuotaBytes(),
+          requestId: ctx.requestId ?? null,
+          uploadId: input.uploadId ?? null,
+          parts: input.parts,
+        });
+      } catch (error) {
+        if (error instanceof BlobUploadError) {
+          throw new TRPCError({ code: error.code, message: error.message });
+        }
+        throw error;
+      }
+    }),
+
+  multipartAbort: protectedProcedure
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+        uploadId: z.string().min(1).max(1024),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await abortMultipartBlobUpload(requireDb(), blobStore(), {
+          userId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          sha256: input.sha256,
+          uploadId: input.uploadId,
         });
       } catch (error) {
         if (error instanceof BlobUploadError) {

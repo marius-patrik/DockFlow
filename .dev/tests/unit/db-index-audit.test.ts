@@ -198,7 +198,7 @@ describe('extension readiness (§6)', () => {
     expect(byMechanism.get('gist')?.reason).toContain('no range/ltree column');
     expect(byMechanism.get('brin')?.status).toBe('no-domain');
     expect(byMechanism.get('hnsw')?.status).toBe('no-domain');
-    expect(byMechanism.get('hnsw')?.reason).toContain('no embedding vector column');
+    expect(byMechanism.get('hnsw')?.reason).toContain('no embedding column');
   });
 
   test('vector domain without the extension blocks closed; big append table names BRIN', () => {

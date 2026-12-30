@@ -386,6 +386,13 @@
       "when": 1798614763975,
       "tag": "0054_oauth_refresh_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798614763976,
+      "tag": "0055_search_embedding_rrf",
+      "breakpoints": true
     }
   ]
 }
