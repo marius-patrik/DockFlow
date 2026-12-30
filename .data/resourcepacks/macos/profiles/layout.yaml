@@ -125,3 +125,74 @@ settings:
   appearance.windowMinimizeEffect: genie
   general.pinnedDockMinimizeIntoIcon: true
   appearance.material: vibrancy
+root:
+  container: stack
+  id: root
+  children:
+    - container: column
+      id: shell
+      children:
+        - container: row
+          id: titlebar
+          children:
+            - element: menubar
+              id: titlebar-menubar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: window-title
+              id: titlebar-window-title
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: settings-button
+              id: titlebar-settings-button
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: toolbar-actions
+              id: titlebar-toolbar-actions
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: account-menu
+              id: titlebar-account-menu
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+        - windowArea: true
+          id: window-area
+    - container: overlay
+      id: overlay-layer
+      children:
+        - element: notifications
+          id: notifications
+        - element: dialog-host
+          id: dialog-host
+        - element: coach-marks
+          id: coach-marks
+        - element: pinned-list
+          id: floating-dock
+          props:
+            placement: dock-floating
+            dockPosition: bottom

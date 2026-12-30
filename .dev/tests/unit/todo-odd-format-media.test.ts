@@ -144,12 +144,12 @@ describe('image AI provider wiring (row 67)', () => {
   });
 });
 
-describe('Stryker mutation testing adapter (row 73)', () => {
+describe('Stryker mutation testing adapter (PLAN row 33)', () => {
   test('absent dep reports approval needed with ready config, no fake score', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
     expect(status.detail).toContain('dependency approval needed');
-    expect(status.config.mutate).toContain('src/lib/cad/solve-sketch.ts');
+    expect(status.config.mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
   });
 
   test('installed dep reports ready to run', () => {

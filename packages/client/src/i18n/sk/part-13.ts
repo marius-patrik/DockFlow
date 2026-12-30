@@ -569,7 +569,23 @@ export default {
       'Tento účet zatiaľ nemá heslo — prihlasuje sa cez poskytovateľa alebo prístupový kľúč, takže nie je čo meniť.',
     changeFailed: 'Heslo sa nepodarilo zmeniť. Skúste to znova.',
     passkeyFirst: 'Prihlásiť sa prístupovým kľúčom',
+    passkeyInstead: 'Použiť namiesto toho prístupový kľúč',
     passkeyFallback: 'Na tomto zariadení nie je prístupový kľúč? Použite e-mail nižšie.',
+    passkeyElsewhere:
+      'Prihlásenie prístupovým kľúčom funguje na adrese {{origins}}. Otvorte Dockflow tam, alebo tu použite e-mail.',
+    passkeyUnsupported:
+      'Tento prehliadač tu prístupové kľúče používať nemôže. Skúste aktuálny Chrome, Edge, Safari alebo Firefox, alebo nižšie použite e-mail.',
+    passkeyError: {
+      alreadyRegistered: 'Tento prístupový kľúč je na tomto účte už zaregistrovaný.',
+      notRegistered:
+        'Tento prístupový kľúč nie je na tomto serveri zaregistrovaný. Prihláste sa e-mailom a potom ho pridajte v zabezpečení prihlásenia.',
+      challengeExpired: 'Tento pokus s prístupovým kľúčom vypršal. Skúste to znova.',
+      rateLimited: 'Príliš veľa pokusov. Počkajte minútu a skúste to znova.',
+      enrolFailed:
+        'Prístupový kľúč sa nepodarilo pridať. Skúste to znova, alebo použite iný autentizátor.',
+      signInFailed:
+        'Prihlásenie prístupovým kľúčom nebolo prijaté. Skúste to znova, alebo použite e-mail.',
+    },
     orWithEmail: 'alebo e-mailom',
   },
 };

@@ -4,6 +4,7 @@ import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } fro
 import { Button } from '@/components/ui/button';
 import { CAD_SKETCH_ENTITY_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
 import { snapSketchPoint } from '@/lib/cad/customisation';
+import { occurrenceKeys } from '@/lib/cad/occurrence-keys';
 import {
   type CadConstraint,
   type CadFeature,
@@ -54,6 +55,14 @@ export function CadSketchCanvas({
   // Set when a handle drag starts so the click that follows pointer-up
   // does not also add a draft point at the release position.
   const suppressClickRef = useRef(false);
+
+  // Coincident entities (identical geometry) are legitimate, so the
+  // key is entity identity + occurrence, never geometry alone.
+  const entityKeys =
+    sketch?.kind === 'sketch'
+      ? occurrenceKeys(sketch.entities, (entity) => JSON.stringify(entity))
+      : [];
+  const draftPointKeys = occurrenceKeys(draftPoints, ([x, y]) => `draft-${x}-${y}`);
 
   const toSketchCoords = (event: React.MouseEvent<SVGSVGElement>): [number, number] => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -177,7 +186,7 @@ export function CadSketchCanvas({
               },
             };
             return (
-              <g key={JSON.stringify(entity)}>
+              <g key={entityKeys[index]}>
                 {entity.type === 'circle' ? (
                   <circle
                     cx={entity.cx}
@@ -252,8 +261,8 @@ export function CadSketchCanvas({
               </text>
             );
           })}
-        {draftPoints.map(([x, y]) => (
-          <circle key={`draft-${x}-${y}`} cx={x} cy={-y} r={1.4} fill="currentColor" />
+        {draftPoints.map(([x, y], index) => (
+          <circle key={draftPointKeys[index]} cx={x} cy={-y} r={1.4} fill="currentColor" />
         ))}
       </svg>
       <div className="mt-2 flex gap-2">

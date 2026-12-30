@@ -113,9 +113,12 @@ describe('PR screenshot tour handling', () => {
     expect(planScreenshots(['packages/client/src/panels/DocumentPanel.tsx']).keepTour).toBe(false);
   });
 
-  test('seed entries mark every coach mark seen under the app storage key', () => {
+  test('seed entries mark every coach mark seen under the anonymous scoped mirror key', () => {
+    // readScopedMirror reads `<base>:anonymous` before sign-in and
+    // adopts it into the account key on the first signed-in read;
+    // the bare legacy key is never read anonymously.
     expect(coachMarkSeedEntries()).toEqual([
-      [COACH_MARK_STORAGE_KEY, JSON.stringify(COACH_MARK_IDS)],
+      [`${COACH_MARK_STORAGE_KEY}:anonymous`, JSON.stringify(COACH_MARK_IDS)],
     ]);
     const coachMarkIdsIds = [...COACH_MARK_IDS];
     expect(new Set(coachMarkIdsIds).size).toBe(coachMarkIdsIds.length);

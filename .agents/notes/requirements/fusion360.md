@@ -109,7 +109,7 @@
 - [ ] Import Parasolid (.x_t/.x_b): solids and assemblies — status: no Parasolid kernel; dependency decision, STEP path today (slice 22 catalogue)
 - [ ] Import Fusion archive (.f3d, .f3z with references) — status: proprietary container, no public decoder; export STEP (slice 22 catalogue)
 - [ ] Import Inventor (.ipt/.iam), SolidWorks (.sldprt/.sldasm), CATIA, NX, Creo native files — status: needs commercial translator decision; STEP path today (slice 22 catalogue)
-- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: LibreDWG dwg2dxf decided 2026-12-28 and wired server-side (DWG to DXF to DXF import, host provisioner installs tools/libredwg); CAD sketch import stays status until verified with a real DWG file; DXF covers same geometry (slice 22 catalogue)
+- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: LibreDWG dwg2dxf decided 2026-12-28 and wired server-side (DWG to DXF to DXF import, host provisioner installs tools/libredwg); real-DWG conversion verified against the committed LibreDWG R2013 fixture in CI (provision-tools source build on Linux/macOS, dwg-convert.test.ts through convertDwgToDxf + DXF import); CAD sketch import remains to wire, DXF covers same geometry (slice 22 catalogue)
 - [x] Import DXF (.dxf): 2D geometry to sketch, layers preserved — slice 22 (LINE/LWPOLYLINE/POLYLINE/CIRCLE/ARC/ELLIPSE/SPLINE, $INSUNITS, layer sketches), unit tests + cad-smoke 2026-12-27
 - [x] Import STL (.stl, binary + ASCII) as mesh body — slice 22 (healed, sewn solid base feature), unit tests + cad-smoke 2026-12-27
 - [x] Import 3MF (.3mf) as mesh body with colour/material data — slice 22 (components/build transforms, base-material colours, unit), unit tests + cad-smoke 2026-12-27

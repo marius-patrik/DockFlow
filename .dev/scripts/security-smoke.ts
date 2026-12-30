@@ -21,6 +21,7 @@ import {
   assertWorkspacePathAllowed,
   isEnvFile,
   isInternalWorkspacePath,
+  resolvesToForbiddenWorkspacePath,
   resolveWorkspacePath,
 } from '../../packages/server/src/workspace-path';
 
@@ -100,6 +101,29 @@ try {
     allowFinalSymlink: true,
   });
   check('delete/rename of a link into data/ itself allowed', true);
+
+  // Dangling links into absent targets (the app container image
+  // excludes .git/): the lexical target is refused exactly like a
+  // live one, for .git/ and for .env alike.
+  const absentRoot = path.join(scratch, 'absent-root');
+  await mkdir(absentRoot, { recursive: true });
+  await symlink(path.join(absentRoot, '.git'), path.join(absentRoot, 'git-link'));
+  await rejects('dangling symlink into absent .git/ refused (lexical target)', () =>
+    assertWorkspacePathAllowed(path.join(absentRoot, 'git-link', 'config'), {
+      root: absentRoot,
+    }),
+  );
+  check(
+    'dangling symlink into absent .git/ hidden in listings',
+    await resolvesToForbiddenWorkspacePath(path.join(absentRoot, 'git-link'), absentRoot),
+  );
+  await symlink('.env', path.join(absentRoot, 'notes.txt'));
+  await rejects('dangling symlink to absent .env refused (lexical target)', () =>
+    assertWorkspacePathAllowed(path.join(absentRoot, 'notes.txt'), { root: absentRoot }),
+  );
+  await symlink('missing.txt', path.join(absentRoot, 'broken.txt'));
+  await assertWorkspacePathAllowed(path.join(absentRoot, 'broken.txt'), { root: absentRoot });
+  check('dangling symlink to ordinary absent file allowed', true);
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

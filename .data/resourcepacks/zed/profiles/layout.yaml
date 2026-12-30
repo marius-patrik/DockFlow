@@ -189,3 +189,178 @@ settings:
   editor.minimapSide: right
   editor.minimapShowSlider: mouseover
   editor.unicodeHighlightInvisible: true
+root:
+  container: stack
+  id: root
+  children:
+    - container: column
+      id: shell
+      children:
+        - container: row
+          id: titlebar
+          children:
+            - element: sidebar-toggle
+              id: sidebar-toggle@titlebar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: window-title
+              id: window-title@titlebar
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: spacer
+              id: spacer@titlebar
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: toolbar-actions
+              id: toolbar-actions@titlebar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: secondary-sidebar-toggle
+              id: secondary-sidebar-toggle@titlebar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+        - split: horizontal
+          id: main-split
+          panes:
+            - node:
+                container: column
+                id: sidebar
+                children:
+                  - element: file-tree
+                    id: file-tree@sidebar
+                    size:
+                      basis: auto
+                      grow: 1
+                      shrink: 1
+                    style: {}
+                    extra:
+                      align: auto
+              size:
+                basis: 240px
+              collapsible: true
+            - node:
+                split: vertical
+                id: window-split
+                panes:
+                  - node:
+                      windowArea: true
+                      id: window-area
+                  - node:
+                      element: secondary-panel-area
+                      id: secondary-panel
+                    collapsible: true
+            - node:
+                element: secondary-sidebar-area
+                id: secondary-sidebar
+              size:
+                basis: 300px
+              collapsible: true
+        - container: row
+          id: statusbar
+          children:
+            - element: git-status
+              id: git-status@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: problems-status
+              id: problems-status@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: sync-status
+              id: sync-status@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: spacer
+              id: spacer@statusbar
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: app-version
+              id: app-version@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: panel-status
+              id: panel-status@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: notifications-status
+              id: notifications-status@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: secondary-panel-toggle
+              id: secondary-panel-toggle@statusbar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+    - container: overlay
+      id: overlay-layer
+      children:
+        - element: notifications
+          id: notifications
+        - element: dialog-host
+          id: dialog-host
+        - element: coach-marks
+          id: coach-marks
