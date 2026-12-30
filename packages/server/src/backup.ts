@@ -12,9 +12,10 @@ import {
   userSettings,
 } from '@dockflow/client/db/schema';
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { ensureConversationParticipant } from './conversation-participants';
+import { batchedInsert } from './db/batched-insert';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -162,6 +163,9 @@ export const backupRouter = t.router({
             data: input.settings,
             schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
             updatedAt: new Date(),
+            // §10: a restore is an update; bump the version so
+            // writers based on the pre-restore row conflict.
+            version: sql`${userSettings.version} + 1`,
           },
         });
       restored += 1;
@@ -181,6 +185,9 @@ export const backupRouter = t.router({
             data: input.layout,
             schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
             updatedAt: new Date(),
+            // §10: a restore is an update; bump the version so
+            // writers based on the pre-restore row conflict.
+            version: sql`${layouts.version} + 1`,
           },
         });
       restored += 1;
@@ -196,13 +203,16 @@ export const backupRouter = t.router({
       list: Record<string, unknown>[] | undefined,
       payloadKey: string,
     ) => {
-      for (const row of list ?? []) {
-        const name = typeof row.name === 'string' ? row.name : 'Restored';
-        const payload = row[payloadKey];
-        if (payload === undefined) continue;
-        await db.insert(table).values({ userId, name, [payloadKey]: payload } as never);
-        restored += 1;
-      }
+      const values = (list ?? [])
+        .filter((row) => row[payloadKey] !== undefined)
+        .map((row) => ({
+          userId,
+          name: typeof row.name === 'string' ? row.name : 'Restored',
+          [payloadKey]: row[payloadKey],
+        }));
+      // Write scaling (§19): chunked multi-row insert with
+      // backpressure instead of one statement per restored row.
+      restored += await batchedInsert(db, table, values as never[]);
     };
     await insertNamed(diagrams, input.diagrams, 'code');
     await insertNamed(presentations, input.presentations, 'deck');
@@ -243,6 +253,17 @@ export const backupRouter = t.router({
           })),
         );
       }
+      await batchedInsert(
+        db,
+        agentMessages,
+        messages.map((message, index) => ({
+          conversationId: row.id,
+          senderId: userId,
+          seq: index + 1,
+          role: message.role,
+          parts: message.parts as never,
+        })),
+      );
       restored += 1;
     }
     if (input.keychain?.vault) {
@@ -262,8 +283,10 @@ export const backupRouter = t.router({
           recoverySalt: String(vault.recoverySalt),
           recoveryWrappedKey: String(vault.recoveryWrappedKey),
         });
-        for (const item of input.keychain.items) {
-          await db.insert(keychainItems).values({
+        restored += await batchedInsert(
+          db,
+          keychainItems,
+          input.keychain.items.map((item) => ({
             id: String(item.id),
             vaultId: String(vault.id),
             userId,
@@ -275,9 +298,8 @@ export const backupRouter = t.router({
             tags: (item.tags ?? []) as never,
             favourite: item.favourite === true,
             encryptedPayload: String(item.encryptedPayload),
-          });
-          restored += 1;
-        }
+          })),
+        );
         restored += 1;
       }
     }

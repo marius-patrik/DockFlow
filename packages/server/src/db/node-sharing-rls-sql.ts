@@ -1,5 +1,5 @@
 /**
- * RLS for the §1 participants/sharing tables (migration 0044):
+ * RLS for the §1 participants/sharing tables (migration 0052):
  * `conversation_participants`, `node_shares`, `share_links`. Each
  * carries `workspace_id NOT NULL` from birth, so the tenant shape
  * applies directly — workspace members administer the rows — with
@@ -15,7 +15,7 @@
  *
  * Expand phase like the tenant policies: ENABLE without FORCE, the
  * owner connection bypasses until the host role flip, any non-owner
- * NOBYPASSRLS role is bound immediately. Applied by migration 0044
+ * NOBYPASSRLS role is bound immediately. Applied by migration 0052
  * for production and by `db:push` after drizzle-kit. Idempotent:
  * drop-if-exists then create, table-guarded.
  */
@@ -84,7 +84,7 @@ end $$;
 `;
 
 /**
- * Owner-participant backfill (migration 0044 carries the same
+ * Owner-participant backfill (migration 0052 carries the same
  * statement for production): every existing conversation gains its
  * owner's participant row carrying the owner's read cursor.
  * Idempotent — existing participant rows are untouched.

@@ -138,12 +138,12 @@ describe('natural-key unique indexes (§14)', () => {
     ]);
   });
 
-  test('chat idempotent send: partial unique (conversation_id, client_id) (§12)', () => {
-    const idx = indexOf(agentMessages, 'chat_messages_conversation_client_idx');
+  test('chat idempotent send: partial unique (sender_id, client_id) (§12)', () => {
+    const idx = indexOf(agentMessages, 'chat_messages_sender_client_idx');
     expect(idx.unique).toBe(true);
     expect(idx.where).toBeDefined();
-    expect(columnNames(agentMessages, 'chat_messages_conversation_client_idx')).toEqual([
-      'conversation_id',
+    expect(columnNames(agentMessages, 'chat_messages_sender_client_idx')).toEqual([
+      'sender_id',
       'client_id',
     ]);
   });

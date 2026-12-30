@@ -20,6 +20,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { fetchUpstream } from './fetch-upstream';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
@@ -479,14 +480,13 @@ export const githubDiscoveryProcedures = {
     const url = canonicalUrl ?? socialPreviewUrl(input.owner, input.repo);
     let image: { contentType: string; dataBase64: string } | null = null;
     try {
-      const response = await fetch(url, { redirect: 'follow' });
-      if (response.ok) {
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        if (bytes.length <= 2 * 1024 * 1024)
-          image = {
-            contentType: response.headers.get('content-type') ?? 'image/png',
-            dataBase64: Buffer.from(bytes).toString('base64'),
-          };
+      const response = await fetchUpstream(url, { maxBytes: 2 * 1024 * 1024 });
+      if (response.status >= 200 && response.status < 300) {
+        image = {
+          contentType:
+            response.headers.find(([name]) => name === 'content-type')?.[1] ?? 'image/png',
+          dataBase64: Buffer.from(response.body).toString('base64'),
+        };
       }
     } catch (error) {
       ignoreCaughtError(

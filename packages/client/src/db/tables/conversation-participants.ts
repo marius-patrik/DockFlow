@@ -21,7 +21,7 @@ import { conversations } from './conversations';
  * keeps the owner's cursor as a synced projection for list/serialize
  * reads; the participant row is the per-user truth, so a second
  * participant's cursor/mute never moves the owner's. Owner rows are
- * backfilled by migration 0044 and ensured by every conversation
+ * backfilled by migration 0052 and ensured by every conversation
  * writer (`packages/server/src/conversation-participants.ts`).
  * `workspace_id` is the conversation's workspace, carried explicitly
  * (NOT NULL from birth) so the row is tenant-scoped and

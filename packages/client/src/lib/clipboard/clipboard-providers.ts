@@ -1,4 +1,4 @@
-import type { ClipboardContextProvider } from './clipboard-types';
-
-/** Provider registry keyed by the DOM subtree each provider owns. */
-export const clipboardProviders = new WeakMap<Element, ClipboardContextProvider>();
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/clipboard-providers' in new code. */
+export * from '@dockflow/lib/clipboard/clipboard-providers';

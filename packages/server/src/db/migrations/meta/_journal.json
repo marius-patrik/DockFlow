@@ -306,15 +306,71 @@
     {
       "idx": 43,
       "version": "7",
-      "when": 1798614463968,
-      "tag": "0043_nodes-live-sibling-unique",
+      "when": 1798614763964,
+      "tag": "0043_drop_prefix_redundant_indexes",
       "breakpoints": true
     },
     {
       "idx": 44,
       "version": "7",
-      "when": 1798624792327,
-      "tag": "0044_participants-node-sharing",
+      "when": 1798614763965,
+      "tag": "0044_workspace-slug-live-unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798614763966,
+      "tag": "0045_drop_prefix_redundant_indexes_2",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798614763967,
+      "tag": "0046_outbox_deliveries_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798614763968,
+      "tag": "0047_serial_pk_uuidv7_expand",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798614763969,
+      "tag": "0048_file-version-names-brin",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798614763970,
+      "tag": "0049_record-version-settings-layouts",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798614763971,
+      "tag": "0050_chat_sender_uuidv7_contract",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798614763972,
+      "tag": "0051_nodes-live-sibling-unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798614763973,
+      "tag": "0052_participants-node-sharing",
       "breakpoints": true
     }
   ]

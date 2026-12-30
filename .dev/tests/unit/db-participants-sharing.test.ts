@@ -32,7 +32,7 @@ import {
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0044_participants-node-sharing.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0052_participants-node-sharing.sql'),
   'utf8',
 );
 
@@ -108,7 +108,7 @@ describe('participants/sharing schema shape (§1)', () => {
   });
 });
 
-describe('migration 0044 carries backfill + RLS verbatim', () => {
+describe('migration 0052 carries backfill + RLS verbatim', () => {
   test('owner participant backfill is the convergence statement', () => {
     expect(migration).toContain(CONVERSATION_PARTICIPANT_BACKFILL_SQL.trim());
     expect(migration).toContain('-- data-migration:');

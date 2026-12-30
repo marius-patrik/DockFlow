@@ -19,7 +19,7 @@ describe('panelSidebarResizeSign', () => {
 
   test('flipping direction always flips the sign, for either side', () => {
     for (const side of ['left', 'right'] as const) {
-      expect(panelSidebarResizeSign(side, 'rtl')).toBe(-panelSidebarResizeSign(side, 'ltr'));
+      expect(panelSidebarResizeSign(side, 'rtl') + panelSidebarResizeSign(side, 'ltr')).toBe(0);
     }
   });
 });

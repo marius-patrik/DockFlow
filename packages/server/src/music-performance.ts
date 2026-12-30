@@ -17,13 +17,15 @@ import {
 } from '@dockflow/client/lib/music-performance';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, ilike, lt, or } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
+import { decodeMusicLibraryCursor } from './decode-music-library-cursor';
 import { fetchUpstream } from './fetch-upstream';
 import { findAudioFiles } from './music/find-audio-files';
 import { importAudioFile } from './music/import-audio-file';
 import { STAGING_DIR } from './music/music-store-constants';
+import { musicLibraryKeysetPage } from './music-library-keyset-page';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -34,9 +36,8 @@ interface CachedPage {
   payload: {
     tracks: (typeof musicTracks.$inferSelect)[];
     total: number;
-    offset: number;
     limit: number;
-    nextOffset: number | null;
+    nextCursor: string | null;
   };
 }
 
@@ -91,6 +92,12 @@ async function pruneArtworkCache(): Promise<void> {
   }
 }
 
+const sortKeyColumns = {
+  title: musicTracks.title,
+  artist: musicTracks.artist,
+  album: musicTracks.album,
+} as const;
+
 const sortColumns = {
   title: asc(musicTracks.title),
   artist: asc(musicTracks.artist),
@@ -107,14 +114,17 @@ export const musicPerformanceProcedures = {
 
   /**
    * Server-paged library browse/search: a 100k-track library never
-   * ships whole to the client. Repeat queries inside the TTL are
-   * served from the bounded in-memory cache.
+   * ships whole to the client. Pages are keyset (database.md §22):
+   * pass the returned `nextCursor` back as `cursor` to resume
+   * strictly after the last row of the page under the same sort,
+   * so concurrent inserts cannot shift a page. Repeat queries
+   * inside the TTL are served from the bounded in-memory cache.
    */
   libraryPage: protectedProcedure
     .input(
       z.object({
         query: z.string().max(200).default(''),
-        offset: z.number().int().min(0).max(1_000_000).default(0),
+        cursor: z.string().max(1024).optional(),
         limit: z.number().int().min(1).max(MUSIC_PERFORMANCE_BUDGETS.libraryPageMax).default(100),
         sort: z.enum(['title', 'artist', 'album', 'dateAdded']).default('title'),
         favouritesOnly: z.boolean().default(false),
@@ -122,10 +132,14 @@ export const musicPerformanceProcedures = {
     )
     .query(async ({ ctx, input }) => {
       const started = performance.now();
+      const cursor = input.cursor ? decodeMusicLibraryCursor(input.cursor) : null;
+      if (cursor && cursor.sort !== input.sort) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+      }
       const cacheKey = [
         ctx.session.user.id,
         input.query.trim().toLowerCase(),
-        input.offset,
+        input.cursor ?? '',
         input.limit,
         input.sort,
         input.favouritesOnly,
@@ -153,23 +167,34 @@ export const musicPerformanceProcedures = {
         );
         if (match) conditions.push(match);
       }
+      const totalWhere = and(...conditions);
+      if (cursor) {
+        // Strictly after the cursor tuple in the page ordering:
+        // text sorts ascend on (key, id); dateAdded descends on
+        // created_at with id ascending as the tie-break.
+        const after =
+          cursor.sort === 'dateAdded'
+            ? or(
+                lt(musicTracks.createdAt, new Date(cursor.key)),
+                and(eq(musicTracks.createdAt, new Date(cursor.key)), gt(musicTracks.id, cursor.id)),
+              )
+            : or(
+                gt(sortKeyColumns[cursor.sort], cursor.key),
+                and(eq(sortKeyColumns[cursor.sort], cursor.key), gt(musicTracks.id, cursor.id)),
+              );
+        if (after) conditions.push(after);
+      }
       const where = and(...conditions);
-      const [totalRow] = await db.select({ value: count() }).from(musicTracks).where(where);
+      const [totalRow] = await db.select({ value: count() }).from(musicTracks).where(totalWhere);
       const total = totalRow?.value ?? 0;
-      const tracks = await db
+      const rows = await db
         .select()
         .from(musicTracks)
         .where(where)
         .orderBy(sortColumns[input.sort], asc(musicTracks.id))
-        .limit(input.limit)
-        .offset(input.offset);
-      const payload = {
-        tracks,
-        total,
-        offset: input.offset,
-        limit: input.limit,
-        nextOffset: input.offset + tracks.length < total ? input.offset + tracks.length : null,
-      };
+        .limit(input.limit + 1);
+      const { tracks, nextCursor } = musicLibraryKeysetPage(rows, input.limit, input.sort);
+      const payload = { tracks, total, limit: input.limit, nextCursor };
       pageCache.set(cacheKey, { at: Date.now(), payload });
       return {
         ...payload,

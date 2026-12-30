@@ -195,6 +195,7 @@ try {
   if (!conversation) throw new Error('conversation seed failed');
   await db.insert(agentMessages).values({
     conversationId: conversation.id,
+    senderId: owner.id,
     seq: 1,
     role: 'user',
     parts: [{ type: 'text', text: 'plan probe' }],

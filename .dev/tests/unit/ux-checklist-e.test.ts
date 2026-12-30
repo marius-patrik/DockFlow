@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
 import { classifyDestructiveSql } from '../../../packages/client/src/lib/database/classify-destructive-sql';
 import { rowsToCsv } from '../../../packages/client/src/lib/database/rows-to-csv';
-import { nextDiagramSelection } from '../../../packages/client/src/lib/diagram/next-diagram-selection';
 import { canDropFileEntry } from '../../../packages/client/src/lib/file-tree/can-drop-file-entry';
 import { toggleFileSelection } from '../../../packages/client/src/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '../../../packages/client/src/lib/file-tree/validate-file-entry-name';

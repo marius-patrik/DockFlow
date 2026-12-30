@@ -15,7 +15,7 @@ describe('database helpers', () => {
     const row = {
       id: 7,
       userId: 'u1',
-      workspaceId: null,
+      workspaceId: '00000000-0000-7000-8000-000000000001',
       name: 'analytics',
       engine: 'postgres',
       host: 'db.example.com',

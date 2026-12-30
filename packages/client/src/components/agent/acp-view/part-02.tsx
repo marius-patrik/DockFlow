@@ -32,6 +32,7 @@ import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
+import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
 import { type StoredMessage, useConversationHistory } from '../api';
 import { AgentComposer, MessageScroll } from '../composer';
@@ -119,6 +120,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       try {
         await client.agent.messages.append.mutate({
           conversationId: conversation.id,
+          clientId: uuidv7(),
           role: 'assistant',
           parts,
         });
@@ -407,6 +409,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       try {
         await client.agent.messages.append.mutate({
           conversationId: conversation.id,
+          clientId: uuidv7(),
           role: 'user',
           parts: [{ type: 'text', text: trimmed }, ...(contextPart ? [contextPart] : [])],
         });

@@ -2,7 +2,6 @@ import { musicPlaylistItems, musicPlaylists } from '@dockflow/client/db/schema';
 import {
   normalizePlaylistDetails,
   recordPlaylistChange,
-  sortPlaylistsForSidebar,
 } from '@dockflow/client/lib/music-playlist-depth';
 import {
   evaluateSmartPlaylist,
@@ -10,9 +9,11 @@ import {
   type SmartPlaylistRules,
 } from '@dockflow/client/lib/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { emitMusicAutomationEvent } from '../music-automation';
+import { musicPlaylistsKeysetPage } from '../music-playlists-keyset-page';
 import { protectedProcedure, requireDb } from '../procedure';
 import { enrichedLibraryTracks } from './enriched-library-tracks';
 import { ownedTrackIds } from './owned-track-ids';
@@ -22,26 +23,70 @@ import { syncMusicPlaylistItems } from './sync-music-playlist-items';
 
 /** Manual + smart playlist procedures. */
 export const musicPlaylistProcedures = {
-  playlists: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(musicPlaylists)
-      .where(eq(musicPlaylists.userId, ctx.session.user.id))
-      .orderBy(asc(musicPlaylists.createdAt), asc(musicPlaylists.id));
-    const visible = rows
-      .map((row) => ({ ...row, details: normalizePlaylistDetails(row.details) }))
-      .filter((row) => !row.details.deletedAt);
-    const sorted = sortPlaylistsForSidebar(visible);
-    if (!sorted.some((row) => row.kind === 'smart')) return sorted;
-    const enriched = await enrichedLibraryTracks(ctx.session.user.id);
-    return Promise.all(
-      sorted.map(async (row) => ({
-        ...row,
-        trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row, enriched),
-      })),
-    );
-  }),
+  /**
+   * One keyset page of playlists (database.md §22), oldest-first
+   * on `(created_at, id)`; pass the returned `nextCursor` back as
+   * `cursor` for the next page. Trashed playlists ride the cursor
+   * ordering but are excluded from `items`, and smart playlists
+   * resolve their track ids for this page only. Display order
+   * (pinned first, then name) is applied by the client over the
+   * complete paged set (`fetchAllMusicPlaylistPages`).
+   */
+  playlists: protectedProcedure
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).optional(),
+          cursor: z.string().min(1).max(512).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const limit = input?.limit ?? 200;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const cursorId = cursor ? Number(cursor.id) : null;
+      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
+        throw new Error('Invalid pagination cursor');
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicPlaylists)
+        .where(
+          and(
+            eq(musicPlaylists.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  gt(musicPlaylists.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(musicPlaylists.createdAt, new Date(cursor.createdAt)),
+                    gt(musicPlaylists.id, cursorId as number),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(asc(musicPlaylists.createdAt), asc(musicPlaylists.id))
+        .limit(limit + 1);
+      const page = musicPlaylistsKeysetPage(
+        rows.map((row) => ({ ...row, details: normalizePlaylistDetails(row.details) })),
+        limit,
+        (row) => !row.details.deletedAt,
+      );
+      if (!page.items.some((row) => row.kind === 'smart')) {
+        return { items: page.items, nextCursor: page.nextCursor };
+      }
+      const enriched = await enrichedLibraryTracks(ctx.session.user.id);
+      return {
+        items: await Promise.all(
+          page.items.map(async (row) => ({
+            ...row,
+            trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row, enriched),
+          })),
+        ),
+        nextCursor: page.nextCursor,
+      };
+    }),
   smartPlaylistTemplates: protectedProcedure.query(() => SMART_PLAYLIST_TEMPLATES),
   previewSmartPlaylist: protectedProcedure
     .input(z.object({ rules: smartRulesInput }))

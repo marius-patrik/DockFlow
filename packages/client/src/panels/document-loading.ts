@@ -5,6 +5,7 @@
  * path/file/url content and converts it into the initial mode.
  */
 
+import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { useEffect, useEffectEvent } from 'react';
 import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
@@ -29,7 +30,6 @@ import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types
 import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
 import { DOCUMENT_TEMPLATES } from '@/lib/document/templates';
 import { loadDocumentMirror } from '@/lib/document-mirror';
-import { bytesToBase64 } from '@/lib/pdf';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SaveStatus, SourceMode } from './DocumentPanel';
 

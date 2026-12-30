@@ -10,6 +10,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { uuidv7ExpandColumn } from './uuidv7';
 
 /**
  * Clipboard history, per user (owner-scoped; every query in
@@ -30,6 +31,7 @@ export const clipboardItems = pgTable(
   'clipboard_items',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -49,6 +51,7 @@ export const clipboardItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('clipboard_items_uuid_id_idx').on(table.uuidId),
     index('clipboard_items_user_idx').on(table.userId, table.updatedAt),
     uniqueIndex('clipboard_items_user_hash_unique').on(table.userId, table.hash),
     // Retention prune scans unpinned rows oldest-first, selecting id

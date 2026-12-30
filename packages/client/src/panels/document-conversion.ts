@@ -1,4 +1,10 @@
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
+
+import {
+  base64ToBytes,
+  bytesToBase64,
+  type PdfSource,
+} from '@dockflow/plugin-document/functions/pdf';
 import { useCallback } from 'react';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { toast } from '@/components/ui/toast';
@@ -13,7 +19,6 @@ import {
 import { applyPageSetupToTypstSource } from '@/lib/document/page-setup';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
-import { base64ToBytes, bytesToBase64, type PdfSource } from '@/lib/pdf';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SaveStatus, SourceMode } from './DocumentPanel';
 

@@ -3,14 +3,16 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { imageChecker } from '@/lib/image-workspace';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [docId, setDocId] = useState<string | null>(null);
@@ -80,7 +82,14 @@ export function useImagePanel() {
   const strokeRef = useRef<{ x: number; y: number }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const list = useQuery(trpc.image.list.queryOptions(undefined, { enabled: !!session }));
+  const list = useQuery({
+    queryKey: trpc.image.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.image.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+    enabled: !!session,
+  });
   const docQuery = useQuery(trpc.image.get.queryOptions({ id: docId ?? '' }, { enabled: !!docId }));
   const doc = docQuery.data;
   const composite = useQuery(

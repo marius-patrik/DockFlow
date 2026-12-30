@@ -1,3 +1,4 @@
+import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,6 @@ import { settingString } from '@/components/browser/setting-string';
 import { useBrowserAddress } from '@/components/browser/use-browser-address';
 import { useBrowserKeybindings } from '@/components/browser/use-browser-keybindings';
 import { useBrowserPageEvents } from '@/components/browser/use-browser-page-events';
-import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
@@ -81,6 +81,7 @@ import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { isDocumentPath } from '@/lib/document';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -196,7 +197,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
   const downloadsQuery = useQuery({
     queryKey: ['browser', 'downloads'],
-    queryFn: () => api.downloads.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.downloads.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const sessionQuery = useQuery({

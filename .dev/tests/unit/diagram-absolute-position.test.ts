@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { absolutePosition } from '@/components/diagram/absolute-position';
-import type { DNode } from '@/components/diagram/diagram-types';
+import { absolutePosition } from '@dockflow/plugin-diagram/components/diagram/absolute-position';
+import type { DNode } from '@dockflow/plugin-diagram/components/diagram/diagram-types';
 import { omitUndefined } from '@/lib/omit-undefined';
 
 function node(id: string, x: number, y: number, parentId?: string): DNode {

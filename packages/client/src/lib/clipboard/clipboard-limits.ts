@@ -1,3 +1,4 @@
-export const MAX_TEXT = 256 * 1024;
-export const MAX_IMAGE_DATA_URL = 1_500_000;
-export const LOCAL_KEY = 'dockflow-clipboard-history';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/clipboard-limits' in new code. */
+export * from '@dockflow/lib/clipboard/clipboard-limits';

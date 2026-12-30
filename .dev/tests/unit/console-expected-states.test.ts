@@ -49,6 +49,6 @@ describe('layout conflict arrives as data, not an HTTP error', () => {
       { panels: ['mine'] },
       undefined,
     );
-    expect(outcome).toEqual({ updatedAt: '2026-12-29T02:00:00Z', outcome: 'saved' });
+    expect(outcome).toEqual({ updatedAt: '2026-12-29T02:00:00Z', version: null, outcome: 'saved' });
   });
 });

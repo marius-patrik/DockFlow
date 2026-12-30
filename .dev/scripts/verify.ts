@@ -191,7 +191,7 @@ if (inSection('static'))
 if (inSection('static'))
   await run('production bar report', ['bun', '.dev/scripts/production-bar.ts']);
 // DB design audit: owner scoping, FK indexes, timestamptz, and the
-// UUIDv7 — 33 legacy serial PKs allowlisted by name in db-audit.ts,
+// UUIDv7 — 32 legacy serial PKs allowlisted by name in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).
 if (inSection('static')) await run('db audit', ['bun', '.dev/scripts/db-audit.ts']);
 if (inSection('docs')) await run('docs drift', ['bun', '.dev/scripts/docs-drift.ts']);

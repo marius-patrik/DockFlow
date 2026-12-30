@@ -37,7 +37,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * The 33 tables that already had `serial('id')` PKs when the UUIDv7
+ * The 32 tables that already had `serial('id')` PKs when the UUIDv7
  * rule landed (2026-12-28). Ratchet: entries are only ever removed
  * (as tables migrate), never added — a new table with a serial PK
  * fails this audit instead of joining the list.
@@ -48,7 +48,6 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
   'browser_downloads',
   'browser_history',
   'cad_designs',
-  'chat_messages',
   'clipboard_items',
   'conversations',
   'db_connections',
@@ -83,12 +82,10 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  * ownership is enforced through the referencing rows. `blobs` is
  * content-addressed (DB-8) — identical bytes are one object whoever
  * uploaded them; `file_versions`/`media_derivatives` carry the
- * workspace scoping. `outbox_deliveries` is the relay's dedupe
- * ledger, scoped through its `outbox_events` FK (cascade). Entries
- * need the same justification; this is not a way to skip scoping on
- * tenant data.
+ * workspace scoping. Entries need the same justification; this is
+ * not a way to skip scoping on tenant data.
  */
-export const GLOBAL_TABLES: readonly string[] = ['blobs', 'outbox_deliveries'];
+export const GLOBAL_TABLES: readonly string[] = ['blobs'];
 
 /** Tables global by design or the shard root: no workspace_id. */
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
@@ -187,11 +184,18 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       /(\w+): (?:text|integer|uuid)\('(\w+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.references\(/g,
     ),
   ].map((m) => m[1]);
-  const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
+  // A composite primary key / unique constraint is a btree whose
+  // first column serves the same searches as a standalone index
+  // (idempotency_keys PK (workspace_id, actor_id, key), service_keys
+  // unique (user_id, service)), so its first column counts as indexed
+  // and dropping a prefix-redundant plain index keeps the
+  // FK/workspace rule met.
+  const indexedFirst = new Set([
+    ...[...block.matchAll(/(?:index|uniqueIndex|unique)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
       (m) => m[1],
     ),
-  );
+    ...[...block.matchAll(/primaryKey\(\{\s*columns:\s*\[\s*table\.(\w+)/g)].map((m) => m[1]),
+  ]);
   const pkCols = new Set(
     [
       ...block.matchAll(
@@ -215,9 +219,9 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
   // by a helper, so the text/uuid('..._id') patterns above never see
   // it. It is the RLS policy column: database.md §6 requires an index
   // with workspace_id first on every table that carries it.
-  const workspaceCols = [
-    ...block.matchAll(/(\w+): (?:parentWorkspaceIdColumn|workspaceIdColumn)\(/g),
-  ].map((m) => m[1]);
+  const workspaceCols = [...block.matchAll(/(\w+): (?:parent)?[wW]orkspaceIdColumn\(/g)].map(
+    (m) => m[1],
+  );
   if (
     !isAuth &&
     !GLOBAL_TABLES.includes(table) &&
@@ -355,7 +359,8 @@ export function auditDbSources(
 }
 
 if (import.meta.main) {
-  const dir = join(import.meta.dir, '..', '..', 'packages', 'client', 'src', 'db');
+  const root = join(import.meta.dir, '..', '..');
+  const dir = join(root, 'packages', 'client', 'src', 'db');
   const sources = [
     ...readdirSync(dir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
@@ -368,12 +373,28 @@ if (import.meta.main) {
       })),
   ];
   const { tableCount, serialCount, workspaceScopedCount, errors } = auditDbSources(sources);
-  for (const error of errors) console.error(`ERROR ${error}`);
+  // Writer inventory + shard-readiness (database.md §19): every
+  // server write classified by shard key, unresolved targets fail.
+  const { auditDbWriters, loadDbWriterSources } = await import('./db-writer-audit');
+  const { schemaSources, serverSources } = loadDbWriterSources(root);
+  const writers = auditDbWriters(schemaSources, serverSources);
+  const allErrors = [...errors, ...writers.errors];
+  for (const error of allErrors) console.error(`ERROR ${error}`);
   console.log(
     `db-audit: ${tableCount} tables, ${serialCount}/${LEGACY_SERIAL_TABLES.length} ` +
       `legacy serial PKs (UUIDv7 ratchet, only shrinks), ${workspaceScopedCount} ` +
       `workspace-scoped / ${LEGACY_NON_WORKSPACE_TABLES.length} legacy without ` +
-      `workspace_id (shard ratchet, only shrinks), ${errors.length} errors`,
+      `workspace_id (shard ratchet, only shrinks), ${allErrors.length} errors`,
   );
-  process.exit(errors.length > 0 ? 1 : 0);
+  console.log(
+    `db-writers: ${writers.writerCount} writers ` +
+      `(${writers.writersByClass.scoped} workspace-scoped, ` +
+      `${writers.writersByClass.legacy} legacy across ${writers.legacyWriterTables.length} tables, ` +
+      `${writers.writersByClass.exempt} exempt), ${writers.dynamicWriters.length} dynamic, ` +
+      `${writers.joinCount} joins (${writers.crossShardJoins.length} cross-shard named), ` +
+      `${writers.crossTableTransactions.length} cross-table transactions named, ` +
+      `shard-ready: ${writers.shardReadiness.ready} ` +
+      `(missing: ${writers.shardReadiness.missing.join(', ')})`,
+  );
+  process.exit(allErrors.length > 0 ? 1 : 0);
 }

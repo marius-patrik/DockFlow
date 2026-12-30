@@ -1,25 +1,66 @@
 import { dbConnections } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { and, eq } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
+import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { createDriver, encryptPassword, evictDriver } from '../db-drivers';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { connectionDraft } from './database-inputs';
+import { dbConnectionsKeysetPage } from './db-connections-keyset-page';
+import { decodeDbConnectionCursor } from './decode-db-connection-cursor';
 import { ownedConnection } from './owned-connection';
 import { publicConnection } from './public-connection';
 import { resolveDatabaseDriver } from './resolve-database-driver';
 import { routeConnectionConfig } from './route-connection-config';
 
 export const databaseConnectionProcedures = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(dbConnections)
-      .where(eq(dbConnections.userId, ctx.session.user.id))
-      .orderBy(dbConnections.name);
-    return { connections: rows.map(publicConnection) };
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (name, id) asc (database.md §22):
+      // the name ordering the panel shows, with the id tie-break
+      // for same-name connections and no OFFSET, so concurrent
+      // inserts cannot shift a page. Malformed cursors fail
+      // closed, never restart at page one.
+      const limit = input?.limit ?? 100;
+      let cursor: { name: string; id: number } | null = null;
+      if (input?.cursor) {
+        try {
+          cursor = decodeDbConnectionCursor(input.cursor);
+        } catch {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+        }
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(dbConnections)
+        .where(
+          and(
+            eq(dbConnections.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  gt(dbConnections.name, cursor.name),
+                  and(eq(dbConnections.name, cursor.name), gt(dbConnections.id, cursor.id)),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(asc(dbConnections.name), asc(dbConnections.id))
+        .limit(limit + 1);
+      const page = dbConnectionsKeysetPage(rows, limit);
+      return {
+        connections: page.connections.map(publicConnection),
+        nextCursor: page.nextCursor,
+      };
+    }),
 
   create: hostProcedure.input(connectionDraft).mutation(async ({ ctx, input }) => {
     const db = requireDb();

@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (75 tables incl. Better Auth, 45 carrying `workspace_id`):
+ * schema (75 tables incl. Better Auth, 46 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -75,6 +75,15 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     callSites: ['packages/server/src/document/part-03.ts onConflict target [userId, fileKey]'],
   },
   {
+    table: 'db_export_schedules',
+    name: 'db_export_schedules_unique_idx',
+    columns: ['user_id', 'schema_name', 'table_name', 'format', 'connection_id'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'db_export_schedules_workspace_unique_idx',
+    newColumns: ['workspace_id', 'schema_name', 'table_name', 'format', 'connection_id'],
+  },
+  {
     table: 'music_stations',
     name: 'music_stations_user_source_external_unique',
     columns: ['user_id', 'source', 'external_id'],
@@ -92,15 +101,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: REKEY,
     newName: 'search_chunks_workspace_entity_chunk_idx',
     newColumns: ['workspace_id', 'entity_type', 'entity_id', 'chunk_index'],
-  },
-  {
-    table: 'db_export_schedules',
-    name: 'db_export_schedules_unique_idx',
-    columns: ['user_id', 'schema_name', 'table_name', 'format', 'connection_id'],
-    disposition: 'rekey-workspace',
-    reason: REKEY,
-    newName: 'db_export_schedules_workspace_unique_idx',
-    newColumns: ['workspace_id', 'schema_name', 'table_name', 'format', 'connection_id'],
   },
   // --- promote-to-unique: live sibling names (§1) ---
   {
@@ -127,8 +127,8 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'chat_messages',
-    name: 'chat_messages_conversation_client_idx',
-    columns: ['conversation_id', 'client_id'],
+    name: 'chat_messages_sender_client_idx',
+    columns: ['sender_id', 'client_id'],
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'client_id is not null',
@@ -249,8 +249,211 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: GLOBAL,
   },
   {
-    table: 'chat_messages',
-    name: 'chat_messages_uuid_id_idx',
+    table: 'blender_scenes',
+    name: 'blender_scenes_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'browser_bookmarks',
+    name: 'browser_bookmarks_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'browser_downloads',
+    name: 'browser_downloads_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'browser_history',
+    name: 'browser_history_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'cad_designs',
+    name: 'cad_designs_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'clipboard_items',
+    name: 'clipboard_items_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'conversations',
+    name: 'conversations_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'db_connections',
+    name: 'db_connections_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'document_states',
+    name: 'document_states_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'illustrator_documents',
+    name: 'illustrator_documents_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_acquisitions',
+    name: 'music_acquisitions_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_blocks',
+    name: 'music_blocks_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_follows',
+    name: 'music_follows_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_history',
+    name: 'music_history_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_playlists',
+    name: 'music_playlists_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_podcast_bookmarks',
+    name: 'music_podcast_bookmarks_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_podcast_episodes',
+    name: 'music_podcast_episodes_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_podcasts',
+    name: 'music_podcasts_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_reports',
+    name: 'music_reports_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_share_comments',
+    name: 'music_share_comments_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_share_likes',
+    name: 'music_share_likes_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_shares',
+    name: 'music_shares_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_stations',
+    name: 'music_stations_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_tracks',
+    name: 'music_tracks_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'pdf_annotations',
+    name: 'pdf_annotations_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'presentations',
+    name: 'presentations_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'sheet_workbooks',
+    name: 'sheet_workbooks_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'ssh_hosts',
+    name: 'ssh_hosts_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'video_library_items',
+    name: 'video_library_items_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'video_playlists',
+    name: 'video_playlists_uuid_id_idx',
     columns: ['uuid_id'],
     disposition: 'global-identity',
     reason: GLOBAL,
@@ -378,7 +581,8 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     name: 'workspaces_owner_slug_idx',
     columns: ['owner_id', 'slug'],
     disposition: 'tenant-defining',
-    reason: 'the tenant unit itself; slug unique per owner',
+    reason: 'the tenant unit itself; slug unique per owner among live rows (§11)',
+    partialWhere: 'deleted_at is null',
   },
   {
     table: 'workspaces',
@@ -492,13 +696,16 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
  * parent-derived `workspace_id` in the row 9 expand phase
  * (backfilled + trigger-stamped from the defining parent,
  * `workspace-backfill-sql.ts` / `workspace-stamp-sql.ts`), so their
- * FKs are `composite-ready` like the rest. The one remaining
- * `blocked-child-no-workspace` row is `outbox_deliveries.event_id`:
- * it parents on `outbox_events`, whose `workspace_id` stays nullable
- * for system rows by design, so its MATCH semantics are still to
- * decide.
+ * FKs are `composite-ready` like the rest. `outbox_deliveries`
+ * parents on `outbox_events`, whose `workspace_id` stays nullable
+ * for system rows by design; ADR-0039 settles its semantics as
+ * `composite-ready-system-nullable`: parent-derived workspace
+ * (null exactly for system events), MATCH SIMPLE composite FK plus
+ * the retained single-column event FK at the flip. No candidate is
+ * blocked.
  */
-export type TenantFkDisposition = 'composite-ready' | 'missing-fk' | 'blocked-child-no-workspace';
+export type TenantFkDisposition =
+  'composite-ready' | 'missing-fk' | 'composite-ready-system-nullable';
 
 export interface TenantFkInventoryEntry {
   child: string;
@@ -710,25 +917,22 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     reason: READY,
   },
   // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
+  // --- composite-ready-system-nullable: ADR-0039 (1) ---
   {
     child: 'outbox_deliveries',
     column: 'event_id',
     parent: 'outbox_events',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready-system-nullable',
     currentFkName: 'outbox_deliveries_event_id_outbox_events_id_fk',
     onDelete: 'cascade',
     reason:
-      'child has no workspace_id and parent workspace_id is nullable for system rows; composite FK would need MATCH FULL semantics decided first',
+      'parent workspace_id is nullable for system rows; MATCH SIMPLE composite FK plus retained single-column event FK, workspace parent-derived and null exactly for system events (ADR-0039)',
   },
 ];
 
 /** Parent tables needing `UNIQUE(workspace_id, id)` for composite FKs. */
 export const TENANT_FK_PARENTS: string[] = [
-  ...new Set(
-    TENANT_FK_INVENTORY.filter((entry) => entry.parent !== 'outbox_events').map(
-      (entry) => entry.parent,
-    ),
-  ),
+  ...new Set(TENANT_FK_INVENTORY.map((entry) => entry.parent)),
 ].sort();
 
 /** Tables whose workspace_id must be null-free before the flip SQL runs. */
@@ -738,9 +942,11 @@ export const TENANT_FLIP_TABLES: string[] = [
       (entry) =>
         entry.disposition === 'rekey-workspace' || entry.disposition === 'promote-to-unique',
     ).map((entry) => entry.table),
+    // System-nullable child/parent stay out: their null workspaces
+    // are legitimate system rows, never null-free (ADR-0039). The
+    // parent unique still lands via the flip SQL parent set.
     ...TENANT_FK_INVENTORY.filter(
-      (entry) => entry.disposition !== 'blocked-child-no-workspace',
+      (entry) => entry.disposition !== 'composite-ready-system-nullable',
     ).flatMap((entry) => [entry.child, entry.parent]),
-    ...TENANT_FK_PARENTS,
   ]),
 ].sort();

@@ -1,4 +1,7 @@
-import { sheetThemeSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import {
+  sheetThemeSchema,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   applyTheme,
   applyThemeToWorkbook,
@@ -8,7 +11,7 @@ import {
   setThemeEffects,
   setThemeFonts,
   themeInfo,
-} from '@dockflow/client/lib/sheet-themes';
+} from '@dockflow/plugin-sheet/functions/sheet-themes';
 import { z } from 'zod';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { protectedProcedure } from './procedure';

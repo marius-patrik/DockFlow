@@ -443,7 +443,7 @@ try {
   );
   const cadNames = async (client: PoolClient) => {
     const rows = await client.query<{ name: string }>(
-      'select name from cad_designs where workspace_id = $1 order by name',
+      'select name from cad_designs where workspace_id = $1 order by name collate "C"',
       [wsB],
     );
     return rows.rows.map((r) => r.name);
@@ -642,7 +642,10 @@ try {
       systemWrite.rows[0]?.action === 'sys.wired',
     );
     const guestWired = await runWithRlsContext({ shareTokenHash: liveHash }, () =>
-      appPool.query('select name from cad_designs where workspace_id = $1 order by name', [wsB]),
+      appPool.query(
+        'select name from cad_designs where workspace_id = $1 order by name collate "C"',
+        [wsB],
+      ),
     );
     check(
       'wired guest context reads exactly the shared design + collab rows',

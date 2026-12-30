@@ -37,6 +37,7 @@ import {
   trimDocument,
 } from '../image-core';
 import { honourProfileOnOpen, loadColourPolicy } from '../image-icc';
+import { imageKeysetPage } from '../image-keyset-page';
 import { protectedProcedure } from '../procedure';
 import {
   b64,
@@ -56,49 +57,67 @@ import {
 } from './shared';
 
 export const imageProceduresPart01 = {
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const userId = ctx.session.user.id;
-    let own: ImageDocument[] = [];
-    try {
-      const files = await readdir(dirFor(userId));
-      own = await Promise.all(
-        files
-          .filter((f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'))
-          .map(
-            async (f) =>
-              JSON.parse(await readFile(join(dirFor(userId), f), 'utf8')) as ImageDocument,
-          ),
-      );
-    } catch (error) {
-      ignoreCaughtError(
-        'list in image',
-        error,
-        'absent or unreadable path is the expected probe outcome',
-      );
-      own = [];
-    }
-    // Slice 13: documents shared with this account ride the same list.
-    const shared: { doc: ImageDocument; ownerId: string; role: string }[] = [];
-    for (const state of await listCollaborationStates()) {
-      if (state.ownerId === userId) continue;
-      const role = effectiveRole(state, { id: userId, email: ctx.session.user.email });
-      if (!role) continue;
-      const doc = await readDocFile(state.ownerId, state.documentId);
-      if (doc) shared.push({ doc, ownerId: state.ownerId, role });
-    }
-    const ownIds = new Set(own.map((d) => d.id));
-    return [
-      ...own.map((doc) => ({ doc, ownerId: userId, role: 'owner' })),
-      ...shared.filter((s) => !ownIds.has(s.doc.id)),
-    ]
-      .map(({ doc: { layers: _layers, ...rest }, ownerId, role }) => ({
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      let own: ImageDocument[] = [];
+      try {
+        const files = await readdir(dirFor(userId));
+        own = await Promise.all(
+          files
+            .filter(
+              (f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'),
+            )
+            .map(
+              async (f) =>
+                JSON.parse(await readFile(join(dirFor(userId), f), 'utf8')) as ImageDocument,
+            ),
+        );
+      } catch (error) {
+        ignoreCaughtError(
+          'list in image',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        own = [];
+      }
+      // Slice 13: documents shared with this account ride the same list.
+      const shared: { doc: ImageDocument; ownerId: string; role: string }[] = [];
+      for (const state of await listCollaborationStates()) {
+        if (state.ownerId === userId) continue;
+        const role = effectiveRole(state, { id: userId, email: ctx.session.user.email });
+        if (!role) continue;
+        const doc = await readDocFile(state.ownerId, state.documentId);
+        if (doc) shared.push({ doc, ownerId: state.ownerId, role });
+      }
+      const ownIds = new Set(own.map((d) => d.id));
+      const summaries = [
+        ...own.map((doc) => ({ doc, ownerId: userId, role: 'owner' })),
+        ...shared.filter((s) => !ownIds.has(s.doc.id)),
+      ].map(({ doc: { layers: _layers, ...rest }, ownerId, role }) => ({
         ...rest,
         layerCount: _layers.length,
         ownerId,
         sharedRole: role,
-      }))
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }),
+      }));
+      // Keyset pagination on (updatedAt, id) desc (database.md §22):
+      // summaries carry document metadata, so the page cap is 100 and
+      // the panel pages through the whole list. Malformed cursors
+      // refuse BAD_REQUEST instead of restarting from the first page.
+      try {
+        return imageKeysetPage(summaries, { cursor: input?.cursor, limit: input?.limit ?? 50 });
+      } catch {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+      }
+    }),
   get: protectedProcedure
     .input(idInput)
     .query(({ ctx, input }) => load(ctx.session.user.id, input.id)),

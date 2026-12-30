@@ -51,6 +51,9 @@ export const auditEvents = pgTable(
     index('audit_events_workspace_idx').on(table.workspaceId, table.createdAt.desc()),
     index('audit_events_user_created_idx').on(table.userId, table.createdAt),
     index('audit_events_entity_idx').on(table.entityType, table.entityId, table.createdAt.desc()),
+    // §6 BRIN for the append-only time axis: retention/range scans over
+    // huge history stay cheap without another full btree.
+    index('audit_events_created_brin_idx').using('brin', table.createdAt),
     check('audit_events_actor_type', sql`${table.actorType} in ('user', 'token', 'system')`),
     schemaVersionCheck('audit_events', table.schemaVersion),
     jsonbSizeCheck('audit_events', table.metadata, 'auxiliary'),
@@ -91,6 +94,7 @@ export const outboxEvents = pgTable(
     index('outbox_events_user_idx').on(table.userId),
     index('outbox_events_pending_idx').on(table.createdAt).where(sql`${table.deliveredAt} is null`),
     // Relay claim scan: due pending rows and expired leases, oldest first.
+    index('outbox_events_created_brin_idx').using('brin', table.createdAt),
     index('outbox_events_claim_idx')
       .on(table.nextAttemptAt, table.createdAt)
       .where(sql`${table.status} in ('pending', 'claimed')`),
@@ -126,7 +130,11 @@ export type OutboxStatus = 'pending' | 'claimed' | 'delivered' | 'dead_letter';
  * transaction as the consumer's database effects, so a redelivery
  * after a crash finds the row and skips the consumer — effects are
  * exactly-once in the database, at-least-once for anything outside
- * it. Scoped through the outbox_events FK (cascade with the event).
+ * it. `workspace_id` is parent-derived from the event (ADR-0039):
+ * stamped exactly by trigger, null exactly for system events,
+ * set-null on workspace erasure with the event; the composite
+ * tenant FK at the flip is MATCH SIMPLE plus the retained
+ * single-column event FK.
  */
 export const outboxDeliveries = pgTable(
   'outbox_deliveries',
@@ -135,10 +143,12 @@ export const outboxDeliveries = pgTable(
       .notNull()
       .references(() => outboxEvents.id, { onDelete: 'cascade' }),
     consumer: text('consumer').notNull(),
+    workspaceId: workspaceIdColumn('set null'),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.eventId, table.consumer] }),
+    index('outbox_deliveries_workspace_idx').on(table.workspaceId, table.eventId),
     index('outbox_deliveries_consumer_idx').on(table.consumer, table.deliveredAt),
     check('outbox_deliveries_consumer_nonempty', sql`length(trim(${table.consumer})) > 0`),
   ],

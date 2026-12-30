@@ -66,7 +66,7 @@ export const nodes = pgTable(
     // plain (owner, parent, lower(name)) would treat every root row
     // as distinct. Writers allocate a free name under a per-owner
     // advisory lock (`packages/server/src/node-sibling-name.ts`);
-    // migration 0043 dedupes existing rows before creating it.
+    // migration 0051 dedupes existing rows before creating it.
     uniqueIndex('nodes_live_parent_lower_name_idx')
       .on(
         table.ownerId,

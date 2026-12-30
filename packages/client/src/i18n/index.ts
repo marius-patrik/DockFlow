@@ -78,7 +78,10 @@ fireAndForget(
     // reload the bundles once per key instead of leaving it raw.
     saveMissing: true,
     missingKeyHandler: createMissingKeyReloader(() => {
-      void Promise.all([localeBundles.load('en'), localeBundles.reloadLoaded()]);
+      fireAndForget(
+        'reload locale bundles after missing key',
+        Promise.all([localeBundles.load('en'), localeBundles.reloadLoaded()]),
+      );
     }),
     react: {
       // Repaint when refreshed bundles register (hot update, missing-key
@@ -101,7 +104,7 @@ export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en')
 // keeps the bundle registered at session start until it is
 // re-registered here.
 import.meta.webpackHot?.accept(['./en', './cs', './sk'], () => {
-  void localeBundles.reloadLoaded();
+  fireAndForget('reload locale bundles after HMR', localeBundles.reloadLoaded());
 });
 
 // html lang always follows the active locale (UX P0 §8); dir follows

@@ -36,10 +36,13 @@ import { TENANT_AUDIT_CHECKS } from './tenant-uniques-audit';
  * then validated before the old single-column FK drops (the invariant
  * never has a gap, and a replay after completion is a no-op), and
  * re-keyed uniques are created before the owner-scoped index drops.
- * The one blocked child (`outbox_deliveries`, MATCH semantics
- * undecided — see `tenant-uniques.ts`) is excluded; every other
- * candidate, including the parent-derived children from the row 9
- * expand phase, swaps here.
+ * Every candidate swaps here, including the parent-derived children
+ * from the row 9 expand phase. The system-nullable child
+ * (`outbox_deliveries`, ADR-0039) adds its composite FK
+ * `MATCH SIMPLE ... ON UPDATE CASCADE` and retains its
+ * single-column event FK permanently: MATCH SIMPLE alone would let
+ * a null-workspace orphan pass, the retained FK refuses it, and
+ * ON UPDATE CASCADE follows parent workspace transitions.
  * PostgreSQL 15+ is asserted: `NULLS NOT DISTINCT` (live sibling
  * names, root parent is null) and `ON DELETE SET NULL (track_id)`
  * need it; the fleet runs postgres:17.
@@ -79,12 +82,12 @@ function addFkSql(
   name: string,
   columns: string,
   references: string,
-  onDelete: string,
+  actions: string,
 ): string[] {
   return [
     `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '${name}') THEN ` +
       `ALTER TABLE ${q(child)} ADD CONSTRAINT ${q(name)} FOREIGN KEY (${columns}) ` +
-      `REFERENCES ${references} ON DELETE ${onDelete} NOT VALID; END IF; END $$;${BP}`,
+      `REFERENCES ${references} ${actions} NOT VALID; END IF; END $$;${BP}`,
     `DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '${name}' AND NOT convalidated) THEN ` +
       `ALTER TABLE ${q(child)} VALIDATE CONSTRAINT ${q(name)}; END IF; END $$;${BP}`,
   ];
@@ -93,18 +96,22 @@ function addFkSql(
 function compositeFkSql(): string[] {
   const statements: string[] = [];
   for (const entry of TENANT_FK_INVENTORY) {
-    if (entry.disposition === 'blocked-child-no-workspace') continue;
-    const onDelete = entry.onDelete === 'set null' ? `SET NULL (${q(entry.column)})` : 'CASCADE';
+    const systemNullable = entry.disposition === 'composite-ready-system-nullable';
+    const actions = systemNullable
+      ? 'MATCH SIMPLE ON DELETE CASCADE ON UPDATE CASCADE'
+      : `ON DELETE ${entry.onDelete === 'set null' ? `SET NULL (${q(entry.column)})` : 'CASCADE'}`;
     statements.push(
       ...addFkSql(
         entry.child,
         compositeFkName(entry),
         `"workspace_id", ${q(entry.column)}`,
         `${q(entry.parent)} ("workspace_id", "id")`,
-        onDelete,
+        actions,
       ),
     );
-    if (entry.currentFkName) {
+    // ADR-0039: the system-nullable child retains its single-column
+    // FK; every other candidate drops the old FK after validation.
+    if (entry.currentFkName && !systemNullable) {
       statements.push(
         `ALTER TABLE ${q(entry.child)} DROP CONSTRAINT IF EXISTS ${q(entry.currentFkName)};${BP}`,
       );
@@ -118,7 +125,7 @@ function compositeFkSql(): string[] {
         `${child}_workspace_id_workspaces_id_fk`,
         '"workspace_id"',
         '"workspaces" ("id")',
-        'CASCADE',
+        'ON DELETE CASCADE',
       ),
     );
   }

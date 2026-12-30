@@ -27,10 +27,14 @@ import {
   conversationParticipants,
   conversations,
   diagrams,
+  docSnapshots,
+  docUpdates,
   documentStates,
+  docVersions,
   fileVersions,
   idempotencyKeys,
   jobs,
+  layouts,
   mcpTokens,
   mediaDerivatives,
   musicPlaylistItems,
@@ -42,10 +46,12 @@ import {
   searchChunks,
   shareLinks,
   sheetWorkbooks,
+  userSettings,
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
@@ -58,7 +64,15 @@ import {
   setParticipantMuted,
 } from '../../packages/server/src/conversation-participants';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+import { appendDocUpdate } from '../../packages/server/src/doc-log';
+import {
+  compactDocNode,
+  docSnapshotStatus,
+  loadDocSnapshotTail,
+  resolveDocSnapshotPolicy,
+} from '../../packages/server/src/doc-snapshot';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
@@ -90,6 +104,10 @@ import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
+import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
+import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
+import { restoreDocVersion } from '../../packages/server/src/version-history/restore-doc-version';
+import { restoreFileVersion } from '../../packages/server/src/version-history/restore-file-version';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -208,6 +226,161 @@ try {
     .from(workspaceMembers)
     .where(eq(workspaceMembers.workspaceId, throwaway.id));
   check('deleting a workspace cascades its members', orphanMembers.length === 0);
+
+  // --- Collab shape (database.md §23): live-DB verification ----------
+  // doc_updates append + hash dedupe, doc_versions named/throttled
+  // snapshots over the blob catalogue, doc_snapshots compaction under
+  // the account-configurable policy, snapshot+tail read, and the
+  // append-only/CHECK/unique refusals — all through the real writers
+  // against real Postgres, so the §23 collab box flips on evidence.
+  const [collabNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: `collab-${suffix}`,
+    })
+    .returning({ id: nodes.id });
+  if (!collabNode) throw new Error('collab node seed failed');
+  const collabPayload = (label: string) =>
+    JSON.stringify({ sourceText: `Collab ${label} ${suffix}` });
+  const firstAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('one'),
+    }),
+  );
+  check(
+    'collab first save appends an update and records version 1',
+    firstAppend.appended && firstAppend.versionNo === 1,
+    `appended=${firstAppend.appended} version=${firstAppend.versionNo}`,
+  );
+  const dedupedAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('one'),
+    }),
+  );
+  check(
+    'collab unchanged save appends nothing (content-hash dedupe)',
+    !dedupedAppend.appended && dedupedAppend.contentHash === firstAppend.contentHash,
+  );
+  const namedAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('two'),
+      name: 'checkpoint',
+    }),
+  );
+  check(
+    'collab named save appends and always records the next version',
+    namedAppend.appended && namedAppend.versionNo === 2,
+    `appended=${namedAppend.appended} version=${namedAppend.versionNo}`,
+  );
+  const compaction = await db.transaction((tx) =>
+    compactDocNode(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      policy: resolveDocSnapshotPolicy({ 'database.docSnapshotUpdateThreshold': 2 }),
+    }),
+  );
+  check(
+    'collab compaction snapshots both updates at the configured threshold',
+    compaction.compacted &&
+      compaction.compactedUpdates === 2 &&
+      compaction.updatesSinceSnapshot === 0 &&
+      compaction.snapshotId !== null,
+    `compacted=${compaction.compacted} upto=${compaction.uptoSeq}`,
+  );
+  const tailAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('three'),
+    }),
+  );
+  check(
+    'collab throttled save appends without a new version row',
+    tailAppend.appended && tailAppend.versionNo === null,
+  );
+  const snapshotTail = await db.transaction((tx) =>
+    loadDocSnapshotTail(tx, { nodeId: collabNode.id, tailLimit: 10 }),
+  );
+  check(
+    'collab snapshot+tail read returns plaintext projection and one tail update',
+    snapshotTail.snapshot?.plaintext === `Collab two ${suffix}` &&
+      snapshotTail.snapshot?.compactedUpdates === 2 &&
+      snapshotTail.tail.length === 1 &&
+      snapshotTail.tail[0]?.payload === collabPayload('three') &&
+      !snapshotTail.truncated,
+    `plaintext=${snapshotTail.snapshot?.plaintext} tail=${snapshotTail.tail.length}`,
+  );
+  await refused('collab duplicate doc_versions version_no is refused', () =>
+    db.insert(docVersions).values({
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      versionNo: 2,
+      blobSha: namedAppend.contentHash,
+      createdBy: userId,
+    }),
+  );
+  await refused('collab doc_updates non-sha256 content_hash is refused', () =>
+    db.insert(docUpdates).values({
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      update: Buffer.from(collabPayload('bad-hash')),
+      contentHash: 'not-a-hash',
+      actorId: userId,
+    }),
+  );
+  await refused('collab doc_snapshots upto_seq below 1 is refused', () =>
+    db.insert(docSnapshots).values({
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      uptoSeq: 0,
+      state: Buffer.from(collabPayload('zero')),
+      contentHash: firstAppend.contentHash,
+      createdBy: userId,
+    }),
+  );
+  await refused('collab doc_updates rewrite is refused (append-only)', () =>
+    db
+      .update(docUpdates)
+      .set({ contentHash: namedAppend.contentHash })
+      .where(eq(docUpdates.nodeId, collabNode.id)),
+  );
+  await refused('collab doc_snapshots delete is refused (append-only)', () =>
+    db.delete(docSnapshots).where(eq(docSnapshots.nodeId, collabNode.id)),
+  );
+  await refused('collab cross-workspace compaction is refused', () =>
+    db.transaction((tx) =>
+      compactDocNode(tx, {
+        nodeId: collabNode.id,
+        workspaceId: crypto.randomUUID(),
+        actorId: userId,
+        policy: resolveDocSnapshotPolicy(undefined),
+        force: true,
+      }),
+    ),
+  );
+  // Audited purge of the collab fixture, then the node itself.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
+    await tx.delete(docSnapshots).where(eq(docSnapshots.nodeId, collabNode.id));
+    await tx.delete(docVersions).where(eq(docVersions.nodeId, collabNode.id));
+    await tx.delete(docUpdates).where(eq(docUpdates.nodeId, collabNode.id));
+  });
+  await db.delete(nodes).where(eq(nodes.id, collabNode.id));
+  createdShas.push(firstAppend.contentHash, namedAppend.contentHash, tailAppend.contentHash);
 
   // --- Nodes backfill (33): existing doc types, idempotent -----------
   const [diagram] = await db
@@ -385,12 +558,15 @@ try {
   await db.insert(agentMessages).values([
     {
       conversationId: conversation.id,
+      senderId: userId,
+      clientId: '01900000-0000-7000-8000-000000000001',
       seq: 1,
       role: 'user',
       parts: [{ type: 'text', text: 'one' }],
     },
     {
       conversationId: conversation.id,
+      senderId: userId,
       seq: 2,
       role: 'assistant',
       parts: [{ type: 'text', text: 'two' }],
@@ -401,6 +577,7 @@ try {
     const next = await allocateAgentSeq(tx, conversation.id);
     await tx.insert(agentMessages).values({
       conversationId: conversation.id,
+      senderId: userId,
       seq: next,
       role: 'user',
       parts: [{ type: 'text', text: 'three' }],
@@ -417,6 +594,35 @@ try {
     JSON.stringify(seqs) === '[1,2,3]',
     JSON.stringify(seqs),
   );
+  // Chat identity contract (§12): UUIDv7 PK + sender_id +
+  // UNIQUE(sender_id, client_id) idempotent send, live on Postgres.
+  const [seeded] = await db
+    .select({ id: agentMessages.id, senderId: agentMessages.senderId })
+    .from(agentMessages)
+    .where(eq(agentMessages.conversationId, conversation.id))
+    .orderBy(asc(agentMessages.seq))
+    .limit(1);
+  check(
+    'chat message id is UUIDv7 and sender is the owner',
+    seeded !== undefined &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(seeded.id) &&
+      seeded.senderId === userId,
+    JSON.stringify(seeded),
+  );
+  let duplicateRefused = false;
+  try {
+    await db.insert(agentMessages).values({
+      conversationId: conversation.id,
+      senderId: userId,
+      clientId: '01900000-0000-7000-8000-000000000001',
+      seq: 99,
+      role: 'user',
+      parts: [{ type: 'text', text: 'retry' }],
+    });
+  } catch {
+    duplicateRefused = true;
+  }
+  check('duplicate (sender_id, client_id) send is refused by Postgres', duplicateRefused);
   check(
     'history counts as read, new seq continues the counter',
     cursors.ensured.lastSeq === 2 && cursors.ensured.lastReadSeq === 2 && cursors.next === 3,
@@ -631,6 +837,81 @@ try {
     freshAccepted = false;
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
+
+  // --- Record version (§10): settings/layouts version counter -------
+  // Insert starts at 1, each save increments atomically, a stale
+  // baseVersion gates the upsert itself (setWhere) so the newer row
+  // survives, and the positive CHECK refuses version 0.
+  const [settingsV1] = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 1 } })
+    .returning({ version: userSettings.version });
+  const [layoutV1] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, data: { smoke: 1 } })
+    .returning({ version: layouts.version });
+  check(
+    'settings/layouts rows start at version 1',
+    settingsV1?.version === 1 && layoutV1?.version === 1,
+    `settings=${settingsV1?.version} layouts=${layoutV1?.version}`,
+  );
+  const [settingsV2] = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 2 } })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { data: { 'smoke.version': 2 }, version: sql`${userSettings.version} + 1` },
+      setWhere: eq(userSettings.version, 1),
+    })
+    .returning({ version: userSettings.version });
+  const staleSave = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 99 } })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { data: { 'smoke.version': 99 }, version: sql`${userSettings.version} + 1` },
+      setWhere: eq(userSettings.version, 1),
+    })
+    .returning({ version: userSettings.version });
+  const [settingsAfterStale] = await db
+    .select({ data: userSettings.data, version: userSettings.version })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId));
+  let versionConflictCode = '';
+  try {
+    assertRecordVersionCurrent(1, settingsAfterStale?.version);
+  } catch (error) {
+    versionConflictCode = (error as { code?: string }).code ?? '';
+  }
+  check(
+    'save increments version; stale baseVersion upsert writes nothing and conflicts',
+    settingsV2?.version === 2 &&
+      staleSave.length === 0 &&
+      settingsAfterStale?.version === 2 &&
+      (settingsAfterStale.data as Record<string, unknown>)['smoke.version'] === 2 &&
+      versionConflictCode === 'CONFLICT',
+    `v2=${settingsV2?.version} staleRows=${staleSave.length} current=${settingsAfterStale?.version} code=${versionConflictCode}`,
+  );
+  const [layoutV2] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, data: { smoke: 2 } })
+    .onConflictDoUpdate({
+      target: layouts.userId,
+      set: { data: { smoke: 2 }, version: sql`${layouts.version} + 1` },
+      setWhere: eq(layouts.version, 1),
+    })
+    .returning({ version: layouts.version });
+  let zeroVersionRefused = false;
+  try {
+    await db.update(layouts).set({ version: 0 }).where(eq(layouts.userId, userId));
+  } catch {
+    zeroVersionRefused = true;
+  }
+  check(
+    'layout save increments version and version 0 is refused by CHECK',
+    layoutV2?.version === 2 && zeroVersionRefused,
+    `layoutV2=${layoutV2?.version} zeroRefused=${zeroVersionRefused}`,
+  );
 
   // --- Folder tree (database.md §1): recursive CTE + cycle guard -----
   const treeRootId = crypto.randomUUID();
@@ -1070,14 +1351,16 @@ try {
              ${workspace.id}::uuid, 'plan-conv-' || g, 'chat',
              now() - (g || ' seconds')::interval
         from generate_series(1, 20000) g
-      returning id
+      returning id, user_id
     )
-    insert into chat_messages (conversation_id, seq, role, parts)
-    select id, s, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+    insert into chat_messages (id, conversation_id, sender_id, seq, role, parts)
+    select md5(${suffix} || '-msg-' || id || '-' || s)::uuid, id, user_id, s, 'user',
+           '[{"type":"text","text":"plan"}]'::jsonb
       from convs cross join generate_series(1, 2) s`);
   await db.execute(sql`
-    insert into chat_messages (conversation_id, seq, role, parts)
-    select ${conversation.id}, 1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+    insert into chat_messages (id, conversation_id, sender_id, seq, role, parts)
+    select md5(${suffix} || '-hot-msg-' || g)::uuid, ${conversation.id}, ${userId},
+           1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
       from generate_series(1, 2000) g`);
   await db.execute(sql`
     insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
@@ -1145,7 +1428,94 @@ try {
            and search_vector @@ websearch_to_tsquery('simple', 'planprobe')
          order by rank desc limit 20`,
   );
+  // EXPLAIN ANALYZE on the same seeded volume (§6): the executed
+  // plan carries actual rows/time and stays an index scan.
+  const explainAnalyze = async (name: string, relation: string, query: ReturnType<typeof sql>) => {
+    const result = await db.execute<{ 'QUERY PLAN': Array<Record<string, unknown>> }>(
+      sql`explain (analyze, format json) ${query}`,
+    );
+    const entry = result.rows[0]?.['QUERY PLAN']?.[0];
+    const plan = entry?.Plan as PlanNode & { 'Actual Rows'?: number };
+    const flat = plan ? flattenPlan(plan) : [];
+    const seqScan = flat.some(
+      (node) => node['Node Type'] === 'Seq Scan' && node['Relation Name'] === relation,
+    );
+    const indexes = flat
+      .filter((node) => node['Node Type'].includes('Index Scan'))
+      .map((node) => node['Index Name'] ?? node['Node Type']);
+    check(
+      name,
+      !seqScan && indexes.length > 0 && typeof plan?.['Actual Rows'] === 'number',
+      `${indexes.join(',')} actualRows=${plan?.['Actual Rows']} ` +
+        `execMs=${Number(entry?.['Execution Time'] ?? 0).toFixed(2)}`,
+    );
+  };
+  await explainAnalyze(
+    'folder list EXPLAIN ANALYZE is an executed index scan on seeded volume',
+    'nodes',
+    sql`select id, name, updated_at from nodes
+         where owner_id = ${userId} and parent_id = ${planFolder.id}::uuid
+           and deleted_at is null
+         order by updated_at desc limit 50`,
+  );
+  await explainAnalyze(
+    'conversation sidebar EXPLAIN ANALYZE is an executed index scan on seeded volume',
+    'conversations',
+    sql`select id, title, updated_at from conversations
+         where user_id = ${userId} and deleted_at is null
+         order by updated_at desc, id desc limit 50`,
+  );
   await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+
+  // --- Index audit (§6): redundant/unused/extension verdicts -------
+  // Scratch table with a prefix-redundant index, a cold index and a
+  // sole-FK-support index; the audit must flag exactly the prefix,
+  // watch-or-drop the cold one by stats window, exempt the FK one,
+  // and find zero redundant indexes in the real schema.
+  await db.execute(sql`drop table if exists index_audit_probe`);
+  await db.execute(sql`
+    create table index_audit_probe (
+      id bigint generated always as identity primary key,
+      user_id text not null,
+      file_key text not null,
+      node_id uuid references nodes(id) on delete cascade,
+      created_at timestamptz not null default now()
+    )`);
+  await db.execute(sql`create index index_audit_probe_user_idx on index_audit_probe (user_id)`);
+  await db.execute(
+    sql`create unique index index_audit_probe_user_file_idx on index_audit_probe (user_id, file_key)`,
+  );
+  await db.execute(sql`create index index_audit_probe_node_idx on index_audit_probe (node_id)`);
+  await db.execute(sql`create index index_audit_probe_cold_idx on index_audit_probe (created_at)`);
+  const indexAudit = await collectIndexAudit({
+    query: async (text) => {
+      const result = await db.execute(sql.raw(text));
+      return { rows: result.rows as Array<Record<string, unknown>> };
+    },
+  });
+  check(
+    'index audit flags the scratch prefix index as the only redundant index',
+    indexAudit.redundant.length === 1 &&
+      indexAudit.redundant[0]?.name === 'index_audit_probe_user_idx' &&
+      indexAudit.redundant[0]?.coveredBy === 'index_audit_probe_user_file_idx' &&
+      indexAudit.redundant[0]?.kind === 'prefix',
+    indexAudit.redundant.map((verdict) => verdict.name).join(',') || 'none',
+  );
+  const coldVerdict = indexAudit.unused.find(
+    (verdict) => verdict.name === 'index_audit_probe_cold_idx',
+  );
+  check(
+    'index audit names the cold index with its stats-window verdict',
+    coldVerdict !== undefined && coldVerdict.reason.length > 0,
+    coldVerdict ? `${coldVerdict.status}: ${coldVerdict.reason}` : 'missing',
+  );
+  check(
+    'index audit exempts sole FK support and reports pg_trgm in use',
+    indexAudit.unused.every((verdict) => verdict.name !== 'index_audit_probe_node_idx') &&
+      indexAudit.extensions.find((entry) => entry.mechanism === 'pg_trgm')?.status === 'in-use',
+    indexAudit.extensions.map((entry) => `${entry.mechanism}=${entry.status}`).join(' '),
+  );
+  await db.execute(sql`drop table index_audit_probe`);
 
   // --- Job queue (database.md §1/§19/§23): dedupe, claim, settle ----
   const jobKind = `smoke-job-${suffix}`;
@@ -2045,7 +2415,7 @@ try {
     .where(eq(mcpTokens.id, `tok-${suffix}`));
   check('deleting a workspace cascades its bound api tokens', boundTokensLeft.length === 0);
 
-  // --- Participants + node sharing (database.md §1, migration 0044) --
+  // --- Participants + node sharing (database.md §1, migration 0052) --
   const [shareConversation] = await db
     .insert(conversations)
     .values({
@@ -2227,6 +2597,207 @@ try {
     'participants/sharing RLS policies installed (7)',
     policyRows.rows[0]?.count === 7,
     `${policyRows.rows[0]?.count} policies`,
+  // --- CRDT compaction + version history (§22/§10) against live PG --
+  const vhNodeId = crypto.randomUUID();
+  await db.insert(nodes).values({
+    id: vhNodeId,
+    ownerId: userId,
+    workspaceId: workspace.id,
+    kind: 'document',
+    name: `VersionHistory-${suffix}`,
+  });
+  const vhPayload = (text: string) =>
+    JSON.stringify({ title: 'VH', mode: 'rich', content: null, sourceText: text });
+  const vhBase = Date.now() - 60 * 60 * 1000;
+  await db.transaction(async (tx) => {
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('alpha'),
+      now: new Date(vhBase),
+    });
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('beta'),
+      name: 'milestone',
+      now: new Date(vhBase + 1000),
+    });
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('gamma'),
+      now: new Date(vhBase + 31 * 60 * 1000),
+    });
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('delta'),
+      now: new Date(vhBase + 62 * 60 * 1000),
+    });
+  });
+  const vhList = await db.transaction((tx) =>
+    listNodeVersions(tx, { kind: 'doc', nodeId: vhNodeId, workspaceId: workspace.id, limit: 2 }),
+  );
+  check(
+    'doc version list is newest-first keyset with named milestone',
+    vhList.versions.length === 2 && vhList.versions[0]?.versionNo === 4 && vhList.nextCursor === 3,
+  );
+  const vhPage2 = await db.transaction((tx) =>
+    listNodeVersions(tx, {
+      kind: 'doc',
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      limit: 2,
+      beforeVersionNo: vhList.nextCursor ?? undefined,
+    }),
+  );
+  check(
+    'doc version keyset second page reaches the named version',
+    vhPage2.versions.map((v) => v.versionNo).join(',') === '2,1' &&
+      vhPage2.versions[0]?.name === 'milestone' &&
+      vhPage2.nextCursor === null,
+  );
+  const vhCompact = await db.transaction((tx) =>
+    compactDocNode(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      policy: { updateThreshold: 2, byteThreshold: 1_048_576, pruneUpdates: false },
+    }),
+  );
+  const vhLoad = await db.transaction((tx) =>
+    loadDocSnapshotTail(tx, { nodeId: vhNodeId, tailLimit: 10 }),
+  );
+  const vhStatus = await db.transaction((tx) => docSnapshotStatus(tx, vhNodeId));
+  check(
+    'CRDT compaction snapshots state + plaintext, tail loads after it',
+    vhCompact.compacted &&
+      vhLoad.snapshot?.plaintext === 'delta' &&
+      vhLoad.tail.length === 0 &&
+      vhStatus.snapshots === 1 &&
+      vhStatus.updatesSinceSnapshot === 0,
+  );
+  await db.transaction(async (tx) => {
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('epsilon'),
+      now: new Date(vhBase + 63 * 60 * 1000),
+    });
+  });
+  const vhRestore = await db.transaction((tx) =>
+    restoreDocVersion(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      versionNo: 2,
+    }),
+  );
+  check(
+    'doc restore records a new named version with the old payload',
+    vhRestore.versionNo === 5 && vhRestore.payload === vhPayload('beta'),
+  );
+  const vhPruneCompact = await db.transaction((tx) =>
+    compactDocNode(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      policy: { updateThreshold: 1, byteThreshold: 1_048_576, pruneUpdates: true },
+      force: true,
+    }),
+  );
+  const vhLoadAfterPrune = await db.transaction((tx) =>
+    loadDocSnapshotTail(tx, { nodeId: vhNodeId, tailLimit: 10 }),
+  );
+  check(
+    'opt-in compaction prune removes covered updates, snapshot stays loadable',
+    vhPruneCompact.compacted &&
+      vhPruneCompact.prunedUpdates >= 5 &&
+      vhLoadAfterPrune.snapshot?.plaintext === 'beta' &&
+      vhLoadAfterPrune.tail.length === 0,
+  );
+  const vhPrune = await db.transaction((tx) =>
+    pruneNodeVersions(tx, {
+      kind: 'doc',
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      keepLatestUnnamed: 1,
+    }),
+  );
+  const vhAfterPrune = await db.transaction((tx) =>
+    listNodeVersions(tx, { kind: 'doc', nodeId: vhNodeId, workspaceId: workspace.id, limit: 50 }),
+  );
+  const vhPruneAgain = await db.transaction((tx) =>
+    pruneNodeVersions(tx, {
+      kind: 'doc',
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      keepLatestUnnamed: 1,
+    }),
+  );
+  check(
+    'doc prune keeps named + newest unnamed, credits bytes, idempotent',
+    vhPrune.prunedVersionNos.length > 0 &&
+      vhPrune.creditedBytes > 0 &&
+      vhAfterPrune.versions.some((v) => v.name === 'milestone') &&
+      vhAfterPrune.versions.some((v) => v.name === 'Restored v2') &&
+      vhPruneAgain.prunedVersionNos.length === 0,
+  );
+  const vhFile = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: `vh-${suffix}.txt`,
+    bytes: new TextEncoder().encode(`vh one ${suffix}`),
+    versionName: 'first',
+  });
+  createdShas.push(vhFile.sha256);
+  const vhFile2 = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    nodeId: vhFile.nodeId,
+    bytes: new TextEncoder().encode(`vh two ${suffix}`),
+  });
+  createdShas.push(vhFile2.sha256);
+  const vhFileRestore = await db.transaction((tx) =>
+    restoreFileVersion(tx, {
+      nodeId: vhFile.nodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      versionNo: 1,
+    }),
+  );
+  const vhFileList = await db.transaction((tx) =>
+    listNodeVersions(tx, {
+      kind: 'file',
+      nodeId: vhFile.nodeId,
+      workspaceId: workspace.id,
+      limit: 50,
+    }),
+  );
+  check(
+    'file restore is a new named version pointing at the restored blob',
+    vhFileRestore.versionNo === 3 &&
+      vhFileRestore.blobSha === vhFile.sha256 &&
+      vhFileList.versions[0]?.name === 'Restored v1' &&
+      vhFileList.versions.at(-1)?.name === 'first',
+  );
+  const brinRows = await db.execute(sql`
+    select indexname, indexdef from pg_indexes
+    where indexname in ('audit_events_created_brin_idx','outbox_events_created_brin_idx','doc_updates_created_brin_idx')`);
+  check(
+    'BRIN indexes exist on append-only time axes (§6)',
+    brinRows.rows.length === 3 &&
+      brinRows.rows.every((row) =>
+        String((row as { indexdef: string }).indexdef).includes('USING brin'),
+      ),
   );
 
   // --- Observability snapshot (database.md §21) against live PG -----

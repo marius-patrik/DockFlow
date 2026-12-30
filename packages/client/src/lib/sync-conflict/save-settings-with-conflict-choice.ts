@@ -5,6 +5,8 @@ import { recordPendingSyncConflict } from './pending-sync-conflict';
 
 export interface SettingsSaveOutcome {
   updatedAt: string;
+  /** Server record version after the save (§10); null when unknown. */
+  version: number | null;
   /** `already-synced`: the server already held exactly this record. */
   outcome: 'saved' | 'already-synced';
 }
@@ -22,17 +24,22 @@ export interface SettingsSaveOutcome {
  * until the user chooses.
  */
 export async function saveSettingsWithConflictChoice(
-  save: (baseUpdatedAt: string | undefined) => Promise<{ updatedAt: string }>,
+  save: (
+    baseUpdatedAt: string | undefined,
+    baseVersion: number | undefined,
+  ) => Promise<{ updatedAt: string; version?: number | null }>,
   fetchServer: () => Promise<{
     data: Record<string, unknown> | null;
     updatedAt: string | null;
+    version?: number | null;
   }>,
   local: Record<string, unknown>,
   baseUpdatedAt: string | undefined,
+  baseVersion?: number | undefined,
 ): Promise<SettingsSaveOutcome> {
   try {
-    const result = await save(baseUpdatedAt);
-    return { updatedAt: result.updatedAt, outcome: 'saved' };
+    const result = await save(baseUpdatedAt, baseVersion);
+    return { updatedAt: result.updatedAt, version: result.version ?? null, outcome: 'saved' };
   } catch (error) {
     if (!isConflictError(error)) throw error;
     const server = await fetchServer().catch((error: unknown) => {
@@ -42,13 +49,18 @@ export async function saveSettingsWithConflictChoice(
     if (!server?.data || !server.updatedAt) throw error;
     const entries = diffSettingsRecords(local, server.data);
     if (entries.length === 0) {
-      return { updatedAt: server.updatedAt, outcome: 'already-synced' };
+      return {
+        updatedAt: server.updatedAt,
+        version: server.version ?? null,
+        outcome: 'already-synced',
+      };
     }
     recordPendingSyncConflict({
       kind: 'settings',
       local,
       server: server.data,
       serverUpdatedAt: server.updatedAt,
+      serverVersion: server.version ?? null,
       entries,
     });
     throw error;

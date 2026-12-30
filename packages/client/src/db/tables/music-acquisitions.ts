@@ -1,12 +1,23 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 export const musicAcquisitions = pgTable(
   'music_acquisitions',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -20,6 +31,7 @@ export const musicAcquisitions = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_acquisitions_uuid_id_idx').on(table.uuidId),
     index('music_acquisitions_workspace_idx').on(table.workspaceId, table.userId),
     index('music_acquisitions_user_status_idx').on(table.userId, table.status),
     index('music_acquisitions_active_idx')

@@ -5,7 +5,7 @@ import {
   tabStopsToMarker,
   typstLeading,
 } from '@dockflow/client/lib/document/paragraph-format';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { aligned } from './aligned';
 
 /** Wrap a block body in its paragraph format (line spacing, space

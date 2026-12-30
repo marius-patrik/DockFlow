@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { nextSaveState } from '../../../packages/client/src/lib/save-state/next-save-state';
 import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
 import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
 import { isUndoShortcut } from '../../../packages/client/src/lib/undo/is-undo-shortcut';
 import { restorePatch } from '../../../packages/client/src/lib/undo/restore-patch';
+import { nextSaveState } from '../../../packages/lib/src/save-state/next-save-state';
 import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.resolve(import.meta.dir, '../../..');
@@ -26,8 +26,8 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
     expect(
       documentToolbar.comparisons.filter((entry) => entry.startsWith('saveStatus ===')),
     ).toEqual(["saveStatus === 'error'", "saveStatus === 'saving'", "saveStatus === 'unsaved'"]);
-    const flow = structure('packages/client/src/components/flow/use-flow-contributions.ts');
-    expect(flow.imports).toContain('@/lib/save-state/next-save-state:SaveState');
+    const flow = structure('plugins/diagram/components/flow/use-flow-contributions.ts');
+    expect(flow.imports).toContain('@dockflow/lib/save-state/next-save-state:SaveState');
     expect(flow.identifiers).toContain('saveState');
     expect(
       structure('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx').stringLiterals,
@@ -111,6 +111,10 @@ describe('layout sync conflict choice (UX §12)', () => {
       { panels: ['same'] },
       undefined,
     );
-    expect(outcome).toEqual({ updatedAt: '2026-12-29T00:00:00Z', outcome: 'already-synced' });
+    expect(outcome).toEqual({
+      updatedAt: '2026-12-29T00:00:00Z',
+      version: null,
+      outcome: 'already-synced',
+    });
   });
 });
