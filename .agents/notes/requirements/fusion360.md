@@ -497,7 +497,7 @@
 - [ ] Corner relief editing per corner (slice 6: relief width per flange feature + rule relief shape/depth; per-corner editing pending)
 - [ ] Corner seam / rip corner for closed corners
 - [x] Extrude/solid features interoperate with sheet-metal body
-- [ ] Mirror/pattern of flanges and bends (§4 patterns) (slice 6: whole-body mirror/pattern carries flanges; flange-only pattern pending)
+- [ ] Mirror/pattern of flanges and bends (§4 patterns) (slice 6: whole-body mirror/pattern carries flanges; engine `cad.pattern.resolveFlangePattern` — flange-only mirror/rectangular/circular copies of bend line + leg/tip geometry, bend allowance/developed length, relief side flips on mirror, suppression, named fail-closed refusals; kernel feature emission + panel picking pending)
 
 ### Flat pattern and manufacturing output
 

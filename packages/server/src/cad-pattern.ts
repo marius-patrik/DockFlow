@@ -1,3 +1,7 @@
+import {
+  flangePatternCatalogue,
+  resolveFlangePattern,
+} from '@dockflow/client/lib/cad/flange-pattern';
 import { patternCatalogue, resolveMirror, resolvePattern } from '@dockflow/client/lib/cad/patterns';
 import { z } from 'zod';
 import { num } from './cad-input';
@@ -48,4 +52,63 @@ export const cadPatternRouter = t.router({
       }),
     )
     .query(({ input }) => resolvePattern(input)),
+  /** Flange-only mirror/pattern (§7): bend-line copies with leg/tip
+   * geometry, bend allowance and relief-side flip on mirror. */
+  flangeCatalogue: protectedProcedure.query(() => flangePatternCatalogue()),
+  resolveFlangePattern: protectedProcedure
+    .input(
+      z.object({
+        flanges: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(200),
+              edgeStart: vec3,
+              edgeEnd: vec3,
+              outward: vec3,
+              bendAngleDeg: num,
+              bendRadiusMm: num,
+              flangeLengthMm: num,
+              thicknessMm: num.optional(),
+              kFactor: num.optional(),
+              relief: z
+                .object({
+                  shape: z.enum(['rectangular', 'round', 'tear']),
+                  widthMm: num,
+                  depthMm: num,
+                  side: z.enum(['left', 'right', 'both']).optional(),
+                })
+                .optional(),
+            }),
+          )
+          .max(200),
+        operation: z.discriminatedUnion('kind', [
+          z.object({
+            kind: z.literal('mirror'),
+            planePoint: vec3,
+            planeNormal: vec3,
+            includeOriginal: z.boolean().optional(),
+          }),
+          z.object({
+            kind: z.literal('rectangular'),
+            direction: vec3,
+            count: z.number().int(),
+            spacingMm: num.optional(),
+            extentMm: num.optional(),
+            secondDirection: vec3.optional(),
+            secondCount: z.number().int().optional(),
+            secondSpacingMm: num.optional(),
+            secondExtentMm: num.optional(),
+          }),
+          z.object({
+            kind: z.literal('circular'),
+            axisPoint: vec3,
+            axisDirection: vec3,
+            count: z.number().int(),
+            totalAngleDeg: num.optional(),
+          }),
+        ]),
+        suppressedInstances: z.array(z.number().int().min(0)).max(1000).optional(),
+      }),
+    )
+    .query(({ input }) => resolveFlangePattern(input)),
 });
