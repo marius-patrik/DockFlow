@@ -8,7 +8,6 @@ import {
   Eraser,
   Hand,
   Lasso,
-  LayoutGrid,
   PaintBucket,
   Pipette,
   RectangleHorizontal,
