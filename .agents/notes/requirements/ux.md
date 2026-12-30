@@ -1993,15 +1993,17 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   per-column before → after, paged reads capped at 5,000 rows/side
   with the cap stated — `packages/client/src/lib/panel-ux/diff-rows.ts`,
   unit-tested. Scheduled exports: hourly/daily/weekly CSV schedule
-  per table from the Database menu, persisted locally, next run
-  shown in the panel, due schedules export the whole unfiltered
-  table with progress and collapse missed intervals into one run —
-  `packages/client/src/lib/panel-ux/parse-export-schedules.ts`, unit-tested.
-  Limitation, stated in the UI: schedules run while the table is
-  open in Dockflow, not server-side; a failed scheduled export
-  retries on the next 30 s check rather than being skipped, and
-  duplicate-key diff rows match in order with surplus rows reported
-  added/removed (PLAN row 48). EN/CS/SK.)
+  per table from the Database menu, persisted server-side in
+  `db_export_schedules` and run by the server runner whether or
+  not the table is open (missed intervals collapse into one run,
+  whole unfiltered table paged server-side, 32 MiB cap named on
+  refusal, latest export stored as a blob and downloadable from
+  the panel status line, failures recorded on the schedule and
+  retried after a 15-minute backoff, local-only schedules from
+  before migrate to the server once) —
+  `packages/server/src/database/export-schedules/`, unit-tested.
+  Duplicate-key diff rows match in order with surplus rows
+  reported added/removed (PLAN row 48). EN/CS/SK.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
