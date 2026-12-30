@@ -1,8 +1,5 @@
-import { listeners } from './prompt-store';
-
-export function subscribePrompts(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (prompt queue; the split copies imported the server video-convert
+ * queue, leaking node:* into the client bundle). Import from
+ * '@dockflow/lib/prompt/prompt-store' in new code. */
+export { subscribePrompts } from '@dockflow/lib/prompt/prompt-store';

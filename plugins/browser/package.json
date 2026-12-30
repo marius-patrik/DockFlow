@@ -61,6 +61,7 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
+    "@dockflow/plugin-document": "workspace:*",
     "@tanstack/react-query": "^5.108.10",
     "i18next": "^27.2.17",
     "lucide-animated": "^1.0.5",
