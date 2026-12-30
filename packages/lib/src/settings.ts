@@ -865,3 +865,12 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
+
+/**
+ * Whether extension custom editors may open matching files
+ * (extensions.customEditors, PLAN 49); off falls back to the
+ * default editor in vscode-extension-custom-editors resolution.
+ */
+export function extensionCustomEditorsEnabled(): boolean {
+  return currentValues['extensions.customEditors'] !== false;
+}
