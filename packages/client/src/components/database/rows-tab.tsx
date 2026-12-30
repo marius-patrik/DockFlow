@@ -602,7 +602,7 @@ export function RowsTab({
                   data-db-cell-column={column.name}
                   data-db-cell-column-index={columnIndex}
                   data-db-cell-row={row.index}
-                  className={`block max-w-72 truncate text-left font-mono text-xs ${
+                  className={`block max-w-72 truncate text-start font-mono text-xs ${
                     value === null ? 'text-muted-foreground italic' : ''
                   }`}
                   onFocus={() => {
@@ -1076,7 +1076,7 @@ export function RowsTab({
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 p-2 pb-1">
         <div className="relative">
-          <Search className="absolute top-2 left-2 size-4 text-muted-foreground" />
+          <Search className="absolute top-2 start-2 size-4 text-muted-foreground" />
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
@@ -1087,7 +1087,7 @@ export function RowsTab({
               }
             }}
             placeholder="Filter all columns… (Enter)"
-            className="h-8 w-56 pl-8"
+            className="h-8 w-56 ps-8"
           />
         </div>
         <Button
@@ -1106,7 +1106,7 @@ export function RowsTab({
             No primary key: inline edit/delete disabled, use SQL.
           </span>
         ) : null}
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ms-auto text-xs text-muted-foreground">
           {formatCount(total, i18n.language)} rows
         </span>
       </div>
@@ -1281,7 +1281,7 @@ export function RowsTab({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="ml-2 h-6 px-1.5 text-xs"
+                        className="ms-2 h-6 px-1.5 text-xs"
                         onClick={clearAllFilters}
                       >
                         {i18n.t('panelUx.filterClearAll')}
@@ -1347,7 +1347,7 @@ export function RowsTab({
             </Button>
           </span>
         ) : null}
-        <span className="ml-auto flex gap-1">
+        <span className="ms-auto flex gap-1">
           <Button
             size="icon"
             aria-label="Previous page"

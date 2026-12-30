@@ -278,7 +278,7 @@ export function PaintProperties({
                 type="button"
                 aria-pressed={group.name === brush.group}
                 data-highlight-active={group.name === brush.group || undefined}
-                className={`min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left text-sm ${
+                className={`min-w-0 flex-1 truncate rounded-md px-2 py-1 text-start text-sm ${
                   group.name === brush.group ? 'font-medium' : 'hover:bg-accent/50'
                 }`}
                 onClick={() => {

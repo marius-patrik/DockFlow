@@ -271,7 +271,7 @@ export function ColourPanel({
                 size="sm"
                 type="button"
                 aria-label={`Swatch ${swatch.name}`}
-                className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-start text-xs hover:bg-accent"
                 onClick={(event) => applySwatch(swatch, event.altKey ? 'stroke' : 'fill')}
               >
                 <span
@@ -394,9 +394,7 @@ export function ColourPanel({
               setValues(next);
             }}
           />
-          <span className="w-10 text-right tabular-nums">
-            {Math.round(shownValues[index] ?? 0)}
-          </span>
+          <span className="w-10 text-end tabular-nums">{Math.round(shownValues[index] ?? 0)}</span>
         </label>
       ))}
       <Button

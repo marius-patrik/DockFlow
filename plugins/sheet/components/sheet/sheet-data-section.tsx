@@ -188,7 +188,7 @@ export function SheetDataSection({
             variant="plain"
             size="none"
             type="button"
-            className="min-w-0 flex-1 truncate text-left"
+            className="min-w-0 flex-1 truncate text-start"
             onClick={() => setCustomList(list.name)}
           >
             {list.name}: {list.entries.join(', ')}

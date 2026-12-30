@@ -62,7 +62,7 @@ function Slider({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       />
-      <span className="w-8 text-right">{value.toFixed(2)}</span>
+      <span className="w-8 text-end">{value.toFixed(2)}</span>
     </label>
   );
 }

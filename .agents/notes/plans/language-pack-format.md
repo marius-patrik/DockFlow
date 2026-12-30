@@ -422,16 +422,26 @@ working in EN/CS/SK throughout.
 3. **Distribution:** file/URL install baseline; a Dockflow pack
    gallery/marketplace later, or piggyback VS Code Marketplace
    conventions (publisher + `.vsix`) from day one?
-4. **RTL scope (resolved, implemented):** `dir` plumbing plus the
-   logical-properties audit in the first slice. Audit result
-   (2026-12-29): flex/grid layout mirrors automatically under
-   `dir="rtl"`; component markup still carries ~1,500 physical
-   spacing/alignment utilities (`ml-`/`mr-`/`pl-`/`pr-`/`text-left`/
-   `text-right`) against ~30 logical ones (`ms-`/`me-`/`ps-`/`pe-`/
-   `text-start`/`text-end`), so surfaces convert to logical
-   properties incrementally as they are touched, with `dir` already
-   correct underneath. Directional icons and canvas/editor surfaces
-   stay physical by design.
+4. **RTL scope (resolved, implemented):** `dir` plumbing, the
+   logical-properties audit, and the closure codemod
+   (`.dev/scripts/rtl-logical-codemod.ts`, `--check` is the zero
+   gate for convertible classes). Flex/grid layout mirrors
+   automatically under `dir="rtl"`; every convertible physical
+   spacing/alignment/border/radius utility in the client tree is
+   converted to its logical form (`ms-`/`me-`/`ps-`/`pe-`/
+   `text-start`/`text-end`/`border-s`/`border-e`), and every
+   remaining physical token sits in a named exact allowance in
+   `.dev/tests/unit/logical-properties-audit.test.ts` keyed to its
+   mechanism (vendor JS geometry, physical side APIs, `left-1/2`
+   centring, canvas/editor axes, author-specified alignment,
+   prose/DOM ids) — whole-tree ungated count is zero. The live
+   pack check is `applyHtmlDirection`
+   (`packages/lib/src/layout-direction/apply-html-direction.ts`,
+   called by the i18n language-change hook and settings apply)
+   plus `.dev/scripts/rtl-pack-headless.ts`, which installs a
+   fixture Arabic pack, flips `dir` live and asserts the chrome
+   mirrors. Directional icons and canvas/editor surfaces stay
+   physical by design.
 5. **ICU phase 2** as planned, or suffix-keys only indefinitely?
 
 ## 9. Verification (when built)

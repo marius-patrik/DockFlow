@@ -1,13 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
+import {
+  installLanguagePack,
+  loadLanguagePacks,
+} from '../../../packages/client/src/lib/language-pack/language-pack-registry';
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
 import { resolvePackDirection } from '../../../packages/client/src/lib/language-pack/resolve-pack-direction';
 import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
+import { applyHtmlDirection } from '../../../packages/client/src/lib/layout-direction/apply-html-direction';
 import {
   localeDirection,
   resolveLayoutDirection,
 } from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
+import { convertPhysicalUtilities, isExempt } from '../../scripts/rtl-logical-codemod';
 
 function pack(
   languageId: string,
@@ -148,5 +154,58 @@ describe('pack direction validation and export', () => {
     const exported = exportLanguagePack(pack('ar', 'ltr'));
     const reimported = await importLanguagePack(exported, 'round-trip.vsix');
     expect(reimported.manifest.dockflow?.localization?.direction).toBe('ltr');
+  });
+});
+
+describe('live RTL pack check: install, switch, mirror, switch back', () => {
+  test('an installed rtl pack flips html dir live; ltr pack and user setting win in order', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    };
+    const element = { lang: 'en', dir: 'ltr', dataset: {} as Record<string, string | undefined> };
+
+    installLanguagePack(pack('ar', 'rtl'), storage);
+    expect(applyHtmlDirection(element, 'ar', loadLanguagePacks(storage))).toBe('rtl');
+    expect(element).toMatchObject({ lang: 'ar', dir: 'rtl' });
+
+    // A later transliterated pack declaring ltr serves the same language.
+    installLanguagePack(pack('ar', 'ltr'), storage);
+    expect(applyHtmlDirection(element, 'ar', loadLanguagePacks(storage))).toBe('ltr');
+    expect(element.dir).toBe('ltr');
+
+    // Explicit user setting overrides the pack, and clearing it
+    // returns to pack/locale derivation on the next switch.
+    expect(applyHtmlDirection(element, 'ar', loadLanguagePacks(storage), 'rtl')).toBe('rtl');
+    expect(element.dataset.layoutDirectionOverride).toBe('rtl');
+    expect(applyHtmlDirection(element, 'cs', loadLanguagePacks(storage), 'auto')).toBe('ltr');
+    expect(element).toMatchObject({ lang: 'cs', dir: 'ltr' });
+    expect(element.dataset.layoutDirectionOverride).toBeUndefined();
+  });
+});
+
+describe('rtl logical codemod', () => {
+  test('convertible utilities become logical, prose and ids stay', () => {
+    expect(
+      convertPhysicalUtilities(
+        'ml-auto mr-1 pl-8 pr-2 text-left text-right border-l border-r-2 rounded-l-md hover:pl-3',
+        false,
+      ),
+    ).toBe(
+      'ms-auto me-1 ps-8 pe-2 text-start text-end border-s border-e-2 rounded-s-md hover:ps-3',
+    );
+    expect(convertPhysicalUtilities('right-click pr-base left-to-right border-border', true)).toBe(
+      'right-click pr-base left-to-right border-border',
+    );
+    expect(convertPhysicalUtilities('left-2 right-3 -left-1', true)).toBe('start-2 end-3 -start-1');
+    expect(convertPhysicalUtilities('left-1/2', false)).toBe('left-1/2');
+  });
+
+  test('intentional-physical surfaces are exempt by name', () => {
+    expect(isExempt('packages/client/src/components/hairline/timeline.tsx')).toBe(true);
+    expect(isExempt('packages/client/src/components/agent/markdown.tsx')).toBe(true);
+    expect(isExempt('packages/client/src/components/ui/sheet.tsx')).toBe(true);
+    expect(isExempt('packages/client/src/panels/TerminalPanel.tsx')).toBe(false);
   });
 });

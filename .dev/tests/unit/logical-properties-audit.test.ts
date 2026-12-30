@@ -435,20 +435,17 @@ const ZERO_CLUSTER_DIRS = [
  * editor-preview indent guide/cursor `border-l`/`border-l-2` ->
  * `border-s`/`border-s-2`, and the swatch corner dot `right-0` ->
  * `end-0`, so `dir="rtl"` mirrors this chrome.
- * The exact allowance is keyed to mechanisms: identifiers/prose
- * the classifier counts (the `pr-base`/`pr-title`/`pr-body` DOM
- * ids and field ids in GitHubSection, `right-click` and
- * `left-anchored` prose in SettingsForm), markdown table alignment
- * the author specified physically with delimiter colons
- * (`:---`/`---:` in agent/markdown), and files the active
- * strangler/one-function/colour-book stacks are editing or moving,
- * left untouched this tranche (illustrator BrushesPanel,
- * ColourPanel, PrepressPanel, StructurePanel, SymbolsPanel;
- * source-control GitHubSection; settings PluginListSections;
- * agent composer, message-view; blender ArmatureProperties,
- * GeometryNodesProperties, GreasePencilProperties,
- * PaintProperties; cad CollaborationSection, DocumentsSection,
- * MaterialsSection, SketchSection, ViewportSection).
+ * The exact allowance is keyed to mechanisms only (row-21 closure
+ * codemod, `.dev/scripts/rtl-logical-codemod.ts`, converted every
+ * convertible token in these clusters): identifiers/prose the
+ * classifier counts (the `pr-base`/`pr-title`/`pr-body` DOM ids
+ * and field ids in GitHubSection, `right-click` and
+ * `left-anchored` prose in SettingsForm, the physical brush
+ * direction values in BrushesPanel), markdown table alignment the
+ * author specified physically with delimiter colons
+ * (`:---`/`---:` in agent/markdown; the unspecified default is
+ * `text-start`), and the fill/stroke swatch corner dot in
+ * ColourPanel.
  */
 const PANEL_CLUSTER_DIRS = [
   'packages/client/src/components/illustrator',
@@ -459,26 +456,11 @@ const PANEL_CLUSTER_DIRS = [
   'packages/client/src/components/cad',
 ];
 const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/agent/composer.tsx': 5,
-  'packages/client/src/components/agent/markdown.tsx': 4,
-  'packages/client/src/components/agent/message-view.tsx': 3,
-  'packages/client/src/components/blender/ArmatureProperties.tsx': 1,
-  'packages/client/src/components/blender/GeometryNodesProperties.tsx': 9,
-  'packages/client/src/components/blender/GreasePencilProperties.tsx': 1,
-  'packages/client/src/components/blender/PaintProperties.tsx': 1,
-  'packages/client/src/components/cad/CollaborationSection.tsx': 9,
-  'packages/client/src/components/cad/DocumentsSection.tsx': 2,
-  'packages/client/src/components/cad/MaterialsSection.tsx': 1,
-  'packages/client/src/components/cad/SketchSection.tsx': 1,
-  'packages/client/src/components/cad/ViewportSection.tsx': 1,
-  'packages/client/src/components/illustrator/BrushesPanel.tsx': 3,
-  'packages/client/src/components/illustrator/ColourPanel.tsx': 3,
-  'packages/client/src/components/illustrator/PrepressPanel.tsx': 2,
-  'packages/client/src/components/illustrator/StructurePanel.tsx': 3,
-  'packages/client/src/components/illustrator/SymbolsPanel.tsx': 1,
-  'packages/client/src/components/settings/PluginListSections.tsx': 3,
+  'packages/client/src/components/agent/markdown.tsx': 2,
+  'packages/client/src/components/illustrator/BrushesPanel.tsx': 2,
+  'packages/client/src/components/illustrator/ColourPanel.tsx': 1,
   'packages/client/src/components/settings/SettingsForm.tsx': 2,
-  'packages/client/src/components/source-control/GitHubSection.tsx': 23,
+  'packages/client/src/components/source-control/GitHubSection.tsx': 20,
 };
 
 /**
@@ -492,23 +474,20 @@ const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
  * corner anchors (`right-*` overlays, `left-*` badges/OSD) ->
  * `end-*`/`start-*`, so `dir="rtl"` mirrors this chrome. Browser
  * and image hold zero.
- * The exact allowance is keyed to mechanisms: ui utilities keyed
- * to an explicit physical `side=left|right` API (sheet, sidebar,
- * tooltip arrow) and `left-1/2` centring paired with
- * `-translate-x-1/2` (dialog, alert-dialog, resizable, Blender and
- * KiCad panel overlays), the Blender `side="right"` PanelSidebar
- * inner edge `border-l`, the illustrator canvas rulers anchored
- * to the physical canvas axes and the fill/stroke swatch pair's
- * physical corner composition, and `left-anchored` prose the
- * classifier counts (SettingsPanel). The rest is files the active
- * strangler/one-function/image/colour-book stacks are editing or
- * moving, left untouched this tranche (panels CadPanel,
- * DiagramVisualEditor, DocumentEmptyState,
- * DocumentWorkspaceDialogs, ImagePanelLayersSection,
- * MusicPanel sidebar/views, ProblemsPanel, SheetPanel,
- * TerminalPanel, terminal-panel CommandBlocksDrawer/
- * CommandHistoryOverlay; database rows-tab; sheet audit/data/
- * functions/styles/themes sections).
+ * The exact allowance is keyed to mechanisms only (row-21 closure
+ * codemod converted every convertible token in these clusters,
+ * including database rows-tab, the sheet sections, SheetPanel,
+ * CadPanel, DocumentEmptyState/WorkspaceDialogs, MusicPanel,
+ * ProblemsPanel and the terminal overlays/drawer): ui utilities
+ * keyed to an explicit physical `side=left|right` API (sheet,
+ * sidebar) and `left-1/2` centring paired with
+ * `-translate-x-1/2` (alert-dialog, Blender, KiCad and diagram
+ * overlays, CommandHistoryOverlay), the Blender `side="right"`
+ * PanelSidebar inner edge `border-l`, the illustrator canvas
+ * rulers anchored to the physical canvas axes and the fill/stroke
+ * swatch pair's physical corner composition, the diagram
+ * peer-cursor label offset, and `left-anchored` prose the
+ * classifier counts (SettingsPanel).
  */
 const SURFACE_CLUSTER_DIRS = [
   'packages/client/src/panels',
@@ -520,33 +499,17 @@ const SURFACE_CLUSTER_DIRS = [
   'plugins/diagram/components',
 ];
 const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/database/rows-tab.tsx': 6,
-  'plugins/sheet/components/sheet/sheet-audit-section.tsx': 1,
-  'plugins/sheet/components/sheet/sheet-data-section.tsx': 1,
-  'plugins/sheet/components/sheet/sheet-functions-section.tsx': 1,
-  'plugins/sheet/components/sheet/sheet-styles-section/part-02.tsx': 1,
-  'plugins/sheet/components/sheet/sheet-themes-section.tsx': 2,
   'packages/client/src/components/ui/alert-dialog.tsx': 1,
   'packages/client/src/components/ui/sheet.tsx': 4,
   'packages/client/src/components/ui/sidebar.tsx': 9,
   'packages/client/src/panels/BlenderPanel.tsx': 2,
-  'packages/client/src/panels/CadPanel.tsx': 3,
   'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
   'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
-  'packages/client/src/panels/DocumentEmptyState.tsx': 4,
-  'packages/client/src/panels/DocumentWorkspaceDialogs.tsx': 6,
-  'packages/client/src/panels/ImagePanelLayersSection.tsx': 2,
   'packages/client/src/panels/KicadSchematicSection.tsx': 1,
-  'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx': 4,
-  'packages/client/src/panels/MusicPanel/music-panel-views.tsx': 2,
-  'packages/client/src/panels/ProblemsPanel.tsx': 2,
   'packages/client/src/panels/SettingsPanel.tsx': 1,
-  'plugins/sheet/components/SheetPanel.tsx': 3,
-  'packages/client/src/panels/TerminalPanel.tsx': 4,
   'packages/client/src/panels/illustrator-canvas.tsx': 3,
   'packages/client/src/panels/illustrator-view.tsx': 2,
-  'packages/client/src/panels/terminal-panel/CommandBlocksDrawer.tsx': 2,
-  'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 2,
+  'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 1,
 };
 
 /**
@@ -861,6 +824,36 @@ describe('logical properties audit (PLAN 54)', () => {
       'data-[side=inline-end]:-start-1',
     );
   });
+
+  test('whole tree: every physical token sits in a named allowance, ungated zero', () => {
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const allowances: Record<string, number> = {
+      ...GITHUB_ALLOWANCE,
+      ...CHROME_CLUSTER_ALLOWANCE,
+      ...ROOT_CLUSTER_ALLOWANCE,
+      ...PANEL_CLUSTER_ALLOWANCE,
+      ...SURFACE_CLUSTER_ALLOWANCE,
+      ...FINAL_CLUSTER_ALLOWANCE,
+    };
+    const actual: Record<string, number> = {};
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
+        if (entry.name === 'node_modules') continue;
+        const surface = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) {
+          // Vendor clusters hold their own exact spacing/positioning
+          // allowances above, keyed to JS geometry mechanisms.
+          if (!CLUSTER_DIRS.includes(surface)) walk(surface);
+        } else if (entry.name.endsWith('.tsx')) {
+          const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+          if (count > 0) actual[surface] = count;
+        }
+      }
+    };
+    walk('packages');
+    walk('plugins');
+    expect(actual).toEqual(allowances);
+  }, 30_000);
 
   test('root chrome surfaces mirror under rtl: search icon, unit suffix, aside and sidebar handles', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');

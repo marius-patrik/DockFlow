@@ -143,7 +143,7 @@ export function AttachmentChips({
         ({ key, item: attachment }, index) => (
           <span
             key={key}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pe-1 ps-2 text-xs"
           >
             {attachment.mediaType.startsWith('image/') ? (
               <img src={attachment.url} alt="" className="size-6 rounded object-cover" />
@@ -189,7 +189,7 @@ export function ContextChips() {
         {chips.map((chip) => (
           <span
             key={chip.id}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pe-1 ps-2 text-xs"
           >
             <Button
               variant="plain"
@@ -408,7 +408,7 @@ export function AgentComposer({
                 size="default"
                 key={file}
                 type="button"
-                className="rounded px-2 py-1 text-left hover:bg-muted"
+                className="rounded px-2 py-1 text-start hover:bg-muted"
                 onClick={() => pickMention(file)}
               >
                 @{file}

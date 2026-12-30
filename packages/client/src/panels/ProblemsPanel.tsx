@@ -131,7 +131,7 @@ export function ProblemsPanel() {
               <div className="flex items-baseline gap-2 px-3 py-1 text-xs font-medium">
                 <span className="truncate">{file.path.split('/').pop()}</span>
                 <span className="truncate text-muted-foreground">{file.path}</span>
-                <span className="ml-auto text-muted-foreground">{file.diagnostics.length}</span>
+                <span className="ms-auto text-muted-foreground">{file.diagnostics.length}</span>
               </div>
               {file.diagnostics.map((item) => {
                 const Icon = SEVERITY_ICON[item.severity as 1 | 2 | 3 | 4] ?? Info;
@@ -141,7 +141,7 @@ export function ProblemsPanel() {
                     size="sm"
                     key={`${file.path}:${item.range.start.line}:${item.range.start.character}:${item.code ?? ''}:${item.message}`}
                     type="button"
-                    className="flex w-full items-start gap-2 px-3 py-1 text-left text-sm hover:bg-accent"
+                    className="flex w-full items-start gap-2 px-3 py-1 text-start text-sm hover:bg-accent"
                     onClick={() => {
                       openFileInEditor(file.path);
                       requestLineReveal(file.path, item.range.start.line + 1);

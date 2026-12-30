@@ -867,13 +867,13 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             setBellCount(0);
             terminalRef.current?.focus();
           }}
-          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+          className="absolute top-3 end-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
         >
           <Bell className="size-3.5" /> {t('panelUx.terminalBell')}
         </Button>
       ) : null}
       {findOpen ? (
-        <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-(--popover-radius) border bg-background/95 px-2 py-1.5 shadow-(--popover-shadow) backdrop-blur">
+        <div className="absolute top-3 start-1/2 flex -translate-x-1/2 items-center gap-1 rounded-(--popover-radius) border bg-background/95 px-2 py-1.5 shadow-(--popover-shadow) backdrop-blur">
           <Input
             ref={(element) => element?.focus()}
             value={findQuery}
@@ -980,7 +980,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       {integrationState.cwd ? (
         <div
           role="status"
-          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
+          className="absolute bottom-3 start-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
         >
           <span className="truncate font-mono">{integrationState.cwd}</span>
           {integrationState.lastExitCode !== null ? (
@@ -1011,7 +1011,7 @@ function TerminalConnectionBadge({
   return (
     <div
       role="status"
-      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
+      className="absolute end-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
     >
       <span
         className={
