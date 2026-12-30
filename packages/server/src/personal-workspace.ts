@@ -47,7 +47,14 @@ export async function ensurePersonalWorkspaceId(db: Db, userId: string): Promise
     const [slugTaken] = await tx
       .select({ id: workspaces.id })
       .from(workspaces)
-      .where(and(eq(workspaces.ownerId, userId), eq(workspaces.slug, 'personal')))
+      .where(
+        and(
+          eq(workspaces.ownerId, userId),
+          eq(workspaces.slug, 'personal'),
+          // Live-only (§11): a soft-deleted 'personal' slug is free.
+          isNull(workspaces.deletedAt),
+        ),
+      )
       .limit(1);
     const slug = slugTaken
       ? `personal-${userId.length.toString(36)}${slugTaken.id.slice(0, 6)}`
