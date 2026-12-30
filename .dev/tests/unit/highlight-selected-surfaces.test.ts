@@ -93,6 +93,8 @@ describe('selected surfaces use the highlight token hooks', () => {
     expect(isGated('packages/client/src/components/slide/SlideDrawSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-tables-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/illustrator/DrawingPanel.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/blender/PaintProperties.tsx')).toBe(false);
+    expect(isGated('packages/client/src/components/blender/PaintProperties.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/CommandPalette.tsx')).toBe(true);
+    expect(isGated('packages/client/src/lib/example.ts')).toBe(false);
   });
 });

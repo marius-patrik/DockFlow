@@ -256,10 +256,10 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                 size="default"
                 key={n.id}
                 type="button"
+                aria-pressed={node?.id === n.id}
+                data-highlight-active={node?.id === n.id || undefined}
                 onClick={() => setNodeId(n.id)}
-                className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm ${
-                  node?.id === n.id ? 'bg-accent text-accent-foreground' : ''
-                }`}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm"
               >
                 <span className="min-w-0 flex-1 truncate">
                   {n.name}

@@ -559,7 +559,7 @@ export function PinnedListElement({ region }: ShellElementProps) {
                 variant="ghost"
                 size="icon"
                 data-highlight-active={activePanelId === id || undefined}
-                className={`relative size-7 ${activePanelId === id ? 'bg-accent text-accent-foreground' : ''}`}
+                className="relative size-7"
                 aria-label={panelTitle(id)}
                 onClick={() => openPanel(id)}
               >

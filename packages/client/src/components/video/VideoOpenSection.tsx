@@ -246,7 +246,9 @@ export function VideoOpenSection({
                 size="default"
                 key={item.target}
                 type="button"
-                className={`flex w-full px-2 py-1 text-left text-sm hover:bg-accent ${index === queueIndex ? 'bg-accent font-medium' : ''}`}
+                aria-current={index === queueIndex || undefined}
+                data-highlight-active={index === queueIndex || undefined}
+                className={`flex w-full px-2 py-1 text-left text-sm hover:bg-accent ${index === queueIndex ? 'font-medium' : ''}`}
                 onClick={() => onPlayQueueIndex(index)}
               >
                 <span className="truncate">{item.title}</span>

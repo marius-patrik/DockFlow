@@ -33,17 +33,7 @@ export interface HighlightFinding {
 }
 
 /** Scopes migrated to the highlight token; the gate enforces these. */
-export const GATED_SCOPES: string[] = [
-  'packages/client/src/components/FileTreeViews.tsx',
-  'packages/client/src/components/SourceControl.tsx',
-  'packages/client/src/components/WorkspaceSearch.tsx',
-  'packages/client/src/components/github/',
-  'packages/client/src/components/illustrator/',
-  'packages/client/src/components/kicad/BoardSidebarLists.tsx',
-  'packages/client/src/components/settings/SettingsNav.tsx',
-  'packages/client/src/components/sheet/',
-  'packages/client/src/components/slide/',
-];
+export const GATED_SCOPES: string[] = ['packages/client/src/components/'];
 
 const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
 

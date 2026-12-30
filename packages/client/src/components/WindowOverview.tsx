@@ -421,9 +421,10 @@ export function WindowOverview() {
                   type="button"
                   data-display-zone-layout={layout.id}
                   aria-pressed={meta.displayZones === layout.id}
+                  data-highlight-active={meta.displayZones === layout.id || undefined}
                   className={
                     meta.displayZones === layout.id
-                      ? 'rounded-[var(--menu-item-radius)] border border-ring bg-accent px-3 py-1.5 text-sm'
+                      ? 'rounded-[var(--menu-item-radius)] border border-ring px-3 py-1.5 text-sm font-medium'
                       : 'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm'
                   }
                   onClick={() => setDisplayZoneLayout(layout.id)}
@@ -449,9 +450,10 @@ export function WindowOverview() {
                   type="button"
                   data-window-focus-mode={mode.id}
                   aria-pressed={windowFocusMode() === mode.id}
+                  data-highlight-active={windowFocusMode() === mode.id || undefined}
                   className={
                     windowFocusMode() === mode.id
-                      ? 'rounded-[var(--menu-item-radius)] border border-ring bg-accent px-3 py-1.5 text-sm'
+                      ? 'rounded-[var(--menu-item-radius)] border border-ring px-3 py-1.5 text-sm font-medium'
                       : 'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm'
                   }
                   onClick={() => {

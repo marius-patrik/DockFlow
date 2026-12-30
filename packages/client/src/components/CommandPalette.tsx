@@ -411,13 +411,14 @@ export function CommandPalette({
                 key={chip}
                 type="button"
                 aria-pressed={scope === chip}
+                data-highlight-active={scope === chip || undefined}
                 onClick={() => {
                   setScope(chip);
                   document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus();
                 }}
                 className={
                   scope === chip
-                    ? 'flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 text-caption font-medium text-accent-foreground'
+                    ? 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption font-medium'
                     : 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'
                 }
               >
