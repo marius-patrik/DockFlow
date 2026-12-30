@@ -43,6 +43,31 @@ describe('video session/state (§37)', () => {
     expect(stripCredentials('smb://user@nas/share')).toBe('smb://nas/share');
   });
 
+  test('signed/token parameters never survive snapshot, export or state key (row 62)', () => {
+    expect(
+      stripCredentials(
+        'https://u:p@h/a.mkv?token=abc&quality=hd&X-Amz-Signature=zzz#t=30&access_token=q',
+      ),
+    ).toBe('https://h/a.mkv?quality=hd#t=30');
+    expect(stripCredentials('https://h/a.mkv?a=1;token=x;b=2')).not.toContain('token');
+    expect(stripCredentials('/a.mkv?api_key=k&b=1')).toBe('/a.mkv?b=1');
+    // Credential-free sources stay byte-identical (no normalisation).
+    expect(stripCredentials('https://h/a.mkv?quality=hd')).toBe('https://h/a.mkv?quality=hd');
+    // A rotating signature is the same source for per-file state.
+    expect(stateKeyFor('https://h/a?X-Amz-Signature=1')).toBe(
+      stateKeyFor('https://h/a?X-Amz-Signature=2'),
+    );
+    const exported = exportVideoState({
+      session: {
+        players: [{ source: 'https://h/a?token=x', queue: ['https://h/b?sig=y&v=1'] }],
+      },
+      now: 1,
+    });
+    expect(exported.session.players[0]?.source).toBe('https://h/a');
+    expect(exported.session.players[0]?.queue).toEqual(['https://h/b?v=1']);
+    expect(JSON.stringify(exported)).not.toContain('token=x');
+  });
+
   test('recovery restores paused, reports age/stale/wasPlaying', () => {
     const plan = recoverSession(
       {

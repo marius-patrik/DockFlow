@@ -130,6 +130,16 @@ describe('video playlist helpers (slice 13)', () => {
     const xspf = serializeXspf('My <List>', [row(1, 'A & B', { artist: 'X', durationSec: 90 })]);
     expect(xspf).toContain('<title>My &lt;List&gt;</title>');
     expect(xspf).toContain('<duration>90000</duration>');
+    const signed = [
+      { path: 'https://u:p@cdn.example/a.mkv?sig=sekret&v=1', positionSec: 5, name: 'S' },
+    ];
+    expect(parseBookmarks(serializeBookmarks(signed))).toEqual([
+      { path: 'https://cdn.example/a.mkv?v=1', positionSec: 5, name: 'S' },
+    ]);
+    const xspfSigned = serializeXspf('L', [
+      row(2, 'B', { target: 'https://cdn.example/b.mkv?token=sekret&quality=hd' }),
+    ]);
+    expect(xspfSigned).toContain('<location>https://cdn.example/b.mkv?quality=hd</location>');
     expect(normalizeItemMetadataPatch({ rating: 9, track: 0 })).toEqual({ rating: 5, track: 1 });
     expect(() => normalizeItemMetadataPatch({ title: '  ' })).toThrow();
   });
