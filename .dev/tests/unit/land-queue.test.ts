@@ -6,14 +6,17 @@ import {
   claimBatch,
   daemonWatchdog,
   enqueueEntries,
+  heldConflictFiles,
   isEmptyPreCreated,
   pruneStaleHeld,
   type QueueState,
   queuePriority,
+  requeueRuleResolvedHeld,
   requeueStaleClaims,
   selectCiRun,
   settleEntries,
 } from '../../scripts/land-queue';
+import { isRuleResolvedConflictPath } from '../../scripts/landing-merge';
 
 const state = (entries: QueueState['entries'] = []): QueueState => ({
   entries,
@@ -90,6 +93,93 @@ describe('land queue claims', () => {
       reason: 'preflight',
     });
     expect(settled.lastDevSha).toBe('devsha');
+  });
+});
+
+describe('land queue rule-resolved held requeue', () => {
+  const heldState = () => {
+    const s = enqueueEntries(state(), [
+      { branch: 'agent/keyset', sha: 'k', explicit: false },
+      { branch: 'agent/multi', sha: 'm', explicit: false },
+      { branch: 'agent/code', sha: 'c', explicit: false },
+      { branch: 'agent/legacy', sha: 'l', explicit: false },
+    ]);
+    const settled = settleEntries(
+      s,
+      [],
+      [
+        {
+          branch: 'agent/keyset',
+          reason: 'conflict forecast: Merge conflict in .agents/notes/requirements/database.md',
+        },
+        {
+          branch: 'agent/multi',
+          reason:
+            'conflict forecast: Merge conflict in .agents/notes/requirements/database.md\nMerge conflict in packages/server/src/sheet.ts',
+        },
+        { branch: 'agent/code', reason: 'conflicts: packages/server/src/sheet.ts' },
+      ],
+      'dev-1',
+    );
+    // Legacy hold: settled before heldAtDevSha existed.
+    return {
+      ...settled,
+      entries: settled.entries.map((e) =>
+        e.branch === 'agent/legacy'
+          ? { ...e, status: 'held' as const, reason: 'conflicts: .agents/PLAN.md' }
+          : e,
+      ),
+    };
+  };
+
+  test('database/PLAN-only holds requeue once per dev advance, others stay held', () => {
+    const s = heldState();
+    expect(s.entries.find((e) => e.branch === 'agent/keyset')?.heldAtDevSha).toBe('dev-1');
+    // Same dev head: no retry, no claim/hold loop.
+    expect(requeueRuleResolvedHeld(s, 'dev-1', isRuleResolvedConflictPath).requeued).toEqual([
+      'agent/legacy',
+    ]);
+    // Dev advances (mechanism landed): database-only and legacy
+    // PLAN holds requeue; multi-file and code holds stay held.
+    const { state: next, requeued } = requeueRuleResolvedHeld(
+      s,
+      'dev-2',
+      isRuleResolvedConflictPath,
+    );
+    expect(requeued).toEqual(['agent/keyset', 'agent/legacy']);
+    expect(next.entries.find((e) => e.branch === 'agent/keyset')).toMatchObject({
+      status: 'queued',
+    });
+    expect(next.entries.find((e) => e.branch === 'agent/keyset')?.reason).toBeUndefined();
+    expect(next.entries.find((e) => e.branch === 'agent/multi')?.status).toBe('held');
+    expect(next.entries.find((e) => e.branch === 'agent/code')?.status).toBe('held');
+    // Re-held at dev-2, the same head does not requeue it again.
+    const reheld = settleEntries(
+      next,
+      [],
+      [
+        {
+          branch: 'agent/keyset',
+          reason: 'conflicts: .agents/notes/requirements/database.md',
+        },
+      ],
+      'dev-2',
+    );
+    expect(requeueRuleResolvedHeld(reheld, 'dev-2', isRuleResolvedConflictPath).requeued).toEqual(
+      [],
+    );
+    expect(requeueRuleResolvedHeld(reheld, 'dev-3', isRuleResolvedConflictPath).requeued).toEqual([
+      'agent/keyset',
+    ]);
+  });
+
+  test('held reasons parse every conflict file in both daemon shapes', () => {
+    expect(heldConflictFiles('conflicts: a.md, b.ts')).toEqual(['a.md', 'b.ts']);
+    expect(
+      heldConflictFiles('conflict forecast: Merge conflict in a.md\nMerge conflict in b.ts'),
+    ).toEqual(['a.md', 'b.ts']);
+    expect(heldConflictFiles('batch preflight failed: lint')).toEqual([]);
+    expect(heldConflictFiles(undefined)).toEqual([]);
   });
 });
 
