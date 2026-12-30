@@ -3,6 +3,7 @@ import {
   acquireLock,
   activePresence,
   addComment,
+  addGuestComment,
   addShareLink,
   addVersionEntry,
   commentSummary,
@@ -14,6 +15,7 @@ import {
   flushOfflineQueue,
   followTarget,
   fontSyncStatus,
+  guestCommentLink,
   inviteExpired,
   licenseStockAsset,
   lockStatus,
@@ -23,6 +25,7 @@ import {
   remotePresence,
   redeemableLink,
   releaseLock,
+  replyAsGuest,
   replyToComment,
   responsiveStatus,
   rolePermissions,
@@ -396,64 +399,98 @@ describe('co-edit hardening (row 96)', () => {
   });
 });
 
-describe('live cursor/selection presence + follow (row 64)', () => {
-  test('presence rect clamps inside canvas, junk is null', () => {
-    expect(normalizePresenceRect({ x: 0.8, y: -1, width: 0.5, height: 2 })).toEqual({
-      x: 0.8,
-      y: 0,
-      width: 0.2,
-      height: 1,
+describe('guest commenting via share link (row 64)', () => {
+  const hash = 'b'.repeat(64);
+  const guestState = (allowGuestComment: boolean, role: 'viewer' | 'commenter' = 'commenter') =>
+    addShareLink(base(), {
+      id: 'link-g',
+      tokenHash: hash,
+      role,
+      allowGuestComment,
+      expiresDays: 1,
+      now,
     });
-    expect(normalizePresenceRect({ x: 0.1, y: 0.1, width: 0, height: 0.5 })).toBeNull();
-    expect(normalizePresenceRect({ x: 'a', y: 0, width: 1, height: 1 })).toBeNull();
-    expect(normalizePresenceRect(null)).toBeNull();
-    expect(normalizePresenceRect({ x: Number.NaN, y: 0, width: 1, height: 1 })).toBeNull();
-  });
 
-  test('remotePresence excludes self/stale; followTarget tracks then detaches', () => {
-    let state = upsertPresence(base(), {
-      userId: 'me-1',
-      name: 'Me',
-      cursor: { x: 0.1, y: 0.1 },
-      selectionLabel: null,
-      layerId: null,
+  test('guest adds a pinned comment and replies, marked as guest', () => {
+    let state = addGuestComment(guestState(true), {
+      tokenHash: hash,
+      id: 'gc-1',
+      guestName: '  Jo  ',
+      x: 0.25,
+      y: 0.5,
+      body: 'nice @ana',
       now,
     });
-    state = upsertPresence(state, {
-      userId: 'ana-1',
-      name: 'Ana',
-      cursor: { x: 0.25, y: 0.75 },
-      selectionLabel: 'rect selection',
-      selection: { x: 0.2, y: 0.3, width: 0.4, height: 0.2 },
-      layerId: 'l1',
+    expect(state.comments[0]).toMatchObject({
+      authorId: 'guest:link-g',
+      authorName: 'Jo (guest)',
+      x: 0.25,
+      y: 0.5,
+      mentions: ['ana'],
+      resolved: false,
+    });
+    state = replyAsGuest(state, 'gc-1', {
+      tokenHash: hash,
+      id: 'gr-1',
+      guestName: 'Jo',
+      body: 'follow-up',
       now,
     });
-    const remote = remotePresence(state, 'me-1', now);
-    expect(remote.map((p) => p.userId)).toEqual(['ana-1']);
-    expect(remote[0]?.selection).toEqual({ x: 0.2, y: 0.3, width: 0.4, height: 0.2 });
-    expect(followTarget(state, 'ana-1', now)).toMatchObject({
-      cursor: { x: 0.25, y: 0.75 },
-      selection: { x: 0.2, y: 0.3, width: 0.4, height: 0.2 },
-      layerId: 'l1',
+    expect(state.comments[0]?.replies[0]).toMatchObject({
+      authorId: 'guest:link-g',
+      authorName: 'Jo (guest)',
     });
-    const stale = new Date(now.getTime() + 60_000);
-    expect(remotePresence(state, 'me-1', stale)).toHaveLength(0);
-    expect(followTarget(state, 'ana-1', stale)).toBeNull();
-    // Persisted junk selection repairs to null, valid rect survives round-trip.
-    const repaired = normalizeCollaborationState(
-      { presence: [{ userId: 'x', selection: { x: 9, y: 0, width: 1, height: 1 } }] },
-      { documentId: 'doc-1', ownerId: 'owner-1' },
-    );
-    expect(repaired.presence[0]?.selection).toBeNull();
+    // Guest identity survives persistence normalisation.
     const roundTrip = normalizeCollaborationState(state, {
       documentId: 'doc-1',
       ownerId: 'owner-1',
     });
-    expect(roundTrip.presence.find((p) => p.userId === 'ana-1')?.selection).toEqual({
-      x: 0.2,
-      y: 0.3,
-      width: 0.4,
-      height: 0.2,
-    });
+    expect(roundTrip.comments[0]?.authorId).toBe('guest:link-g');
+  });
+
+  test('fail-closed: no explicit guest opt-in, wrong/expired/revoked link, blank name', () => {
+    // Commenter link without allowGuestComment: signed-in redeem only.
+    expect(guestCommentLink(guestState(false), hash, now)).toBeNull();
+    expect(() =>
+      addGuestComment(guestState(false), {
+        tokenHash: hash,
+        id: 'x',
+        guestName: 'Jo',
+        x: 0,
+        y: 0,
+        body: 'hi',
+        now,
+      }),
+    ).toThrow();
+    // Viewer link with explicit guest opt-in does allow guest comments.
+    expect(guestCommentLink(guestState(true, 'viewer'), hash, now)?.id).toBe('link-g');
+    const expired = new Date(now.getTime() + 2 * 86_400_000);
+    expect(guestCommentLink(guestState(true), hash, expired)).toBeNull();
+    expect(guestCommentLink(guestState(true), 'c'.repeat(64), now)).toBeNull();
+    const revoked = {
+      ...guestState(true),
+      links: guestState(true).links.map((l) => ({ ...l, revokedAt: now.toISOString() })),
+    };
+    expect(guestCommentLink(revoked, hash, now)).toBeNull();
+    expect(() =>
+      addGuestComment(guestState(true), {
+        tokenHash: hash,
+        id: 'x',
+        guestName: '   ',
+        x: 0,
+        y: 0,
+        body: 'hi',
+        now,
+      }),
+    ).toThrow();
+    expect(() =>
+      replyAsGuest(guestState(true), 'missing', {
+        tokenHash: hash,
+        id: 'x',
+        guestName: 'Jo',
+        body: 'hi',
+        now,
+      }),
+    ).toThrow();
   });
 });

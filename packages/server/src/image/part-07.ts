@@ -5,6 +5,7 @@ import {
   acquireLock,
   activePresence,
   addComment,
+  addGuestComment,
   addShareLink,
   addVersionEntry,
   commentSummary,
@@ -16,6 +17,7 @@ import {
   queueOfflineOp,
   redeemableLink,
   releaseLock,
+  replyAsGuest,
   replyToComment,
   rolePermissions,
   setCommentResolved,
@@ -53,7 +55,7 @@ import {
 } from '../image-collaboration';
 import type { ImageDocument } from '../image-core';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from '../image-workspace';
-import { protectedProcedure } from '../procedure';
+import { protectedProcedure, publicProcedure } from '../procedure';
 import {
   collabFor,
   dirFor,
@@ -374,6 +376,88 @@ export const imageProceduresPart07 = {
       };
       await saveCollaborationState(next);
       return { role, documentId: input.id };
+    }),
+  // Guest commenting (row 64): unauthenticated, but only through a
+  // share link the owner explicitly enabled allowGuestComment on.
+  // Every failure is the same NOT_FOUND as redeemShareLink so the
+  // endpoint does not oracle which links exist or allow guests.
+  guestAddComment: publicProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        token: z.string().min(1).max(200),
+        guestName: z.string().trim().min(1).max(100),
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        layerId: z.string().nullable().optional(),
+        body: z.string().min(1).max(4000),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const state = await loadCollaborationState(input.id);
+      if (!state) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Share link is invalid, expired or revoked',
+        });
+      }
+      try {
+        const saved = await saveCollaborationState(
+          addGuestComment(state, {
+            tokenHash: hashShareToken(input.token),
+            id: crypto.randomUUID(),
+            guestName: input.guestName,
+            x: input.x,
+            y: input.y,
+            layerId: input.layerId ?? null,
+            body: input.body,
+          }),
+        );
+        return {
+          comment: saved.comments[saved.comments.length - 1],
+          summary: commentSummary(saved),
+        };
+      } catch {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Share link is invalid, expired or revoked',
+        });
+      }
+    }),
+  guestReplyComment: publicProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        token: z.string().min(1).max(200),
+        commentId: z.string(),
+        guestName: z.string().trim().min(1).max(100),
+        body: z.string().min(1).max(4000),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const state = await loadCollaborationState(input.id);
+      if (!state) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Share link is invalid, expired or revoked',
+        });
+      }
+      try {
+        const saved = await saveCollaborationState(
+          replyAsGuest(state, input.commentId, {
+            tokenHash: hashShareToken(input.token),
+            id: crypto.randomUUID(),
+            guestName: input.guestName,
+            body: input.body,
+          }),
+        );
+        return { summary: commentSummary(saved) };
+      } catch {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Share link is invalid, expired or revoked',
+        });
+      }
     }),
   sharedWithMe: protectedProcedure.query(async ({ ctx }) => {
     const user = ctx.session.user;
