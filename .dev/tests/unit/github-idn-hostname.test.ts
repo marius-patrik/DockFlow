@@ -19,36 +19,40 @@ import {
  */
 describe('normalizeGithubHostname IDN', () => {
   test('unicode GHES hostname canonicalises to punycode', () => {
-    expect(normalizeGithubHostname('github.münchen.example')).toBe('github.xn--mnchen-3ya.example');
+    expect(normalizeGithubHostname('github.münchen.example.com')).toBe(
+      'github.xn--mnchen-3ya.example.com',
+    );
     expect(normalizeGithubHostname('https://GitHub.Bücher.Example.de/')).toBe(
       'github.xn--bcher-kva.example.de',
     );
-    expect(normalizeGithubHostname('github.münchen.example:8443')).toBe(
-      'github.xn--mnchen-3ya.example:8443',
+    expect(normalizeGithubHostname('github.münchen.example.com:8443')).toBe(
+      'github.xn--mnchen-3ya.example.com:8443',
     );
-    expect(normalizeGithubHostname('github.münchen.example:443')).toBe(
-      'github.xn--mnchen-3ya.example',
+    expect(normalizeGithubHostname('github.münchen.example.com:443')).toBe(
+      'github.xn--mnchen-3ya.example.com',
     );
-    expect(isEnterpriseHostname('github.münchen.example')).toBe(true);
-    expect(githubHostLabel('github.münchen.example')).toBe(
-      'GitHub Enterprise (github.xn--mnchen-3ya.example)',
+    expect(isEnterpriseHostname('github.münchen.example.com')).toBe(true);
+    expect(githubHostLabel('github.münchen.example.com')).toBe(
+      'GitHub Enterprise (github.xn--mnchen-3ya.example.com)',
     );
   });
 
   test('derived handoff/API URLs carry the punycode host', () => {
-    const host = 'github.münchen.example';
-    expect(githubSessionsUrl(host)).toBe('https://github.xn--mnchen-3ya.example/settings/sessions');
-    expect(githubSecurityLogUrl(host)).toBe(
-      'https://github.xn--mnchen-3ya.example/settings/security-log',
+    const host = 'github.münchen.example.com';
+    expect(githubSessionsUrl(host)).toBe(
+      'https://github.xn--mnchen-3ya.example.com/settings/sessions',
     );
-    expect(githubDeviceUrl(host)).toBe('https://github.xn--mnchen-3ya.example/login/device');
-    expect(githubApiBaseUrl(host)).toBe('https://github.xn--mnchen-3ya.example/api/v3');
+    expect(githubSecurityLogUrl(host)).toBe(
+      'https://github.xn--mnchen-3ya.example.com/settings/security-log',
+    );
+    expect(githubDeviceUrl(host)).toBe('https://github.xn--mnchen-3ya.example.com/login/device');
+    expect(githubApiBaseUrl(host)).toBe('https://github.xn--mnchen-3ya.example.com/api/v3');
   });
 
   test('unicode dot separators and trailing root dot canonicalise', () => {
     expect(normalizeGithubHostname('github。example。com')).toBe('github.example.com');
-    expect(normalizeGithubHostname('github.münchen.example。')).toBe(
-      'github.xn--mnchen-3ya.example',
+    expect(normalizeGithubHostname('github.münchen.example.com。')).toBe(
+      'github.xn--mnchen-3ya.example.com',
     );
   });
 

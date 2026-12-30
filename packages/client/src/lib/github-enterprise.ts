@@ -13,7 +13,7 @@ export const GITHUB_DOTCOM = 'github.com';
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /** IETF special-use TLDs that can never be a GHES host (see below). */
-const _RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
+const RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
 
 /** Private/loopback/reserved literal IPs are never a GHES host (SSRF guard). */
 function isPrivateIpLiteral(host: string): boolean {
@@ -44,7 +44,7 @@ function isPrivateIpLiteral(host: string): boolean {
  * DNS names would walk straight past the private-IP guard above and
  * point the sessions/security-log handoff at loopback.
  */
-function _isNonCanonicalNumericHost(labels: string[]): boolean {
+function isNonCanonicalNumericHost(labels: string[]): boolean {
   if (!labels.every((label) => /^(?:0x[0-9a-f]+|\d+)$/.test(label))) return false;
   return !(
     labels.length === 4 &&
@@ -99,12 +99,46 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   // same host as without it; the value-level strip above only sees
   // the dot when no port follows. One dot only — ".." stays invalid.
   if (host.endsWith('.')) host = host.slice(0, -1);
+  // IDN: unicode dot separators are label separators, and a unicode
+  // hostname canonicalises to its punycode form (the host DNS/TLS
+  // use) so every derived URL agrees. URL syntax smuggled in the
+  // unicode form (backslash, percent, underscore, spaces) refuses.
+  const unicodeRootDot = /[\u3002\uff0e\uff61]$/.test(host);
+  host = host.replace(/[\u3002\uff0e\uff61]/g, '.');
+  if (unicodeRootDot && host.endsWith('.')) host = host.slice(0, -1);
+  if ([...host].some((char) => (char.codePointAt(0) ?? 0) > 0x7f)) {
+    if (/[\\%_\s]/.test(host)) {
+      throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
+    }
+    try {
+      host = new URL(`https://${host}`).hostname;
+    } catch {
+      throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
+    }
+    if (host.endsWith('.')) host = host.slice(0, -1);
+  }
+  const labels = host.split('.');
 
   if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
     throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
   }
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
+  }
+  if (isNonCanonicalNumericHost(labels)) {
+    throw new Error(
+      `"${input}" is not a valid hostname: shorthand/octal/hex numeric hosts are refused.`,
+    );
+  }
+  const tld = labels[labels.length - 1] ?? '';
+  const allNumeric = labels.every((label) => /^(?:0x[0-9a-f]+|\d+)$/.test(label));
+  if (!allNumeric && /^(?:0x[0-9a-f]*|\d+)$/.test(tld)) {
+    throw new Error(`"${input}" has a numeric top-level domain, which is not a valid hostname.`);
+  }
+  if (RESERVED_TLDS.has(tld)) {
+    throw new Error(
+      `"${input}" uses the reserved ".${tld}" domain, which can never be a GitHub host.`,
+    );
   }
   // github.com (and its API host) serve only the default https port:
   // a custom port there is not a GHES instance, and deriving GHES
@@ -115,13 +149,22 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
       `${host} does not use a custom port; remove ":${port}" or enter your GitHub Enterprise hostname.`,
     );
   }
-  // api.github.com is the API host, not a web host to connect to.
-  if (!port && host.endsWith('.github.com')) return GITHUB_DOTCOM;
-  // www.github.com is the same dotcom web host (sessions/security-log
-  // links are often pasted with it); canonicalise so the handoff
-  // hostname, enterprise check and API base agree it is dotcom, not
-  // GHES. A non-default port is a distinct endpoint — keep it as-is.
-  if (host === 'www.github.com' && !port) return GITHUB_DOTCOM;
+  // GitHub-owned dotcom service subdomains (api/www/gist/raw/
+  // codeload/uploads/docs) are surfaces of github.com, not account
+  // hosts with their own sessions page or /api/v3; canonicalise so
+  // the handoff hostname, enterprise check and API base agree it is
+  // dotcom, not GHES. Other *.github.com hosts stay as entered, and
+  // a non-default port is a distinct endpoint — kept as-is.
+  const DotcomServiceHosts = new Set([
+    'api.github.com',
+    'www.github.com',
+    'gist.github.com',
+    'raw.github.com',
+    'codeload.github.com',
+    'uploads.github.com',
+    'docs.github.com',
+  ]);
+  if (!port && DotcomServiceHosts.has(host)) return GITHUB_DOTCOM;
   return port ? `${host}:${port}` : host;
 }
 
@@ -194,6 +237,36 @@ export function resolveGithubSessionsLinks(input: {
     sessionsUrl: githubSessionsUrl(hostname),
     securityLogUrl: githubSecurityLogUrl(hostname),
   };
+}
+
+/**
+ * Owner/repo must be single path segments: junk (empty, slashes,
+ * backslashes, dot segments, whitespace/control) refuses instead of
+ * producing a clone URL pointing somewhere else.
+ */
+function assertCloneSegments(owner: string, repo: string): void {
+  for (const [name, segment] of [
+    ['owner', owner],
+    ['repo', repo],
+  ] as const) {
+    if (
+      !segment ||
+      segment !== segment.trim() ||
+      segment === '.' ||
+      segment === '..' ||
+      /[/\\\s]/.test(segment) ||
+      [...segment].some((char) => {
+        const code = char.codePointAt(0) ?? 0;
+        return code <= 0x1f || code === 0x7f;
+      })
+    ) {
+      throw new Error(`Invalid GitHub ${name} "${segment}".`);
+    }
+  }
+}
+
+function clonePath(owner: string, repo: string): string {
+  return `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 }
 
 /** HTTPS clone URL for owner/repo on the connected host. */

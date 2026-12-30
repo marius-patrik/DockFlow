@@ -50,7 +50,7 @@ describe('recovery promise (row 37)', () => {
     );
     const promise = renderRecoveryPromise(policy);
     expect(promise).toContain('/mnt/offsite/dockflow');
-    expect(promise).not.toContain('Open gaps');
+    expect(promise.split('\n').filter(Boolean).at(-1)).toBe('- Encryption at rest: age');
   });
 
   test('zero archive timeout cannot promise a bounded RPO', () => {
@@ -149,7 +149,7 @@ describe('restore drills (row 38)', () => {
   });
 
   test('acceptance queries are read-only selects over core tables', () => {
-    expect(RESTORE_ACCEPTANCE_QUERIES.length).toBeGreaterThan(3);
+    expect(RESTORE_ACCEPTANCE_QUERIES).toHaveLength(7);
     for (const query of RESTORE_ACCEPTANCE_QUERIES) {
       expect(query.sql.trim().toLowerCase().startsWith('select')).toBe(true);
     }

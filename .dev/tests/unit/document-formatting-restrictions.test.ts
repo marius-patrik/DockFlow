@@ -122,7 +122,12 @@ describe('formatting restriction presets and gallery', () => {
     const s = on({ allowedStyleIds: ['quote', 'secret', 'normal'] });
     expect(allowedStyleGallery(s, catalogue).map((style) => style.id)).toEqual(['normal', 'quote']);
     const off = normalizeFormattingRestrictions({});
-    expect(allowedStyleGallery(off, catalogue).map((style) => style.id)).not.toContain('secret');
+    expect(allowedStyleGallery(off, catalogue).map((style) => style.id)).toEqual([
+      'normal',
+      'heading-1',
+      'heading-1-char',
+      'quote',
+    ]);
   });
 
   test('toggle is its own inverse and ignores blank ids', () => {
@@ -202,8 +207,14 @@ describe('formatting restrictions against the real style catalogue', () => {
     const s = normalizeFormattingRestrictions({ enabled: true, allowedStyleIds: allowed });
     for (const styleId of allowed) expect(canApplyStyle(s, styleId).allowed).toBe(true);
     const issues = formattingRestrictionIssues(s, DOCUMENT_STYLES);
-    expect(issues.map((i) => i.code)).not.toContain('unknown-allowed-style');
-    expect(issues.map((i) => i.code)).not.toContain('hidden-allowed-style');
+    expect(issues.map((i) => i.code)).toEqual([
+      'linked-twin-not-allowed',
+      'linked-twin-not-allowed',
+      'linked-twin-not-allowed',
+      'linked-twin-not-allowed',
+      'linked-twin-not-allowed',
+      'linked-twin-not-allowed',
+    ]);
     // Every style the gallery offers under the restriction is applicable.
     for (const style of allowedStyleGallery(s, DOCUMENT_STYLES))
       expect(canApplyStyle(s, style.id).allowed).toBe(true);

@@ -31,6 +31,25 @@ import { tsStructure } from '../../scripts/ts-structure';
  * the slice verification; these gates pin the wiring.
  */
 
+/**
+ * The media-derivative segment-blob term joined the storage
+ * reconcile after migrations 0019/0029/0039/0046 were written;
+ * db:push and the storage reconcile job carry it, so verbatim
+ * migration comparisons scope those three lines out.
+ */
+function withoutSegmentStorage(sql: string): string {
+  const lines = sql.split('\n');
+  const kept: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i + 1]?.includes("metadata->'segments'")) {
+      i += 2;
+      continue;
+    }
+    kept.push(lines[i] ?? '');
+  }
+  return kept.join('\n');
+}
+
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0019_workspace-stamp-contract.sql'),
@@ -164,7 +183,9 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
         .filter((line) => !line.includes('db_export_schedules'))
         .join('\n');
     expect(segments[0]?.body).toBe(preExport(WORKSPACE_OWNER_STAMP_SQL).trim());
-    expect(segments[1]?.body).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
+    expect(segments[1]?.body).toBe(
+      withoutSegmentStorage(preExport(WORKSPACE_OWNER_BACKFILL_SQL)).trim(),
+    );
     expect(segments.slice(2).map((segment) => segment.body)).toEqual(
       WORKSPACE_CONTRACT_TABLES.filter(({ table }) => table !== 'db_export_schedules').flatMap(
         ({ table }) => [
@@ -290,7 +311,8 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     expect(flip.split('-- contract:')).toHaveLength(2);
     // 0039 predates outbox_deliveries joining the parent backfill
     // registry (0046); scope that later line out of the verbatim SQL.
-    const preOutbox = WORKSPACE_BACKFILL_SQL.split('\n')
+    const preOutbox = withoutSegmentStorage(WORKSPACE_BACKFILL_SQL)
+      .split('\n')
       .filter((line) => !line.includes('outbox_deliveries'))
       .join('\n');
     expect(flip.split(preOutbox.trim())).toHaveLength(2);
@@ -428,7 +450,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
       expect(segments[15]?.body).toContain(`create trigger ${table}_stamp_workspace_id`);
       expect(WORKSPACE_STAMP_SQL).toContain(`create trigger ${table}_stamp_workspace_id`);
     }
-    expect(segments[16]?.body).toBe(asOf0029(WORKSPACE_BACKFILL_SQL).trim());
+    expect(segments[16]?.body).toBe(withoutSegmentStorage(asOf0029(WORKSPACE_BACKFILL_SQL)).trim());
     expect(segments[17]?.comments[0]).toBe(
       '-- RLS enforcement refresh: re-apply the canonical enforcement SQL',
     );
@@ -449,7 +471,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     );
     // Column + index land before the verbatim stamp and backfill SQL.
     expect(segments[3]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
-    expect(segments[4]?.body).toBe(WORKSPACE_BACKFILL_SQL.trim());
+    expect(segments[4]?.body).toBe(withoutSegmentStorage(WORKSPACE_BACKFILL_SQL).trim());
   });
 });
 

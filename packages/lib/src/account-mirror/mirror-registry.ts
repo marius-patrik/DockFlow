@@ -35,6 +35,7 @@ export const MIRROR_REGISTRY: Readonly<Record<string, MirrorCategory>> = {
   'dockflow-agent-attachments-v1': 'account-scoped-local',
   'dockflow-browser-cookies': 'sensitive-local',
   'dockflow-browser-session': 'session',
+  'dockflow.pendingDeepLinks': 'session',
   'dockflow-browser-sidebar': 'account-scoped-local',
   'dockflow-browser-site-permissions': 'sensitive-local',
   'dockflow-browser-site-zoom': 'account-scoped-local',

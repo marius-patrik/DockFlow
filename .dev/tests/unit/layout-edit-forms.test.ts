@@ -135,8 +135,8 @@ describe('layout edit guarantees', () => {
 
   test('generated forms cover every real schema field and theme variable', () => {
     const fields = SETTINGS_SCHEMA.sections.flatMap((section) => section.fields);
-    expect(fields.length).toBe(475);
-    expect(new Set(fields.map((field) => field.key)).size).toBe(475);
+    expect(fields.length).toBe(476);
+    expect(new Set(fields.map((field) => field.key)).size).toBe(476);
     const kinds = new Set(fields.map((field) => generatedFieldControlKind(field)));
     expect([...kinds].sort()).toEqual([
       'boolean',

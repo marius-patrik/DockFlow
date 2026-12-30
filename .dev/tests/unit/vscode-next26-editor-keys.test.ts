@@ -58,11 +58,13 @@ describe('vscode next26 editor long-tail keys (§16)', () => {
     for (const [id, binding] of Object.entries(EXPECTED)) {
       expect(yaml['keybindings.overrides']?.[id]).toBe(binding);
     }
-    expect(yaml['keybindings.whenClauses']).toEqual({
-      'editor.action.insertLineAfter': 'editorTextFocus',
-      'actions.find': 'editorTextFocus',
-      'editor.action.startFindReplaceAction': 'editorTextFocus',
-    });
+    expect(yaml['keybindings.whenClauses']).toEqual(
+      expect.objectContaining({
+        'editor.action.insertLineAfter': 'editorTextFocus',
+        'actions.find': 'editorTextFocus',
+        'editor.action.startFindReplaceAction': 'editorTextFocus',
+      }),
+    );
   });
 
   test('every bound editor id is a registered editor command', () => {

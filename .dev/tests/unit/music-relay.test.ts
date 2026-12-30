@@ -37,8 +37,13 @@ describe('music owner-device relay (PLAN 36)', () => {
     expect(plan.estimatedBytes).toBe(10_000_000);
     expect(plan.remainingPeriodBytes).toBeNull();
     expect(plan.warnings).toEqual([]);
-    expect(plan.steps).toContain('open-relay-stream');
-    expect(plan.steps).not.toContain('transcode-to-cap-bitrate');
+    expect(plan.steps).toEqual([
+      'verify-owner-consent',
+      'reserve-concurrent-slot',
+      'open-relay-stream',
+      'account-relayed-bytes',
+      'release-slot-on-end',
+    ]);
   });
 
   test('plan: bitrate cap transcodes down and shrinks the byte estimate', () => {

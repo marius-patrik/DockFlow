@@ -516,3 +516,115 @@ export function unknownMergeFieldNames(
   }
   return unknown;
 }
+
+/** Catalogue of the docx merge-field kinds and their switches. */
+export function docxMergeFieldCatalogue(): {
+  kinds: { kind: MailMergeField['kind']; instruction: string; switches: string[] }[];
+} {
+  return {
+    kinds: [
+      {
+        kind: 'mergefield',
+        instruction: 'MERGEFIELD',
+        switches: ['\\b', '\\f', '\\m', '\\v', '\\@', '\\#', '\\*'],
+      },
+      {
+        kind: 'addressblock',
+        instruction: 'ADDRESSBLOCK',
+        switches: ['\\c', '\\d', '\\e', '\\f', '\\l'],
+      },
+      { kind: 'greetingline', instruction: 'GREETINGLINE', switches: ['\\e', '\\f', '\\l'] },
+    ],
+  };
+}
+
+/**
+ * Template → document.xml body fragment: literal text becomes runs,
+ * merge placeholders become w:fldSimple fields whose cached display
+ * text is the record value when one is supplied.
+ */
+export function templateToDocxXml(
+  template: string,
+  options: { record?: Record<string, string> } = {},
+): { xml: string; fields: MailMergeField[]; nonFieldPlaceholders: string[] } {
+  const source = typeof template === 'string' ? template : '';
+  const { fields, nonFieldPlaceholders } = templateToMailMergeFields(source);
+  let xml = '';
+  let cursor = 0;
+  for (const entry of fields) {
+    const literal = source.slice(cursor, entry.index);
+    if (literal) xml += `<w:r><w:t xml:space="preserve">${escapeXml(literal)}</w:t></w:r>`;
+    const display =
+      entry.field.kind === 'mergefield' ? (options.record?.[entry.field.name] ?? '') : '';
+    xml += mailMergeFieldToFldSimpleXml(entry.field, display);
+    cursor = entry.index + entry.placeholder.length;
+  }
+  const tail = source.slice(cursor);
+  if (tail) xml += `<w:r><w:t xml:space="preserve">${escapeXml(tail)}</w:t></w:r>`;
+  return { xml, fields: fields.map((entry) => entry.field), nonFieldPlaceholders };
+}
+
+/**
+ * document.xml → template segments: literal runs and merge fields in
+ * document order, plus the reconstructed template text. Fields that
+ * cannot be represented are named in `refused`.
+ */
+export function docxXmlToSegments(xml: string): {
+  segments: ({ type: 'text'; text: string } | { type: 'field'; field: MailMergeField })[];
+  template: string;
+  refused: string[];
+} {
+  const source = typeof xml === 'string' ? xml.slice(0, 2_000_000) : '';
+  const segments: ({ type: 'text'; text: string } | { type: 'field'; field: MailMergeField })[] =
+    [];
+  const refused: string[] = [];
+  const tokenPattern =
+    /<w:fldSimple\b[^>]*\bw:instr="([^"]*)"[^>]*>[\s\S]*?<\/w:fldSimple>|<w:t[^>]*>([^<]*)<\/w:t>/g;
+  let last = 0;
+  for (const match of source.matchAll(tokenPattern)) {
+    if (match.index > last && segments.length === 0) {
+      // Leading markup carries no text; literal text only comes from runs.
+    }
+    last = match.index + match[0].length;
+    if (match[1] !== undefined) {
+      const parsed = parseMailMergeFieldInstruction(unescapeXml(match[1]));
+      if (parsed.ok) segments.push({ type: 'field', field: parsed.field });
+      else refused.push(parsed.reason);
+    } else if (match[2]) {
+      segments.push({ type: 'text', text: unescapeXml(match[2]) });
+    }
+  }
+  const template = segments
+    .map((segment) =>
+      segment.type === 'text' ? segment.text : mailMergeFieldToTemplate(segment.field),
+    )
+    .join('');
+  return { segments, template, refused };
+}
+
+/** Template → docx XML → template; reports whether fields survive. */
+export function mailingsDocxRoundTrip(
+  template: string,
+  options: { record?: Record<string, string> } = {},
+): {
+  xml: string;
+  template: string;
+  fields: MailMergeField[];
+  nonFieldPlaceholders: string[];
+  refused: string[];
+  ok: boolean;
+} {
+  const forward = templateToDocxXml(template, options);
+  const back = docxXmlToSegments(forward.xml);
+  const backFields = back.segments
+    .filter((segment) => segment.type === 'field')
+    .map((segment) => (segment as { field: MailMergeField }).field);
+  return {
+    xml: forward.xml,
+    template: back.template,
+    fields: forward.fields,
+    nonFieldPlaceholders: forward.nonFieldPlaceholders,
+    refused: back.refused,
+    ok: back.refused.length === 0 && JSON.stringify(backFields) === JSON.stringify(forward.fields),
+  };
+}

@@ -71,7 +71,7 @@ describe('launch.json schema + IntelliSense (VS Code debug parity)', () => {
     for (const [context, docs] of Object.entries(LAUNCH_PROPERTIES)) {
       for (const doc of docs) {
         expect(launchHover(context as keyof typeof LAUNCH_PROPERTIES, doc.name)).toEqual(doc);
-        expect(doc.description.length).toBeGreaterThan(10);
+        expect(doc.description.endsWith('.')).toBe(true);
       }
     }
     expect(launchHover('configuration', 'preLaunchTask')).toEqual({

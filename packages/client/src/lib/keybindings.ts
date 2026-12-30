@@ -297,11 +297,24 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
   // Letters/digits come from the physical key (`event.code`): with
   // Alt/Option held, `event.key` is a composed character (macOS
   // Option+Shift+L → 'Ò'), which would never match a binding.
+  const PunctuationCodes: Record<string, string> = {
+    BracketLeft: '[',
+    BracketRight: ']',
+    Period: '.',
+    Comma: ',',
+    Slash: '/',
+    Backslash: '\\',
+    Semicolon: ';',
+    Quote: "'",
+    Backquote: '`',
+    Minus: '-',
+    Equal: '=',
+  };
   const physical = /^Key([A-Z])$/.test(event.code)
     ? event.code.slice(3).toLowerCase()
     : /^Digit([0-9])$/.test(event.code)
       ? event.code.slice(5)
-      : null;
+      : (PunctuationCodes[event.code] ?? null);
   // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
   // sheet) matches the physical key the user pressed. Likewise `<`/`>`
   // are Shift+,/Shift+. (VS Code in-place replace: Ctrl+Shift+,/.).

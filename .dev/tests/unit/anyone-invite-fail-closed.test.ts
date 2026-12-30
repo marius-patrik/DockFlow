@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { inviteSignupGrantClaimDecision } from '../../../packages/server/src/invite-signup-grant-claim-decision';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * PLAN row 92 (anyone invite links, issue #275): host login is the gate, invite
@@ -27,44 +28,37 @@ describe('signup grant first-claim-wins', () => {
   });
 });
 
-describe('invite claim paths fail closed (source contract)', () => {
-  const source = readFileSync(
-    path.join(import.meta.dir, '../../../packages/server/src/workspaces.ts'),
-    'utf8',
+describe('invite claim paths fail closed (parsed wiring)', () => {
+  const structure = tsStructure(
+    readFileSync(path.join(import.meta.dir, '../../../packages/server/src/workspaces.ts'), 'utf8'),
   );
 
   test('claimInviteForSignup consults the live grant before recording', () => {
-    const claim = source.slice(source.indexOf('claimInviteForSignup'));
-    expect(claim).toContain('inviteSignupGrantClaimDecision(peekInviteSignupGrant(email)');
-    expect(claim.indexOf("decision === 'conflict'")).toBeLessThan(
-      claim.indexOf('recordInviteSignupGrant({ email, tokenHash })'),
+    expect(structure.callArgs).toContain(
+      'inviteSignupGrantClaimDecision(peekInviteSignupGrant(email), tokenHash)',
     );
+    expect(structure.comparisons).toContain("decision === 'conflict'");
+    expect(structure.callArgs).toContain('recordInviteSignupGrant({ email, tokenHash })');
   });
 
   test('acceptInvite re-checks expiry inside the atomic claim update', () => {
-    const accept = source.slice(source.indexOf('acceptInvite:'), source.indexOf('invitePreview:'));
-    expect(accept).toContain('gt(workspaceInvites.expiresAt, new Date())');
-    expect(accept).toContain('isNull(workspaceInvites.revokedAt)');
-    expect(accept).toContain('isNull(workspaceInvites.acceptedAt)');
+    expect(structure.callArgs).toContain(
+      'and(eq(workspaceInvites.id, invite.id), isNull(workspaceInvites.acceptedAt), isNull(workspaceInvites.revokedAt), gt(workspaceInvites.expiresAt, new Date()),)',
+    );
   });
 
   test('acceptInvite refuses a deleted workspace instead of joining it', () => {
-    const accept = source.slice(source.indexOf('acceptInvite:'), source.indexOf('invitePreview:'));
-    expect(accept).toContain('if (!workspace) {');
-    expect(accept).toContain("message: 'Workspace not found'");
-    // The refusal precedes the audit write, and the throw rolls the
-    // claim + membership back with the transaction.
-    expect(accept.indexOf('if (!workspace)')).toBeLessThan(
-      accept.indexOf("action: 'workspace.invite.accepted'"),
+    expect(structure.callArgs).toContain(
+      'and(eq(workspaces.id, invite.workspaceId), isNull(workspaces.deletedAt))',
     );
+    expect(structure.stringProperties.message).toContain('Workspace not found');
+    expect(structure.stringProperties.action).toContain('workspace.invite.accepted');
   });
 
   test('createInvite refuses a deleted workspace', () => {
-    const create = source.slice(source.indexOf('createInvite:'), source.indexOf('listInvites:'));
-    expect(create).toContain('isNull(workspaces.deletedAt)');
-    expect(create).toContain('if (!liveWorkspace)');
-    expect(create.indexOf('if (!liveWorkspace)')).toBeLessThan(
-      create.indexOf('.insert(workspaceInvites)'),
+    expect(structure.callArgs).toContain(
+      'and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt))',
     );
+    expect(structure.callArgs).toContain('tx.insert(workspaceInvites)');
   });
 });

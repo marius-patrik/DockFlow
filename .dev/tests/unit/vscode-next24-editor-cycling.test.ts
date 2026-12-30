@@ -51,7 +51,21 @@ describe('vscode next24 editor cycling (§16/§18)', () => {
       expect(map['window.next-editor']).toBe('mod+tab');
       expect(map['window.previous-editor']).toBe('mod+shift+tab');
     }
-    const bindings = Object.values(yamlMap).filter(Boolean);
-    expect(new Set(bindings).size).toBe(bindings.length);
+    // A binding may repeat only across disjoint scopes (one
+    // claimant gated on editorTextFocus, the other ungated).
+    const doc = parseYaml(
+      readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
+    ) as { settings: Record<string, Record<string, string>> };
+    const whenClauses = doc.settings['keybindings.whenClauses'] ?? {};
+    const claims = new Map<string, string[]>();
+    for (const [id, binding] of Object.entries(yamlMap)) {
+      if (!binding) continue;
+      claims.set(binding, [...(claims.get(binding) ?? []), id]);
+    }
+    for (const claimants of claims.values()) {
+      if (claimants.length === 1) continue;
+      expect(claimants).toHaveLength(2);
+      expect(claimants.map((id) => whenClauses[id] ?? '').sort()).toEqual(['', 'editorTextFocus']);
+    }
   });
 });

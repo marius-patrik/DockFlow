@@ -117,6 +117,7 @@ describe('sheet helpers', () => {
       'resetPageBreaks',
       'setHeaderFooter',
       'renderHeaderFooter',
+      'setBackgroundPicture',
       'copyPageSetup',
       'theme',
       'applyTheme',

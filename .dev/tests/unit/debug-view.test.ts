@@ -251,8 +251,14 @@ describe('debug view badges, empty states, focus (PLAN 45)', () => {
     let state = createDebugViewState();
     state = setDebugSectionVisible(state, 'watch', false).state;
     const order = debugViewFocusOrder(state);
-    expect(order[0]).toBe('config-picker');
-    expect(order).not.toContain('section:watch');
+    expect(order).toEqual([
+      'config-picker',
+      'start-button',
+      'section:variables',
+      'section:callStack',
+      'section:breakpoints',
+      'section:loadedScripts',
+    ]);
     expect(stepDebugViewFocus(state, null, 1)).toBe('config-picker');
     expect(stepDebugViewFocus(state, null, -1)).toBe('section:loadedScripts');
     expect(stepDebugViewFocus(state, order.at(-1) ?? null, 1)).toBe('config-picker');

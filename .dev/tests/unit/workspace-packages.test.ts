@@ -59,9 +59,11 @@ describe('workspace packages', () => {
     // The image install layer is a pruned checkout: bun refuses to
     // install when a workspace a remaining workspace depends on is
     // missing, so each new workspace needs its manifest COPY line.
-    const dockerfile = readFileSync(join(root, 'Dockerfile'), 'utf8');
+    const copyLines = readFileSync(join(root, 'Dockerfile'), 'utf8')
+      .split('\n')
+      .filter((line) => line.startsWith('COPY '));
     for (const dir of workspaceDirs) {
-      expect(dockerfile).toContain(`COPY ${dir}/package.json ${dir}/package.json`);
+      expect(copyLines).toContain(`COPY ${dir}/package.json ${dir}/package.json`);
     }
   });
 

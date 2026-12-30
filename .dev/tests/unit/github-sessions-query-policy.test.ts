@@ -16,7 +16,13 @@ describe('githubSessionsQueryPolicy', () => {
   });
 
   test('leaves retry to the error classification, unset here', () => {
-    expect(githubSessionsQueryPolicy()).not.toHaveProperty('retry');
+    expect(Object.keys(githubSessionsQueryPolicy())).toEqual([
+      'staleTime',
+      'gcTime',
+      'refetchOnMount',
+      'refetchOnWindowFocus',
+      'refetchOnReconnect',
+    ]);
   });
 
   test('returns a fresh object so one caller cannot weaken another', () => {

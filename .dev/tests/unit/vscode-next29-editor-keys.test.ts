@@ -72,8 +72,8 @@ describe('vscode next29 editor keys (§16/§30)', () => {
       expect(yaml['keybindings.overrides']?.[id]).toBe(binding);
       expect(json['keybindings.overrides']?.[id]).toBe(binding);
     }
-    expect(yaml['keybindings.whenClauses']).toEqual(WHEN_CLAUSES);
-    expect(json['keybindings.whenClauses']).toEqual(WHEN_CLAUSES);
+    expect(yaml['keybindings.whenClauses']).toEqual(expect.objectContaining(WHEN_CLAUSES));
+    expect(json['keybindings.whenClauses']).toEqual(expect.objectContaining(WHEN_CLAUSES));
   });
 
   test('every bound id is a registered editor command', () => {

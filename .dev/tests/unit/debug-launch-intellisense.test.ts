@@ -36,15 +36,36 @@ describe('launch.json IntelliSense (vscode.md §12)', () => {
     const launch = launchKeyCompletions('configuration', { request: 'launch' }).map(
       (item) => item.key,
     );
-    expect(launch).toContain('program');
-    expect(launch).not.toContain('processId');
-    expect(launch).not.toContain('port');
+    expect(launch).toEqual([
+      'name',
+      'request',
+      'type',
+      'args',
+      'cwd',
+      'debugServer',
+      'env',
+      'envFile',
+      'postDebugTask',
+      'preLaunchTask',
+      'presentation',
+      'program',
+      'stopOnEntry',
+    ]);
     const attach = launchKeyCompletions('configuration', { request: 'attach' }).map(
       (item) => item.key,
     );
-    expect(attach).toContain('processId');
-    expect(attach).not.toContain('program');
-    expect(attach).not.toContain('envFile');
+    expect(attach).toEqual([
+      'name',
+      'request',
+      'type',
+      'address',
+      'debugServer',
+      'port',
+      'postDebugTask',
+      'preLaunchTask',
+      'presentation',
+      'processId',
+    ]);
     // Request not typed yet: both kinds still offered.
     const unknown = launchKeyCompletions('configuration').map((item) => item.key);
     expect(unknown).toContain('program');
@@ -55,27 +76,74 @@ describe('launch.json IntelliSense (vscode.md §12)', () => {
     const generic = launchKeyCompletions('configuration', { request: 'launch' }).map(
       (item) => item.key,
     );
-    expect(generic).not.toContain('runtimeExecutable');
-    expect(generic).not.toContain('justMyCode');
-    expect(generic).not.toContain('mode');
+    expect(generic).toEqual([
+      'name',
+      'request',
+      'type',
+      'args',
+      'cwd',
+      'debugServer',
+      'env',
+      'envFile',
+      'postDebugTask',
+      'preLaunchTask',
+      'presentation',
+      'program',
+      'stopOnEntry',
+    ]);
     const node = launchKeyCompletions('configuration', {
       request: 'launch',
       debugType: 'node',
     }).map((item) => item.key);
-    expect(node).toContain('runtimeExecutable');
-    expect(node).toContain('skipFiles');
-    expect(node).not.toContain('justMyCode');
+    expect(node).toEqual([
+      'name',
+      'request',
+      'type',
+      'args',
+      'cwd',
+      'debugServer',
+      'env',
+      'envFile',
+      'outFiles',
+      'postDebugTask',
+      'preLaunchTask',
+      'presentation',
+      'program',
+      'runtimeArgs',
+      'runtimeExecutable',
+      'skipFiles',
+      'stopOnEntry',
+    ]);
     const go = launchKeyCompletions('configuration', {
       request: 'launch',
       debugType: 'go',
     }).map((item) => item.key);
-    expect(go).toContain('mode');
-    expect(go).not.toContain('runtimeExecutable');
+    expect(go).toEqual([
+      'name',
+      'request',
+      'type',
+      'args',
+      'cwd',
+      'debugServer',
+      'env',
+      'envFile',
+      'mode',
+      'postDebugTask',
+      'preLaunchTask',
+      'presentation',
+      'program',
+      'stopOnEntry',
+    ]);
   });
 
   test('compound, input and presentation contexts have their own keys', () => {
-    expect(launchKeyCompletions('compound').map((item) => item.key)).toContain('stopAll');
-    expect(launchKeyCompletions('compound').map((item) => item.key)).not.toContain('request');
+    expect(launchKeyCompletions('compound').map((item) => item.key)).toEqual([
+      'configurations',
+      'name',
+      'preLaunchTask',
+      'presentation',
+      'stopAll',
+    ]);
     expect(launchKeyCompletions('input').map((item) => item.key)).toContain('password');
     expect(launchKeyCompletions('presentation').map((item) => item.key)).toEqual([
       'group',
@@ -192,7 +260,7 @@ describe('launch.json IntelliSense (vscode.md §12)', () => {
       const keys = properties.map((property) => property.key);
       expect(new Set(keys).size).toBe(keys.length);
       for (const property of properties) {
-        expect(property.description.length).toBeGreaterThan(10);
+        expect(property.description.endsWith('.')).toBe(true);
         expect(property.valueSnippet.length).toBeGreaterThan(0);
         if (property.type === 'enum') {
           expect(property.enumValues?.length ?? 0).toBeGreaterThan(0);

@@ -3,13 +3,13 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../../..');
-const subsetPath = 'packages/client/src/lib/brand-icons.ts';
+const subsetPath = 'packages/lib/src/brand-icons.ts';
 
 /**
  * Barrel-import rule (.agents/AGENTS.md, Performance): `simple-icons`
  * pulls its whole icon set (~3,478 icons) into the bundle, so brand
  * icons come from the generated subset in
- * `packages/client/src/lib/brand-icons.ts`. This gate is the
+ * `packages/lib/src/brand-icons.ts`. This gate is the
  * mechanical half of that rule: runtime source imports brand icons
  * through the subset module, and every name a consumer imports from
  * the subset is an export the subset actually provides (registry ↔
@@ -47,7 +47,7 @@ describe('brand icons subset gate', () => {
     expect(exports.size).toBeGreaterThan(0);
 
     const imported = new Map<string, string[]>();
-    for (const file of globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root })) {
+    for (const file of globSync('packages/*/src/**/*.{ts,tsx}', { cwd: root })) {
       const text = readFileSync(path.join(root, file), 'utf8');
       for (const match of text.matchAll(
         /import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+'[^']*brand-icons'/g,

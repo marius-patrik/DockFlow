@@ -59,10 +59,13 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'mechanism',
   ],
   [
-    'lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
+    'packages/lib/src/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
     'mechanism',
   ],
-  ['lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)', 'mechanism'],
+  [
+    'packages/lib/src/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)',
+    'mechanism',
+  ],
   [
     'packages/lib/src/account-mirror/write-scoped-mirror.ts :: localStorage.setItem(accountMirrorKey(baseKey))',
     'mechanism',

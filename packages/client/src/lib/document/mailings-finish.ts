@@ -220,6 +220,9 @@ export function planFinishMergePrint(
 export type EmailMergeFormat = 'html' | 'attachment' | 'plain';
 export const EMAIL_MERGE_FORMATS: EmailMergeFormat[] = ['html', 'attachment', 'plain'];
 
+/** Tuple form for schema enums. */
+export const EMAIL_FORMATS = ['html', 'attachment', 'plain'] as const;
+
 export interface FinishMergeEmailOptions {
   /** Source field holding the address; defaults to the matched Email field. */
   toField?: string;
@@ -350,5 +353,86 @@ export function finishMergeCatalogue() {
     emailFormats: [...EMAIL_MERGE_FORMATS],
     dispatch: 'planned' as const,
     statusOnly: ['print-transport', 'mail-transport'],
+  };
+}
+
+/** Server-facing selection shape (kind-tagged, 0-based current index). */
+export type FinishMergeSelection =
+  | { kind: 'all' }
+  | { kind: 'current'; index: number }
+  | { kind: 'range'; from: number; to: number };
+
+function selectionToRange(
+  selection: FinishMergeSelection | undefined,
+): RecordRangeSelection | undefined {
+  if (!selection || selection.kind === 'all') return { mode: 'all' };
+  if (selection.kind === 'current') return { mode: 'current', position: selection.index + 1 };
+  return { mode: 'from-to', from: selection.from, to: selection.to };
+}
+
+/** Finish & Merge → Print Documents plan (server-facing name/shape). */
+export function finishMergePrintPlan(
+  template: string,
+  table: RecipientTable,
+  options: { selection?: FinishMergeSelection; copies?: number } = {},
+): FinishMergePrintPlan {
+  return planFinishMergePrint(template, table, {
+    range: selectionToRange(options.selection),
+    copies: options.copies,
+  });
+}
+
+/** Finish & Merge → Send Email Messages plan (server-facing name/shape). */
+export function finishMergeEmailPlan(
+  template: string,
+  table: RecipientTable,
+  options: {
+    selection?: FinishMergeSelection;
+    toField?: string;
+    subject?: string;
+    format?: EmailMergeFormat;
+    attachmentName?: string;
+  } = {},
+): FinishMergeEmailPlan & { attachmentName?: string } {
+  const plan = planFinishMergeEmail(template, table, {
+    range: selectionToRange(options.selection),
+    toField: options.toField,
+    subject: options.subject,
+    format: options.format,
+  });
+  return options.attachmentName ? { ...plan, attachmentName: options.attachmentName } : plan;
+}
+
+/**
+ * Finish & Merge → Edit Individual Documents: one merged document
+ * per selected record, joined with the requested section break.
+ */
+export function finishMergeToDocument(
+  template: string,
+  table: RecipientTable,
+  options: {
+    selection?: FinishMergeSelection;
+    sectionBreak?: 'next-page' | 'continuous' | 'none';
+  } = {},
+): {
+  ok: boolean;
+  documents: { index: number; position: number; text: string }[];
+  skipped: number[];
+  sectionBreak: 'next-page' | 'continuous' | 'none';
+  text: string;
+  issues: string[];
+} {
+  const plan = planFinishMergePrint(template, table, {
+    range: selectionToRange(options.selection),
+  });
+  const sectionBreak = options.sectionBreak ?? 'next-page';
+  const separator = sectionBreak === 'next-page' ? '\f' : sectionBreak === 'continuous' ? '\n' : '';
+  return {
+    ok: plan.ok,
+    documents: plan.jobs,
+    skipped: plan.skipped,
+    sectionBreak,
+    text: plan.jobs.map((job) => job.text).join(separator),
+    issues: plan.issues,
   };
 }

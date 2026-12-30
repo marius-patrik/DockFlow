@@ -137,3 +137,33 @@ export function findInPreview(
   }
   return null;
 }
+
+/** Server-facing name for the auto-check simulation. */
+export const checkMergeErrors = checkMerge;
+
+/**
+ * Find the next/previous recipient whose field values match the
+ * query (folded substring), starting after `from` and wrapping
+ * once. Only included records are previewed, so excluded records
+ * never match. Null when nothing matches.
+ */
+export function findRecipientInPreview(
+  table: RecipientTable,
+  query: string,
+  options: { from?: number; direction?: 'next' | 'previous' } = {},
+): { index: number } | null {
+  const normalized = normalizeRecipientTable(table);
+  const needle = fold(typeof query === 'string' ? query : '');
+  if (!needle || normalized.records.length === 0) return null;
+  const from = Number.isFinite(options.from) ? Math.floor(options.from as number) : -1;
+  const step = options.direction === 'previous' ? -1 : 1;
+  const count = normalized.records.length;
+  for (let offset = 1; offset <= count; offset++) {
+    const index = (((from + step * offset) % count) + count) % count;
+    if (!normalized.included[index]) continue;
+    const record = normalized.records[index] ?? {};
+    if (normalized.fields.some((field) => fold(record[field] ?? '').includes(needle)))
+      return { index };
+  }
+  return null;
+}

@@ -317,15 +317,25 @@ describe('hybrid search fusion (row 26)', () => {
   });
 
   test('migration 0054 carries the pgvector HNSW block verbatim', async () => {
-    const migration = await Bun.file(
-      new URL(
-        '../../../packages/server/src/db/migrations/0055_search_embedding_rrf.sql',
-        import.meta.url,
-      ),
-    ).text();
-    expect(migration).toContain(SEARCH_EMBEDDING_HNSW_SQL.trim());
-    expect(migration).toContain('maintenance_work_mem');
-    expect(migration).toContain('vector_cosine_ops');
-    expect(migration).toContain('cardinality("search_chunks"."embedding") = 384');
+    const statements = (
+      await Bun.file(
+        new URL(
+          '../../../packages/server/src/db/migrations/0055_search_embedding_rrf.sql',
+          import.meta.url,
+        ),
+      ).text()
+    )
+      .split('--> statement-breakpoint')
+      .map((statement) => statement.trim());
+    expect(statements).toHaveLength(5);
+    expect(statements[0]?.split('\n').at(-1)).toBe(
+      'ALTER TABLE "search_chunks" ADD COLUMN "embedding" real[];',
+    );
+    expect(statements.slice(1)).toEqual([
+      'ALTER TABLE "search_chunks" ADD COLUMN "embedding_model" text;',
+      'ALTER TABLE "search_chunks" ADD CONSTRAINT "search_chunks_embedding_dimension" CHECK ("search_chunks"."embedding" is null or cardinality("search_chunks"."embedding") = 384);',
+      'ALTER TABLE "search_chunks" ADD CONSTRAINT "search_chunks_embedding_model_pair" CHECK (("search_chunks"."embedding" is null) = ("search_chunks"."embedding_model" is null));',
+      SEARCH_EMBEDDING_HNSW_SQL.trim(),
+    ]);
   });
 });

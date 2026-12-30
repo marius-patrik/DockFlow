@@ -25,6 +25,8 @@
 @source "../../../plugins/layout/components";
 @source "../../../plugins/document/components";
 @source "../../../plugins/sheet/components";
+@source "../../../plugins/image/components";
+@source "../../../plugins/vector/components";
 @source "./components/hairline/voice-input.tsx";
 
 @custom-variant dark (&:is(.dark *));

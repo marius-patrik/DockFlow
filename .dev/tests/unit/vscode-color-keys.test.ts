@@ -59,8 +59,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(150);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(354);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(347);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {

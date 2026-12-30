@@ -33,14 +33,17 @@ function keymap(path: string): KeymapDoc['settings'] {
  * Shift+Alt+Period; suggestController.js toggleSuggestionFocus
  * CtrlCmd+Alt+Space; findController.js actions.findWithSelection
  * CtrlCmd+E on macOS; referencesController.js togglePeekWidgetFocus
- * chord CtrlCmd+K F2). deleteWordPartLeft is left out: its
+ * chord CtrlCmd+K F2). Word-part select ships unbound: its macOS
+ * WinCtrl+Alt+Shift+arrows is indistinguishable from column
+ * select's CtrlCmd+Alt+Shift+arrows in the mod binding format, and
+ * column select wins that key. deleteWordPartLeft is left out: its
  * Ctrl+Alt+Backspace is already editor.action.removeBrackets.
  */
 const EXPECTED = {
   cursorWordPartLeft: 'mod+alt+arrowleft',
   cursorWordPartRight: 'mod+alt+arrowright',
-  cursorWordPartLeftSelect: 'mod+alt+shift+arrowleft',
-  cursorWordPartRightSelect: 'mod+alt+shift+arrowright',
+  cursorWordPartLeftSelect: '',
+  cursorWordPartRightSelect: '',
   deleteWordPartRight: 'mod+alt+delete',
   'editor.action.organizeImports': 'alt+shift+o',
   'editor.action.autoFix': 'alt+shift+.',
@@ -87,12 +90,14 @@ describe('vscode next36 editor keys (§16/§30)', () => {
       claims.set(binding, [...(claims.get(binding) ?? []), id]);
     }
     for (const binding of Object.values(EXPECTED)) {
+      if (!binding) continue;
       expect(claims.get(binding)).toHaveLength(1);
     }
   });
 
   test('next36 bindings are spelled the way the matcher produces them', () => {
     for (const binding of Object.values(EXPECTED)) {
+      if (!binding) continue;
       expect(normalizeVscodeKey(binding)).toBe(binding);
     }
     const wordPart = keyEvent({

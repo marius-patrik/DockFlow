@@ -484,11 +484,7 @@ describe('kicad custom rules condition parity: A/B compare, wildcards, aliases',
       { uuid: 's1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: gnd },
       { uuid: 's2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: gnd },
     );
-    const sameMessages = runDrcFull(same, setup)
-      .map((marker) => marker.message)
-      .join('\n');
-    expect(sameMessages).not.toContain('diff net gap');
-    expect(sameMessages).not.toContain('usb width');
+    expect(runDrcFull(same, setup).map((marker) => marker.message)).toEqual([]);
   });
 });
 
