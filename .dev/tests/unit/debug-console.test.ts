@@ -1,186 +1,133 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  appendDebugOutput,
-  classifyDebugConsoleValue,
-  clearDebugReplConsole,
-  createDebugReplConsole,
-  debugConsoleCopyText,
-  debugConsoleSourceLinks,
-  debugConsoleSummary,
-  filterDebugConsoleEntries,
-  flushDebugOutput,
-  navigateDebugReplHistory,
-  parsePersistedDebugConsole,
-  recordDebugReplError,
-  recordDebugReplResult,
-  replCompleteness,
-  submitDebugRepl,
+  classifyDebugConsoleInput,
+  debugConsoleEnter,
+  emptyDebugConsoleHistory,
+  navigateDebugConsoleHistory,
+  pushDebugConsoleHistory,
 } from '../../../packages/client/src/lib/debug-console';
 
-const paused = { paused: true, frameId: 7 };
-
-describe('debug console (PLAN 45)', () => {
-  test('streamed chunks line-buffer per category and flush partials', () => {
-    let state = createDebugReplConsole();
-    state = appendDebugOutput(state, 'stdout', 'hel');
-    state = appendDebugOutput(state, 'stderr', 'warn\n');
-    state = appendDebugOutput(state, 'stdout', 'lo\r\nnext');
-    expect(state.entries.map((e) => [e.category, e.text])).toEqual([
-      ['stderr', 'warn'],
-      ['stdout', 'hello'],
-    ]);
-    state = flushDebugOutput(state);
-    expect(state.entries.at(-1)).toMatchObject({ category: 'stdout', text: 'next', seq: 3 });
-    expect(flushDebugOutput(state).entries).toHaveLength(3);
+describe('debug console input classification (vscode §12)', () => {
+  test('blank input is empty and Enter ignores it', () => {
+    expect(classifyDebugConsoleInput('  \n ')).toEqual({ state: 'empty' });
+    expect(debugConsoleEnter('')).toEqual({ action: 'ignore' });
   });
 
-  test('entry cap evicts oldest and sequence numbers never reuse', () => {
-    let state = createDebugReplConsole({ entryCap: 2 });
-    state = appendDebugOutput(state, 'console', 'a\nb\nc\n');
-    expect(state.entries.map((e) => [e.seq, e.text])).toEqual([
-      [2, 'b'],
-      [3, 'c'],
-    ]);
-    state = clearDebugReplConsole(state);
-    state = appendDebugOutput(state, 'console', 'd\n');
-    expect(state.entries).toEqual([{ seq: 4, category: 'console', text: 'd', source: undefined }]);
-  });
-
-  test('completeness ignores brackets in strings and comments', () => {
-    expect(replCompleteness('foo(1, [2])')).toBe('complete');
-    expect(replCompleteness('foo(1,')).toBe('incomplete');
-    expect(replCompleteness('s = "}("')).toBe('complete');
-    expect(replCompleteness('// }\nx')).toBe('complete');
-    expect(replCompleteness('/* }')).toBe('incomplete');
-    expect(replCompleteness("s = 'open")).toBe('incomplete');
-    expect(replCompleteness('x)')).toBe('invalid');
-    expect(replCompleteness('`tpl ${' + 'x}`')).toBe('complete');
-  });
-
-  test('submit refuses empty/incomplete/unpaused/frameless by name', () => {
-    const state = createDebugReplConsole();
-    expect(submitDebugRepl(state, '  ', paused).issues.map((i) => i.code)).toEqual([
-      'empty-expression',
-    ]);
-    expect(submitDebugRepl(state, 'foo(', paused).issues.map((i) => i.code)).toEqual([
-      'incomplete-expression',
-    ]);
-    expect(
-      submitDebugRepl(state, 'x', { paused: false, frameId: 1 }).issues.map((i) => i.code),
-    ).toEqual(['not-paused']);
-    expect(submitDebugRepl(state, 'x', { paused: true }).issues.map((i) => i.code)).toEqual([
-      'no-frame',
-    ]);
-    const forced = submitDebugRepl(state, 'foo(', paused, { force: true });
-    expect(forced.plan).toEqual({ expression: 'foo(', frameId: 7, context: 'repl' });
-  });
-
-  test('accepted submit records input, folds history, returns plan', () => {
-    let state = createDebugReplConsole({ historyCap: 2 });
-    for (const expr of ['a', 'a', 'b', 'c']) {
-      const result = submitDebugRepl(state, expr, paused);
-      expect(result.issues).toEqual([]);
-      state = result.state;
-    }
-    expect(state.history).toEqual(['b', 'c']);
-    expect(state.entries.filter((e) => e.category === 'repl-input')).toHaveLength(4);
-    expect(state.historyIndex).toBeNull();
-  });
-
-  test('history navigation preserves draft and clamps at both ends', () => {
-    let state = createDebugReplConsole();
-    state = submitDebugRepl(state, 'one', paused).state;
-    state = submitDebugRepl(state, 'two', paused).state;
-    let nav = navigateDebugReplHistory(state, 'previous', 'draft text');
-    expect(nav.value).toBe('two');
-    nav = navigateDebugReplHistory(nav.state, 'previous', nav.value);
-    expect(nav.value).toBe('one');
-    nav = navigateDebugReplHistory(nav.state, 'previous', nav.value);
-    expect(nav.value).toBe('one');
-    nav = navigateDebugReplHistory(nav.state, 'next', nav.value);
-    expect(nav.value).toBe('two');
-    nav = navigateDebugReplHistory(nav.state, 'next', nav.value);
-    expect(nav.value).toBe('draft text');
-    expect(navigateDebugReplHistory(nav.state, 'next', 'x').value).toBe('x');
-    expect(navigateDebugReplHistory(createDebugReplConsole(), 'previous', 'x').value).toBe('x');
-  });
-
-  test('value classification: declared type wins, text otherwise', () => {
-    expect(classifyDebugConsoleValue('anything', 'string')).toBe('string');
-    expect(classifyDebugConsoleValue('42')).toBe('number');
-    expect(classifyDebugConsoleValue('-1.5e3')).toBe('number');
-    expect(classifyDebugConsoleValue('10n')).toBe('bigint');
-    expect(classifyDebugConsoleValue("'hi'")).toBe('string');
-    expect(classifyDebugConsoleValue('true')).toBe('boolean');
-    expect(classifyDebugConsoleValue('null')).toBe('null');
-    expect(classifyDebugConsoleValue('undefined')).toBe('undefined');
-    expect(classifyDebugConsoleValue('[1, 2]')).toBe('array');
-    expect(classifyDebugConsoleValue('function run() {}')).toBe('function');
-    expect(classifyDebugConsoleValue('TypeError: boom')).toBe('error');
-    expect(classifyDebugConsoleValue('Symbol(id)')).toBe('symbol');
-    expect(classifyDebugConsoleValue('{ a: 1 }')).toBe('object');
-    expect(classifyDebugConsoleValue('Map { size: 2 }')).toBe('object');
-  });
-
-  test('results are typed/expandable, errors recorded, summary counts', () => {
-    let state = createDebugReplConsole();
-    state = submitDebugRepl(state, 'obj', paused).state;
-    state = recordDebugReplResult(state, { text: '{ a: 1 }', variablesReference: 9 });
-    state = recordDebugReplResult(state, { text: '5', variablesReference: 0 });
-    state = recordDebugReplError(state, 'ReferenceError: x is not defined');
-    state = appendDebugOutput(state, 'stderr', 'boom\n');
-    expect(state.entries[1]).toMatchObject({ valueKind: 'object', variablesReference: 9 });
-    expect(state.entries[2]?.variablesReference).toBeUndefined();
-    const summary = debugConsoleSummary(state.entries);
-    expect(summary.total).toBe(5);
-    expect(summary.errors).toBe(2);
-    expect(summary.byCategory['repl-result']).toBe(2);
-  });
-
-  test('filter by category, query and errors-only; copy keeps prompt', () => {
-    let state = createDebugReplConsole();
-    state = appendDebugOutput(state, 'stdout', 'Hello world\nbye\n');
-    state = submitDebugRepl(state, 'hello()', paused).state;
-    state = recordDebugReplError(state, 'nope');
-    expect(filterDebugConsoleEntries(state.entries, { query: 'HELLO' })).toHaveLength(2);
-    expect(
-      filterDebugConsoleEntries(state.entries, { categories: ['stdout'] }).map((e) => e.text),
-    ).toEqual(['Hello world', 'bye']);
-    expect(filterDebugConsoleEntries(state.entries, { errorsOnly: true })).toHaveLength(1);
-    expect(debugConsoleCopyText(state.entries)).toBe('Hello world\nbye\n> hello()\nnope');
-  });
-
-  test('source links parse stack frames and paths, never times or URLs', () => {
-    const line =
-      'at run (/app/src/main.ts:42:7) and src/util.ts:3 at 12:30 see https://x.dev/a.ts:9';
-    const links = debugConsoleSourceLinks(line);
-    expect(links.map((l) => [l.path, l.line, l.column])).toEqual([
-      ['/app/src/main.ts', 42, 7],
-      ['src/util.ts', 3, undefined],
-    ]);
-    expect(line.slice(links[0]?.start, links[0]?.end)).toBe('/app/src/main.ts:42:7');
-    expect(debugConsoleSourceLinks('C:\\work\\app\\index.tsx:10:2')[0]).toMatchObject({
-      path: 'C:\\work\\app\\index.tsx',
-      line: 10,
-      column: 2,
+  test('balanced expression evaluates, trimmed', () => {
+    expect(debugConsoleEnter('  user.name  ')).toEqual({
+      action: 'evaluate',
+      expression: 'user.name',
     });
-    expect(debugConsoleSourceLinks('no locations here')).toEqual([]);
+    expect(debugConsoleEnter('items.filter((x) => x > 1).length')).toEqual({
+      action: 'evaluate',
+      expression: 'items.filter((x) => x > 1).length',
+    });
   });
 
-  test('persisted restore is junk-tolerant and resumes sequence', () => {
-    const state = parsePersistedDebugConsole({
-      history: ['a', 'a', 42, '', 'b'],
-      entries: [
-        { seq: 5, category: 'stdout', text: 'kept', extra: true },
-        { seq: 2, category: 'nope', text: 'dropped' },
-        { seq: 'x', category: 'stdout', text: 'dropped' },
-        'junk',
-      ],
+  test('unclosed brackets continue, naming every opener outermost first', () => {
+    expect(debugConsoleEnter('foo(bar[1], {')).toEqual({
+      action: 'continue',
+      open: ['(', '{'],
     });
-    expect(state.history).toEqual(['a', 'b']);
-    expect(state.entries).toEqual([{ seq: 5, category: 'stdout', text: 'kept' }]);
-    expect(state.nextSeq).toBe(6);
-    expect(parsePersistedDebugConsole(null).entries).toEqual([]);
-    expect(parsePersistedDebugConsole([1, 2]).history).toEqual([]);
+    expect(classifyDebugConsoleInput('foo(\n  1,\n)')).toEqual({
+      state: 'complete',
+      expression: 'foo(\n  1,\n)',
+    });
+  });
+
+  test('brackets inside strings, comments and regex do not open', () => {
+    expect(classifyDebugConsoleInput(`'(' + ")"`).state).toBe('complete');
+    expect(classifyDebugConsoleInput('x /* ( */ + 1 // ]').state).toBe('complete');
+    expect(classifyDebugConsoleInput('/[(]/.test(s)').state).toBe('complete');
+    expect(classifyDebugConsoleInput('a / b / c').state).toBe('complete');
+  });
+
+  test('unterminated string, template, block comment and regex continue', () => {
+    expect(debugConsoleEnter("'abc")).toEqual({ action: 'continue', open: ["'"] });
+    expect(debugConsoleEnter('`hi $' + '{name}')).toEqual({ action: 'continue', open: ['`'] });
+    expect(debugConsoleEnter('x /* note')).toEqual({ action: 'continue', open: ['/*'] });
+    expect(debugConsoleEnter('/ab[')).toEqual({ action: 'continue', open: ['/'] });
+  });
+
+  test('template interpolation nests and its brace returns to the template', () => {
+    expect(classifyDebugConsoleInput('`a $' + '{ { b: 1 } } c`').state).toBe('complete');
+    expect(debugConsoleEnter('`a $' + '{foo(')).toEqual({
+      action: 'continue',
+      open: ['${', '('],
+    });
+  });
+
+  test('escaped quotes do not end a string', () => {
+    expect(classifyDebugConsoleInput(String.raw`'it\'s ('`).state).toBe('complete');
+  });
+
+  test('mismatched closer evaluates so the adapter reports the error', () => {
+    expect(debugConsoleEnter('foo)')).toEqual({ action: 'evaluate', expression: 'foo)' });
+    expect(debugConsoleEnter('([)]')).toEqual({ action: 'continue', open: ['('] });
+  });
+
+  test('a string cut by a newline is complete, more input cannot close it', () => {
+    expect(classifyDebugConsoleInput("'abc\n+ 'def'").state).toBe('complete');
+  });
+});
+
+describe('debug console history (vscode §12)', () => {
+  test('push trims, skips blanks and immediate repeats, caps oldest out', () => {
+    let history = emptyDebugConsoleHistory();
+    history = pushDebugConsoleHistory(history, '  x + 1 ');
+    history = pushDebugConsoleHistory(history, 'x + 1');
+    history = pushDebugConsoleHistory(history, '   ');
+    history = pushDebugConsoleHistory(history, 'y');
+    history = pushDebugConsoleHistory(history, 'x + 1');
+    expect(history).toEqual({ entries: ['x + 1', 'y', 'x + 1'], index: null, draft: '' });
+
+    let capped = emptyDebugConsoleHistory();
+    for (const entry of ['a', 'b', 'c']) capped = pushDebugConsoleHistory(capped, entry, 2);
+    expect(capped.entries).toEqual(['b', 'c']);
+  });
+
+  test('up stashes the draft, down past the newest restores it', () => {
+    let history = emptyDebugConsoleHistory();
+    history = pushDebugConsoleHistory(history, 'first');
+    history = pushDebugConsoleHistory(history, 'second');
+
+    let step = navigateDebugConsoleHistory(history, 'up', 'draft text');
+    expect(step.text).toBe('second');
+    step = navigateDebugConsoleHistory(step.history, 'up', step.text);
+    expect(step.text).toBe('first');
+    // At the oldest entry, up stays put.
+    step = navigateDebugConsoleHistory(step.history, 'up', step.text);
+    expect(step.text).toBe('first');
+    step = navigateDebugConsoleHistory(step.history, 'down', step.text);
+    expect(step.text).toBe('second');
+    step = navigateDebugConsoleHistory(step.history, 'down', step.text);
+    expect(step.text).toBe('draft text');
+    expect(step.history.index).toBeNull();
+    // Down from a fresh draft is a no-op.
+    expect(navigateDebugConsoleHistory(step.history, 'down', 'draft text').text).toBe('draft text');
+  });
+
+  test('empty history navigates nowhere and push resets navigation', () => {
+    const empty = emptyDebugConsoleHistory();
+    expect(navigateDebugConsoleHistory(empty, 'up', 'typed')).toEqual({
+      history: empty,
+      text: 'typed',
+    });
+
+    let history = pushDebugConsoleHistory(empty, 'one');
+    history = navigateDebugConsoleHistory(history, 'up', 'draft').history;
+    expect(history.index).toBe(0);
+    expect(pushDebugConsoleHistory(history, 'two')).toEqual({
+      entries: ['one', 'two'],
+      index: null,
+      draft: '',
+    });
+  });
+
+  test('history values are immutable snapshots', () => {
+    const before = pushDebugConsoleHistory(emptyDebugConsoleHistory(), 'one');
+    const after = pushDebugConsoleHistory(before, 'two');
+    expect(before.entries).toEqual(['one']);
+    expect(after.entries).toEqual(['one', 'two']);
   });
 });
