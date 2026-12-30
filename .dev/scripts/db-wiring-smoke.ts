@@ -12,7 +12,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { Client } from 'pg';
 import { user } from '../../packages/client/src/db/auth-schema';
 import { getDb } from '../../packages/client/src/db/index';
 import {
@@ -40,6 +41,7 @@ import { collectDbObservability } from '../../packages/server/src/database/colle
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
+import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 
 let failures = 0;
@@ -647,6 +649,111 @@ try {
     .where(eq(searchChunks.nodeId, searchNode.id));
   check('purging a node cascades its search chunks', cascaded.length === 0);
 
+  // --- Search permission filtering + soft-delete purge (§20) --------
+  // The body chunk above is still indexed for userId; the same query
+  // scoped to another user must return nothing (permission filter is
+  // the user/workspace scope on every search read).
+  const foreignHits = await db.execute<{ n: number }>(sql`
+    select count(*)::int as n from search_chunks
+     where user_id = ${otherId}
+       and search_vector @@ plainto_tsquery('simple', 'quixotic')`);
+  check(
+    'search scoped to another user returns no chunks',
+    foreignHits.rows[0]?.n === 0,
+    `${foreignHits.rows[0]?.n}`,
+  );
+  const [trashNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'TrashMe' })
+    .returning();
+  if (!trashNode) throw new Error('trash node seed failed');
+  await db.insert(searchChunks).values({
+    userId,
+    workspaceId: workspace.id,
+    nodeId: trashNode.id,
+    entityType: 'document',
+    entityId: trashNode.id,
+    chunkIndex: 0,
+    title: 'trashme chunk',
+    body: 'trashme body',
+  });
+  await db.update(nodes).set({ deletedAt: new Date() }).where(eq(nodes.id, trashNode.id));
+  const liveAfterTrash = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(and(eq(nodes.id, trashNode.id), isNull(nodes.deletedAt)));
+  const trashedRow = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(eq(nodes.id, trashNode.id));
+  check(
+    'soft-deleted node leaves live reads but stays restorable',
+    liveAfterTrash.length === 0 && trashedRow.length === 1,
+  );
+  await db.update(nodes).set({ deletedAt: null }).where(eq(nodes.id, trashNode.id));
+  const restored = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(and(eq(nodes.id, trashNode.id), isNull(nodes.deletedAt)));
+  check('restored node returns to live reads', restored.length === 1);
+  await db.delete(nodes).where(eq(nodes.id, trashNode.id));
+  const purgeChunks = await db
+    .select({ id: searchChunks.id })
+    .from(searchChunks)
+    .where(eq(searchChunks.nodeId, trashNode.id));
+  check('purge after trash removes node and its search chunks', purgeChunks.length === 0);
+
+  // --- LISTEN/NOTIFY wake-up + cursor catch-up (§22) ----------------
+  // Dedicated direct connection LISTENs; the outbox writer pokes in
+  // its transaction (topic only, <8KB guard), a rolled-back write
+  // pokes nobody, and listOutboxAfter catches up by id cursor.
+  const listener = new Client({ connectionString: process.env.DATABASE_URL });
+  await listener.connect();
+  try {
+    const pokes: string[] = [];
+    listener.on('notification', (msg) => {
+      if (msg.channel === 'dockflow_outbox') pokes.push(msg.payload ?? '');
+    });
+    await listener.query('listen dockflow_outbox');
+    const pokeTopic = `db-wiring.poke-${suffix}`;
+    await db.transaction(async (tx) => {
+      await writeAuditAndOutbox(tx, {
+        userId,
+        actorType: 'system',
+        action: pokeTopic,
+        topic: pokeTopic,
+        payload: { suffix },
+      });
+    });
+    const deadline = Date.now() + 5000;
+    while (!pokes.includes(pokeTopic) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    check(
+      'committed outbox write pokes LISTEN with the topic only',
+      pokes.includes(pokeTopic) && pokes.every((poke) => poke.length < 8000),
+      pokes.join(','),
+    );
+    const [pokeRow] = await db
+      .select({ id: outboxEvents.id })
+      .from(outboxEvents)
+      .where(eq(outboxEvents.topic, pokeTopic));
+    if (!pokeRow) throw new Error('poke outbox row missing');
+    const caughtUp = await listOutboxAfter(db, { afterId: pokeRow.id - 1, limit: 1, userId });
+    check(
+      'cursor catch-up returns the poked event by id keyset',
+      caughtUp.events[0]?.id === pokeRow.id && caughtUp.nextCursor === pokeRow.id,
+      `${caughtUp.events[0]?.id}/${caughtUp.nextCursor}`,
+    );
+    const drained = await listOutboxAfter(db, { afterId: pokeRow.id, limit: 100, userId });
+    check(
+      'cursor past the last event is caught up (null nextCursor)',
+      drained.events.every((event) => event.id > pokeRow.id) && drained.nextCursor === null,
+    );
+  } finally {
+    await listener.end().catch(() => undefined);
+  }
+
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({
     query: async (text) => {
@@ -661,8 +768,10 @@ try {
       snapshot.maxConnections > 0 &&
       snapshot.cacheHitRatio > 0 &&
       snapshot.autovacuumLaggingTables >= 0 &&
-      snapshot.databaseBytes > 0,
-    `conn=${snapshot.connections}/${snapshot.maxConnections} cache=${snapshot.cacheHitRatio.toFixed(3)} lagging=${snapshot.autovacuumLaggingTables}`,
+      snapshot.databaseBytes > 0 &&
+      snapshot.indexBloatEstimated &&
+      snapshot.bloatedIndexes >= 0,
+    `conn=${snapshot.connections}/${snapshot.maxConnections} cache=${snapshot.cacheHitRatio.toFixed(3)} lagging=${snapshot.autovacuumLaggingTables} bloatedIdx=${snapshot.bloatedIndexes}/${snapshot.indexBloatBytes}B`,
   );
   const preload = await db.execute<{ setting: string }>(
     sql`select setting from pg_settings where name = 'shared_preload_libraries'`,

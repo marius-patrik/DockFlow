@@ -20,6 +20,7 @@ export interface DbAlertInput {
   replicationLagSeconds?: number | null;
   walArchiveFailures?: number;
   unusedIndexes?: number;
+  bloatedIndexes?: number;
 }
 
 export function evaluateDbAlerts(input: DbAlertInput): string[] {
@@ -55,6 +56,9 @@ export function evaluateDbAlerts(input: DbAlertInput): string[] {
   }
   if ((input.unusedIndexes ?? 0) > 20) {
     alerts.push('more than 20 indexes have never been scanned');
+  }
+  if ((input.bloatedIndexes ?? 0) > 0) {
+    alerts.push('indexes estimated over 50% bloated (REINDEX CONCURRENTLY candidates)');
   }
   if (!input.pgStatStatements) {
     alerts.push('pg_stat_statements not enabled (shared_preload_libraries)');

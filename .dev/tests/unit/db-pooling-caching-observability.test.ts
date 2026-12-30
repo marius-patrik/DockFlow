@@ -192,6 +192,41 @@ describe('observability (§21)', () => {
     expect(snapshot.alerts).toContain('oldest undelivered outbox event older than 5m');
   });
 
+  test('index bloat estimate maps and alerts (§21)', async () => {
+    const query = async (text: string) => {
+      if (text.includes('pg_stat_activity'))
+        return { rows: [{ connections: '1', max_connections: 100 }] };
+      if (text.includes('pg_stat_user_tables')) return { rows: [{ live: '10', dead: '0' }] };
+      if (text.includes('pg_stat_database')) return { rows: [{ hit: '99', read: '1' }] };
+      if (text.includes('bloated')) return { rows: [{ bloated: '2', bloat_bytes: '5242880' }] };
+      return { rows: [{}] };
+    };
+    const snapshot = await collectDbObservability({
+      query,
+      pool: { total: 1, idle: 1, waiting: 0 },
+    });
+    expect(snapshot.indexBloatEstimated).toBe(true);
+    expect(snapshot.bloatedIndexes).toBe(2);
+    expect(snapshot.indexBloatBytes).toBe(5242880);
+    expect(snapshot.alerts).toContain(
+      'indexes estimated over 50% bloated (REINDEX CONCURRENTLY candidates)',
+    );
+    expect(
+      evaluateDbAlerts({
+        connections: 1,
+        maxConnections: 100,
+        poolWaiting: 0,
+        longTransactions: 0,
+        lockWaits: 0,
+        outboxOldestPendingSeconds: null,
+        deadTupleRatio: 0,
+        cacheHitRatio: 0.99,
+        pgStatStatements: true,
+        bloatedIndexes: 0,
+      }),
+    ).toEqual([]);
+  });
+
   test('missing pg_stat_statements and outbox degrade to facts, not failure', async () => {
     const query = async (text: string) => {
       if (text.includes('pg_stat_statements') || text.includes('outbox_events')) {

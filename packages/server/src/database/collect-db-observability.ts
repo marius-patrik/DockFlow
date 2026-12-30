@@ -7,7 +7,10 @@ import { evaluateDbAlerts } from './evaluate-db-alerts';
  * autovacuum is older than a day, or never ran with 10k+ dead
  * tuples — a fresh install's migration churn stays quiet),
  * buffer cache hit ratio, outbox oldest-pending age, replication
- * lag, WAL archive failures, unused-index count and bytes, database
+ * lag, WAL archive failures, unused-index count and bytes, estimated
+ * index bloat (btree size vs the pages its tuples and average key
+ * widths need at the default fillfactor — an estimate from catalog
+ * statistics, not pgstattuple), database
  * size, workspace count and per-workspace storage, and
  * `pg_stat_statements` presence with
  * the top statements by total
@@ -87,6 +90,45 @@ export async function collectDbObservability(input: {
          from pg_stat_user_indexes`,
     )
     .catch(() => null);
+  const bloat = await input
+    .query(
+      `with idx as (
+         select i.oid, i.relname, i.reltuples,
+                pg_relation_size(i.oid) as actual_bytes,
+                coalesce((
+                  select sum(coalesce(st.avg_width, 8))
+                    from unnest(string_to_array(ix.indkey::text, ' ')::int[]) as k(attnum)
+                    join pg_attribute a
+                      on a.attrelid = t.oid and a.attnum = k.attnum
+                    left join pg_stats st
+                      on st.schemaname = n.nspname
+                     and st.tablename = t.relname
+                     and st.attname = a.attname
+                ), 8) as key_width
+           from pg_class i
+           join pg_index ix on ix.indexrelid = i.oid
+           join pg_class t on t.oid = ix.indrelid
+           join pg_namespace n on n.oid = t.relnamespace
+           join pg_am am on am.oid = i.relam and am.amname = 'btree'
+          where n.nspname not in ('pg_catalog', 'information_schema')
+            and i.reltuples > 0
+       ), est as (
+         select actual_bytes,
+                greatest(actual_bytes - (
+                  ceil(greatest(reltuples, 0) * (key_width + 16)
+                       / (current_setting('block_size')::numeric * 0.9 - 24)) + 1
+                ) * current_setting('block_size')::numeric, 0) as bloat_bytes
+           from idx
+       )
+       select count(*) filter (
+                where actual_bytes >= 1048576 and bloat_bytes > actual_bytes / 2
+              ) as bloated,
+              coalesce(sum(bloat_bytes) filter (
+                where actual_bytes >= 1048576 and bloat_bytes > actual_bytes / 2
+              ), 0) as bloat_bytes
+         from est`,
+    )
+    .catch(() => null);
   const storage = await input
     .query(
       `select pg_database_size(current_database()) as database_bytes,
@@ -147,6 +189,9 @@ export async function collectDbObservability(input: {
         : num(archiver.rows[0].last_failure_age_seconds),
     unusedIndexes: num(indexes?.rows[0]?.unused),
     indexBytes: num(indexes?.rows[0]?.index_bytes),
+    indexBloatEstimated: bloat !== null,
+    bloatedIndexes: num(bloat?.rows[0]?.bloated),
+    indexBloatBytes: num(bloat?.rows[0]?.bloat_bytes),
     databaseBytes: num(storage?.rows[0]?.database_bytes),
     workspaceCount: num(storage?.rows[0]?.workspace_count),
     // Per-workspace storage growth (§21): logical bytes counter
@@ -183,6 +228,7 @@ export async function collectDbObservability(input: {
       replicationLagSeconds: snapshot.replicationLagSeconds,
       walArchiveFailures: snapshot.walArchiveFailures,
       unusedIndexes: snapshot.unusedIndexes,
+      bloatedIndexes: snapshot.bloatedIndexes,
     }),
   };
 }
