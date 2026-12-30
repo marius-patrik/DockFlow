@@ -5,7 +5,7 @@ import {
 } from '@dockflow/client/lib/github-account';
 import { githubSessionsHandoff } from '@dockflow/client/lib/github-sessions-handoff';
 import { TRPCError } from '@trpc/server';
-import { githubPersonalAccessTokensState } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
+import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
 import { z } from 'zod';
 import { githubClient, githubConnection, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
@@ -301,18 +301,23 @@ export const githubAccountProcedures = {
    * gets revoked, so they must stay reachable).
    */
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
-    // One resolution, shared with the API client: the handoff host
-    // is the host of the connection actually resolved (provider
-    // token = github.com, stored connection = its GHES host), never
-    // a second provider/stored lookup that could race a link/unlink
-    // and point the links at the other host.
-    const { hostname } = await githubConnection(ctx.headers, ctx.session.user.id);
-    return {
-      apiAvailable: false,
-      hostname,
-      sessionsUrl: githubSessionsUrl(hostname),
-      securityLogUrl: githubSecurityLogUrl(hostname),
-    };
+    await githubClient(ctx.headers, ctx.session.user.id);
+    // Mirror githubClient's host choice: a linked provider token is
+    // github.com; the stored device-flow/PAT connection carries its
+    // host. Neither resolving refuses (resolveGithubSessionsLinks)
+    // rather than linking github.com for an unknown host.
+    let hasProviderToken = true;
+    try {
+      await providerAccessToken(ctx.headers, 'github');
+    } catch {
+      hasProviderToken = false;
+    }
+    return resolveGithubSessionsLinks({
+      hasProviderToken,
+      storedHostname: hasProviderToken
+        ? null
+        : (await getStoredGitHubConnection(ctx.session.user.id))?.hostname,
+    });
   }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */

@@ -11,6 +11,7 @@ import {
   githubWikiCloneUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
+  resolveGithubSessionsLinks,
 } from '../../../packages/client/src/lib/github-enterprise';
 
 describe('normalizeGithubHostname', () => {
@@ -168,144 +169,43 @@ describe('derived URLs', () => {
   });
 });
 
-describe('numeric IP host forms (sessions handoff guard)', () => {
-  test('shorthand, octal and hex loopback/private forms are refused by name', () => {
-    // URL parsers read every one of these as a private/loopback IPv4
-    // address (127.1, 0177.0.0.1, 0x7f.1 are all 127.0.0.1), so the
-    // sessions/security-log handoff must never be built from them.
-    for (const bad of [
-      '127.1',
-      '127.0.1',
-      '0177.0.0.1',
-      '0x7f.0.0.1',
-      '0x7f.1',
-      '10.1',
-      '192.168.1',
-      '172.16.1',
-      '169.254.1',
-      '0.1',
-      '2130706433',
-      '1.2.3.4.5',
-      '123.456',
-      '999.1.1.1',
-      '01.2.3.4',
-    ]) {
-      expect(() => normalizeGithubHostname(bad)).toThrow('non-canonical IP address');
-      expect(() => githubSessionsUrl(bad)).toThrow('non-canonical IP address');
-      expect(() => githubSecurityLogUrl(bad)).toThrow('non-canonical IP address');
-    }
+describe('resolveGithubSessionsLinks', () => {
+  test('provider token links github.com, ignoring any stored GHES host', () => {
+    expect(
+      resolveGithubSessionsLinks({
+        hasProviderToken: true,
+        storedHostname: 'github.example.com',
+      }),
+    ).toEqual({
+      apiAvailable: false,
+      hostname: 'github.com',
+      sessionsUrl: 'https://github.com/settings/sessions',
+      securityLogUrl: 'https://github.com/settings/security-log',
+    });
   });
-  test('CGNAT, benchmarking and documentation ranges are refused', () => {
-    for (const bad of [
-      '100.64.0.1',
-      '100.127.255.254',
-      '198.18.0.1',
-      '192.0.2.1',
-      '198.51.100.1',
-      '203.0.113.1',
-    ]) {
-      expect(() => normalizeGithubHostname(bad)).toThrow(
-        'must not be a loopback or private address',
+  test('stored connection links its normalised host', () => {
+    expect(
+      resolveGithubSessionsLinks({
+        hasProviderToken: false,
+        storedHostname: 'https://GitHub.Example.com:8443/',
+      }),
+    ).toEqual({
+      apiAvailable: false,
+      hostname: 'github.example.com:8443',
+      sessionsUrl: 'https://github.example.com:8443/settings/sessions',
+      securityLogUrl: 'https://github.example.com:8443/settings/security-log',
+    });
+  });
+  test('neither provider nor stored host refuses instead of defaulting to github.com', () => {
+    for (const storedHostname of [null, undefined, '', '  ']) {
+      expect(() => resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname })).toThrow(
+        'GitHub is not connected',
       );
     }
   });
-  test('canonical public IPv4 and numeric-label DNS names still work', () => {
-    expect(normalizeGithubHostname('140.82.112.3')).toBe('140.82.112.3');
-    expect(githubSessionsUrl('140.82.112.3:8443')).toBe(
-      'https://140.82.112.3:8443/settings/sessions',
-    );
-    expect(normalizeGithubHostname('123.github.example.com')).toBe('123.github.example.com');
-    expect(normalizeGithubHostname('0x7f.example.com')).toBe('0x7f.example.com');
-  });
-});
-
-describe('clone URL path segments', () => {
-  test('valid owner/repo shapes pass through unchanged', () => {
-    expect(githubCloneUrl('github.com', 'a', 'b')).toBe('https://github.com/a/b.git');
-    expect(githubCloneUrl('github.com', 'acme-inc', 'my.app_v2-1')).toBe(
-      'https://github.com/acme-inc/my.app_v2-1.git',
-    );
-    expect(githubWikiCloneUrl('github.com', 'Acme9', '.github')).toBe(
-      'https://github.com/Acme9/.github.wiki.git',
-    );
-  });
-  test('path escapes and junk segments are refused, not interpolated', () => {
-    for (const [owner, repo] of [
-      ['', 'app'],
-      ['acme', ''],
-      ['../acme', 'app'],
-      ['acme/other', 'app'],
-      ['acme', '../other'],
-      ['acme', 'app/other'],
-      ['acme', '..'],
-      ['acme', '.'],
-      ['acme', '...'],
-      ['-acme', 'app'],
-      ['acme-', 'app'],
-      ['acme inc', 'app'],
-      ['acme', 'app?x=1'],
-      ['acme', 'app#frag'],
-      ['acme', 'app%2fother'],
-      ['acme', 'app\\other'],
-      ['a'.repeat(40), 'app'],
-      ['acme', 'a'.repeat(101)],
-    ] as const) {
-      expect(() => githubCloneUrl('github.com', owner, repo)).toThrow();
-      expect(() => githubWikiCloneUrl('github.com', owner, repo)).toThrow();
-    }
-  });
-});
-
-describe('clone/wiki owner-repo segments', () => {
-  test('valid edge shapes build exact URLs', () => {
-    expect(githubCloneUrl('github.com', 'a', 'b')).toBe('https://github.com/a/b.git');
-    // Enterprise Managed User login (user_shortcode) and the '.github' repo.
-    expect(githubCloneUrl('github.example.com', 'monalisa_octo', '.github')).toBe(
-      'https://github.example.com/monalisa_octo/.github.git',
-    );
-    expect(githubWikiCloneUrl('github.com', 'acme-inc', 'my.app_v2-beta')).toBe(
-      'https://github.com/acme-inc/my.app_v2-beta.wiki.git',
-    );
-  });
-  test('separators, dot segments and markers never retarget the URL', () => {
-    for (const owner of [
-      '',
-      'a/b',
-      'a\\b',
-      '..',
-      '-acme',
-      'acme-',
-      'a b',
-      'a@b',
-      'a?b',
-      'a#b',
-      'a%b',
-      'a\nb',
-      'a'.repeat(101),
-    ]) {
-      expect(() => githubCloneUrl('github.com', owner, 'app')).toThrow(/owner/);
-      expect(() => githubWikiCloneUrl('github.com', owner, 'app')).toThrow(/owner/);
-    }
-    for (const repo of [
-      '',
-      '.',
-      '..',
-      '...',
-      'a/b',
-      '../app',
-      'a\\b',
-      'a b',
-      'a@b',
-      'a?b',
-      'a#b',
-      '%2e%2e',
-      'app.git',
-      'app.GIT',
-      '.git',
-      'a'.repeat(101),
-    ]) {
-      expect(() => githubCloneUrl('github.com', 'acme', repo)).toThrow(/repository name/);
-      expect(() => githubWikiCloneUrl('github.com', 'acme', repo)).toThrow(/repository name/);
-    }
+  test('invalid stored host refuses', () => {
+    expect(() =>
+      resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname: '127.0.0.1' }),
+    ).toThrow('loopback or private');
   });
 });

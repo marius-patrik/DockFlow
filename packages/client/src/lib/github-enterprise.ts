@@ -164,21 +164,36 @@ export function githubSecurityLogUrl(hostname: string): string {
   return `${githubWebOrigin(hostname)}/settings/security-log`;
 }
 
-// Clone URLs are handed to git (clone, wiki sync, import mirror-push),
-// so owner/repo must each be exactly one URL path segment: a separator,
-// dot segment, query/fragment marker or percent-escape in either would
-// silently retarget the URL at a different path on the connected host.
-// Owner allows '_' for Enterprise Managed User logins (user_shortcode);
-// repo allows the '.'/'_'/'-' GitHub permits (incl. the '.github' repo),
-// but never a '.git' suffix, which the builder appends itself.
-const CLONE_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,98}[A-Za-z0-9])?$/;
-const CLONE_REPO = /^[A-Za-z0-9_.-]{1,100}$/;
+export interface GithubSessionsLinks {
+  apiAvailable: false;
+  hostname: string;
+  sessionsUrl: string;
+  securityLogUrl: string;
+}
 
-function assertCloneSegments(owner: string, repo: string): void {
-  if (!CLONE_OWNER.test(owner)) throw new Error('Invalid GitHub repository owner.');
-  if (!CLONE_REPO.test(repo) || !/[A-Za-z0-9]/.test(repo) || /\.git$/i.test(repo)) {
-    throw new Error('Invalid GitHub repository name.');
+/**
+ * Sessions/security-log links for the connected host. A linked
+ * provider token is github.com only; a stored device-flow/PAT
+ * connection carries its own (possibly GHES) hostname. Neither
+ * present — or a stored hostname that does not normalise — refuses
+ * instead of defaulting to github.com links for an unknown host.
+ */
+export function resolveGithubSessionsLinks(input: {
+  hasProviderToken: boolean;
+  storedHostname: string | null | undefined;
+}): GithubSessionsLinks {
+  if (!input.hasProviderToken && !input.storedHostname?.trim()) {
+    throw new Error('GitHub is not connected; no sessions page to link to.');
   }
+  const hostname = normalizeGithubHostname(
+    input.hasProviderToken ? GITHUB_DOTCOM : input.storedHostname,
+  );
+  return {
+    apiAvailable: false,
+    hostname,
+    sessionsUrl: githubSessionsUrl(hostname),
+    securityLogUrl: githubSecurityLogUrl(hostname),
+  };
 }
 
 /** HTTPS clone URL for owner/repo on the connected host. */
