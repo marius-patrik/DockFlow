@@ -30,6 +30,21 @@ export interface CodeApi {
 export interface CodeHost {
   useSession: () => { data: CodeSession | null | undefined };
   useCodeApi: () => CodeApi;
+  // Full shell tRPC surface (files/git/lsp/...) the editor panels call;
+  // typed structurally by the client registration.
+  // biome-ignore lint/suspicious/noExplicitAny: host projection of the shell router
+  useTrpc: () => any;
+  // biome-ignore lint/suspicious/noExplicitAny: host projection of the shell router
+  useClient: () => any;
+  useOpenFile: () => (path: string, options?: { permanent?: boolean }) => void;
+  useRecentFiles: () => string[];
+  useDirtyFiles: () => Record<string, boolean>;
+  useReadonlyFile: (path: string) => boolean;
+  toggleReadonlyFile: (path: string) => 'dirty' | null;
+  setDirtyFile: (path: string, dirty: boolean) => void;
+  editorPanelId: (path: string) => string;
+  closePanelById: (id: string) => void;
+  openPanel: (id: string) => void;
   openFileInEditor: (path: string) => void;
   requestLineReveal: (path: string, line: number) => void;
   /** Reveal a path in Explorer and open the Explorer panel. */

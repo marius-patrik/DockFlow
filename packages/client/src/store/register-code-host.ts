@@ -2,7 +2,7 @@ import { registerCodeHost } from '@dockflow/plugin-code/components/code-host/reg
 import { FileTypeIcon, FolderTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { openFileInEditor, openPanel } from '@/lib/layout';
+import { closePanelById, editorPanelId, openFileInEditor, openPanel } from '@/lib/layout';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import { requestLineReveal } from '../lib/request-line-reveal';
@@ -33,6 +33,17 @@ registerCodeHost({
       [trpc, client],
     );
   },
+  useTrpc: () => useTRPC(),
+  useClient: () => useTRPCClient(),
+  useOpenFile: () => useAppStore((state) => state.openFile),
+  useRecentFiles: () => useAppStore((state) => state.recentFiles),
+  useDirtyFiles: () => useAppStore((state) => state.dirtyFiles),
+  useReadonlyFile: (path) => useAppStore((state) => state.readonlyFiles.includes(path)),
+  toggleReadonlyFile: (path) => useAppStore.getState().toggleReadonlyFile(path),
+  setDirtyFile: (path, dirty) => useAppStore.getState().setDirtyFile(path, dirty),
+  editorPanelId,
+  closePanelById,
+  openPanel: (id) => openPanel(id as never),
   openFileInEditor,
   requestLineReveal,
   revealInExplorer: (path) => {
