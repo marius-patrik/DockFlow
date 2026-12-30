@@ -1,4 +1,5 @@
 import { Image } from '@tiptap/extension-image';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   normalizePictureFormat,
   type PictureFormat,
@@ -24,7 +25,12 @@ export const PictureImage = Image.extend({
           if (!raw) return null;
           try {
             return normalizePictureFormat(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document picture format attribute',
+              error,
+              'a malformed picture-format attribute reads as no format',
+            );
             return null;
           }
         },

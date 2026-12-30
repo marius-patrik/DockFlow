@@ -1,3 +1,4 @@
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 /** Part 2 of 2 — split from ../AuthControls.tsx; entry re-exports all parts. */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -170,7 +171,7 @@ export function AuthDialog() {
   // Conditional UI: offer passkeys from the email field on open.
   useEffect(() => {
     if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
-      void signInWithPasskeyRef.current(true);
+      fireAndForget('offer conditional passkey sign-in', signInWithPasskeyRef.current(true));
     }
   }, [open, mode, passkeyUi.enabled, passkeyUi.conditionalUi]);
 
@@ -394,7 +395,7 @@ export function AuthDialog() {
           className="grid gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            void submit();
+            fireAndForget('submit auth form', submit());
           }}
         >
           {twoFactorStep ? (

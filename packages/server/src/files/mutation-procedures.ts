@@ -1,5 +1,7 @@
 import { cp, mkdir, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
@@ -106,7 +108,14 @@ export const mutationProcedures = {
         await stat(from.abs);
         const destinationExists = await stat(to.abs).then(
           () => true,
-          () => false,
+          (error: unknown) => {
+            ignoreCaughtError(
+              'rename in mutation procedures',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return false;
+          },
         );
         if (destinationExists) {
           throw new TRPCError({ code: 'CONFLICT', message: `Already exists: ${to.rel}` });
@@ -143,7 +152,10 @@ export const mutationProcedures = {
     });
     try {
       await stat(abs);
-      await purgeExpiredTrash(ctx.session.user.id).catch(() => 0);
+      await purgeExpiredTrash(ctx.session.user.id).catch((error: unknown) => {
+        reportCaughtError('delete in mutation procedures', error);
+        return 0;
+      });
       const meta = await moveToTrash({
         userId: ctx.session.user.id,
         absPath: abs,
@@ -159,7 +171,10 @@ export const mutationProcedures = {
 
   /** Trash contents for this account, expired entries purged first. */
   trashList: hostProcedure.query(async ({ ctx }) => {
-    await purgeExpiredTrash(ctx.session.user.id).catch(() => 0);
+    await purgeExpiredTrash(ctx.session.user.id).catch((error: unknown) => {
+      reportCaughtError('trash list in mutation procedures', error);
+      return 0;
+    });
     const entries = await readTrashEntries(ctx.session.user.id);
     return {
       entries: entries.map(({ id, originalPath, deletedAt, origin, kind }) => ({
@@ -199,7 +214,14 @@ export const mutationProcedures = {
         await stat(from.abs);
         const destinationExists = await stat(to.abs).then(
           () => true,
-          () => false,
+          (error: unknown) => {
+            ignoreCaughtError(
+              'copy in mutation procedures',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return false;
+          },
         );
         if (destinationExists) {
           throw new TRPCError({ code: 'CONFLICT', message: `Already exists: ${to.rel}` });
@@ -251,7 +273,14 @@ export const mutationProcedures = {
       try {
         const exists = await stat(abs).then(
           () => true,
-          () => false,
+          (error: unknown) => {
+            ignoreCaughtError(
+              'upload in mutation procedures',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return false;
+          },
         );
         if (exists) {
           throw new TRPCError({ code: 'CONFLICT', message: `Already exists: ${rel}` });

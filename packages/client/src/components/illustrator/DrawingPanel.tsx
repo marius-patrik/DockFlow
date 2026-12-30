@@ -54,7 +54,8 @@ export function DrawingPanel({
             key={value}
             type="button"
             aria-pressed={mode === value}
-            className={`${btn} ${mode === value ? 'bg-accent' : ''}`}
+            data-highlight-active={mode === value || undefined}
+            className={btn}
             onClick={() => onMode(value)}
           >
             {label}

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import { normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
@@ -61,7 +62,12 @@ const GRID_LIMIT = 400;
 function loadRecent(): string[] {
   try {
     return normalizeRecentSymbols(JSON.parse(readScopedMirror(RECENT_KEY) ?? '[]'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document recent symbols',
+      error,
+      'an unreadable recent-symbols list reads as empty',
+    );
     return [];
   }
 }
@@ -100,7 +106,12 @@ export function DocumentSymbolsBar({
   const [userGallery, setUserGallery] = useState(() => {
     try {
       return normalizeEquationGallery(JSON.parse(readScopedMirror(EQUATION_GALLERY_KEY) ?? '[]'));
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read document equation gallery',
+        error,
+        'an unreadable equation gallery reads as empty',
+      );
       return [];
     }
   });

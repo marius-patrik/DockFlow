@@ -46,6 +46,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
@@ -139,7 +140,7 @@ export function DatabasePanel() {
   useEffect(() => {
     if (previousShowInternalTables.current === showInternalTables) return;
     previousShowInternalTables.current = showInternalTables;
-    void invalidate();
+    fireAndForget('invalidate database queries', invalidate());
   }, [showInternalTables, invalidate]);
 
   const prefetchTable = (name: string) => {

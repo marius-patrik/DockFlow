@@ -63,7 +63,7 @@ function runMigrator(connectionString: string): { exitCode: number; output: stri
     stderr: 'pipe',
   });
   return {
-    exitCode: proc.exitCode,
+    exitCode: proc.exitCode ?? 1,
     output: `${proc.stdout.toString()}${proc.stderr.toString()}`,
   };
 }

@@ -2,6 +2,7 @@ import { type MutableRefObject, useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   PASTE_MODES,
   type PasteMode,
@@ -74,7 +75,9 @@ export function useSlideClipboard(params: SlideClipboardParams) {
 
   const copyPayload = useCallback((payload: SlideClipboardPayload) => {
     setClipboardHistory((history) => pushClipboardHistory(history, payload));
-    void navigator.clipboard?.writeText(serializeClipboardPayload(payload)).catch(() => {});
+    void navigator.clipboard
+      ?.writeText(serializeClipboardPayload(payload))
+      .catch((error) => reportCaughtError('copy slide payload to system clipboard', error));
   }, []);
   const doPaste = useCallback(
     (payload: SlideClipboardPayload, mode: PasteMode = defaultPasteMode) => {

@@ -273,12 +273,12 @@ export default function ChapterRail({
                 }}
               >
                 <span
-                  className="absolute inset-y-0 left-0 bg-[var(--chapter-accent)]"
+                  className="absolute inset-y-0 start-0 bg-[var(--chapter-accent)]"
                   style={{ width: `${100 * clamp((time - part.start) / span, 0, 1)}%` }}
                 />
                 {hot && (
                   <span
-                    className="absolute inset-y-0 left-0 bg-[var(--chapter-ink)] opacity-[0.22]"
+                    className="absolute inset-y-0 start-0 bg-[var(--chapter-ink)] opacity-[0.22]"
                     style={{ width: `${100 * clamp((peek - part.start) / span, 0, 1)}%` }}
                   />
                 )}

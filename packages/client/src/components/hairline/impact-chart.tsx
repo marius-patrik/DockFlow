@@ -133,7 +133,7 @@ function ImpactView({
       const percent = change.percent;
       delta.textContent = percent == null ? '' : `${percent > 0 ? '+' : ''}${+percent.toFixed(1)}%`;
       delta.className =
-        'ml-1.5 text-xs @md:text-sm ' + status(change.after - change.before, better === 'higher');
+        'ms-1.5 text-xs @md:text-sm ' + status(change.after - change.before, better === 'higher');
       live.hidden = false;
     } else if (!live.hidden) {
       live.hidden = true;
@@ -165,7 +165,7 @@ function ImpactView({
                 className="peer mt-1 whitespace-nowrap text-[22px] leading-none font-medium tracking-[-0.04em] @[17rem]:text-[25px] @[20rem]:text-[30px] @md:text-[40px]"
               >
                 <span />
-                <span className="ml-0.5 text-[0.58em] tracking-tight text-muted-foreground">
+                <span className="ms-0.5 text-[0.58em] tracking-tight text-muted-foreground">
                   {unit}
                 </span>
                 <span />
@@ -181,7 +181,7 @@ function ImpactView({
                     locales="en-US"
                     format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
                   />
-                  <span className="ml-0.5 text-[0.58em] tracking-tight text-muted-foreground">
+                  <span className="ms-0.5 text-[0.58em] tracking-tight text-muted-foreground">
                     {unit}
                   </span>
                 </span>
@@ -226,7 +226,7 @@ function ImpactView({
               <TextMorph>{compare ? 'Timeline' : 'Compare'}</TextMorph>
             </button>
           </div>
-          <div className="mt-4 mr-1 ml-8 @md:mt-5 @md:ml-10">
+          <div className="mt-4 me-1 ms-8 @md:mt-5 @md:ms-10">
             <div className="flex justify-center">
               <button
                 ref={marker}
@@ -257,7 +257,7 @@ function ImpactView({
                   className="absolute inset-x-0 h-px bg-border/60"
                   style={{ bottom: `${(100 * i) / (data.ticks.length - 1)}%` }}
                 >
-                  <span className="absolute right-full -translate-y-1/2 pr-2 text-[10px] text-muted-foreground @md:text-[11px]">
+                  <span className="absolute right-full -translate-y-1/2 pe-2 text-[10px] text-muted-foreground @md:text-[11px]">
                     {tick}
                   </span>
                 </div>

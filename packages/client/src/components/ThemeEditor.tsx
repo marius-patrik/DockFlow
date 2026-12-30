@@ -278,8 +278,10 @@ export function ThemeEditor() {
                 size="default"
                 key={entry}
                 type="button"
+                aria-pressed={mode === entry}
+                data-highlight-active={mode === entry || undefined}
                 className={`px-3 py-1.5 text-sm capitalize ${
-                  mode === entry ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'
+                  mode === entry ? 'font-medium' : 'text-muted-foreground'
                 }`}
                 onClick={() => setMode(entry)}
               >

@@ -14,6 +14,8 @@ import {
   readPersistedAttachments,
   writePersistedAttachments,
 } from '@/lib/agent-attachments/persisted-attachments-storage';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   captureContext,
   makeContextItem,
@@ -308,7 +310,13 @@ export function AgentComposer({
         .then((result) => {
           if (!cancelled) setMentionFiles(result.files.slice(0, 8));
         })
-        .catch(() => {});
+        .catch((error) => {
+          ignoreCaughtError(
+            'load mention suggestions',
+            error,
+            'a failed lookup leaves the suggestion list empty and typing retries',
+          );
+        });
     }, 150);
     return () => {
       cancelled = true;
@@ -347,7 +355,7 @@ export function AgentComposer({
   };
   const pickMention = (file: string) => {
     if (file.startsWith('@')) {
-      void pickSpecialMention(file.slice(1));
+      fireAndForget('pick special mention', pickSpecialMention(file.slice(1)));
       return;
     }
     addChips([

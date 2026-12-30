@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 
 /**
@@ -28,7 +29,14 @@ export async function processWallpaperImage(bytes: Uint8Array): Promise<Processe
     );
   }
   const image = sharp(Buffer.from(bytes), { limitInputPixels: 64_000_000 });
-  const metadata = await image.metadata().catch(() => null);
+  const metadata = await image.metadata().catch((error: unknown) => {
+    ignoreCaughtError(
+      'process wallpaper image',
+      error,
+      'unreadable media is an expected probe outcome',
+    );
+    return null;
+  });
   if (!metadata?.format || !SUPPORTED_FORMATS.has(metadata.format) || !metadata.width) {
     throw new Error('Wallpaper is not a supported image (PNG, JPEG, WebP, GIF, AVIF or TIFF)');
   }

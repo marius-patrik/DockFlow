@@ -17,6 +17,7 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Geometry Nodes section (slice 27, §9): group data-block picker,
  * searchable node add, node list with socket editors + link
@@ -173,7 +174,12 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
         object: selected,
         inputs: modifier?.type === 'geometryNodes' ? modifier.inputs : {},
       });
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'evaluate geometry node group',
+        error,
+        'an unevaluable node group reads as no preview mesh',
+      );
       return null;
     }
   }, [document, group, selected]);
@@ -256,10 +262,10 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                 size="default"
                 key={n.id}
                 type="button"
+                aria-pressed={node?.id === n.id}
+                data-highlight-active={node?.id === n.id || undefined}
                 onClick={() => setNodeId(n.id)}
-                className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm ${
-                  node?.id === n.id ? 'bg-accent text-accent-foreground' : ''
-                }`}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm"
               >
                 <span className="min-w-0 flex-1 truncate">
                   {n.name}

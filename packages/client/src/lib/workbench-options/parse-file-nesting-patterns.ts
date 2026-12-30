@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * `explorer.fileNesting.patterns`: `;`-separated
  * `parentGlob: childGlob, childGlob…` entries (the schema default's
@@ -38,7 +39,12 @@ export function parseFileNestingPatterns(value: unknown): FileNestingPattern[] {
   if (trimmed.startsWith('{')) {
     try {
       return parseFileNestingPatterns(JSON.parse(trimmed) as unknown);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse file nesting patterns',
+        error,
+        'a non-JSON nesting setting reads as no patterns',
+      );
       return [];
     }
   }

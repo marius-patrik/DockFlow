@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Schematic clipboard transport (slice 43): the payload text form goes
  * to the system clipboard (paste across sheets, projects and browser
@@ -29,7 +30,12 @@ export async function fetchSchematicClipboard(accountKey: string): Promise<strin
   try {
     const text = localStorage.getItem(storageKey(accountKey));
     return text && parseClipboardText(text) ? text : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read schematic clipboard slot',
+      error,
+      'unavailable storage reads as no stored schematic clipboard',
+    );
     return null;
   }
 }

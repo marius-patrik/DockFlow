@@ -6,6 +6,7 @@
  * Server procedures in packages/server/src/video-more.ts run ffmpeg; everything
  * decidable without I/O lives here and is unit-tested.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 // ------------------------------------------------------------- cues --
 
@@ -211,7 +212,12 @@ export function parseLoudnorm(stderr: string): Loudness | null {
       loudnessRangeLu: num('input_lra'),
       thresholdLufs: num('input_thresh'),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse loudnorm output',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

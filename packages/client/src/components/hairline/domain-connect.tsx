@@ -300,7 +300,7 @@ function RecordRow({ r, index, reduced }: { r: DnsRecord; index: number; reduced
           className="pt-0.5 font-mono text-[11px] font-medium text-muted-foreground @lg:pt-0"
         >
           {r.type}
-          {r.priority !== undefined && <span className="ml-1 font-normal">{r.priority}</span>}
+          {r.priority !== undefined && <span className="ms-1 font-normal">{r.priority}</span>}
         </span>
         <span role="cell" className="flex min-w-0 items-center gap-1">
           <code title={r.name} className="min-w-0 truncate font-mono text-[12px]">
@@ -402,7 +402,7 @@ function Countdown({
       <TextMorph>{checking ? 'Checking DNS' : 'Checking again in'}</TextMorph>
       <span
         aria-hidden="true"
-        className="-ml-1.5 inline-grid"
+        className="-ms-1.5 inline-grid"
         style={{
           gridTemplateColumns: counting ? '1fr' : '0fr',
           opacity: counting ? 1 : 0,
@@ -412,7 +412,7 @@ function Countdown({
         }}
       >
         <span className="min-w-0 [clip-path:inset(-4px_0)]">
-          <span className="inline-flex items-baseline pl-1.5">
+          <span className="inline-flex items-baseline ps-1.5">
             <NumberRoll value={Math.floor(left / 60)} direction="down" />:
             <NumberRoll value={left % 60} format={{ minimumIntegerDigits: 2 }} direction="down" />
           </span>
@@ -472,7 +472,7 @@ function Rail({ state, reduced }: { state: DomainState; reduced: boolean }) {
         {STEPS.map((s, i) => (
           <span
             key={s}
-            className={`${i === 0 ? 'text-left' : i === 1 ? 'text-center' : 'text-right'} ${reached(i) ? 'text-foreground' : ''} transition-colors duration-500`}
+            className={`${i === 0 ? 'text-start' : i === 1 ? 'text-center' : 'text-end'} ${reached(i) ? 'text-foreground' : ''} transition-colors duration-500`}
           >
             {s}
           </span>
@@ -697,7 +697,7 @@ export function DomainConnect({
               className={`flex h-9 min-w-0 shrink-0 items-center rounded-full px-3.5 transition-shadow @sm:flex-1 duration-200 ${addError ? 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-red-500)_45%,transparent)]' : 'shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1px_var(--ring)]'}`}
             >
               <Globe
-                className="mr-2 size-3.5 shrink-0 text-muted-foreground"
+                className="me-2 size-3.5 shrink-0 text-muted-foreground"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -836,7 +836,7 @@ export function DomainConnect({
                   type="button"
                   aria-expanded={showRecords}
                   onClick={() => setShowRecords((s) => !s)}
-                  className={`-ml-2 h-7 cursor-pointer rounded-full px-2 font-medium transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
+                  className={`-ms-2 h-7 cursor-pointer rounded-full px-2 font-medium transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
                 >
                   <TextMorph>{showRecords ? 'Hide records' : 'Show records'}</TextMorph>
                 </button>

@@ -216,7 +216,7 @@ export function WaffleChart({
                       <button
                         type="button"
                         onClick={() => setPinnedId(null)}
-                        className={`ml-auto cursor-pointer rounded-full bg-muted px-2 py-0.5 text-[10.5px] text-foreground hover:bg-accent ${INTERACTION_FOCUS}`}
+                        className={`ms-auto cursor-pointer rounded-full bg-muted px-2 py-0.5 text-[10.5px] text-foreground hover:bg-accent ${INTERACTION_FOCUS}`}
                       >
                         Reset
                       </button>
@@ -226,7 +226,7 @@ export function WaffleChart({
                   <div className="mt-1.5 flex items-baseline gap-2.5">
                     <div className="flex items-baseline text-[34px] font-medium leading-none tracking-[-0.04em] text-foreground">
                       <NumberRoll value={activeSegment.cells} duration={280} format={INT_FMT} />
-                      <span className="ml-0.5 text-[20px] font-normal text-muted-foreground">
+                      <span className="ms-0.5 text-[20px] font-normal text-muted-foreground">
                         %
                       </span>
                     </div>
@@ -252,7 +252,7 @@ export function WaffleChart({
                       }}
                       onPointerLeave={() => setHoveredId(null)}
                       onClick={() => togglePin(seg.id)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-left text-xs transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-start text-xs transition-colors ${
                         isActive ? 'bg-muted/65' : 'hover:bg-muted/35'
                       } ${INTERACTION_FOCUS}`}
                     >
@@ -271,7 +271,7 @@ export function WaffleChart({
                         <span className="text-muted-foreground">
                           {seg.detail ?? fmtUnit(seg.value, prefix, suffix)}
                         </span>
-                        <span className="w-8 text-right font-medium text-foreground">
+                        <span className="w-8 text-end font-medium text-foreground">
                           {seg.cells}%
                         </span>
                       </div>

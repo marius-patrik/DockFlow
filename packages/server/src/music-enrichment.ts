@@ -19,6 +19,7 @@ import {
   pickMusicBrainzArtist,
   trackPopularity,
 } from '@dockflow/client/lib/music-enrichment';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';
@@ -67,7 +68,7 @@ async function loadLibrary(userId: string): Promise<{
       .select()
       .from(musicHistory)
       .where(eq(musicHistory.userId, userId))
-      .orderBy(desc(musicHistory.playedAt))
+      .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
       .limit(5000),
   ]);
   return {
@@ -120,7 +121,12 @@ async function fetchJson(url: string): Promise<unknown | null> {
       const value = JSON.parse(Buffer.from(result.body).toString('utf8')) as unknown;
       cache.set(url, { at: Date.now(), value });
       return value;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'run in music enrichment',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       return null;
     }
   };

@@ -309,7 +309,7 @@ function DayCoverageBar({
 
   return (
     <div className="hidden items-center gap-2 @[520px]:flex">
-      <span className="w-10 text-right font-mono text-[10.5px] tabular-nums text-muted-foreground/80">
+      <span className="w-10 text-end font-mono text-[10.5px] tabular-nums text-muted-foreground/80">
         <TextMorph>{durLabel}</TextMorph>
       </span>
       <div
@@ -775,7 +775,7 @@ export function WeeklyHours({
               ? 'Resolve highlighted interval conflicts before saving.'
               : 'Click + to split a day around breaks.'}
           </TextMorph>
-          <div className="mr-[68px] hidden w-24 items-center justify-between font-mono text-[9.5px] tabular-nums opacity-75 @[520px]:flex">
+          <div className="me-[68px] hidden w-24 items-center justify-between font-mono text-[9.5px] tabular-nums opacity-75 @[520px]:flex">
             <span>00</span>
             <span>12</span>
             <span>24</span>

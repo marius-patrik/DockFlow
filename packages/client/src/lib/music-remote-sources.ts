@@ -5,6 +5,7 @@
  * download-eligibility decisions, and unified-search ranking.
  * No I/O here — the server fetches, the panel renders.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { ccLicenceBadge } from '@/lib/music-privacy';
 
 export type RemoteSourceId =
@@ -137,7 +138,12 @@ function httpsUrl(value: unknown): string | null {
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
     if (url.username || url.password) return null;
     return url.href;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'clean remote source url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
 }

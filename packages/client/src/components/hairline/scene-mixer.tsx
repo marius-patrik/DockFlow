@@ -141,7 +141,7 @@ function Level({
           />
         </span>
       </div>
-      <span className="order-2 text-right text-[12.5px] font-medium tabular-nums text-foreground @[24rem]:order-3">
+      <span className="order-2 text-end text-[12.5px] font-medium tabular-nums text-foreground @[24rem]:order-3">
         {dragging ? (
           <span>
             {channel.value}

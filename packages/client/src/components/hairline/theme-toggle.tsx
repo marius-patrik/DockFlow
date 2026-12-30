@@ -360,7 +360,7 @@ export function ThemeToggle({
         aria-pressed={dark}
         onClick={() => choose(dark ? 'light' : 'dark')}
         className={`cursor-pointer inline-flex h-9 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color,box-shadow] duration-300 hover:bg-accent active:scale-[0.96] ${FOCUS} ${
-          variant === 'pill' ? 'gap-2 pl-2.5 pr-3.5 text-[13px] font-medium' : 'w-9'
+          variant === 'pill' ? 'gap-2 ps-2.5 pe-3.5 text-[13px] font-medium' : 'w-9'
         }`}
       >
         <SunMoon dark={dark} reduced={motion} />

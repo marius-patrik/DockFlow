@@ -1,3 +1,5 @@
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+
 /**
  * Stable per-install seed for staged-rollout cohorts (TODO row 69):
  * minted once, persisted in localStorage, never sent anywhere — it
@@ -20,7 +22,8 @@ export function installSeed(
     const seed = mint();
     storage.setItem(SEED_KEY, seed);
     return seed;
-  } catch {
+  } catch (error) {
+    reportCaughtError('persist install seed', error);
     return 'unseeded';
   }
 }

@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { cloneCommands, languageColor } from '@/lib/github-code';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
@@ -106,7 +107,10 @@ export function RepoHomeSidebar({
           onClose={() => setAboutOpen(false)}
           onDone={() => {
             setAboutOpen(false);
-            void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+            fireAndForget(
+              'refresh GitHub queries after editing repository details',
+              queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+            );
           }}
         />
       ) : null}

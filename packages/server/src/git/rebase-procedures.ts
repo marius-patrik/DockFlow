@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildRebaseTodo } from '@dockflow/client/lib/git/build-rebase-todo';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure } from '../procedure';
@@ -57,7 +58,14 @@ export const gitRebaseProcedures = {
       const count = input.steps.length;
       const base = await runGit(() =>
         git.raw(['rev-parse', '--verify', `HEAD~${count}^{commit}`]),
-      ).catch(() => null);
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'interactive rebase in rebase procedures',
+          error,
+          'missing base commit is reported to the caller',
+        );
+        return null;
+      });
       if (!base) {
         throw new TRPCError({
           code: 'BAD_REQUEST',

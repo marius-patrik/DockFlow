@@ -1,10 +1,12 @@
 /** Music panel sidebar (split from ../MusicPanel.tsx). */
+
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ctxAttrs } from '@/lib/context-target';
 import type { MusicSidebarSection } from '@/lib/music-settings';
 import { musicContextType, musicTargetPayload } from '@/lib/music-shell';
@@ -103,7 +105,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               {
                 onSuccess: () => {
                   toast.successCopy({ done: t('music.importedToLibrary') });
-                  void invalidateLibrary();
+                  fireAndForget('invalidate music library queries', invalidateLibrary());
                 },
                 onError: (error) => toast.add({ type: 'error', title: error.message }),
               },
@@ -195,7 +197,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
             {
               onSuccess: () => {
                 setNewPlaylist('');
-                void invalidatePlaylists();
+                fireAndForget('invalidate music playlists queries', invalidatePlaylists());
               },
             },
           );

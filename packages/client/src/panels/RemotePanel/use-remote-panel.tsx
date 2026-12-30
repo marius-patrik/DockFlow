@@ -1,10 +1,12 @@
 /** Extracted from ../RemotePanel.tsx (ratchet split): remote/Tailscale status, peers and actions hook. Behavior preserved verbatim. */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
 import { useVaultStore } from '@/lib/keychain-vault/use-vault-store';
 import { openPanel } from '@/lib/layout';
@@ -45,8 +47,14 @@ export function useRemotePanel() {
   });
   const hosts = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
   const invalidate = () => {
-    void queryClient.invalidateQueries(trpc.remote.pathFilter());
-    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+    fireAndForget(
+      'invalidate remote queries',
+      queryClient.invalidateQueries(trpc.remote.pathFilter()),
+    );
+    fireAndForget(
+      'invalidate hosts queries',
+      queryClient.invalidateQueries(trpc.hosts.pathFilter()),
+    );
   };
   const onError = (error: { message: string }) => toast.add({ title: error.message });
   const install = useMutation(
@@ -239,7 +247,7 @@ export function useRemotePanel() {
     trpc.hosts.setActive.mutationOptions({
       onSuccess: () => {
         invalidate();
-        void queryClient.invalidateQueries();
+        fireAndForget('invalidate queries', queryClient.invalidateQueries());
       },
       onError,
     }),

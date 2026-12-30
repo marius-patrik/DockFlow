@@ -6,6 +6,8 @@
  * This is intentionally a short, high-confidence list, not a full filter
  * list; a real list (EasyList) can be layered in later via settings.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+
 export const BROWSER_BLOCKED_DOMAINS: readonly string[] = [
   'doubleclick.net',
   'googlesyndication.com',
@@ -139,7 +141,12 @@ export function blocklistRegexes(extra: readonly string[] = []): RegExp[] {
 export function isBlockedUrl(url: string, extra: readonly string[] = []): boolean {
   try {
     return isBlockedHostname(new URL(url).hostname, extra);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'check blocked url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return false;
   }
 }

@@ -13,6 +13,7 @@ import {
   parseMusicBrainzRecordingSearch,
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -191,7 +192,13 @@ export async function remuxTrack(
     const info = await stat(objectPath);
     return { location: objectPath, sizeBytes: info.size, format: probe.format ?? ext.slice(1) };
   } catch (error) {
-    await rm(staging, { force: true }).catch(() => {});
+    await rm(staging, { force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'remux track in metadata depth procedures',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     throw error;
   }
 }

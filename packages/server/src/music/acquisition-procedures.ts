@@ -8,6 +8,7 @@ import {
   scoreYoutubeCandidates,
   youtubeEmbedLocation,
 } from '@dockflow/client/lib/music-acquisition';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -37,7 +38,14 @@ export const musicAcquisitionProcedures = {
       if (!track) throw new TRPCError({ code: 'NOT_FOUND', message: 'Track not found' });
       if (track.residency !== 'server' || !track.location)
         return { peaks: [] as number[], residency: track.residency };
-      const info = await stat(track.location).catch(() => null);
+      const info = await stat(track.location).catch((error: unknown) => {
+        ignoreCaughtError(
+          'waveform in acquisition procedures',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: 'Track file missing' });
       const peaks = await trackWaveformPeaks(
         track.location,
@@ -52,7 +60,7 @@ export const musicAcquisitionProcedures = {
       .select()
       .from(musicAcquisitions)
       .where(eq(musicAcquisitions.userId, ctx.session.user.id))
-      .orderBy(desc(musicAcquisitions.createdAt))
+      .orderBy(desc(musicAcquisitions.createdAt), desc(musicAcquisitions.id))
       .limit(50);
   }),
 

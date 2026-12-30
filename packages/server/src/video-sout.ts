@@ -13,6 +13,7 @@ import {
   validateWatchAgent,
   type WatchState,
 } from '@dockflow/client/lib/video-sout';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -128,7 +129,12 @@ export const videoSoutProcedures = {
       });
       encodersText = await new Response(proc.stdout as ReadableStream).text();
       await proc.exited;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'sout catalogue in video sout',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
       ffmpegAvailable = false;
     }
     const devicePresent = existsSync('/dev/dri');

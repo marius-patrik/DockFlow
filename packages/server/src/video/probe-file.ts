@@ -6,6 +6,7 @@ import {
   probeCacheFresh,
   probeCacheKey,
 } from '@dockflow/client/lib/video-pipeline';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { parseFrameRate } from './parse-frame-rate';
 import { FFPROBE, run } from './session-store';
@@ -45,7 +46,12 @@ export async function probeFile(absPath: string): Promise<VideoProbe> {
     stamp = { path: absPath, sizeBytes: info.size, mtimeMs: info.mtimeMs };
     const cached = probeCache.get(probeCacheKey(stamp));
     if (cached && probeCacheFresh(cached.stamp, stamp)) return cached.probe;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'probe file',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     stamp = null;
   }
   const probe = await probeFileUncached(absPath);

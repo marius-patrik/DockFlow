@@ -656,10 +656,10 @@ export function ScalePricing({
                 >
                   <div className={`min-h-0 overflow-clip ${ledgerOpen ? "" : "pointer-events-none"}`}>
                     <div className="overflow-x-auto border-t border-border px-5 pb-5 pt-2 @[36rem]:px-6">
-                      <table className="w-full min-w-[520px] text-left text-[13px]">
+                      <table className="w-full min-w-[520px] text-start text-[13px]">
                         <thead>
                           <tr className="border-b border-border text-muted-foreground">
-                            <th scope="col" className="py-3 pr-4 font-medium">Capability</th>
+                            <th scope="col" className="py-3 pe-4 font-medium">Capability</th>
                             {plans.map((p) => (
                               <th
                                 key={p.id}
@@ -674,7 +674,7 @@ export function ScalePricing({
                         <tbody className="divide-y divide-border/70">
                           {comparisonRows.map((row) => (
                             <tr key={row.feature}>
-                              <th scope="row" className="py-2.5 pr-4 font-normal text-foreground">
+                              <th scope="row" className="py-2.5 pe-4 font-normal text-foreground">
                                 {row.feature}
                               </th>
                               {plans.map((p) => {

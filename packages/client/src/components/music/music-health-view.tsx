@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 
 function formatBytes(bytes: number): string {
@@ -53,9 +54,18 @@ export function MusicHealthView() {
   const restore = useMutation(trpc.music.restoreLibrary.mutationOptions());
 
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.libraryHealth.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
+    fireAndForget(
+      'invalidate music library health queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.libraryHealth.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music library queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music playlists queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+    );
   };
   const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message });

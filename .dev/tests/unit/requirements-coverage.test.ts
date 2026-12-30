@@ -8,14 +8,19 @@ const root = path.resolve(import.meta.dir, '../../..');
 describe('implemented-surface requirements', () => {
   test('every registered panel has an indexed requirements file', () => {
     const index = readFileSync(path.join(root, '.agents/notes/requirements/README.md'), 'utf8');
-    for (const panelId of PANEL_IDS) {
-      expect(index).toContain(`(${panelId}.md)`);
-      expect(existsSync(path.join(root, '.agents/notes/requirements', `${panelId}.md`))).toBe(true);
-    }
+    const indexed = new Set([...index.matchAll(/\(([\w-]+)\.md\)/g)].map((m) => m[1]));
+    const missing = PANEL_IDS.filter(
+      (panelId) =>
+        !indexed.has(panelId) ||
+        !existsSync(path.join(root, '.agents/notes/requirements', `${panelId}.md`)),
+    );
+    expect(missing).toEqual([]);
   });
 
   test('system requirements are indexed and present', () => {
     const index = readFileSync(path.join(root, '.agents/notes/requirements/README.md'), 'utf8');
+    const indexed = new Set([...index.matchAll(/\(([\w-]+)\.md\)/g)].map((m) => m[1]));
+    const missing: string[] = [];
     for (const name of [
       'editor',
       'shell',
@@ -27,9 +32,13 @@ describe('implemented-surface requirements', () => {
       'native-updates',
       'quality-ci',
     ]) {
-      expect(index).toContain(`(${name}.md)`);
-      expect(existsSync(path.join(root, '.agents/notes/requirements', `${name}.md`))).toBe(true);
+      if (
+        !indexed.has(name) ||
+        !existsSync(path.join(root, '.agents/notes/requirements', `${name}.md`))
+      )
+        missing.push(name);
     }
+    expect(missing).toEqual([]);
   });
 
   test('decisions and requirements indexes resolve', () => {

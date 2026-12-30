@@ -36,6 +36,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -516,7 +517,10 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
     trpc.integrations.githubUpdateTopics.mutationOptions({
       onSuccess: () => {
         setOpen(false);
-        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        fireAndForget(
+          'refresh GitHub queries after updating topics',
+          queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+        );
         toast.add({ title: t('repository.socialPage.topicsUpdated') });
       },
       onError: (error) =>
@@ -595,7 +599,10 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
     trpc.integrations.githubCreateRepo.mutationOptions({
       onSuccess: (data) => {
         setOpen(false);
-        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        fireAndForget(
+          'refresh GitHub queries after creating a repository',
+          queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+        );
         toast.add({ title: t('repository.socialPage.created', { name: data.fullName }) });
         navigate({ kind: 'repo', repo: data.fullName, tab: 'overview' });
       },

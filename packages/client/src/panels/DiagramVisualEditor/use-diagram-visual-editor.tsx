@@ -1,4 +1,5 @@
 /** Extracted from ../DiagramVisualEditor.tsx (ratchet split): diagram nodes, edges, layout and editing hook. Behavior preserved verbatim. */
+
 import { useEdgesState, useNodesState, useReactFlow } from '@xyflow/react';
 import {
   type DragEvent,
@@ -28,6 +29,8 @@ import { toRfNodes } from '@/components/diagram/to-rf-nodes';
 import { useDiagramContributions } from '@/components/diagram/use-diagram-contributions';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
 import { nextDiagramSelection } from '@/lib/diagram/next-diagram-selection';
 import {
@@ -303,9 +306,12 @@ export function useDiagramVisualEditor({
       edges: model.edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target)),
     };
     internalClipboard.current = payload;
-    void writeClipboardText(`dockflow-diagram-selection:${JSON.stringify(payload)}`, {
-      source: 'Diagram selection',
-    });
+    fireAndForget(
+      'write diagram clipboard text',
+      writeClipboardText(`dockflow-diagram-selection:${JSON.stringify(payload)}`, {
+        source: 'Diagram selection',
+      }),
+    );
     toast.add({ title: `Copied ${payload.nodes.length} node(s)` });
   }, [currentModel, selectedNodes]);
 
@@ -316,7 +322,12 @@ export function useDiagramVisualEditor({
       if (text?.startsWith('dockflow-diagram-selection:')) {
         try {
           payload = JSON.parse(text.slice('dockflow-diagram-selection:'.length)) as typeof payload;
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'parse diagram clipboard selection',
+            error,
+            'foreign clipboard text pastes nothing',
+          );
           payload = null;
         }
       }
@@ -355,7 +366,7 @@ export function useDiagramVisualEditor({
 
   const duplicateSelection = useCallback(() => {
     copySelection();
-    void pasteSelection();
+    fireAndForget('paste diagram selection', pasteSelection());
   }, [copySelection, pasteSelection]);
 
   const groupSelection = useCallback(() => {
@@ -686,7 +697,7 @@ export function useDiagramVisualEditor({
       deleteSelection();
     } else if (mod && key === 'v') {
       event.preventDefault();
-      void pasteSelection();
+      fireAndForget('paste diagram selection', pasteSelection());
     } else if (mod && key === 'a') {
       event.preventDefault();
       setNodes((current) => current.map((node) => ({ ...node, selected: true })));

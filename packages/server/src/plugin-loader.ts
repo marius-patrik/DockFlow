@@ -1,6 +1,7 @@
 import { watch } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   composePluginIndex,
   createPluginContext,
@@ -80,7 +81,13 @@ export async function startPluginLoader(options: PluginLoaderOptions): Promise<P
     for (const [id, handle] of handles) {
       if (!wanted.has(id)) {
         handles.delete(id);
-        await handle.dispose().catch(() => undefined);
+        await handle.dispose().catch((error: unknown) => {
+          ignoreCaughtError(
+            'composed ids in plugin loader',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
         log(`[plugins] disabled ${id}`);
       }
     }
@@ -123,7 +130,13 @@ export async function startPluginLoader(options: PluginLoaderOptions): Promise<P
     dispose: async () => {
       unregister();
       for (const handle of handles.values()) {
-        await handle.dispose().catch(() => undefined);
+        await handle.dispose().catch((error: unknown) => {
+          ignoreCaughtError(
+            'composed ids in plugin loader',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
       }
       handles.clear();
     },

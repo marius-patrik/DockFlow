@@ -58,7 +58,7 @@ export const presentationsProceduresPart01 = {
       .select()
       .from(presentations)
       .where(eq(presentations.userId, ctx.session.user.id))
-      .orderBy(desc(presentations.updatedAt));
+      .orderBy(desc(presentations.updatedAt), desc(presentations.id));
     const trashed = await trashedNodeSourceIds(db, {
       ownerId: ctx.session.user.id,
       kind: 'slide',

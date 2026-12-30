@@ -11,6 +11,8 @@ import {
 import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
+  WORKSPACE_OWNER_BACKFILL_SQL,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
 import {
   DOC_VERSION_THROTTLE_MS,
@@ -49,6 +51,9 @@ describe('workspace_id expand (row 27)', () => {
     for (const { table } of WORKSPACE_BACKFILL_TABLES) {
       expect(tables.get(table)).toContain('workspace_id');
     }
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(tables.get(table)).toContain('workspace_id');
+    }
     expect(tables.get('workspaces')).toContain('kind');
     expect(tables.get('workspaces')).toContain('storage_bytes');
     expect(tables.get('doc_updates')).toContain('content_hash');
@@ -66,6 +71,12 @@ describe('workspace_id expand (row 27)', () => {
       );
       expect(WORKSPACE_BACKFILL_SQL).toContain(`${table}.workspace_id is null`);
     }
+    for (const { table, parentColumn, parentTable } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(WORKSPACE_BACKFILL_SQL).toContain(
+        `update ${table} set workspace_id = p.workspace_id from ${parentTable} p ` +
+          `where p.id = ${table}.${parentColumn}`,
+      );
+    }
     expect(WORKSPACE_BACKFILL_SQL).toContain('update workspaces w set storage_bytes');
     expect(WORKSPACE_BACKFILL_SQL).toContain('from doc_versions dv');
   });
@@ -73,8 +84,17 @@ describe('workspace_id expand (row 27)', () => {
   test('migration 0014 is additive and carries backfill + guards verbatim', () => {
     expect(migration).toContain('CREATE TABLE "doc_updates"');
     expect(migration).toContain('CREATE TABLE "doc_versions"');
-    expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
-    expect(migration).toContain(APPEND_ONLY_SQL.trim());
+    expect(migration).toContain(WORKSPACE_OWNER_BACKFILL_SQL.trim());
+    // 0016 carries the guards for the tables that existed then; the
+    // doc_snapshots guard arrived with its table in 0028.
+    for (const { table } of APPEND_ONLY_TABLES.filter((t) => t.table !== 'doc_snapshots')) {
+      expect(migration).toContain(`create trigger ${table}_append_only`);
+    }
+    const snapshots = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
+      'utf8',
+    );
+    expect(snapshots).toContain('create trigger doc_snapshots_append_only');
   });
 });
 

@@ -263,7 +263,7 @@ export function ApprovalCard({
         {expiresAt !== undefined && (
           <span
             aria-hidden={decided || undefined}
-            className="ml-auto grid shrink-0"
+            className="ms-auto grid shrink-0"
             style={{
               gridTemplateColumns: decided ? '0fr' : '1fr',
               ...fade(!decided),

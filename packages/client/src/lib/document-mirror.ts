@@ -3,9 +3,11 @@
  * Split from document.ts: only the Document panel reads/writes the
  * mirror, so zod stays out of the shell chunk (perf budget).
  */
+
 import { z } from 'zod';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { DocumentStateData } from '@/lib/document';
 
 // localStorage mirror: instant restore / offline, Postgres is truth once
@@ -52,7 +54,12 @@ export function loadDocumentMirror(fileKey: string): DocumentStateData | null {
     if (!raw) return null;
     const parsed = documentMirrorSchema.safeParse(JSON.parse(raw));
     return parsed.success ? (parsed.data as DocumentStateData) : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load document mirror',
+      error,
+      'unreadable stored data falls back to the empty value',
+    );
     return null;
   }
 }

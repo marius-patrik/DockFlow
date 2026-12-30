@@ -1,4 +1,5 @@
 /** Extracted from ../KeychainPanel.tsx (ratchet split): keychain state, vault actions and contributions hook. Behavior preserved verbatim. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ItemDraft } from '@/components/keychain/item-editor';
@@ -7,6 +8,8 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
@@ -104,7 +107,7 @@ export function useKeychainPanel() {
   }, [client, session]);
 
   useEffect(() => {
-    void refresh();
+    fireAndForget('refresh keychain items', refresh());
   }, [refresh]);
 
   const decryptAll = useCallback(
@@ -372,7 +375,7 @@ export function useKeychainPanel() {
       const payload = structuredClone(item.payload) as LoginPayload & OtpPayload;
       if (item.record.type === 'login' && payload.totp) payload.totp.counter = nextCounter;
       if (item.record.type === 'otp') payload.otp.counter = nextCounter;
-      void persistPayload(item, payload);
+      fireAndForget('persist keychain payload', persistPayload(item, payload));
     },
     [persistPayload],
   );
@@ -598,7 +601,14 @@ export function useKeychainPanel() {
       const copied = await navigator.clipboard
         .writeText(link)
         .then(() => true)
-        .catch(() => false);
+        .catch((error) => {
+          ignoreCaughtError(
+            'copy keychain share link',
+            error,
+            'a denied clipboard write is surfaced by the share toast',
+          );
+          return false;
+        });
       if (copied) {
         toast.success(
           t('keychain.shareCreated', {

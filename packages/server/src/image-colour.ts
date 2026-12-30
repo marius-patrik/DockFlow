@@ -28,6 +28,7 @@ import {
   WORKING_SPACES,
   workingSpace,
 } from '@dockflow/client/lib/image-colour';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 
@@ -97,7 +98,12 @@ export function parseProfileFile(base64: string) {
     let profile = null;
     try {
       profile = found ? parseIccProfile(new Uint8Array(inflateSync(found.compressed))) : null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse profile file in image colour',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       profile = null;
     }
     return { container: 'png' as const, profile };

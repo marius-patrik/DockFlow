@@ -136,7 +136,7 @@ function Penguin({
       >
         <TextMorph>{text || ' '}</TextMorph>
         <span
-          className="absolute -right-1.5 -top-1.5 grid size-[18px] place-items-center rounded-full text-white"
+          className="absolute -end-1.5 -top-1.5 grid size-[18px] place-items-center rounded-full text-white"
           style={{
             background: 'var(--color-emerald-500, oklch(0.7 0.16 162))',
             opacity: tick ? 1 : 0,
@@ -320,7 +320,7 @@ export function Username({
               style={{ opacity: ownerIn ? 1 : 0, transition: fade }}
             />
           </Scene>
-          <p className="absolute left-3.5 top-3 z-10 max-w-[70%] text-[12.5px] font-medium text-primary-foreground/85">
+          <p className="absolute start-3.5 top-3 z-10 max-w-[70%] text-[12.5px] font-medium text-primary-foreground/85">
             <TextMorph>{mood}</TextMorph>
           </p>
         </div>
