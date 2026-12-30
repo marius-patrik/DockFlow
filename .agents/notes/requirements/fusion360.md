@@ -535,7 +535,7 @@
 - [x] Pin-slot joint (rotate + slide along slot direction)
 - [x] Planar joint (slide in plane + rotate about normal)
 - [x] Ball joint (rotation about point, angular limits)
-- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; viewport snap picking pending)
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; snap resolution engine `jointOriginSnap` + `cad.jointOrigin.snap` auto-MCP — face area centroid/normal, edge midpoint, vertex, hole-axis projection clamped to depth, nearest wins with specificity tie-break, degenerate candidates refused by name; viewport snap picking pending)
 - [ ] Joint origin offset/rotation edit after creation (partial: offset stored and honoured; inspector edit pending)
 - [x] As-built joint (capture current positions, no snap move)
 - [ ] Joint limits: min/max, rest, stiffness/damping for motion study (partial: limits/rest enforced, stiffness/damping stored; motion-study dynamics pending)
