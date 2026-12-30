@@ -6,7 +6,8 @@ import {
 import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
-import { protectedProcedure } from './procedure';
+import { getStoredGitHubConnection } from './github-auth';
+import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**
  * GitHub account settings (parity slice 10, .agents/requirements/github.md §1;

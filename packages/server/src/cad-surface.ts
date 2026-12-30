@@ -18,6 +18,7 @@ import {
   wrapCurve,
   zebraPlan,
 } from '@dockflow/client/lib/cad/surface';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { cadSurfaceCreationProcedures } from './cad-surfaces';
@@ -44,6 +45,17 @@ const boundaryFillInput = z.object({
   voids: z.array(z.array(boundaryPlane).max(256)).max(64).optional(),
   toleranceMm: num.optional(),
 });
+
+/** Zod optionals carry explicit `undefined`; the engine's optional
+ * fields are exact-optional, so strip undefined keys at every level. */
+const cleanBoundaryPlanes = (planes: Array<z.infer<typeof boundaryPlane>>) =>
+  planes.map((plane) => omitUndefined(plane));
+const cleanBoundaryFill = (input: z.infer<typeof boundaryFillInput>) =>
+  omitUndefined({
+    boundaries: cleanBoundaryPlanes(input.boundaries),
+    voids: input.voids?.map((voidPlanes) => cleanBoundaryPlanes(voidPlanes)),
+    toleranceMm: input.toleranceMm,
+  });
 
 export const cadSurfaceRouter = t.router({
   catalogue: protectedProcedure.query(() => surfaceCatalogue()),
@@ -133,7 +145,7 @@ export const cadSurfaceRouter = t.router({
   boundaryFillCatalogue: protectedProcedure.query(() => boundaryFillCatalogue()),
   boundaryFill: protectedProcedure
     .input(boundaryFillInput)
-    .query(({ input }) => resolveBoundaryFill(input)),
+    .query(({ input }) => resolveBoundaryFill(cleanBoundaryFill(input))),
   boundaryFillCells: protectedProcedure
     .input(
       z.object({
@@ -147,7 +159,13 @@ export const cadSurfaceRouter = t.router({
           .max(64),
       }),
     )
-    .query(({ input }) => resolveBoundaryFillCells(input.cells)),
+    .query(({ input }) =>
+      resolveBoundaryFillCells(
+        input.cells.map((cell) =>
+          omitUndefined({ ...cleanBoundaryFill(cell), id: cell.id, selected: cell.selected }),
+        ),
+      ),
+    ),
   boundaryFillClassify: protectedProcedure
     .input(
       z.object({
@@ -157,7 +175,11 @@ export const cadSurfaceRouter = t.router({
       }),
     )
     .query(({ input }) =>
-      classifyBoundaryFillPoint(input.boundaries, input.point, input.toleranceMm),
+      classifyBoundaryFillPoint(
+        cleanBoundaryPlanes(input.boundaries),
+        input.point,
+        input.toleranceMm,
+      ),
     ),
   ...cadSurfaceCreationProcedures,
 });
