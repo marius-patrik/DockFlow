@@ -1,5 +1,5 @@
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserBookmarksBar } from '@/components/browser/BrowserBookmarksBar';
@@ -81,7 +81,6 @@ import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { isDocumentPath } from '@/lib/document';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -185,23 +184,29 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const erudaSourceRef = useRef<string | null>(null);
 
   const enabled = Boolean(session);
-  const historyQuery = useQuery({
+  // Keyset pages (§22): first page matches the old 200-row
+  // fetch; the sidebar Load more button appends older pages
+  // via nextCursor until it comes back null.
+  const historyQuery = useInfiniteQuery({
     queryKey: ['browser', 'history'],
-    queryFn: () =>
-      fetchAllKeysetPages((cursor) =>
-        api.history.list.query(cursor ? { cursor, limit: 200 } : { limit: 200 }),
-      ),
+    queryFn: ({ pageParam }) =>
+      api.history.list.query({ limit: 200, cursor: pageParam ?? undefined }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled,
   });
-  const bookmarksQuery = useQuery({
+  const bookmarksQuery = useInfiniteQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: () => api.bookmarks.list.query(),
+    queryFn: ({ pageParam }) => api.bookmarks.list.query({ cursor: pageParam ?? undefined }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled,
   });
-  const downloadsQuery = useQuery({
+  const downloadsQuery = useInfiniteQuery({
     queryKey: ['browser', 'downloads'],
-    queryFn: () =>
-      fetchAllKeysetPages((cursor) => api.downloads.list.query(cursor ? { cursor } : undefined)),
+    queryFn: ({ pageParam }) => api.downloads.list.query({ cursor: pageParam ?? undefined }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled,
   });
   const sessionQuery = useQuery({
@@ -210,9 +215,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
     enabled: enabled && restoreSession && !isPrivate,
   });
 
-  const history = historyQuery.data ?? [];
-  const bookmarks = bookmarksQuery.data ?? [];
-  const downloads = downloadsQuery.data ?? [];
+  const history = historyQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const bookmarks = bookmarksQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const downloads = downloadsQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const isBookmarked = bookmarks.some((bookmark) => bookmark.url === url);
   const permissions = resolveSitePermissions(permissionOverrides, url);
   const changePermission = useCallback(
@@ -861,6 +866,12 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onRemoveDownload={(id) =>
               void api.downloads.remove.mutate({ id }).then(() => invalidate('downloads'))
             }
+            hasMoreHistory={historyQuery.hasNextPage}
+            onLoadMoreHistory={() => void historyQuery.fetchNextPage()}
+            hasMoreBookmarks={bookmarksQuery.hasNextPage}
+            onLoadMoreBookmarks={() => void bookmarksQuery.fetchNextPage()}
+            hasMoreDownloads={downloadsQuery.hasNextPage}
+            onLoadMoreDownloads={() => void downloadsQuery.fetchNextPage()}
             onClearHistory={() => {
               if (confirmDestructiveEnabled()) setClearHistoryConfirm(true);
               else void api.history.clear.mutate().then(() => invalidate('history'));

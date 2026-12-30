@@ -352,11 +352,12 @@ export function useIllustratorState() {
     redoRef.current = [];
   };
 
+  // Keyset list (§22): walk every page, same query key.
   const listQuery = useQuery({
     queryKey: trpc.illustrator.list.queryKey(),
     queryFn: () =>
       fetchAllIllustratorPages((cursor) =>
-        client.illustrator.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+        client.illustrator.list.query({ limit: 500, ...(cursor ? { cursor } : {}) }),
       ),
     retry: false,
   });

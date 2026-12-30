@@ -25,7 +25,7 @@ export const videoPlaylistItems = appSchema.table(
     // Expand phase (row 9): parent-derived workspace, stamped from the
     // playlist by trigger; composite FKs ride the NOT NULL flip.
     workspaceId: parentWorkspaceIdColumn(),
-    // Fractional order key (database.md §1, migration 0058): text
+    // Fractional order key (database.md §1, migration 0065): text
     // midpoint keys (`../order-key.ts`) so insert/move mints one
     // key between neighbours instead of renumbering the list.
     orderKey: text('order_key').notNull(),

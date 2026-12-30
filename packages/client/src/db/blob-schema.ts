@@ -94,7 +94,7 @@ export const mediaDerivatives = appSchema.table(
   'media_derivatives',
   {
     id: uuidv7PrimaryKey(),
-    // Real FK since migration 0059 (database.md §1): purging a node
+    // Real FK since migration 0066 (database.md §1): purging a node
     // cascades its derivatives; orphan rows (regenerable bytes)
     // were deleted in the migration before the FK landed.
     nodeId: uuid('node_id')

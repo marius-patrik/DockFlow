@@ -67,7 +67,10 @@ export const browserBookmarks = appSchema.table(
   },
   (table) => [
     uniqueIndex('browser_bookmarks_uuid_id_idx').on(table.uuidId),
-    index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder),
+    // Trailing id desc makes the (sort_order asc, id desc)
+    // keyset page (§22) an index-ordered scan with the
+    // tie-break included, in the order the list already used.
+    index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder, table.id.desc()),
   ],
 );
 
@@ -93,7 +96,9 @@ export const browserDownloads = appSchema.table(
   },
   (table) => [
     uniqueIndex('browser_downloads_uuid_id_idx').on(table.uuidId),
-    index('browser_downloads_user_idx').on(table.userId, table.createdAt),
+    // Trailing id makes the (created_at, id) keyset page (§22)
+    // an index-ordered scan with the tie-break included.
+    index('browser_downloads_user_idx').on(table.userId, table.createdAt, table.id),
     check(
       'browser_downloads_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

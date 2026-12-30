@@ -2,13 +2,13 @@ import { AUTH_TABLES, SYSTEM_TABLES } from '@dockflow/client/db/namespaces';
 import type { RlsRoleNames } from './rls-enforcement-sql';
 
 /**
- * Postgres namespaces (database.md §1, migration 0057): `app`
+ * Postgres namespaces (database.md §1, migration 0064): `app`
  * (tenant/product), `auth` (identity/credentials) and `system`
  * (audit/outbox/jobs/search/idempotency/MCP tokens) as privilege
  * boundaries; nothing app-owned stays in `public`.
  * `dockflow_private` keeps the SECURITY DEFINER RLS helpers.
  *
- * Idempotent convergence, run by migration 0057 verbatim and by
+ * Idempotent convergence, run by migration 0064 verbatim and by
  * `db:push` before the push (so a push against a pre-namespace
  * database moves its tables first instead of creating empty
  * duplicates in the new schemas) and after it (grants for tables

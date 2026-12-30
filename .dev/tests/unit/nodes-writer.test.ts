@@ -4,7 +4,6 @@ import {
   planNodeIdentity,
   removeNodeIdentity,
   syncNodeIdentity,
-  trashedNodeSourceIds,
   trashNodeIdentity,
 } from '../../../packages/server/src/nodes-writer';
 
@@ -120,27 +119,6 @@ describe('nodes writer execution (#298)', () => {
     expect(id).toBe(legacyNodeId('u1', 'sheet', 42));
     expect(calls.values).toMatchObject({ id, kind: 'sheet', name: 'Budget', deletedAt: now });
     expect(calls.conflict).toMatchObject({ set: { name: 'Budget', updatedAt: now } });
-  });
-
-  test('trashed source ids map node rows back to kind source ids', async () => {
-    const trashedId = legacyNodeId('u1', 'diagram', 7);
-    const db = {
-      select: () => ({
-        from: () => ({
-          where: () => Promise.resolve([{ id: trashedId }]),
-        }),
-      }),
-    };
-    expect(
-      await trashedNodeSourceIds(db as never, {
-        ownerId: 'u1',
-        kind: 'diagram',
-        sourceIds: [7, 8],
-      }),
-    ).toEqual(new Set([7]));
-    expect(
-      await trashedNodeSourceIds(db as never, { ownerId: 'u1', kind: 'diagram', sourceIds: [] }),
-    ).toEqual(new Set());
   });
 
   test('remove deletes by deterministic id and reports the outcome', async () => {

@@ -136,7 +136,7 @@ if (import.meta.main) {
       // checked-in migration.
       const { RLS_HELPERS_SQL } = await import('../../packages/server/src/db/rls-helpers');
       await pool.query(RLS_HELPERS_SQL);
-      // Namespaces (migration 0057) converge BEFORE the push: a
+      // Namespaces (migration 0064) converge BEFORE the push: a
       // pre-namespace database moves its public tables into
       // app/auth/system first, so drizzle-kit diffs against the
       // moved tables instead of creating empty duplicates.
@@ -174,7 +174,7 @@ if (import.meta.main) {
           '../../packages/server/src/db/workspace-backfill-sql'
         );
         // A registry table the push has not created yet (e.g.
-        // media_assets on a pre-0059 database) cannot take its stamp
+        // media_assets on a pre-0066 database) cannot take its stamp
         // trigger or backfill update; scope both builders to the
         // tables that exist — post-push convergence runs them whole.
         const existing = new Set(
@@ -242,7 +242,7 @@ if (import.meta.main) {
              and column_name = 'sender_id') as has_sender_id`,
       );
       // Playlist fractional-order contract (database.md §1,
-      // migration 0058): a database still carrying integer
+      // migration 0065): a database still carrying integer
       // `position` runs the contract statements before the push, or
       // drizzle-kit prompts for a rename decision over the
       // drop+add column pair. Fresh/contracted databases skip.
@@ -294,6 +294,12 @@ if (import.meta.main) {
         '../../packages/server/src/db/workspace-backfill-sql'
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
+      // Creator-list trashed anti-join (§22, migration 0051):
+      // the SQL twin of legacyNodeId must exist before the
+      // lists query it; idempotent create-or-replace.
+      const { LEGACY_NODE_ID_SQL } = await import(
+        '../../packages/server/src/db/legacy-node-id-sql'
+      );
       // Tenant-table RLS policies (rows 9/47) converge on the push
       // path too: drizzle-kit does not model them, migration 0040
       // carries the same SQL for production. Idempotent.
@@ -312,7 +318,7 @@ if (import.meta.main) {
       const { CONVERSATION_PARTICIPANT_BACKFILL_SQL, NODE_SHARING_RLS_SQL } = await import(
         '../../packages/server/src/db/node-sharing-rls-sql'
       );
-      // Node comments/tags (migration 0060): RLS converges the same
+      // Node comments/tags (migration 0067): RLS converges the same
       // way; idempotent.
       const { NODE_COMMENTS_TAGS_RLS_SQL } = await import(
         '../../packages/server/src/db/node-comments-tags-rls-sql'
@@ -328,6 +334,7 @@ if (import.meta.main) {
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
+      await pool.query(LEGACY_NODE_ID_SQL);
       await pool.query(TENANT_RLS_SQL);
       await pool.query(AUDIT_OUTBOX_RLS_SQL);
       await pool.query(SHARE_RLS_SQL);
@@ -351,7 +358,7 @@ if (import.meta.main) {
       await pool.query(SEARCH_EMBEDDING_HNSW_SQL);
       await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(NODE_COMMENTS_TAGS_RLS_SQL);
-      // Media assets (migration 0059): trigger + backfill converge
+      // Media assets (migration 0066): trigger + backfill converge
       // on the push path too; idempotent.
       const { MEDIA_ASSET_BACKFILL_SQL, MEDIA_ASSET_SQL } = await import(
         '../../packages/server/src/db/media-asset-sql'

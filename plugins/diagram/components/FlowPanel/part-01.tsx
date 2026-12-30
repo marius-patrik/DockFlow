@@ -235,6 +235,8 @@ export function FlowPanel() {
     };
   }, [mode, VisualEditor]);
 
+  // Keyset list (§22): the import dedupe below needs every
+  // diagram, so walk all pages under the same query key.
   const serverList = useQuery({
     queryKey: diagramsApi.listQueryKey,
     queryFn: () => diagramsApi.list(),

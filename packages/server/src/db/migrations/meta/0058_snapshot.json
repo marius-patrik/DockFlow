@@ -2,9 +2,9 @@
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "system.audit_events": {
+    "public.audit_events": {
       "name": "audit_events",
-      "schema": "system",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -191,8 +191,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "audit_events_workspace_id_workspaces_id_fk": {
           "name": "audit_events_workspace_id_workspaces_id_fk",
@@ -205,8 +204,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -228,9 +226,9 @@
       },
       "isRLSEnabled": false
     },
-    "system.outbox_deliveries": {
+    "public.outbox_deliveries": {
       "name": "outbox_deliveries",
-      "schema": "system",
+      "schema": "",
       "columns": {
         "event_id": {
           "name": "event_id",
@@ -314,8 +312,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "system"
+          "onUpdate": "no action"
         },
         "outbox_deliveries_workspace_id_workspaces_id_fk": {
           "name": "outbox_deliveries_workspace_id_workspaces_id_fk",
@@ -328,8 +325,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -351,9 +347,9 @@
       },
       "isRLSEnabled": false
     },
-    "system.outbox_events": {
+    "public.outbox_events": {
       "name": "outbox_events",
-      "schema": "system",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -578,8 +574,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "outbox_events_workspace_id_workspaces_id_fk": {
           "name": "outbox_events_workspace_id_workspaces_id_fk",
@@ -592,8 +587,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -631,9 +625,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.blobs": {
+    "public.blobs": {
       "name": "blobs",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "sha256": {
           "name": "sha256",
@@ -700,9 +694,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.file_versions": {
+    "public.file_versions": {
       "name": "file_versions",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -840,8 +834,7 @@
             "sha256"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "file_versions_created_by_user_id_fk": {
           "name": "file_versions_created_by_user_id_fk",
@@ -854,8 +847,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -873,9 +865,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.media_derivatives": {
+    "public.media_derivatives": {
       "name": "media_derivatives",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -1012,8 +1004,7 @@
             "sha256"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1039,9 +1030,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.browser_bookmarks": {
+    "public.browser_bookmarks": {
       "name": "browser_bookmarks",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -1124,6 +1115,12 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
             }
           ],
           "isUnique": false,
@@ -1159,8 +1156,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1169,9 +1165,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.browser_downloads": {
+    "public.browser_downloads": {
       "name": "browser_downloads",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -1263,6 +1259,12 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -1298,8 +1300,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1321,9 +1322,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.browser_history": {
+    "public.browser_history": {
       "name": "browser_history",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -1461,8 +1462,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1476,9 +1476,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.browser_sessions": {
+    "public.browser_sessions": {
       "name": "browser_sessions",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -1528,8 +1528,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1547,9 +1546,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.clipboard_items": {
+    "public.clipboard_items": {
       "name": "clipboard_items",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -1755,8 +1754,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1774,9 +1772,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.doc_snapshots": {
+    "public.doc_snapshots": {
       "name": "doc_snapshots",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -1913,8 +1911,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_snapshots_workspace_id_workspaces_id_fk": {
           "name": "doc_snapshots_workspace_id_workspaces_id_fk",
@@ -1927,8 +1924,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_snapshots_created_by_user_id_fk": {
           "name": "doc_snapshots_created_by_user_id_fk",
@@ -1941,8 +1937,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1968,9 +1963,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.doc_updates": {
+    "public.doc_updates": {
       "name": "doc_updates",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -2130,8 +2125,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_updates_workspace_id_workspaces_id_fk": {
           "name": "doc_updates_workspace_id_workspaces_id_fk",
@@ -2144,8 +2138,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_updates_actor_id_user_id_fk": {
           "name": "doc_updates_actor_id_user_id_fk",
@@ -2158,8 +2151,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2177,9 +2169,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.doc_versions": {
+    "public.doc_versions": {
       "name": "doc_versions",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -2317,8 +2309,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_versions_workspace_id_workspaces_id_fk": {
           "name": "doc_versions_workspace_id_workspaces_id_fk",
@@ -2331,8 +2322,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_versions_blob_sha_blobs_sha256_fk": {
           "name": "doc_versions_blob_sha_blobs_sha256_fk",
@@ -2345,8 +2335,7 @@
             "sha256"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "doc_versions_created_by_user_id_fk": {
           "name": "doc_versions_created_by_user_id_fk",
@@ -2359,8 +2348,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2378,9 +2366,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.document_states": {
+    "public.document_states": {
       "name": "document_states",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -2539,8 +2527,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "document_states_workspace_id_workspaces_id_fk": {
           "name": "document_states_workspace_id_workspaces_id_fk",
@@ -2553,8 +2540,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2577,9 +2563,9 @@
       },
       "isRLSEnabled": false
     },
-    "auth.github_connections": {
+    "public.github_connections": {
       "name": "github_connections",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -2659,8 +2645,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2669,9 +2654,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "system.idempotency_keys": {
+    "public.idempotency_keys": {
       "name": "idempotency_keys",
-      "schema": "system",
+      "schema": "",
       "columns": {
         "workspace_id": {
           "name": "workspace_id",
@@ -2761,8 +2746,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2813,9 +2797,9 @@
       },
       "isRLSEnabled": false
     },
-    "system.jobs": {
+    "public.jobs": {
       "name": "jobs",
-      "schema": "system",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -3058,8 +3042,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "jobs_user_id_user_id_fk": {
           "name": "jobs_user_id_user_id_fk",
@@ -3072,8 +3055,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3119,9 +3101,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.keychain_items": {
+    "public.keychain_items": {
       "name": "keychain_items",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -3305,8 +3287,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "keychain_items_user_id_user_id_fk": {
           "name": "keychain_items_user_id_user_id_fk",
@@ -3319,8 +3300,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3346,9 +3326,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.keychain_shares": {
+    "public.keychain_shares": {
       "name": "keychain_shares",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -3487,8 +3467,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "keychain_shares_item_id_keychain_items_id_fk": {
           "name": "keychain_shares_item_id_keychain_items_id_fk",
@@ -3501,8 +3480,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3524,9 +3502,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.keychain_vaults": {
+    "public.keychain_vaults": {
       "name": "keychain_vaults",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -3605,8 +3583,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3632,9 +3609,9 @@
       },
       "isRLSEnabled": false
     },
-    "system.mcp_tokens": {
+    "public.mcp_tokens": {
       "name": "mcp_tokens",
-      "schema": "system",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -3791,8 +3768,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "mcp_tokens_workspace_id_workspaces_id_fk": {
           "name": "mcp_tokens_workspace_id_workspaces_id_fk",
@@ -3805,8 +3781,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "mcp_tokens_oauth_grant_id_oauth_grants_id_fk": {
           "name": "mcp_tokens_oauth_grant_id_oauth_grants_id_fk",
@@ -3819,8 +3794,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3846,9 +3820,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.nodes": {
+    "public.nodes": {
       "name": "nodes",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -4108,8 +4082,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "nodes_workspace_id_workspaces_id_fk": {
           "name": "nodes_workspace_id_workspaces_id_fk",
@@ -4122,8 +4095,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "nodes_parent_id_nodes_id_fk": {
           "name": "nodes_parent_id_nodes_id_fk",
@@ -4136,8 +4108,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4160,9 +4131,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.pdf_annotations": {
+    "public.pdf_annotations": {
       "name": "pdf_annotations",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -4299,8 +4270,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4322,7 +4292,7 @@
       },
       "isRLSEnabled": false
     },
-    "system.search_chunks": {
+    "public.search_chunks": {
       "indexes": {
         "search_chunks_workspace_idx": {
           "name": "search_chunks_workspace_idx",
@@ -4426,7 +4396,7 @@
         }
       },
       "uniqueConstraints": {},
-      "schema": "system",
+      "schema": "",
       "policies": {},
       "checkConstraints": {
         "search_chunks_chunk_index_nonnegative": {
@@ -4459,8 +4429,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "search_chunks_workspace_id_workspaces_id_fk": {
           "name": "search_chunks_workspace_id_workspaces_id_fk",
@@ -4473,8 +4442,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "search_chunks_node_id_nodes_id_fk": {
           "name": "search_chunks_node_id_nodes_id_fk",
@@ -4487,8 +4455,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4593,9 +4560,9 @@
       },
       "name": "search_chunks"
     },
-    "app.chat_messages": {
+    "public.chat_messages": {
       "name": "chat_messages",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -4760,8 +4727,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "chat_messages_workspace_id_workspaces_id_fk": {
           "name": "chat_messages_workspace_id_workspaces_id_fk",
@@ -4774,8 +4740,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "chat_messages_sender_id_user_id_fk": {
           "name": "chat_messages_sender_id_user_id_fk",
@@ -4788,8 +4753,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4811,9 +4775,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.blender_scenes": {
+    "public.blender_scenes": {
       "name": "blender_scenes",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -4945,8 +4909,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "blender_scenes_workspace_id_workspaces_id_fk": {
           "name": "blender_scenes_workspace_id_workspaces_id_fk",
@@ -4959,8 +4922,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4979,9 +4941,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.cad_designs": {
+    "public.cad_designs": {
       "name": "cad_designs",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -5113,8 +5075,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "cad_designs_workspace_id_workspaces_id_fk": {
           "name": "cad_designs_workspace_id_workspaces_id_fk",
@@ -5127,8 +5088,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5147,9 +5107,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.conversations": {
+    "public.conversations": {
       "name": "conversations",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -5349,8 +5309,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "conversations_workspace_id_workspaces_id_fk": {
           "name": "conversations_workspace_id_workspaces_id_fk",
@@ -5363,8 +5322,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5383,9 +5341,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.db_connections": {
+    "public.db_connections": {
       "name": "db_connections",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -5547,8 +5505,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "db_connections_workspace_id_workspaces_id_fk": {
           "name": "db_connections_workspace_id_workspaces_id_fk",
@@ -5561,8 +5518,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5577,7 +5533,7 @@
       },
       "isRLSEnabled": false
     },
-    "app.db_export_schedules": {
+    "public.db_export_schedules": {
       "indexes": {
         "db_export_schedules_workspace_idx": {
           "name": "db_export_schedules_workspace_idx",
@@ -5671,7 +5627,7 @@
         }
       },
       "uniqueConstraints": {},
-      "schema": "app",
+      "schema": "",
       "policies": {},
       "checkConstraints": {
         "db_export_schedules_format": {
@@ -5700,8 +5656,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "db_export_schedules_workspace_id_workspaces_id_fk": {
           "name": "db_export_schedules_workspace_id_workspaces_id_fk",
@@ -5714,8 +5669,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "db_export_schedules_connection_id_db_connections_id_fk": {
           "name": "db_export_schedules_connection_id_db_connections_id_fk",
@@ -5728,8 +5682,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "db_export_schedules_last_blob_sha_blobs_sha256_fk": {
           "name": "db_export_schedules_last_blob_sha_blobs_sha256_fk",
@@ -5742,8 +5695,7 @@
             "sha256"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5851,9 +5803,9 @@
       },
       "name": "db_export_schedules"
     },
-    "app.diagrams": {
+    "public.diagrams": {
       "name": "diagrams",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -5978,8 +5930,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "diagrams_workspace_id_workspaces_id_fk": {
           "name": "diagrams_workspace_id_workspaces_id_fk",
@@ -5992,8 +5943,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6004,9 +5954,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.host_capability_grants": {
+    "public.host_capability_grants": {
       "name": "host_capability_grants",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -6116,8 +6066,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "host_capability_grants_granted_by_user_id_fk": {
           "name": "host_capability_grants_granted_by_user_id_fk",
@@ -6130,8 +6079,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6153,9 +6101,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.illustrator_documents": {
+    "public.illustrator_documents": {
       "name": "illustrator_documents",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -6287,8 +6235,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "illustrator_documents_workspace_id_workspaces_id_fk": {
           "name": "illustrator_documents_workspace_id_workspaces_id_fk",
@@ -6301,8 +6248,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6321,9 +6267,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.layouts": {
+    "public.layouts": {
       "name": "layouts",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -6401,8 +6347,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "layouts_workspace_id_workspaces_id_fk": {
           "name": "layouts_workspace_id_workspaces_id_fk",
@@ -6415,8 +6360,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6439,9 +6383,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_acquisitions": {
+    "public.music_acquisitions": {
       "name": "music_acquisitions",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -6607,8 +6551,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_acquisitions_workspace_id_workspaces_id_fk": {
           "name": "music_acquisitions_workspace_id_workspaces_id_fk",
@@ -6621,8 +6564,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6641,9 +6583,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_blocks": {
+    "public.music_blocks": {
       "name": "music_blocks",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -6742,8 +6684,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_blocks_blocked_user_id_user_id_fk": {
           "name": "music_blocks_blocked_user_id_user_id_fk",
@@ -6756,8 +6697,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6766,9 +6706,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.music_follows": {
+    "public.music_follows": {
       "name": "music_follows",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -6867,8 +6807,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_follows_followee_id_user_id_fk": {
           "name": "music_follows_followee_id_user_id_fk",
@@ -6881,8 +6820,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6891,9 +6829,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.music_history": {
+    "public.music_history": {
       "name": "music_history",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -7044,8 +6982,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_history_workspace_id_workspaces_id_fk": {
           "name": "music_history_workspace_id_workspaces_id_fk",
@@ -7058,8 +6995,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -7070,9 +7006,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_playlist_items": {
+    "public.music_playlist_items": {
       "name": "music_playlist_items",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "playlist_id": {
           "name": "playlist_id",
@@ -7093,9 +7029,9 @@
           "notNull": false,
           "default": "null"
         },
-        "order_key": {
-          "name": "order_key",
-          "type": "text",
+        "position": {
+          "name": "position",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -7164,27 +7100,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_playlist_items_playlist_order_key_idx": {
-          "name": "music_playlist_items_playlist_order_key_idx",
-          "columns": [
-            {
-              "expression": "playlist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "order_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -7199,8 +7114,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_playlist_items_track_id_music_tracks_id_fk": {
           "name": "music_playlist_items_track_id_music_tracks_id_fk",
@@ -7213,8 +7127,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_playlist_items_workspace_id_workspaces_id_fk": {
           "name": "music_playlist_items_workspace_id_workspaces_id_fk",
@@ -7227,32 +7140,31 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
-        "music_playlist_items_playlist_id_track_id_pk": {
-          "name": "music_playlist_items_playlist_id_track_id_pk",
+        "music_playlist_items_playlist_id_position_pk": {
+          "name": "music_playlist_items_playlist_id_position_pk",
           "columns": [
             "playlist_id",
-            "track_id"
+            "position"
           ]
         }
       },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "music_playlist_items_order_key_shape": {
-          "name": "music_playlist_items_order_key_shape",
-          "value": "\"music_playlist_items\".\"order_key\" ~ '^[0-9a-z]+$' and right(\"music_playlist_items\".\"order_key\", 1) <> '0' and length(\"music_playlist_items\".\"order_key\") <= 64"
+        "music_playlist_items_position_nonneg": {
+          "name": "music_playlist_items_position_nonneg",
+          "value": "\"music_playlist_items\".\"position\" >= 0"
         }
       },
       "isRLSEnabled": false
     },
-    "app.music_playlists": {
+    "public.music_playlists": {
       "name": "music_playlists",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -7448,8 +7360,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_playlists_workspace_id_workspaces_id_fk": {
           "name": "music_playlists_workspace_id_workspaces_id_fk",
@@ -7462,8 +7373,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -7494,9 +7404,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_podcast_bookmarks": {
+    "public.music_podcast_bookmarks": {
       "name": "music_podcast_bookmarks",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -7631,8 +7541,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_podcast_bookmarks_episode_id_music_podcast_episodes_id_fk": {
           "name": "music_podcast_bookmarks_episode_id_music_podcast_episodes_id_fk",
@@ -7645,8 +7554,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_podcast_bookmarks_workspace_id_workspaces_id_fk": {
           "name": "music_podcast_bookmarks_workspace_id_workspaces_id_fk",
@@ -7659,8 +7567,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -7669,9 +7576,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.music_podcast_episodes": {
+    "public.music_podcast_episodes": {
       "name": "music_podcast_episodes",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -7882,8 +7789,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_podcast_episodes_user_id_user_id_fk": {
           "name": "music_podcast_episodes_user_id_user_id_fk",
@@ -7896,8 +7802,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_podcast_episodes_workspace_id_workspaces_id_fk": {
           "name": "music_podcast_episodes_workspace_id_workspaces_id_fk",
@@ -7910,8 +7815,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -7926,9 +7830,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_podcasts": {
+    "public.music_podcasts": {
       "name": "music_podcasts",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -8081,8 +7985,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_podcasts_workspace_id_workspaces_id_fk": {
           "name": "music_podcasts_workspace_id_workspaces_id_fk",
@@ -8095,8 +7998,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8107,9 +8009,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_queue": {
+    "public.music_queue": {
       "name": "music_queue",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -8209,8 +8111,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_queue_workspace_id_workspaces_id_fk": {
           "name": "music_queue_workspace_id_workspaces_id_fk",
@@ -8223,8 +8124,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8243,9 +8143,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_reports": {
+    "public.music_reports": {
       "name": "music_reports",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -8366,8 +8266,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_reports_share_id_music_shares_id_fk": {
           "name": "music_reports_share_id_music_shares_id_fk",
@@ -8380,8 +8279,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_reports_comment_id_music_share_comments_id_fk": {
           "name": "music_reports_comment_id_music_share_comments_id_fk",
@@ -8394,8 +8292,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8409,9 +8306,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_share_comments": {
+    "public.music_share_comments": {
       "name": "music_share_comments",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -8523,8 +8420,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_share_comments_user_id_user_id_fk": {
           "name": "music_share_comments_user_id_user_id_fk",
@@ -8537,8 +8433,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8547,9 +8442,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.music_share_likes": {
+    "public.music_share_likes": {
       "name": "music_share_likes",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -8648,8 +8543,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_share_likes_user_id_user_id_fk": {
           "name": "music_share_likes_user_id_user_id_fk",
@@ -8662,8 +8556,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8672,9 +8565,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.music_shares": {
+    "public.music_shares": {
       "name": "music_shares",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -8853,8 +8746,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8888,9 +8780,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_social_profiles": {
+    "public.music_social_profiles": {
       "name": "music_social_profiles",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -8954,8 +8846,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -8964,9 +8855,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.music_stations": {
+    "public.music_stations": {
       "name": "music_stations",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -9189,8 +9080,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_stations_workspace_id_workspaces_id_fk": {
           "name": "music_stations_workspace_id_workspaces_id_fk",
@@ -9203,8 +9093,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -9223,9 +9112,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.music_tracks": {
+    "public.music_tracks": {
       "name": "music_tracks",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -9648,8 +9537,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "music_tracks_workspace_id_workspaces_id_fk": {
           "name": "music_tracks_workspace_id_workspaces_id_fk",
@@ -9662,8 +9550,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "music_tracks_blob_sha_blobs_sha256_fk": {
           "name": "music_tracks_blob_sha_blobs_sha256_fk",
@@ -9676,8 +9563,7 @@
             "sha256"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -9724,9 +9610,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.plugin_scope_state": {
+    "public.plugin_scope_state": {
       "name": "plugin_scope_state",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -9820,8 +9706,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -9847,9 +9732,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.presentations": {
+    "public.presentations": {
       "name": "presentations",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -9981,8 +9866,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "presentations_workspace_id_workspaces_id_fk": {
           "name": "presentations_workspace_id_workspaces_id_fk",
@@ -9995,8 +9879,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10015,9 +9898,9 @@
       },
       "isRLSEnabled": false
     },
-    "auth.service_keys": {
+    "public.service_keys": {
       "name": "service_keys",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -10092,8 +9975,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10120,9 +10002,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.sheet_workbooks": {
+    "public.sheet_workbooks": {
       "name": "sheet_workbooks",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -10254,8 +10136,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "sheet_workbooks_workspace_id_workspaces_id_fk": {
           "name": "sheet_workbooks_workspace_id_workspaces_id_fk",
@@ -10268,8 +10149,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10288,9 +10168,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.ssh_hosts": {
+    "public.ssh_hosts": {
       "name": "ssh_hosts",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -10466,8 +10346,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "ssh_hosts_workspace_id_workspaces_id_fk": {
           "name": "ssh_hosts_workspace_id_workspaces_id_fk",
@@ -10480,8 +10359,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10500,9 +10378,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.user_active_host": {
+    "public.user_active_host": {
       "name": "user_active_host",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -10581,8 +10459,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "user_active_host_host_id_ssh_hosts_id_fk": {
           "name": "user_active_host_host_id_ssh_hosts_id_fk",
@@ -10595,8 +10472,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "user_active_host_workspace_id_workspaces_id_fk": {
           "name": "user_active_host_workspace_id_workspaces_id_fk",
@@ -10609,8 +10485,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10619,9 +10494,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.user_settings": {
+    "public.user_settings": {
       "name": "user_settings",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -10670,8 +10545,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10693,9 +10567,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.video_bookmarks": {
+    "public.video_bookmarks": {
       "name": "video_bookmarks",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -10820,8 +10694,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "video_bookmarks_workspace_id_workspaces_id_fk": {
           "name": "video_bookmarks_workspace_id_workspaces_id_fk",
@@ -10834,8 +10707,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -10846,9 +10718,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.video_library_items": {
+    "public.video_library_items": {
       "name": "video_library_items",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -11160,8 +11032,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "video_library_items_workspace_id_workspaces_id_fk": {
           "name": "video_library_items_workspace_id_workspaces_id_fk",
@@ -11174,8 +11045,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "video_library_items_blob_sha_blobs_sha256_fk": {
           "name": "video_library_items_blob_sha_blobs_sha256_fk",
@@ -11188,8 +11058,7 @@
             "sha256"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -11220,9 +11089,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.video_playlist_items": {
+    "public.video_playlist_items": {
       "name": "video_playlist_items",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "playlist_id": {
           "name": "playlist_id",
@@ -11243,9 +11112,9 @@
           "notNull": false,
           "default": "null"
         },
-        "order_key": {
-          "name": "order_key",
-          "type": "text",
+        "position": {
+          "name": "position",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -11314,27 +11183,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "video_playlist_items_playlist_order_key_idx": {
-          "name": "video_playlist_items_playlist_order_key_idx",
-          "columns": [
-            {
-              "expression": "playlist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "order_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -11349,8 +11197,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "video_playlist_items_item_id_video_library_items_id_fk": {
           "name": "video_playlist_items_item_id_video_library_items_id_fk",
@@ -11363,8 +11210,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "video_playlist_items_workspace_id_workspaces_id_fk": {
           "name": "video_playlist_items_workspace_id_workspaces_id_fk",
@@ -11377,32 +11223,31 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
-        "video_playlist_items_playlist_id_item_id_pk": {
-          "name": "video_playlist_items_playlist_id_item_id_pk",
+        "video_playlist_items_playlist_id_position_pk": {
+          "name": "video_playlist_items_playlist_id_position_pk",
           "columns": [
             "playlist_id",
-            "item_id"
+            "position"
           ]
         }
       },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "video_playlist_items_order_key_shape": {
-          "name": "video_playlist_items_order_key_shape",
-          "value": "\"video_playlist_items\".\"order_key\" ~ '^[0-9a-z]+$' and right(\"video_playlist_items\".\"order_key\", 1) <> '0' and length(\"video_playlist_items\".\"order_key\") <= 64"
+        "video_playlist_items_position_nonneg": {
+          "name": "video_playlist_items_position_nonneg",
+          "value": "\"video_playlist_items\".\"position\" >= 0"
         }
       },
       "isRLSEnabled": false
     },
-    "app.video_playlists": {
+    "public.video_playlists": {
       "name": "video_playlists",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -11557,8 +11402,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "video_playlists_workspace_id_workspaces_id_fk": {
           "name": "video_playlists_workspace_id_workspaces_id_fk",
@@ -11571,8 +11415,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -11595,9 +11438,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.workspace_invites": {
+    "public.workspace_invites": {
       "name": "workspace_invites",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -11779,8 +11622,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "workspace_invites_created_by_user_id_fk": {
           "name": "workspace_invites_created_by_user_id_fk",
@@ -11793,8 +11635,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "workspace_invites_accepted_by_user_id_fk": {
           "name": "workspace_invites_accepted_by_user_id_fk",
@@ -11807,8 +11648,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -11864,9 +11704,9 @@
       },
       "isRLSEnabled": true
     },
-    "app.workspace_members": {
+    "public.workspace_members": {
       "name": "workspace_members",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "workspace_id": {
           "name": "workspace_id",
@@ -11924,8 +11764,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "workspace_members_user_id_user_id_fk": {
           "name": "workspace_members_user_id_user_id_fk",
@@ -11938,8 +11777,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -11990,9 +11828,9 @@
       },
       "isRLSEnabled": true
     },
-    "app.workspaces": {
+    "public.workspaces": {
       "name": "workspaces",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12105,8 +11943,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12162,9 +11999,9 @@
       },
       "isRLSEnabled": true
     },
-    "auth.account": {
+    "public.account": {
       "name": "account",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12275,8 +12112,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12285,9 +12121,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "auth.passkey": {
+    "public.passkey": {
       "name": "passkey",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12400,8 +12236,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12410,9 +12245,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "auth.session": {
+    "public.session": {
       "name": "session",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12493,8 +12328,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12511,9 +12345,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "auth.two_factor": {
+    "public.two_factor": {
       "name": "two_factor",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12604,8 +12438,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12614,9 +12447,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "auth.user": {
+    "public.user": {
       "name": "user",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12722,9 +12555,9 @@
       },
       "isRLSEnabled": false
     },
-    "auth.verification": {
+    "public.verification": {
       "name": "verification",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -12789,9 +12622,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "app.node_shares": {
+    "public.node_shares": {
       "name": "node_shares",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -13002,8 +12835,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "node_shares_workspace_id_workspaces_id_fk": {
           "name": "node_shares_workspace_id_workspaces_id_fk",
@@ -13016,8 +12848,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "node_shares_subject_user_id_user_id_fk": {
           "name": "node_shares_subject_user_id_user_id_fk",
@@ -13030,8 +12861,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "node_shares_subject_workspace_id_workspaces_id_fk": {
           "name": "node_shares_subject_workspace_id_workspaces_id_fk",
@@ -13044,8 +12874,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "node_shares_granted_by_user_id_fk": {
           "name": "node_shares_granted_by_user_id_fk",
@@ -13058,8 +12887,7 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -13081,9 +12909,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.share_links": {
+    "public.share_links": {
       "name": "share_links",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -13257,8 +13085,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "share_links_workspace_id_workspaces_id_fk": {
           "name": "share_links_workspace_id_workspaces_id_fk",
@@ -13271,8 +13098,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "share_links_created_by_user_id_fk": {
           "name": "share_links_created_by_user_id_fk",
@@ -13285,8 +13111,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -13308,9 +13133,9 @@
       },
       "isRLSEnabled": false
     },
-    "app.conversation_participants": {
+    "public.conversation_participants": {
       "name": "conversation_participants",
-      "schema": "app",
+      "schema": "",
       "columns": {
         "conversation_id": {
           "name": "conversation_id",
@@ -13422,8 +13247,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         },
         "conversation_participants_user_id_user_id_fk": {
           "name": "conversation_participants_user_id_user_id_fk",
@@ -13436,8 +13260,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "conversation_participants_workspace_id_workspaces_id_fk": {
           "name": "conversation_participants_workspace_id_workspaces_id_fk",
@@ -13450,8 +13273,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -13477,9 +13299,9 @@
       },
       "isRLSEnabled": false
     },
-    "auth.oauth_clients": {
+    "public.oauth_clients": {
       "name": "oauth_clients",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -13522,9 +13344,9 @@
         }
       }
     },
-    "auth.oauth_grants": {
+    "public.oauth_grants": {
       "name": "oauth_grants",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -13647,8 +13469,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "oauth_grants_client_id_oauth_clients_id_fk": {
           "name": "oauth_grants_client_id_oauth_clients_id_fk",
@@ -13661,8 +13482,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "oauth_grants_workspace_id_workspaces_id_fk": {
           "name": "oauth_grants_workspace_id_workspaces_id_fk",
@@ -13675,8 +13495,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -13692,9 +13511,9 @@
         }
       }
     },
-    "auth.oauth_authorization_codes": {
+    "public.oauth_authorization_codes": {
       "name": "oauth_authorization_codes",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -13838,8 +13657,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "oauth_authorization_codes_client_id_oauth_clients_id_fk": {
           "name": "oauth_authorization_codes_client_id_oauth_clients_id_fk",
@@ -13852,8 +13670,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "oauth_authorization_codes_workspace_id_workspaces_id_fk": {
           "name": "oauth_authorization_codes_workspace_id_workspaces_id_fk",
@@ -13866,8 +13683,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -13887,9 +13703,9 @@
         }
       }
     },
-    "auth.oauth_refresh_tokens": {
+    "public.oauth_refresh_tokens": {
       "name": "oauth_refresh_tokens",
-      "schema": "auth",
+      "schema": "",
       "columns": {
         "id": {
           "name": "id",
@@ -14006,8 +13822,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "auth"
+          "onUpdate": "no action"
         },
         "oauth_refresh_tokens_workspace_id_workspaces_id_fk": {
           "name": "oauth_refresh_tokens_workspace_id_workspaces_id_fk",
@@ -14020,8 +13835,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action",
-          "schemaTo": "app"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -14039,17 +13853,7 @@
     }
   },
   "enums": {},
-  "schemas": {
-    "app": {
-      "name": "app"
-    },
-    "auth": {
-      "name": "auth"
-    },
-    "system": {
-      "name": "system"
-    }
-  },
+  "schemas": {},
   "sequences": {},
   "roles": {},
   "policies": {},
@@ -14059,6 +13863,6 @@
     "schemas": {},
     "tables": {}
   },
-  "id": "82a8364a-f975-4f9e-b045-16a409c037e8",
-  "prevId": "4010cc5f-c094-48ed-b7fc-abc059895db4"
+  "id": "61743ffc-2e34-4707-b068-74c3cad8922c",
+  "prevId": "70616151-a903-471e-9c49-8a2fa3d0d1b8"
 }

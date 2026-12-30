@@ -40,7 +40,8 @@ export const dbConnections = appSchema.table(
   (table) => [
     uniqueIndex('db_connections_uuid_id_idx').on(table.uuidId),
     index('db_connections_workspace_idx').on(table.workspaceId, table.userId),
-    index('db_connections_user_idx').on(table.userId),
+    // Keyset list order (database.md §22): (name, id) asc per user.
+    index('db_connections_user_idx').on(table.userId, table.name, table.id),
     check('db_connections_engine', sql`${table.engine} in ('postgres', 'mysql', 'sqlite')`),
   ],
 );

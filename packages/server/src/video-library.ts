@@ -612,6 +612,14 @@ export const videoLibraryProcedures = {
       if (row) await syncVideoPlaylistItems(db as never, row.id, itemIds);
       return row;
     }),
+  /**
+   * Keyset-paged in `(position_sec, id)` asc (database.md
+   * §22): the position order this list already used, id
+   * breaking equal-position ties. Owner + file filters and
+   * the tuple resume are in the SQL WHERE before the
+   * `limit + 1` probe; bookmark rows are hard-deleted, so
+   * no deleted filter applies. Row shape is unchanged.
+   */
   bookmarks: protectedProcedure
     .input(
       z.object({

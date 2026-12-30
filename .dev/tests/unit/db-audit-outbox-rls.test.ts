@@ -68,7 +68,7 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
   });
 
   test('migration 0040 carries the builder SQL verbatim and journals cleanly', () => {
-    // Namespaces (0057) moved these tables to system; historical
+    // Namespaces (0064) moved these tables to system; historical
     // 0041 carries the public-qualified form.
     expect(
       migration.split(

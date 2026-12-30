@@ -54,7 +54,7 @@ import { requireKeysetCursor } from './require-keyset-cursor';
  * CAD `openLink` shape. Effective share role inherits down the
  * subtree (`node-sharing.ts`).
  *
- * Comments/tags (database.md §1, migration 0060): `node_comments`,
+ * Comments/tags (database.md §1, migration 0067): `node_comments`,
  * `tags` and `node_tags` FK to `nodes.id`; every procedure below
  * resolves the single permission check (`node-access.ts` — owner,
  * workspace membership and share role, strongest wins) before

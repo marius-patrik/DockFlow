@@ -8,7 +8,7 @@ import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { workspaceIdColumn } from './workspace-id-column';
 
 /**
- * Unified media asset (database.md §1, migration 0059): the one row
+ * Unified media asset (database.md §1, migration 0066): the one row
  * music and video both point at for stream metadata — duration,
  * codec/container, dimensions, sample rate/channels, bitrate — as a
  * `nodes` subtype (`node_id` PK/FK CASCADE, kind `media`), so

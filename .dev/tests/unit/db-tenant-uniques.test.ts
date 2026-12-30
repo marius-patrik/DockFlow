@@ -30,7 +30,7 @@ import {
  * children gained `workspace_id` in the row 9 expand phase and
  * `outbox_deliveries` in migration 0033 (ADR-0039) and the
  * participants/sharing tables (migration 0052) and node comments/tags
- * tables (migration 0060) were born carrying it,
+ * tables (migration 0067) were born carrying it,
  * so no candidate is blocked: 26 composite-ready, 2 composite-ready-system-nullable,
  * 3 missing-fk.
  */

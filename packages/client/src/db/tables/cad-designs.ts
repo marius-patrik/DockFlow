@@ -27,7 +27,8 @@ export const cadDesigns = appSchema.table(
   (table) => [
     uniqueIndex('cad_designs_uuid_id_idx').on(table.uuidId),
     index('cad_designs_workspace_idx').on(table.workspaceId, table.userId),
-    index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),
     schemaVersionCheck('cad_designs', table.schemaVersion),
     jsonbSizeCheck('cad_designs', table.document, 'document'),
   ],

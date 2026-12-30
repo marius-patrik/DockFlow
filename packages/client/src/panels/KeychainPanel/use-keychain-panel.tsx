@@ -13,7 +13,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import {
   createVault,
   decryptItemPayload,
@@ -95,9 +95,7 @@ export function useKeychainPanel() {
     try {
       const [vaultRecord, itemRecords] = await Promise.all([
         client.keychain.vault.get.query(),
-        fetchAllKeysetPages((cursor) =>
-          client.keychain.items.list.query(cursor ? { cursor } : undefined),
-        ),
+        fetchAllKeysetItems((cursor) => client.keychain.items.list.query({ cursor })),
       ]);
       useVaultStore.getState().setVault(vaultRecord);
       useVaultStore.getState().setRecords(itemRecords);

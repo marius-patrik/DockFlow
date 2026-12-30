@@ -25,7 +25,13 @@ export const presentations = appSchema.table(
   (table) => [
     uniqueIndex('presentations_uuid_id_idx').on(table.uuidId),
     index('presentations_workspace_idx').on(table.workspaceId, table.userId),
-    index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22);
+    // pinned-first sorts on the deck JSON ahead of it.
+    index('presentations_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('presentations', table.schemaVersion),
     jsonbSizeCheck('presentations', table.deck, 'document'),
   ],

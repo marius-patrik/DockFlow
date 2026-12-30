@@ -21,9 +21,9 @@ import { planPlaylistMove } from '../../../packages/server/src/playlist-order/pl
 
 /**
  * DB rows 14–16 (database.md §1): Postgres namespaces as privilege
- * boundaries (migration 0057), fractional playlist order keys
- * (0058), unified media_assets + derivatives node FK + HLS
- * producer (0059). Unique live sibling names landed in 0051.
+ * boundaries (migration 0064), fractional playlist order keys
+ * (0065), unified media_assets + derivatives node FK + HLS
+ * producer (0066). Unique live sibling names landed in 0051.
  */
 const root = path.join(import.meta.dir, '..', '..', '..');
 
@@ -61,13 +61,13 @@ describe('namespaces (row 14)', () => {
     );
   });
 
-  test('migration 0057 is verbatim namespaceSql with contract marker', () => {
-    const migration = readMigration('0057_postgres-namespaces');
+  test('migration 0064 is verbatim namespaceSql with contract marker', () => {
+    const migration = readMigration('0064_postgres-namespaces');
     expect(migration).toContain('-- contract:');
-    // Registry gains (node_comments/tags/node_tags in 0060) ship as a
+    // Registry gains (node_comments/tags/node_tags in 0067) ship as a
     // forward migration carrying the current namespaceSql verbatim;
-    // 0057 itself is applied history and never edited.
-    expect(readMigration('0060_node-comments-tags')).toContain(
+    // 0064 itself is applied history and never edited.
+    expect(readMigration('0067_node-comments-tags')).toContain(
       namespaceSql(DEFAULT_RLS_ROLE_NAMES).trim(),
     );
     expect(migration).toContain('revoke all on schema auth from public');
@@ -131,8 +131,8 @@ describe('fractional order keys (row 15)', () => {
     expect(planPlaylistMove(items, 1, null)?.orderedIds).toEqual([2, 3, 4, 1]);
   });
 
-  test('migration 0058 backfills keys, swaps PKs and drops position', () => {
-    const migration = readMigration('0058_playlist-fractional-order-keys');
+  test('migration 0065 backfills keys, swaps PKs and drops position', () => {
+    const migration = readMigration('0065_playlist-fractional-order-keys');
     expect(migration).toContain('-- contract:');
     expect(migration).toContain('ADD COLUMN IF NOT EXISTS "order_key" text');
     expect(migration).toContain('PRIMARY KEY ("playlist_id", "track_id")');
@@ -144,8 +144,8 @@ describe('fractional order keys (row 15)', () => {
 });
 
 describe('media assets (row 16)', () => {
-  test('migration 0059 creates media_assets, links, FK and verbatim trigger SQL', () => {
-    const migration = readMigration('0059_media-assets');
+  test('migration 0066 creates media_assets, links, FK and verbatim trigger SQL', () => {
+    const migration = readMigration('0066_media-assets');
     expect(migration).toContain('CREATE TABLE "media_assets"');
     expect(migration).toContain('"media_asset_node_id" uuid');
     expect(migration).toContain('media_derivatives_node_id_nodes_id_fk');
@@ -154,16 +154,16 @@ describe('media assets (row 16)', () => {
     expect(migration).toContain(TENANT_RLS_SQL.trim());
   });
 
-  test('journal registers 0057–0060 in order', () => {
+  test('journal registers 0064–0067 in order', () => {
     const journal = JSON.parse(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     ) as { entries: { tag: string }[] };
     const tags = journal.entries.map((e) => e.tag);
     expect(tags.slice(-4)).toEqual([
-      '0057_postgres-namespaces',
-      '0058_playlist-fractional-order-keys',
-      '0059_media-assets',
-      '0060_node-comments-tags',
+      '0064_postgres-namespaces',
+      '0065_playlist-fractional-order-keys',
+      '0066_media-assets',
+      '0067_node-comments-tags',
     ]);
   });
 

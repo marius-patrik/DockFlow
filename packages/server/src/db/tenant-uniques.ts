@@ -981,7 +981,7 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
-  // --- composite-ready: media assets, migration 0059 (4) ---
+  // --- composite-ready: media assets, migration 0066 (4) ---
   {
     child: 'media_assets',
     column: 'node_id',
@@ -1018,7 +1018,7 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'set null',
     reason: READY,
   },
-  // --- composite-ready: node comments/tags, migration 0060 (4) ---
+  // --- composite-ready: node comments/tags, migration 0067 (4) ---
   {
     child: 'node_comments',
     column: 'node_id',

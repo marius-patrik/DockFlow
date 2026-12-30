@@ -163,7 +163,7 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
         .split('\n')
         .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
         .join('\n')
-        // Namespaces (0057) qualified app tables and widened the
+        // Namespaces (0064) qualified app tables and widened the
         // pinned search_path; 0019 carries the public-era form.
         .replaceAll('app.workspaces', 'public.workspaces')
         .replaceAll('app.workspace_members', 'public.workspace_members')

@@ -26,7 +26,12 @@ export const sheetWorkbooks = appSchema.table(
   (table) => [
     uniqueIndex('sheet_workbooks_uuid_id_idx').on(table.uuidId),
     index('sheet_workbooks_workspace_idx').on(table.workspaceId, table.userId),
-    index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('sheet_workbooks_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
     jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),
   ],

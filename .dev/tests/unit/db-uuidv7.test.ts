@@ -465,7 +465,7 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
       statements.map((statement) =>
         statement
           .replace(/;$/, '')
-          // Namespaces (migration 0057) widened the mint function's
+          // Namespaces (migration 0064) widened the mint function's
           // search_path; the historical migration carries the old pin.
           .replace(
             'SET search_path = app, auth, system, public, pg_temp',

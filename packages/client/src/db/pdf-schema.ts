@@ -54,7 +54,13 @@ export const pdfAnnotations = appSchema.table(
   },
   (table) => [
     uniqueIndex('pdf_annotations_uuid_id_idx').on(table.uuidId),
-    index('pdf_annotations_user_file_idx').on(table.userId, table.fileKey),
+    index('pdf_annotations_user_file_idx').on(
+      table.userId,
+      table.fileKey,
+      table.page,
+      table.createdAt,
+      table.id,
+    ),
     check('pdf_annotations_type', sql`${table.type} in ('highlight', 'note')`),
     schemaVersionCheck('pdf_annotations', table.schemaVersion),
     jsonbSizeCheck('pdf_annotations', table.rects, 'auxiliary'),

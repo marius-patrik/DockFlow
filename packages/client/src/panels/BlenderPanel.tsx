@@ -47,14 +47,13 @@ import {
   parseBlenderWorkspaceLayout,
 } from '@/lib/blender/workspace-layout-settings';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import {
   BLENDER_LAYOUT_SETTINGS_KEY,
   BLENDER_WORKSPACE_LAYOUT_KEY,
 } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
 import { BlenderSceneProperties } from './BlenderSceneProperties';
@@ -142,12 +141,11 @@ export function BlenderPanel() {
   const saveTimer = useRef<number | null>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
 
+  // Keyset list (§22): walk every page, same query key.
   const list = useQuery({
     queryKey: trpc.blender.list.queryKey(),
     queryFn: () =>
-      fetchAllBlenderPages((cursor) =>
-        client.blender.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
-      ),
+      fetchAllKeysetItems((cursor) => client.blender.list.query({ limit: 500, cursor })),
     enabled: !!session,
   });
   const create = useMutation(trpc.blender.create.mutationOptions());

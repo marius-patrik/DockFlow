@@ -9,13 +9,19 @@ import {
 
 const root = new URL('../../../', import.meta.url);
 
-describe('mutation testing adapter (PLAN row 17)', () => {
+describe('mutation testing adapter (ADR-0038)', () => {
   test('absent dependency reports the exact approval ask, no fake score', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
     expect(status.requiredPackages).toEqual(['@stryker-mutator/core']);
-    expect(status.detail).toContain('dependency approval needed');
+    expect(status.detail).toContain('@stryker-mutator/core is missing');
     expect(status.detail).toContain('no mutation score is claimed');
+  });
+
+  test('root package.json carries the approved Stryker dependency', async () => {
+    const packageJson = await Bun.file(new URL('package.json', root)).json();
+    expect(packageJson.devDependencies?.['@stryker-mutator/core']).toBeDefined();
+    expect(mutationTestingStatus(packageJson).installed).toBe(true);
   });
 
   test('installed dependency reports ready to run', () => {
@@ -54,7 +60,7 @@ describe('mutation testing adapter (PLAN row 17)', () => {
 
   test('test command runs exactly the scoped test files, all present', async () => {
     expect(mutationConfig().commandRunner.command).toBe(
-      `bun test ${MUTATION_TEST_FILES.join(' ')}`,
+      `bun test --bail=1 ${MUTATION_TEST_FILES.join(' ')}`,
     );
     for (const file of MUTATION_TEST_FILES) {
       expect(await Bun.file(new URL(file, root)).exists()).toBe(true);

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { fetchAllBrowserBookmarks } from '@/lib/browser-bookmarks/fetch-all-browser-bookmarks';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type ImportedBookmark,
@@ -87,7 +88,9 @@ export function ImportMigrateCard() {
       }
       let existingUrls = new Set<string>();
       if (session) {
-        const existing = await client.browser.bookmarks.list.query();
+        const existing = await fetchAllBrowserBookmarks((cursor) =>
+          client.browser.bookmarks.list.query({ cursor, limit: 500 }),
+        );
         existingUrls = new Set(existing.map((entry) => entry.url));
       }
       const plan = planBookmarkImport(entries, existingUrls);
@@ -132,7 +135,9 @@ export function ImportMigrateCard() {
         };
       } else {
         if (!session) return;
-        const existing = await client.browser.bookmarks.list.query();
+        const existing = await fetchAllBrowserBookmarks((cursor) =>
+          client.browser.bookmarks.list.query({ cursor, limit: 500 }),
+        );
         const existingIds = new Set(existing.map((entry) => entry.id));
         const createdIds: number[] = [];
         for (let i = 0; i < preview.fresh.length; i += 10) {

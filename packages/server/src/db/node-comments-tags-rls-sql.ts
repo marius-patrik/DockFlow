@@ -1,5 +1,5 @@
 /**
- * RLS for the §1 node comments/tags tables (migration 0060):
+ * RLS for the §1 node comments/tags tables (migration 0067):
  * `node_comments`, `tags`, `node_tags`. Each carries
  * `workspace_id NOT NULL` from birth, so the tenant shape applies
  * directly — workspace members administer the rows — with the narrow
@@ -16,7 +16,7 @@
  *
  * Expand phase like the tenant policies: ENABLE without FORCE, the
  * owner connection bypasses until the host role flip, any non-owner
- * NOBYPASSRLS role is bound immediately. Applied by migration 0060
+ * NOBYPASSRLS role is bound immediately. Applied by migration 0067
  * for production and by `db:push` after drizzle-kit. Idempotent:
  * drop-if-exists then create, table-guarded.
  */

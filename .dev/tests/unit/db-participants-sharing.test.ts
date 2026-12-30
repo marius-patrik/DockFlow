@@ -136,7 +136,7 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
     // The RLS block rides the migration verbatim as one DO-block
     // statement, normalised exactly (position-independent: later
     // trigger/privilege statements follow it).
-    // Namespaces (migration 0057) moved these tables to app; the
+    // Namespaces (migration 0064) moved these tables to app; the
     // historical 0052 migration carries the public-qualified form.
     const historicalRlsSql = NODE_SHARING_RLS_SQL.replace(
       /app\.(conversation_participants|node_shares|share_links)/g,

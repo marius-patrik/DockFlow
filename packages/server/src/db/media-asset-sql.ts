@@ -1,5 +1,5 @@
 /**
- * Unified media assets (database.md §1, migration 0059): every
+ * Unified media assets (database.md §1, migration 0066): every
  * `music_tracks` / `video_library_items` row points at a
  * `media_assets` node subtype carrying duration/codec/dimensions/
  * sample-rate metadata. A trigger is the general mechanism — all
@@ -12,7 +12,7 @@
  *   columns, then link `media_asset_node_id` back.
  * - AFTER UPDATE of the metadata columns: sync the asset row.
  * - `MEDIA_ASSET_BACKFILL_SQL` runs the same ensure function over
- *   pre-existing rows (migration 0059 + `db:push` convergence).
+ *   pre-existing rows (migration 0066 + `db:push` convergence).
  *
  * Idempotent throughout: ensure is a no-op for linked rows, triggers
  * drop+create. Runs as SECURITY DEFINER in `dockflow_private` so
@@ -154,7 +154,7 @@ create trigger video_library_items_media_asset
   for each row execute function dockflow_private.sync_media_asset();
 `;
 
-/** Backfill every unlinked track/item (migration 0059, db:push). */
+/** Backfill every unlinked track/item (migration 0066, db:push). */
 export const MEDIA_ASSET_BACKFILL_SQL = `
 do $$
 declare

@@ -2,13 +2,13 @@ import { pgSchema } from 'drizzle-orm/pg-core';
 
 /**
  * Postgres namespaces as privilege boundaries (database.md §1,
- * migration 0057): every table lives in exactly one of `app`
+ * migration 0064): every table lives in exactly one of `app`
  * (tenant/product data), `auth` (identity + credentials, Better Auth
  * tables and service keys) or `system` (audit/outbox/jobs/search/
  * idempotency/MCP tokens). Nothing app-owned stays in `public`;
  * `dockflow_private` keeps the SECURITY DEFINER RLS helpers.
  *
- * The boundary is enforced by grants (migration 0057 +
+ * The boundary is enforced by grants (migration 0064 +
  * `packages/server/src/db/namespace-sql.ts`): PUBLIC gets no CREATE
  * anywhere and no USAGE on `auth`/`system`; the panel role gets
  * USAGE on `app` only, so raw panel SQL cannot even name an auth or
