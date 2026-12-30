@@ -100,7 +100,17 @@ zen-mode/omnibar-visibility members; session, the files/git/lsp
 server API, shell navigation, app-store file state and file icons
 reach the panel through a typed code-host registry the client
 registers before the panel loads, and the server files/git/lsp
-procedures stay server-side. Issue #319.
+procedures stay server-side; browser tranche (2026-12-30) moved the
+Browser panel, browser components and browser engine/url/permissions
+functions into `plugins/browser` (`@dockflow/plugin-browser`,
+manifest id `browser`) importing `@dockflow/lib/...` directly, with
+its shell closure (alert-dialog/progress/switch ui primitives,
+account-mirror removal, fetch-all-keyset-pages, microcopy
+personality, prompt text/store) moved into `packages/lib` behind
+shims; session, the server browser API, shell navigation and the
+app-store selected-file state reach the panel through a typed
+browser-host registry the client registers before the panel loads,
+and the server browser procedures stay server-side. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

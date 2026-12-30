@@ -10,8 +10,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
-import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
+import { respondToCredentialsRequest, sendBrowserCommand } from '@dockflow/plugin-browser/functions/browser-bridge';
+import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@dockflow/plugin-browser/functions/browser-frame-registry';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   buildFillPayload,

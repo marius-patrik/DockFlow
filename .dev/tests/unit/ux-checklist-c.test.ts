@@ -3,7 +3,7 @@ import { typedConfirmationMatches } from '@/lib/confirm/typed-confirmation-match
 import { createLongPressRecognizer } from '@/lib/long-press/create-long-press-recognizer';
 import { clearNotifications, getNotifications, recordNotification } from '@/lib/notifications';
 import { sumLayoutShift } from '@/lib/perf/sum-layout-shift';
-import { resolveProgressDisplay } from '@/lib/progress/resolve-progress-display';
+import { resolveProgressDisplay } from '@dockflow/lib/progress/resolve-progress-display';
 import { signOutGuard } from '@/lib/session/sign-out-guard';
 
 describe('UX §10 performance measurement', () => {

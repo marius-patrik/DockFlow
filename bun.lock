@@ -60,6 +60,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-browser": "workspace:*",
         "@dockflow/plugin-code": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
@@ -184,6 +185,7 @@
         "@better-auth/passkey": "1.7.32",
         "@dockflow/client": "workspace:*",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-browser": "workspace:*",
         "@dockflow/plugin-code": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
@@ -220,6 +222,18 @@
       },
       "devDependencies": {
         "@types/qrcode": "^1.5.6",
+      },
+    },
+    "plugins/browser": {
+      "name": "@dockflow/plugin-browser",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@tanstack/react-query": "^5.108.10",
+        "i18next": "^27.2.17",
+        "lucide-animated": "^1.0.5",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
       },
     },
     "plugins/code": {
@@ -482,6 +496,8 @@
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
 
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
+
+    "@dockflow/plugin-browser": ["@dockflow/plugin-browser@workspace:plugins/browser"],
 
     "@dockflow/plugin-code": ["@dockflow/plugin-code@workspace:plugins/code"],
 

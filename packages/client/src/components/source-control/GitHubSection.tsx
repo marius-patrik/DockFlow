@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { openBrowserTab } from '@/lib/browser-engine';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';

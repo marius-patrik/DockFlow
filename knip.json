@@ -136,7 +136,13 @@
         "src/git-blame/*.ts",
         "src/icon-pack/*.ts",
         "src/scroll/*.ts",
-        "src/components/AppSearchInput.tsx"
+        "src/components/AppSearchInput.tsx",
+        "src/fetch-all-keyset-pages.ts",
+        "src/progress/*.ts",
+        "src/prompt/*.ts",
+        "src/components/ui/alert-dialog.tsx",
+        "src/components/ui/progress.tsx",
+        "src/components/ui/switch.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -174,6 +180,10 @@
     },
     "plugins/code": {
       "entry": ["components/EditorPanel.tsx", "components/ProblemsPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/browser": {
+      "entry": ["components/BrowserPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

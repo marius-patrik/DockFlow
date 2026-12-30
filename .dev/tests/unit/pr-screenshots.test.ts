@@ -64,7 +64,7 @@ describe('PR screenshot surface planning', () => {
       'plugins/diagram/components/FlowPanel.tsx',
       'packages/client/src/panels/DatabasePanel.tsx',
       'packages/client/src/panels/ChatPanel.tsx',
-      'packages/client/src/panels/BrowserPanel.tsx',
+      'plugins/browser/components/BrowserPanel.tsx',
       'packages/client/src/panels/MusicPanel.tsx',
     ]);
     expect(plan.surfaces).toHaveLength(MAX_SURFACES);

@@ -34,7 +34,7 @@ import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';

@@ -470,6 +470,18 @@
     "./scroll/*": {
       "types": "./src/scroll/*.ts",
       "default": "./src/scroll/*.ts"
+    },
+    "./fetch-all-keyset-pages": {
+      "types": "./src/fetch-all-keyset-pages.ts",
+      "default": "./src/fetch-all-keyset-pages.ts"
+    },
+    "./progress/*": {
+      "types": "./src/progress/*.ts",
+      "default": "./src/progress/*.ts"
+    },
+    "./prompt/*": {
+      "types": "./src/prompt/*.ts",
+      "default": "./src/prompt/*.ts"
     }
   },
   "files": [

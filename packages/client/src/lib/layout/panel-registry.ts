@@ -124,7 +124,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   browser: {
     id: 'browser',
     titleKey: 'browser.title',
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPanel })),
     loadingLabel: 'Loading browser…',
   },
   keychain: {
@@ -258,7 +261,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
  * app in code mode (see .agents/notes/requirements/document-code-merge.md). */
 const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPagePanel })),
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
@@ -451,7 +457,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-diagram/components/FlowPanel'),
     ),
   document: () => import('@/panels/DocumentPanel'),
-  browser: () => import('@/panels/BrowserPanel'),
+  browser: () =>
+    import('@/store/register-browser-host').then(
+      () => import('@dockflow/plugin-browser/components/BrowserPanel'),
+    ),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),

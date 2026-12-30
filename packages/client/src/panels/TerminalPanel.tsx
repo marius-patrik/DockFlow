@@ -28,7 +28,7 @@ import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-ter
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
 import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
-import { openBrowserTab } from '@/lib/browser-engine';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
 import type { PanelId } from '@/lib/layout/panel-ids';

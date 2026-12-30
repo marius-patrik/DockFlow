@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';

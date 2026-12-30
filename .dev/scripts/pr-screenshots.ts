@@ -103,7 +103,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/panels/DatabasePanel', surfaces: ['database'] },
   { prefix: 'packages/client/src/panels/ChatPanel', surfaces: ['agent'] },
   { prefix: 'packages/client/src/panels/AgentPanel', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/panels/BrowserPanel', surfaces: ['browser'] },
+  { prefix: 'plugins/browser/components/BrowserPanel', surfaces: ['browser'] },
   { prefix: 'packages/client/src/panels/KeychainPanel', surfaces: ['keychain'] },
   { prefix: 'packages/client/src/panels/DocumentPanel', surfaces: ['document'] },
   { prefix: 'plugins/image/components/ImagePanel', surfaces: ['image'] },
