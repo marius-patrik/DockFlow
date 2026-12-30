@@ -1,6 +1,7 @@
+import { detectFormat, formatByExtension } from '@dockflow/client/lib/image-access-formats';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
-import { decodeExrToFloatTiff } from '../image-decoders';
+import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from '../image-decoders';
 import {
   depth16MasterTiff,
   encodedToolPixels,
@@ -17,6 +18,7 @@ import {
 import { decodeRadianceHdr } from '../image-exr-hdr';
 import { applyFilterRaw } from '../image-filters';
 import { floatTiff, floatTiffInfo, floatTiffPixels, srgbToLinear } from '../image-hdr';
+import { decodeLegacyFormat, isLegacyFormat } from '../image-legacy-formats';
 import type {
   AdjustmentParams,
   AdjustmentType,
@@ -28,8 +30,10 @@ import type {
 import { blankPng, newId } from './part-01';
 import type { Raw } from './part-02';
 import {
+  adjustmentSpatialRadius,
   applyAdjustmentPixel,
   blendPixelMode,
+  blurredLuminance,
   blurredSilhouette,
   clamp255,
   compositeOver,
@@ -94,7 +98,7 @@ function smartFilteredMasterRgba(
         `${width}x${height} — refusing to render smart filters from a desynced layer.`,
     );
   const original = encodedToolPixels(master.rgba);
-  let data = new Float32Array(original);
+  let data: Float32Array = new Float32Array(original);
   for (const filter of filters)
     data = applyFilterRaw(data, width, height, filter.filter, filter.params, null, filter.opacity);
   const rgba = linearFromToolPixels(data);
@@ -531,6 +535,18 @@ export async function compositeFloatLayers(
     const clip = layer.clipped ? clipBaseAlpha : undefined;
     const mask = await maskAlphaOf(layer, width, height);
     if (layer.kind === 'adjustment' && layer.adjustment) {
+      const spatialRadius = adjustmentSpatialRadius(layer.adjustment.type, layer.adjustment.params);
+      let localGray: Float32Array | undefined;
+      if (spatialRadius > 0) {
+        const plane = new Float32Array(width * height);
+        for (let p = 0, i = 0; i < out.length; i += 4, p++)
+          plane[p] =
+            (0.299 * linearToSrgbEncoded(out[i] ?? 0) +
+              0.587 * linearToSrgbEncoded(out[i + 1] ?? 0) +
+              0.114 * linearToSrgbEncoded(out[i + 2] ?? 0)) *
+            255;
+        localGray = blurredLuminance(plane, width, height, spatialRadius);
+      }
       for (let p = 0, i = 0; i < out.length; i += 4, p++) {
         if (!out[i + 3]) continue;
         let a = layer.opacity;
@@ -545,6 +561,7 @@ export async function compositeFloatLayers(
           encoded[1] ?? 0,
           encoded[2] ?? 0,
           true,
+          localGray?.[p],
         );
         for (let c = 0; c < 3; c++)
           out[i + c] = srgbToLinear(((encoded[c] ?? 0) * (1 - a) + (adjusted[c] ?? 0) * a) / 255);
@@ -594,6 +611,14 @@ export async function compositeRaw(doc: ImageDocument): Promise<Raw> {
       let mask: Raw | undefined;
       if (layer.maskPngBase64 && layer.maskEnabled !== false)
         mask = await rawPng(layer.maskPngBase64);
+      const spatialRadius = adjustmentSpatialRadius(layer.adjustment.type, layer.adjustment.params);
+      let localGray: Float32Array | undefined;
+      if (spatialRadius > 0) {
+        const plane = new Float32Array(doc.width * doc.height);
+        for (let p = 0, i = 0; i < out.data.length; i += 4, p++)
+          plane[p] = 0.299 * out.data[i]! + 0.587 * out.data[i + 1]! + 0.114 * out.data[i + 2]!;
+        localGray = blurredLuminance(plane, doc.width, doc.height, spatialRadius);
+      }
       for (let p = 0, i = 0; i < out.data.length; i += 4, p++) {
         if (!out.data[i + 3]) continue;
         let a = layer.opacity;
@@ -606,6 +631,8 @@ export async function compositeRaw(doc: ImageDocument): Promise<Raw> {
           out.data[i]!,
           out.data[i + 1]!,
           out.data[i + 2]!,
+          false,
+          localGray?.[p],
         );
         out.data[i] = clamp255(out.data[i]! * (1 - a) + r * a);
         out.data[i + 1] = clamp255(out.data[i + 1]! * (1 - a) + g * a);
@@ -866,6 +893,126 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
           opacity: 1,
           blendMode: 'normal',
           pngBase64: await blankPng(pixels.width, pixels.height),
+        },
+      ],
+    };
+  }
+  // Cineon/DPX/PCX/SGI/IFF open through the built-in legacy codecs:
+  // >8-bit, density, linear and HDR-transfer sources land as a
+  // float master at their depth, the rest as an 8-bit document.
+  const legacyFormat = detectFormat(buffer) ?? formatByExtension(name.split('.').pop() ?? '')?.id;
+  if (isLegacyFormat(legacyFormat)) {
+    const image = decodeLegacyFormat(legacyFormat, buffer);
+    const preview = await sharp(Buffer.from(image.data), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    return {
+      id: newId(),
+      name,
+      width: image.width,
+      height: image.height,
+      updatedAt: new Date().toISOString(),
+      ...(image.masterBitDepth ? { bitDepth: image.masterBitDepth } : {}),
+      layers: [
+        {
+          id: newId(),
+          name: 'Background',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: preview.toString('base64'),
+          ...(image.linear && image.masterBitDepth
+            ? {
+                floatTiffBase64: floatTiff(image.width, image.height, image.linear).toString(
+                  'base64',
+                ),
+                floatMasterBitDepth: image.masterBitDepth,
+              }
+            : {}),
+        },
+        {
+          id: newId(),
+          name: 'Layer 1',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(image.width, image.height),
+        },
+      ],
+    };
+  }
+  // HEIC/JXL/JPEG 2000/RAW open through the external decoders:
+  // the depth-carrying intermediate lands as a float master at
+  // its depth, the preview PNG is its clamped cache. A missing
+  // tool refuses by name instead of falling through to sharp.
+  const externalFormat =
+    detectFormat(buffer) ?? formatByExtension(name.split('.').pop() ?? '')?.id ?? null;
+  if (needsExternalDecoder(externalFormat)) {
+    const decoded = await decodeExternalImage(externalFormat, buffer);
+    const float = floatTiffInfo(decoded);
+    const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
+    const master = isFloat ? decoded : await depth16MasterTiff(decoded);
+    if (master) {
+      const pixels = floatTiffPixels(master);
+      if (!pixels)
+        throw new Error(`${name}: ${externalFormat.toUpperCase()} decode produced no master.`);
+      const masterBitDepth = isFloat ? (32 as const) : (16 as const);
+      return {
+        id: newId(),
+        name,
+        width: pixels.width,
+        height: pixels.height,
+        updatedAt: new Date().toISOString(),
+        bitDepth: masterBitDepth,
+        layers: [
+          {
+            id: newId(),
+            name: 'Background',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+            floatTiffBase64: master.toString('base64'),
+            floatMasterBitDepth: masterBitDepth,
+          },
+          {
+            id: newId(),
+            name: 'Layer 1',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await blankPng(pixels.width, pixels.height),
+          },
+        ],
+      };
+    }
+    const meta = await sharp(decoded).metadata();
+    const width = meta.width ?? 1;
+    const height = meta.height ?? 1;
+    return {
+      id: newId(),
+      name,
+      width,
+      height,
+      updatedAt: new Date().toISOString(),
+      layers: [
+        {
+          id: newId(),
+          name: 'Background',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: (await sharp(decoded).ensureAlpha().png().toBuffer()).toString('base64'),
+        },
+        {
+          id: newId(),
+          name: 'Layer 1',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(width, height),
         },
       ],
     };

@@ -31,6 +31,7 @@ export default {
     search: 'Search operators / menus / nodes',
     searchPlaceholder: 'extrude, principled, save…',
     favourites: 'Quick favourites',
+    restoreOnOpen: 'Restore layout on reopen',
     studioLights: 'studio lights',
   },
   blenderInput: {

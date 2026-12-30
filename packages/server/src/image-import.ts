@@ -39,6 +39,7 @@ import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from 
 import { depth16MasterTiff, type MasterBitDepth, previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels, renderFloatPlaced } from './image-hdr';
+import { decodeLegacyFormat, isLegacyFormat } from './image-legacy-formats';
 
 const run = promisify(execFile);
 const MAX_BYTES = 64 * 1024 * 1024;
@@ -150,6 +151,20 @@ export async function decodeImportSource(
     if (!pixels) throw new Error(`${name}: HDR decode produced no float master.`);
     png = Buffer.from(await previewPngBase64(pixels.rgba, pixels.width, pixels.height), 'base64');
     note = `${format === 'exr' ? 'OpenEXR' : 'Radiance HDR'} decoded server-side; HDR preserved as a linear float layer master.`;
+  } else if (isLegacyFormat(format)) {
+    // Cineon/DPX/PCX/SGI/IFF decode through the built-in legacy
+    // codecs; depth-carrying sources place with a float master.
+    const image = decodeLegacyFormat(format, buffer);
+    png = await sharp(Buffer.from(image.data), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    if (image.linear && image.masterBitDepth) {
+      floatMaster = floatTiff(image.width, image.height, image.linear);
+      masterBitDepth = image.masterBitDepth;
+    }
+    note = image.note;
   } else if (needsExternalDecoder(format)) {
     const decoded = await decodeExternalImage(format, buffer);
     png = await sharp(decoded).ensureAlpha().png().toBuffer();

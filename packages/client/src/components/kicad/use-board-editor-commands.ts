@@ -14,7 +14,7 @@ import type { BoardEditorState } from '@/components/kicad/use-board-editor-state
 import { drcReport } from '@/lib/kicad/board-drc';
 import { serializeStackup } from '@/lib/kicad/board-setup';
 import { formatMeasurement } from '@/lib/kicad/customisation';
-import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
+import { plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { useToolbarContributions } from '@/lib/toolbar';
 
 export function useBoardEditorCommands(state: BoardEditorState) {
@@ -37,6 +37,7 @@ export function useBoardEditorCommands(state: BoardEditorState) {
     flipSelected,
     deleteSelected,
     exportFile,
+    exportFabrication,
     downloadFiles,
     copper,
   } = state;
@@ -110,13 +111,13 @@ export function useBoardEditorCommands(state: BoardEditorState) {
           id: 'kicad.board-export',
           label: 'Export .kicad_pcb',
           icon: Download,
-          onSelect: exportFile,
+          onSelect: () => void exportFile(),
         },
         {
           id: 'kicad.output-fabrication',
           label: 'Fabrication outputs (Gerber + drill + position)',
           icon: Download,
-          onSelect: () => downloadFiles(fabricationBundle(board)),
+          onSelect: () => void exportFabrication(),
         },
         {
           id: 'kicad.output-drill',

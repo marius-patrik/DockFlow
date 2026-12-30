@@ -489,7 +489,7 @@ export function BoardEditor(props: BoardEditorProps) {
           <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
             Import
           </Button>
-          <Button size="sm" variant="outline" onClick={exportFile}>
+          <Button size="sm" variant="outline" onClick={() => void exportFile()}>
             Export .kicad_pcb
           </Button>
         </div>
