@@ -668,16 +668,18 @@ check(
   'slice 19 actions completion wired',
   await readSources([
     '../../packages/lib/src/github-actions.ts',
+    '../../packages/client/src/lib/aggregate-actions-usage.ts',
+    '../../plugins/forge/functions/validate-workflow-yaml.ts',
     '../../packages/server/src/github-actions-extra.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/workflow-file.tsx',
     '../../plugins/forge/components/github/actions.tsx',
     '../../plugins/forge/components/github/releases.tsx',
   ]).then(
-    ([lib, server, trpc, ui, actions, releases]) =>
+    ([lib, aggregate, validate, server, trpc, ui, actions, releases]) =>
       lib!.includes('STARTER_WORKFLOWS') &&
-      lib!.includes('aggregateActionsUsage') &&
-      lib!.includes('validateWorkflowYaml') &&
+      aggregate!.includes('aggregateActionsUsage') &&
+      validate!.includes('validateWorkflowYaml') &&
       server!.includes('githubWorkflowFile') &&
       server!.includes('githubSaveWorkflowFile') &&
       server!.includes('githubStarterWorkflows') &&

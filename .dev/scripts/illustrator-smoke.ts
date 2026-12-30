@@ -743,7 +743,7 @@ check(
 );
 check('pathfinder outline faces', pathfinder(c as never, 'outline', operands).length === 3);
 // --- Slice 4: Type ---------------------------------------------------------
-const { changeCase } = await import('../../packages/client/src/lib/change-case');
+const { changeCase } = await import('@dockflow/plugin-vector/functions/illustrator/change-case');
 const { smartPunctuation } = await import(
   '@dockflow/plugin-vector/functions/illustrator/smart-punctuation'
 );

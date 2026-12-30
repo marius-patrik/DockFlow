@@ -291,7 +291,7 @@ try {
     `select c.relname, c.relrowsecurity as rls, c.relforcerowsecurity as forced,
             (select count(*) from pg_policy p where p.polrelid = c.oid)::text as policies
        from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = 'app' and c.relname = any($1)`,
+      where n.nspname = 'system' and c.relname = any($1)`,
     [AUDIT_OUTBOX_RLS_TABLES],
   );
   check(
