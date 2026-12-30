@@ -127,7 +127,7 @@ describe('one version scheme across every manifest', () => {
   test('gate passes the committed tree and names every drifted manifest', () => {
     const committed = checkVersionManifests(repoRoot);
     expect(committed.problems).toEqual([]);
-    expect(committed.version).toBe(manifestVersions(repoRoot)['package.json']);
+    expect(committed.version).toBe(manifestVersions(repoRoot)['package.json'] ?? null);
 
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
     write(root, 'package.json', '{"name":"dockflow","version":"0.1.6115"}\n');

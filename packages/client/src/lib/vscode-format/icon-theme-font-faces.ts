@@ -35,8 +35,8 @@ export function iconThemeFontFaces(documents: unknown): IconThemeFontFace[] {
         const font = asRecord(raw);
         if (font && typeof font.id === 'string') {
           weights.set(font.id, {
-            weight: typeof font.weight === 'string' ? font.weight : undefined,
-            style: typeof font.style === 'string' ? font.style : undefined,
+            ...(typeof font.weight === 'string' ? { weight: font.weight } : {}),
+            ...(typeof font.style === 'string' ? { style: font.style } : {}),
           });
         }
       }
