@@ -86,7 +86,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   (`packages/client/src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win both shells.
 - **One global toolbar for every tab** (ADR-0026,
-  contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
+  contract `.agents/notes/requirements/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
@@ -194,7 +194,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   without being mobile-first, and no grayscale/no-purple palette is imposed.
   No page titles (`<h1>` in app surfaces), one shell sidebar. The user-visible
   name for chat is **Agent**.
-- Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
+- Motion/focus contract (`.agents/notes/requirements/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
@@ -279,7 +279,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   zero dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, app run
   in a container in CI), headless screenshot/DOM + flow tests
   (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
-  available. Contract: `.agents/notes/plans/test-floor.md`. Exit 1 on any
+  available. Contract: `.agents/notes/requirements/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:
   `.dev/tests/AGENTS.md`; script-local rules: `.dev/scripts/AGENTS.md`.
 - **Preflight before every push:** `bun run preflight` (changed-files
@@ -294,7 +294,12 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   once) across parallel docs/static-tests/build/headless jobs (`--shard=…`,
   headless `--require-headless`, Postgres/API/dev-server/Chrome only there)
   plus named Typecheck/Lint/Format/Dead code jobs running the identical
-  package scripts; the `Verify` aggregator needs all of them. Full CI runs
+  package scripts. The smoke suite runs exactly once in CI inside the
+  app image (`smoke-container` job, root `Dockerfile`); the build shard
+  only builds (host smokes run in a full local verify). The `Verify`
+  aggregator (`.dev/scripts/verify-aggregator.ts`, unit-tested) needs
+  every shard, named job and `smoke-container`, so a container smoke
+  failure fails Verify. Full CI runs
   on `dev`/`main` push, `workflow_dispatch`, promotion PRs to `main` and
   batch PRs (`agent/land-*`/`agent/batch-*` heads); per-slice PRs skip every
   job — local preflight + targeted tests prove the slice, the `dev` push
@@ -372,7 +377,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   no shared checkout). One agent = one slot/worktree/branch/port/schema.
   Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
-- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`), slices do not edit PLAN — integrator updates PLAN once per landed batch. Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Daemon parallel-forecasts conflicts, serial-merges clean tips, auto-biome-fixes the batch, held reasons lead with the first real error.
+- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`), slices do not edit PLAN — integrator updates PLAN once per landed batch. Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Daemon parallel-forecasts conflicts, serial-merges clean tips, auto-biome-fixes the batch, held reasons lead with the first real error; queued/held tips contained in a queued descendant stack absorb into it instead of claiming twice. A dead/wedged daemon (stale heartbeat) respawns via the watchdog in land-queue status and efficiency metrics, not only at post-commit enqueue. Red dev pauses non-fix landing at the first failed CI job and clears only on a green run on the head or a superseded red head whose replacement stays inconclusive (cancelled/no run) past grace; gh query failure re-queries and clears nothing. Migration-number collisions renumber mechanically at merge (`.dev/scripts/migration-renumber.ts`): the incoming block shifts after dev's last migration with journal, snapshots and tag references rewritten, never a manual renumber round.
 - **Integrator batch-merges locally, automated:** coordinators dispatch
   subagents; the land-queue daemon (`.dev/scripts/land-queue.ts`,
   `bun run land:queue`) is the single integrator for `dev` — post-commit

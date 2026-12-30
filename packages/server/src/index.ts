@@ -32,6 +32,8 @@ import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './h
 import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { userSshHome } from './hosts/user-ssh-dir';
 import { idempotencyBatchRefusal } from './idempotency-batch-refusal';
+import { builtInJobHandlers } from './jobs/built-in-job-handlers';
+import { startJobsWorker } from './jobs/start-jobs-worker';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
@@ -42,7 +44,7 @@ import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
 import { startServerPlugins } from './plugin-loader';
-import { resolveRequestId } from './request-id';
+import { resolveRequestId, withRequestIdHeader } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
@@ -184,6 +186,14 @@ try {
 } catch (error) {
   console.error('[outbox] relay failed to start:', error);
 }
+// Background jobs worker (database.md §15/§19): NOTIFY wake-up +
+// poll fallback, leased claims, built-in export/erasure/derivative
+// handlers. Invalid worker env is loud, never a silent guess.
+try {
+  startJobsWorker(builtInJobHandlers);
+} catch (error) {
+  console.error('[jobs] worker failed to start:', error);
+}
 // Plugin loader (Cordis plan D4): folder scan composes the index,
 // registers availability for plugins.state, enables server entries;
 // drop-in folder changes re-compose live. Failure logs, core serves.
@@ -193,7 +203,7 @@ void startServerPlugins(ROOT).catch((error: unknown) => {
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
-  // release on the network (.agents/notes/plans/release-assets.md).
+  // release on the network (.agents/notes/requirements/release-assets.md).
   hostname: serverConfig.host,
   port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
@@ -331,15 +341,21 @@ const server = Bun.serve<SocketData>({
 
     // Agent (LiteLLM gateway) — AI SDK UI message stream, session required.
     if (url.pathname === '/api/agent' && request.method === 'POST') {
+      const requestId = resolveRequestId(request.headers.get('x-request-id'));
       const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
-        return cors(Response.json({ error: 'unauthorized' }, { status: 401 }));
+        return cors(
+          withRequestIdHeader(Response.json({ error: 'unauthorized' }, { status: 401 }), requestId),
+        );
       }
       const capped = await capRequestBody(request, 32 * 1024 * 1024);
       return cors(
-        capped instanceof Response
-          ? capped
-          : await handleAgentRequest(capped, { session, headers: request.headers }),
+        withRequestIdHeader(
+          capped instanceof Response
+            ? capped
+            : await handleAgentRequest(capped, { session, headers: request.headers, requestId }),
+          requestId,
+        ),
       );
     }
 
@@ -428,43 +444,51 @@ const server = Bun.serve<SocketData>({
       // Largest legitimate payload: 48 MB base64 document/pdf upload.
       const capped = await capRequestBody(request, 64 * 1024 * 1024);
       if (capped instanceof Response) return cors(capped);
+      // One correlation id per request (database.md §21), shared by
+      // the error log line, the procedure context and the response
+      // header echo.
+      const requestId = resolveRequestId(capped.headers.get('x-request-id'));
       // One Idempotency-Key claims one mutation: a batched request
       // under one header is refused before any operation executes.
       const batchRefusal = idempotencyBatchRefusal(
         url.pathname,
         capped.headers.get('idempotency-key'),
       );
-      if (batchRefusal) return cors(Response.json({ error: batchRefusal }, { status: 400 }));
-      // One correlation id per request (database.md §21), shared by
-      // the error log line and the procedure context.
-      const requestId = resolveRequestId(capped.headers.get('x-request-id'));
+      if (batchRefusal) {
+        return cors(
+          withRequestIdHeader(Response.json({ error: batchRefusal }, { status: 400 }), requestId),
+        );
+      }
       return cors(
-        await fetchRequestHandler({
-          endpoint: '/api/trpc',
-          req: capped,
-          router: appRouter,
-          // Internal procedure errors are logged with their path: a
-          // silent 500 is undiagnosable from either side (client sees
-          // an unnamed failed resource, server log stays empty).
-          onError: ({ error, path, type }) => {
-            const line = trpcErrorLogLine({
-              code: error.code,
-              message: error.message,
-              path,
-              type,
+        withRequestIdHeader(
+          await fetchRequestHandler({
+            endpoint: '/api/trpc',
+            req: capped,
+            router: appRouter,
+            // Internal procedure errors are logged with their path: a
+            // silent 500 is undiagnosable from either side (client sees
+            // an unnamed failed resource, server log stays empty).
+            onError: ({ error, path, type }) => {
+              const line = trpcErrorLogLine({
+                code: error.code,
+                message: error.message,
+                path,
+                type,
+                requestId,
+              });
+              if (line) console.error(line);
+            },
+            createContext: async ({ req }) => ({
+              session: await getAuth().api.getSession({ headers: req.headers }),
+              headers: req.headers,
+              // One key per mutation request (database contracts §8);
+              // claimed generically in procedure.ts.
+              idempotencyKey: req.headers.get('idempotency-key'),
               requestId,
-            });
-            if (line) console.error(line);
-          },
-          createContext: async ({ req }) => ({
-            session: await getAuth().api.getSession({ headers: req.headers }),
-            headers: req.headers,
-            // One key per mutation request (database contracts §8);
-            // claimed generically in procedure.ts.
-            idempotencyKey: req.headers.get('idempotency-key'),
-            requestId,
+            }),
           }),
-        }),
+          requestId,
+        ),
       );
     }
 

@@ -793,7 +793,7 @@ export function BlenderPanel() {
             <div
               key={object.id}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm',
+                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-start text-sm',
                 object.id === selectedId
                   ? 'bg-accent text-accent-foreground'
                   : 'hover:bg-accent/50',
@@ -804,7 +804,7 @@ export function BlenderPanel() {
                 size="none"
                 type="button"
                 onClick={() => setSelectedId(object.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                className="flex min-w-0 flex-1 items-center gap-2 text-start"
               >
                 <span className="min-w-0 flex-1 truncate">{object.name}</span>
                 <span className="text-xs text-muted-foreground">{object.kind}</span>

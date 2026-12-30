@@ -2,7 +2,10 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { colourPolicyMode, resolveMismatch, workingSpace } from '@/lib/image-colour';
+import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
+
+type ProfileAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
 
 type Doc = RouterOutputs['image']['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
@@ -20,10 +23,24 @@ async function fileBase64(file: File): Promise<string> {
  * drag-drop / place embedded+linked with transform and PDF/SVG
  * rasterise options, load files into stack, clipboard paste with
  * profile policy, URL import, video frames to layers, placed-layer
- * Replace Contents, and verify-all probes. All decode/transform work
- * is server-side via image.* (auto-MCP); the client only sends bytes. */
+ * Replace Contents, and verify-all probes. Embedded profiles are
+ * honoured under the per-mode colour policy; a mismatch the policy
+ * asks about opens the profile dialog before placing/stacking.
+ * All decode/transform work is server-side via image.* (auto-MCP);
+ * the client only sends bytes. */
 export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const trpc = useTRPC();
+  const client = useTRPCClient();
+  const colourPolicy = useQuery(trpc.image.colourPolicy.queryOptions());
+  const saveColourPolicy = useMutation(trpc.image.saveColourPolicy.mutationOptions());
+  const [pendingProfile, setPendingProfile] = useState<{
+    kind: 'place' | 'stack' | 'replace';
+    files: File[];
+    layerId?: string | undefined;
+    profileName: string | null;
+    recognised: boolean;
+  } | null>(null);
+  const [rememberProfile, setRememberProfile] = useState(false);
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [linked, setLinked] = useState(false);
@@ -95,7 +112,42 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
     }),
   );
 
-  const placeFiles = async (files: File[]) => {
+  const profileDialogNeeded = async (
+    files: File[],
+  ): Promise<{ profileName: string | null; recognised: boolean } | null> => {
+    const policy = colourPolicy.data;
+    if (!policy) return null;
+    const target = doc.profile ?? 'srgb';
+    for (const file of files) {
+      const parsed = await client.image.parseProfile
+        .query({ base64: await fileBase64(file) })
+        .catch(() => null);
+      const profileName = parsed?.profile?.name ?? null;
+      if (!profileName) {
+        if (policy.askOnMissing) return { profileName: null, recognised: false };
+        continue;
+      }
+      if (parsed?.recognisedSpaceId === target) continue;
+      if (policy.exceptions[profileName] && policy.exceptions[profileName] !== 'ask') continue;
+      const resolved = resolveMismatch(
+        policy,
+        colourPolicyMode(parsed?.profile?.colourSpace),
+        profileName,
+        workingSpace(target).name,
+      );
+      if (resolved.needsDialog)
+        return { profileName, recognised: parsed?.recognisedSpaceId !== null };
+    }
+    return null;
+  };
+  const placeFiles = async (files: File[], profileAction?: ProfileAction) => {
+    if (!profileAction) {
+      const dialog = await profileDialogNeeded(files);
+      if (dialog) {
+        setPendingProfile({ kind: 'place', files, ...dialog });
+        return;
+      }
+    }
     for (const file of files) {
       place.mutate({
         id: doc.id,
@@ -109,8 +161,38 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
           page: Number(page) || 1,
           antiAlias,
         },
+        profileAction,
       });
     }
+  };
+  const stackFiles = async (files: File[], profileAction?: ProfileAction) => {
+    if (!profileAction) {
+      const dialog = await profileDialogNeeded(files);
+      if (dialog) {
+        setPendingProfile({ kind: 'stack', files, ...dialog });
+        return;
+      }
+    }
+    const loaded = await Promise.all(
+      files.map(async (file) => ({ name: file.name, dataBase64: await fileBase64(file) })),
+    );
+    stack.mutate({ files: loaded, profileAction, workingSpace: doc.profile ?? 'srgb' });
+  };
+  const replaceFile = async (layerId: string, file: File, profileAction?: ProfileAction) => {
+    if (!profileAction) {
+      const dialog = await profileDialogNeeded([file]);
+      if (dialog) {
+        setPendingProfile({ kind: 'replace', files: [file], layerId, ...dialog });
+        return;
+      }
+    }
+    replace.mutate({
+      id: doc.id,
+      layerId,
+      name: file.name,
+      dataBase64: await fileBase64(file),
+      profileAction,
+    });
   };
   const pasteFromClipboard = async () => {
     try {
@@ -260,15 +342,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
               className="text-xs"
               onChange={(e) => {
                 const files = [...(e.target.files ?? [])];
-                fireAndForget(
-                  'load image files into stack',
-                  Promise.all(
-                    files.map(async (file) => ({
-                      name: file.name,
-                      dataBase64: await fileBase64(file),
-                    })),
-                  ).then((loaded) => stack.mutate({ files: loaded })),
-                );
+                fireAndForget('load image files into stack', stackFiles(files));
               }}
             />
           </label>
@@ -319,6 +393,65 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
             Import URL
           </Button>
         </div>
+        {pendingProfile && (
+          <div className={rowCls} role="dialog" aria-label="Embedded profile mismatch">
+            <span>
+              {pendingProfile.profileName
+                ? `${pendingProfile.files[0]?.name ?? 'File'} embeds ${pendingProfile.profileName}; document space is ${doc.profile ?? 'srgb'}.`
+                : `${pendingProfile.files[0]?.name ?? 'File'} has no embedded profile; document space is ${doc.profile ?? 'srgb'}.`}
+            </span>
+            {(
+              [
+                ['use-embedded', 'Use embedded'],
+                ['convert', 'Convert to document'],
+                ['assign', 'Assign document'],
+                ['discard', 'Discard profile'],
+              ] as [ProfileAction, string][]
+            ).map(([action, label]) => (
+              <Button
+                key={action}
+                size="sm"
+                variant="outline"
+                disabled={
+                  (action === 'convert' && !pendingProfile.recognised) ||
+                  (!pendingProfile.profileName &&
+                    (action === 'convert' || action === 'use-embedded'))
+                }
+                onClick={() => {
+                  const pending = pendingProfile;
+                  if (rememberProfile && pending.profileName && colourPolicy.data)
+                    saveColourPolicy.mutate({
+                      policy: {
+                        ...colourPolicy.data,
+                        exceptions: {
+                          ...colourPolicy.data.exceptions,
+                          [pending.profileName]: action,
+                        },
+                      },
+                    });
+                  setPendingProfile(null);
+                  if (pending.kind === 'place') void placeFiles(pending.files, action);
+                  else if (pending.kind === 'stack') void stackFiles(pending.files, action);
+                  else if (pending.layerId && pending.files[0])
+                    void replaceFile(pending.layerId, pending.files[0], action);
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+            <label className={rowCls}>
+              <input
+                type="checkbox"
+                checked={rememberProfile}
+                onChange={(e) => setRememberProfile(e.target.checked)}
+              />
+              Remember for this profile
+            </label>
+            <Button size="sm" variant="outline" onClick={() => setPendingProfile(null)}>
+              Cancel
+            </Button>
+          </div>
+        )}
         <div className="text-xs font-medium">Placed smart objects ({placedLayers.length})</div>
         {placedLayers.map((layer) => (
           <div key={layer.id} className={rowCls}>
@@ -336,15 +469,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
                 className="text-xs"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file)
-                    void fileBase64(file).then((dataBase64) =>
-                      replace.mutate({
-                        id: doc.id,
-                        layerId: layer.id,
-                        name: file.name,
-                        dataBase64,
-                      }),
-                    );
+                  if (file) void replaceFile(layer.id, file);
                 }}
               />
             </label>

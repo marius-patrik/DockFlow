@@ -399,7 +399,7 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
             <div key={tutorial.id} className="text-xs">
               <span className="font-medium">{tutorial.title}</span>{' '}
               <span className="opacity-60">({tutorial.level})</span>
-              <ol className="ml-4 list-decimal opacity-80">
+              <ol className="ms-4 list-decimal opacity-80">
                 {tutorial.steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}

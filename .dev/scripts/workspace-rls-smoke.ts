@@ -531,9 +531,9 @@ try {
     [randomUUID(), emailD],
   );
   await pool.query(
-    `insert into idempotency_keys (actor_id, key, request_hash, status, response, expires_at)
-     values ($1, $2, $3, 'completed', '{}'::jsonb, now() + interval '1 day')`,
-    [userD, `erase-${suffix}`, 'a'.repeat(64)],
+    `insert into idempotency_keys (workspace_id, actor_id, key, request_hash, status, response, expires_at)
+     values ($1, $2, $3, $4, 'completed', '{}'::jsonb, now() + interval '1 day')`,
+    [wsPersonalD, userD, `erase-${suffix}`, 'a'.repeat(64)],
   );
   await pool.query(
     `insert into audit_events (workspace_id, user_id, actor_type, actor_id, action, entity_type, entity_id)

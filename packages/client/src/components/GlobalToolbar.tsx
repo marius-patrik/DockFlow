@@ -31,7 +31,7 @@ import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-se
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The global toolbar (.agents/notes/plans/global-toolbar.md): the single toolbar
+ * The global toolbar (.agents/notes/requirements/global-toolbar.md): the single toolbar
  * surface for every tab, placed in the titlebar by default as the
  * `toolbar-actions` shell-layout element (movable in edit mode). It
  * renders the focused target's chip + actions first, then the active
@@ -353,7 +353,7 @@ function ToolbarRow({
         ref={measureRef}
         aria-hidden="true"
         inert
-        className="pointer-events-none invisible absolute top-0 left-0 flex items-center gap-0.5"
+        className="pointer-events-none invisible absolute top-0 start-0 flex items-center gap-0.5"
       >
         {actions.map((action) => (
           <span key={action.id} className="flex shrink-0 items-center gap-0.5">

@@ -687,7 +687,7 @@ export function MusicNowPlayingView(props: Props) {
                     size="none"
                     key={`${line.atMs}-${line.text}`}
                     type="button"
-                    className={`text-left ${index === activeLine ? 'text-lg font-semibold' : 'text-sm text-muted-foreground'}`}
+                    className={`text-start ${index === activeLine ? 'text-lg font-semibold' : 'text-sm text-muted-foreground'}`}
                     style={index === activeLine ? { color: accent } : undefined}
                     onClick={() => props.onSeek((line.atMs - offsetMs) / 1000)}
                   >

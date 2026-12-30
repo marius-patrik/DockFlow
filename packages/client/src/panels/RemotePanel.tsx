@@ -497,7 +497,7 @@ export function RemotePanel() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="ml-auto"
+                              className="ms-auto"
                               onClick={() =>
                                 serveMapping.mutate({
                                   enabled: false,
@@ -562,14 +562,14 @@ export function RemotePanel() {
                           <span className="font-medium">{account.tailnet || account.id}</span>
                           <span className="text-muted-foreground">{account.account}</span>
                           {account.current ? (
-                            <span className="ml-auto text-muted-foreground">
+                            <span className="ms-auto text-muted-foreground">
                               {t('remote.accountCurrent')}
                             </span>
                           ) : (
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="ml-auto"
+                              className="ms-auto"
                               disabled={switchAccount.isPending}
                               onClick={() => switchAccount.mutate({ id: account.id })}
                             >
@@ -637,7 +637,7 @@ export function RemotePanel() {
                           {peer.shareeNode ? (
                             <span className="text-muted-foreground">{t('remote.sharedNode')}</span>
                           ) : null}
-                          <span className="ml-auto flex gap-1">
+                          <span className="ms-auto flex gap-1">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -718,7 +718,7 @@ export function RemotePanel() {
                     {host.hostname}
                   </span>
                 ) : null}
-                <span className="ml-auto flex gap-1">
+                <span className="ms-auto flex gap-1">
                   {hosts.data?.activeId === host.id ? (
                     <span className="px-2 text-muted-foreground">{t('remote.active')}</span>
                   ) : (

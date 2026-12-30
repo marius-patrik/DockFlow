@@ -2,7 +2,7 @@ import type { RouterOutputs } from './trpc';
 
 /**
  * Browser router entry types, derived from the inferred tRPC router
- * (.agents/notes/plans/typed-trpc-boundaries.md). Call sites use
+ * (.agents/notes/requirements/typed-trpc-boundaries.md). Call sites use
  * `useTRPCClient().browser` directly.
  */
 

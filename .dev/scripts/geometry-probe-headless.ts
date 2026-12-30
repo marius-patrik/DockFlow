@@ -8,8 +8,11 @@
  * `general.pinnedDockOffset` setting, rail pitch = button + surface
  * gap, min target. A profile that produces no junction measurement,
  * or a floating dock / rail without its offset/pitch measurement,
- * fails too: silence is not a pass. One screenshot per profile lands
- * in the screenshot dir as evidence.
+ * fails too: silence is not a pass. A seeded pass waits for the
+ * applied-profile stamp naming its profile before measuring (and
+ * throws on timeout), so a profile still rendering the pre-load
+ * default look is never measured as that profile. One screenshot per
+ * profile lands in the screenshot dir as evidence.
  *
  * Usage: bun .dev/scripts/geometry-probe-headless.ts [DOCKFLOW_URL]
  *        [--profile <id>]... [--screenshot-dir <dir>] [--no-signed-in]
@@ -227,6 +230,41 @@ async function signInWithTestAccount(page: Page): Promise<void> {
 }
 
 /**
+ * A seeded profile renders the default look until its lazy layer
+ * documents load and applySettings re-resolves; networkidle plus the
+ * stability reads below can settle on that wrong profile silently
+ * (same failure visual-regression's capture gate closes). Wait for
+ * the applied stamp naming the seeded profile, and fail the pass
+ * plainly if it never lands.
+ */
+export async function waitForSeededProfileApplied(
+  page: Page,
+  passId: string,
+  profileId: string,
+  timeoutMs = 60_000,
+): Promise<void> {
+  try {
+    await page.waitForFunction(
+      (expected: string) =>
+        document.documentElement.dataset.activeProfile === expected &&
+        document.documentElement.dataset.profileApplied === 'true',
+      profileId,
+      { timeout: timeoutMs },
+    );
+  } catch {
+    const stamp = await page
+      .evaluate(() => ({
+        activeProfile: document.documentElement.dataset.activeProfile ?? null,
+        profileApplied: document.documentElement.dataset.profileApplied ?? null,
+      }))
+      .catch(() => ({ activeProfile: null, profileApplied: null }));
+    throw new Error(
+      `geometry-probe ${passId}: seeded profile ${profileId} not applied within ${Math.round(timeoutMs / 1000)}s (data-active-profile=${stamp.activeProfile ?? 'unset'}, data-profile-applied=${stamp.profileApplied ?? 'unset'}); refusing to measure the wrong profile`,
+    );
+  }
+}
+
+/**
  * Lazy profile layers + sidebar chunks re-resolve after load: collect
  * until the shell structure (regions, pinned surface, tokens) is
  * stable across two reads, so a half-mounted shell never reads as a
@@ -286,16 +324,25 @@ async function main(): Promise<void> {
   mkdirSync(args.screenshotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
   let failures = 0;
-  const passes: { id: string; seed: string | null; signIn: boolean }[] = [
-    ...args.profiles.map((id) => ({ id, seed: profileSeedSettings(id), signIn: false })),
+  // profileId is the seeded profile the applied stamp must name
+  // before measuring (density passes seed dockflow); the signed-in
+  // pass seeds nothing, so it measures the account's own shell as-is.
+  const passes: { id: string; seed: string | null; signIn: boolean; profileId: string | null }[] = [
+    ...args.profiles.map((id) => ({
+      id,
+      seed: profileSeedSettings(id),
+      signIn: false,
+      profileId: id,
+    })),
     ...(args.profiles.includes('dockflow')
       ? GEOMETRY_DENSITIES.map((density) => ({
           id: `dockflow-${density}`,
           seed: densitySeedSettings('dockflow', density),
           signIn: false,
+          profileId: 'dockflow',
         }))
       : []),
-    ...(args.signedIn ? [{ id: 'signed-in', seed: null, signIn: true }] : []),
+    ...(args.signedIn ? [{ id: 'signed-in', seed: null, signIn: true, profileId: null }] : []),
   ];
   try {
     for (const pass of passes) {
@@ -322,6 +369,7 @@ async function main(): Promise<void> {
         .locator('[data-shell-region]')
         .first()
         .waitFor({ state: 'attached', timeout: 60_000 });
+      if (pass.profileId) await waitForSeededProfileApplied(page, pass.id, pass.profileId);
       const input = await collectStableInput(page);
       if (!input) throw new Error(`geometry-probe ${pass.id}: shell never became measurable`);
       const shot = path.join(args.screenshotDir, `${pass.id}.png`);

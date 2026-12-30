@@ -25,7 +25,7 @@ import { useAppStore } from '@/store/app-store';
  * dismissal persist in localStorage across reload and sign-in; the
  * account step completes automatically with a session. Account,
  * GitHub and AI steps complete from the server `setup.status` query
- * (.agents/notes/plans/setup-state.md) — visited state only covers the steps
+ * (.agents/notes/requirements/setup-state.md) — visited state only covers the steps
  * the server cannot observe (profile, first open). Painted surface is
  * the --setup-* theme vars (.agents/notes/plans/setup-panel-redesign.md):
  * profiles restyle it with data only. Flat list: no outer card surface
@@ -178,7 +178,7 @@ export function SetupChecklist({
     <section
       aria-label="Setup checklist"
       data-setup-checklist=""
-      className="pointer-events-auto w-full text-left"
+      className="pointer-events-auto w-full text-start"
       style={{
         width: 'min(100%, var(--setup-width, var(--setup-checklist-max-width)))',
         borderRadius: 'var(--setup-radius)',
@@ -189,7 +189,7 @@ export function SetupChecklist({
       }}
     >
       <div
-        className="flex items-baseline justify-between pr-10"
+        className="flex items-baseline justify-between pe-10"
         style={{ gap: 'var(--setup-row-gap)' }}
       >
         {embedded ? (
@@ -244,7 +244,7 @@ export function SetupChecklist({
                 data-setup-step={step.id}
                 data-setup-state={done ? 'done' : next ? 'next' : 'todo'}
                 onClick={() => visit(step.id, step.action)}
-                className="flex w-full min-w-0 items-center text-left transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
+                className="flex w-full min-w-0 items-center text-start transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
                 style={{
                   gap: 'var(--setup-row-gap)',
                   borderRadius: 'var(--setup-row-radius)',

@@ -202,7 +202,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
           <Button
             size="sm"
             variant="outline"
-            className="ml-auto h-7"
+            className="ms-auto h-7"
             disabled={markAllRead.isPending}
             onClick={() => markAllRead.mutate()}
           >
@@ -328,7 +328,7 @@ function NotificationRow({
         tabIndex={selected ? 0 : -1}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
-        className="flex min-w-0 flex-1 items-start gap-2 text-left focus-visible:outline-none"
+        className="flex min-w-0 flex-1 items-start gap-2 text-start focus-visible:outline-none"
         onClick={onOpen}
       >
         {item.subjectType === 'PullRequest' ? (

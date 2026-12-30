@@ -12,6 +12,19 @@
  */
 const REQUEST_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 
+/** Echo the resolved id on the response so a caller can name the
+ * exact request in a bug report and it greps straight to the log
+ * lines and audit/outbox rows carrying the same id (§21). */
+export function withRequestIdHeader(response: Response, requestId: string): Response {
+  const headers = new Headers(response.headers);
+  headers.set('x-request-id', requestId);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export function resolveRequestId(
   headerValue: string | null | undefined,
   mint: () => string = () => crypto.randomUUID(),

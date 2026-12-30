@@ -459,7 +459,7 @@ export function TagsTab({ fullName }: { fullName: string }) {
               <Button
                 size="sm"
                 variant="ghost"
-                className="ml-auto"
+                className="ms-auto"
                 aria-label={t('repository.refs.deleteTagAria', { tag: tag.name })}
                 onClick={async () => {
                   if (

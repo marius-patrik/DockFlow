@@ -152,7 +152,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
         />
         <select
           aria-label={t('repository.security.alertState')}
-          className={cn(selectClassName, 'ml-auto')}
+          className={cn(selectClassName, 'ms-auto')}
           value={state}
           onChange={(event) => setState(event.target.value as AlertState)}
         >
@@ -218,7 +218,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                     size="sm"
                     type="button"
                     aria-expanded={isOpen}
-                    className="flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+                    className="flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent"
                     onClick={() => setExpanded(isOpen ? null : alert.number)}
                   >
                     {isOpen ? (
@@ -249,7 +249,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                     </span>
                   </Button>
                   {isOpen ? (
-                    <div className="ml-6 grid gap-2 border-l border-border py-2 pl-3">
+                    <div className="ms-6 grid gap-2 border-s border-border py-2 ps-3">
                       {detail ? (
                         detail.startsWith('{') ? (
                           <pre className="max-h-64 overflow-auto rounded-md bg-muted/40 px-3 py-2 font-mono text-caption leading-prose">

@@ -1,9 +1,13 @@
-import { clipboardItems } from '@dockflow/client/db/clipboard-schema';
+import { blobs, clipboardItems } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';
+import type { BlobStore } from './blob-store';
 import { clipboardItemInput } from './clipboard-item-input';
+import { parseClipboardImageDataUrl } from './parse-clipboard-image-data-url';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { resolveBlobStore } from './s3-blob-store';
+import { storeClipboardImage } from './store-clipboard-image';
 
 /**
  * Clipboard history sync (per account). The client keeps the live history
@@ -11,19 +15,39 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * the account; the server is the merge point across devices.
  *
  * Caps keep a runaway paste from bloating the row: text/html 256 KB,
- * image data URLs ~1.5 MB. Pruning keeps the newest `limit` unpinned
- * items; pinned items are never pruned.
+ * image data URLs ~1.5 MB. Image bytes are stored in the blob store
+ * (database.md §9) and rebuilt into a data URL on read, so the API
+ * shape is unchanged while Postgres carries only the sha reference;
+ * a data URL that does not parse canonically keeps the legacy
+ * column rather than losing the copy. Pruning keeps the newest
+ * `limit` unpinned items; pinned items are never pruned.
  */
 
 const MAX_LIST_BYTES = 8 * 1024 * 1024;
 
-function serialize(row: typeof clipboardItems.$inferSelect) {
+let store: BlobStore | undefined;
+function blobStore(): BlobStore {
+  store ??= resolveBlobStore();
+  return store;
+}
+
+type ClipboardRow = typeof clipboardItems.$inferSelect & {
+  imageContentType?: string | null;
+  imageSizeBytes?: number | null;
+};
+
+async function serialize(row: ClipboardRow) {
+  let imageDataUrl = row.imageDataUrl;
+  if (!imageDataUrl && row.imageBlobSha) {
+    const bytes = await blobStore().get(row.imageBlobSha);
+    imageDataUrl = `data:${row.imageContentType ?? 'image/png'};base64,${Buffer.from(bytes).toString('base64')}`;
+  }
   return {
     id: row.id,
     kind: row.kind as 'text' | 'html' | 'image' | 'files',
     text: row.text,
     html: row.html,
-    imageDataUrl: row.imageDataUrl,
+    imageDataUrl,
     preview: row.preview,
     source: row.source,
     pinned: row.pinned,
@@ -31,6 +55,20 @@ function serialize(row: typeof clipboardItems.$inferSelect) {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+async function serializeWithBlob(db: ReturnType<typeof requireDb>, row: ClipboardRow) {
+  if (!row.imageBlobSha || row.imageContentType !== undefined) return serialize(row);
+  const [blob] = await db
+    .select({ contentType: blobs.contentType, sizeBytes: blobs.sizeBytes })
+    .from(blobs)
+    .where(eq(blobs.sha256, row.imageBlobSha))
+    .limit(1);
+  return serialize({
+    ...row,
+    imageContentType: blob?.contentType ?? null,
+    imageSizeBytes: blob?.sizeBytes ?? null,
+  });
 }
 
 export const clipboardRouter = t.router({
@@ -47,8 +85,13 @@ export const clipboardRouter = t.router({
       const db = requireDb();
       const query = input?.query;
       const rows = await db
-        .select()
+        .select({
+          item: clipboardItems,
+          imageContentType: blobs.contentType,
+          imageSizeBytes: blobs.sizeBytes,
+        })
         .from(clipboardItems)
+        .leftJoin(blobs, eq(blobs.sha256, clipboardItems.imageBlobSha))
         .where(
           and(
             eq(clipboardItems.userId, ctx.session.user.id),
@@ -71,16 +114,19 @@ export const clipboardRouter = t.router({
       // pinned-first/newest-first, so truncation drops the oldest
       // unpinned payloads; the client merge is additive, so a truncated
       // list never deletes local history.
-      const bounded: typeof rows = [];
+      const bounded: ClipboardRow[] = [];
       let bytes = 0;
-      for (const row of rows) {
-        const size =
-          (row.text?.length ?? 0) + (row.html?.length ?? 0) + (row.imageDataUrl?.length ?? 0);
+      for (const { item, imageContentType, imageSizeBytes } of rows) {
+        // Blob images travel as base64 data URLs on the wire.
+        const imageBytes =
+          item.imageDataUrl?.length ??
+          (imageSizeBytes ? Math.ceil((imageSizeBytes * 4) / 3) + 32 : 0);
+        const size = (item.text?.length ?? 0) + (item.html?.length ?? 0) + imageBytes;
         if (bounded.length > 0 && bytes + size > MAX_LIST_BYTES) break;
-        bounded.push(row);
+        bounded.push({ ...item, imageContentType, imageSizeBytes });
         bytes += size;
       }
-      return bounded.map(serialize);
+      return Promise.all(bounded.map(serialize));
     }),
 
   /** Insert, or bump updatedAt when the same content is copied again. */
@@ -102,8 +148,10 @@ export const clipboardRouter = t.router({
         })
         .where(eq(clipboardItems.id, existing.id))
         .returning();
-      return serialize(row!);
+      return serializeWithBlob(db, row!);
     }
+    const parsed = input.imageDataUrl ? parseClipboardImageDataUrl(input.imageDataUrl) : null;
+    const imageBlobSha = parsed ? await storeClipboardImage(db, blobStore(), parsed) : null;
     const [row] = await db
       .insert(clipboardItems)
       .values({
@@ -111,14 +159,15 @@ export const clipboardRouter = t.router({
         kind: input.kind,
         text: input.text ?? null,
         html: input.html ?? null,
-        imageDataUrl: input.imageDataUrl ?? null,
+        imageDataUrl: imageBlobSha ? null : (input.imageDataUrl ?? null),
+        imageBlobSha,
         preview: input.preview,
         source: input.source ?? null,
         pinned: input.pinned,
         hash: input.hash,
       })
       .returning();
-    return serialize(row!);
+    return serialize({ ...row!, imageContentType: parsed?.contentType ?? null });
   }),
 
   setPinned: protectedProcedure
@@ -131,7 +180,7 @@ export const clipboardRouter = t.router({
         .where(and(eq(clipboardItems.id, input.id), eq(clipboardItems.userId, ctx.session.user.id)))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clipboard item not found' });
-      return serialize(row);
+      return serializeWithBlob(db, row);
     }),
 
   remove: protectedProcedure

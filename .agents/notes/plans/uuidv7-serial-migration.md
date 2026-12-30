@@ -14,7 +14,7 @@ State: legacy serial PKs tracked by `bun .dev/scripts/db-audit.ts`
    schema carries `uuidv7ExpandColumn()` so new rows mint `uuid_id`
    app-side (dual-write). `video_bookmarks` expanded in migration
    `0014`, `chat_messages` in `0022`, `diagrams` in `0023`; migration
-   `0036_serial_pk_uuidv7_expand` expands the remaining 30 and re-runs
+   `0038_serial_pk_uuidv7_expand` expands the remaining 30 and re-runs
    the idempotent backfill over all 33. The registry is
    `UUIDV7_EXPAND_TABLES`, pinned equal to the db-audit ratchet by
    `.dev/tests/unit/db-uuidv7.test.ts`.

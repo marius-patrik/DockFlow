@@ -21,6 +21,8 @@ export interface QueueEntry {
   landedDevSha?: string;
   attempts?: number;
   heldCount?: number;
+  /** Absorbed a contained fix-priority tip: claims while dev is red. */
+  containsFix?: boolean;
   settledAt?: string;
   firstSeenAt?: string;
 }
@@ -28,6 +30,9 @@ export interface QueueEntry {
 export interface QueueState {
   entries: QueueEntry[];
   ciRedSha?: string;
+  /** First inconclusive (cancelled/no-run) observation for a head. */
+  ciInconclusiveSha?: string;
+  ciInconclusiveSince?: string;
   lastDevSha?: string;
   updatedAt: string;
 }
@@ -42,10 +47,15 @@ export function queuePriority(branch: string): number {
 export function sortQueue(entries: QueueEntry[]): QueueEntry[] {
   return [...entries].sort(
     (a, b) =>
-      queuePriority(a.branch) - queuePriority(b.branch) ||
+      effectivePriority(a) - effectivePriority(b) ||
       a.enqueuedAt.localeCompare(b.enqueuedAt) ||
       a.branch.localeCompare(b.branch),
   );
+}
+
+/** Branch-name priority, raised by an absorbed contained fix tip. */
+export function effectivePriority(entry: QueueEntry): number {
+  return entry.containsFix ? 0 : queuePriority(entry.branch);
 }
 
 /** Add/refresh entries; a held branch only requeues on a new SHA. */
@@ -53,6 +63,7 @@ export function enqueueEntries(
   state: QueueState,
   incoming: { branch: string; sha: string; explicit: boolean }[],
   now = new Date().toISOString(),
+  ancestry?: ReadonlyMap<string, readonly string[]>,
 ): QueueState {
   const entries = state.entries.map((e) => ({ ...e }));
   for (const item of incoming) {
@@ -81,21 +92,80 @@ export function enqueueEntries(
       existing.explicit = true;
     }
   }
-  return { ...state, entries, updatedAt: now };
+  const next = { ...state, entries, updatedAt: now };
+  return ancestry ? absorbContained(next, ancestry, now).state : next;
+}
+
+/**
+ * Drop queued/held tips contained in a queued/claimed descendant
+ * stack: merging the descendant lands the ancestor's commits, so
+ * claiming both wastes a merge slot and can hold the ancestor for
+ * conflicts the descendant already resolves. `ancestry` maps a
+ * branch to the branches whose tips contain it (caller computes
+ * it from git; equal SHAs contain each other). The absorber keeps
+ * the ancestor's explicit flag and fix priority, so a fix tip
+ * inside a feature stack still claims while dev is red. A held
+ * descendant never absorbs (the ancestor may land clean alone),
+ * a claimed ancestor is in flight and stays, and mutual
+ * containment (same SHA) keeps exactly one survivor: claimed,
+ * then fix priority, then earliest enqueued.
+ */
+export function absorbContained(
+  state: QueueState,
+  ancestry: ReadonlyMap<string, readonly string[]>,
+  now = new Date().toISOString(),
+): { state: QueueState; absorbed: { branch: string; into: string }[] } {
+  const rank = (e: QueueEntry) =>
+    `${e.status === 'claimed' ? 0 : 1}${effectivePriority(e)}${e.enqueuedAt}${e.branch}`;
+  const byBranch = new Map(state.entries.map((e) => [e.branch, { ...e }]));
+  const absorbed: { branch: string; into: string }[] = [];
+  const candidates = state.entries
+    .filter((e) => e.status === 'queued' || e.status === 'held')
+    .sort((a, b) => rank(a).localeCompare(rank(b)));
+  for (const candidate of candidates) {
+    const entry = byBranch.get(candidate.branch);
+    if (!entry) continue;
+    const absorbers = (ancestry.get(candidate.branch) ?? [])
+      .map((branch) => byBranch.get(branch))
+      .filter(
+        (other): other is QueueEntry =>
+          other !== undefined &&
+          other.branch !== candidate.branch &&
+          (other.status === 'queued' || other.status === 'claimed') &&
+          // Same-SHA mutual containment: only the higher-ranked
+          // survivor absorbs, never the other way round.
+          (!(ancestry.get(other.branch) ?? []).includes(candidate.branch) ||
+            rank(other) < rank(entry)),
+      )
+      .sort((a, b) => rank(a).localeCompare(rank(b)));
+    const into = absorbers[0];
+    if (!into) continue;
+    into.explicit = into.explicit || entry.explicit;
+    if (effectivePriority(entry) === 0) into.containsFix = true;
+    byBranch.delete(candidate.branch);
+    absorbed.push({ branch: candidate.branch, into: into.branch });
+  }
+  if (absorbed.length === 0) return { state, absorbed };
+  return {
+    state: { ...state, entries: [...byBranch.values()], updatedAt: now },
+    absorbed,
+  };
 }
 
 /** Claim the next batch atomically (caller holds the state lock). */
 export function claimBatch(
-  state: QueueState,
+  stateInput: QueueState,
   claimId: string,
   pid: number,
   limit: number,
   now = new Date().toISOString(),
+  ancestry?: ReadonlyMap<string, readonly string[]>,
 ): { state: QueueState; claimed: QueueEntry[] } {
+  const state = ancestry ? absorbContained(stateInput, ancestry, now).state : stateInput;
   const queued = sortQueue(state.entries.filter((e) => e.status === 'queued'));
   const fixOnly = Boolean(state.ciRedSha);
   const picked = queued
-    .filter((e) => !fixOnly || queuePriority(e.branch) === 0)
+    .filter((e) => !fixOnly || effectivePriority(e) === 0)
     .slice(0, Math.max(1, limit));
   const pickedBranches = new Set(picked.map((e) => e.branch));
   const entries = state.entries.map((e) =>
@@ -131,41 +201,162 @@ export interface CiRunObservation {
   jobs: CiJobObservation[];
 }
 
-export type CiVerdict = 'red' | 'green' | 'pending';
+export type CiVerdict =
+  'red' | 'green' | 'pending' | 'inconclusive' | 'superseded' | 'query-failed';
+
+/** One check of CI on the dev head, query outcome included. */
+export type CiCheck =
+  { kind: 'run'; run: CiRunObservation } | { kind: 'no-run' } | { kind: 'query-failed' };
 
 const failedJobConclusions = new Set(['failure', 'timed_out', 'startup_failure']);
+const inconclusiveConclusions = new Set([
+  'cancelled',
+  'skipped',
+  'neutral',
+  'action_required',
+  'stale',
+]);
 
 /**
- * Fold a CI observation for the dev head into the pause state.
- * Dev is red the moment any job concludes in failure — the run
- * need not have completed, so non-fix landing pauses while the
- * remaining jobs still run instead of landing onto a known-red
- * head. The pause lifts only on a fully successful CI run for
- * the dev head: a pending run (queued, in progress, or finished
- * without success) leaves an existing pause exactly as it is,
- * and fix branches keep claiming throughout (claimBatch).
+ * Pick the CI run that decides a head from `gh run list` order
+ * (newest first): any fully successful run proves the head green
+ * (a later cancelled re-run does not unprove it); otherwise the
+ * newest run decides, so a re-run after a cancellation is heard.
  */
+export function selectCiRun<
+  T extends { workflowName: string; status: string; conclusion: string | null },
+>(runs: readonly T[]): T | undefined {
+  const ci = runs.filter((r) => r.workflowName === 'CI');
+  return ci.find((r) => r.status === 'completed' && r.conclusion === 'success') ?? ci[0];
+}
+
+const withoutCiPause = (state: QueueState, now: string): QueueState => {
+  const next: QueueState = { ...state, updatedAt: now };
+  delete next.ciRedSha;
+  delete next.ciInconclusiveSha;
+  delete next.ciInconclusiveSince;
+  return next;
+};
+
+/**
+ * Fold one CI check for the dev head into the pause state.
+ * Exact semantics — the pause clears only two ways:
+ *   green: a fully successful CI run on the current head;
+ *   superseded: the red SHA is no longer the head and the new
+ *     head stays inconclusive (cancelled/skipped/… run, or no
+ *     run at all) for the whole grace window, so no verdict is
+ *     forthcoming for the head that replaced the red one.
+ * Everything else keeps or sets the pause and re-queries next
+ * cycle: any job concluding in failure pauses immediately, even
+ * mid-run; a pending run with no failed jobs keeps an existing
+ * pause; an inconclusive run on the red head itself never
+ * clears it (a fix landing supersedes the head instead); a
+ * failed gh query is no evidence either way and does not start
+ * or advance the inconclusive grace. Fix branches keep
+ * claiming throughout (claimBatch).
+ */
+export function applyCiCheck(
+  state: QueueState,
+  sha: string,
+  check: CiCheck,
+  now = new Date().toISOString(),
+  inconclusiveGraceMs = 10 * 60_000,
+): { state: QueueState; verdict: CiVerdict; failedJobs: string[] } {
+  if (check.kind === 'query-failed') return { state, verdict: 'query-failed', failedJobs: [] };
+  const run = check.kind === 'run' ? check.run : null;
+  const failedJobs = (run?.jobs ?? [])
+    .filter((job) => job.conclusion !== null && failedJobConclusions.has(job.conclusion))
+    .map((job) => job.name);
+  if (run?.status === 'completed' && run.conclusion === 'success') {
+    if (!state.ciRedSha && !state.ciInconclusiveSha) return { state, verdict: 'green', failedJobs };
+    return { state: withoutCiPause(state, now), verdict: 'green', failedJobs };
+  }
+  const runFailed = run?.status === 'completed' && run.conclusion === 'failure';
+  if (runFailed || failedJobs.length > 0) {
+    if (state.ciRedSha === sha && !state.ciInconclusiveSha)
+      return { state, verdict: 'red', failedJobs };
+    const next: QueueState = { ...state, ciRedSha: sha, updatedAt: now };
+    delete next.ciInconclusiveSha;
+    delete next.ciInconclusiveSince;
+    return { state: next, verdict: 'red', failedJobs };
+  }
+  const inconclusive =
+    run === null ||
+    (run.status === 'completed' &&
+      run.conclusion !== null &&
+      inconclusiveConclusions.has(run.conclusion));
+  if (!inconclusive) {
+    // Pending (queued/in progress/…): a verdict is coming.
+    if (!state.ciInconclusiveSha) return { state, verdict: 'pending', failedJobs };
+    const next: QueueState = { ...state, updatedAt: now };
+    delete next.ciInconclusiveSha;
+    delete next.ciInconclusiveSince;
+    return { state: next, verdict: 'pending', failedJobs };
+  }
+  if (!state.ciRedSha) return { state, verdict: 'inconclusive', failedJobs };
+  if (state.ciRedSha === sha) {
+    // The red head itself is inconclusive now (cancelled re-run,
+    // deleted run): the pause stands until green or a fix
+    // supersedes the head; no grace runs against it.
+    if (state.ciInconclusiveSha === sha) return { state, verdict: 'inconclusive', failedJobs };
+    return {
+      state: { ...state, ciInconclusiveSha: sha, ciInconclusiveSince: now, updatedAt: now },
+      verdict: 'inconclusive',
+      failedJobs,
+    };
+  }
+  const since =
+    state.ciInconclusiveSha === sha && state.ciInconclusiveSince ? state.ciInconclusiveSince : now;
+  if (Date.parse(now) - Date.parse(since) >= inconclusiveGraceMs) {
+    return { state: withoutCiPause(state, now), verdict: 'superseded', failedJobs };
+  }
+  if (state.ciInconclusiveSha === sha) return { state, verdict: 'inconclusive', failedJobs };
+  return {
+    state: { ...state, ciInconclusiveSha: sha, ciInconclusiveSince: since, updatedAt: now },
+    verdict: 'inconclusive',
+    failedJobs,
+  };
+}
+
+/** Fold a CI run observation (applyCiCheck with a run in hand). */
 export function applyCiObservation(
   state: QueueState,
   sha: string,
   run: CiRunObservation,
   now = new Date().toISOString(),
 ): { state: QueueState; verdict: CiVerdict; failedJobs: string[] } {
-  const failedJobs = run.jobs
-    .filter((job) => job.conclusion !== null && failedJobConclusions.has(job.conclusion))
-    .map((job) => job.name);
-  if (run.status === 'completed' && run.conclusion === 'success') {
-    if (!state.ciRedSha) return { state, verdict: 'green', failedJobs };
-    const next: QueueState = { ...state, updatedAt: now };
-    delete next.ciRedSha;
-    return { state: next, verdict: 'green', failedJobs };
-  }
-  const runFailed = run.status === 'completed' && run.conclusion === 'failure';
-  if (runFailed || failedJobs.length > 0) {
-    if (state.ciRedSha === sha) return { state, verdict: 'red', failedJobs };
-    return { state: { ...state, ciRedSha: sha, updatedAt: now }, verdict: 'red', failedJobs };
-  }
-  return { state, verdict: 'pending', failedJobs };
+  return applyCiCheck(state, sha, { kind: 'run', run }, now);
+}
+
+/** Daemon liveness as recorded in daemon.json plus a pid probe. */
+export interface DaemonInfo {
+  pid: number;
+  alive: boolean;
+  heartbeatAt?: string;
+  intervalMs?: number;
+}
+
+export type DaemonWatchdogVerdict = 'absent' | 'healthy' | 'dead' | 'stale-heartbeat';
+
+/**
+ * Watchdog decision: respawn only a daemon that was running
+ * here and is now dead or wedged (heartbeat older than the
+ * stale bound, itself at least four heartbeat intervals). An
+ * absent daemon is never first-started by the watchdog — that
+ * stays the enqueue/ensure path — and a missing/unparseable
+ * heartbeat on a live pid counts as wedged, since the daemon
+ * rewrites it every interval.
+ */
+export function daemonWatchdog(
+  info: DaemonInfo | null,
+  nowMs = Date.now(),
+  staleMs = 90_000,
+): DaemonWatchdogVerdict {
+  if (!info) return 'absent';
+  if (!info.alive) return 'dead';
+  const bound = Math.max(staleMs, 4 * (info.intervalMs ?? 0));
+  const heartbeat = Date.parse(info.heartbeatAt ?? '');
+  return Number.isFinite(heartbeat) && nowMs - heartbeat <= bound ? 'healthy' : 'stale-heartbeat';
 }
 
 /** Requeue claims whose daemon died or stopped heartbeating. */

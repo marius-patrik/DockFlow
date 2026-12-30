@@ -129,7 +129,7 @@ export function MusicPerformanceView() {
           <Gauge className="size-5" /> {t('music.performance')}
         </h2>
         <p className="text-sm text-muted-foreground">{t('music.perfHint')}</p>
-        <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
+        <ul className="mt-2 list-disc ps-5 text-sm text-muted-foreground">
           <li>{t('music.perfBudgetSearch', { ms: budgets.searchMs })}</li>
           <li>{t('music.perfBudgetPlayback', { ms: budgets.playbackStartMs })}</li>
           <li>{t('music.perfBudgetVirtual', { rows: budgets.virtualiseAboveRows })}</li>

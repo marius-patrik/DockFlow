@@ -94,7 +94,7 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center px-3 pt-2">
-        <Button size="sm" className="ml-auto" onClick={() => setEditing('new')}>
+        <Button size="sm" className="ms-auto" onClick={() => setEditing('new')}>
           <Plus className="size-3.5" /> {t('repository.releases.newRelease')}
         </Button>
       </div>
@@ -132,7 +132,7 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                           time: relativeTime(release.createdAt),
                         })}
                   </span>
-                  <span className="ml-auto flex items-center gap-1">
+                  <span className="ms-auto flex items-center gap-1">
                     {release.draft ? (
                       <Button
                         size="sm"
@@ -496,7 +496,7 @@ function ReleaseDialog({
             <Button
               size="sm"
               variant="ghost"
-              className="ml-auto"
+              className="ms-auto"
               disabled={generate.isPending}
               onClick={() => {
                 if (!requireTag()) return;

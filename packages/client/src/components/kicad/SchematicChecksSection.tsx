@@ -312,7 +312,7 @@ export function SchematicChecksSection(props: Props) {
                 variant="destructive"
                 size="default"
                 type="button"
-                className={`min-w-0 flex-1 text-left ${marker.severity === 'error' ? 'text-destructive' : ''}`}
+                className={`min-w-0 flex-1 text-start ${marker.severity === 'error' ? 'text-destructive' : ''}`}
                 onClick={() => props.onLocate(marker)}
               >
                 [{marker.rule}] {marker.sheetName ? `${marker.sheetName}: ` : ''}

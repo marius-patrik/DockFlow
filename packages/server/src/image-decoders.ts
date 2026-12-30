@@ -30,6 +30,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { encodeDepth16 } from './image-depth';
 import { decodeExr } from './image-exr-hdr';
 import {
   composeHeicAppleGainMap,
@@ -46,6 +47,12 @@ import {
   parseGainMapXmp,
   parseTmapMetadata,
 } from './image-hdr';
+import {
+  JPEG2000_ENUMERATED,
+  jpeg2000SamplesToLinear,
+  parseJpeg2000Container,
+  recognisedIccSpace,
+} from './image-jpeg2000-boxes';
 import { resolveTool, type ToolPathEnv } from './tool-path';
 
 const run = promisify(execFile);
@@ -244,9 +251,12 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     hdrCapable: false,
     outputBitDepth: 16,
     losses: [
-      'JP2/J2K samples above 16-bit and non-sRGB colour (CMYK/YCC, ' +
-        'embedded ICC) convert through ffmpeg to 16-bit sRGB RGBA; ' +
-        'JPX/JPM containers are not claimed',
+      'JP2/JPX/J2K open at 16-bit: CMYK, sYCC and authored-ICC RGB ' +
+        'convert through Dockflow colour maths from the exact codestream ' +
+        'samples; other enumerated/ICC colour and samples above 16-bit ' +
+        'convert through ffmpeg to 16-bit sRGB RGBA; JPM compound ' +
+        'containers and JPX compositing layers (multiple codestreams) ' +
+        'refuse by name',
       DOWNSTREAM_FLOAT,
     ],
   },
@@ -405,6 +415,93 @@ async function composeHeicIfGainMap(dir: string, basePng: Buffer, source: Buffer
 }
 
 /**
+ * JPEG 2000 colour Dockflow converts itself: CMYK and sYCC
+ * enumerated containers and authored-ICC RGB decode through ffmpeg
+ * to exact 16-bit component samples (rawvideo, no range or channel
+ * reinterpretation), then convert to linear sRGB and land as the
+ * same 16-bit PNG intermediate as the generic path. JPM compound
+ * containers and JPX compositing layers refuse by name. Null when
+ * the generic ffmpeg conversion stands (sRGB/grey/unknown colour).
+ */
+async function decodeJpeg2000Colour(
+  bin: string,
+  input: string,
+  output: string,
+  buffer: Buffer,
+): Promise<Buffer | null> {
+  const info = parseJpeg2000Container(buffer);
+  if (!info) return null;
+  if (info.brand === 'jpm')
+    throw new Error(
+      'JPM compound JPEG 2000 containers are not opened yet (JP2, JPX and ' +
+        'raw J2K are) — stated plainly, not faked.',
+    );
+  if (info.codestreams > 1)
+    throw new Error(
+      `JPX compositing layers (${info.codestreams} codestreams) are not ` +
+        'opened yet; single-codestream JPX is.',
+    );
+  const colour = info.colour;
+  if (!colour) return null;
+  const isCmyk = colour.kind === 'enumerated' && colour.value === JPEG2000_ENUMERATED.cmyk;
+  const isSycc = colour.kind === 'enumerated' && colour.value === JPEG2000_ENUMERATED.sycc;
+  const isIcc = colour.kind === 'icc' && recognisedIccSpace(colour.profile) !== null;
+  if (!isCmyk && !isSycc && !isIcc) return null;
+  if (info.components > 4)
+    throw new Error(
+      `JPEG 2000 ${isCmyk ? 'CMYK' : isSycc ? 'sYCC' : 'ICC'} with ` +
+        `${info.components} components is not opened (at most 4 are).`,
+    );
+  const pixFmt = isSycc
+    ? info.components === 4
+      ? 'yuva444p16le'
+      : 'yuv444p16le'
+    : info.components === 4
+      ? 'rgba64le'
+      : 'rgb48le';
+  await run(
+    bin,
+    [
+      '-hide_banner',
+      '-nostdin',
+      '-loglevel',
+      'error',
+      '-y',
+      '-i',
+      input,
+      '-frames:v',
+      '1',
+      '-pix_fmt',
+      pixFmt,
+      '-f',
+      'rawvideo',
+      output,
+    ],
+    { timeout: 120_000, maxBuffer: 16 * 1024 * 1024 },
+  );
+  const raw = await readFile(output);
+  const pixels = info.width * info.height;
+  if (raw.length !== pixels * info.components * 2)
+    throw new Error(
+      `JPEG 2000 decode via ffmpeg produced ${raw.length} raw sample bytes for ` +
+        `${info.width}x${info.height}x${info.components} (expected ` +
+        `${pixels * info.components * 2}) — refusing the mismatched image.`,
+    );
+  const samples = new Float32Array(pixels * info.components);
+  for (let index = 0; index < samples.length; index++) {
+    // sYCC rawvideo is planar; the rest interleaved.
+    const source = isSycc
+      ? (index % info.components) * pixels + Math.floor(index / info.components)
+      : index;
+    samples[index] = raw.readUInt16LE(source * 2) / 65535;
+  }
+  const linear = jpeg2000SamplesToLinear(samples, info);
+  if (!linear)
+    throw new Error('JPEG 2000 colour conversion produced no image — refusing the guess.');
+  return encodeDepth16(linear, info.width, info.height, 'png');
+}
+
+/**
  * Decode HEIC/JXL/JP2/EXR/RAW bytes to the HDR-preserving intermediate:
  * 16-bit PNG (JXL/JP2), 32-bit float TIFF (EXR, composed HEIC gain map),
  * PNG (HEIC base), 16-bit TIFF (RAW). Sharp reads all of them.
@@ -421,6 +518,26 @@ export async function decodeExternalImage(
     const input = join(dir, `input.${INPUT_EXT[format]}`);
     const output = join(dir, plan.outputName);
     await writeFile(input, buffer);
+    if (format === 'jp2') {
+      try {
+        const colourDecoded = await decodeJpeg2000Colour(
+          bin,
+          input,
+          join(dir, 'decoded.raw'),
+          buffer,
+        );
+        if (colourDecoded) return colourDecoded;
+      } catch (e) {
+        const err = e as NodeJS.ErrnoException;
+        if (err.code === 'ENOENT')
+          throw new Error(
+            `JP2 decoding needs ${plan.tool} on the server ` +
+              `(set ${plan.envVar}, or run bun .dev/scripts/provision-tools.ts --install); ` +
+              'it is not installed — stated plainly, not faked.',
+          );
+        throw e;
+      }
+    }
     let stderr = '';
     try {
       ({ stderr } = await run(bin, plan.args(input, output), {

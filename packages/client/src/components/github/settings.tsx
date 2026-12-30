@@ -709,7 +709,7 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
             </Button>
           </div>
           {deliveriesFor === hook.id ? (
-            <div className="grid gap-1 pl-3">
+            <div className="grid gap-1 ps-3">
               {deliveries.isPending ? <Skeleton className="h-10" /> : null}
               {deliveries.data?.items.map((delivery) => (
                 <div key={delivery.id} className="flex items-center gap-2 text-xs">

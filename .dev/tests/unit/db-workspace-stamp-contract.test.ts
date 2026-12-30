@@ -391,11 +391,25 @@ describe('workspace_id registry classification (row 49)', () => {
       'doc_updates',
       'doc_versions',
       'file_versions',
+      'idempotency_keys',
       'media_derivatives',
       'workspace_invites',
       'workspace_members',
     ];
+    // System tables with a nullable workspace_id by design (jobs:
+    // system jobs belong to no tenant, FK set-null on erasure;
+    // mcp_tokens: null binding = account-wide token, cascade on
+    // workspace delete) are neither backfilled nor stamped; writers
+    // supply it or leave null.
+    const systemNullable = ['jobs', 'mcp_tokens'];
+    // Self-stamped contract tables created after the registry froze
+    // (db_export_schedules: writer stamps the owner's personal
+    // workspace, its creating migration carries the stamp trigger +
+    // not-null CHECK, so no backfill can ever be owed).
+    const selfStamped = ['db_export_schedules'];
     const classified = new Map<string, boolean>();
+    for (const table of systemNullable) classified.set(table, false);
+    for (const table of selfStamped) classified.set(table, false);
     for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
     // Parent-derived children (row 9 expand) backfill from their parent.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
@@ -404,10 +418,10 @@ describe('workspace_id registry classification (row 49)', () => {
     // the owner chose (mcp_tokens null = account-wide token), never a
     // tenant stamp — backfilling it would silently bind every token.
     for (const table of ['mcp_tokens']) classified.set(table, false);
-    // Writer-stamped tables: workspace_id is stamped explicitly by the
-    // writer plus a stamp trigger in the creating migration, so they
-    // deliberately stay out of the backfill registry SQL carried
-    // verbatim by applied migrations (db-export-schedules.ts).
+    // Born-contract tables: created after the registry froze, with the
+    // stamp trigger + not-null CHECK in their creating migration and
+    // no pre-existing rows to backfill, so they never join the
+    // backfill registry (0032 db_export_schedules).
     for (const table of ['db_export_schedules']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();

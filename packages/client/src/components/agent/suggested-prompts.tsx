@@ -23,7 +23,7 @@ export function SuggestedPrompts({ onPick }: { onPick: (prompt: string) => void 
               key={key}
               size="sm"
               variant="outline"
-              className="h-auto min-w-0 shrink py-1 text-left whitespace-normal"
+              className="h-auto min-w-0 shrink py-1 text-start whitespace-normal"
               onClick={() => onPick(prompt)}
             >
               {prompt}

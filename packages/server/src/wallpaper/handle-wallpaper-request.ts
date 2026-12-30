@@ -1,8 +1,9 @@
 import { blobs } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
 import { getAuth } from '../auth';
-import { isSha256, LocalBlobStore } from '../blob-store';
+import { isSha256 } from '../blob-store';
 import { requireDb } from '../procedure';
+import { resolveBlobStore } from '../s3-blob-store';
 
 /**
  * Same-origin wallpaper image: GET /api/wallpaper/<sha256>.
@@ -26,7 +27,7 @@ export async function handleWallpaperRequest(request: Request): Promise<Response
   }
   let bytes: Uint8Array;
   try {
-    bytes = await new LocalBlobStore().get(sha256);
+    bytes = await resolveBlobStore().get(sha256);
   } catch {
     return Response.json({ error: 'missing' }, { status: 404 });
   }

@@ -366,7 +366,7 @@ export function FieldsPanel({
       {message && <p className="text-xs text-muted-foreground">{message}</p>}
 
       <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-start text-xs">
           <thead>
             <tr className="border-b bg-muted/50">
               {columns.map((column) => (
@@ -446,7 +446,7 @@ export function FieldsPanel({
                     href={link.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="mr-2 underline"
+                    className="me-2 underline"
                   >
                     {link.label}
                   </a>

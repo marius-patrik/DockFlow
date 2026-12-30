@@ -116,7 +116,7 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
       stopWhen: stepCountIs(8),
       abortSignal: request.signal,
       onError: ({ error }: { error: unknown }) => {
-        console.error('Agent stream error:', error);
+        console.error(`Agent stream error request_id=${ctx.requestId ?? 'unknown'}:`, error);
       },
     }),
   );

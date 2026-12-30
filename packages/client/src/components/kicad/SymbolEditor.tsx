@@ -111,7 +111,7 @@ export function SymbolEditor({
         id="kicad-symbol"
         side="left"
         defaultWidth={224}
-        className="flex flex-col gap-2 border-r p-2"
+        className="flex flex-col gap-2 border-e p-2"
       >
         <Input
           value={query}
@@ -137,7 +137,7 @@ export function SymbolEditor({
                     setSelectedId(entry.libId);
                     setPinText(null);
                   }}
-                  className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+                  className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
                 >
                   <span>
                     {entry.name}
