@@ -46,7 +46,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
   const [ref, setRef] = useState('A1');
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
-  const [reply, setReply] = useState<Record<string>>({});
+  const [reply, setReply] = useState<Record<string, string>>({});
   const [stats, setStats] = useState<Record<string, number> | null>(null);
   const [findings, setFindings] = useState<
     { severity: string; message: string; location?: string }[] | null
