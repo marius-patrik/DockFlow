@@ -11,8 +11,10 @@
  * palette and inks on the document; CMYK/Lab pixels are stored as their
  * RGB preview round-trip. Working-space conversion is a real primaries /
  * white-point / gamma matrix conversion through CIE XYZ (Bradford adapted)
- * for the built-in RGB spaces — it is not a binary ICC profile engine, so
- * arbitrary .icc files and true CMYK ICC separation remain later work.
+ * for the built-in RGB spaces; binary ICC authoring/conversion (RGB matrix,
+ * CMYK/gray LUT profiles) lives in `image-icc.ts` over the pure lib in
+ * `packages/client/src/lib/image-colour/`. Arbitrary third-party .icc
+ * files are preserved by name and refuse conversion by name.
  */
 
 export type {
@@ -28,6 +30,7 @@ export {
   cmykToRgb,
   colorReadout,
   convertColorMode,
+  convertDocPixels,
   convertPixelProfile,
   convertToProfile,
   labToRgb,

@@ -60,6 +60,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { filterCatalogueSummary, verifyFilter, verifyFilters } from '../image-filter-verification';
+import { loadColourPolicy } from '../image-icc';
 import {
   importProbe,
   loadFilesIntoStack,
@@ -570,6 +571,7 @@ export const imageProceduresPart09 = {
             cropBox: z.enum(['media', 'crop', 'trim', 'bleed', 'art']).optional(),
           })
           .optional(),
+        profileAction: z.enum(['use-embedded', 'convert', 'assign', 'discard']).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -585,6 +587,10 @@ export const imageProceduresPart09 = {
               sourceRef: input.sourceRef,
               transform: input.transform,
               rasterise: input.rasterise,
+              profile: {
+                action: input.profileAction,
+                policy: await loadColourPolicy(ctx.session.user.id),
+              },
             });
             return doc;
           },
@@ -602,6 +608,7 @@ export const imageProceduresPart09 = {
         layerId: z.string(),
         name: z.string().min(1).max(200),
         dataBase64: b64,
+        profileAction: z.enum(['use-embedded', 'convert', 'assign', 'discard']).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -615,6 +622,11 @@ export const imageProceduresPart09 = {
               input.layerId,
               input.name,
               Buffer.from(input.dataBase64, 'base64'),
+              {},
+              {
+                action: input.profileAction,
+                policy: await loadColourPolicy(ctx.session.user.id),
+              },
             );
             return doc;
           },
@@ -634,6 +646,8 @@ export const imageProceduresPart09 = {
           .max(100),
         sortByName: z.boolean().optional(),
         smart: z.boolean().optional(),
+        profileAction: z.enum(['use-embedded', 'convert', 'assign', 'discard']).optional(),
+        workingSpace: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -643,7 +657,15 @@ export const imageProceduresPart09 = {
             name: f.name,
             buffer: Buffer.from(f.dataBase64, 'base64'),
           })),
-          { sortByName: input.sortByName, smart: input.smart },
+          {
+            sortByName: input.sortByName,
+            smart: input.smart,
+            profile: {
+              action: input.profileAction,
+              workingSpaceId: input.workingSpace,
+              policy: await loadColourPolicy(ctx.session.user.id),
+            },
+          },
         );
         return store(ctx.session.user.id, doc);
       } catch (e) {
