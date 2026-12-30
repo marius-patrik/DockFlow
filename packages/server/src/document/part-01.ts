@@ -79,6 +79,46 @@ import {
   runMerge,
   validateRecipients,
 } from '@dockflow/client/lib/document/mailings';
+import {
+  checkMergeErrors,
+  findRecipientInPreview,
+} from '@dockflow/client/lib/document/mailings-check';
+import {
+  type CreateMergeLinkInput,
+  createMergeDataSourceLink,
+  dataSourceLinkCatalogue,
+  normalizeMergeDataSourceLink,
+  relinkMergeDataSource,
+  removeMergeData,
+  reopenMergeDocument,
+} from '@dockflow/client/lib/document/mailings-data-source';
+import {
+  docxMergeFieldCatalogue,
+  docxXmlToSegments,
+  mailingsDocxRoundTrip,
+  templateToDocxXml,
+} from '@dockflow/client/lib/document/mailings-docx-fields';
+import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
+import {
+  addEnvelopeSection,
+  envelopePlan,
+  envelopesLabelsCatalogue,
+  labelsDocumentPlan,
+} from '@dockflow/client/lib/document/mailings-envelopes-labels';
+import {
+  EMAIL_FORMATS,
+  finishMergeEmailPlan,
+  finishMergePrintPlan,
+  finishMergeToDocument,
+} from '@dockflow/client/lib/document/mailings-finish';
+import {
+  collectMergePrompts,
+  runMergeWithRules,
+} from '@dockflow/client/lib/document/mailings-rules';
+import {
+  renderLabelGrid,
+  updateLabels,
+} from '@dockflow/client/lib/document/mailings-update-labels';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -138,6 +178,30 @@ export const documentProceduresPart01 = {
   /** Mailings §8 (.agents/notes/requirements/document-mailings.md), server-side merge. */
   mailings: t.router({
     catalogue: protectedProcedure.query(() => mailingsCatalogue()),
+    docxFieldCatalogue: protectedProcedure.query(() => docxMergeFieldCatalogue()),
+    templateToDocx: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          record: z.record(z.string(), z.string()).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        templateToDocxXml(input.template, omitUndefined({ record: input.record })),
+      ),
+    docxToTemplate: protectedProcedure
+      .input(z.object({ xml: z.string().max(2_000_000) }))
+      .mutation(({ input }) => docxXmlToSegments(input.xml)),
+    docxRoundTrip: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          record: z.record(z.string(), z.string()).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        mailingsDocxRoundTrip(input.template, omitUndefined({ record: input.record })),
+      ),
     parseRecipients: protectedProcedure
       .input(z.object({ text: z.string().max(2_000_000) }))
       .mutation(({ input }) => parseRecipientText(input.text)),
@@ -159,6 +223,50 @@ export const documentProceduresPart01 = {
     merge: protectedProcedure
       .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
       .mutation(({ input }) => runMerge(input.template, normalizeRecipientTable(input.table))),
+    prompts: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000) }))
+      .mutation(({ input }) => collectMergePrompts(input.template)),
+    mergeWithRules: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          table: z.unknown(),
+          answers: z.record(z.string().max(200), z.string().max(10_000)).optional(),
+          fillIns: z
+            .record(
+              z.string().max(500),
+              z.union([z.string().max(10_000), z.array(z.string().max(10_000)).max(5000)]),
+            )
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        runMergeWithRules(input.template, normalizeRecipientTable(input.table), {
+          answers: input.answers,
+          fillIns: input.fillIns,
+        }),
+      ),
+    checkErrors: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
+      .mutation(({ input }) =>
+        checkMergeErrors(input.template, normalizeRecipientTable(input.table)),
+      ),
+    findRecipient: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          query: z.string().max(500),
+          from: z.number().int().min(-1).max(4999).optional(),
+          direction: z.enum(['next', 'previous']).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        findRecipientInPreview(
+          normalizeRecipientTable(input.table),
+          input.query,
+          omitUndefined({ from: input.from, direction: input.direction }),
+        ),
+      ),
     envelope: protectedProcedure
       .input(
         z.object({
@@ -189,6 +297,160 @@ export const documentProceduresPart01 = {
           .map((r) => addressBlock(r, mapping));
         return { label, sheet: label ? labelSheet(label, addresses) : [] };
       }),
+    updateLabels: protectedProcedure
+      .input(
+        z.object({
+          grid: z.unknown(),
+          source: z
+            .object({
+              row: z.number().int().min(1).max(200),
+              column: z.number().int().min(1).max(50),
+            })
+            .optional(),
+          marker: z.enum(['guillemet', 'braces']).optional(),
+          table: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const result = updateLabels(input.grid, { source: input.source, marker: input.marker });
+        return {
+          ...result,
+          rendered:
+            input.table === undefined
+              ? null
+              : renderLabelGrid(result.grid, normalizeRecipientTable(input.table)),
+        };
+      }),
+    finish: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          table: z.unknown(),
+          mode: z.enum(['new-document', 'print', 'email']),
+          selection: z
+            .union([
+              z.object({ kind: z.literal('all') }),
+              z.object({ kind: z.literal('current'), index: z.number().int().min(0).max(4999) }),
+              z.object({
+                kind: z.literal('range'),
+                from: z.number().int().min(-9999).max(9999),
+                to: z.number().int().min(-9999).max(9999),
+              }),
+            ])
+            .optional(),
+          sectionBreak: z.enum(['next-page', 'continuous', 'none']).optional(),
+          copies: z.number().int().min(1).max(99).optional(),
+          toField: z.string().max(200).optional(),
+          subject: z.string().max(2000).optional(),
+          format: z.enum(EMAIL_FORMATS).optional(),
+          attachmentName: z.string().max(200).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        if (input.mode === 'print')
+          return finishMergePrintPlan(input.template, table, {
+            selection: input.selection,
+            copies: input.copies,
+          });
+        if (input.mode === 'email')
+          return finishMergeEmailPlan(input.template, table, {
+            selection: input.selection,
+            toField: input.toField,
+            subject: input.subject,
+            format: input.format,
+            attachmentName: input.attachmentName,
+          });
+        return finishMergeToDocument(input.template, table, {
+          selection: input.selection,
+          sectionBreak: input.sectionBreak,
+        });
+      }),
+    editRecipients: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          conditions: z
+            .array(
+              z.object({
+                field: z.string().max(200),
+                operator: z.enum(EDIT_FILTER_OPERATORS),
+                value: z.string().max(2000).optional(),
+                join: z.enum(['and', 'or']).optional(),
+              }),
+            )
+            .max(32)
+            .optional(),
+          sort: z
+            .array(z.object({ field: z.string().max(200), descending: z.boolean().optional() }))
+            .max(3)
+            .optional(),
+          excludeDuplicates: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        editRecipients(normalizeRecipientTable(input.table), {
+          conditions: input.conditions,
+          sort: input.sort,
+          excludeDuplicates: input.excludeDuplicates,
+        }),
+      ),
+    envelopesLabelsCatalogue: protectedProcedure.query(() => envelopesLabelsCatalogue()),
+    envelopePlan: protectedProcedure
+      .input(z.object({ input: z.unknown(), sections: z.unknown().optional() }))
+      .mutation(({ input }) => {
+        const plan = envelopePlan(input.input);
+        return {
+          ...plan,
+          document: input.sections === undefined ? null : addEnvelopeSection(input.sections, plan),
+        };
+      }),
+    labelsPlan: protectedProcedure
+      .input(z.object({ input: z.unknown() }))
+      .mutation(({ input }) => labelsDocumentPlan(input.input)),
+    dataSourceCatalogue: protectedProcedure.query(() => dataSourceLinkCatalogue()),
+    createDataSourceLink: protectedProcedure
+      .input(z.object({ input: z.unknown() }))
+      .mutation(({ input }) =>
+        createMergeDataSourceLink((input.input ?? {}) as CreateMergeLinkInput),
+      ),
+    reopenMerge: protectedProcedure
+      .input(
+        z.object({
+          link: z.unknown(),
+          sourceAvailable: z.boolean().optional(),
+          currentTable: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        link: normalizeMergeDataSourceLink(input.link),
+        decision: reopenMergeDocument(input.link, {
+          sourceAvailable: input.sourceAvailable,
+          currentTable:
+            input.currentTable === undefined
+              ? undefined
+              : normalizeRecipientTable(input.currentTable),
+        }),
+      })),
+    relinkDataSource: protectedProcedure
+      .input(
+        z.object({
+          link: z.unknown(),
+          sourceKind: z.enum(['new-list', 'existing-list', 'contacts']).optional(),
+          fileName: z.string().max(500).optional(),
+          table: z.unknown(),
+        }),
+      )
+      .mutation(({ input }) =>
+        relinkMergeDataSource(input.link, {
+          sourceKind: input.sourceKind,
+          fileName: input.fileName,
+          table: normalizeRecipientTable(input.table),
+        }),
+      ),
+    removeMergeData: protectedProcedure
+      .input(z.object({ link: z.unknown(), template: z.string().max(2_000_000).optional() }))
+      .mutation(({ input }) => removeMergeData(input.link, input.template ?? '')),
   }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({

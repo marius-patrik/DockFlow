@@ -189,8 +189,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Options: Quick Access Toolbar customization
 - [ ] Options: Add-ins management
 - [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
-- [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands
-- [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands
+- [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands — engine `quick-access-toolbar.ts` (default strip, catalogue, junk-tolerant normalize, add/remove/toggle/move, above/below-ribbon + labels) unit-tested; bar wiring remains
+- [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands — engine `ribbon-display.ts` (mode normalize/aliases, visibility resolution per interaction state, cycle, Ctrl+F1 collapse toggle) unit-tested; bar wiring remains
 - [x] Tell Me / Search box (command search + help) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Help: in-app help, keyboard shortcut reference
 
@@ -203,8 +203,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Paste options floating button: keep source / merge / text only — keep/merge/text-only engine unit-tested on branch agent/annie-even-74-76-r2340; floating button remains
 - [ ] Default paste behaviour settings (within doc, between docs, from other programs) — per-context defaults normalize unit-tested on branch agent/annie-even-74-76-r2340; settings UI remains
 - [ ] Cut (Ctrl+X), Copy (Ctrl+C)
-- [ ] Format Painter: single use
-- [ ] Format Painter: double-click lock for repeated use
+- [ ] Format Painter: single use — engine `format-painter.ts` (capture/normalise, character replaced wholesale, paragraph only with paragraph mark, disarm after one paint, named refusal when unarmed) unit-tested; toolbar button/paint cursor/drag selection wiring remains
+- [ ] Format Painter: double-click lock for repeated use — locked mode in `format-painter.ts` (repeated paints, immutable snapshot, press-again/cancel turns off) unit-tested; editor wiring remains
 - [ ] Clipboard history / Office Clipboard pane (collect, paste all, clear all) — collect/dedupe/cap/paste-all/clear engine unit-tested on branch agent/annie-even-74-76-r2340; pane remains
 - [ ] Drag-and-drop move text; Ctrl+drag copy
 - [ ] Smart cut-and-paste spacing adjustment — spacing engine unit-tested on branch agent/annie-even-74-76-r2340; editor wiring remains
@@ -524,7 +524,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] TOC gallery (automatic/manual styles) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Custom TOC dialog: show page numbers, right-align, tab leader — options in References bar (style/levels/leader/hyperlinks); page numbers real in Typst PDF via #outline, editor has no pagination
 - [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] TOC options: styles mapped to levels, outline levels, table entry fields
+- [ ] TOC options: styles mapped to levels, outline levels, table entry fields — engine `toc-field.ts` (TOC/TC field parse/serialize incl. `\t` style→level, `\o`/`\u` outline levels, `\f`/`\l` table-entry fields + TC `\f`/`\l`/`\n`, entry collection with style/heading/outline/TC/caption precedence and `\b` bookmark scope, named refusal/losses) unit-tested incl. seeded round-trip property; options dialog + docx instrText wiring remain
 - [x] Update TOC (page numbers only / entire table) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Remove TOC — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] TOC hyperlinks instead of page numbers (web) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
@@ -535,45 +535,51 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [x] Insert footnote (Ctrl+Alt+F) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Insert endnote (Ctrl+Alt+D) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Next footnote/endnote navigation; show notes pane
-- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — engine options + formats verified; bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
+- [ ] Next footnote/endnote navigation; show notes pane — engine `packages/client/src/lib/document/note-navigation.ts` (document-order entries with jump paths/marks/anchor context, next/previous by note id or cursor path with kind filter + optional wrap, unknown/duplicate-id and malformed-path refusals, notes-pane rows/counts with diacritics-insensitive search and selection state) unit-tested incl. seeded property; References-bar/pane wiring remains
+- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — per-kind options engine `note-options.ts` unit-tested 2026-12-30 (kind-valid locations/restarts, columns incl. match-section, numbering assignment with restart boundaries, OOXML footnotePr/endnotePr round-trip with columns loss named); bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
 - [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Custom footnote mark (symbol) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Footnote separator, continuation separator, continuation notice editing
+- [ ] Footnote separator, continuation separator, continuation notice editing — engine `packages/client/src/lib/document/note-separators.ts` (per-kind footnote/endnote separator sets, deliberate empty = deleted separator preserved vs missing = default, set/reset/reset-all edits with named refusals for overlong/control-char/multi-line-notice values, page render plan for fresh/continued/continuing notes, DOCX special-note entries id -1/0/1 round-trip incl. deleted separators, NoteOptions bridge) unit-tested incl. seeded property; References-bar editing UI + export wiring remains
 - [x] Delete footnote/endnote removes reference + note — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Footnote text style, reference style
+- [ ] Footnote text style, reference style — engine `note-styles.ts` (footnote/endnote text+reference styles, strict edit refusals, direct-override resolution, CSS + OOXML style-def round-trip, unit-tested); editor/bar wiring remains
 
 ### Citations & Bibliography
 
 - [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Insert citation from source list — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; full per-type field sets pending
+- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; per-type field-set engine (`references-source-fields.ts`: catalogue, junk-tolerant extras normalisation, required/kind validation incl. ISBN/ISSN checksums, completeness) unit-tested on branch agent/annie-refill0921-row45z-doc26; dialog wiring for extra fields remains
 - [x] Add new placeholder source — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort
-- [ ] Edit citation: pages, suppress author/year/title, prefix/suffix
-- [ ] Convert citation to static text
+- [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort — engine `source-manager.ts` (master/current copy with refuse/replace/keep/rename conflicts, edit with tag-rename guard, cited-source delete refusal, diacritic-insensitive token search, author/title/year/type/tag sort, master-vs-current summary) unit-tested; dialog + master-list persistence remain
+- [ ] Edit citation: pages, suppress author/year/title, prefix/suffix — engine `citation-edit.ts` (normalize/edit by index/source/all, node attrs + rendering honour options) unit-tested; References-bar controls remain
+- [ ] Edit citation: pages, suppress author/year/title, prefix/suffix — engine `citation-edit.ts` (collect instances with IEEE numbering, patch by index/source+occurrence, named page/empty-citation validation, fail-closed unchanged doc; citation node renders suppress/prefix/suffix; `document.references.citationEdit` auto-MCP) unit-tested; References-bar edit dialog remains
+- [ ] Convert citation to static text — engine `convertCitationsToStaticText` (selected/all, IEEE first-citation numbering, converted sources leave bibliography) unit-tested; References-bar control remains
+- [ ] Convert citation to static text — engine `citation-edit.ts` (rendered text replaces node, marks kept, empty-render refusal) unit-tested via `document.references.citationEdit`; bar action remains
+- [ ] Convert citation to static text — engine `packages/client/src/lib/document/citation-static.ts` (all/selected by source or occurrence, style override, IEEE first-citation numbering, marks preserved, bibliography nodes counted for caller warning), unit-tested; bar UI pending
 - [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Update citations and bibliography — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Bibliography field round-trip (sources stored in document XML)
+- [ ] Bibliography field round-trip (sources stored in document XML) — engine `packages/client/src/lib/document/bibliography-field.ts` (BIBLIOGRAPHY `\l`/`\f`/`\m` parse/serialize + filter semantics, `b:Sources` custom-XML part parse/serialize preserving flat fields/contributor roles/corporate authors, SourceRecord conversion with named losses, fail-closed named refusals) unit-tested incl. seeded property; docx package wiring + live-client verify remain
 
 ### Captions
 
 - [x] Insert caption: label (Figure/Table/Equation/custom), position, numbering format — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Caption chapter numbering (include chapter, separator) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Exclude label from caption — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] AutoCaption: objects auto-captioned on insert, per type
-- [ ] Cross-reference to caption (§3)
+- [ ] AutoCaption: objects auto-captioned on insert, per type — engine `auto-caption.ts` (per-type rules for table/picture/equation/chart/shape/smartart/text-box/ole-object, unchecked defaults with Word label/position, junk-tolerant normalise, named refusals for unknown type/empty label/disabled/invalid path/non-captionable/already-captioned, sibling insert above/below with derived numbering) unit-tested; AutoCaption dialog + insert-path wiring pending
+- [x] Cross-reference to caption (§3) — `caption` cross-reference type: `captionCrossReferenceTargets`/`collectAllCrossReferenceTargets` in `packages/client/src/lib/document/references.ts` (derived label+number incl. custom labels, chapter prefix, exclude-label), Links bar type picker + follow-link + `document.insert.crossReferences` auto-MCP, insert-as full/label-number/text-only/above-below, unit-tested 2026-12-30 (live editor click-through not verified)
+- [x] Cross-reference to caption (§3) — engine `packages/client/src/lib/document/caption-cross-references.ts` (targets from caption nodes incl. custom labels/chapter numbering, Word insert modes, refresh + broken-reference naming, unit-tested); References/Links bar + server wiring pending
 - [x] Table of figures insert (caption label, formats, leaders) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Update table of figures — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Index
 
 - [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Mark all occurrences
+- [ ] Mark all occurrences — engine `index-mark-all.ts` (whole-word, case/diacritics options, main/sub entry, code-block skip, idempotent, concordance AutoMark transform) unit-tested; References-bar control remains
+- [ ] Mark all occurrences — engine `mark-all-index-occurrences.ts` (whole-word/case/diacritics options, first-per-block, already-marked dedupe, generated/code blocks skipped, named refusals) unit-tested; References bar wiring remains
 - [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
+- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; options engine `index-options.ts` (normalize/strict parse, letter-/word-by-word sort by language, format gallery, leader fill, column layout, INDEX field \c/\e/\g/\h/\l/\r/\z round-trip, unmodelled switches refused by name) unit-tested; page refs are renderer inputs, never invented (no pagination), options UI + renderer wiring pending
 - [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] XE field round-trip
+- [ ] XE field round-trip — engine `xe-field.ts` (parse/serialize XE instruction incl. \b \i \r \t \f \y, named refusal on unknown/duplicate/malformed switches, indexMark conversion with named losses) unit-tested incl. seeded round-trip property; docx instrText import/export wiring remains
+- [ ] XE field round-trip — engine `references-xe-field.ts` (serialize/parse XE instruction, \t \r \f \b \i \y, IndexMark conversion with named losses), unit + seeded property tests; panel/export wiring remains
 
 ### Table of Authorities
 
@@ -584,7 +590,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Research / other
 
-- [ ] Researcher / Smart Lookup pane (sources, insert citation)
+- [ ] Researcher / Smart Lookup pane (sources, insert citation) — partial: pure engine `packages/client/src/lib/document/researcher.ts` (query/identifier detection, provider catalogue, result dedupe/rank/group, result→source, quote/citation/link/text insert plans, history) unit-tested; pane + provider search remain
 - [x] Footnote/endnote, caption, TOC fields update on print/export — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ## 8. Mailings
@@ -592,10 +598,10 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 ### Mail Merge workflow
 
 - [x] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
-- [x] Step-by-step Mail Merge Wizard (6 steps)
-- [ ] Select recipients (partial: CSV/TSV paste + typed sample; recipient-source engine `mailings-recipients.ts` — type-new/existing/contacts plans, contacts→table, Excel/Access named server-convert — unit-tested on branch agent/annie-even-74-76-r2340; dialog + server conversion remain): type new list, existing list, contacts
+- [x] Step-by-step Mail Merge Wizard (6 steps; gated state machine `mailings-wizard.ts` — named blockers, furthest-step revisits, finish readiness, unit-tested)
+- [ ] Select recipients (partial: Mailings bar picker — type new list, existing list file/paste with named Excel/Access server-convert refusal, contacts JSON — over `mailings-select.ts` outcome engine, unit-tested; server conversion + contacts provider remain): type new list, existing list, contacts
 - [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source — classification/routes unit-tested on branch agent/annie-even-74-76-r2340; server data source + Excel/Access conversion remain
-- [ ] New address list editor: fields, add/remove/rename/reorder columns — editor operations engine unit-tested on branch agent/annie-even-74-76-r2340; dialog remains
+- [x] New address list editor: fields, add/remove/rename/reorder columns, add/remove records, edit cells — Mailings bar editor grid over `mailings-recipients.ts` operations, unit-tested
 - [ ] Edit recipient list: sort, filter (field/operator/value, AND/OR), find duplicates, find recipient
 - [x] Recipient checkbox include/exclude; validate addresses
 - [x] Address block insert (format, name/address options, match fields)
@@ -603,27 +609,31 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] Insert merge field (list, database fields)
 - [x] Highlight merge fields toggle
 - [x] Match fields dialog
-- [ ] Update labels (propagate to all labels)
+- [ ] Update labels (propagate to all labels) — partial: `propagateLabelTemplate` engine in `mailings-envelope-labels.ts`, unit-tested; bar wiring remains
+- [ ] Update labels (propagate to all labels) — propagation engine `mailings-update-labels.ts` unit-tested (source body to every label with Next Record, stale/current report, empty-source fail-closed, same-label page); panel button remains
+- [ ] Update labels (partial: propagate engine `mailings-labels.ts` — source label copied to all labels with Next Record markers, idempotent, sheet render advances/skips/excludes — unit-tested; panel button remains): propagate to all labels
 - [x] Preview results; first/prev/next/last record navigation
-- [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
-- [ ] Rules (partial 2026-12-27: If…Then…Else, Merge Record #, Skip Record If in engine; Ask/Fill-in/Next/Set Bookmark remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
+- [ ] Find recipient in preview; auto-check for errors (simulate merge, error report) — engine `mailings-check.ts` (template-field extraction, simulated merge reporting unknown fields + blank used values + validation, excluded/SkipIf records counted not flagged, wrapping diacritic-folded preview find) unit-tested on branch agent/annie-refill0921-row43ac-mailings29; preview pane wiring remains
+- [ ] Rules (engine complete 2026-12-30: `mailings-rules.ts` Ask/Fill-in/Set Bookmark+Ref/Merge Sequence #/Next Record/Next Record If layered over If…Then…Else/Merge Record #/Skip Record If, `document.mailings.prompts`+`mergeWithRules` auto-MCP, unit-tested; panel rule-insert menu + Ask/Fill-in prompt dialog remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
 - [x] Finish & merge: edit individual documents
-- [ ] Finish & merge: print documents (record range)
-- [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
+- [ ] Finish & merge: print documents (record range) (partial: finish-merge plan engine `mailings-finish.ts` — all/current/from–to/custom record range over included positions, copies + collation order, named refusals, unit-tested; dialog + print transport remain)
+- [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain) (partial: same engine — To field resolution, per-record subject/body rendering, HTML/attachment/plain placement, missing/invalid-To refusals + duplicate-recipient report, unit-tested; dialog + mail transport remain)
 - [ ] Merge to new document preserves formatting/sections per record
-- [ ] Main document ↔ data source link saved; reopen prompts; remove merge data
-- [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
+- [ ] Main document ↔ data source link saved; reopen prompts; remove merge data (partial: saved-link/reopen-decision/drift/refresh/relink/remove-merge-data engine `mailings-data-source-link.ts` unit-tested; document persistence + prompt UI remain)
+- [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE) (partial: pure engine `mailings-docx-fields.ts` — instruction parse/format with switches, template ↔ field markers, w:fldSimple + complex-field document.xml extraction, field formatting pictures, unknown-field check, unsupported fields/switches refused by name — unit-tested; docx writer/reader wiring remains)
 - [x] Server-side merge run (batch render, progress, cancel)
 
 ### Envelopes & Labels
 
-- [ ] Envelopes dialog (partial 2026-12-27: size catalogue + return/delivery insert; print feed remains): delivery/return address, omit return
-- [ ] Envelope options: size, font, print position/feed method
-- [ ] Add envelope to document (section at start)
-- [ ] Labels dialog (partial 2026-12-27: Avery catalogue + sheet insert; single-label/custom remains in engine only): address, full page of same label / single label (row/column)
-- [ ] Label options: vendor, product number, label dimensions, printer type
-- [ ] New document from labels; custom label sizes
-- [ ] Return address default from user info
+- [ ] Envelopes dialog (partial: size catalogue + return/delivery insert; envelope-options/layout engine `mailings-envelope-labels.ts` with omit-return, fonts, positions, feed method/rotation, unit-tested; dialog + print feed remain): delivery/return address, omit return
+- [ ] Envelope options: size, font, print position/feed method — partial: `normalizeEnvelopeOptions`/`envelopeLayout` engine, unit-tested; dialog remains
+- [ ] Add envelope to document (section at start) — partial: `envelopeSectionPlan` engine, unit-tested; editor insertion remains
+- [ ] Labels dialog (partial: Avery catalogue + sheet insert; placements engine with partial-sheet start cell + single-label row/column in `mailings-envelope-labels.ts`, unit-tested; dialog remains): address, full page of same label / single label (row/column)
+- [ ] Label options: vendor, product number, label dimensions, printer type — partial: `findLabelOptions` lookup + custom-label printer type/dimensions engine, unit-tested; dialog remains
+- [ ] New document from labels; custom label sizes — partial: `labelsDocumentPlan` pagination + `normalizeCustomLabel`/`customLabelIssues` geometry engine, unit-tested; document creation remains
+- [ ] Return address default from user info — partial: `returnAddressDefault` engine, unit-tested; user-info wiring remains
+- [ ] Return address default from user info (partial: pure engine `mailings-return-address.ts` — user-info normalisation, structured/free-text composition, omit > override > saved-default > user-info precedence, remember-default, named gaps — unit-tested; dialog + user-info settings wiring remain)
+- [ ] Return address default from user info (partial: engine `mailings-return-address.ts` — omit > explicit (incl. cleared) > user-info name/address, structured-field compose, named issues — unit-tested; panel/settings wiring remains)
 
 ## 9. Review
 
@@ -679,7 +689,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Protect
 
-- [ ] Restrict editing pane: formatting restrictions (allowed styles)
+- [ ] Restrict editing pane: formatting restrictions (allowed styles) — engine `packages/client/src/lib/document/formatting-restrictions.ts` (allow-list normalize incl. legacy `allowedStyles`, all/recommended/in-use/none presets over the real style catalogue, fail-closed apply + direct-formatting verdicts, theme/Quick Style Set switch blocks, AutoFormat override, named validation incl. unknown/hidden/linked-twin, enforcement plan naming styles to strip, bridge to protect `allowedStyles`) unit-tested incl. seeded property; pane UI + editor enforcement remain
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [x] Editable ranges with per-user/group exceptions — `packages/client/src/lib/document/restrict-editing.ts` (user + `group:<name>` + everyone exceptions, legacy `who` shape kept, named validation issues), `document.review.restrictEditing` auto-MCP, unit-tested; restrict-editing pane + editor enforcement remain
 - [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
@@ -838,7 +848,7 @@ Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 - [ ] Show document text while editing header/footer toggle
 - [x] Page numbering restart/continue per section; format per section
 - [x] Section start type change without moving content
-- [ ] Continuous section column balancing; continuous break + columns — Typst clause emits the column change; editor reflow/balancing open
+- [x] Continuous section column balancing; continuous break + columns — balancing engine (`balanceColumns`/`planSectionColumns` in `packages/client/src/lib/document/sections.ts`, `document.sections.balanceColumns` auto-MCP): exact contiguous partition minimising the tallest column, earlier columns fuller on ties, manual column breaks and keep-with-next honoured, per-section plan balances only where a continuous break or document end closes a multi-column section (other sections fill to capacity); unit-tested 2026-12-30 (live editor reflow from measured block heights not verified)
 - [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open
 - [x] Section properties round-trip in docx (sectPr)
 - [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open
@@ -848,7 +858,7 @@ Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 
 - [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
-- [ ] Built-in table styles gallery (§14)
+- [x] Built-in table styles gallery (§14) — full Word gallery: 84 styles (Plain 7 / Light 21 / Medium 49 / Dark 7, Shading/List/Grid × Accent 1–6) in `packages/client/src/lib/document/table-styles.ts` (`TABLE_STYLES` + `tableStyleGallery()`), grouped optgroup picker in the table bar, legacy 7 ids preserved first, unit-tested 2026-12-30
 - [ ] Built-in list styles (§15)
 - [x] Linked styles (paragraph + character) — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
@@ -929,7 +939,7 @@ Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 - [x] List styles: create/modify/apply — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Restart numbering right-click; resume numbering — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
-- [ ] Numbering in tables, headings, captions (chapter numbering) — partial: heading/chapter outline numbering in engine; in-table/caption wiring remains
+- [x] Numbering in tables, headings, captions (chapter numbering) — one numbering pass (`numberDocumentBlocks` in `packages/client/src/lib/document/lists.ts`, `document.lists.numberDocument` auto-MCP): heading outline counters, chapter captions restart per label/chapter, table list items continue row-major across cells with restart/set-value and continue-across-tables; unit-tested 2026-12-30 (live editor render of derived table/caption numbers not verified)
 - [x] Outline numbering tied to Heading styles — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] List paragraph spacing / hanging indent semantics — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27

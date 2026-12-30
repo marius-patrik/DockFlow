@@ -6,6 +6,7 @@ import {
   levelMarker,
   MULTILEVEL_GALLERY,
   normalizeMultilevel,
+  numberDocumentBlocks,
   outlineNumber,
   parseAbstractNumXml,
   promoteDemote,
@@ -80,5 +81,69 @@ describe('document lists §15', () => {
     expect(back.overrides).toEqual({ 0: 5 });
     expect(back.def.levels).toHaveLength(9);
     expect(back.def.name).toBe('Legal');
+  });
+  test('numbering pass: headings, chapter captions restart per chapter and label', () => {
+    const results = numberDocumentBlocks([
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'heading', level: 0 },
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'caption', label: 'Table', includeChapter: true, separator: '.' },
+      { kind: 'heading', level: 1 },
+      { kind: 'caption', label: 'Figure', includeChapter: true, chapterLevel: 1 },
+      { kind: 'caption', label: 'Equation', style: 'lowerRoman' },
+      { kind: 'caption', label: 'Equation', style: 'lowerRoman' },
+      { kind: 'heading', level: 0 },
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'junk' },
+    ]);
+    expect(results.map((r) => [r.index, r.kind, r.number])).toEqual([
+      [0, 'caption', '1'],
+      [1, 'heading', '1'],
+      [2, 'caption', '1-1'],
+      [3, 'caption', '1-2'],
+      [4, 'caption', '1.1'],
+      [5, 'heading', '1.1'],
+      [6, 'caption', '1.1-1'],
+      [7, 'caption', 'i'],
+      [8, 'caption', 'ii'],
+      [9, 'heading', '2'],
+      [10, 'caption', '2-1'],
+    ]);
+    expect(results[2]!.label).toBe('Figure');
+  });
+  test('numbering pass: table lists continue across cells, restart and continue options', () => {
+    const cell = (...levels: number[]) => ({ items: levels.map((level) => ({ level })) });
+    const results = numberDocumentBlocks([
+      { kind: 'listItem', level: 0 },
+      {
+        kind: 'table',
+        rows: [
+          [cell(0, 1), cell(1)],
+          [
+            cell(0),
+            {
+              items: [
+                { level: 0, restart: true },
+                { level: 0, setValue: 7 },
+              ],
+            },
+          ],
+        ],
+      },
+      { kind: 'listItem', level: 0 },
+      { kind: 'table', rows: [[cell(0)]] },
+      { kind: 'table', continueNumbering: true, rows: [[cell(0)]] },
+    ]);
+    expect(results[0]!.number).toBe('1.');
+    expect(results[1]!.markers).toEqual([
+      [['1.', '1.1.'], ['1.2.']],
+      [['2.'], ['1.', '7.']],
+    ]);
+    // Body list counters are untouched by the table between them.
+    expect(results[2]!.number).toBe('2.');
+    // A new table restarts; continueNumbering carries the path over.
+    expect(results[3]!.markers).toEqual([[['1.']]]);
+    expect(results[4]!.markers).toEqual([[['2.']]]);
   });
 });
