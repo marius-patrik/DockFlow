@@ -104,4 +104,4 @@ export type EditorEncoding = (typeof EDITOR_ENCODINGS)[number]['id'];
 export function encodingLabel(id: string): string {
   return EDITOR_ENCODINGS.find((entry) => entry.id === id)?.label ?? id;
 }
-export { formatCursor } from '../../client/src/lib/format-cursor';
+export { formatCursor } from './format-cursor';

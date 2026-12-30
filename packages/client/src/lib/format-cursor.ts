@@ -1,6 +1,3 @@
-import type { CursorState } from './editor-status';
-
-export function formatCursor(cursor: CursorState): string {
-  const base = `Ln ${cursor.line}, Col ${cursor.column}`;
-  return cursor.selected > 0 ? `${base} (${cursor.selected} selected)` : base;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib.
+ * Import from '@dockflow/lib/format-cursor' in new code. */
+export { formatCursor } from '@dockflow/lib/format-cursor';

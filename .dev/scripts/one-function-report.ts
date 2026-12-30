@@ -2,7 +2,7 @@
  * and apps/ TypeScript sources and reports how many files export
  * more than one function and how many part-NN split files remain.
  * Measure and report only — no baseline, no ratchet, no budget
- * (root AGENTS § Autonomy & gates): the convention is carried by
+ * (root AGENTS § Gates): the convention is carried by
  * review for new files and the burn-down is ordinary TODO work.
  * Wired into verify's static section so every CI log carries the
  * real counts. Vendor trees (hairline, react-bits) are lint-exempt
