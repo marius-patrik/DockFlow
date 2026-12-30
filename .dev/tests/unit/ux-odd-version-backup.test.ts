@@ -308,14 +308,10 @@ describe('account mirror scoping (§12)', () => {
       structure(rel).imports.filter((entry) => entry.includes('/account-mirror/'));
     const read = '@dockflow/lib/account-mirror/read-scoped-mirror:readScopedMirror';
     const write = '@dockflow/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
-    const readClient = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
-    const writeClient = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
-    expect(mirrorImports('plugins/diagram/components/flow/load-local-diagrams.ts')).toEqual([
-      readClient,
-    ]);
-    expect(mirrorImports('plugins/diagram/components/flow/save-local-diagrams.ts')).toEqual([
-      writeClient,
-    ]);
+    expect(mirrorImports('plugins/diagram/components/diagram/diagram-types.ts')).toEqual([read]);
+    expect(
+      mirrorImports('plugins/diagram/components/DiagramVisualEditor/use-diagram-visual-editor.tsx'),
+    ).toEqual([write]);
     expect(mirrorImports('plugins/slide/components/slide/load-local-slide-deck.ts')).toEqual([
       read,
     ]);
