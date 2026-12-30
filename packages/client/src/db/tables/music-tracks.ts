@@ -19,7 +19,7 @@ import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Music library tracks (.agents/notes/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
@@ -99,7 +99,6 @@ export const musicTracks = pgTable(
   (table) => [
     uniqueIndex('music_tracks_uuid_id_idx').on(table.uuidId),
     index('music_tracks_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('music_tracks', table.workspaceId),
     index('music_tracks_user_created_idx').on(table.userId, table.createdAt),
     index('music_tracks_user_title_idx').on(table.userId, table.title),
     index('music_tracks_user_artist_idx').on(table.userId, table.artist),

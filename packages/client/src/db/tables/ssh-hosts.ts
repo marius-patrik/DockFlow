@@ -11,7 +11,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** SSH host registry (.agents/notes/plans/ssh-hosts.md). Key/agent auth only. */
 export const sshHosts = pgTable(
@@ -40,7 +40,6 @@ export const sshHosts = pgTable(
   (table) => [
     uniqueIndex('ssh_hosts_uuid_id_idx').on(table.uuidId),
     index('ssh_hosts_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('ssh_hosts', table.workspaceId),
     index('ssh_hosts_user_idx').on(table.userId),
     check('ssh_hosts_port_range', sql`${table.port} between 1 and 65535`),
     check('ssh_hosts_source', sql`${table.source} in ('manual', 'ssh-config')`),

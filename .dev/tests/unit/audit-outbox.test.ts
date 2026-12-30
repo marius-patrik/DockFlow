@@ -54,7 +54,8 @@ describe('writeAuditAndOutbox', () => {
     });
     expect(inserts[1]?.table).toBe(outboxEvents);
     expect(inserts[1]?.row).toMatchObject({ topic: 'document.changed', payload: {} });
-    expect(executed).toHaveLength(1);
+    // RLS context stamp, then the NOTIFY poke.
+    expect(executed).toHaveLength(2);
   });
 
   test('secret-shaped metadata and payload keys are redacted before storage', async () => {

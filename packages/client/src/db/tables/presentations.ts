@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
 export const presentations = pgTable(
@@ -24,7 +24,6 @@ export const presentations = pgTable(
   (table) => [
     uniqueIndex('presentations_uuid_id_idx').on(table.uuidId),
     index('presentations_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('presentations', table.workspaceId),
     index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('presentations', table.schemaVersion),
     jsonbSizeCheck('presentations', table.deck, 'document'),

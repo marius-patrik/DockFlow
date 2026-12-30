@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** CAD designs, per user. `document` is the feature program
  * (.agents/notes/plans/fusion360-editor.md) as jsonb; geometry is derived by
@@ -26,7 +26,6 @@ export const cadDesigns = pgTable(
   (table) => [
     uniqueIndex('cad_designs_uuid_id_idx').on(table.uuidId),
     index('cad_designs_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('cad_designs', table.workspaceId),
     index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('cad_designs', table.schemaVersion),
     jsonbSizeCheck('cad_designs', table.document, 'document'),

@@ -49,7 +49,7 @@ export function uuidv7ExpandSql(table: string, createdAtColumn = 'created_at'): 
  * `.dev/scripts/db-audit.ts` LEGACY_SERIAL_TABLES — a unit test pins
  * the two lists equal) with the timestamp column its backfill mints
  * UUIDv7s from. `video_bookmarks` (0014), `chat_messages` (0022) and
- * `diagrams` (0023) expanded first; migration 0036 expands the
+ * `diagrams` (0023) expanded first; migration 0043 expands the
  * remaining 30 and re-runs the idempotent backfill + mint trigger
  * over all 33, so a host that converged by `db:push` (column added,
  * existing rows still null) fills its nulls too.
@@ -104,7 +104,7 @@ export const UUIDV7_EXPAND_TABLES: readonly { table: string; timestampColumn: st
  * cannot produce a fresh null either, so the contract phase's
  * zero-null check converges instead of chasing writers. An explicit
  * `uuid_id` is preserved untouched. Idempotent throughout; run by
- * migration 0036 and by `bun run db:push` after the schema push, so
+ * migration 0043 and by `bun run db:push` after the schema push, so
  * both convergence paths land the same state.
  */
 export function uuidv7ExpandConvergenceStatements(): string[] {

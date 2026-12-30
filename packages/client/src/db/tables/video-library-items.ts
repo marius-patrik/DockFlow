@@ -18,7 +18,7 @@ import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Video library (slice 3): scanned items + watch state per account. */
 export const videoLibraryItems = pgTable(
@@ -60,7 +60,6 @@ export const videoLibraryItems = pgTable(
   (table) => [
     uniqueIndex('video_library_items_uuid_id_idx').on(table.uuidId),
     index('video_library_items_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('video_library_items', table.workspaceId),
     index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
     index('video_library_items_blob_idx').on(table.blobSha),
     index('video_library_items_user_kind_updated_idx').on(

@@ -404,7 +404,7 @@ export const widgets = pgTable(
   });
 });
 
-describe('serial -> UUIDv7 expand complete (migration 0036)', () => {
+describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
   test('expand registry is exactly the 33-table legacy ratchet', () => {
     expect(UUIDV7_EXPAND_TABLES.map(({ table }) => table).sort()).toEqual(
       [...LEGACY_SERIAL_TABLES].sort(),
@@ -434,11 +434,11 @@ describe('serial -> UUIDv7 expand complete (migration 0036)', () => {
     }
   });
 
-  test('migration 0036 is exactly the generated convergence, trigger per table', () => {
+  test('migration 0043 is exactly the generated convergence, trigger per table', () => {
     const migration = readFileSync(
       path.resolve(
         import.meta.dir,
-        '../../../packages/server/src/db/migrations/0040_serial_pk_uuidv7_expand.sql',
+        '../../../packages/server/src/db/migrations/0043_serial_pk_uuidv7_expand.sql',
       ),
       'utf8',
     );

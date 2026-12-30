@@ -8,22 +8,21 @@ import {
   WORKSPACE_CONTRACT_TABLES,
   WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
-import { WORKSPACE_NOT_NULL_SQL } from '../../../packages/server/src/db/workspace-not-null-sql';
 import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
 import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migration-safety';
 
 /**
- * DB workspace_id NOT NULL flip preparation (PLAN row 21, issue
- * #322). The literal flip stays gated on the serving host reporting
- * zero nulls, so this gate proves everything that makes it safe
- * ahead of time: every contract table's `workspace_id` carries
- * DEFAULT NULL (Drizzle keeps it insert-optional after `.notNull()`
- * lands), every workspace-owned table has a stamp trigger resolving
- * an omitted/null `workspace_id` to the row owner's personal
- * workspace (so no writer path — Drizzle, raw SQL, panel SQL,
- * backup restore — inserts without workspace resolution), migration
- * 0026 applies only the default, and the prepared flip SQL asserts
- * zero nulls before altering and replays cleanly.
+ * DB workspace_id NOT NULL flip (PLAN row 21, issue #322): the
+ * serving host reported zero nulls, migration 0026 landed DEFAULT
+ * NULL first (Drizzle keeps `workspaceId` insert-optional under
+ * `.notNull()`), and migration 0038 flipped the 25 contract tables
+ * to literal NOT NULL. This gate proves the flipped state: every
+ * contract column is NOT NULL + DEFAULT NULL, audit/outbox stay
+ * nullable and default-free, every workspace-owned table has a
+ * stamp trigger resolving an omitted/null `workspace_id` to the
+ * row owner's personal workspace, and the flip journals after
+ * dev's 0037 (renumbered from 0033 at merge; it also flips
+ * db_export_schedules, created in 0032).
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
@@ -46,24 +45,22 @@ function workspaceIdColumns(): Map<string, { notNull: boolean; hasDefault: boole
   return byTable;
 }
 
-describe('workspace_id NOT NULL flip preparation (row 21)', () => {
+describe('workspace_id NOT NULL flip (row 21)', () => {
   test('contract columns carry DEFAULT NULL, audit/outbox stay default-free', () => {
     const byTable = workspaceIdColumns();
     const withDefault = [...byTable.entries()]
       .filter(([, column]) => column.hasDefault)
       .map(([table]) => table)
       .sort();
-    // Post-registry contract columns carry the same DEFAULT NULL:
-    // idempotency_keys (literal NOT NULL, writer always supplies it)
-    // and db_export_schedules (self-stamped + not-null CHECK in its
-    // creating migration).
-    expect(withDefault).toEqual(
-      [...contractNames, ...parentNames, 'db_export_schedules', 'idempotency_keys'].sort(),
-    );
-    // Still nullable in the schema: the flip waits for the host report.
+    // idempotency_keys is a post-registry contract column carrying
+    // the same DEFAULT NULL (literal NOT NULL, writer supplies it);
+    // db_export_schedules joined the contract registry with the flip.
+    expect(withDefault).toEqual([...contractNames, ...parentNames, 'idempotency_keys'].sort());
     for (const table of contractNames) {
-      expect(byTable.get(table)?.notNull, table).toBe(false);
+      expect(byTable.get(table)?.notNull, table).toBe(true);
     }
+    expect(byTable.get('audit_events')?.notNull).toBe(false);
+    expect(byTable.get('outbox_events')?.notNull).toBe(false);
     expect(byTable.get('audit_events')?.hasDefault).toBe(false);
     expect(byTable.get('outbox_events')?.hasDefault).toBe(false);
   });
@@ -87,7 +84,9 @@ describe('workspace_id NOT NULL flip preparation (row 21)', () => {
     ]
       .map((match) => match[1]!)
       .sort();
-    expect(defaulted).toEqual(contractNames);
+    // db_export_schedules is created in 0032, after this migration;
+    // its DEFAULT NULL + NOT NULL land in the 0038 flip.
+    expect(defaulted).toEqual(contractNames.filter((table) => table !== 'db_export_schedules'));
     const notNullAlters = [
       ...migration.matchAll(/ALTER TABLE "\w+" ALTER COLUMN "workspace_id" SET NOT NULL;/g),
     ];
@@ -95,49 +94,22 @@ describe('workspace_id NOT NULL flip preparation (row 21)', () => {
     expect(migrationGateFailures(migration)).toEqual([]);
   });
 
-  test('prepared flip asserts zero nulls, then sets NOT NULL, then drops CHECKs', () => {
-    expect(hasContractMarker(WORKSPACE_NOT_NULL_SQL)).toBe(true);
-    expect(migrationGateFailures(WORKSPACE_NOT_NULL_SQL)).toEqual([]);
-    const asserted = [
-      ...WORKSPACE_NOT_NULL_SQL.matchAll(
-        /RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in (\w+)'/g,
-      ),
-    ]
-      .map((match) => match[1]!)
-      .sort();
-    expect(asserted).toEqual(contractNames);
-    const flipped = [
-      ...WORKSPACE_NOT_NULL_SQL.matchAll(
-        /ALTER TABLE "(\w+)" ALTER COLUMN "workspace_id" SET NOT NULL;/g,
-      ),
-    ]
-      .map((match) => match[1]!)
-      .sort();
-    expect(flipped).toEqual(contractNames);
-    const dropped = [
-      ...WORKSPACE_NOT_NULL_SQL.matchAll(
-        /ALTER TABLE "(\w+)" DROP CONSTRAINT IF EXISTS "\1_workspace_id_not_null";/g,
-      ),
-    ]
-      .map((match) => match[1]!)
-      .sort();
-    expect(dropped).toEqual(contractNames);
-    // Every assertion runs before the first ALTER, and each CHECK
-    // drops only after its table's SET NOT NULL: no invariant gap,
-    // and a replay (asserts pass, SET NOT NULL idempotent, DROP IF
-    // EXISTS) converges.
-    const lastAssert = WORKSPACE_NOT_NULL_SQL.lastIndexOf('RAISE EXCEPTION');
-    const firstAlter = WORKSPACE_NOT_NULL_SQL.indexOf('ALTER TABLE');
-    expect(lastAssert).toBeGreaterThan(-1);
-    expect(firstAlter).toBeGreaterThan(lastAssert);
-    for (const table of contractNames) {
-      const setAt = WORKSPACE_NOT_NULL_SQL.indexOf(
-        `ALTER TABLE "${table}" ALTER COLUMN "workspace_id" SET NOT NULL;`,
-      );
-      const dropAt = WORKSPACE_NOT_NULL_SQL.indexOf(
-        `ALTER TABLE "${table}" DROP CONSTRAINT IF EXISTS`,
-      );
-      expect(dropAt, table).toBeGreaterThan(setAt);
-    }
+  test('migration 0038 flip passes the migration safety gate', () => {
+    const flip = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0039_workspace_id_not_null.sql'),
+      'utf8',
+    );
+    expect(hasContractMarker(flip)).toBe(true);
+    expect(migrationGateFailures(flip)).toEqual([]);
+    const journal = JSON.parse(
+      readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
+    ) as { entries: { idx: number; tag: string }[] };
+    const tags = journal.entries.map((entry) => entry.tag);
+    expect(tags.indexOf('0039_workspace_id_not_null')).toBe(
+      tags.indexOf('0037_chat-seq-not-null') + 1,
+    );
+    expect(journal.entries.map((entry) => entry.idx)).toEqual(
+      journal.entries.map((_, index) => index),
+    );
   });
 });

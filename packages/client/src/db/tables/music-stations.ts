@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Internet radio stations per account (music slice 8): custom URLs and
  *  Radio Browser directory picks, with favourites + recent plays. */
@@ -50,6 +50,5 @@ export const musicStations = pgTable(
     check('music_stations_source', sql`${table.source} in ('custom', 'radio-browser')`),
     check('music_stations_ranges', sql`${table.bitrate} >= 0 and ${table.playCount} >= 0`),
     index('music_stations_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('music_stations', table.workspaceId),
   ],
 );

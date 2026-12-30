@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Illustrator artwork documents, per user. `document` is the scene
  * model (.agents/notes/plans/illustrator-editor.md §2) as jsonb. */
@@ -25,7 +25,6 @@ export const illustratorDocuments = pgTable(
   (table) => [
     uniqueIndex('illustrator_documents_uuid_id_idx').on(table.uuidId),
     index('illustrator_documents_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('illustrator_documents', table.workspaceId),
     index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('illustrator_documents', table.schemaVersion),
     jsonbSizeCheck('illustrator_documents', table.document, 'document'),

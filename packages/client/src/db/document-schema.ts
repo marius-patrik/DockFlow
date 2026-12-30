@@ -3,7 +3,7 @@ import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7ExpandColumn } from './uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from './workspace-id-column';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * Document-panel state, per user + file. One row per (user, file_key):
@@ -46,7 +46,6 @@ export const documentStates = pgTable(
   (table) => [
     uniqueIndex('document_states_uuid_id_idx').on(table.uuidId),
     index('document_states_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('document_states', table.workspaceId),
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
     index('document_states_user_idx').on(table.userId),
     schemaVersionCheck('document_states', table.schemaVersion),

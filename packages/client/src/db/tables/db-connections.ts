@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Saved external database connections (Postgres/MySQL/SQLite), per user.
  *  Passwords are AES-256-GCM encrypted server-side, never sent to clients. */
@@ -40,7 +40,6 @@ export const dbConnections = pgTable(
   (table) => [
     uniqueIndex('db_connections_uuid_id_idx').on(table.uuidId),
     index('db_connections_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('db_connections', table.workspaceId),
     index('db_connections_user_idx').on(table.userId),
     check('db_connections_engine', sql`${table.engine} in ('postgres', 'mysql', 'sqlite')`),
   ],

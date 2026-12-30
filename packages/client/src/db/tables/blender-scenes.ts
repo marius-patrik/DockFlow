@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
@@ -25,7 +25,6 @@ export const blenderScenes = pgTable(
   (table) => [
     uniqueIndex('blender_scenes_uuid_id_idx').on(table.uuidId),
     index('blender_scenes_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('blender_scenes', table.workspaceId),
     index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('blender_scenes', table.schemaVersion),
     jsonbSizeCheck('blender_scenes', table.document, 'document'),

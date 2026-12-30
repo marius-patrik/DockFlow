@@ -1,7 +1,7 @@
 import { index, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { uuidv7ExpandColumn } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Saved Mermaid diagrams, per user. Serial PK is legacy
  * (database.md §12): `uuid_id` is the expand-phase UUIDv7
@@ -25,7 +25,6 @@ export const diagrams = pgTable(
   (table) => [
     uniqueIndex('diagrams_uuid_id_idx').on(table.uuidId),
     index('diagrams_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('diagrams', table.workspaceId),
     index('diagrams_user_updated_idx').on(table.userId, table.updatedAt),
   ],
 );
