@@ -11,8 +11,8 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
