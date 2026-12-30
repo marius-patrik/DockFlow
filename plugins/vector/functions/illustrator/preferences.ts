@@ -350,7 +350,15 @@ export const isGreeked = (prefs: VectorPreferences, fontSizePt: number): boolean
   prefs.type.greekingBelow > 0 && fontSizePt < prefs.type.greekingBelow;
 
 export const historyCap = (prefs: VectorPreferences): number =>
-  Math.max(1, Math.round(prefs.performance.historyStates));
+  Math.min(
+    1000,
+    Math.max(
+      1,
+      Math.round(
+        Number.isFinite(prefs.performance.historyStates) ? prefs.performance.historyStates : 100,
+      ),
+    ),
+  );
 
 /** Rich vs accurate black as CMYK percentages. */
 export function richBlack(
@@ -526,4 +534,56 @@ export function vectorBrightnessFilter(prefs: VectorPreferences): string | undef
     default:
       return undefined;
   }
+}
+
+/* Performance preferences wired: every catalogue field in the section
+ * drives the canvas — gpuPreview picks the renderer backend,
+ * animatedZoom eases wheel zoom, realTimeDrawing gates the live stroke
+ * preview, historyStates caps the undo stack. Stock values keep the
+ * previous behaviour (WebGPU when available, preview on, cap 100);
+ * animated zoom now actually animates, as its stock-on value promises. */
+
+export interface VectorPerformance {
+  gpuPreview: boolean;
+  animatedZoom: boolean;
+  realTimeDrawing: boolean;
+  historyCap: number;
+}
+
+export function vectorPerformance(prefs: VectorPreferences): VectorPerformance {
+  return {
+    gpuPreview: prefs.performance.gpuPreview,
+    animatedZoom: prefs.performance.animatedZoom,
+    realTimeDrawing: prefs.performance.realTimeDrawing,
+    historyCap: historyCap(prefs),
+  };
+}
+
+/** Undo stack trimmed to the newest `cap` entries (cap clamped ≥ 1). */
+export function trimVectorHistory<T>(stack: readonly T[], cap: number): T[] {
+  const limit = Math.max(1, Math.round(Number.isFinite(cap) ? cap : 100));
+  return stack.length > limit ? stack.slice(stack.length - limit) : [...stack];
+}
+
+export interface VectorViewTransform {
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+/** Animated-zoom frame: ease-out cubic from `from` to `to`; progress
+ * 0 returns `from`, ≥ 1 returns `to` exactly so zoom lands precise. */
+export function vectorZoomFrame(
+  from: VectorViewTransform,
+  to: VectorViewTransform,
+  progress: number,
+): VectorViewTransform {
+  if (!Number.isFinite(progress) || progress <= 0) return { ...from };
+  if (progress >= 1) return { ...to };
+  const eased = 1 - (1 - progress) ** 3;
+  return {
+    scale: from.scale + (to.scale - from.scale) * eased,
+    offsetX: from.offsetX + (to.offsetX - from.offsetX) * eased,
+    offsetY: from.offsetY + (to.offsetY - from.offsetY) * eased,
+  };
 }

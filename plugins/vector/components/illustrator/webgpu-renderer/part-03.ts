@@ -1,6 +1,12 @@
 /** Part 3 of 3 — split from ../webgpu-renderer.ts; entry re-exports all parts. */
-import { paintBaseColor, paintColorAt } from '../../../functions/illustrator/appearance';
-import { type EvaluatedNode, evaluateDocument } from '../../../functions/illustrator/evaluate';
+import {
+  paintBaseColor,
+  paintColorAt,
+} from '../../../functions/illustrator/appearance';
+import {
+  type EvaluatedNode,
+  evaluateDocument,
+} from '../../../functions/illustrator/evaluate';
 import {
   gradientStopColor,
   gradientVector,
@@ -18,9 +24,15 @@ import {
   type VectorNode,
 } from '../../../functions/illustrator/model';
 import type { ViewTransform } from './part-01';
-import { buildVertexBatches, strokePolygons } from './part-01';
-import { blendState, COMPOSITE, SHADER } from './part-02';
-
+import {
+  buildVertexBatches,
+  strokePolygons,
+} from './part-01';
+import {
+  blendState,
+  COMPOSITE,
+  SHADER,
+} from './part-02';
 export class IllustratorRenderer {
   private device: GPUDevice | null = null;
   private context: GPUCanvasContext | null = null;
@@ -34,8 +46,14 @@ export class IllustratorRenderer {
   ) {
     this.backend = backend;
   }
-  static async create(canvas: HTMLCanvasElement): Promise<IllustratorRenderer> {
-    const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
+  static async create(
+    canvas: HTMLCanvasElement,
+    options?: { gpuPreview?: boolean },
+  ): Promise<IllustratorRenderer> {
+    // Performance preference: GPU preview off forces the Canvas2D
+    // backend even when WebGPU is available.
+    const gpu =
+      options?.gpuPreview === false ? undefined : (navigator as Navigator & { gpu?: GPU }).gpu;
     if (gpu) {
       try {
         const adapter = await gpu.requestAdapter();

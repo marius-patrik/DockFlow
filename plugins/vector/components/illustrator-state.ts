@@ -1,12 +1,30 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
-import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchAllIllustratorPages } from '../functions/fetch-all-illustrator-pages';
+import { getVectorHost } from './vector-host/get-vector-host';
+import {
+  useMutation,
+  useQuery,
+} from '@tanstack/react-query';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { WarpBrushOptions } from './illustrator/EffectsPanel';
+import {
+  defaultPaintOptions,
+  type PaintOptions,
+} from './illustrator/PaintPanel';
+import type { IsolationState } from './illustrator/use-vector-slice5';
+import {
+  IllustratorRenderer,
+  type ViewTransform,
+} from './illustrator/webgpu-renderer';
+import i18n from '@dockflow/lib/i18n';
+import { readScopedMirror } from '@dockflow/lib/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/lib/caught-error/fire-and-forget';
+import { requestConfirm } from '@dockflow/lib/lib/confirm/request-confirm';
+import { fetchAllIllustratorPages } from '@dockflow/lib/lib/fetch-all-illustrator-pages';
 import type { selectionBoundsOf } from '../functions/illustrator/direct-selection';
 import {
   type DrawingMode,
@@ -36,23 +54,31 @@ import {
 } from '../functions/illustrator/model';
 import {
   loadVectorPreferences,
+  trimVectorHistory,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
+  vectorPerformance,
 } from '../functions/illustrator/preferences';
-import type { AnchorRef, ClipboardPayload } from '../functions/illustrator/selection';
-import type { BoundsHandle, TransformSpec } from '../functions/illustrator/selection-transform';
+import type {
+  AnchorRef,
+  ClipboardPayload,
+} from '../functions/illustrator/selection';
+import type {
+  BoundsHandle,
+  TransformSpec,
+} from '../functions/illustrator/selection-transform';
 import type { ShapeWidget } from '../functions/illustrator/shape-widgets';
 import type { ShapeSpec } from '../functions/illustrator/shapes';
 import { effectiveLayerState } from '../functions/illustrator/structure';
 import type { SymbolismTool } from '../functions/illustrator/symbols';
 import type { WarpBrushTool } from '../functions/illustrator/warp-brush';
 import { parseIllustratorWorkspaceSettings } from '../functions/illustrator/workspace-settings';
-import type { WarpBrushOptions } from './illustrator/EffectsPanel';
-import { defaultPaintOptions, type PaintOptions } from './illustrator/PaintPanel';
-import type { IsolationState } from './illustrator/use-vector-slice5';
-import { IllustratorRenderer, type ViewTransform } from './illustrator/webgpu-renderer';
-import { getVectorHost } from './vector-host/get-vector-host';
-
+import { readSyncedSetting } from '@dockflow/lib/lib/profile-sync/read-synced-setting';
+import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/lib/profile-sync/synced-setting-keys';
+import {
+  useTRPC,
+  useTRPCClient,
+} from '@dockflow/lib/lib/trpc';
 /** Illustrator panel state: document, tool, selection, view, session and
  * persistence effects. Split from IllustratorPanel.tsx (ratchet god-file
  * split); behaviour is unchanged, stages chain via ReturnType. */
@@ -305,6 +331,8 @@ export function useIllustratorState() {
     window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
     return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
   }, []);
+  const vectorPrefsRef = useRef(vectorPrefs);
+  vectorPrefsRef.current = vectorPrefs;
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{
     start: Vec;
@@ -347,8 +375,10 @@ export function useIllustratorState() {
   const undoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
   const redoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
   const pushHistory = (label: string, document: VectorDocument) => {
-    undoRef.current.push({ label, document });
-    if (undoRef.current.length > 100) undoRef.current.shift();
+    undoRef.current = trimVectorHistory(
+      [...undoRef.current, { label, document }],
+      vectorPerformance(vectorPrefsRef.current).historyCap,
+    );
     redoRef.current = [];
   };
 
@@ -370,8 +400,10 @@ export function useIllustratorState() {
     }
     setSessionFlags((flags) => ({ ...flags, dirty: true }));
     setDoc((prev) => {
-      undoRef.current.push({ label, document: prev });
-      if (undoRef.current.length > 100) undoRef.current.shift();
+      undoRef.current = trimVectorHistory(
+        [...undoRef.current, { label, document: prev }],
+        vectorPerformance(vectorPrefsRef.current).historyCap,
+      );
       redoRef.current = [];
       return next;
     });
@@ -395,11 +427,9 @@ export function useIllustratorState() {
         fireAndForget(
           'confirm illustrator action',
           requestConfirm({
-            title: getVectorHost().translate('confirmDialog.restoreSnapshotTitle', {
-              name: offer.name,
-            }),
-            actionLabel: getVectorHost().translate('confirmDialog.restoreSnapshot'),
-            cancelLabel: getVectorHost().translate('confirmDialog.skipSnapshot'),
+            title: i18n.t('confirmDialog.restoreSnapshotTitle', { name: offer.name }),
+            actionLabel: i18n.t('confirmDialog.restoreSnapshot'),
+            cancelLabel: i18n.t('confirmDialog.skipSnapshot'),
           }).then((restore) => {
             if (!restore) return;
             setDoc(offer.document);
@@ -441,10 +471,14 @@ export function useIllustratorState() {
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [sessionFlags.dirty, sessionFlags.readOnly, savedId, lastSavedAt]);
+  // GPU-preview preference picks the renderer backend; the canvas
+  // element remounts with it (illustrator-canvas key) because a canvas
+  // context type is fixed once created.
+  const gpuPreview = vectorPerformance(vectorPrefs).gpuPreview;
   useEffect(() => {
     let cancelled = false;
     if (canvasRef.current) {
-      IllustratorRenderer.create(canvasRef.current)
+      IllustratorRenderer.create(canvasRef.current, { gpuPreview })
         .then((renderer) => {
           if (cancelled) return;
           rendererRef.current = renderer;
@@ -456,7 +490,7 @@ export function useIllustratorState() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [gpuPreview]);
   useEffect(() => {
     rendererRef.current?.draw(doc, view, selectedId);
   }, [doc, view, selectedId]);

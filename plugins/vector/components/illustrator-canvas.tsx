@@ -1,6 +1,16 @@
+import {
+  useEffect,
+  useRef,
+} from 'react';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { paintBaseColor, proxyPaint } from '../functions/illustrator/appearance';
-import { allArtboardsBounds, artboardGuides } from '../functions/illustrator/artboard-view';
+import {
+  paintBaseColor,
+  proxyPaint,
+} from '../functions/illustrator/appearance';
+import {
+  allArtboardsBounds,
+  artboardGuides,
+} from '../functions/illustrator/artboard-view';
 import {
   freeTransformHandles,
   smartGuidesComplete,
@@ -23,8 +33,10 @@ import {
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,
+  vectorPerformance,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
+  vectorZoomFrame,
 } from '../functions/illustrator/preferences';
 import { shapeWidgets } from '../functions/illustrator/shape-widgets';
 import { truncateCanvasLabel } from '../functions/illustrator/truncate-canvas-label';
@@ -37,7 +49,6 @@ import {
 } from '../functions/illustrator/view-system';
 import { IllustratorOverlayExtras } from './illustrator-overlay';
 import type { IllustratorCtx } from './illustrator-toolbar';
-
 /** Canvas column: isolation banner, canvas, placed images, grid/artboard/perspective/smart-guide overlay and rulers.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
 export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
@@ -61,6 +72,17 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
     onPointerMove,
     onPointerUp,
   } = ctx;
+  const performancePrefs = vectorPerformance(vectorPrefs);
+  // Animated-zoom preference: wheel zoom eases to its target over
+  // 140 ms; further wheel ticks retarget from the pending target so
+  // fast scrolling still accumulates exactly. Off = instant zoom.
+  const zoomAnimRef = useRef<{ target: typeof view; raf: number } | null>(null);
+  useEffect(
+    () => () => {
+      if (zoomAnimRef.current) cancelAnimationFrame(zoomAnimRef.current.raf);
+    },
+    [],
+  );
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {isolation && (
@@ -85,6 +107,9 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
         }}
       >
         <canvas
+          // GPU-preview toggle remounts the canvas: its context type
+          // (webgpu vs 2d) is fixed once created.
+          key={performancePrefs.gpuPreview ? 'gpu-preview' : 'cpu-preview'}
           ref={canvasRef}
           style={{
             cursor: vectorCanvasCursor(
@@ -113,7 +138,26 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
               : event.deltaY < 0
                 ? 1.1
                 : 0.9;
-            setView((v) => zoomAtPoint(v, anchor, factor));
+            if (!performancePrefs.animatedZoom) {
+              if (zoomAnimRef.current) cancelAnimationFrame(zoomAnimRef.current.raf);
+              zoomAnimRef.current = null;
+              setView((v) => zoomAtPoint(v, anchor, factor));
+              return;
+            }
+            const from = view;
+            const target = zoomAtPoint(zoomAnimRef.current?.target ?? view, anchor, factor);
+            if (zoomAnimRef.current) cancelAnimationFrame(zoomAnimRef.current.raf);
+            const start = performance.now();
+            const step = (now: number) => {
+              const progress = Math.min(1, (now - start) / 140);
+              setView(vectorZoomFrame(from, target, progress));
+              if (progress < 1) {
+                zoomAnimRef.current = { target, raf: requestAnimationFrame(step) };
+              } else {
+                zoomAnimRef.current = null;
+              }
+            };
+            zoomAnimRef.current = { target, raf: requestAnimationFrame(step) };
           }}
         />
         {/* Placed-image pixels + perspective grid + guides overlay:
@@ -367,7 +411,10 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                     />
                   ),
                 )}
-              {strokePreviewState &&
+              {/* Real-time-drawing preference off: no live stroke
+                  preview; the stroke appears on release. */}
+              {performancePrefs.realTimeDrawing &&
+                strokePreviewState &&
                 strokePreview(
                   strokePreviewState.kind,
                   strokePreviewState.points,
