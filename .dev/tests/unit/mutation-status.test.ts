@@ -3,12 +3,13 @@ import {
   MUTATION_REQUIRED_PACKAGES,
   MUTATION_TEST_FILES,
   mutationConfig,
+  mutationDependencyDeclared,
   mutationTestingStatus,
 } from '../../scripts/mutation-status';
 
 const root = new URL('../../../', import.meta.url);
 
-describe('mutation testing adapter (PLAN row 33)', () => {
+describe('mutation testing adapter (PLAN row 17)', () => {
   test('absent dependency reports the exact approval ask, no fake score', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
@@ -59,5 +60,51 @@ describe('mutation testing adapter (PLAN row 33)', () => {
       expect(await Bun.file(new URL(file, root)).exists()).toBe(true);
     }
     expect(MUTATION_REQUIRED_PACKAGES).toEqual(['@stryker-mutator/core']);
+  });
+
+  test('empty devDependencies entry does not shadow a real declaration', () => {
+    const pkg = {
+      devDependencies: { '@stryker-mutator/core': '' },
+      dependencies: { '@stryker-mutator/core': '^10.0.0' },
+    };
+    expect(mutationDependencyDeclared(pkg)).toBe('^10.0.0');
+    expect(mutationTestingStatus(pkg).declared).toBe(true);
+  });
+
+  test('blank, unpinned and non-string specs are not a declaration', () => {
+    for (const spec of ['', '  ', '*', 'latest', 'x', 10, null]) {
+      const pkg = { devDependencies: { '@stryker-mutator/core': spec } };
+      expect(mutationDependencyDeclared(pkg)).toBeNull();
+      const status = mutationTestingStatus(pkg);
+      expect(status.state).toBe('not-declared');
+      expect(status.installed).toBe(false);
+      expect(status.declaredVersion).toBeNull();
+    }
+    expect(mutationDependencyDeclared(null)).toBeNull();
+    expect(mutationDependencyDeclared('nope')).toBeNull();
+    expect(mutationDependencyDeclared({ devDependencies: [] })).toBeNull();
+  });
+
+  test('declared but absent from node_modules fails closed, no fake ready', () => {
+    const status = mutationTestingStatus(
+      { devDependencies: { '@stryker-mutator/core': '^10.0.0' } },
+      { packagePresent: false },
+    );
+    expect(status.declared).toBe(true);
+    expect(status.declaredVersion).toBe('^10.0.0');
+    expect(status.state).toBe('declared-not-installed');
+    expect(status.installed).toBe(false);
+    expect(status.detail).toContain('not present in node_modules');
+    expect(status.detail).toContain('no mutation score is claimed');
+  });
+
+  test('declared and present in node_modules is the only ready state', () => {
+    const status = mutationTestingStatus(
+      { devDependencies: { '@stryker-mutator/core': ' ^10.0.0 ' } },
+      { packagePresent: true },
+    );
+    expect(status.state).toBe('ready');
+    expect(status.installed).toBe(true);
+    expect(status.declaredVersion).toBe('^10.0.0');
   });
 });

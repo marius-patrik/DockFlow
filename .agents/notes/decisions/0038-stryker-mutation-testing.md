@@ -1,7 +1,7 @@
 # ADR-0038: Stryker mutation testing on critical modules
 
 - Status: Proposed — awaiting maintainer dependency approval
-  (PLAN row 33, Issue #327). Everything approval-independent is
+  (PLAN row 17, Issue #327). Everything approval-independent is
   already in place; approval is the only remaining step.
 - Date: 2026-12-29
 
@@ -13,7 +13,10 @@ that catches tests which pass without asserting behaviour
 
 - `.dev/scripts/mutation-status.ts` — status/config adapter behind
   `bun run test:mutation`; while the dependency is absent it exits 2
-  stating approval is needed and claims no score.
+  stating approval is needed and claims no score. Declared is not
+  installed: the adapter probes `node_modules`, fails closed when
+  the package or its local bin is missing, and never falls back to
+  `bun x stryker` (an unapproved, unpinned registry fetch).
 - `stryker.config.json` — checked-in config, unit-tested identical
   to the adapter's `mutationConfig()`, every mutate pattern
   resolving to real files.
@@ -40,7 +43,7 @@ Approve adding one devDependency to the root `package.json`:
 That is the whole ask. On approval, the landing slice is:
 `bun add -d @stryker-mutator/core`, run `bun run test:mutation`
 once locally (heavy-gated) to prove the first real report, remove
-PLAN row 33, and flip this ADR to Accepted.
+PLAN row 17, and flip this ADR to Accepted.
 
 ## Trade-offs
 
