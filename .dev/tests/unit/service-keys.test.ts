@@ -19,6 +19,7 @@ import { scrobbleConfigRecord } from '../../../packages/client/src/lib/service-k
 import { isScrobbleService } from '../../../packages/client/src/lib/service-keys/scrobble-service';
 import { serviceKeyHint } from '../../../packages/client/src/lib/service-keys/service-key-hint';
 import { isServiceKeyService } from '../../../packages/client/src/lib/service-keys/service-key-types';
+import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
 import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
 import { signAudioscrobblerParams } from '../../../packages/server/src/scrobble/sign-audioscrobbler-params';
 
@@ -271,13 +272,18 @@ describe('OpenSubtitles service key (row 7)', () => {
   });
   test('connection test proves login, key-only search and unconfigured states', async () => {
     const calls: string[] = [];
-    const okFetch: typeof fetch = Object.assign(
-      async (url: Parameters<typeof fetch>[0]) => {
-        calls.push(String(url));
-        return new Response('{}', { status: 200 });
-      },
-      { preconnect: () => {} },
-    );
+    const okFetch: OpenSubtitlesFetch = async (url) => {
+      calls.push(url);
+      return {
+        status: 200,
+        statusText: '',
+        headers: [['content-type', 'application/json']],
+        body: new TextEncoder().encode(
+          url.endsWith('/login') ? '{"token":"session-token"}' : '{"data":[]}',
+        ),
+        finalUrl: url,
+      };
+    };
     await expect(
       testOpenSubtitlesConnection(
         { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
@@ -295,8 +301,12 @@ describe('OpenSubtitles service key (row 7)', () => {
     await expect(
       testOpenSubtitlesConnection({ apiKey: null, username: null, password: null }, okFetch),
     ).resolves.toMatchObject({ ok: false, searchReady: false, downloadReady: false });
-    const rejected: typeof fetch = Object.assign(async () => new Response('{}', { status: 403 }), {
-      preconnect: () => {},
+    const rejected: OpenSubtitlesFetch = async (url) => ({
+      status: 403,
+      statusText: '',
+      headers: [['content-type', 'application/json']],
+      body: new TextEncoder().encode('{}'),
+      finalUrl: url,
     });
     const failed = await testOpenSubtitlesConnection(
       { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
