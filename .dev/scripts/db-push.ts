@@ -18,7 +18,7 @@
 export const DB_PUSH_PRE_PUSH_EXTENSION_SQL = 'CREATE EXTENSION IF NOT EXISTS pg_trgm';
 
 /**
- * Legacy chat seq convergence, run before the push (migration 0035
+ * Legacy chat seq convergence, run before the push (migration 0036
  * carries the same backfill for the migrate path): the schema now
  * declares `chat_messages.seq` NOT NULL, so a push against a
  * database with pre-seq NULL rows must fill them gapless in id
@@ -162,7 +162,7 @@ if (import.meta.main) {
         await pool.query(WORKSPACE_OWNER_STAMP_SQL);
         await pool.query(WORKSPACE_OWNER_BACKFILL_SQL);
       }
-      // Chat seq NOT NULL convergence (migration 0035): fill legacy
+      // Chat seq NOT NULL convergence (migration 0036): fill legacy
       // NULL seqs before drizzle-kit alters the column. Guarded to
       // databases that already carry both tables + the counter.
       const seqShape = await pool.query(

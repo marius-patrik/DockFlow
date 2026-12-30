@@ -1,6 +1,6 @@
 -- Background job queue (database.md §1/§19/§21/§23, PLAN rows 7/8/16):
--- the last system table. Numbered 0032 after 0031_mcp-token-workspace-
--- binding landed on dev first; snapshot grafted onto the 0031 snapshot.
+-- the last system table. Numbered 0033 after 0032_db_export_schedules
+-- landed on dev first; snapshot grafted onto the 0032 snapshot.
 -- The two nodes trash indexes ride along: they are in the Drizzle
 -- schema but were missing from the 0026 snapshot (push-only drift),
 -- IF NOT EXISTS because db:push may have created them already.
@@ -44,4 +44,5 @@ CREATE INDEX "jobs_user_idx" ON "jobs" USING btree ("user_id");--> statement-bre
 CREATE INDEX "jobs_claim_idx" ON "jobs" USING btree ("run_at","priority") WHERE "jobs"."status" in ('pending', 'running');--> statement-breakpoint
 CREATE UNIQUE INDEX "jobs_dedupe_active_idx" ON "jobs" USING btree ("dedupe_key") WHERE "jobs"."dedupe_key" is not null and "jobs"."status" in ('pending', 'running');--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "nodes_trashed_owner_deleted_idx" ON "nodes" USING btree ("owner_id","deleted_at") WHERE "nodes"."deleted_at" is not null;--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "nodes_trash_purge_idx" ON "nodes" USING btree ("deleted_at","id") WHERE "nodes"."deleted_at" is not null;
+CREATE INDEX IF NOT EXISTS "nodes_trash_purge_idx" ON "nodes" USING btree ("deleted_at","id") WHERE "nodes"."deleted_at" is not null;--> statement-breakpoint
+CREATE TRIGGER jobs_set_updated_at BEFORE UPDATE ON "jobs" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();

@@ -22,7 +22,7 @@ import { conversations } from './conversations';
  * opaque jsonb so text/tool/reasoning parts round-trip without migrations.
  * `seq` is the per-conversation sequence (DB slice 4, #297): gapless from
  * the `conversations.last_seq` counter, allocated in the insert
- * transaction, NOT NULL since migration 0035 (legacy NULL rows were
+ * transaction, NOT NULL since migration 0036 (legacy NULL rows were
  * backfilled gapless in id order by that migration; the runtime
  * backfill in server/agent/agent-seq.ts remains as the push-path
  * convergence for databases that predate it). History pages by keyset cursor on

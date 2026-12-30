@@ -4,6 +4,8 @@ import { LENS_PROFILES } from '@dockflow/client/lib/image-raw-panels';
 import sharp from 'sharp';
 import { segmentMask } from '../image-ai';
 import type { ImageDocument, ImageLayer } from '../image-core';
+import { floatTiffPixels } from '../image-hdr';
+import { developFloatRadiance } from './develop-float-radiance';
 import type { RawMask, RawSettings } from './part-01';
 import {
   blurRgb,
@@ -396,8 +398,21 @@ export async function developLayer(
   masks: RawMask[] = [],
 ): Promise<ImageLayer> {
   const source = layer.rawSourcePngBase64 ?? layer.pngBase64;
-  const { data, width, height } = await decodeLayer({ ...layer, pngBase64: source });
-  let developed = developRaw(data, width, height, settings, masks);
+  const floatSource =
+    layer.rawFloatSource && layer.floatTiffBase64
+      ? floatTiffPixels(Buffer.from(layer.floatTiffBase64, 'base64'))
+      : null;
+  if (layer.rawFloatSource && !floatSource)
+    throw new Error(
+      'Camera Raw float source is missing or unreadable — refusing to develop ' +
+        'from the clamped preview instead.',
+    );
+  const { data, width, height } = floatSource
+    ? { data: Buffer.alloc(0), width: floatSource.width, height: floatSource.height }
+    : await decodeLayer({ ...layer, pngBase64: source });
+  let developed = floatSource
+    ? developFloatRadiance(floatSource.rgba, width, height, settings, masks)
+    : developRaw(data, width, height, settings, masks);
   let outWidth = width;
   let outHeight = height;
   if (settings.crop) {

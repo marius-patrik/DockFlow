@@ -135,18 +135,18 @@ describe('expand-contract migration safety (#337)', () => {
     expect(analyzeMigrationSql(unrelated).map((finding) => finding.kind)).toEqual(['drop-column']);
   });
 
-  test('seed INSERTs in migrations from 0035 need the data-migration marker', () => {
+  test('seed INSERTs in migrations from 0036 need the data-migration marker', () => {
     const seed = 'INSERT INTO "reference_data" ("id", "name") VALUES (1, \'x\');';
-    expect(migrationGateFailures(seed, 35).map((finding) => finding.kind)).toEqual(['data-insert']);
+    expect(migrationGateFailures(seed, 36).map((finding) => finding.kind)).toEqual(['data-insert']);
     const backfill = `-- data-migration: backfill personal workspaces for existing users\n${seed}`;
-    expect(migrationGateFailures(backfill, 35)).toEqual([]);
+    expect(migrationGateFailures(backfill, 36)).toEqual([]);
     // Pre-rule migrations are already applied everywhere; review only.
-    expect(migrationGateFailures(seed, 34)).toEqual([]);
+    expect(migrationGateFailures(seed, 35)).toEqual([]);
   });
 
-  test('0035 backfills legacy seqs before SET NOT NULL via a validated check', () => {
+  test('0036 backfills legacy seqs before SET NOT NULL via a validated check', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0035_chat-seq-not-null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0036_chat-seq-not-null.sql'),
       'utf8',
     );
     const backfillAt = sql.indexOf('WHERE m.seq IS NULL');
@@ -157,7 +157,7 @@ describe('expand-contract migration safety (#337)', () => {
     expect(notValidAt).toBeGreaterThan(backfillAt);
     expect(validateAt).toBeGreaterThan(notValidAt);
     expect(setNotNullAt).toBeGreaterThan(validateAt);
-    expect(migrationGateFailures(sql, 35)).toEqual([]);
+    expect(migrationGateFailures(sql, 36)).toEqual([]);
   });
 });
 

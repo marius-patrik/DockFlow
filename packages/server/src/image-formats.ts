@@ -20,6 +20,7 @@ import {
 } from '@dockflow/client/lib/image-access-formats';
 import sharp from 'sharp';
 import {
+  compositeFloatLayers,
   compositeRaw,
   exportImage,
   exportPng,
@@ -29,9 +30,16 @@ import {
   savePsd,
 } from './image-core';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from './image-decoders';
-import { previewPngBase64 } from './image-depth';
+import { depth16MasterTiff, previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
-import { floatTiff, floatTiffPixels } from './image-hdr';
+import { floatTiff, floatTiffInfo, floatTiffPixels } from './image-hdr';
+import { encodeJpeg2000, type Jpeg2000WriteOptions } from './image-jpeg2000';
+import {
+  decodeLegacyFormat,
+  encodeLegacyFormat,
+  isLegacyFormat,
+  type LegacyWriteOptions,
+} from './image-legacy-formats';
 
 /**
  * Slice 14 server side: accessibility preferences persistence (§25,
@@ -83,6 +91,12 @@ export const EXPORT_FORMATS = [
   'wbmp',
   'exr',
   'hdr',
+  'cineon',
+  'dpx',
+  'pcx',
+  'sgi',
+  'iff',
+  'jp2',
 ] as const;
 export type ExportFormatId = (typeof EXPORT_FORMATS)[number];
 
@@ -105,6 +119,12 @@ const MIME: Record<string, string> = {
   wbmp: 'image/vnd.wap.wbmp',
   exr: 'image/x-exr',
   hdr: 'image/vnd.radiance',
+  cineon: 'image/x-cineon',
+  dpx: 'image/x-dpx',
+  pcx: 'image/x-pcx',
+  sgi: 'image/x-rgb',
+  iff: 'image/x-ilbm',
+  jp2: 'image/jp2',
 };
 
 async function compositeImage(doc: ImageDocument): Promise<RawImage> {
@@ -117,9 +137,32 @@ export async function exportDocumentFormat(
   format: ExportFormatId,
   quality = 90,
   hdr: HdrExportOptions = {},
+  legacy: LegacyWriteOptions = {},
+  jpeg2000: Jpeg2000WriteOptions = {},
 ): Promise<{ name: string; mimeType: string; dataBase64: string; bytes: number }> {
   let buffer: Buffer;
-  if (format === 'psd' || format === 'psb') buffer = await savePsd(doc, { psb: format === 'psb' });
+  if (format === 'jp2') {
+    // JPEG 2000 exports from the float composite via ffmpeg/
+    // libopenjpeg; 16-bit documents keep their depth by default.
+    const rgba = await compositeFloatLayers(doc.layers, doc.width, doc.height);
+    buffer = await encodeJpeg2000(doc.width, doc.height, rgba, {
+      ...jpeg2000,
+      bitDepth: jpeg2000.bitDepth ?? ((doc.bitDepth ?? 8) >= 16 ? 16 : 8),
+    });
+  } else if (isLegacyFormat(format)) {
+    // Legacy/film formats export from the float composite, like
+    // EXR/HDR: density/16-bit forms keep the master headroom.
+    const rgba = await compositeFloatLayers(doc.layers, doc.width, doc.height);
+    buffer = encodeLegacyFormat(format, doc.width, doc.height, rgba, {
+      bitDepth:
+        legacy.bitDepth ?? (format === 'sgi' ? ((doc.bitDepth ?? 8) >= 16 ? 16 : 8) : undefined),
+      alpha: legacy.alpha,
+      compression: legacy.compression,
+      cineonMode: legacy.cineonMode,
+      dpxTransfer: legacy.dpxTransfer,
+    });
+  } else if (format === 'psd' || format === 'psb')
+    buffer = await savePsd(doc, { psb: format === 'psb' });
   else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif', 'exr', 'hdr'].includes(format)) {
     buffer = await exportImage(doc, format as 'png', quality, 1, hdr);
   } else {
@@ -147,7 +190,14 @@ export async function exportDocumentFormat(
               : encodePnm(img, format as 'ppm' | 'pgm' | 'pbm' | 'pam');
     buffer = Buffer.from(encoded);
   }
-  const ext = format === 'jpeg' ? 'jpg' : format;
+  const ext =
+    format === 'jpeg'
+      ? 'jpg'
+      : format === 'cineon'
+        ? 'cin'
+        : format === 'jp2'
+          ? (jpeg2000.container ?? 'jp2')
+          : format;
   return {
     name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
     mimeType: MIME[format] ?? '',
@@ -229,6 +279,60 @@ export async function importDocumentFormat(
       },
     };
   }
+  if (isLegacyFormat(format)) {
+    const image = decodeLegacyFormat(format, buffer);
+    const blank = await sharp({
+      create: {
+        width: image.width,
+        height: image.height,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+    return {
+      format,
+      doc: {
+        id: newId(),
+        name,
+        width: image.width,
+        height: image.height,
+        updatedAt: new Date().toISOString(),
+        ...(image.masterBitDepth ? { bitDepth: image.masterBitDepth } : {}),
+        layers: [
+          {
+            id: newId(),
+            name: 'Background',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await rawToPngBase64({
+              width: image.width,
+              height: image.height,
+              data: image.data,
+            }),
+            ...(image.linear && image.masterBitDepth
+              ? {
+                  floatTiffBase64: floatTiff(image.width, image.height, image.linear).toString(
+                    'base64',
+                  ),
+                  floatMasterBitDepth: image.masterBitDepth,
+                }
+              : {}),
+          },
+          {
+            id: newId(),
+            name: 'Layer 1',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: blank.toString('base64'),
+          },
+        ],
+      },
+    };
+  }
   let img: RawImage | null = null;
   const bytes = new Uint8Array(buffer);
   if (format === 'bmp') img = decodeBmp(bytes);
@@ -246,7 +350,60 @@ export async function importDocumentFormat(
     void meta;
   }
   if (!img && needsExternalDecoder(format)) {
+    // HEIC/JXL/JP2/RAW decode to a depth-carrying intermediate:
+    // the master lands on the layer at its depth (16-bit integer
+    // or 32-bit float), the PNG is its clamped preview cache —
+    // the same landing as place/import, never spent to 8-bit.
     const decoded = await decodeExternalImage(format, buffer);
+    const float = floatTiffInfo(decoded);
+    const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
+    const master = isFloat ? decoded : await depth16MasterTiff(decoded);
+    if (master) {
+      const pixels = floatTiffPixels(master);
+      if (!pixels) throw new Error(`${name}: ${format.toUpperCase()} decode produced no master.`);
+      const masterBitDepth = isFloat ? (32 as const) : (16 as const);
+      const blank = await sharp({
+        create: {
+          width: pixels.width,
+          height: pixels.height,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        },
+      })
+        .png()
+        .toBuffer();
+      return {
+        format,
+        doc: {
+          id: newId(),
+          name,
+          width: pixels.width,
+          height: pixels.height,
+          updatedAt: new Date().toISOString(),
+          bitDepth: masterBitDepth,
+          layers: [
+            {
+              id: newId(),
+              name: 'Background',
+              visible: true,
+              opacity: 1,
+              blendMode: 'normal',
+              pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+              floatTiffBase64: master.toString('base64'),
+              floatMasterBitDepth: masterBitDepth,
+            },
+            {
+              id: newId(),
+              name: 'Layer 1',
+              visible: true,
+              opacity: 1,
+              blendMode: 'normal',
+              pngBase64: blank.toString('base64'),
+            },
+          ],
+        },
+      };
+    }
     const { data, info } = await sharp(decoded)
       .ensureAlpha()
       .raw()

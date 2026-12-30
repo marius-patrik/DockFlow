@@ -131,7 +131,7 @@ export function analyzeMigrationSql(sql: string): MigrationFinding[] {
 /**
  * Gate for one migration: contract findings require the contract
  * marker; review findings are reported, not blocking. From
- * migration 0035 on, INSERTs additionally require the
+ * migration 0036 on, INSERTs additionally require the
  * `-- data-migration:` marker (seed/reference data stays in seed
  * scripts, database.md §5; earlier migrations predate the rule and
  * are already applied everywhere). Returns the blocking findings
@@ -142,7 +142,7 @@ export function migrationGateFailures(sql: string, fileIdx?: number): MigrationF
   const blocking = hasContractMarker(sql)
     ? []
     : findings.filter((finding) => finding.severity === 'contract');
-  if (fileIdx !== undefined && fileIdx >= 35 && !hasDataMigrationMarker(sql)) {
+  if (fileIdx !== undefined && fileIdx >= 36 && !hasDataMigrationMarker(sql)) {
     blocking.push(...findings.filter((finding) => finding.kind === 'data-insert'));
   }
   return blocking;
@@ -190,7 +190,7 @@ const REPLAY_PATTERNS: readonly {
  * statement, so the chain cannot provision a new database.
  * `IF NOT EXISTS` forms are idempotent and exempt; `DROP INDEX` /
  * `DROP TABLE` / `DROP CONSTRAINT` clear the object so
- * drop-and-recreate (0015, 0034) passes.
+ * drop-and-recreate (0015, 0035) passes.
  * Inline columns/constraints inside CREATE TABLE are registered too.
  */
 export function migrationReplayDuplicates(

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ProjectHomeSection } from '@/components/kicad/ProjectHomeSection';
 import { ProjectSettingsSection } from '@/components/kicad/ProjectSettingsSection';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
 import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import { type Schematic, serializeSchematic } from '@/lib/kicad/schematic';
 import { useTRPC } from '@/lib/trpc';
 
@@ -24,12 +26,15 @@ export function ProjectPanel({
   board,
   schematic,
   accountKey,
+  projectKey,
   onSchematicChange,
   onBoardChange,
 }: {
   board: Board;
   schematic: Schematic;
   accountKey: string;
+  /** Root schematic uuid: the project identity setups scope to. */
+  projectKey: string;
   onSchematicChange: (next: Schematic) => void;
   onBoardChange: (next: Board) => void;
 }) {
@@ -39,6 +44,7 @@ export function ProjectPanel({
   const legacy = useMutation(trpc.kicad.project.lifecycle.legacyMigration.mutationOptions());
   const snapshot = useMutation(trpc.kicad.project.lifecycle.snapshot.mutationOptions());
   const pathVariables = useMutation(trpc.kicad.project.lifecycle.pathVariables.mutationOptions());
+  const refillZones = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const [name, setName] = useState('my-board');
   const [location, setLocation] = useState('projects');
   const [templateId, setTemplateId] = useState('blank');
@@ -60,10 +66,10 @@ export function ProjectPanel({
   });
   const legacyRef = useRef<HTMLInputElement>(null);
 
-  const currentFiles = useMemo(
-    () => [
+  const filesFor = useCallback(
+    (fileBoard: Board) => [
       { path: `${name}/${name}.kicad_sch`, text: serializeSchematic(schematic) },
-      { path: `${name}/${name}.kicad_pcb`, text: serializeBoard(board) },
+      { path: `${name}/${name}.kicad_pcb`, text: serializeBoard(fileBoard) },
       {
         path: `${name}/sym-lib-table`,
         text: `(sym_lib_table\n  (lib (name "Device") (type "KiCad") (uri "\${KIPRJMOD}/Device.kicad_sym") (options "") (descr ""))\n)\n`,
@@ -73,8 +79,27 @@ export function ProjectPanel({
         text: `# ${name}\n\nProject notes shown in the project home.\n`,
       },
     ],
-    [board, name, schematic],
+    [name, schematic],
   );
+  const currentFiles = useMemo(() => filesFor(board), [board, filesFor]);
+
+  // Refill-on-save hook for Save As / snapshot: fresh zone fill
+  // (policy permitting) feeds the saved files and the live board; a
+  // refill failure aborts the save instead of writing stale copper.
+  const filesForSave = async () => {
+    try {
+      const result = await refillZonesForHook(board, 'save', readZoneRefillPolicy(), (input) =>
+        refillZones.mutateAsync({ board: input as never }),
+      );
+      if (result.refilled) onBoardChange(result.board);
+      return filesFor(result.board);
+    } catch (error) {
+      setReport(
+        `Save aborted: zone refill failed (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return null;
+    }
+  };
 
   const runWizard = async () => {
     const plan = await planNew.mutateAsync({ name, location, templateId, existingPaths: [] });
@@ -86,8 +111,10 @@ export function ProjectPanel({
   };
 
   const runSaveAs = async () => {
+    const files = await filesForSave();
+    if (!files) return;
     const plan = await planSaveAs.mutateAsync({
-      files: currentFiles,
+      files,
       oldName: name,
       newName,
       newLocation: location,
@@ -100,8 +127,10 @@ export function ProjectPanel({
   };
 
   const runSnapshot = async () => {
+    const files = await filesForSave();
+    if (!files) return;
     const snap = await snapshot.mutateAsync({
-      files: currentFiles,
+      files,
       label: `Snapshot ${snapshots.length + 1}`,
     });
     const next = [
@@ -255,7 +284,7 @@ export function ProjectPanel({
           </ul>
         </section>
       ) : null}
-      <ProjectSettingsSection projectName={name} />
+      <ProjectSettingsSection projectName={name} accountKey={accountKey} projectKey={projectKey} />
       {report ? <pre className="whitespace-pre-wrap rounded border p-2">{report}</pre> : null}
     </div>
   );

@@ -7,7 +7,7 @@ export interface SshConfigHost {
   proxyJump: string | null;
 }
 
-/** Parse ~/.ssh/config Host blocks (wildcards skipped). */
+/** Parse an account ssh config's Host blocks (wildcards/option-like aliases skipped). */
 export function parseSshConfig(text: string): SshConfigHost[] {
   const hosts: SshConfigHost[] = [];
   let current: SshConfigHost[] = [];
@@ -21,7 +21,13 @@ export function parseSshConfig(text: string): SshConfigHost[] {
     if (key === 'host') {
       current = value
         .split(/\s+/)
-        .filter((alias) => !alias.includes('*') && !alias.includes('?') && !alias.startsWith('!'))
+        .filter(
+          (alias) =>
+            !alias.includes('*') &&
+            !alias.includes('?') &&
+            !alias.startsWith('!') &&
+            !alias.startsWith('-'),
+        )
         .map((alias) => ({
           alias,
           hostname: alias,

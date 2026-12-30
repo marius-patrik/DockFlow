@@ -5,7 +5,9 @@
  * The server resolves these binaries env-override first, then the
  * managed copy under tools/<dir>/ (tool-path.ts), then PATH:
  *   libheif/heif-convert  HEIC/HEIF decode (image-decoders.ts)
- *   ffmpeg/ffmpeg         JPEG XL + OpenEXR decode (image-decoders.ts)
+ *   ffmpeg/ffmpeg         JPEG XL + JPEG 2000 + OpenEXR decode,
+ *                         JPEG 2000 encode (image-decoders.ts,
+ *                         image-jpeg2000.ts)
  *   libraw/dcraw_emu      camera RAW decode (image-decoders.ts)
  *   libredwg/dwg2dxf      DWG -> DXF import (dwg-convert.ts)
  *
@@ -77,6 +79,8 @@ export interface ProvisionTool {
   wingetId?: string;
   /** ffmpeg decoders the image pipeline requires. */
   requiredDecoders?: string[];
+  /** ffmpeg encoders the image pipeline requires. */
+  requiredEncoders?: string[];
   /** Pinned source build used by --install on Linux/macOS. */
   sourceBuild?: ProvisionSourceBuild;
   systemHint: string;
@@ -243,7 +247,7 @@ export const PROVISION_TOOLS: ProvisionTool[] = [
   },
   {
     id: 'ffmpeg',
-    label: 'ffmpeg with libjxl + exr decoders (winget Gyan.FFmpeg)',
+    label: 'ffmpeg with libjxl + jpeg2000 + exr decoders, libopenjpeg encoder (winget Gyan.FFmpeg)',
     managedDir: 'ffmpeg',
     binary: 'ffmpeg',
     envVar: 'DOCKFLOW_FFMPEG',
@@ -251,8 +255,9 @@ export const PROVISION_TOOLS: ProvisionTool[] = [
     versionPattern: /ffmpeg version/,
     layout: 'winget',
     wingetId: 'Gyan.FFmpeg',
-    requiredDecoders: ['libjxl', 'exr'],
-    systemHint: 'install ffmpeg built with libjxl (distro ffmpeg / Homebrew ffmpeg)',
+    requiredDecoders: ['libjxl', 'jpeg2000', 'exr'],
+    requiredEncoders: ['libopenjpeg'],
+    systemHint: 'install ffmpeg built with libjxl + libopenjpeg (distro ffmpeg / Homebrew ffmpeg)',
     artifacts: [],
   },
   {
@@ -396,6 +401,21 @@ export function checkTool(
           source,
           bin,
           detail: `ffmpeg lacks required decoder(s): ${missing.join(', ')}`,
+        };
+      }
+    }
+    if (tool.requiredEncoders) {
+      const encoders = runCapture(bin, ['-hide_banner', '-encoders']).output;
+      const missing = tool.requiredEncoders.filter(
+        (encoder) => !new RegExp(`\\b${encoder}\\b`).test(encoders),
+      );
+      if (missing.length > 0) {
+        return {
+          id: tool.id,
+          ok: false,
+          source,
+          bin,
+          detail: `ffmpeg lacks required encoder(s): ${missing.join(', ')}`,
         };
       }
     }

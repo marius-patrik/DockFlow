@@ -36,7 +36,11 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
-import { loadVectorPreferences, VECTOR_PREFERENCES_EVENT } from '@/lib/illustrator/preferences';
+import {
+  loadVectorPreferences,
+  VECTOR_PREFERENCES_EVENT,
+  VECTOR_WORKSPACE_STORAGE_KEY,
+} from '@/lib/illustrator/preferences';
 import type { AnchorRef, ClipboardPayload } from '@/lib/illustrator/selection';
 import type { BoundsHandle, TransformSpec } from '@/lib/illustrator/selection-transform';
 import type { ShapeWidget } from '@/lib/illustrator/shape-widgets';
@@ -44,6 +48,9 @@ import type { ShapeSpec } from '@/lib/illustrator/shapes';
 import { effectiveLayerState } from '@/lib/illustrator/structure';
 import type { SymbolismTool } from '@/lib/illustrator/symbols';
 import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
+import { parseIllustratorWorkspaceSettings } from '@/lib/illustrator/workspace-settings';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /** Illustrator panel state: document, tool, selection, view, session and
@@ -283,7 +290,16 @@ export function useIllustratorState() {
   // Preferences (WorkspacePanel catalogue) applied live to the canvas:
   // keyboardIncrement nudge, canvasColor surround, preciseCursors,
   // antiAliasedArtwork rendering.
-  const [vectorPrefs, setVectorPrefs] = useState(loadVectorPreferences);
+  const [vectorPrefs, setVectorPrefs] = useState(() => {
+    // Synced workspace settings refresh the mirror first, so canvas
+    // preferences follow the account even before Workspace opens.
+    readSyncedSetting(
+      ILLUSTRATOR_WORKSPACE_SETTINGS_KEY,
+      VECTOR_WORKSPACE_STORAGE_KEY,
+      parseIllustratorWorkspaceSettings,
+    );
+    return loadVectorPreferences();
+  });
   useEffect(() => {
     const reload = () => setVectorPrefs(loadVectorPreferences());
     window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);

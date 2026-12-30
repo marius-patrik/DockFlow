@@ -13,6 +13,7 @@ import {
   validateProjectSettings,
   writeProjectSettings,
 } from '@dockflow/client/lib/kicad/project-settings';
+import type { SimulationSetup } from '@dockflow/client/lib/kicad/spice';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
@@ -77,6 +78,24 @@ const settingsInput = z.object({
   modelSearchPaths: paths,
   pinnedSymbolLibs: paths,
   pinnedFootprintLibs: paths,
+  // Named simulation setups stored in the project file
+  // (`schematic.simulation_setups`); entry internals stay open
+  // (analysis/models/probes shapes evolve with the simulator).
+  simulationSetups: z
+    .array(
+      z
+        .object({
+          name: z.string().min(1).max(200),
+          analysis: z.object({ kind: z.string().max(32) }).passthrough(),
+          models: z.array(z.object({ reference: z.string().max(200) }).passthrough()).max(4096),
+          probes: z.array(z.object({ kind: z.string().max(32) }).passthrough()).max(4096),
+          optionsPreset: z.string().max(64),
+          directives: z.array(z.string().max(4096)).max(1024),
+        })
+        .passthrough(),
+    )
+    .max(256)
+    .default([]),
 });
 
 const parse = (text: string | undefined, name: string | undefined) =>
@@ -100,16 +119,25 @@ export const kicadProjectSettingsRouter = t.router({
     )
     .mutation(({ input }) => {
       const project = parse(input.text, input.name);
-      const written = writeProjectSettings(project, input.settings);
+      const written = writeProjectSettings(project, {
+        ...input.settings,
+        simulationSetups: input.settings.simulationSetups as SimulationSetup[],
+      });
       return {
         name: written.name,
         text: serializeProject(written),
-        problems: validateProjectSettings(input.settings),
+        problems: validateProjectSettings({
+          ...input.settings,
+          simulationSetups: input.settings.simulationSetups as SimulationSetup[],
+        }),
       };
     }),
-  validate: protectedProcedure
-    .input(z.object({ settings: settingsInput }))
-    .query(({ input }) => ({ problems: validateProjectSettings(input.settings) })),
+  validate: protectedProcedure.input(z.object({ settings: settingsInput })).query(({ input }) => ({
+    problems: validateProjectSettings({
+      ...input.settings,
+      simulationSetups: input.settings.simulationSetups as SimulationSetup[],
+    }),
+  })),
   resolvePaths: protectedProcedure
     .input(
       z.object({

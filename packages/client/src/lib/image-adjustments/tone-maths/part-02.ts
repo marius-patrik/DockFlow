@@ -1,5 +1,5 @@
 /** Part 2 of 2 — split from ../tone-maths.ts; entry re-exports all parts. */
-import type { HslShift, LevelsParams, Rgb, ShadowsHighlightsParams } from './part-01';
+import type { CurvePoint, HslShift, LevelsParams, Rgb, ShadowsHighlightsParams } from './part-01';
 import {
   applyHslShift,
   autoLevelsEndpoints,
@@ -20,13 +20,14 @@ import {
 } from './part-01';
 
 /**
- * Amount/tone masks from luminance; the radius blur of the mask is
- * the live pipeline's job (partial). Colour correction re-saturates
- * the lifted areas, midtone contrast applies an S-curve, clips
- * remap the endpoints.
+ * Amount/tone masks from the radius-blurred luminance when the
+ * pipeline supplies it (`localLuminance`, blurred at
+ * shadows/highlights radius), else the pixel's own luminance.
+ * Colour correction re-saturates the lifted areas, midtone
+ * contrast applies an S-curve, clips remap the endpoints.
  */
 export function shadowsHighlights(rgb: Rgb, params: ShadowsHighlightsParams): Rgb {
-  const t = luminance(rgb) / 255;
+  const t = (params.localLuminance ?? luminance(rgb)) / 255;
   const shadowTone = Math.max(0.01, (params.shadowsTone ?? 50) / 100);
   const highlightTone = Math.max(0.01, (params.highlightsTone ?? 50) / 100);
   const shadowMask = clamp01(1 - t / shadowTone);
@@ -63,7 +64,7 @@ export function shadowsHighlights(rgb: Rgb, params: ShadowsHighlightsParams): Rg
 }
 
 export type HdrToningMethod =
-  'exposure-gamma' | 'highlight-compression' | 'equalize-histogram' | 'local-adaptation';
+  'exposure-gamma' | 'highlight-compression' | 'equalize-histogram' | 'local-adaptation' | 'curve';
 
 export function hdrToning(
   rgb: Rgb,
@@ -79,6 +80,10 @@ export function hdrToning(
     vibrance?: number;
     saturation?: number;
     equalizeLut?: number[];
+    /** Toning curve points (0..255) for the curve method. */
+    curvePoints?: CurvePoint[];
+    /** Radius-blurred luminance (0..255): local-adaptation base. */
+    localLuminance?: number;
   } = {},
 ): Rgb {
   let out: Rgb;
@@ -101,14 +106,51 @@ export function hdrToning(
       out = mapRgb(rgb, (value) => lut[Math.round(clamp255(value))] ?? value);
       break;
     }
+    case 'curve': {
+      const pts = [...(params.curvePoints ?? CURVE_PRESETS.linear!)].sort((a, b) => a.x - b.x);
+      const gray = luminance(rgb);
+      let target = gray;
+      if (pts.length > 0 && gray <= pts[0]!.x) {
+        const slope =
+          pts.length > 1 && pts[1]!.x > pts[0]!.x
+            ? (pts[1]!.y - pts[0]!.y) / (pts[1]!.x - pts[0]!.x)
+            : 1;
+        target = pts[0]!.y + (gray - pts[0]!.x) * slope;
+      } else if (pts.length > 0 && gray >= pts[pts.length - 1]!.x) {
+        const last = pts[pts.length - 1]!;
+        const prev = pts[pts.length - 2] ?? { x: last.x - 1, y: last.y - 1 };
+        const slope = last.x > prev.x ? (last.y - prev.y) / (last.x - prev.x) : 1;
+        target = last.y + (gray - last.x) * slope;
+      } else {
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i]!;
+          const b = pts[i + 1]!;
+          if (gray >= a.x && gray <= b.x) {
+            target = b.x === a.x ? a.y : a.y + ((gray - a.x) / (b.x - a.x)) * (b.y - a.y);
+            break;
+          }
+        }
+      }
+      const ratio = gray > 0.001 ? target / gray : 1;
+      out = mapRgb(rgb, (value) => clamp255(value * ratio));
+      break;
+    }
     case 'local-adaptation': {
-      const strength = (params.strength ?? 50) / 100;
-      const detail = (params.detail ?? 50) / 100;
-      out = shadowsHighlights(rgb, {
-        shadowsAmount: (params.shadow ?? 0) * strength,
-        highlightsAmount: (params.highlight ?? 0) * strength,
-        midtoneContrast: detail * 40,
-      });
+      // Base/detail decomposition: base is the radius-blurred
+      // luminance, detail the residual. Strength tone-maps the
+      // base, shadow/highlight lift/pull its ends, detail scales
+      // the residual back in; colour ratios are preserved.
+      const strength = Math.max(0, Math.min(1, (params.strength ?? 50) / 100));
+      const detailAmt = Math.max(0, Math.min(2, (params.detail ?? 50) / 50));
+      const gray = luminance(rgb);
+      const base = params.localLuminance ?? gray;
+      const mapped = 255 / (1 + Math.exp(-((base - 128) / Math.max(8, 96 - strength * 72))));
+      let tonedBase = base + (mapped - base) * strength;
+      tonedBase += ((params.shadow ?? 0) / 100) * Math.max(0, 1 - tonedBase / 128) * 64;
+      tonedBase -= ((params.highlight ?? 0) / 100) * Math.max(0, tonedBase / 128 - 1) * 64;
+      const target = tonedBase + (gray - base) * detailAmt;
+      const ratio = gray > 0.001 ? target / gray : 1;
+      out = mapRgb(rgb, (value) => clamp255(value * ratio));
       break;
     }
   }
