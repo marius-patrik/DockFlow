@@ -26,7 +26,9 @@ import {
  * composite PK and tenant-parent FK in the live Drizzle schema exactly
  * once, the dedupe audit reports collisions/cross-tenant rows through
  * its real runner, and the prepared flip SQL asserts before it alters,
- * creates before it drops, and replays as a no-op.
+ * creates before it drops, and replays as a no-op. The parent-derived
+ * children gained `workspace_id` in the row 9 expand phase, so 11 FKs
+ * are composite-ready and only `outbox_deliveries` stays blocked.
  */
 
 interface TableInfo {
@@ -112,9 +114,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 69 tables, 32 workspace-carrying', () => {
+  test('measured schema shape: 69 tables, 37 workspace-carrying', () => {
     expect(tables.size).toBe(69);
-    expect(workspaceTables.size).toBe(32);
+    expect(workspaceTables.size).toBe(37);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -221,6 +223,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'video_playlists',
     ]);
     expect(TENANT_FLIP_TABLES).toEqual([
+      'chat_messages',
       'conversations',
       'doc_updates',
       'doc_versions',
@@ -229,7 +232,9 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'media_derivatives',
       'music_acquisitions',
       'music_history',
+      'music_playlist_items',
       'music_playlists',
+      'music_podcast_bookmarks',
       'music_podcast_episodes',
       'music_podcasts',
       'music_stations',
@@ -237,7 +242,9 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'nodes',
       'search_chunks',
       'ssh_hosts',
+      'user_active_host',
       'video_library_items',
+      'video_playlist_items',
       'video_playlists',
     ]);
   });
@@ -250,8 +257,8 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 8,
-      'null-workspace': 18,
+      'cross-tenant': 15,
+      'null-workspace': 23,
       'orphan-reference': 4,
       'parent-mismatch': 2,
       'unique-collision': 4,

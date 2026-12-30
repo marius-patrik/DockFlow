@@ -53,6 +53,10 @@ if (import.meta.main) {
       // the push adds the CHECKs cleanly. Guarded to databases that
       // already have the expand-phase shape; a fresh database gets
       // everything from the push + post-push convergence below.
+      // Owner tables only here (row 9): a database predating the
+      // parent-derived child columns cannot create their triggers or
+      // run their backfill yet — the push adds the columns and the
+      // post-push full convergence stamps + fills the children.
       const { rows } = await pool.query(
         `select to_regclass('public.workspaces') is not null as has_workspaces, ` +
           `exists (select 1 from information_schema.columns ` +
@@ -60,14 +64,14 @@ if (import.meta.main) {
           `and column_name = 'workspace_id') as has_workspace_id`,
       );
       if (rows[0]?.has_workspaces && rows[0]?.has_workspace_id) {
-        const { WORKSPACE_STAMP_SQL } = await import(
+        const { WORKSPACE_OWNER_STAMP_SQL } = await import(
           '../../packages/server/src/db/workspace-stamp-sql'
         );
-        const { WORKSPACE_BACKFILL_SQL } = await import(
+        const { WORKSPACE_OWNER_BACKFILL_SQL } = await import(
           '../../packages/server/src/db/workspace-backfill-sql'
         );
-        await pool.query(WORKSPACE_STAMP_SQL);
-        await pool.query(WORKSPACE_BACKFILL_SQL);
+        await pool.query(WORKSPACE_OWNER_STAMP_SQL);
+        await pool.query(WORKSPACE_OWNER_BACKFILL_SQL);
       }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {

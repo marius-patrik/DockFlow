@@ -18,6 +18,10 @@ import { workspaces } from './workspace-schema';
  * validated CHECK that enforces the same invariant for writes.
  * Audit/outbox pass `'set null'` and carry no check: system actors
  * have no workspace and erasure never deletes the trail.
+ * Parent-derived children (row 9 expand: `chat_messages`, playlist
+ * joins, `music_podcast_bookmarks`, `user_active_host`) use the same
+ * column with no check yet; their value is stamped from the defining
+ * parent by trigger, not from an owner.
  */
 export function workspaceIdColumn(onDelete: 'cascade' | 'set null' = 'cascade') {
   return uuid('workspace_id').references(() => workspaces.id, { onDelete });

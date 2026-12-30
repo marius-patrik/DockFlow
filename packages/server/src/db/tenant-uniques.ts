@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (69 tables incl. Better Auth, 32 carrying `workspace_id`):
+ * schema (69 tables incl. Better Auth, 37 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -426,13 +426,17 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
 /**
  * Composite tenant FK candidates: every FK whose parent carries
  * `workspace_id`, plus plain reference columns on tenant tables that
- * have no FK yet (`missing-fk`). `blocked-child-no-workspace` children
- * cannot carry a composite FK until they gain a `workspace_id` column
- * backfilled from the parent — that column add is the gated remainder
- * for those rows, prepared parents (`UNIQUE(workspace_id, id)`) ride
- * the same flip SQL so the child phase is mechanical afterwards.
- * `outbox_deliveries.event_id` additionally parents on `outbox_events`,
- * whose `workspace_id` stays nullable for system rows by design.
+ * have no FK yet (`missing-fk`). The formerly blocked children
+ * (`chat_messages`, both playlist-item joins,
+ * `music_podcast_bookmarks`, `user_active_host`) gained a
+ * parent-derived `workspace_id` in the row 9 expand phase
+ * (backfilled + trigger-stamped from the defining parent,
+ * `workspace-backfill-sql.ts` / `workspace-stamp-sql.ts`), so their
+ * FKs are `composite-ready` like the rest. The one remaining
+ * `blocked-child-no-workspace` row is `outbox_deliveries.event_id`:
+ * it parents on `outbox_events`, whose `workspace_id` stays nullable
+ * for system rows by design, so its MATCH semantics are still to
+ * decide.
  */
 export type TenantFkDisposition = 'composite-ready' | 'missing-fk' | 'blocked-child-no-workspace';
 
@@ -448,7 +452,6 @@ export interface TenantFkInventoryEntry {
 }
 
 const READY = 'child and parent both carry workspace_id; swap to composite FK at the flip';
-const BLOCKED = 'child has no workspace_id column; add + backfill from parent first';
 
 export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
   // --- composite-ready (4) ---
@@ -527,70 +530,71 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     reason:
       'plain integer, no FK yet; composite FK with SET NULL (track_id) so the acquisition log survives track deletion (PG15+ column-list form)',
   },
-  // --- blocked-child-no-workspace (8) ---
+  // --- composite-ready: parent-derived children, row 9 expand (7) ---
   {
     child: 'chat_messages',
     column: 'conversation_id',
     parent: 'conversations',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'chat_messages_conversation_id_conversations_id_fk',
     onDelete: 'cascade',
-    reason: BLOCKED,
+    reason: READY,
   },
   {
     child: 'music_playlist_items',
     column: 'playlist_id',
     parent: 'music_playlists',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'music_playlist_items_playlist_id_music_playlists_id_fk',
     onDelete: 'cascade',
-    reason: BLOCKED,
+    reason: READY,
   },
   {
     child: 'music_playlist_items',
     column: 'track_id',
     parent: 'music_tracks',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'music_playlist_items_track_id_music_tracks_id_fk',
     onDelete: 'cascade',
-    reason: BLOCKED,
+    reason: READY,
   },
   {
     child: 'video_playlist_items',
     column: 'playlist_id',
     parent: 'video_playlists',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'video_playlist_items_playlist_id_video_playlists_id_fk',
     onDelete: 'cascade',
-    reason: BLOCKED,
+    reason: READY,
   },
   {
     child: 'video_playlist_items',
     column: 'item_id',
     parent: 'video_library_items',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'video_playlist_items_item_id_video_library_items_id_fk',
     onDelete: 'cascade',
-    reason: BLOCKED,
+    reason: READY,
   },
   {
     child: 'music_podcast_bookmarks',
     column: 'episode_id',
     parent: 'music_podcast_episodes',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'music_podcast_bookmarks_episode_id_music_podcast_episodes_id_fk',
     onDelete: 'cascade',
-    reason: BLOCKED,
+    reason: READY,
   },
   {
     child: 'user_active_host',
     column: 'host_id',
     parent: 'ssh_hosts',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready',
     currentFkName: 'user_active_host_host_id_ssh_hosts_id_fk',
     onDelete: 'set null',
-    reason: BLOCKED,
+    reason: READY,
   },
+  // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
   {
     child: 'outbox_deliveries',
     column: 'event_id',
