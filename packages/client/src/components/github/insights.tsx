@@ -176,7 +176,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                   className="flex min-w-0 items-center gap-2 text-sm"
                 >
                   <UserChip user={contributor.author} />
-                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                  <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                     {t('repository.insights.commitsCount', { count: contributor.totalCommits })} ·{' '}
                     <span className="text-success">+{contributor.additions}</span>{' '}
                     <span className="text-destructive">−{contributor.deletions}</span>
@@ -235,7 +235,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                           }}
                         />
                       </div>
-                      <span className="w-10 shrink-0 text-right">{count}</span>
+                      <span className="w-10 shrink-0 text-end">{count}</span>
                     </div>
                   ))}
                 </div>
@@ -313,7 +313,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                 {data.topPaths.map((path) => (
                   <div key={path.path} className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate">{path.title || path.path}</span>
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                    <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                       {t('repository.insights.pathViews', {
                         count: path.count,
                         uniques: path.uniques,
@@ -335,7 +335,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                 {data.topReferrers.map((referrer) => (
                   <div key={referrer.referrer} className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate">{referrer.referrer}</span>
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                    <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                       {t('repository.insights.pathViews', {
                         count: referrer.count,
                         uniques: referrer.uniques,
@@ -362,7 +362,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                   <Badge variant="outline" className="shrink-0 px-1.5 text-mini">
                     {fork.defaultBranch}
                   </Badge>
-                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                  <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                     {t('repository.insights.forkPushed', {
                       stars: fork.stars,
                       time: relativeTime(fork.pushedAt),

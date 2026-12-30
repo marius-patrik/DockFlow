@@ -460,7 +460,7 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 text-left"
+                className="min-w-0 flex-1 text-start"
                 onClick={() => navigate({ kind: 'profile', login: user.login })}
               >
                 <UserChip user={user} />
@@ -568,7 +568,7 @@ function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void 
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 text-left"
+                className="min-w-0 flex-1 text-start"
                 onClick={() => navigate({ kind: 'profile', login: entry.login })}
               >
                 <UserChip user={{ login: entry.login, avatarUrl: entry.avatarUrl }} />

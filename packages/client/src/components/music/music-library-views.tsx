@@ -228,7 +228,7 @@ function TrackRows({
                 }}
                 tabIndex={index === Math.min(focusIndex, tracks.length - 1) ? 0 : -1}
                 aria-label={`${t('music.play')}: ${track.title} — ${track.artist}`}
-                className="min-w-0 flex-1 text-left"
+                className="min-w-0 flex-1 text-start"
                 onFocus={() => setFocusIndex(index)}
                 onKeyDown={onListKeyDown}
                 onClick={() => onPlayContext(tracks, index, label)}
@@ -391,7 +391,7 @@ export function MusicLibraryView(props: Props) {
                   size="default"
                   key={entry.id}
                   type="button"
-                  className="flex items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted"
+                  className="flex items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-muted"
                   onClick={() => {
                     const track = entry.trackId != null ? byId.get(entry.trackId) : undefined;
                     if (track)

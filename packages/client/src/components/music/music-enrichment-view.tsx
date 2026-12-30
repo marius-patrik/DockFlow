@@ -153,7 +153,7 @@ export function MusicEnrichmentView({
                 <span className="text-muted-foreground"> · {t('music.enrichNoNewReleases')}</span>
               ) : (
                 alert.releases.map((release) => (
-                  <p key={release.mbid} className="pl-3 text-sm">
+                  <p key={release.mbid} className="ps-3 text-sm">
                     {release.title}
                     <span className="text-muted-foreground">
                       {' '}
@@ -387,7 +387,7 @@ export function MusicEnrichmentView({
                   size="sm"
                   key={entry.track.id}
                   type="button"
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted"
                   onClick={() => onPlaySet([entry.track.id], entry.track.title)}
                 >
                   <Play className="size-3.5 shrink-0" />
@@ -479,7 +479,7 @@ export function MusicEnrichmentView({
                   size="sm"
                   key={entry.track.id}
                   type="button"
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted"
                   onClick={() => onPlaySet([entry.track.id], entry.track.title)}
                 >
                   <Play className="size-3.5 shrink-0" />

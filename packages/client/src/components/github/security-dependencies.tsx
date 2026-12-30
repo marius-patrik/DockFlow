@@ -151,7 +151,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
               <Input
                 aria-label={t('repository.security.filterPackages')}
                 placeholder={t('repository.security.filterPackagesPlaceholder')}
-                className="ml-auto w-52"
+                className="ms-auto w-52"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -647,7 +647,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                     {secretType}
                   </Badge>
                 ))}
-                <span className="ml-auto text-xs text-muted-foreground">
+                <span className="ms-auto text-xs text-muted-foreground">
                   {relativeTime(request.createdAt)}
                   {request.expiresAt
                     ? ` · ${t('repository.security.expires', { time: relativeTime(request.expiresAt) })}`

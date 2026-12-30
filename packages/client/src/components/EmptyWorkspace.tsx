@@ -63,11 +63,11 @@ function fileFolder(path: string): string {
 }
 
 const cardClass =
-  'pointer-events-auto flex min-w-0 flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-left text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-(length:--ring-width) focus-visible:outline-ring';
+  'pointer-events-auto flex min-w-0 flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-start text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-(length:--ring-width) focus-visible:outline-ring';
 
 function SectionHeading({ children }: { children: string }) {
   return (
-    <h2 className="text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+    <h2 className="text-start text-xs font-medium tracking-wide text-muted-foreground uppercase">
       {children}
     </h2>
   );
@@ -189,7 +189,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             {t('launchpad.newDocument')}
           </Button>
           <Button variant="outline" size="sm" onClick={onOpenPalette}>
-            {t('launchpad.search')} <ShortcutChips label={paletteBinding} className="ml-1" />
+            {t('launchpad.search')} <ShortcutChips label={paletteBinding} className="ms-1" />
           </Button>
         </div>
         <p className="text-xs text-muted-foreground" data-empty-hint={hintVariant}>
@@ -291,7 +291,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
       </div>
       <div
         data-empty-watermark
-        className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
+        className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-start text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
         <span>{t('launchpad.watermarkCommands')}</span>
         <ShortcutChips label={paletteBinding} />

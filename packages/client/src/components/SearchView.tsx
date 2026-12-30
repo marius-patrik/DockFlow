@@ -281,7 +281,7 @@ export function SearchView() {
           }}
           placeholder={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
           ariaLabel={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
-          inputClassName="pr-20"
+          inputClassName="pe-20"
           list="dockflow-search-history"
         >
           <datalist id="dockflow-search-history">
@@ -289,7 +289,7 @@ export function SearchView() {
               <option key={item} value={item} />
             ))}
           </datalist>
-          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
+          <div className="absolute top-1/2 end-1 flex -translate-y-1/2 items-center gap-0.5">
             <Toggle
               label="Aa"
               title={t('searchView.matchCase', { defaultValue: 'Match case' })}
@@ -390,7 +390,7 @@ export function SearchView() {
             </>
           ) : null}
           {query.length >= 2 && !search.isPending ? (
-            <span className="ml-auto" role="status" aria-live="polite">
+            <span className="ms-auto" role="status" aria-live="polite">
               {t('searchView.summary', {
                 defaultValue: '{{count}} results in {{files}} files',
                 count: matchCount,

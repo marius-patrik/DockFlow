@@ -315,7 +315,7 @@ export function GlobalSearch({
                 size="default"
                 key={entry.qualifier}
                 type="button"
-                className="flex min-w-0 gap-2 rounded px-1 py-0.5 text-left hover:bg-accent"
+                className="flex min-w-0 gap-2 rounded px-1 py-0.5 text-start hover:bg-accent"
                 onClick={() =>
                   setDraft((value) => `${value} ${entry.qualifier.split(' / ')[0]}`.trim())
                 }
@@ -466,7 +466,7 @@ export function SearchResultRow({
       variant="ghost"
       size="default"
       type="button"
-      className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+      className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent"
       onClick={open}
     >
       {item.avatarUrl ? (

@@ -109,7 +109,7 @@ export function BoardEditor(props: BoardEditorProps) {
         id="kicad-board"
         side="left"
         defaultWidth={224}
-        className="flex flex-col gap-2 overflow-y-auto border-r p-2"
+        className="flex flex-col gap-2 overflow-y-auto border-e p-2"
       >
         <BoardSidebarLists
           board={board}
@@ -222,7 +222,7 @@ export function BoardEditor(props: BoardEditorProps) {
               size="default"
               key={`${marker.rule}-${marker.message}`}
               type="button"
-              className="block text-left text-destructive"
+              className="block text-start text-destructive"
               onClick={() =>
                 marker.x !== undefined &&
                 setView((v) => ({
@@ -475,7 +475,7 @@ export function BoardEditor(props: BoardEditorProps) {
             </PanelEmpty>
           </div>
         )}
-        <div className="absolute right-2 bottom-2 flex items-center gap-1">
+        <div className="absolute end-2 bottom-2 flex items-center gap-1">
           <Input
             value={routeNet}
             onChange={(e) => setRouteNet(e.target.value)}

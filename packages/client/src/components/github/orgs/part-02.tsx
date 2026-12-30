@@ -177,7 +177,7 @@ export function OrgDetail({
                   size="default"
                   key={repo.fullName}
                   type="button"
-                  className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+                  className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent"
                   onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
                 >
                   <span className="min-w-0 flex-1">
@@ -223,7 +223,7 @@ export function OrgDetail({
                   <UserChip user={member} />
                   <select
                     aria-label={t('repository.orgsPage.roleOf', { login: member.login })}
-                    className={cn(selectClassName, 'ml-auto')}
+                    className={cn(selectClassName, 'ms-auto')}
                     value={member.role === 'admin' || member.role === 'member' ? member.role : ''}
                     disabled={memberRole.isPending}
                     onChange={(event) =>
@@ -256,7 +256,7 @@ export function OrgDetail({
               <span className="flex px-2 pb-1">
                 <Button
                   size="sm"
-                  className="ml-auto h-7"
+                  className="ms-auto h-7"
                   onClick={() => setTeamDialog({ team: null })}
                 >
                   <Plus className="size-3.5" /> {t('repository.orgsPage.newTeam')}
@@ -275,7 +275,7 @@ export function OrgDetail({
                         size="none"
                         type="button"
                         aria-expanded={expandedTeam === team.slug}
-                        className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                        className="flex min-w-0 flex-1 items-center gap-1.5 text-start"
                         onClick={() =>
                           setExpandedTeam(expandedTeam === team.slug ? null : team.slug)
                         }
@@ -349,7 +349,7 @@ export function OrgDetail({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="ml-auto h-7 px-1.5 text-destructive"
+                      className="ms-auto h-7 px-1.5 text-destructive"
                       onClick={() => confirmRemoveMember(user.login)}
                     >
                       {t('repository.orgsPage.removeMember')}
@@ -376,7 +376,7 @@ export function OrgDetail({
                   <span className="truncate text-xs text-muted-foreground">{invitation.email}</span>
                 ) : null}
                 <Badge variant="outline">{invitation.role}</Badge>
-                <span className="ml-auto text-xs text-muted-foreground">
+                <span className="ms-auto text-xs text-muted-foreground">
                   {t('repository.orgsPage.invitedAgo', {
                     time: relativeTime(invitation.createdAt),
                   })}

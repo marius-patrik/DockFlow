@@ -126,17 +126,17 @@ export function ClipboardManagerDialog() {
           </DialogDescription>
         </DialogHeader>
         <div className="relative min-w-0">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 start-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search clipboard…"
-            className="h-8 pl-7"
+            className="h-8 ps-7"
             autoFocus
           />
         </div>
         <ScrollArea className="max-h-[50vh] min-w-0">
-          <div className="flex min-w-0 flex-col gap-1 pr-2">
+          <div className="flex min-w-0 flex-col gap-1 pe-2">
             {filtered.length === 0 ? (
               <p className="p-3 text-sm text-muted-foreground">
                 {history.length === 0
@@ -156,7 +156,7 @@ export function ClipboardManagerDialog() {
                     variant="plain"
                     size="none"
                     type="button"
-                    className="flex min-w-0 flex-1 items-start gap-2 text-left"
+                    className="flex min-w-0 flex-1 items-start gap-2 text-start"
                     onClick={() => void pasteBack(item)}
                   >
                     <span className="mt-0.5 text-muted-foreground">{kindIcon(item)}</span>

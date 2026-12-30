@@ -360,7 +360,7 @@ export function PinnedAppButton({
       {badge > 0 ? (
         <span
           data-activity-badge=""
-          className="absolute top-1.5 right-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground"
+          className="absolute top-1.5 end-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground"
         >
           {badge}
         </span>
@@ -450,7 +450,7 @@ export function PinnedAppButton({
                 tabIndex={actionIndex === 0 ? 0 : -1}
                 data-pinned-hover-action={action.id}
                 onClick={() => runAction(action.id)}
-                className="rounded-sm px-2 py-1 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                className="rounded-sm px-2 py-1 text-start text-sm hover:bg-accent hover:text-accent-foreground"
               >
                 {action.label}
               </Button>
@@ -564,7 +564,7 @@ export function RailOverflowMenu({
               style={{ width: buttonSize, height: buttonSize }}
             >
               <Chevron size={iconSize} animateOnHover />
-              <span className="absolute top-1 right-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
+              <span className="absolute top-1 end-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
                 {overflow.length}
               </span>
             </Button>

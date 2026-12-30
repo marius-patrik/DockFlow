@@ -473,7 +473,7 @@ function ManageRemoteServers({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 truncate text-start"
                 aria-label={t('remoteServers.select', { name: server.name })}
                 onClick={() => void onChoose(server)}
               >

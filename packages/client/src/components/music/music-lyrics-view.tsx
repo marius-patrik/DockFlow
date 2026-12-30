@@ -128,7 +128,7 @@ export function MusicLyricsView() {
                 ? romaniseLyrics(line.text).text
                 : line.text}
             {aligned?.pairs[index]?.translation && (
-              <span className="ml-3 text-muted-foreground">
+              <span className="ms-3 text-muted-foreground">
                 {aligned.pairs[index]?.translation}
               </span>
             )}

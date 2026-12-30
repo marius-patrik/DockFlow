@@ -201,7 +201,7 @@ export function DirectoryNode({
         aria-label={label}
         data-compact-folder={labelPrefix ? '' : undefined}
         className={cn(
-          'flex w-full min-w-0 items-center text-left hover:bg-accent',
+          'flex w-full min-w-0 items-center text-start hover:bg-accent',
           isDropTarget && 'text-accent-foreground',
         )}
         style={{
@@ -235,14 +235,14 @@ export function DirectoryNode({
         <span
           className={
             horizontalScrolling
-              ? 'min-w-0 flex-1 text-left whitespace-nowrap'
-              : 'min-w-0 flex-1 truncate text-left'
+              ? 'min-w-0 flex-1 text-start whitespace-nowrap'
+              : 'min-w-0 flex-1 truncate text-start'
           }
         >
           {label}
         </span>
         {favourites.includes(entry.path) ? (
-          <Star className="ml-auto size-3 shrink-0 fill-current text-warning" />
+          <Star className="ms-auto size-3 shrink-0 fill-current text-warning" />
         ) : null}
         {(fileTags[entry.path] ?? []).map((tag) => (
           <span
@@ -255,7 +255,7 @@ export function DirectoryNode({
         {entry.symlink ? (
           <span
             role="img"
-            className="ml-auto shrink-0 text-mini text-muted-foreground"
+            className="ms-auto shrink-0 text-mini text-muted-foreground"
             aria-label="Symbolic link"
           >
             ↗
@@ -263,7 +263,7 @@ export function DirectoryNode({
         ) : null}
         {decoration ? (
           <span
-            className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
+            className="ms-auto w-3 shrink-0 text-center font-mono text-mini"
             style={{ color: GIT_DECORATION_COLORS[decoration] }}
           >
             {decoration}

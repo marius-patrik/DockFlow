@@ -142,7 +142,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch
           stays fully inside the column's right padding. */}
-      <div className={cn(horizontal ? 'ml-auto shrink-0' : 'w-full min-w-0')}>
+      <div className={cn(horizontal ? 'ms-auto shrink-0' : 'w-full min-w-0')}>
         {renderControl(field, id, labelId, value, (next) => onChange(field.key, next), onChange, {
           describedBy,
           invalid: Boolean(error),

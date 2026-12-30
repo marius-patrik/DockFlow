@@ -114,7 +114,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
         {...ctxAttrs('agent-conversation', { id: String(conversation.id), label: title })}
         onClick={() => select(conversation)}
         data-agent-row
-        className={`flex w-full items-center gap-2 px-2 text-left hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+        className={`flex w-full items-center gap-2 px-2 text-start hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
           selectedId === conversation.id
             ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
             : ''
@@ -212,12 +212,12 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
             </Tip>
           </div>
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 start-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t('searchAgents')}
-              className="h-7 pl-7 text-xs"
+              className="h-7 ps-7 text-xs"
             />
           </div>
         </div>
