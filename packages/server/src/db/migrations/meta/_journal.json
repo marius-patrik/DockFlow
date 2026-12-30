@@ -218,6 +218,13 @@
       "when": 1798594600000,
       "tag": "0030_music-track-source-check",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798603115958,
+      "tag": "0031_mcp-token-workspace-binding",
+      "breakpoints": true
     }
   ]
 }

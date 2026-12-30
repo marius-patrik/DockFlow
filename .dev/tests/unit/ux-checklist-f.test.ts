@@ -80,7 +80,7 @@ describe('UX checklist F (§21 trust, §23 measurement)', () => {
       'send-agent-message',
       'unlock-vault',
     ]);
-    for (const t of tasks) expect(t.steps.length).toBeGreaterThan(2);
+    expect(tasks.map((t) => t.steps.length)).toEqual([5, 4, 4, 4, 4]);
   });
 
   test('heuristic review validates date, reviewer and Nielsen range', () => {

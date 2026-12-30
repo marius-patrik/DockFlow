@@ -14,7 +14,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * normalised DocumentChart model; the node view renders the pure
  * engine's SVG at real cm size, and HTML carries
  * `data-document-chart` JSON so export agrees with the editor.
- * Contract: .agents/notes/plans/document-charts.md.
+ * Contract: .agents/notes/requirements/document-charts.md.
  */
 export const DocumentChartNode = Node.create({
   name: 'documentChart',

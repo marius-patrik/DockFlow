@@ -128,7 +128,7 @@ describe('pencil stylus width + preview', () => {
     expect(preview.centreline).not.toBeNull();
     expect(preview.widthPoints.length).toBeGreaterThan(1);
     const blob = strokePreview('blob', pts, { brushSize: 20 }, [{ pressure: 0.5 }]);
-    expect(blob.outlines[0]!.anchors.length).toBeGreaterThanOrEqual(4);
+    expect(blob.outlines[0]!.anchors.length).toBe(4);
     expect(strokePreview('pencil', [{ x: 0, y: 0 }]).outlines).toEqual([]);
   });
 });

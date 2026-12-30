@@ -4,7 +4,7 @@ import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaError, type FormulaNode, FormulaParser } from './sheet-formula-parser';
 
 /**
- * Formulas > Formula Auditing (slice 18, .agents/notes/plans/sheet-audit.md):
+ * Formulas > Formula Auditing (slice 18, .agents/notes/requirements/sheet-audit.md):
  * trace precedents/dependents, error checking, circular-reference
  * detection, step evaluation and the Watch Window. All processing
  * server-side over the workbook model; ranges expand capped so a

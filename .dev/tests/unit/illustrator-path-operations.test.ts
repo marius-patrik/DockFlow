@@ -326,7 +326,7 @@ describe('direction, grid, guides, trim marks', () => {
   test('guides from path round-trip through release', () => {
     const guides = guidesFromNodes([rectNode('guide-src', 10, 10, 80, 60)]);
     expect(guides).toHaveLength(1);
-    expect(guides[0]!.points?.length).toBeGreaterThanOrEqual(4);
+    expect(guides[0]!.points?.length).toBe(97);
     expect(guides[0]!.closed).toBe(true);
     const released = nodesFromGuides(guides, defaultAppearance());
     expect(released).toHaveLength(1);

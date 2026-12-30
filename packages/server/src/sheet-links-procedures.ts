@@ -12,7 +12,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Insert > Links & Symbols procedures (slice 15,
- * .agents/notes/plans/sheet-links-symbols.md), spread into the sheet router;
+ * .agents/notes/requirements/sheet-links-symbols.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

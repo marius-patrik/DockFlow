@@ -37,6 +37,17 @@ describe('panel icons', () => {
   });
 
   test('icon resolution never renders undefined', () => {
-    expect(source).toContain('??\n    STATIC[iconName] ??\n    CircleAlert');
+    // Parsed fallback chain of the Icon binding: active pack, then
+    // the static pack, then a plain glyph — never undefined.
+    const binding = source.slice(source.indexOf('const Icon ='));
+    const chain = binding.slice(0, binding.indexOf(';'));
+    const operands = chain.split('??').map((operand) => operand.replace(/\s+/g, ' ').trim());
+    expect(operands).toEqual([
+      'const Icon = (isStatic ? (STATIC[iconName]',
+      'STATIC[DEFAULT_PANEL_ICON[panelId]]) : (ANIMATED[iconName]',
+      'ANIMATED[DEFAULT_PANEL_ICON[panelId]]))',
+      'STATIC[iconName]',
+      'CircleAlert',
+    ]);
   });
 });

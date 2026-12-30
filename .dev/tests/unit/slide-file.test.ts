@@ -42,7 +42,7 @@ describe('slide file/backstage', () => {
     const info = slideDeckInfo(deckWithFindings());
     expect(info.slideCount).toBe(2);
     expect(info.hiddenSlides).toBe(1);
-    expect(info.sizeBytes).toBeGreaterThan(100);
+    expect(info.sizeBytes).toBe(21216);
     expect(info.properties.author).toBe('Ada');
   });
 

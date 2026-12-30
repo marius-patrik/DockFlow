@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { flushSync } from 'react-dom';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { TextMorph } from './text-morph';
 
 /* ─────────────────────────────────────────────────────────
@@ -30,7 +32,7 @@ export interface ThemeToggleProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   value?: Theme;
   defaultValue?: Theme;
   onValueChange?: (theme: Theme) => void;
-  /** Where an uncontrolled toggle remembers the choice. */
+  /** Base key where an uncontrolled toggle remembers the choice, scoped to the current account. */
   storageKey?: string;
   /** How an uncontrolled toggle marks dark mode on <html>: the "dark" class, or data-theme. */
   attribute?: 'class' | 'data-theme';
@@ -181,14 +183,14 @@ function withReveal(from: HTMLElement | null, apply: () => void, enabled: boolea
   transition.finished.finally(() => style.remove());
 }
 
-/** The choice saved in this browser, read straight from localStorage (and kept in step with other tabs). */
+/** The choice saved for this account in this browser (kept in step with other tabs). */
 const subscribeSaved = (onChange: () => void) => {
   window.addEventListener('storage', onChange);
   return () => window.removeEventListener('storage', onChange);
 };
 const readSaved = (key: string): Theme | null => {
   try {
-    const saved = localStorage.getItem(key);
+    const saved = readScopedMirror(key);
     return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : null;
   } catch {
     return null;
@@ -246,9 +248,7 @@ export function ThemeToggle({
     const apply = () => {
       if (!controlled) {
         setPicked(next);
-        try {
-          localStorage.setItem(storageKey, next);
-        } catch {}
+        writeScopedMirror(storageKey, next);
         const root = document.documentElement;
         const r = next === 'system' ? (systemDark ? 'dark' : 'light') : next;
         if (attribute === 'class') root.classList.toggle('dark', r === 'dark');

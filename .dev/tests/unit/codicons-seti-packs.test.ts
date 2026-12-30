@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { codiconName } from '../../../packages/client/src/lib/icon-pack/codicon-name';
-import { setiColor, setiSvg } from '../../../packages/client/src/lib/icon-pack/seti-file-icon';
+import { setiColor } from '../../../packages/client/src/lib/icon-pack/seti-color';
+import { setiSvg } from '../../../packages/client/src/lib/icon-pack/seti-svg';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 
 /** TODO row 52: bundled Codicons (UI) + Seti (file) icon packs. */

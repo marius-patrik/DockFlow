@@ -5,8 +5,8 @@ import {
   extractGitHubRouteFromText,
   initialRouteHistory,
   moveRouteHistory,
+  PERSISTED_ROUTE_STORAGE_KEY,
   parsePersistedRoute,
-  persistedRouteKey,
   pushRouteHistory,
   renderGitHubRepoContext,
   renderGitHubThreadContext,
@@ -61,8 +61,8 @@ describe('route helpers', () => {
 });
 
 describe('persisted route', () => {
-  test('key is per account and valid routes round-trip', () => {
-    expect(persistedRouteKey('user-1')).not.toBe(persistedRouteKey('user-2'));
+  test('storage key is the scoped-mirror base key and valid routes round-trip', () => {
+    expect(PERSISTED_ROUTE_STORAGE_KEY).toBe('dockflow-github-last-route');
     for (const route of [
       home,
       repo,

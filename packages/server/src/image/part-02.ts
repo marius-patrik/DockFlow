@@ -13,7 +13,13 @@ import {
   saveForWeb,
   separations,
 } from '../image-color';
-import { convertToSmartObject, mergeLayers, rasterizeLayer, selectionMask } from '../image-core';
+import {
+  convertToSmartObject,
+  layersWithSmartFiltersRendered,
+  mergeLayers,
+  rasterizeLayer,
+  selectionMask,
+} from '../image-core';
 import { convertLayerBitDepth } from '../image-depth';
 import {
   applyFilterToLayer,
@@ -54,6 +60,16 @@ export const imageProceduresPart02 = {
       if (layer.kind === 'adjustment' || layer.kind === 'fill' || layer.styles) {
         const baked = await mergeLayers(doc, [layer], layer.name);
         doc.layers[i] = { ...baked, id: layer.id };
+      } else if (layer.smartFilters?.some((filter) => filter.enabled)) {
+        // Rasterising bakes the smart stack into the layer source
+        // (exact-float on a master), keeping mask/opacity/blend.
+        const [rendered] = await layersWithSmartFiltersRendered(
+          [{ ...layer, visible: true }],
+          doc.width,
+          doc.height,
+        );
+        if (!rendered) throw new Error('smart-filter render produced no layer');
+        doc.layers[i] = { ...rasterizeLayer(rendered), visible: layer.visible };
       } else doc.layers[i] = rasterizeLayer(layer);
       return doc;
     }),

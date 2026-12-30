@@ -120,7 +120,15 @@ describe('tool inventory (§33)', () => {
     expect(searchTools('magic').map((t) => t.id)).toContain('magic-wand');
     expect(searchTools('Marquee')).toHaveLength(4);
     expect(searchTools('B').map((t) => t.id)).toContain('brush');
-    expect(searchTools('brushStroke').length).toBeGreaterThan(3);
+    expect(searchTools('brushStroke').map((t) => t.id)).toEqual([
+      'brush',
+      'pencil',
+      'colour-replacement',
+      'mixer-brush',
+      'eraser',
+      'background-eraser',
+      'magic-eraser',
+    ]);
     expect(searchTools('')).toHaveLength(TOOL_INVENTORY.length);
   });
 

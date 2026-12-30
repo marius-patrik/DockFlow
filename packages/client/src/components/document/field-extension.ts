@@ -4,7 +4,7 @@ import { Node } from '@tiptap/react';
  * Field node (Word parity §11): inline atom carrying the field
  * instruction, its last result, and the lock flag. HTML round-trips
  * as `<span data-field data-result data-locked>result</span>`.
- * Contract: .agents/notes/plans/document-fields.md.
+ * Contract: .agents/notes/requirements/document-fields.md.
  */
 export const FieldNode = Node.create({
   name: 'field',

@@ -88,10 +88,11 @@ screenshots. Parity boxes flip only on end-to-end verification
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
 - Plans: [sheet-app](../plans/sheet-app.md) (master plan +
-  contract) and the `sheet-*.md` slice contracts in
-  [plans/](../plans/) (calculation, functions, workbook
-  file, cell styles, charts, tables, sort/filter, structure, view,
-  what-if, audit, and the rest)
+  contract)
+- Module requirements: the `sheet-*.md` contracts in this
+  directory (calculation, functions, workbook file, cell styles,
+  charts, tables, sort/filter, structure, view, what-if, audit,
+  and the rest), indexed in [README.md](README.md)
 - Sibling contracts: [shell.md](shell.md), [slide.md](slide.md),
   [document.md](document.md)
 
@@ -517,7 +518,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 ### Function Library (by category)
 
-Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time, Lookup, Financial, Engineering, Information and Database categories (.agents/notes/plans/sheet-functions.md); boxes below stay open until each full category list is complete (distributions/tests, securities, cube/web, dynamic-array spill and LAMBDA remain).
+Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time, Lookup, Financial, Engineering, Information and Database categories (.agents/notes/requirements/sheet-functions.md); boxes below stay open until each full category list is complete (distributions/tests, securities, cube/web, dynamic-array spill and LAMBDA remain).
 
 - [x] Insert Function dialog (search, category browse, argument help) (slice 5: sidebar section, catalogue search/category, signature+description, insert into cell; sheet.functionCatalogue auto-MCP)
 - [ ] AutoSum / Recently Used / Financial / Logical / Text / Date & Time / Lookup & Reference / Math & Trig / More Functions menus

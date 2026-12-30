@@ -1,7 +1,7 @@
-# Serial PK → UUIDv7 migration (PLAN row 67, issue #305)
+# Serial PK → UUIDv7 migration (PLAN row 38, issue #305)
 
-State: 65 tables, 33 legacy serial PKs (`bun .dev/scripts/db-audit.ts`,
-allowlist shrinks only). New tables use `uuidv7PrimaryKey()`
+State: legacy serial PKs tracked by `bun .dev/scripts/db-audit.ts`
+(allowlist shrinks only); current counts live in PLAN row 38. New tables use `uuidv7PrimaryKey()`
 (`packages/client/src/db/uuidv7.ts`).
 
 ## Mechanism (expand–contract, per table)

@@ -20,15 +20,18 @@ directory.
 - A governing contract (database, toolbar, test floor, autonomy,
   release/version, profile and app master plans) stays while it
   governs, and is updated in the same change when reality moves.
-- A shipped slice plan stays only while code or artefacts link it as
-  the module contract. When that link is retired — or the slice
-  record's behaviour is carried inline by its requirements
-  checklist and nothing links the plan — the plan is removed in
-  the same change, with any dangling references stripped; git
-  history is the record, and current counts live in the parity
-  checklist and PLAN, never in slice-time status lines.
-  Implemented plans that code links as the module contract, and
-  governing contracts, stay and are kept current.
+- A shipped slice plan whose behaviour is carried inline by its
+  requirements checklist and nothing links is removed in the same
+  change, with any dangling references stripped; git history is
+  the record, and current counts live in the parity checklist and
+  PLAN, never in slice-time status lines. An implemented module
+  contract that code links is requirements, not a plan: it lives in
+  `.agents/notes/requirements/` beside the owning checklist (the
+  Sheet and Document families are converted; code links the
+  requirements file),
+  kept current in the same change as behaviour. Governing
+  contracts and app master plans stay here while they govern
+  future work.
 - Superseded plans are removed, with any still-live content merged
   into the governing plan first. Docs state what the system is
   and does now, with current facts and next actions.
@@ -36,7 +39,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-29, 263 plans retained); PLAN is canonical when
+(2026-12-30, 164 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -45,20 +48,21 @@ references stripped in the same change.
 
 | Plan | PLAN rows |
 | --- | --- |
-| [autonomy.md](autonomy.md) | 33 |
-| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 102 |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | 3-4, 6, 37 |
-| [custom-links.md](custom-links.md) | 57, 112 |
-| [database-design.md](database-design.md) | 23 |
-| [game-dev.md](game-dev.md) | 119-126 |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | 5 |
-| [language-pack-format.md](language-pack-format.md) | 54 |
-| [layout-edit-everything.md](layout-edit-everything.md) | 28 |
-| [multipackage-workspace.md](multipackage-workspace.md) | 37 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | 58 |
-| [project-management.md](project-management.md) | 118 |
-| [update-and-version-switching.md](update-and-version-switching.md) | 105 |
-| [vscode-format-extended.md](vscode-format-extended.md) | 29 |
+| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
+| [autonomy.md](autonomy.md) | 30 |
+| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 93 |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
+| [custom-links.md](custom-links.md) | 48, 103 |
+| [game-dev.md](game-dev.md) | 110-117 |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
+| [language-pack-format.md](language-pack-format.md) | 45 |
+| [layout-edit-everything.md](layout-edit-everything.md) | 25 |
+| [multipackage-workspace.md](multipackage-workspace.md) | 33 |
+| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
+| [passkeys.md](passkeys.md) | 54 |
+| [project-management.md](project-management.md) | 109 |
+| [update-and-version-switching.md](update-and-version-switching.md) | 96 |
+| [vscode-format-extended.md](vscode-format-extended.md) | 26 |
 
 ## Governing entry points
 
@@ -87,6 +91,10 @@ references stripped in the same change.
 Every retained plan, grouped by family. A plan leaves this index
 only by leaving the directory (retention rule above).
 
+### anyone (1)
+
+[anyone-ssh-and-invites.md](anyone-ssh-and-invites.md)
+
 ### app (1)
 
 [app-version-display.md](app-version-display.md)
@@ -95,7 +103,7 @@ only by leaving the directory (retention rule above).
 
 [async-ownership.md](async-ownership.md)
 
-### autonomy.md (1)
+### autonomy (1)
 
 [autonomy.md](autonomy.md)
 
@@ -107,9 +115,9 @@ only by leaving the directory (retention rule above).
 
 [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md)
 
-### cad (19)
+### cad (18)
 
-[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-export.md](cad-export.md), [cad-form-sculpting.md](cad-form-sculpting.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-import.md](cad-import.md), [cad-patterns.md](cad-patterns.md), [cad-sketch-dimensions.md](cad-sketch-dimensions.md), [cad-sketch-geometry.md](cad-sketch-geometry.md), [cad-sketch-planes.md](cad-sketch-planes.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-verification.md](cad-verification.md), [cad-viewport-interaction.md](cad-viewport-interaction.md), [cad-viewport.md](cad-viewport.md)
+[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-export.md](cad-export.md), [cad-form-sculpting.md](cad-form-sculpting.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-import.md](cad-import.md), [cad-patterns.md](cad-patterns.md), [cad-sketch-dimensions.md](cad-sketch-dimensions.md), [cad-sketch-geometry.md](cad-sketch-geometry.md), [cad-sketch-planes.md](cad-sketch-planes.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-viewport-interaction.md](cad-viewport-interaction.md), [cad-viewport.md](cad-viewport.md)
 
 ### ci (1)
 
@@ -147,10 +155,6 @@ only by leaving the directory (retention rule above).
 
 [desktop-tiling.md](desktop-tiling.md)
 
-### document (33)
-
-[document-accessibility.md](document-accessibility.md), [document-arrange.md](document-arrange.md), [document-charts.md](document-charts.md), [document-code-merge.md](document-code-merge.md), [document-collaboration.md](document-collaboration.md), [document-content-controls.md](document-content-controls.md), [document-design.md](document-design.md), [document-dictate-editor.md](document-dictate-editor.md), [document-draw.md](document-draw.md), [document-equations.md](document-equations.md), [document-fields.md](document-fields.md), [document-file-formats.md](document-file-formats.md), [document-header-footer.md](document-header-footer.md), [document-insert-pages.md](document-insert-pages.md), [document-insert-pictures.md](document-insert-pictures.md), [document-insert-tables.md](document-insert-tables.md), [document-insert-text.md](document-insert-text.md), [document-keyboard-shortcuts.md](document-keyboard-shortcuts.md), [document-layout.md](document-layout.md), [document-links.md](document-links.md), [document-lists.md](document-lists.md), [document-macros.md](document-macros.md), [document-mailings.md](document-mailings.md), [document-printing.md](document-printing.md), [document-references.md](document-references.md), [document-review.md](document-review.md), [document-sections.md](document-sections.md), [document-shapes-icons.md](document-shapes-icons.md), [document-smartart.md](document-smartart.md), [document-style-sets.md](document-style-sets.md), [document-symbols.md](document-symbols.md), [document-tables.md](document-tables.md), [document-view.md](document-view.md)
-
 ### fusion360 (1)
 
 [fusion360-editor.md](fusion360-editor.md)
@@ -159,9 +163,9 @@ only by leaving the directory (retention rule above).
 
 [game-dev.md](game-dev.md)
 
-### github (5)
+### github (4)
 
-[github-client.md](github-client.md), [github-codespaces-copilot.md](github-codespaces-copilot.md), [github-dependabot-fix.md](github-dependabot-fix.md), [github-i18n.md](github-i18n.md), [github-without-gh-cli.md](github-without-gh-cli.md)
+[github-client.md](github-client.md), [github-codespaces-copilot.md](github-codespaces-copilot.md), [github-dependabot-fix.md](github-dependabot-fix.md), [github-without-gh-cli.md](github-without-gh-cli.md)
 
 ### global (1)
 
@@ -187,9 +191,9 @@ only by leaving the directory (retention rule above).
 
 [import-migrate.md](import-migrate.md)
 
-### kicad (12)
+### kicad (11)
 
-[kicad-board-canvas.md](kicad-board-canvas.md), [kicad-board-graphics.md](kicad-board-graphics.md), [kicad-board-navigation.md](kicad-board-navigation.md), [kicad-board-setup.md](kicad-board-setup.md), [kicad-board-sync.md](kicad-board-sync.md), [kicad-custom-rules.md](kicad-custom-rules.md), [kicad-design-rule-settings.md](kicad-design-rule-settings.md), [kicad-editor.md](kicad-editor.md), [kicad-placement-depth.md](kicad-placement-depth.md), [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md), [kicad-schematic-editor.md](kicad-schematic-editor.md), [kicad-view3d-models.md](kicad-view3d-models.md)
+[kicad-board-canvas.md](kicad-board-canvas.md), [kicad-board-navigation.md](kicad-board-navigation.md), [kicad-board-setup.md](kicad-board-setup.md), [kicad-board-sync.md](kicad-board-sync.md), [kicad-custom-rules.md](kicad-custom-rules.md), [kicad-design-rule-settings.md](kicad-design-rule-settings.md), [kicad-editor.md](kicad-editor.md), [kicad-placement-depth.md](kicad-placement-depth.md), [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md), [kicad-schematic-editor.md](kicad-schematic-editor.md), [kicad-view3d-models.md](kicad-view3d-models.md)
 
 ### language (1)
 
@@ -203,7 +207,7 @@ only by leaving the directory (retention rule above).
 
 [login-2fa.md](login-2fa.md)
 
-### lsp.md (1)
+### lsp (1)
 
 [lsp.md](lsp.md)
 
@@ -231,7 +235,7 @@ only by leaving the directory (retention rule above).
 
 [one-shell-sidebar.md](one-shell-sidebar.md)
 
-### passkeys.md (1)
+### passkeys (1)
 
 [passkeys.md](passkeys.md)
 
@@ -271,9 +275,9 @@ only by leaving the directory (retention rule above).
 
 [setup-panel-redesign.md](setup-panel-redesign.md), [setup-state.md](setup-state.md)
 
-### sheet (22)
+### sheet (1)
 
-[sheet-app.md](sheet-app.md), [sheet-audit.md](sheet-audit.md), [sheet-calculation.md](sheet-calculation.md), [sheet-cell-styles.md](sheet-cell-styles.md), [sheet-charts.md](sheet-charts.md), [sheet-clipboard.md](sheet-clipboard.md), [sheet-find-replace.md](sheet-find-replace.md), [sheet-forecast.md](sheet-forecast.md), [sheet-format.md](sheet-format.md), [sheet-functions.md](sheet-functions.md), [sheet-links-symbols.md](sheet-links-symbols.md), [sheet-outline.md](sheet-outline.md), [sheet-page-setup.md](sheet-page-setup.md), [sheet-review.md](sheet-review.md), [sheet-sort-filter.md](sheet-sort-filter.md), [sheet-structure.md](sheet-structure.md), [sheet-styles.md](sheet-styles.md), [sheet-tables.md](sheet-tables.md), [sheet-themes.md](sheet-themes.md), [sheet-view.md](sheet-view.md), [sheet-what-if.md](sheet-what-if.md), [sheet-workbook-file.md](sheet-workbook-file.md)
+[sheet-app.md](sheet-app.md)
 
 ### slide (5)
 
@@ -287,9 +291,9 @@ only by leaving the directory (retention rule above).
 
 [streaming-caps.md](streaming-caps.md)
 
-### styling (13)
+### styling (8)
 
-[styling-account-control.md](styling-account-control.md), [styling-concentric-radius.md](styling-concentric-radius.md), [styling-geometry-probe.md](styling-geometry-probe.md), [styling-icon-pack.md](styling-icon-pack.md), [styling-layer-diff.md](styling-layer-diff.md), [styling-min-target.md](styling-min-target.md), [styling-minimize-effect.md](styling-minimize-effect.md), [styling-profile-inheritance.md](styling-profile-inheritance.md), [styling-rail-overflow-menu.md](styling-rail-overflow-menu.md), [styling-ratchet-gate.md](styling-ratchet-gate.md), [styling-structured-editors.md](styling-structured-editors.md), [styling-theme-import.md](styling-theme-import.md), [styling-zoom-level.md](styling-zoom-level.md)
+[styling-geometry-probe.md](styling-geometry-probe.md), [styling-icon-pack.md](styling-icon-pack.md), [styling-layer-diff.md](styling-layer-diff.md), [styling-minimize-effect.md](styling-minimize-effect.md), [styling-profile-inheritance.md](styling-profile-inheritance.md), [styling-ratchet-gate.md](styling-ratchet-gate.md), [styling-structured-editors.md](styling-structured-editors.md), [styling-theme-import.md](styling-theme-import.md)
 
 ### test (1)
 
@@ -307,19 +311,18 @@ only by leaving the directory (retention rule above).
 
 [uuidv7-serial-migration.md](uuidv7-serial-migration.md)
 
-### ux (44)
+### ux (12)
 
-[ux-forms-craft-close.md](ux-forms-craft-close.md), [ux-p0-phase1.md](ux-p0-phase1.md), [ux-phase10.md](ux-phase10.md), [ux-phase12.md](ux-phase12.md), [ux-phase14.md](ux-phase14.md), [ux-phase15.md](ux-phase15.md), [ux-phase16.md](ux-phase16.md), [ux-phase17.md](ux-phase17.md), [ux-phase18.md](ux-phase18.md), [ux-phase19.md](ux-phase19.md), [ux-phase20.md](ux-phase20.md), [ux-phase21.md](ux-phase21.md), [ux-phase22.md](ux-phase22.md), [ux-phase23.md](ux-phase23.md), [ux-phase24.md](ux-phase24.md), [ux-phase25.md](ux-phase25.md), [ux-phase26.md](ux-phase26.md), [ux-phase27.md](ux-phase27.md), [ux-phase29.md](ux-phase29.md), [ux-phase30.md](ux-phase30.md), [ux-phase31.md](ux-phase31.md), [ux-phase32.md](ux-phase32.md), [ux-phase33.md](ux-phase33.md), [ux-phase34.md](ux-phase34.md), [ux-phase35.md](ux-phase35.md), [ux-phase36.md](ux-phase36.md), [ux-phase37.md](ux-phase37.md), [ux-phase38.md](ux-phase38.md), [ux-phase39.md](ux-phase39.md), [ux-phase4.md](ux-phase4.md), [ux-phase40.md](ux-phase40.md), [ux-phase41.md](ux-phase41.md), [ux-phase42.md](ux-phase42.md), [ux-phase43.md](ux-phase43.md), [ux-phase44.md](ux-phase44.md), [ux-phase45.md](ux-phase45.md), [ux-phase46.md](ux-phase46.md), [ux-phase48.md](ux-phase48.md), [ux-phase5.md](ux-phase5.md), [ux-phase52.md](ux-phase52.md), [ux-phase6.md](ux-phase6.md), [ux-phase7.md](ux-phase7.md), [ux-phase8.md](ux-phase8.md), [ux-phase9.md](ux-phase9.md)
+[ux-p0-phase1.md](ux-p0-phase1.md), [ux-phase12.md](ux-phase12.md), [ux-phase14.md](ux-phase14.md), [ux-phase17.md](ux-phase17.md), [ux-phase23.md](ux-phase23.md), [ux-phase24.md](ux-phase24.md), [ux-phase25.md](ux-phase25.md), [ux-phase27.md](ux-phase27.md), [ux-phase29.md](ux-phase29.md), [ux-phase33.md](ux-phase33.md), [ux-phase5.md](ux-phase5.md), [ux-phase9.md](ux-phase9.md)
 
 ### video (5)
 
 [video-cast-dlna.md](video-cast-dlna.md), [video-disc-navigation.md](video-disc-navigation.md), [video-extensions-control.md](video-extensions-control.md), [video-player.md](video-player.md), [video-sout-watch.md](video-sout-watch.md)
 
-### vscode (23)
+### vscode (17)
 
-[vscode-color-keys-batch2.md](vscode-color-keys-batch2.md), [vscode-color-keys-batch3.md](vscode-color-keys-batch3.md), [vscode-color-keys-batch4.md](vscode-color-keys-batch4.md), [vscode-color-keys-batch5.md](vscode-color-keys-batch5.md), [vscode-color-keys.md](vscode-color-keys.md), [vscode-commands-batch3.md](vscode-commands-batch3.md), [vscode-commands-batch4.md](vscode-commands-batch4.md), [vscode-file-nesting.md](vscode-file-nesting.md), [vscode-format-extended.md](vscode-format-extended.md), [vscode-keybindings-json.md](vscode-keybindings-json.md), [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md), [vscode-profile.md](vscode-profile.md), [vscode-search-editor.md](vscode-search-editor.md), [vscode-settings-batch2.md](vscode-settings-batch2.md), [vscode-settings-batch3.md](vscode-settings-batch3.md), [vscode-settings-batch4.md](vscode-settings-batch4.md), [vscode-settings-batch5.md](vscode-settings-batch5.md), [vscode-terminal-profiles.md](vscode-terminal-profiles.md), [vscode-theme-format.md](vscode-theme-format.md), [vscode-when-clauses.md](vscode-when-clauses.md), [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md), [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md), [vscode-workbench-chrome.md](vscode-workbench-chrome.md)
+[vscode-color-keys.md](vscode-color-keys.md), [vscode-commands-batch3.md](vscode-commands-batch3.md), [vscode-commands-batch4.md](vscode-commands-batch4.md), [vscode-format-extended.md](vscode-format-extended.md), [vscode-keybindings-json.md](vscode-keybindings-json.md), [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md), [vscode-profile.md](vscode-profile.md), [vscode-settings-batch2.md](vscode-settings-batch2.md), [vscode-settings-batch3.md](vscode-settings-batch3.md), [vscode-settings-batch4.md](vscode-settings-batch4.md), [vscode-settings-batch5.md](vscode-settings-batch5.md), [vscode-terminal-profiles.md](vscode-terminal-profiles.md), [vscode-theme-format.md](vscode-theme-format.md), [vscode-when-clauses.md](vscode-when-clauses.md), [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md), [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md), [vscode-workbench-chrome.md](vscode-workbench-chrome.md)
 
 ### yaml (1)
 
 [yaml-swap.md](yaml-swap.md)
-
