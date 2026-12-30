@@ -45,9 +45,22 @@ describe('doc snapshot schema + migration', () => {
       path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
       'utf8',
     );
-    expect(sql).toContain('CREATE TABLE "doc_snapshots"');
-    expect(sql).toContain('"workspace_id" uuid NOT NULL');
-    expect(sql).toContain('doc_snapshots_append_only');
+    // Parsed segments: created tables, column definitions of the
+    // CREATE TABLE body, and append-only trigger names.
+    const segments = sql.split('--> statement-breakpoint');
+    const created = segments.flatMap((body) =>
+      [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
+    );
+    expect(created).toEqual(['doc_snapshots']);
+    const columns = new Map(
+      [...(segments[0] ?? '').matchAll(/^\t"([^"]+)" (.+),?$/gm)].map(
+        (match) => [match[1], match[2]?.replace(/,$/, '')] as const,
+      ),
+    );
+    expect(columns.get('workspace_id')).toBe('uuid NOT NULL');
+    expect([...sql.matchAll(/create trigger (\w+)/g)].map((match) => match[1])).toEqual([
+      'doc_snapshots_append_only',
+    ]);
   });
 });
 
