@@ -20,7 +20,7 @@ async function requireOwner(candidate: BridgeUser): Promise<void> {
 }
 
 /** Write inbox/<uuid>.json atomically (tmp file + rename in the same dir). */
-export async function sendAssistantMessage(
+async function sendAssistantMessage(
   sender: BridgeUser,
   text: string,
   context?: unknown[],

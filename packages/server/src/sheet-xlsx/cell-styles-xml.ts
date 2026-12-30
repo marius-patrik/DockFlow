@@ -20,7 +20,7 @@ export function escapeXml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function unescapeXml(value: string): string {
+function unescapeXml(value: string): string {
   return value
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
@@ -29,7 +29,7 @@ export function unescapeXml(value: string): string {
 }
 
 /** Inner XML of a top-level styles.xml section, or null when absent. */
-export function sectionInner(xml: string, tag: string): string | null {
+function sectionInner(xml: string, tag: string): string | null {
   const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(xml);
   if (match) return match[1] as string;
   if (new RegExp(`<${tag}(?:\\s[^>]*)?/>`).test(xml)) return '';
@@ -37,7 +37,7 @@ export function sectionInner(xml: string, tag: string): string | null {
 }
 
 /** Split a section's inner XML into its top-level child elements. */
-export function splitChildren(inner: string, tag: string): string[] {
+function splitChildren(inner: string, tag: string): string[] {
   const children: string[] = [];
   const pattern = new RegExp(
     `<${tag}(?:\\s[^>]*)?/>|<${tag}(?:\\s[^>]*)?>[\\s\\S]*?</${tag}>`,
@@ -47,7 +47,7 @@ export function splitChildren(inner: string, tag: string): string[] {
   return children;
 }
 
-export function setAttr(element: string, name: string, value: string): string {
+function setAttr(element: string, name: string, value: string): string {
   const pattern = new RegExp(`\\b${name}="[^"]*"`);
   if (pattern.test(element)) return element.replace(pattern, `${name}="${escapeXml(value)}"`);
   // Insert before the closing > or /> of the opening tag.

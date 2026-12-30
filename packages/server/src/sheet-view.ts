@@ -17,7 +17,7 @@ import {
 const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-export const clampZoom = (zoom: number) =>
+const clampZoom = (zoom: number) =>
   Number.isFinite(zoom) ? Math.min(400, Math.max(10, Math.round(zoom))) : 100;
 
 /** Excel grid bounds: columns A..XFD, rows 1..1048576. */

@@ -67,12 +67,13 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
-    "react": "^19.3.1",
-    "react-i18next": "^18.0.5",
-    "lucide-react": "^1.96.0",
+    "@dockflow/plugin-remote": "workspace:*",
     "@tanstack/react-query": "^5.108.10",
     "jszip": "3.10.2",
-    "qrcode": "^1.5.4"
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6"

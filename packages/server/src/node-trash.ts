@@ -70,7 +70,7 @@ export const NODE_TRASH_PURGE_MAX_BATCH = 1000;
 export const NODE_TRASH_LIST_MAX = 500;
 
 /** Retention days from the environment, fail-closed to the default. */
-export function nodeTrashRetentionDays(
+function nodeTrashRetentionDays(
   raw: string | undefined = process.env.DOCKFLOW_NODE_TRASH_RETENTION_DAYS,
 ): number {
   if (raw === undefined) return NODE_TRASH_DEFAULT_RETENTION_DAYS;
@@ -96,7 +96,7 @@ export function nodeTrashCutoff(now: Date, retentionDays: number): Date {
 }
 
 /** Move a live node to trash. False when missing, foreign or already trashed. */
-export async function trashNode(
+async function trashNode(
   db: Db,
   input: { ownerId: string; nodeId: string; now?: Date },
 ): Promise<boolean> {
@@ -197,7 +197,7 @@ export interface TrashedNode {
 }
 
 /** The owner's trash, most recently trashed first, bounded. */
-export async function listTrashedNodes(
+async function listTrashedNodes(
   db: Db,
   input: {
     ownerId: string;
@@ -408,7 +408,7 @@ async function purgeNodeIds(db: Db, rootIds: readonly string[]): Promise<NodePur
  * Delete-forever for one trashed node the owner holds. Live,
  * missing or foreign nodes purge nothing — trash first, always.
  */
-export async function purgeTrashedNode(
+async function purgeTrashedNode(
   db: Db,
   input: { ownerId: string; nodeId: string },
 ): Promise<NodePurgeCascade> {
@@ -425,7 +425,7 @@ export async function purgeTrashedNode(
 }
 
 /** Empty the owner's trash: every trashed root, bounded per call. */
-export async function purgeAllTrashedNodes(
+async function purgeAllTrashedNodes(
   db: Db,
   input: { ownerId: string; limit?: number },
 ): Promise<NodePurgeCascade> {
@@ -453,7 +453,7 @@ export async function purgeAllTrashedNodes(
  * tick continues. `purged` counts every node removed, descendants
  * included.
  */
-export async function purgeExpiredTrashedNodes(
+async function purgeExpiredTrashedNodes(
   db: Db,
   input: { now?: Date; retentionDays?: number; limit?: number; ownerId?: string } = {},
 ): Promise<{ purged: number; cutoff: Date; cascade: NodePurgeCascade }> {
