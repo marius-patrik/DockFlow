@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { redactAuditValue } from '../audit-outbox';
-import type { EnqueueJobInput, JobsDb } from './job-types';
+import { notifyPayload } from '../notify-payload';
+import type { EnqueueJobInput, JobsExecutor } from './job-types';
 
 /**
  * Enqueue one background job. Callable on the pool or inside the
@@ -14,10 +15,12 @@ import type { EnqueueJobInput, JobsDb } from './job-types';
  * partial index and its predicate must repeat at the call site,
  * database.md §14). Fail-closed: empty/overlong kind or dedupe
  * key and non-object payloads throw before any insert, and
- * secret-shaped payload keys are redacted before storage.
+ * secret-shaped payload keys are redacted before storage. A
+ * `dockflow_jobs` NOTIFY (kind only) wakes workers on commit; the
+ * poll fallback covers missed pokes, exactly like the outbox relay.
  */
 export async function enqueueJob(
-  db: JobsDb,
+  db: JobsExecutor,
   input: EnqueueJobInput,
 ): Promise<{ id: number; deduped: boolean }> {
   const kind = input.kind.trim();
@@ -46,7 +49,10 @@ export async function enqueueJob(
     returning id
   `);
   const row = inserted.rows[0] as { id?: number } | undefined;
-  if (row?.id !== undefined) return { id: Number(row.id), deduped: false };
+  if (row?.id !== undefined) {
+    await db.execute(sql`select pg_notify('dockflow_jobs', ${notifyPayload(kind)})`);
+    return { id: Number(row.id), deduped: false };
+  }
   // The active-dedupe unique refused the insert: the twin is the job.
   const existing = await db.execute(sql`
     select id from jobs
@@ -57,5 +63,8 @@ export async function enqueueJob(
   if (twin?.id === undefined) {
     throw new Error('job enqueue conflicted on dedupeKey but no active job carries it');
   }
+  // The twin may already be due; poke workers so it is not left to
+  // the poll interval just because this enqueue coalesced.
+  await db.execute(sql`select pg_notify('dockflow_jobs', ${notifyPayload(kind)})`);
   return { id: Number(twin.id), deduped: true };
 }

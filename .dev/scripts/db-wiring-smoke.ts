@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
+import sharp from 'sharp';
 import { user } from '../../packages/client/src/db/auth-schema';
 import { getDb } from '../../packages/client/src/db/index';
 import {
@@ -27,6 +28,7 @@ import {
   fileVersions,
   idempotencyKeys,
   jobs,
+  mediaDerivatives,
   nodes,
   outboxEvents,
   searchChunks,
@@ -41,10 +43,16 @@ import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store'
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
 import { completeJob } from '../../packages/server/src/jobs/complete-job';
+import { createJobsStore } from '../../packages/server/src/jobs/create-jobs-store';
 import { enqueueJob } from '../../packages/server/src/jobs/enqueue-job';
+import { enqueueMediaDerivative } from '../../packages/server/src/jobs/enqueue-media-derivative';
+import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-workspace-erasure';
+import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
 import { failJob } from '../../packages/server/src/jobs/fail-job';
+import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
@@ -72,6 +80,7 @@ const otherId = `dbwiring-other-${suffix}`;
 const blobRoot = await mkdtemp(path.join(tmpdir(), 'dockflow-db-wiring-'));
 const store = new LocalBlobStore(blobRoot);
 const createdShas: string[] = [];
+let smokeWorkspaceId: string | null = null;
 
 try {
   await db.insert(user).values([
@@ -83,6 +92,7 @@ try {
     .values({ ownerId: userId, name: 'Wiring', slug: `wiring-${suffix}` })
     .returning();
   if (!workspace) throw new Error('workspace seed failed');
+  smokeWorkspaceId = workspace.id;
   await db.insert(workspaceMembers).values({
     workspaceId: workspace.id,
     userId,
@@ -1025,16 +1035,185 @@ try {
     .update(jobs)
     .set({ leaseExpiresAt: new Date(Date.now() - 1000) })
     .where(eq(jobs.id, otherJob.id));
-  const [leaseReclaim] = await claimJobs(db, {
+  const reclaimBatch = await claimJobs(db, {
     workerId: 'smoke-d',
     kinds: [jobKind],
     batchSize: 5,
   });
+  const leaseReclaim = reclaimBatch.find((job) => job.id === otherJob.id);
   check(
     'expired lease reclaims a crashed worker job',
-    leaseReclaim?.id === otherJob.id && leaseReclaim.attempts === 2,
+    leaseReclaim?.attempts === 2,
+    `claimed=${reclaimBatch.map((job) => job.id).join(',')}`,
   );
   await completeJob(db, { jobId: otherJob.id, workerId: 'smoke-d' });
+
+  // --- Jobs worker + built-in handlers (database.md §2/§9/§15) -----
+  const workerContext = { db, blobStore: store };
+  const runWorker = () =>
+    runJobsOnce(createJobsStore(db), builtInJobHandlers, {
+      workerId: 'smoke-worker',
+      context: workerContext,
+    });
+  const exportJob = await enqueueWorkspaceExport(db, { workspaceId: workspace.id, userId });
+  const exportTwin = await enqueueWorkspaceExport(db, { workspaceId: workspace.id, userId });
+  const exportRun = await runWorker();
+  const [exportJobRow] = await db.select().from(jobs).where(eq(jobs.id, exportJob.id));
+  const [exportAudit] = await db
+    .select()
+    .from(auditEvents)
+    .where(and(eq(auditEvents.action, 'workspace.exported'), eq(auditEvents.userId, userId)))
+    .orderBy(asc(auditEvents.id));
+  const exportMeta = (exportAudit?.metadata ?? {}) as Record<string, unknown>;
+  const exportSha = typeof exportMeta.blobSha === 'string' ? exportMeta.blobSha : '';
+  if (exportSha) createdShas.push(exportSha);
+  const artefact = exportSha
+    ? (JSON.parse(new TextDecoder().decode(await store.get(exportSha))) as {
+        workspaceId?: string;
+        tables?: Record<string, unknown>;
+        blobs?: unknown[];
+      })
+    : null;
+  check(
+    'worker runs workspace export job to a content-addressed artefact, deduped enqueue',
+    exportTwin.deduped &&
+      exportTwin.id === exportJob.id &&
+      exportRun.completed >= 1 &&
+      exportJobRow?.status === 'completed' &&
+      artefact?.workspaceId === workspace.id &&
+      Object.keys(artefact?.tables ?? {}).length > 0 &&
+      Array.isArray(artefact?.blobs),
+    `job=${exportJob.id} sha=${exportSha.slice(0, 12)} tables=${Object.keys(artefact?.tables ?? {}).length}`,
+  );
+
+  const pngBytes = new Uint8Array(
+    await sharp({
+      create: { width: 64, height: 32, channels: 3, background: { r: 90, g: 30, b: 120 } },
+    })
+      .png()
+      .toBuffer(),
+  );
+  const imageUpload = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'smoke.png',
+    contentType: 'image/png',
+    bytes: pngBytes,
+  });
+  createdShas.push(imageUpload.sha256);
+  const derivativeJob = await enqueueMediaDerivative(db, {
+    nodeId: imageUpload.nodeId,
+    workspaceId: workspace.id,
+    userId,
+    sourceSha: imageUpload.sha256,
+    derivativeKind: 'thumbnail',
+  });
+  await runWorker();
+  const derivativeRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
+  const derivative = derivativeRows[0];
+  if (derivative) createdShas.push(derivative.blobSha);
+  const derivativeBytes = derivative ? await store.get(derivative.blobSha) : new Uint8Array();
+  const derivativeMeta = (derivative?.metadata ?? {}) as Record<string, unknown>;
+  const derivativeAgain = await enqueueMediaDerivative(db, {
+    nodeId: imageUpload.nodeId,
+    workspaceId: workspace.id,
+    userId,
+    sourceSha: imageUpload.sha256,
+    derivativeKind: 'thumbnail',
+  });
+  await runWorker();
+  const derivativeRowsAfter = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
+  const [derivativeAgainRow] = await db.select().from(jobs).where(eq(jobs.id, derivativeAgain.id));
+  check(
+    'worker produces thumbnail derivative blob, re-run is an idempotent no-op',
+    derivativeRows.length === 1 &&
+      derivative?.kind === 'thumbnail' &&
+      derivative.recipeVersion === 1 &&
+      derivativeMeta.width === 64 &&
+      derivativeMeta.sourceSha === imageUpload.sha256 &&
+      new TextDecoder().decode(derivativeBytes.slice(0, 4)) === 'RIFF' &&
+      derivativeRowsAfter.length === 1 &&
+      derivativeAgainRow?.status === 'completed',
+    `job=${derivativeJob.id} derivative=${derivative?.blobSha.slice(0, 12)}`,
+  );
+
+  const refusedErasure = await enqueueWorkspaceErasure(db, {
+    workspaceId: workspace.id,
+    userId: otherId,
+  });
+  await runWorker();
+  const [refusedRow] = await db.select().from(jobs).where(eq(jobs.id, refusedErasure.id));
+  const [mainStillThere] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspace.id));
+  check(
+    'erasure handler re-checks ownership at execution and refuses a non-owner',
+    refusedRow?.status === 'pending' &&
+      (refusedRow.lastError ?? '').includes('refused at execution: not-owner') &&
+      mainStillThere?.id === workspace.id,
+    `lastError=${refusedRow?.lastError}`,
+  );
+  await db.delete(jobs).where(eq(jobs.id, refusedErasure.id));
+
+  const [doomed] = await db
+    .insert(workspaces)
+    .values({ ownerId: userId, name: 'Doomed', slug: `doomed-${suffix}` })
+    .returning();
+  if (!doomed) throw new Error('doomed workspace seed failed');
+  await db.insert(workspaceMembers).values({ workspaceId: doomed.id, userId, role: 'owner' });
+  const lateExport = await enqueueWorkspaceExport(db, { workspaceId: doomed.id, userId });
+  const erasureJob = await enqueueWorkspaceErasure(db, { workspaceId: doomed.id, userId });
+  await runWorker();
+  const [doomedAfter] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, doomed.id));
+  const [erasureJobRow] = await db.select().from(jobs).where(eq(jobs.id, erasureJob.id));
+  const [erasureAudit] = await db
+    .select()
+    .from(auditEvents)
+    .where(and(eq(auditEvents.action, 'workspace.erased'), eq(auditEvents.entityId, doomed.id)));
+  const [lateExportRow] = await db.select().from(jobs).where(eq(jobs.id, lateExport.id));
+  check(
+    'worker erases workspace ahead of queued export, audit survives, export no-ops',
+    !doomedAfter &&
+      erasureJobRow?.status === 'completed' &&
+      erasureAudit?.entityId === doomed.id &&
+      lateExportRow?.status === 'completed',
+    `job=${erasureJob.id} lateExport=${lateExport.id}`,
+  );
+
+  const failKind = `smoke-fail-${suffix}`;
+  const poison = await enqueueJob(db, { kind: failKind, userId, maxAttempts: 1 });
+  const poisonRun = await runJobsOnce(
+    createJobsStore(db),
+    [
+      {
+        kind: failKind,
+        handle: async () => {
+          throw new Error('smoke poison handler');
+        },
+      },
+    ],
+    { workerId: 'smoke-worker', context: workerContext },
+  );
+  const [poisonRow] = await db.select().from(jobs).where(eq(jobs.id, poison.id));
+  const [unregisteredRow] = await db.select().from(jobs).where(eq(jobs.id, unregistered.id));
+  check(
+    'worker dead-letters a poison job and leaves unregistered kinds pending',
+    poisonRun.deadLettered === 1 &&
+      poisonRow?.status === 'dead_letter' &&
+      poisonRow.lastError === 'smoke poison handler' &&
+      unregisteredRow?.status === 'pending',
+    `poison=${poison.id} unregistered=${unregistered.id}`,
+  );
 
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({
@@ -1086,6 +1265,12 @@ try {
       await tx.delete(auditEvents).where(eq(auditEvents.userId, userId));
     })
     .catch(() => undefined);
+  if (smokeWorkspaceId) {
+    await db
+      .delete(mediaDerivatives)
+      .where(eq(mediaDerivatives.workspaceId, smokeWorkspaceId))
+      .catch(() => undefined);
+  }
   await db
     .delete(jobs)
     .where(eq(jobs.userId, userId))

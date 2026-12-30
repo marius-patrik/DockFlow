@@ -25,6 +25,8 @@ import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './h
 import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { userSshHome } from './hosts/user-ssh-dir';
 import { idempotencyBatchRefusal } from './idempotency-batch-refusal';
+import { builtInJobHandlers } from './jobs/built-in-job-handlers';
+import { startJobsWorker } from './jobs/start-jobs-worker';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
@@ -172,6 +174,14 @@ try {
   startOutboxRelay(builtInOutboxConsumers);
 } catch (error) {
   console.error('[outbox] relay failed to start:', error);
+}
+// Background jobs worker (database.md §15/§19): NOTIFY wake-up +
+// poll fallback, leased claims, built-in export/erasure/derivative
+// handlers. Invalid worker env is loud, never a silent guess.
+try {
+  startJobsWorker(builtInJobHandlers);
+} catch (error) {
+  console.error('[jobs] worker failed to start:', error);
 }
 // Plugin loader (Cordis plan D4): folder scan composes the index,
 // registers availability for plugins.state, enables server entries;

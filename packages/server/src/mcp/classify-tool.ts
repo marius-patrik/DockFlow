@@ -21,7 +21,9 @@ const GATED_PATHS = new Set([
   // disclosure, two-step confirmation plus the in-procedure re-type.
   'admin.eraseMyAccount',
   'workspaces.erase',
+  'workspaces.eraseAsync',
   'workspaces.exportData',
+  'workspaces.exportDataAsync',
   'admin.grantCapability',
   'admin.setRole',
   'admin.setHostAccess',
