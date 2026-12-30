@@ -574,7 +574,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Mark all occurrences — engine `index-mark-all.ts` (whole-word, case/diacritics options, main/sub entry, code-block skip, idempotent, concordance AutoMark transform) unit-tested; References-bar control remains
 - [ ] Mark all occurrences — engine `mark-all-index-occurrences.ts` (whole-word/case/diacritics options, first-per-block, already-marked dedupe, generated/code blocks skipped, named refusals) unit-tested; References bar wiring remains
 - [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
+- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; options engine `index-options.ts` (normalize/strict parse, letter-/word-by-word sort by language, format gallery, leader fill, column layout, INDEX field \c/\e/\g/\h/\l/\r/\z round-trip, unmodelled switches refused by name) unit-tested; page refs are renderer inputs, never invented (no pagination), options UI + renderer wiring pending
 - [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] XE field round-trip — engine `xe-field.ts` (parse/serialize XE instruction incl. \b \i \r \t \f \y, named refusal on unknown/duplicate/malformed switches, indexMark conversion with named losses) unit-tested incl. seeded round-trip property; docx instrText import/export wiring remains
 
