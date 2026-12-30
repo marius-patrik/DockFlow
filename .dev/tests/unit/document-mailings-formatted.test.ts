@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizeHeaderFooter } from '../../../packages/client/src/lib/document/header-footer';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
+import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/header-footer';
 import {
   formattedDocumentText,
   formattedMergeFields,
   mergeToFormattedDocument,
-} from '../../../packages/client/src/lib/document/mailings-formatted';
-import { collectSections } from '../../../packages/client/src/lib/document/sections';
+} from '@dockflow/plugin-document/functions/mailings-formatted';
+import { collectSections } from '@dockflow/plugin-document/functions/sections';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import type { PageSetup, TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const table = parseRecipientText(

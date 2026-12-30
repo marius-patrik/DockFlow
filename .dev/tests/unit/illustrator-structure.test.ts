@@ -1,42 +1,42 @@
 import { describe, expect, test } from 'bun:test';
-import { applyLayerComp } from '../../../packages/client/src/lib/illustrator/apply-layer-comp';
-import { arrangeNode } from '../../../packages/client/src/lib/illustrator/arrange-node';
-import { artboardGuides } from '../../../packages/client/src/lib/illustrator/artboard-guides';
-import { captureLayerComp } from '../../../packages/client/src/lib/illustrator/capture-layer-comp';
-import { collectInNewLayer } from '../../../packages/client/src/lib/illustrator/collect-in-new-layer';
-import { convertRectangleToArtboard } from '../../../packages/client/src/lib/illustrator/convert-rectangle-to-artboard';
-import { createArtboard } from '../../../packages/client/src/lib/illustrator/create-artboard';
-import { createLayer } from '../../../packages/client/src/lib/illustrator/create-layer';
-import { deleteArtboard } from '../../../packages/client/src/lib/illustrator/delete-artboard';
-import { duplicateArtboard } from '../../../packages/client/src/lib/illustrator/duplicate-artboard';
-import { effectiveLayerState } from '../../../packages/client/src/lib/illustrator/effective-layer-state';
-import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
-import { fitArtboardToArtwork } from '../../../packages/client/src/lib/illustrator/fit-artboard-to-artwork';
-import { groupNodes } from '../../../packages/client/src/lib/illustrator/group-nodes';
-import { isolateLayerVisibility } from '../../../packages/client/src/lib/illustrator/isolate-layer-visibility';
-import { layerNodes } from '../../../packages/client/src/lib/illustrator/layer-nodes';
-import { mergeLayers } from '../../../packages/client/src/lib/illustrator/merge-layers';
+import { applyLayerComp } from '@dockflow/plugin-vector/functions/illustrator/apply-layer-comp';
+import { arrangeNode } from '@dockflow/plugin-vector/functions/illustrator/arrange-node';
+import { artboardGuides } from '@dockflow/plugin-vector/functions/illustrator/artboard-guides';
+import { captureLayerComp } from '@dockflow/plugin-vector/functions/illustrator/capture-layer-comp';
+import { collectInNewLayer } from '@dockflow/plugin-vector/functions/illustrator/collect-in-new-layer';
+import { convertRectangleToArtboard } from '@dockflow/plugin-vector/functions/illustrator/convert-rectangle-to-artboard';
+import { createArtboard } from '@dockflow/plugin-vector/functions/illustrator/create-artboard';
+import { createLayer } from '@dockflow/plugin-vector/functions/illustrator/create-layer';
+import { deleteArtboard } from '@dockflow/plugin-vector/functions/illustrator/delete-artboard';
+import { duplicateArtboard } from '@dockflow/plugin-vector/functions/illustrator/duplicate-artboard';
+import { effectiveLayerState } from '@dockflow/plugin-vector/functions/illustrator/effective-layer-state';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { fitArtboardToArtwork } from '@dockflow/plugin-vector/functions/illustrator/fit-artboard-to-artwork';
+import { groupNodes } from '@dockflow/plugin-vector/functions/illustrator/group-nodes';
+import { isolateLayerVisibility } from '@dockflow/plugin-vector/functions/illustrator/isolate-layer-visibility';
+import { layerNodes } from '@dockflow/plugin-vector/functions/illustrator/layer-nodes';
+import { mergeLayers } from '@dockflow/plugin-vector/functions/illustrator/merge-layers';
 import {
   createDocument,
   defaultAppearance,
   newId,
   normalizeDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { moveArtboard } from '../../../packages/client/src/lib/illustrator/move-artboard';
-import { parseArtboardRange } from '../../../packages/client/src/lib/illustrator/parse-artboard-range';
-import { pasteNodes } from '../../../packages/client/src/lib/illustrator/paste-nodes';
-import { pasteOnAllArtboards } from '../../../packages/client/src/lib/illustrator/paste-on-all-artboards';
-import { rearrangeArtboards } from '../../../packages/client/src/lib/illustrator/rearrange-artboards';
-import { releaseArtboardsToRectangles } from '../../../packages/client/src/lib/illustrator/release-artboards-to-rectangles';
-import { releaseToLayers } from '../../../packages/client/src/lib/illustrator/release-to-layers';
-import { snapArtboard } from '../../../packages/client/src/lib/illustrator/snap-artboard';
-import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
-import { ungroupNode } from '../../../packages/client/src/lib/illustrator/ungroup-node';
-import { updateArtboard } from '../../../packages/client/src/lib/illustrator/update-artboard';
-import { updateLayer } from '../../../packages/client/src/lib/illustrator/update-layer';
-import { visibleArtboards } from '../../../packages/client/src/lib/illustrator/visible-artboards';
-import { zoomToFit } from '../../../packages/client/src/lib/illustrator/zoom-to-fit';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveArtboard } from '@dockflow/plugin-vector/functions/illustrator/move-artboard';
+import { parseArtboardRange } from '@dockflow/plugin-vector/functions/illustrator/parse-artboard-range';
+import { pasteNodes } from '@dockflow/plugin-vector/functions/illustrator/paste-nodes';
+import { pasteOnAllArtboards } from '@dockflow/plugin-vector/functions/illustrator/paste-on-all-artboards';
+import { rearrangeArtboards } from '@dockflow/plugin-vector/functions/illustrator/rearrange-artboards';
+import { releaseArtboardsToRectangles } from '@dockflow/plugin-vector/functions/illustrator/release-artboards-to-rectangles';
+import { releaseToLayers } from '@dockflow/plugin-vector/functions/illustrator/release-to-layers';
+import { snapArtboard } from '@dockflow/plugin-vector/functions/illustrator/snap-artboard';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { ungroupNode } from '@dockflow/plugin-vector/functions/illustrator/ungroup-node';
+import { updateArtboard } from '@dockflow/plugin-vector/functions/illustrator/update-artboard';
+import { updateLayer } from '@dockflow/plugin-vector/functions/illustrator/update-layer';
+import { visibleArtboards } from '@dockflow/plugin-vector/functions/illustrator/visible-artboards';
+import { zoomToFit } from '@dockflow/plugin-vector/functions/illustrator/zoom-to-fit';
 
 const rect = (name: string, x: number, y: number, layerId?: string): VectorNode => ({
   kind: 'shape',

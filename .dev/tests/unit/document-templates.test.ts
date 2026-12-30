@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  DOCUMENT_TEMPLATES,
-  sourceStatistics,
-  templatePreviewBlocks,
-  tiptapBlockTexts,
-  tiptapStatistics,
-} from '../../../packages/client/src/lib/document/templates';
+import { sourceStatistics } from '@dockflow/plugin-document/functions/source-statistics';
+import { templatePreviewBlocks } from '@dockflow/plugin-document/functions/template-preview-blocks';
+import { DOCUMENT_TEMPLATES } from '@dockflow/plugin-document/functions/templates';
+import { tiptapBlockTexts } from '@dockflow/plugin-document/functions/tiptap-block-texts';
+import { tiptapStatistics } from '@dockflow/plugin-document/functions/tiptap-statistics';
 
 describe('document templates catalogue', () => {
   test('ships the seven gallery templates with labels and categories', () => {

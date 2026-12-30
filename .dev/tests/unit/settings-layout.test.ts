@@ -4,7 +4,7 @@ import { SettingsForm } from '@dockflow/plugin-preferences/components/settings/S
 import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { registerCommand } from '../../../packages/client/src/lib/keybindings';
+import { registerCommand } from '../../../packages/client/src/lib/register-command';
 import { KeybindingsEditor } from '../../../plugins/preferences/components/KeybindingsEditor';
 import { SettingsForm } from '../../../plugins/preferences/components/SettingsForm';
 import { SettingsNav } from '../../../plugins/preferences/components/SettingsNav';

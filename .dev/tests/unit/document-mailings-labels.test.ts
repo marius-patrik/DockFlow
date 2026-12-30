@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   NEXT_RECORD,
   renderLabelSheet,
   updateLabels,
-} from '../../../packages/client/src/lib/document/mailings-labels';
+} from '@dockflow/plugin-document/functions/mailings-labels';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const template = '«FirstName» «LastName»\n«City»';
 const table = parseRecipientText(

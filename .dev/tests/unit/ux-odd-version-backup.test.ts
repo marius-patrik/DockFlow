@@ -3,11 +3,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import { buildBackupExport } from '../../../packages/client/src/lib/backup/build-backup-export';
 import { verifyBackupRestore } from '../../../packages/client/src/lib/backup/verify-backup-restore';
+import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
 import { resolveTrashRetentionDays } from '../../../packages/client/src/lib/trash-retention/resolve-trash-retention-days';
 import { appendVersion } from '../../../packages/client/src/lib/version-history/append-version';
 import { parseVersions } from '../../../packages/client/src/lib/version-history/parse-versions';

@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   buildDirectoryTable,
   directoryCatalogue,
@@ -8,7 +7,8 @@ import {
   renderDirectoryMarkdown,
   renderDirectoryText,
   resolveDirectoryColumns,
-} from '../../../packages/client/src/lib/document/mailings-directory';
+} from '@dockflow/plugin-document/functions/mailings-directory';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const table = parseRecipientText(
   [

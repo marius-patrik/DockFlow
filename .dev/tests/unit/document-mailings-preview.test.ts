@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { RecipientTable } from '../../../packages/client/src/lib/document/mailings';
 import {
   previewIndices,
   previewMove,
   previewRecord,
   previewState,
-} from '../../../packages/client/src/lib/document/mailings-preview';
+} from '@dockflow/plugin-document/functions/mailings-preview';
+import type { RecipientTable } from '../../../packages/client/src/lib/document/mailings';
 
 // Included: 0, 2, 3, 5 (1 and 4 excluded).
 const table: RecipientTable = {

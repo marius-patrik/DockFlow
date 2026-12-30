@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { routeWire } from '@dockflow/plugin-pcb/functions/route-wire';
 import {
   compileNets,
   emptySchematic,
@@ -20,7 +21,6 @@ import {
   dragWireSegment,
   netAtPoint,
   placeLabel,
-  routeWire,
   setBusAlias,
   snapEndpoint,
   toggleJunction,

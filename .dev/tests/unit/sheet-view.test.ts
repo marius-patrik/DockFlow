@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { addCustomView } from '../../../packages/server/src/add-custom-view';
 import { applySheetView } from '../../../packages/server/src/apply-sheet-view';
 import { arrangeWindows } from '../../../packages/server/src/arrange-windows';

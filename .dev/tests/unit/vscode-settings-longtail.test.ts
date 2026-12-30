@@ -5,9 +5,9 @@ import {
 } from '@dockflow/lib/workbench-options/match-files-exclude';
 import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
 import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
-import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { resolveEditorSettingsOptions } from '../../../packages/lib/src/editor-options/resolve-editor-settings-options';
 import schemaJsonYaml from '../../../settings.yaml';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);

@@ -6,15 +6,11 @@ import {
   flattenTranslations,
   type TranslationTree,
 } from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
-import {
-  buildTranslationReportUrl,
-  translationContributionUrl,
-} from '../../../packages/client/src/lib/i18n-polish/build-translation-report-url';
+import { buildTranslationReportUrl } from '../../../packages/client/src/lib/i18n-polish/build-translation-report-url';
 import { pseudoLocaliseString } from '../../../packages/client/src/lib/i18n-polish/pseudo-localise-string';
-import {
-  localeDirection,
-  resolveLayoutDirection,
-} from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
+import { translationContributionUrl } from '../../../packages/client/src/lib/i18n-polish/translation-contribution-url';
+import { localeDirection } from '../../../packages/client/src/lib/layout-direction/locale-direction';
+import { resolveLayoutDirection } from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
 import { resolveEditorSettingsOptions } from '../../../packages/lib/src/editor-options/resolve-editor-settings-options';
 
 describe('layout direction (UX §19 RTL readiness)', () => {

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { BUILTIN_TABLE_STYLES } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { applyCellFormat } from '../../../packages/client/src/lib/apply-cell-format';
 import { applyTableStyle } from '../../../packages/client/src/lib/apply-table-style';
 import { deleteTableStyle } from '../../../packages/client/src/lib/delete-table-style';
 import { patchFromStyleObject } from '../../../packages/client/src/lib/patch-from-style-object';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
-import { BUILTIN_TABLE_STYLES } from '../../../packages/client/src/lib/sheet-styles';
 import { applyCellStyle } from '../../../packages/client/src/lib/sheet-styles-apply-cell-style';
 import { cellStyleCatalogue } from '../../../packages/client/src/lib/sheet-styles-cell-style-catalogue';
 import { deleteCellStyle } from '../../../packages/client/src/lib/sheet-styles-delete-cell-style';

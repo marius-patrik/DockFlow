@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { applyFileSaveOptions } from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { resolveFileSaveOptions } from '@dockflow/plugin-preferences/functions/resolve-file-save-options';
 import {
   resolveExplorerSortOrder,
   sortExplorerEntries,

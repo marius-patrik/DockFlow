@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { EDITOR_GROUP_LAYOUTS } from '@dockflow/plugin-code/functions/editor-group-layout';
 import { distributePanels } from '../../../packages/client/src/lib/distribute-panels';
-import { EDITOR_GROUP_LAYOUTS } from '../../../packages/client/src/lib/editor-group-layout';
 import { editorGroupLayoutPreset } from '../../../packages/client/src/lib/editor-group-layout-preset';
 
 describe('editor group layout presets', () => {

@@ -56,7 +56,9 @@ describe('oauth scopes', () => {
   });
 });
 
-import { corsGate, isOauthPublicPath, withCorsHeaders } from '../../../packages/server/src/cors';
+import { isOauthPublicPath } from '../../../packages/server/src/cors';
+import { corsGate } from '../../../packages/server/src/cors-gate';
+import { withCorsHeaders } from '../../../packages/server/src/with-cors-headers';
 
 describe('oauth cors exemption (§22)', () => {
   const evil = { origin: 'https://evil.example' };

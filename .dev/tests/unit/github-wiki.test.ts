@@ -9,7 +9,7 @@ import {
   wikiCommitMessage,
   wikiPathFromTitle,
   wikiTitleFromPath,
-} from '../../../plugins/forge/functions/github-wiki';
+} from '../../../packages/lib/src/github-wiki';
 
 describe('wiki page model', () => {
   test('classifies pages and special pages, rejects non-pages', () => {

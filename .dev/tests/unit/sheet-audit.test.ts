@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { addWatch } from '../../../packages/server/src/add-watch';
 import { errorCheck } from '../../../packages/server/src/error-check';
 import { evaluateSteps } from '../../../packages/server/src/evaluate-steps';

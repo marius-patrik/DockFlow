@@ -12,7 +12,6 @@ import {
   profileActivationPatch,
   profileFolderFiles,
   profileFromFiles,
-  profileStackApplied,
   resolveStack,
   resolveThemedValues,
   snapshotProfileSettings,
@@ -22,6 +21,7 @@ import {
   userOverrides,
   vscodeThemeProfile,
 } from '../../../packages/client/src/lib/theme-stack';
+import { profileStackApplied } from '../../../packages/lib/src/theme-stack';
 
 beforeAll(async () => {
   await Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id)));

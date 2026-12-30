@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { calculateWorkbookNow } from '../../../packages/server/src/calculate-workbook-now';
 import { calculationStatus } from '../../../packages/server/src/calculation-status';
 import { dependencyOrder } from '../../../packages/server/src/dependency-order';

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
 import {
   defaultValueForZoneType,
   planRepeatZone,
@@ -8,8 +9,7 @@ import {
   runPlannedSimulationZone,
   simulationDeltaTimeSeconds,
   type ZoneNodeDefinition,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zone-definition';
-import { bakedFrame } from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+} from '@dockflow/plugin-3d/functions/simulation-repeat-zone-definition';
 
 const simInput: ZoneNodeDefinition = {
   nodeId: 'sim-in',

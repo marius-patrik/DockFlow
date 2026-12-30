@@ -3,7 +3,6 @@ import { emptyBoard, instantiateFootprint, netIdFor } from '@dockflow/plugin-pcb
 import {
   boardFingerprint,
   plotDrill,
-  plotGerbers,
   positionFile,
   preflight,
 } from '@dockflow/plugin-pcb/functions/manufacturing';
@@ -19,6 +18,7 @@ import {
   runOutputJob,
   variantBundle,
 } from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
+import { plotGerbers } from '@dockflow/plugin-pcb/functions/plot-gerbers';
 import { emptySchematic } from '@dockflow/plugin-pcb/functions/schematic';
 
 function fixtureBoard() {

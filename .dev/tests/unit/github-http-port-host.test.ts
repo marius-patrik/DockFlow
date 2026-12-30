@@ -4,7 +4,7 @@ import {
   githubSecurityLogUrl,
   githubSessionsUrl,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+} from '../../../packages/lib/src/github-enterprise';
 
 // PLAN row 55 (sessions parity), row58 series: every URL derived from
 // the connection host is https, so a stored/pasted :80 (http default)

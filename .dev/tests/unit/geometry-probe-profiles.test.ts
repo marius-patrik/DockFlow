@@ -8,6 +8,7 @@ import type {
 import { densitySeedSettings } from '../../scripts/density-seed-settings';
 import { evaluateProfileGeometry } from '../../scripts/evaluate-profile-geometry';
 import { GEOMETRY_DENSITIES, GEOMETRY_PROFILE_IDS } from '../../scripts/geometry-probe-headless';
+import { waitForSeededProfileApplied } from '../../scripts/geometry-probe-headless-wait-for-seeded-profile-applied';
 import { parseGeometryArgs } from '../../scripts/parse-geometry-args';
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({

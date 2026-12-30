@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  blankWorkbook,
+  type SheetWorkbook,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { applyMarginPreset } from '../../../packages/client/src/lib/apply-margin-preset';
 import { copyPageSetup } from '../../../packages/client/src/lib/copy-page-setup';
 import { pageSetupInfo } from '../../../packages/client/src/lib/page-setup-info';
@@ -12,11 +17,7 @@ import { setPageBreak } from '../../../packages/client/src/lib/set-page-break';
 import { setPageSetup } from '../../../packages/client/src/lib/set-page-setup';
 import { setPrintArea } from '../../../packages/client/src/lib/set-print-area';
 import { setPrintTitles } from '../../../packages/client/src/lib/set-print-titles';
-import {
-  blankWorkbook,
-  type SheetWorkbook,
-  sheetWorkbookSchema,
-} from '../../../packages/client/src/lib/sheet-model';
+import { workbookToXlsx, xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('PageSetup');

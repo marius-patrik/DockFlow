@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, sheetChartSchema } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, sheetChartSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { addComment } from '../../../packages/server/src/add-comment';
 import { addNote } from '../../../packages/server/src/add-note';
 import { commentNavigation } from '../../../packages/server/src/comment-navigation';

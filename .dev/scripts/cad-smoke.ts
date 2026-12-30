@@ -15,6 +15,9 @@ import {
   moveRigidGroup,
   reconcileBodies,
 } from '@dockflow/plugin-cad/functions/bodies';
+import { cadCollabRoleFor } from '@dockflow/plugin-cad/functions/cad-collab-role-for';
+import { cadLinkVerdict } from '@dockflow/plugin-cad/functions/cad-link-verdict';
+import { cadRolePermissions } from '@dockflow/plugin-cad/functions/cad-role-permissions';
 import {
   type CadDesign,
   type CadFeature,
@@ -31,20 +34,14 @@ import {
   stockVerification,
 } from '@dockflow/plugin-cad/functions/cam-additive';
 import { postProcessCam, simulateCamToolpaths } from '@dockflow/plugin-cad/functions/cam-post';
-import {
-  cadCollabRoleFor,
-  cadLinkVerdict,
-  cadRolePermissions,
-  emptyCadCollaboration,
-  extractCadMentions,
-  planCadOfflineSync,
-} from '@dockflow/plugin-cad/functions/collaboration';
+import { continuityReport } from '@dockflow/plugin-cad/functions/continuity-report';
 import {
   cadBindingConflicts,
   normalizeCustomisation,
   parseAddInManifest,
   runCadScript,
 } from '@dockflow/plugin-cad/functions/customisation';
+import { defaultCadViewport } from '@dockflow/plugin-cad/functions/default-cad-viewport';
 import {
   CAD_TEMPLATES,
   cadDesignFromTemplate,
@@ -55,17 +52,16 @@ import {
   parseCadLength,
   searchCadLibrary,
 } from '@dockflow/plugin-cad/functions/documents';
-import {
-  drawingSheetToSvg,
-  drawingToDxf,
-  drawingToPdf,
-} from '@dockflow/plugin-cad/functions/drawing-export';
+import { drawingSheetToSvg } from '@dockflow/plugin-cad/functions/drawing-sheet-to-svg';
+import { drawingToDxf } from '@dockflow/plugin-cad/functions/drawing-to-dxf';
+import { drawingToPdf } from '@dockflow/plugin-cad/functions/drawing-to-pdf';
 import {
   createDefaultDrawing,
   generateDrawing,
   verifyPrintScale,
 } from '@dockflow/plugin-cad/functions/drawings';
 import { resolveChamfer, resolveFillet } from '@dockflow/plugin-cad/functions/dress-up';
+import { emptyCadCollaboration } from '@dockflow/plugin-cad/functions/empty-cad-collaboration';
 import { evaluateCadExpression } from '@dockflow/plugin-cad/functions/evaluate-cad-expression';
 import {
   bodiesToStlBinary,
@@ -73,6 +69,7 @@ import {
   bomToCsv,
   type CadExportBody,
 } from '@dockflow/plugin-cad/functions/export';
+import { extractCadMentions } from '@dockflow/plugin-cad/functions/extract-cad-mentions';
 import { formPrimitive, resolveForm, validateForm } from '@dockflow/plugin-cad/functions/form';
 import { outcomeToFeatures, solveGenerative } from '@dockflow/plugin-cad/functions/generative';
 import {
@@ -104,6 +101,7 @@ import {
   parseStl,
   standardPartDesign,
 } from '@dockflow/plugin-cad/functions/import';
+import { inspectMesh } from '@dockflow/plugin-cad/functions/inspect-mesh';
 import {
   calibrateCanvas,
   copyMaterialToCustom,
@@ -113,8 +111,11 @@ import {
 } from '@dockflow/plugin-cad/functions/materials';
 import { resolveAlign, resolveDraft } from '@dockflow/plugin-cad/functions/modify';
 import { resolvePattern } from '@dockflow/plugin-cad/functions/patterns';
+import { planCadOfflineSync } from '@dockflow/plugin-cad/functions/plan-cad-offline-sync';
 import { defaultRenderScene } from '@dockflow/plugin-cad/functions/render';
 import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-design-parameters';
+import { resolveSurface } from '@dockflow/plugin-cad/functions/resolve-surface';
+import { sectionAnalysis } from '@dockflow/plugin-cad/functions/section-analysis';
 import { bendAllowance, sheetMetalFlatPattern } from '@dockflow/plugin-cad/functions/sheet-metal';
 import { solveSimulation } from '@dockflow/plugin-cad/functions/simulation';
 import {
@@ -140,7 +141,7 @@ import {
   resolveSketchFrame,
   setEntityRole,
 } from '@dockflow/plugin-cad/functions/sketch-planes';
-import { continuityReport, resolveSurface } from '@dockflow/plugin-cad/functions/surface';
+import { standardViewPose } from '@dockflow/plugin-cad/functions/standard-view-pose';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -157,12 +158,6 @@ import {
   diffCadDesigns,
   mergeCadDesigns,
 } from '@dockflow/plugin-cad/functions/versioning';
-import {
-  defaultCadViewport,
-  inspectMesh,
-  sectionAnalysis,
-  standardViewPose,
-} from '@dockflow/plugin-cad/functions/viewport';
 import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
 import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
 import {

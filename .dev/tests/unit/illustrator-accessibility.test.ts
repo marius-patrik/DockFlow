@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { contrastRatio } from '../../../packages/client/src/lib/illustrator/accessibility-contrast-ratio';
-import { accessibilityTree } from '../../../packages/client/src/lib/illustrator/accessibility-tree';
-import { altTextAudit } from '../../../packages/client/src/lib/illustrator/alt-text-audit';
-import { announce } from '../../../packages/client/src/lib/illustrator/announce';
-import { commentPinList } from '../../../packages/client/src/lib/illustrator/comment-pin-list';
-import { contrastPresets } from '../../../packages/client/src/lib/illustrator/contrast-presets';
-import { editAnchor } from '../../../packages/client/src/lib/illustrator/edit-anchor';
-import { jumpToLetter } from '../../../packages/client/src/lib/illustrator/jump-to-letter';
-import { keyboardNavStops } from '../../../packages/client/src/lib/illustrator/keyboard-nav-stops';
-import type { VectorNode } from '../../../packages/client/src/lib/illustrator/model';
-import { navigateStops } from '../../../packages/client/src/lib/illustrator/navigate-stops';
-import { nextUnresolvedPin } from '../../../packages/client/src/lib/illustrator/next-unresolved-pin';
-import { validateGuideColour } from '../../../packages/client/src/lib/illustrator/validate-guide-colour';
+import { contrastRatio } from '@dockflow/plugin-vector/functions/illustrator/accessibility-contrast-ratio';
+import { accessibilityTree } from '@dockflow/plugin-vector/functions/illustrator/accessibility-tree';
+import { altTextAudit } from '@dockflow/plugin-vector/functions/illustrator/alt-text-audit';
+import { announce } from '@dockflow/plugin-vector/functions/illustrator/announce';
+import { commentPinList } from '@dockflow/plugin-vector/functions/illustrator/comment-pin-list';
+import { contrastPresets } from '@dockflow/plugin-vector/functions/illustrator/contrast-presets';
+import { editAnchor } from '@dockflow/plugin-vector/functions/illustrator/edit-anchor';
+import { jumpToLetter } from '@dockflow/plugin-vector/functions/illustrator/jump-to-letter';
+import { keyboardNavStops } from '@dockflow/plugin-vector/functions/illustrator/keyboard-nav-stops';
+import type { VectorNode } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { navigateStops } from '@dockflow/plugin-vector/functions/illustrator/navigate-stops';
+import { nextUnresolvedPin } from '@dockflow/plugin-vector/functions/illustrator/next-unresolved-pin';
+import { validateGuideColour } from '@dockflow/plugin-vector/functions/illustrator/validate-guide-colour';
 
 const appearance = {} as never;
 const doc = {

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { createGradientMesh } from '@dockflow/plugin-vector/functions/illustrator/create-gradient-mesh';
 import {
   applyExpand,
   expandDialogToggles,
   previewExpand,
 } from '../../../plugins/vector/functions/illustrator/expand-dialog';
-import { createGradientMesh } from '../../../plugins/vector/functions/illustrator/gradients';
 import {
   createDocument,
   defaultAppearance,

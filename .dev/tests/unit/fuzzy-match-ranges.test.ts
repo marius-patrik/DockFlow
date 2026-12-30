@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { fuzzyMatchRanges } from '../../../packages/client/src/lib/palette/fuzzy-match-ranges';
 import { fuzzyScore } from '../../../packages/client/src/lib/palette/fuzzy-score';
-import { normalizeSearchText } from '../../../packages/client/src/lib/palette/normalize-search-text';
+import { normalizeSearchText } from '../../../packages/lib/src/palette/normalize-search-text';
 
 /** The label text the ranges highlight, joined — what the row paints. */
 function highlighted(query: string, label: string): string | null {

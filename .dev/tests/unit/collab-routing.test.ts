@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { collaborationWsUrl } from '../../../packages/client/src/lib/document-collaboration-client/collaboration-ws-url';
+import { collaborationWsUrl } from '@dockflow/plugin-document/functions/collaboration-ws-url';
 import { parseCollabInstances } from '../../../packages/server/src/collab-routing/parse-collab-instances';
 import { resolveCollabRoute } from '../../../packages/server/src/collab-routing/resolve-collab-route';
 import { routeDocumentOwner } from '../../../packages/server/src/collab-routing/route-document-owner';

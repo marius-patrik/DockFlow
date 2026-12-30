@@ -8,7 +8,7 @@ import {
   idleFormatPainter,
   isFormatPainterArmed,
   pressFormatPainter,
-} from '../../../packages/client/src/lib/document/format-painter';
+} from '@dockflow/plugin-document/functions/format-painter';
 
 const source: FormatPainterSource = {
   character: { fontFamily: 'Georgia', fontSizePt: 14, shadingColor: '#FFEE00' },

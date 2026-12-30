@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import {
-  diagramCursorColor,
-  diagramCursorInitials,
-} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
+import { diagramCursorColor } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-color';
+import { diagramCursorInitials } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-initials';
 import {
   checkDeepLinkRegistration,
   LIVE_REMAINDER,

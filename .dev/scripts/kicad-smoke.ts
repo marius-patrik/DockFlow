@@ -5,6 +5,7 @@
  */
 
 import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { defaultProjectLocal } from '@dockflow/plugin-pcb/functions/default-project-local';
 import {
   defaultWorksheet,
   parseDesignRules,
@@ -15,19 +16,17 @@ import {
   serializeFootprint,
   serializeSymbolLibrary,
   serializeWorksheet,
-  validateDesignRules,
 } from '@dockflow/plugin-pcb/functions/library-files';
+import { parseProjectLocal } from '@dockflow/plugin-pcb/functions/parse-project-local';
+import { parseSexpr } from '@dockflow/plugin-pcb/functions/parse-sexpr';
 import {
   archiveManifest,
   defaultProject,
-  defaultProjectLocal,
   expandPathVariables,
   newProjectFiles,
   parseProject,
-  parseProjectLocal,
   projectTree,
   serializeProject,
-  serializeProjectLocal,
   setTextVariable,
   substituteTextVariables,
   textVariables,
@@ -40,8 +39,10 @@ import {
   runErc,
   serializeSchematic,
 } from '@dockflow/plugin-pcb/functions/schematic';
-import { parseSexpr, serializeSexpr } from '@dockflow/plugin-pcb/functions/sexpr';
+import { serializeProjectLocal } from '@dockflow/plugin-pcb/functions/serialize-project-local';
+import { serializeSexpr } from '@dockflow/plugin-pcb/functions/serialize-sexpr';
 import { parseSymbolLibrary, searchSymbols } from '@dockflow/plugin-pcb/functions/symbol-library';
+import { validateDesignRules } from '@dockflow/plugin-pcb/functions/validate-design-rules';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

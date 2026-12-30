@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   finishMergeCatalogue,
   parseRecordRangeSpec,
   planFinishMergeEmail,
   planFinishMergePrint,
   resolveRecordRange,
-} from '../../../packages/client/src/lib/document/mailings-finish';
+} from '@dockflow/plugin-document/functions/mailings-finish';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const csv = [
   'FirstName,LastName,City,Email',

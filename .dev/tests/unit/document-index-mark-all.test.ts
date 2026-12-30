@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { markAllIndexOccurrences } from '../../../packages/client/src/lib/document/mark-all-index-occurrences';
-import {
-  buildIndex,
-  collectIndexMarks,
-} from '../../../packages/client/src/lib/document/references';
+import { markAllIndexOccurrences } from '@dockflow/plugin-document/functions/mark-all-index-occurrences';
+import { buildIndex, collectIndexMarks } from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const text = (t: string, marks?: TiptapNode['marks']): TiptapNode => ({

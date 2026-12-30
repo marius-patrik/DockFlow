@@ -1,39 +1,39 @@
 import { describe, expect, test } from 'bun:test';
-import { addVersion } from '../../../packages/client/src/lib/illustrator/add-version';
-import { applyDocumentSetup } from '../../../packages/client/src/lib/illustrator/apply-document-setup';
-import { autosaveDue } from '../../../packages/client/src/lib/illustrator/autosave-due';
-import { builtinTemplates } from '../../../packages/client/src/lib/illustrator/builtin-templates';
-import { changeColourProfile } from '../../../packages/client/src/lib/illustrator/change-colour-profile';
-import { clearRecents } from '../../../packages/client/src/lib/illustrator/clear-recents';
-import { closeDecision } from '../../../packages/client/src/lib/illustrator/close-decision';
-import { compareVersions } from '../../../packages/client/src/lib/illustrator/compare-versions';
-import { createFromSpec } from '../../../packages/client/src/lib/illustrator/create-from-spec';
-import { defaultAutosave } from '../../../packages/client/src/lib/illustrator/default-autosave';
-import { documentFonts } from '../../../packages/client/src/lib/illustrator/document-fonts';
-import { formatLength } from '../../../packages/client/src/lib/illustrator/format-length';
-import { instantiateTemplate } from '../../../packages/client/src/lib/illustrator/instantiate-template';
-import { intentPresets } from '../../../packages/client/src/lib/illustrator/intent-presets';
-import type { DocumentSession } from '../../../packages/client/src/lib/illustrator/lifecycle';
-import { replaceFont } from '../../../packages/client/src/lib/illustrator/lifecycle-replace-font';
-import { makeRecoverySnapshot } from '../../../packages/client/src/lib/illustrator/make-recovery-snapshot';
-import { makeUserTemplate } from '../../../packages/client/src/lib/illustrator/make-user-template';
+import { compareVersions } from '@dockflow/plugin-document/functions/compare-versions';
+import { templateCategories } from '@dockflow/plugin-document/functions/template-categories';
+import { autosaveDue } from '@dockflow/plugin-pcb/functions/autosave-due';
+import { formatLength } from '@dockflow/plugin-pcb/functions/format-length';
+import { instantiateTemplate } from '@dockflow/plugin-pcb/functions/instantiate-template';
+import { recordRecent } from '@dockflow/plugin-pcb/functions/record-recent';
+import { toggleRecentPin } from '@dockflow/plugin-pcb/functions/toggle-recent-pin';
+import { addVersion } from '@dockflow/plugin-vector/functions/illustrator/add-version';
+import { applyDocumentSetup } from '@dockflow/plugin-vector/functions/illustrator/apply-document-setup';
+import { builtinTemplates } from '@dockflow/plugin-vector/functions/illustrator/builtin-templates';
+import { changeColourProfile } from '@dockflow/plugin-vector/functions/illustrator/change-colour-profile';
+import { clearRecents } from '@dockflow/plugin-vector/functions/illustrator/clear-recents';
+import { closeDecision } from '@dockflow/plugin-vector/functions/illustrator/close-decision';
+import { createFromSpec } from '@dockflow/plugin-vector/functions/illustrator/create-from-spec';
+import { defaultAutosave } from '@dockflow/plugin-vector/functions/illustrator/default-autosave';
+import { documentFonts } from '@dockflow/plugin-vector/functions/illustrator/document-fonts';
+import { intentPresets } from '@dockflow/plugin-vector/functions/illustrator/intent-presets';
+import type { DocumentSession } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/lifecycle-replace-font';
+import { makeRecoverySnapshot } from '@dockflow/plugin-vector/functions/illustrator/make-recovery-snapshot';
+import { makeUserTemplate } from '@dockflow/plugin-vector/functions/illustrator/make-user-template';
 import {
   createDocument,
   defaultAppearance,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { normalizeNewDocumentSpec } from '../../../packages/client/src/lib/illustrator/normalize-new-document-spec';
-import { parseLength } from '../../../packages/client/src/lib/illustrator/parse-length';
-import { planSave } from '../../../packages/client/src/lib/illustrator/plan-save';
-import { pointsToUnit } from '../../../packages/client/src/lib/illustrator/points-to-unit';
-import { reconcileRecents } from '../../../packages/client/src/lib/illustrator/reconcile-recents';
-import { recordRecent } from '../../../packages/client/src/lib/illustrator/record-recent';
-import { recoveryOffer } from '../../../packages/client/src/lib/illustrator/recovery-offer';
-import { removeRecent } from '../../../packages/client/src/lib/illustrator/remove-recent';
-import { saveFilename } from '../../../packages/client/src/lib/illustrator/save-filename';
-import { specFromPreset } from '../../../packages/client/src/lib/illustrator/spec-from-preset';
-import { templateCategories } from '../../../packages/client/src/lib/illustrator/template-categories';
-import { toggleRecentPin } from '../../../packages/client/src/lib/illustrator/toggle-recent-pin';
-import { unitToPoints } from '../../../packages/client/src/lib/illustrator/unit-to-points';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizeNewDocumentSpec } from '@dockflow/plugin-vector/functions/illustrator/normalize-new-document-spec';
+import { parseLength } from '@dockflow/plugin-vector/functions/illustrator/parse-length';
+import { planSave } from '@dockflow/plugin-vector/functions/illustrator/plan-save';
+import { pointsToUnit } from '@dockflow/plugin-vector/functions/illustrator/points-to-unit';
+import { reconcileRecents } from '@dockflow/plugin-vector/functions/illustrator/reconcile-recents';
+import { recoveryOffer } from '@dockflow/plugin-vector/functions/illustrator/recovery-offer';
+import { removeRecent } from '@dockflow/plugin-vector/functions/illustrator/remove-recent';
+import { saveFilename } from '@dockflow/plugin-vector/functions/illustrator/save-filename';
+import { specFromPreset } from '@dockflow/plugin-vector/functions/illustrator/spec-from-preset';
+import { unitToPoints } from '@dockflow/plugin-vector/functions/illustrator/unit-to-points';
 
 const session = (over: Partial<DocumentSession> = {}): DocumentSession => ({
   documentId: 7,

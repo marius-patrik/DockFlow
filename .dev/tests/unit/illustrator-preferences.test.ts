@@ -1,20 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { constrainSnapAngle } from '../../../packages/client/src/lib/illustrator/constrain-snap-angle';
-import { convertUnit } from '../../../packages/client/src/lib/illustrator/convert-unit';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/default-vector-preferences';
-import { exportPreferences } from '../../../packages/client/src/lib/illustrator/export-preferences';
-import { historyCap } from '../../../packages/client/src/lib/illustrator/history-cap';
-import { importPreferences } from '../../../packages/client/src/lib/illustrator/import-preferences';
-import { isGreeked } from '../../../packages/client/src/lib/illustrator/is-greeked';
-import { normalizePreferencesStrict } from '../../../packages/client/src/lib/illustrator/normalize-preferences-strict';
-import { nudgeDistance } from '../../../packages/client/src/lib/illustrator/nudge-distance';
-import { preferenceDiff } from '../../../packages/client/src/lib/illustrator/preference-diff';
-import { preferenceFieldCount } from '../../../packages/client/src/lib/illustrator/preference-field-count';
-import { PREFERENCE_CATALOGUE } from '../../../packages/client/src/lib/illustrator/preferences';
-import { resetPreferences } from '../../../packages/client/src/lib/illustrator/reset-preferences';
-import { richBlack } from '../../../packages/client/src/lib/illustrator/rich-black';
-import { scratchQuotaCheck } from '../../../packages/client/src/lib/illustrator/scratch-quota-check';
-import { searchPreferences } from '../../../packages/client/src/lib/illustrator/search-preferences';
+import { constrainSnapAngle } from '@dockflow/plugin-vector/functions/illustrator/constrain-snap-angle';
+import { convertUnit } from '@dockflow/plugin-vector/functions/illustrator/convert-unit';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
+import { exportPreferences } from '@dockflow/plugin-vector/functions/illustrator/export-preferences';
+import { historyCap } from '@dockflow/plugin-vector/functions/illustrator/history-cap';
+import { importPreferences } from '@dockflow/plugin-vector/functions/illustrator/import-preferences';
+import { isGreeked } from '@dockflow/plugin-vector/functions/illustrator/is-greeked';
+import { normalizePreferencesStrict } from '@dockflow/plugin-vector/functions/illustrator/normalize-preferences-strict';
+import { nudgeDistance } from '@dockflow/plugin-vector/functions/illustrator/nudge-distance';
+import { preferenceDiff } from '@dockflow/plugin-vector/functions/illustrator/preference-diff';
+import { preferenceFieldCount } from '@dockflow/plugin-vector/functions/illustrator/preference-field-count';
+import {
+  isGreekedAtScale,
+  PREFERENCE_CATALOGUE,
+  vectorRulerUnit,
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { resetPreferences } from '@dockflow/plugin-vector/functions/illustrator/reset-preferences';
+import { richBlack } from '@dockflow/plugin-vector/functions/illustrator/rich-black';
+import { scratchQuotaCheck } from '@dockflow/plugin-vector/functions/illustrator/scratch-quota-check';
+import { searchPreferences } from '@dockflow/plugin-vector/functions/illustrator/search-preferences';
 
 describe('vector preferences (§23 slice 29)', () => {
   test('catalogue covers every schema field exactly once', () => {

@@ -11,7 +11,7 @@ import {
   taFieldIssues,
   taFieldToAuthorityMark,
   toaFieldIssues,
-} from '../../../packages/client/src/lib/document/toa-field';
+} from '@dockflow/plugin-document/functions/toa-field';
 
 describe('document TA/TOA field round-trip', () => {
   test('parses TA long/short/category/range/bold/italic', () => {

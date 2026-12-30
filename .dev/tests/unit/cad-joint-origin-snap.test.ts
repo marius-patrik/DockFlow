@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   type CadJointSnapCandidate,
   snapJointOrigin,
-} from '../../../packages/client/src/lib/cad/joint-origin-snap';
+} from '@dockflow/plugin-cad/functions/joint-origin-snap';
 
 const candidates: CadJointSnapCandidate[] = [
   { id: 'face-top', kind: 'face-centre', position: [0, 0, 10], axis: [0, 0, 2] },

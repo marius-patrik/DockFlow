@@ -17,14 +17,12 @@ import {
   structureTree,
   validateCaptions,
 } from '@dockflow/plugin-document/functions/accessibility';
-import {
-  applyMathAutoCorrect,
-  equationToMathMl,
-  equationToOmml,
-  latexToEquation,
-  mathMlToEquation,
-  ommlToEquation,
-} from '@dockflow/plugin-document/functions/equations';
+import { applyMathAutoCorrect } from '@dockflow/plugin-document/functions/apply-math-auto-correct';
+import { equationToMathMl } from '@dockflow/plugin-document/functions/equation-to-math-ml';
+import { equationToOmml } from '@dockflow/plugin-document/functions/equation-to-omml';
+import { latexToEquation } from '@dockflow/plugin-document/functions/latex-to-equation';
+import { mathMlToEquation } from '@dockflow/plugin-document/functions/math-ml-to-equation';
+import { ommlToEquation } from '@dockflow/plugin-document/functions/omml-to-equation';
 import {
   bookletSides,
   parsePageRange as parsePrintRange,
@@ -32,12 +30,10 @@ import {
   printWhatContent,
 } from '@dockflow/plugin-document/functions/printing';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import {
-  convertToPdf,
-  pandocConvert,
-  toolVersions,
-  typstCompile,
-} from '../../packages/server/src/document-tools';
+import { convertToPdf } from '../../packages/server/src/convert-to-pdf';
+import { extractPdfText } from '../../packages/server/src/extract-pdf-text';
+import { extractedTextToTiptap } from '../../packages/server/src/extracted-text-to-tiptap';
+import { pandocConvert } from '../../packages/server/src/pandoc-convert';
 import {
   fillPdfForm,
   listPdfFormFields,
@@ -45,20 +41,18 @@ import {
   parsePageRange,
   pdfPageCount,
   redactCover,
-  redactRasterized,
   reorderPdfPages,
   rotatePdfPage,
   splitPdf,
 } from '../../packages/server/src/pdf-operations';
-import {
-  extractedTextToTiptap,
-  extractPdfText,
-} from '../../packages/server/src/pdf-text-extraction';
+import { redactRasterized } from '../../packages/server/src/redact-rasterized';
 import {
   tiptapToTypst,
   typstToTiptap,
   withTypstPreamble,
 } from '../../packages/server/src/tiptap-typst';
+import { toolVersions } from '../../packages/server/src/tool-versions';
+import { typstCompile } from '../../packages/server/src/typst-compile';
 import { DEFAULT_PAGE_SETUP } from '../../plugins/document/functions/document';
 
 let failures = 0;

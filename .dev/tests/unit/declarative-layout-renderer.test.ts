@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { LayoutNodeView } from '@dockflow/plugin-layout/components/declarative-layout/LayoutNodeView';
+import { layoutElementCatalogue } from '@dockflow/plugin-layout/functions/declarative-layout/layout-element-catalogue';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { LayoutNodeView } from '../../../packages/client/src/components/declarative-layout/LayoutNodeView';
 import { addLayoutElement } from '../../../packages/client/src/lib/declarative-layout/add-layout-element';
 import { layoutContainerIds } from '../../../packages/client/src/lib/declarative-layout/layout-container-ids';
-import { layoutElementCatalogue } from '../../../packages/client/src/lib/declarative-layout/layout-element-catalogue';
 import { layoutNodeId } from '../../../packages/client/src/lib/declarative-layout/layout-node-id';
 import { layoutNodeStyle } from '../../../packages/client/src/lib/declarative-layout/layout-node-style';
 import { moveLayoutNode } from '../../../packages/client/src/lib/declarative-layout/move-layout-node';

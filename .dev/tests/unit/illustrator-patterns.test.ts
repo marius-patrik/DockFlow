@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { applyPatternToSelection } from '../../../packages/client/src/lib/illustrator/apply-pattern-to-selection';
-import { builtinPatternLibraries } from '../../../packages/client/src/lib/illustrator/builtin-pattern-libraries';
-import { defaultPatternPaint } from '../../../packages/client/src/lib/illustrator/default-pattern-paint';
-import { expandPattern } from '../../../packages/client/src/lib/illustrator/expand-pattern';
-import { exportPatternLibrary } from '../../../packages/client/src/lib/illustrator/export-pattern-library';
-import { importPatternLibrary } from '../../../packages/client/src/lib/illustrator/import-pattern-library';
+import { applyPatternToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-pattern-to-selection';
+import { builtinPatternLibraries } from '@dockflow/plugin-vector/functions/illustrator/builtin-pattern-libraries';
+import { defaultPatternPaint } from '@dockflow/plugin-vector/functions/illustrator/default-pattern-paint';
+import { expandPattern } from '@dockflow/plugin-vector/functions/illustrator/expand-pattern';
+import { exportPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/export-pattern-library';
+import { importPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/import-pattern-library';
 import {
   createDocument,
   normalizePaint,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { paintColorAt } from '../../../packages/client/src/lib/illustrator/paint-color-at';
-import { patternFromSelection } from '../../../packages/client/src/lib/illustrator/pattern-from-selection';
-import { patternLocalPoint } from '../../../packages/client/src/lib/illustrator/pattern-local-point';
-import { patternPitch } from '../../../packages/client/src/lib/illustrator/pattern-pitch';
-import { patternPlacements } from '../../../packages/client/src/lib/illustrator/pattern-placements';
-import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
-import { transformPatternOnly } from '../../../packages/client/src/lib/illustrator/transform-pattern-only';
-import { updatePatternSwatch } from '../../../packages/client/src/lib/illustrator/update-pattern-swatch';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/paint-color-at';
+import { patternFromSelection } from '@dockflow/plugin-vector/functions/illustrator/pattern-from-selection';
+import { patternLocalPoint } from '@dockflow/plugin-vector/functions/illustrator/pattern-local-point';
+import { patternPitch } from '@dockflow/plugin-vector/functions/illustrator/pattern-pitch';
+import { patternPlacements } from '@dockflow/plugin-vector/functions/illustrator/pattern-placements';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { transformPatternOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-pattern-only';
+import { updatePatternSwatch } from '@dockflow/plugin-vector/functions/illustrator/update-pattern-swatch';
 
 function rect(id: string, x = 0, y = 0): VectorNode {
   return {

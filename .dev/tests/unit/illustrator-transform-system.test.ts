@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { applyDialogTransform } from '../../../packages/client/src/lib/illustrator/apply-dialog-transform';
-import { applyTransformEach } from '../../../packages/client/src/lib/illustrator/apply-transform-each';
-import { editBlendSpine } from '../../../packages/client/src/lib/illustrator/edit-blend-spine';
-import { freeDistort } from '../../../packages/client/src/lib/illustrator/free-distort';
+import { applyDialogTransform } from '@dockflow/plugin-vector/functions/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-each';
+import { editBlendSpine } from '@dockflow/plugin-vector/functions/illustrator/edit-blend-spine';
+import { freeDistort } from '@dockflow/plugin-vector/functions/illustrator/free-distort';
 import {
   createDocument,
   nodeBounds,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { parseUnitExpression } from '../../../packages/client/src/lib/illustrator/parse-unit-expression';
-import { puppetPinOrder } from '../../../packages/client/src/lib/illustrator/puppet-pin-order';
-import { quadHomography } from '../../../packages/client/src/lib/illustrator/quad-homography';
-import { referencePointCoords } from '../../../packages/client/src/lib/illustrator/reference-point-coords';
-import { repeatHandleDrag } from '../../../packages/client/src/lib/illustrator/repeat-handle-drag';
-import { repeatHandles } from '../../../packages/client/src/lib/illustrator/repeat-handles';
-import { transformEachPreview } from '../../../packages/client/src/lib/illustrator/transform-each-preview';
-import { transformFillsOnly } from '../../../packages/client/src/lib/illustrator/transform-fills-only';
-import { transformPaintOnly } from '../../../packages/client/src/lib/illustrator/transform-paint-only';
-import { transformSnapHints } from '../../../packages/client/src/lib/illustrator/transform-snap-hints';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parseUnitExpression } from '@dockflow/plugin-vector/functions/illustrator/parse-unit-expression';
+import { puppetPinOrder } from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-order';
+import { quadHomography } from '@dockflow/plugin-vector/functions/illustrator/quad-homography';
+import { referencePointCoords } from '@dockflow/plugin-vector/functions/illustrator/reference-point-coords';
+import { repeatHandleDrag } from '@dockflow/plugin-vector/functions/illustrator/repeat-handle-drag';
+import { repeatHandles } from '@dockflow/plugin-vector/functions/illustrator/repeat-handles';
+import { transformEachPreview } from '@dockflow/plugin-vector/functions/illustrator/transform-each-preview';
+import { transformFillsOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-fills-only';
+import { transformPaintOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-paint-only';
+import { transformSnapHints } from '@dockflow/plugin-vector/functions/illustrator/transform-snap-hints';
 
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({

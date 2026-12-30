@@ -7,6 +7,7 @@ import { deleteSshKey } from '../../../packages/server/src/hosts/delete-ssh-key'
 import { ensureUserSshDirSync } from '../../../packages/server/src/hosts/ensure-user-ssh-dir-sync';
 import { generateSshKey } from '../../../packages/server/src/hosts/generate-ssh-key';
 import { listSshKeys } from '../../../packages/server/src/hosts/list-ssh-keys';
+import { parseSshConfig } from '../../../packages/server/src/hosts/parse-ssh-config';
 import { readUserSshConfig } from '../../../packages/server/src/hosts/read-user-ssh-config';
 import { resolveIdentityFile } from '../../../packages/server/src/hosts/resolve-identity-file';
 import { sshArgs } from '../../../packages/server/src/hosts/ssh-args';

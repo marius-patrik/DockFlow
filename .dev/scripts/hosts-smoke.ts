@@ -1,4 +1,3 @@
-import { LOCAL_HOST } from '@dockflow/lib/host-types';
 import { defaultShellLayout, parseShellLayout } from '../../packages/client/src/lib/shell-layout';
 import { parseSshConfig } from '../../packages/server/src/hosts/parse-ssh-config';
 import { runOnHost } from '../../packages/server/src/hosts/run-on-host';
@@ -178,6 +177,7 @@ check(
 );
 console.log('hosts slice3 smoke ok');
 
+import { LOCAL_HOST } from '../../packages/client/src/lib/host-types';
 import { fetchRemoteToCache } from '../../packages/server/src/hosts/fetch-remote-to-cache';
 // Slice 4: Database forward contract + Document/Music/Video sources
 // (Local transport stands in for ssh, same scripts run remotely).

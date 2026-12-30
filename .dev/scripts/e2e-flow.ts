@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { firstSuccessVerdict } from '../../packages/client/src/lib/measurement/first-success-verdict';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { defaultLayoutVerdict } from './e2e-default-layout';
-import { E2E_PANELS } from './e2e-panels';
+import { E2E_PANELS, type PanelRenderFacts } from './e2e-panels';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
 import { seedCoachMarksSeen } from './seed-coach-marks-seen';

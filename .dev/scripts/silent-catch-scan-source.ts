@@ -1,10 +1,10 @@
+import type { Token } from './merge-artefacts';
 import {
   type CommentRange,
   MULTI_PUNCT,
   type SilentCatchFinding,
   type SilentCatchKind,
   SURFACING_NAME,
-  type Token,
 } from './silent-catch';
 import { isConstant } from './silent-catch-is-constant';
 import { statementIsConstantFallback } from './silent-catch-statement-is-constant-fallback';

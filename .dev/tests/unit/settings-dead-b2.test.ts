@@ -1,5 +1,26 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  blenderDabPressure,
+  defaultPreferences as blenderDefaults,
+  blenderDragThresholdScale,
+  blenderFontSize,
+  blenderLineWidth,
+  blenderOrbitStyle,
+  blenderPixelRatio,
+  blenderStudioLightIntensity,
+  blenderToneExposure,
+  blenderZoomToMouse,
+} from '@dockflow/plugin-3d/functions/workspaces';
+import {
+  cadNewDesignDefaults,
+  cadPixelRatio,
+  cadThreadStandard,
+  cadViewportBackground,
+  cadViewportEdgeColour,
+  DEFAULT_CAD_PREFERENCES,
+  formatCadLength,
+} from '@dockflow/plugin-cad/functions/customisation';
+import {
   imageCanvasCursor,
   imageChecker,
   imageClampPan,
@@ -11,6 +32,7 @@ import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,
 } from '@dockflow/plugin-pcb/functions/customisation';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import {
   vectorBrightnessFilter,
   vectorConstrainAngle,
@@ -22,28 +44,7 @@ import {
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import {
-  blenderDabPressure,
-  defaultPreferences as blenderDefaults,
-  blenderDragThresholdScale,
-  blenderFontSize,
-  blenderLineWidth,
-  blenderOrbitStyle,
-  blenderPixelRatio,
-  blenderStudioLightIntensity,
-  blenderToneExposure,
-  blenderZoomToMouse,
-} from '../../../packages/client/src/lib/blender/workspaces';
-import {
-  cadNewDesignDefaults,
-  cadPixelRatio,
-  cadThreadStandard,
-  cadViewportBackground,
-  cadViewportEdgeColour,
-  DEFAULT_CAD_PREFERENCES,
-  formatCadLength,
-} from '../../../packages/client/src/lib/cad/customisation';
+
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {
     const prefs = { ...DEFAULT_CAD_PREFERENCES };

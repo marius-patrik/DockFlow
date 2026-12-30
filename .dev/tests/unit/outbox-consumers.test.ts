@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { OutboxEvent } from '../../../packages/client/src/db/audit-schema';
 import { claimableTopics } from '../../../packages/server/src/claimable-topics';
+import type { OutboxEvent } from '../../../packages/server/src/db/audit-schema';
 import {
   blobUploadedConsumer,
   builtInOutboxConsumers,

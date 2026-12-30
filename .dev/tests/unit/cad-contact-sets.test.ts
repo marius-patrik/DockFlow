@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   type ContactComponent,
   solveContactSets,
-} from '../../../packages/client/src/lib/cad/contact-sets';
+} from '@dockflow/plugin-cad/functions/contact-sets';
 
 const box = (
   id: string,

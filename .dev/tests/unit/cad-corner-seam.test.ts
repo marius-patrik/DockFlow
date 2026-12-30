@@ -3,7 +3,7 @@ import {
   cornerSeamCatalogue,
   planCornerSeams,
   resolveCornerSeam,
-} from '../../../packages/client/src/lib/cad/corner-seam';
+} from '@dockflow/plugin-cad/functions/corner-seam';
 
 describe('cad corner seam / rip engine (§7)', () => {
   test('catalogue lists seam types, defaults and limits', () => {

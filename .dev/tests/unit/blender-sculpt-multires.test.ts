@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { applySculptMultiresOperator } from '@dockflow/plugin-3d/functions/apply-sculpt-multires-operator';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { multiresOf } from '@dockflow/plugin-3d/functions/multires-of';
+import { multiresStatistics } from '@dockflow/plugin-3d/functions/multires-statistics';
 import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
@@ -7,12 +10,7 @@ import {
   applySculptStroke,
   defaultSculptBrush,
 } from '@dockflow/plugin-3d/functions/sculpt';
-import {
-  applySculptMultiresOperator,
-  multiresOf,
-  multiresStatistics,
-  subdivideLevel,
-} from '@dockflow/plugin-3d/functions/sculpt-multires';
+import { subdivideLevel } from '@dockflow/plugin-3d/functions/subdivide-level';
 
 const topY = (mesh: BlenderMesh) => Math.max(...mesh.vertices.map((v) => v[1]));
 

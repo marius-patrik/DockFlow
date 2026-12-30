@@ -7,7 +7,7 @@ import {
   serializeXeField,
   type XeFieldEntry,
   xeFieldToIndexMark,
-} from '../../../packages/client/src/lib/document/references-xe-field';
+} from '@dockflow/plugin-document/functions/references-xe-field';
 
 const full: XeFieldEntry = {
   main: 'Žluťoučký kůň',

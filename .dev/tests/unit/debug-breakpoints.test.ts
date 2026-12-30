@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import type { Breakpoint } from '@dockflow/plugin-code/functions/debug-breakpoints';
 import { breakpointSections } from '../../../packages/client/src/lib/breakpoint-sections';
-import type { Breakpoint } from '../../../packages/client/src/lib/debug-breakpoints';
 import { decideBreakpointHit } from '../../../packages/client/src/lib/decide-breakpoint-hit';
 import { hitConditionMet } from '../../../packages/client/src/lib/hit-condition-met';
 import { parseHitCondition } from '../../../packages/client/src/lib/parse-hit-condition';

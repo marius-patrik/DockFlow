@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadSketchEntity } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   type SketchHistoryState,
   type SketchSnapshot,
   sketchEditHistory,
-} from '../../../packages/client/src/lib/cad/sketch-history';
-import type { CadSketchEntity } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/sketch-history';
 
 const line = (x2: number): CadSketchEntity => ({ type: 'line', x1: 0, y1: 0, x2, y2: 0 });
 const snap = (x2: number): SketchSnapshot => ({

@@ -1,5 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  defaultPreferences as blenderDefaults,
+  blenderResolutionScale,
+  blenderShowGizmos,
+} from '@dockflow/plugin-3d/functions/workspaces';
+import {
+  cadRecoveryIntervalMs,
+  DEFAULT_CAD_PREFERENCES,
+  snapSketchPoint,
+} from '@dockflow/plugin-cad/functions/customisation';
+import {
   imageWheelZooms,
   resolveImageCanvasColour,
 } from '@dockflow/plugin-image/functions/image-workspace';
@@ -9,23 +19,13 @@ import {
   pcbTouchTargetMinHeightPx,
   resolvePcbReducedMotion,
 } from '@dockflow/plugin-pcb/functions/customisation';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
+import { nudgeDistance } from '@dockflow/plugin-vector/functions/illustrator/nudge-distance';
 import {
   loadVectorPreferences,
-  nudgeDistance,
   vectorCanvasColor,
   vectorCanvasCursor,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import {
-  defaultPreferences as blenderDefaults,
-  blenderResolutionScale,
-  blenderShowGizmos,
-} from '../../../packages/client/src/lib/blender/workspaces';
-import {
-  cadRecoveryIntervalMs,
-  DEFAULT_CAD_PREFERENCES,
-  snapSketchPoint,
-} from '../../../packages/client/src/lib/cad/customisation';
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

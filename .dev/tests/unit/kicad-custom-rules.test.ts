@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
-import { runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
+
 import {
   defaultBoardDesignSetup,
   defaultNetClass,
@@ -14,8 +14,9 @@ import {
   parseCustomRules,
   resolveCustomConstraints,
   serializeCustomRules,
-  uncoupledLengthMm,
 } from '@dockflow/plugin-pcb/functions/custom-rules';
+import { uncoupledLengthMm } from '@dockflow/plugin-pcb/functions/custom-rules/part-02';
+import { runDrcFull } from '@dockflow/plugin-pcb/functions/run-drc-full';
 
 const HV = `(version 1)
 # high voltage separation

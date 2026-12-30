@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   checkMerge,
   findInPreview,
   mergeTemplateFields,
-} from '../../../packages/client/src/lib/document/mailings-check';
+} from '@dockflow/plugin-document/functions/mailings-check';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const csv =
   'FirstName,City,Email\nJán,Bratislava,jan@example.sk\nEva,,bad-email\nPeter,Košice,peter@example.sk';

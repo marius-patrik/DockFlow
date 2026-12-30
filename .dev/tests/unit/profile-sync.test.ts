@@ -1,4 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { decideWorkspaceLayoutSync } from '@dockflow/plugin-3d/functions/decide-workspace-layout-sync';
+import { extractWorkspaceLayout } from '@dockflow/plugin-3d/functions/extract-workspace-layout';
+import { parseBlenderLayoutSettings } from '@dockflow/plugin-3d/functions/layout-settings';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types/part-04';
+import { parseBlenderWorkspaceLayout } from '@dockflow/plugin-3d/functions/workspace-layout-settings';
+import { restoreLayout, serializeLayout } from '@dockflow/plugin-3d/functions/workspaces';
+import { defaultWorkspaces } from '@dockflow/plugin-3d/functions/workspaces/default-workspaces';
 import { adoptUnscopedSimulationSetups } from '@dockflow/plugin-pcb/functions/adopt-unscoped-simulation-setups';
 import { parseCalculatorSetups } from '@dockflow/plugin-pcb/functions/calculator-setups';
 import { mergeSimulationSetups } from '@dockflow/plugin-pcb/functions/merge-simulation-setups';
@@ -12,15 +19,9 @@ import { parseView3dPresentation } from '@dockflow/plugin-pcb/functions/view3d-p
 import { withSimulationSetupsForProject } from '@dockflow/plugin-pcb/functions/with-simulation-setups-for-project';
 import { parseZoneRefillPolicy } from '@dockflow/plugin-pcb/functions/zone-refill-policy-settings';
 import { parseIllustratorWorkspaceSettings } from '@dockflow/plugin-vector/functions/illustrator/workspace-settings';
-import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
-import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
-import { parseBlenderLayoutSettings } from '@/lib/blender/layout-settings';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
-import { parseBlenderWorkspaceLayout } from '@/lib/blender/workspace-layout-settings';
-import { defaultWorkspaces, restoreLayout, serializeLayout } from '@/lib/blender/workspaces';
 import { resolveSyncedValue } from '@/lib/profile-sync/resolve-synced-value';
 import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
-import { mergeWithDefaults } from '@/lib/settings-values';
+import { mergeWithDefaults } from '@/lib/settings';
 
 describe('per-account synced panel state', () => {
   test('synced keys survive the settings merge (Postgres record round-trip)', () => {

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { addFreeformLine } from '../../../packages/client/src/lib/illustrator/add-freeform-line';
-import { addFreeformPoint } from '../../../packages/client/src/lib/illustrator/add-freeform-point';
-import { addGradientStop } from '../../../packages/client/src/lib/illustrator/add-gradient-stop';
-import { applyGradientDrag } from '../../../packages/client/src/lib/illustrator/apply-gradient-drag';
-import { applyGradientToSelection } from '../../../packages/client/src/lib/illustrator/apply-gradient-to-selection';
-import { createGradientMesh } from '../../../packages/client/src/lib/illustrator/create-gradient-mesh';
-import { deleteFreeformPoint } from '../../../packages/client/src/lib/illustrator/delete-freeform-point';
-import { expandMesh } from '../../../packages/client/src/lib/illustrator/expand-mesh';
-import { gradientAnnotator } from '../../../packages/client/src/lib/illustrator/gradient-annotator';
-import { meshPointOp } from '../../../packages/client/src/lib/illustrator/mesh-point-op';
+import { addFreeformLine } from '@dockflow/plugin-vector/functions/illustrator/add-freeform-line';
+import { addFreeformPoint } from '@dockflow/plugin-vector/functions/illustrator/add-freeform-point';
+import { addGradientStop } from '@dockflow/plugin-vector/functions/illustrator/add-gradient-stop';
+import { applyGradientDrag } from '@dockflow/plugin-vector/functions/illustrator/apply-gradient-drag';
+import { applyGradientToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-gradient-to-selection';
+import { createGradientMesh } from '@dockflow/plugin-vector/functions/illustrator/create-gradient-mesh';
+import { deleteFreeformPoint } from '@dockflow/plugin-vector/functions/illustrator/delete-freeform-point';
+import { expandMesh } from '@dockflow/plugin-vector/functions/illustrator/expand-mesh';
+import { gradientAnnotator } from '@dockflow/plugin-vector/functions/illustrator/gradient-annotator';
+import { meshPointOp } from '@dockflow/plugin-vector/functions/illustrator/mesh-point-op';
 import {
   createDocument,
   defaultAppearance,
@@ -18,19 +18,19 @@ import {
   normalizePaint,
   type Swatch,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { moveGradientStop } from '../../../packages/client/src/lib/illustrator/move-gradient-stop';
-import { paintColorAt } from '../../../packages/client/src/lib/illustrator/paint-color-at';
-import { releaseMesh } from '../../../packages/client/src/lib/illustrator/release-mesh';
-import { removeGradientStop } from '../../../packages/client/src/lib/illustrator/remove-gradient-stop';
-import { reverseGradient } from '../../../packages/client/src/lib/illustrator/reverse-gradient';
-import { sampleFreeform } from '../../../packages/client/src/lib/illustrator/sample-freeform';
-import { sampleGradientAt } from '../../../packages/client/src/lib/illustrator/sample-gradient-at';
-import { sampleGradientStops } from '../../../packages/client/src/lib/illustrator/sample-gradient-stops';
-import { sampleMesh } from '../../../packages/client/src/lib/illustrator/sample-mesh';
-import { setGradientStop } from '../../../packages/client/src/lib/illustrator/set-gradient-stop';
-import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
-import { updateFreeformPoint } from '../../../packages/client/src/lib/illustrator/update-freeform-point';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveGradientStop } from '@dockflow/plugin-vector/functions/illustrator/move-gradient-stop';
+import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/paint-color-at';
+import { releaseMesh } from '@dockflow/plugin-vector/functions/illustrator/release-mesh';
+import { removeGradientStop } from '@dockflow/plugin-vector/functions/illustrator/remove-gradient-stop';
+import { reverseGradient } from '@dockflow/plugin-vector/functions/illustrator/reverse-gradient';
+import { sampleFreeform } from '@dockflow/plugin-vector/functions/illustrator/sample-freeform';
+import { sampleGradientAt } from '@dockflow/plugin-vector/functions/illustrator/sample-gradient-at';
+import { sampleGradientStops } from '@dockflow/plugin-vector/functions/illustrator/sample-gradient-stops';
+import { sampleMesh } from '@dockflow/plugin-vector/functions/illustrator/sample-mesh';
+import { setGradientStop } from '@dockflow/plugin-vector/functions/illustrator/set-gradient-stop';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { updateFreeformPoint } from '@dockflow/plugin-vector/functions/illustrator/update-freeform-point';
 
 const bw: GradientPaint = {
   type: 'gradient',

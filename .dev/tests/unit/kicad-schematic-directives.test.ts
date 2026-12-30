@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { netClassAssignments } from '@dockflow/plugin-pcb/functions/net-class-assignments';
 import {
   compileNets,
   emptySchematic,
@@ -11,7 +12,6 @@ import {
   classifySchematicText,
   clearPinSwaps,
   directiveInventory,
-  netClassAssignments,
   placeNetClassDirective,
   removeNetClassDirective,
   swapPins,

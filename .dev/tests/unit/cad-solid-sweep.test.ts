@@ -4,7 +4,7 @@ import {
   rotateAbout,
   solidSweepCatalogue,
   type Vec3,
-} from '../../../packages/client/src/lib/cad/solid-sweep';
+} from '@dockflow/plugin-cad/functions/solid-sweep';
 
 const close = (actual: Vec3, expected: Vec3) => {
   for (let i = 0; i < 3; i += 1) expect(actual[i]).toBeCloseTo(expected[i] as number, 9);

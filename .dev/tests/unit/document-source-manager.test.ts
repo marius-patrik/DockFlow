@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizeSource } from '../../../packages/client/src/lib/document/references';
+import { normalizeSource } from '@dockflow/plugin-document/functions/references';
 import {
   copySources,
   deleteSources,
@@ -9,7 +9,7 @@ import {
   searchSources,
   sortSources,
   sourceManagerSummary,
-} from '../../../packages/client/src/lib/document/source-manager';
+} from '@dockflow/plugin-document/functions/source-manager';
 
 const src = (id: string, extra: Record<string, unknown> = {}) =>
   normalizeSource({

@@ -3,7 +3,7 @@ import {
   type DeleteFaceHealInput,
   deleteFaceHealCatalogue,
   resolveDeleteFaceHeal,
-} from '../../../packages/client/src/lib/cad/delete-face-heal';
+} from '@dockflow/plugin-cad/functions/delete-face-heal';
 
 const boxTop: DeleteFaceHealInput = {
   faceKind: 'planar',

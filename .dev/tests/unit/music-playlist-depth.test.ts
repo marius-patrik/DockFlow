@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { enhanceSuggestions } from '../../../packages/client/src/lib/enhance-suggestions';
 import { expandAddSelection } from '../../../packages/client/src/lib/expand-add-selection';
 import { movePositions } from '../../../packages/client/src/lib/move-positions';
 import { emptyPlaylistDetails } from '../../../packages/client/src/lib/music-playlist-depth';
-import type { ExportableTrack } from '../../../packages/client/src/lib/music-playlist-tools';
 import { normalizeFolderPath } from '../../../packages/client/src/lib/normalize-folder-path';
 import { normalizePlaylistDetails } from '../../../packages/client/src/lib/normalize-playlist-details';
 import { playlistAccess } from '../../../packages/client/src/lib/playlist-access';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { sketchContinuity } from '../../../packages/client/src/lib/cad/sketch-continuity';
+import { sketchContinuity } from '@dockflow/plugin-cad/functions/sketch-continuity';
 
 const line = (x1: number, y1: number, x2: number, y2: number) =>
   ({ type: 'line', x1, y1, x2, y2 }) as const;

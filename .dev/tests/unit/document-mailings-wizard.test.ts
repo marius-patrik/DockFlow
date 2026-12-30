@@ -8,7 +8,7 @@ import {
   wizardFinishReady,
   wizardGoTo,
   wizardProgress,
-} from '../../../packages/client/src/lib/document/mailings-wizard';
+} from '@dockflow/plugin-document/functions/mailings-wizard';
 
 const ready = { recipientCount: 3, includedCount: 2, mergeFieldCount: 4 };
 

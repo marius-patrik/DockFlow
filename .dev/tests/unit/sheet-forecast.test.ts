@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { confidenceHalfWidth } from '../../../packages/server/src/confidence-half-width';
 import { createForecastSheet } from '../../../packages/server/src/create-forecast-sheet';
 import { detectSeasonality } from '../../../packages/server/src/detect-seasonality';

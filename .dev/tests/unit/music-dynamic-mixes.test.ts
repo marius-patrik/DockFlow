@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import type {
+  MixHistoryLike,
+  MixTrackLike,
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { daySeed } from '../../../packages/client/src/lib/day-seed';
 import { dynamicMixCatalogue } from '../../../packages/client/src/lib/dynamic-mix-catalogue';
 import { generateDynamicMix } from '../../../packages/client/src/lib/generate-dynamic-mix';
 import { generateDynamicMixes } from '../../../packages/client/src/lib/generate-dynamic-mixes';
-import type {
-  MixHistoryLike,
-  MixTrackLike,
-} from '../../../packages/client/src/lib/music-dynamic-mixes';
 import { tasteProfile } from '../../../packages/client/src/lib/taste-profile';
 import { weekSeed } from '../../../packages/client/src/lib/week-seed';
 

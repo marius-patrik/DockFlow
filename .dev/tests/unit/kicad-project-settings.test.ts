@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
+import { addFieldTemplate } from '@dockflow/plugin-pcb/functions/add-field-template';
 import { defaultNetClass } from '@dockflow/plugin-pcb/functions/board-setup';
+import { moveFieldTemplate } from '@dockflow/plugin-pcb/functions/move-field-template';
+import { normalizePaths } from '@dockflow/plugin-pcb/functions/normalize-paths';
 import {
   defaultProject,
   parseProject,
   serializeProject,
 } from '@dockflow/plugin-pcb/functions/project';
-import {
-  addFieldTemplate,
-  libraryTablesView,
-  moveFieldTemplate,
-  normalizePaths,
-  readProjectSettings,
-  removeFieldTemplate,
-  removeNetClass,
-  renameNetClass,
-  resolveSearchPaths,
-  upsertNetClass,
-  validateProjectSettings,
-  writeProjectSettings,
-} from '@dockflow/plugin-pcb/functions/project-settings';
+import { libraryTablesView } from '@dockflow/plugin-pcb/functions/project-settings';
+import { readProjectSettings } from '@dockflow/plugin-pcb/functions/read-project-settings';
 import { readProjectSimulationSetups } from '@dockflow/plugin-pcb/functions/read-project-simulation-setups';
+import { removeFieldTemplate } from '@dockflow/plugin-pcb/functions/remove-field-template';
+import { removeNetClass } from '@dockflow/plugin-pcb/functions/remove-net-class';
+import { renameNetClass } from '@dockflow/plugin-pcb/functions/rename-net-class';
+import { resolveSearchPaths } from '@dockflow/plugin-pcb/functions/resolve-search-paths';
+import { upsertNetClass } from '@dockflow/plugin-pcb/functions/upsert-net-class';
+import { validateProjectSettings } from '@dockflow/plugin-pcb/functions/validate-project-settings';
+import { writeProjectSettings } from '@dockflow/plugin-pcb/functions/write-project-settings';
 
 describe('kicad project settings (slice 39)', () => {
   test('defaults round-trip through .kicad_pro text', () => {

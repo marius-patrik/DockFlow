@@ -5,7 +5,7 @@ import {
   type BlenderSceneDocument,
   defaultSceneDocument,
 } from '@dockflow/plugin-3d/functions/scene-types';
-import { searchShaderNodes } from '@dockflow/plugin-3d/functions/shader-nodes';
+import { searchShaderNodes } from '@dockflow/plugin-3d/functions/search-shader-nodes';
 import {
   activeWorld,
   applyLightTreeOperator,

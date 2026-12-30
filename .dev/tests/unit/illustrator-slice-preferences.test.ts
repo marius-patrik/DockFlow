@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import type { SliceDef } from '../../../plugins/vector/functions/illustrator/model';
 import { resolveVectorSliceOverlay } from '../../../plugins/vector/functions/illustrator/resolve-vector-slice-overlay';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const prefs = (slices: Partial<ReturnType<typeof defaultVectorPreferences>['slices']>) => {
   const base = defaultVectorPreferences();

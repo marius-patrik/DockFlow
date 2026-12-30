@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyPhysicsOperator,
-  defaultForceField,
-  defaultPhysicsWorld,
-  defaultRigidBody,
-  evaluatePhysics,
-  forceFieldAcceleration,
-  normalizePhysics,
-} from '@dockflow/plugin-3d/functions/physics';
+import { applyPhysicsOperator } from '@dockflow/plugin-3d/functions/apply-physics-operator';
+import { defaultForceField } from '@dockflow/plugin-3d/functions/default-force-field';
+import { defaultPhysicsWorld } from '@dockflow/plugin-3d/functions/default-physics-world';
+import { defaultRigidBody } from '@dockflow/plugin-3d/functions/default-rigid-body';
+import { evaluatePhysics } from '@dockflow/plugin-3d/functions/evaluate-physics';
+import { forceFieldAcceleration } from '@dockflow/plugin-3d/functions/force-field-acceleration';
+import { normalizePhysics } from '@dockflow/plugin-3d/functions/normalize-physics';
 import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 function sceneWithBody(y = 5) {

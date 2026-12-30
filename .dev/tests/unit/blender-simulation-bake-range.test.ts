@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
+import { runSimulationZone } from '@dockflow/plugin-3d/functions/run-simulation-zone';
 import {
   extendSimulationBake,
   planSimulationBakeRange,
   truncateSimulationBake,
-} from '../../../packages/client/src/lib/blender/simulation-bake-range';
-import {
-  bakedFrame,
-  runSimulationZone,
-  type SimulationBake,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+} from '@dockflow/plugin-3d/functions/simulation-bake-range';
+import type { SimulationBake } from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
 
 const items = [
   { name: 'height', type: 'float' },

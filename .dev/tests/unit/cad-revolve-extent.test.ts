@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   type RevolveTargetSector,
   resolveRevolveExtent,
-} from '../../../packages/client/src/lib/cad/resolve-revolve-extent';
+} from '@dockflow/plugin-cad/functions/resolve-revolve-extent';
 
 // Rectangular profile: radius 5..10, axial 0..20.
 const profile = [

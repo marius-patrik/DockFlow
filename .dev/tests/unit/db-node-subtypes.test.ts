@@ -6,22 +6,23 @@ import {
   nodeComments,
   nodeTags,
   tags,
-} from '../../../packages/client/src/db/node-comments-tags-schema';
+} from '../../../packages/server/src/db/node-comments-tags-schema';
+import { NODE_SUBTYPES_RLS_SQL } from '../../../packages/server/src/db/node-subtypes-rls-sql';
 import {
   documents,
   sheetCells,
   sheets,
   sheetTabs,
-} from '../../../packages/client/src/db/node-subtypes-schema';
-import { searchChunks } from '../../../packages/client/src/db/search-schema';
-import { NODE_SUBTYPES_RLS_SQL } from '../../../packages/server/src/db/node-subtypes-rls-sql';
+} from '../../../packages/server/src/db/node-subtypes-schema';
+import { searchChunks } from '../../../packages/server/src/db/search-schema';
+import { legacyNodeId } from '../../../packages/server/src/legacy-node-id';
 import { roleAtLeast } from '../../../packages/server/src/node-comments-tags';
 import {
   countWords,
   planDocumentSubtype,
   planSheetProjection,
 } from '../../../packages/server/src/node-subtypes';
-import { fileNodeId, legacyNodeId } from '../../../packages/server/src/nodes-backfill';
+import { fileNodeId } from '../../../packages/server/src/nodes-backfill';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const migration = readFileSync(

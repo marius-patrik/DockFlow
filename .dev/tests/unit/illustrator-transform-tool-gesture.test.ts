@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { applyDialogTransform } from '@dockflow/plugin-vector/functions/illustrator/apply-dialog-transform';
 import {
   createDocument,
   nodeBounds,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
-import { applyDialogTransform } from '../../../plugins/vector/functions/illustrator/transform-system';
 import {
   altClickTransformDialog,
   reflectAxisDrag,

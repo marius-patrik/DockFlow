@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fallbackDocumentSymbols } from '@/lib/editor-symbols/fallback-document-symbols';
+import { fallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/fallback-document-symbols';
 import { scanSymbols } from '@/lib/scan-symbols';
 
 describe('fallback document symbols (Go to Symbol without LSP)', () => {

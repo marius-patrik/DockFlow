@@ -7,7 +7,7 @@ import {
   serializeXeField,
   xeFieldIssues,
   xeFieldToIndexMark,
-} from '../../../packages/client/src/lib/document/xe-field';
+} from '@dockflow/plugin-document/functions/xe-field';
 
 describe('document XE field round-trip', () => {
   test('parses entry levels and every switch', () => {

@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  isTerminalPanelId,
-  terminalSessionNumber,
-} from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import { nextTerminalSessionId } from '@dockflow/lib/terminal-sessions/next-terminal-session-id';
+import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
+import { applyShellIntegrationOsc } from '@dockflow/plugin-terminal/functions/apply-shell-integration-osc';
 import {
   EMPTY_COMMAND_BLOCK_TRACKING,
   foldCommandBlock,
@@ -15,16 +14,11 @@ import {
   recordCommandHistory,
 } from '@dockflow/plugin-terminal/functions/record-command-history';
 import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/resolve-terminal-profile';
-import {
-  applyShellIntegrationOsc,
-  EMPTY_SHELL_INTEGRATION_STATE,
-  unescapeOsc633Command,
-} from '@dockflow/plugin-terminal/functions/shell-integration-state';
-import {
-  cwdBasename,
-  terminalTabTitle,
-} from '@dockflow/plugin-terminal/functions/terminal-tab-title';
+import { EMPTY_SHELL_INTEGRATION_STATE } from '@dockflow/plugin-terminal/functions/shell-integration-state';
+import { terminalTabTitle } from '@dockflow/plugin-terminal/functions/terminal-tab-title';
 import { trackCommandLine } from '@dockflow/plugin-terminal/functions/track-command-line';
+import { unescapeOsc633Command } from '@dockflow/plugin-terminal/functions/unescape-osc633-command';
+import { cwdBasename } from '../../../packages/lib/src/terminal-sessions/cwd-basename';
 import { parseTerminalEnvParam } from '../../../packages/server/src/parse-terminal-env-param';
 import { resolveTerminalCwd } from '../../../packages/server/src/resolve-terminal-cwd';
 

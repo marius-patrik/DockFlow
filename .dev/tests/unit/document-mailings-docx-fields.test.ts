@@ -10,7 +10,7 @@ import {
   templateToDocxFieldMarkers,
   templateToMailMergeFields,
   unknownMergeFieldNames,
-} from '../../../packages/client/src/lib/document/mailings-docx-fields';
+} from '@dockflow/plugin-document/functions/mailings-docx-fields';
 
 const parseOk = (instruction: string): MailMergeField => {
   const result = parseMailMergeFieldInstruction(instruction);

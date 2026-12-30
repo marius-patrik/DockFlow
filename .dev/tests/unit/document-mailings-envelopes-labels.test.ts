@@ -7,7 +7,7 @@ import {
   normalizeEnvelopeOptions,
   normalizeLabelOptions,
   returnAddressFromUserInfo,
-} from '../../../packages/client/src/lib/document/mailings-envelopes-labels';
+} from '@dockflow/plugin-document/functions/mailings-envelopes-labels';
 
 const userInfo = {
   name: 'Patrik Marius',

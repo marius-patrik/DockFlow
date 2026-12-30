@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
+import { alignShapes } from '../../../packages/client/src/lib/align-shapes';
+import { distributeShapes } from '../../../packages/client/src/lib/distribute-shapes';
+import { fillCss } from '../../../packages/client/src/lib/fill-css';
+import { groupMemberIds } from '../../../packages/client/src/lib/group-member-ids';
+import { groupShapes } from '../../../packages/client/src/lib/group-shapes';
+import { makeGalleryShape } from '../../../packages/client/src/lib/make-gallery-shape';
+import { moveShapeInZOrder } from '../../../packages/client/src/lib/move-shape-in-z-order';
+import { pushRecentShape } from '../../../packages/client/src/lib/push-recent-shape';
+import { quickStylePatch } from '../../../packages/client/src/lib/quick-style-patch';
+import { rotateShapes } from '../../../packages/client/src/lib/rotate-shapes';
+import { searchShapeGallery } from '../../../packages/client/src/lib/search-shape-gallery';
+import { selectionPaneRows } from '../../../packages/client/src/lib/selection-pane-rows';
+import { shapeEffectCss } from '../../../packages/client/src/lib/shape-effect-css';
+import { ungroupShapes } from '../../../packages/client/src/lib/ungroup-shapes';
 import {
-  alignShapes,
-  distributeShapes,
-  fillCss,
-  groupMemberIds,
-  groupShapes,
-  makeGalleryShape,
-  moveShapeInZOrder,
-  pushRecentShape,
   QUICK_STYLES,
-  quickStylePatch,
-  rotateShapes,
   SHAPE_CATEGORIES,
   SHAPE_GALLERY,
-  searchShapeGallery,
-  selectionPaneRows,
-  shapeEffectCss,
-  ungroupShapes,
 } from '../../../plugins/slide/functions/slide-drawing';
 import { makeSlideShape, slideDeckSchema } from '../../../plugins/slide/functions/slide-model';
 

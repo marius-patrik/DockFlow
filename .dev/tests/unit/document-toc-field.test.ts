@@ -13,7 +13,7 @@ import {
   tocFieldIssues,
   tocOptionsFromField,
   tocStyleLevel,
-} from '../../../packages/client/src/lib/document/toc-field';
+} from '@dockflow/plugin-document/functions/toc-field';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string, attrs = {}): TiptapNode => ({

@@ -28,6 +28,7 @@
  */
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
 import { parseReleaseTag } from './parse-release-tag';
 import { releaseVersionFromCommitCount } from './release-version-from-commit-count';
 import { stampVersionManifests } from './stamp-version-manifests';
@@ -66,7 +67,11 @@ export function releaseVersionFromCommitCount(
         'increment major/minor so the remainder drops',
     );
   }
-  return { commitCount, version, tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}` };
+  return {
+    commitCount,
+    version,
+    tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}`,
+  };
 }
 
 export function parseReleaseTag(tag: string): number | null {

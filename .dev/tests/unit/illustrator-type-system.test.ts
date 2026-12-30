@@ -1,37 +1,37 @@
 import { describe, expect, test } from 'bun:test';
-import { bindTextVariables } from '../../../packages/client/src/lib/illustrator/bind-text-variables';
-import { composeParagraph } from '../../../packages/client/src/lib/illustrator/compose-paragraph';
-import { defaultHyphenationOptions } from '../../../packages/client/src/lib/illustrator/default-hyphenation-options';
-import { defaultJustificationOptions } from '../../../packages/client/src/lib/illustrator/default-justification-options';
-import { defaultKeepOptions } from '../../../packages/client/src/lib/illustrator/default-keep-options';
-import { defaultTypeAreaOptions } from '../../../packages/client/src/lib/illustrator/default-type-area-options';
-import { expandTabs } from '../../../packages/client/src/lib/illustrator/expand-tabs';
-import { findFontNodes } from '../../../packages/client/src/lib/illustrator/find-font-nodes';
-import { firstBaselineOffset } from '../../../packages/client/src/lib/illustrator/first-baseline-offset';
-import { fitHeadlineSize } from '../../../packages/client/src/lib/illustrator/fit-headline-size';
-import { fontStatus } from '../../../packages/client/src/lib/illustrator/font-status';
-import { justificationStretch } from '../../../packages/client/src/lib/illustrator/justification-stretch';
-import { keepPushCount } from '../../../packages/client/src/lib/illustrator/keep-push-count';
-import { layoutAreaInPath } from '../../../packages/client/src/lib/illustrator/layout-area-in-path';
+import { bindTextVariables } from '@dockflow/plugin-vector/functions/illustrator/bind-text-variables';
+import { composeParagraph } from '@dockflow/plugin-vector/functions/illustrator/compose-paragraph';
+import { defaultHyphenationOptions } from '@dockflow/plugin-vector/functions/illustrator/default-hyphenation-options';
+import { defaultJustificationOptions } from '@dockflow/plugin-vector/functions/illustrator/default-justification-options';
+import { defaultKeepOptions } from '@dockflow/plugin-vector/functions/illustrator/default-keep-options';
+import { defaultTypeAreaOptions } from '@dockflow/plugin-vector/functions/illustrator/default-type-area-options';
+import { expandTabs } from '@dockflow/plugin-vector/functions/illustrator/expand-tabs';
+import { findFontNodes } from '@dockflow/plugin-vector/functions/illustrator/find-font-nodes';
+import { firstBaselineOffset } from '@dockflow/plugin-vector/functions/illustrator/first-baseline-offset';
+import { fitHeadlineSize } from '@dockflow/plugin-vector/functions/illustrator/fit-headline-size';
+import { fontStatus } from '@dockflow/plugin-vector/functions/illustrator/font-status';
+import { justificationStretch } from '@dockflow/plugin-vector/functions/illustrator/justification-stretch';
+import { keepPushCount } from '@dockflow/plugin-vector/functions/illustrator/keep-push-count';
+import { layoutAreaInPath } from '@dockflow/plugin-vector/functions/illustrator/layout-area-in-path';
 import {
   createDocument,
   type Subpath,
   type TextNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { namedInstances } from '../../../packages/client/src/lib/illustrator/named-instances';
-import { nextStyleChain } from '../../../packages/client/src/lib/illustrator/next-style-chain';
-import { opticalMarginOffset } from '../../../packages/client/src/lib/illustrator/optical-margin-offset';
-import { redefineCharacterStyle } from '../../../packages/client/src/lib/illustrator/redefine-character-style';
-import { scanlineSpans } from '../../../packages/client/src/lib/illustrator/scanline-spans';
-import { selectionRange } from '../../../packages/client/src/lib/illustrator/selection-range';
-import { setTouchTypeChar } from '../../../packages/client/src/lib/illustrator/set-touch-type-char';
-import { spellcheck } from '../../../packages/client/src/lib/illustrator/spellcheck';
-import { threadPorts } from '../../../packages/client/src/lib/illustrator/thread-ports';
-import { typeAreaCells } from '../../../packages/client/src/lib/illustrator/type-area-cells';
-import { STYLISTIC_SETS } from '../../../packages/client/src/lib/illustrator/type-system';
-import { replaceFont } from '../../../packages/client/src/lib/illustrator/type-system-replace-font';
-import { verticalMetrics } from '../../../packages/client/src/lib/illustrator/vertical-metrics';
-import { wrapExclusionSpans } from '../../../packages/client/src/lib/illustrator/wrap-exclusion-spans';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { namedInstances } from '@dockflow/plugin-vector/functions/illustrator/named-instances';
+import { nextStyleChain } from '@dockflow/plugin-vector/functions/illustrator/next-style-chain';
+import { opticalMarginOffset } from '@dockflow/plugin-vector/functions/illustrator/optical-margin-offset';
+import { redefineCharacterStyle } from '@dockflow/plugin-vector/functions/illustrator/redefine-character-style';
+import { scanlineSpans } from '@dockflow/plugin-vector/functions/illustrator/scanline-spans';
+import { selectionRange } from '@dockflow/plugin-vector/functions/illustrator/selection-range';
+import { setTouchTypeChar } from '@dockflow/plugin-vector/functions/illustrator/set-touch-type-char';
+import { spellcheck } from '@dockflow/plugin-vector/functions/illustrator/spellcheck';
+import { threadPorts } from '@dockflow/plugin-vector/functions/illustrator/thread-ports';
+import { typeAreaCells } from '@dockflow/plugin-vector/functions/illustrator/type-area-cells';
+import { STYLISTIC_SETS } from '@dockflow/plugin-vector/functions/illustrator/type-system';
+import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/type-system-replace-font';
+import { verticalMetrics } from '@dockflow/plugin-vector/functions/illustrator/vertical-metrics';
+import { wrapExclusionSpans } from '@dockflow/plugin-vector/functions/illustrator/wrap-exclusion-spans';
 
 const measure = (t: string) => t.length * 10;
 const rect = (x: number, y: number, w: number, h: number): Subpath[] => [

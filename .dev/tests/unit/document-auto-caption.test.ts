@@ -7,8 +7,8 @@ import {
   planAutoCaption,
   resolveAutoCaptionRule,
   setAutoCaptionRule,
-} from '../../../packages/client/src/lib/document/auto-caption';
-import { collectCaptions } from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/auto-caption';
+import { collectCaptions } from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const para = (t: string): TiptapNode => ({

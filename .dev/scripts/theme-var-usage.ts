@@ -10,6 +10,7 @@
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 import { buildThemeVarUsage } from './build-theme-var-usage';
 import { renderThemeVarUsageParts } from './render-theme-var-usage-parts';
 

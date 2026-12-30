@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { applyMatrix } from '@dockflow/plugin-vector/functions/illustrator/apply-matrix';
 import {
   defaultRepeat,
   repeatTransforms,
 } from '../../../plugins/vector/functions/illustrator/containers';
 import type { RepeatSpec } from '../../../plugins/vector/functions/illustrator/model';
-import { applyMatrix } from '../../../plugins/vector/functions/illustrator/path-ops';
 import {
   dragRepeatHandle,
   hitTestRepeatHandle,

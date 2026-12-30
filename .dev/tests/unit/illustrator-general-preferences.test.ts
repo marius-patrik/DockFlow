@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import { resolveVectorCornerRadius } from '../../../plugins/vector/functions/illustrator/resolve-vector-corner-radius';
 import { resolveVectorToolTip } from '../../../plugins/vector/functions/illustrator/resolve-vector-tool-tip';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const prefs = (general: Partial<ReturnType<typeof defaultVectorPreferences>['general']>) => {
   const base = defaultVectorPreferences();

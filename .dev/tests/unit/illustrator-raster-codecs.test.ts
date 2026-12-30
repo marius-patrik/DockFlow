@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { decodeBmp } from '../../../packages/client/src/lib/illustrator/decode-bmp';
-import { decodeTga } from '../../../packages/client/src/lib/illustrator/decode-tga';
-import { detectFormat } from '../../../packages/client/src/lib/illustrator/detect-format';
-import { encodeBmp } from '../../../packages/client/src/lib/illustrator/encode-bmp';
-import { encodeTga } from '../../../packages/client/src/lib/illustrator/encode-tga';
-import { formatEntry } from '../../../packages/client/src/lib/illustrator/format-entry';
-import type { RasterImage } from '../../../packages/client/src/lib/illustrator/raster-codecs';
+import { decodeBmp } from '@dockflow/plugin-vector/functions/illustrator/decode-bmp';
+import { decodeTga } from '@dockflow/plugin-vector/functions/illustrator/decode-tga';
+import { detectFormat } from '@dockflow/plugin-vector/functions/illustrator/detect-format';
+import { encodeBmp } from '@dockflow/plugin-vector/functions/illustrator/encode-bmp';
+import { encodeTga } from '@dockflow/plugin-vector/functions/illustrator/encode-tga';
+import { formatEntry } from '@dockflow/plugin-vector/functions/illustrator/format-entry';
+import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
 
 const image: RasterImage = {
   width: 3,

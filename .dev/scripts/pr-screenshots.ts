@@ -37,6 +37,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { devScreenshotPrefix } from './dev-screenshot-prefix';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import { uploadCaptures } from './pr-screenshots-upload-captures';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
 export interface ScreenshotSurface {
   id: string;

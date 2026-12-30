@@ -18,8 +18,8 @@ import {
   conversations,
   musicTracks,
   workspaces,
-} from '../../packages/client/src/db/schema';
-import { searchChunks } from '../../packages/client/src/db/search-schema';
+} from '../../packages/server/src/db/schema';
+import { searchChunks } from '../../packages/server/src/db/search-schema';
 import { purgeTrashedNode } from '../../packages/server/src/purge-trashed-node';
 import { searchProjection } from '../../packages/server/src/search-projection';
 import { trashNode } from '../../packages/server/src/trash-node';

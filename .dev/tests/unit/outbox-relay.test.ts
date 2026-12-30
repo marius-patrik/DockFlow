@@ -1,15 +1,21 @@
-import { describe, expect, test } from 'bun:test';
-import { getTableConfig, PgDialect } from 'drizzle-orm/pg-core';
-import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
+import {
+  describe,
+  expect,
+  test,
+} from 'bun:test';
+import {
+  getTableConfig,
+  PgDialect,
+} from 'drizzle-orm/pg-core';
+import { claimableTopics } from '../../../packages/server/src/claimable-topics';
+import { consumersForTopic } from '../../../packages/server/src/consumers-for-topic';
+import { createDrizzleOutboxStore } from '../../../packages/server/src/create-drizzle-outbox-store';
+import { collectDbObservability, collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import {
   type OutboxEvent,
   outboxDeliveries,
   outboxEvents,
-} from '../../../packages/client/src/db/audit-schema';
-import { claimableTopics } from '../../../packages/server/src/claimable-topics';
-import { consumersForTopic } from '../../../packages/server/src/consumers-for-topic';
-import { createDrizzleOutboxStore } from '../../../packages/server/src/create-drizzle-outbox-store';
-import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
+} from '../../../packages/server/src/db/audit-schema';
 import { listOutboxAfter } from '../../../packages/server/src/list-outbox-after';
 import { outboxBackoffMs } from '../../../packages/server/src/outbox-backoff-ms';
 import { settingsCacheInvalidationConsumer } from '../../../packages/server/src/outbox-consumers';
@@ -21,7 +27,10 @@ import {
 } from '../../../packages/server/src/outbox-relay';
 import { resolveOutboxRelayConfig } from '../../../packages/server/src/resolve-outbox-relay-config';
 import { runOutboxRelayOnce } from '../../../packages/server/src/run-outbox-relay-once';
-import { settingsCache, settingsCacheKey } from '../../../packages/server/src/settings-cache';
+import {
+  settingsCache,
+  settingsCacheKey,
+} from '../../../packages/server/src/settings-cache';
 import { startOutboxRelay } from '../../../packages/server/src/start-outbox-relay';
 import { validateOutboxConsumers } from '../../../packages/server/src/validate-outbox-consumers';
 

@@ -1,8 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  pressPullCatalogue,
-  resolvePressPull,
-} from '../../../packages/client/src/lib/cad/press-pull';
+import { pressPullCatalogue, resolvePressPull } from '@dockflow/plugin-cad/functions/press-pull';
 
 describe('cad press-pull direct edit (row 39)', () => {
   test('catalogue lists targets and the hole drag rule', () => {

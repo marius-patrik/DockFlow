@@ -3,13 +3,9 @@ import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
-import {
-  classifyCompare,
-  countOnlineRunners,
-  hasSymlink,
-  isDocsOnly,
-} from '../../scripts/ci-changes';
+import { classifyCompare, hasSymlink, isDocsOnly } from '../../scripts/ci-changes';
 import { HOSTED_RUNNER, POOL_RUNNER, poolRunner } from '../../scripts/ci-runner-allocator';
+import { countOnlineRunners } from '../../scripts/count-online-runners';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,

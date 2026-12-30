@@ -10,7 +10,7 @@ import {
   renderS3VersioningConfig,
 } from '../../../packages/server/src/blob-recovery';
 import { evaluateDbAlerts } from '../../../packages/server/src/database/evaluate-db-alerts';
-import { resolvePitrConfig } from '../../scripts/pitr-core';
+
 import {
   buildDrillStatus,
   evaluateArchiveHealth,
@@ -22,6 +22,7 @@ import {
   resolveRecoveryPolicy,
   writeDrillStatus,
 } from '../../scripts/recovery-core';
+import { resolvePitrConfig } from '../../scripts/resolve-pitr-config';
 
 const config = resolvePitrConfig({ DOCKFLOW_PITR_DIR: '/var/backups/dockflow-pitr' });
 
