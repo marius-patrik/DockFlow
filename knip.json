@@ -323,7 +323,8 @@
     "@types/matter-js",
     "@types/three",
     "tw-animate-css",
-    "clipper2-wasm"
+    "clipper2-wasm",
+    "@napi-rs/canvas"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreBinaries": ["useradd"]
