@@ -5,7 +5,15 @@ import { Tip } from '@/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { bindingFor } from '@/lib/binding-for';
+import { bindingFromEvent } from '@/lib/binding-from-event';
 import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
+import { conflictsFor } from '@/lib/conflicts-for';
+import { formatBinding } from '@/lib/format-binding';
+import { getBindingOverrides } from '@/lib/get-binding-overrides';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { getWhenClauseOverrides } from '@/lib/get-when-clause-overrides';
+import { isOverridden } from '@/lib/is-overridden';
 import {
   advanceChordCapture,
   type ChordCaptureState,
@@ -16,25 +24,16 @@ import {
   resolveBindingConflict,
 } from '@/lib/keybinding-conflict/resolve-binding-conflict';
 import { parseWhenClause } from '@/lib/keybinding-when/parse-when-clause';
-import {
-  bindingFor,
-  bindingFromEvent,
-  conflictsFor,
-  formatBinding,
-  getBindingOverrides,
-  getWhenClauseOverrides,
-  isOverridden,
-  listCommands,
-  setKeybindingCapture,
-  useKeybindingsVersion,
-  whenClauseFor,
-} from '@/lib/keybindings';
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
+import { listCommands } from '@/lib/list-commands';
+import { setKeybindingCapture } from '@/lib/set-keybinding-capture';
 import {
   parseKeybindingOverrides,
   parseKeybindingWhenClauses,
   parseProfileState,
 } from '@/lib/theme-stack';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { whenClauseFor } from '@/lib/when-clause-for';
 
 export const KeybindingsEditor = memo(function KeybindingsEditor() {
   const version = useKeybindingsVersion();

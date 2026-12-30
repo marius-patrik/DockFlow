@@ -1,7 +1,8 @@
 import { Settings } from '@/components/AnimatedIcon';
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { bindingLabel } from '@/lib/binding-label';
 import { openPanel } from '@/lib/layout';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 import { useSettingsElementPlaced } from './SettingsButton-use-settings-element-placed';
 import { useSettingsButtonLocation } from './use-settings-button-location';
 

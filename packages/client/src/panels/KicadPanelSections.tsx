@@ -14,7 +14,7 @@ import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { VerificationPanel } from '@/components/kicad/VerificationPanel';
 import { editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { newUuid } from '@/lib/kicad/schematic';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 import { KicadSchematicSection } from './KicadSchematicSection';
 

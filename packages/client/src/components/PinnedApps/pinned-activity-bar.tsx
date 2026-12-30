@@ -5,7 +5,7 @@ import { partitionRailOverflow } from '@/lib/dock-rail/partition-rail-overflow';
 import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
 import { isPinnedActivityBarSide } from '@/lib/is-pinned-activity-bar-side';
 import { openPanel, type PanelId } from '@/lib/layout';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { computedPx } from './computed-px';
 import { ExtraButton } from './extra-button';
 import { PinnedAppButton } from './pinned-app-button';

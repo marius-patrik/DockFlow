@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/select';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {

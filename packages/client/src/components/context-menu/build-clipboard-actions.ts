@@ -1,7 +1,8 @@
 import { ClipboardList, ClipboardPaste, Scissors, TextSelect } from 'lucide-react';
 import { Copy } from '@/components/AnimatedIcon';
+import { bindingLabel } from '@/lib/binding-label';
 import { openClipboardManager } from '@/lib/clipboard';
-import { bindingLabel, formatBinding } from '@/lib/keybindings';
+import { formatBinding } from '@/lib/format-binding';
 import type { ToolbarAction } from '@/lib/toolbar';
 import type { ClipboardEnablement } from './clipboard-actions';
 

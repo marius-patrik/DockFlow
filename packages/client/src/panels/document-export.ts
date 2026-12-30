@@ -27,8 +27,8 @@ import type { FidelityFeature } from '@/lib/document/file-formats';
 import { scanDocumentFeatures } from '@/lib/document/scan-document-features';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
-import { useSetting } from '@/lib/settings';
 import type { useTRPCClient } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 import type { SourceMode } from './DocumentPanel';
 
 interface UseDocumentExportOptions {

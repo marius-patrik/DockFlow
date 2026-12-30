@@ -6,7 +6,8 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { diagramsKeysetPage } from './diagrams-keyset-page';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 const MAX_CODE_BYTES = 512 * 1024;
 

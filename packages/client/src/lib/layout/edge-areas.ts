@@ -2,7 +2,8 @@
  * Secondary edge areas (panel + sidebar tab area): area definitions, open-target resolution, dock-area state helpers. Split from layout.ts; public API re-exported there.
  */
 
-import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
+import { loadLocalSettings } from '@/lib/settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { type SecondaryPanelLocation, useAppStore } from '@/store/app-store';
 import { clampEdgeSize } from './clamp-edge-size';
 import type { EdgeAreaId } from './core';

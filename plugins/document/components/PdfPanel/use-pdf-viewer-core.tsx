@@ -19,10 +19,10 @@ import { useSession } from '@/lib/auth-client';
 import { base64ToBytes } from '@/lib/base64-to-bytes';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { focusOmnibar } from '@/lib/focus-omnibar';
 import { loadAnnotationMirror } from '@/lib/load-annotation-mirror';
 import { loadOutline } from '@/lib/load-outline';
 import { loadPdfDocument } from '@/lib/load-pdf-document';
-import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import { pageSize } from '@/lib/page-size';
 import type { PdfAnnotation, PdfRect, PdfSource } from '@/lib/pdf';
 import type { PDFDocumentProxy, PdfOutlineItem, PdfSearchMatch } from '@/lib/pdf-engine';
@@ -31,8 +31,9 @@ import { pdfSourceTitle } from '@/lib/pdf-source-title';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { saveAnnotationMirror } from '@/lib/save-annotation-mirror';
 import { searchPdf } from '@/lib/search-pdf';
-import { useSetting } from '@/lib/settings';
 import { type AppClient, useTRPCClient } from '@/lib/trpc';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

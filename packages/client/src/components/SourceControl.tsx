@@ -55,13 +55,14 @@ import { useContextActions } from '@/lib/use-context-actions';
 export { consumePendingGitDiff } from '@/lib/consume-pending-git-diff';
 export { GIT_DIFF_EVENT, type GitDiffSelection } from '@/lib/git-diff-request';
 
-import { FileTypeIcon } from '@/lib/file-icons';
-import { useKeyCommand } from '@/lib/keybindings';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
+import { FileTypeIcon } from '@/lib/file-type-icon';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { useKeyCommand } from '@/lib/use-key-command';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 import { useAppStore } from '@/store/app-store';
 
 type ChangeKind = 'staged' | 'unstaged' | 'untracked';

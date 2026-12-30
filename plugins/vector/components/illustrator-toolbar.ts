@@ -5,7 +5,7 @@ import { expandAppearance } from '@/lib/illustrator/evaluate';
 import { makeClippingMask } from '@/lib/illustrator/make-clipping-mask';
 import { makeOpacityMask } from '@/lib/illustrator/make-opacity-mask';
 import { releaseClippingMask } from '@/lib/illustrator/release-clipping-mask';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { useIllustratorFileOps } from './illustrator-file-ops';
 import { TOOLS } from './illustrator-state';
 

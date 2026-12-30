@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
 import type { BrowserTabState } from '@/lib/browser-engine';
 import { displayUrl, hostnameOf } from '@/lib/browser-url';
+import { focusOmnibar } from '@/lib/focus-omnibar';
 import { personalityDay } from '@/lib/microcopy/personality-day';
 import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
-import { focusOmnibar } from '@/lib/omnibar';
 
 /** New-tab page: omnibar focus prompt, bookmarks, recent history, session restore. */
 

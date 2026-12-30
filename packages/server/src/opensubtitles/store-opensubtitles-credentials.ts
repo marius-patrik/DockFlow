@@ -5,7 +5,7 @@ import { serviceKeyHint } from '@dockflow/client/lib/service-keys/service-key-hi
 import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
 import { and, eq } from 'drizzle-orm';
 import { encryptPassword } from '../db-drivers';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 /**
  * Persist the account's OpenSubtitles credentials as its Keychain

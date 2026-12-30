@@ -1,7 +1,8 @@
 /**
  * Desktop window manager: window list, tiling, focus policy/history, window modes, float/snap/stacking. Split from layout.ts.
  */
-import { getSettingsValues, subscribeSettings } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { subscribeSettings } from '@/lib/subscribe-settings';
 import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
 import type { WindowMode, WindowRect } from '@/lib/window-manager/window-types';
 import { applyTilingLayout } from './apply-tiling-layout';

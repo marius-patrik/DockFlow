@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
 import { extractProfileBase } from '../../../packages/client/src/lib/settings-history/extract-profile-base';
 import { loadSettingsHistory } from '../../../packages/client/src/lib/settings-history/load-settings-history';
 import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/parse-settings-history';

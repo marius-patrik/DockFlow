@@ -1,5 +1,5 @@
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { computedThemeVar } from '@/lib/theme';
 import { findMinimizeTarget } from './find-minimize-target';
 import { minimizeKeyframes } from './minimize-keyframes';
 import { parseMotionDurationMs } from './parse-motion-duration-ms';

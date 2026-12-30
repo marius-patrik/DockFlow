@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,

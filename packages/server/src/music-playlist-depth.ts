@@ -21,7 +21,8 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { resolvedPlaylistTrackIds } from './music/resolved-playlist-track-ids';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Playlist depth procedures (slice 37,

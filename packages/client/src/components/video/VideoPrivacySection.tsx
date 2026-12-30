@@ -10,8 +10,9 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { parentalPinErrors } from '@/lib/parental-pin-errors';
 import { redactStreamUrl } from '@/lib/redact-stream-url';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
 
 /**

@@ -1,4 +1,5 @@
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { computeTilingRects } from '@/lib/window-manager/compute-tiling-rects';
 import { tilingSplitTree } from '@/lib/window-manager/tiling-split-tree';
 import type { TilingLayoutId } from '@/lib/window-manager/window-types';

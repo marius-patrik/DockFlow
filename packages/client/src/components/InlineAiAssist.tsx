@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { InlineAiAssistAction } from '@/lib/inline-ai-assist/inline-ai-assist-types';
 import { wordDiff } from '@/lib/inline-ai-assist/word-diff';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 
 const ACTIONS: Array<{ action: InlineAiAssistAction; labelKey: string }> = [
   { action: 'improve', labelKey: 'inlineAssistImprove' },

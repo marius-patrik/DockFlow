@@ -12,9 +12,9 @@ import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { extractGitHubRouteFromText } from '@/lib/extract-git-hub-route-from-text';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 
 export function GitHubPanel() {
   const { t } = useTranslation();

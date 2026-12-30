@@ -7,9 +7,7 @@ import { Button } from '@/components/ui/button';
 import { openBrowserTab } from '@/lib/browser-engine/open-browser-tab';
 import { cycleMruIndex } from '@/lib/cycle-mru-index';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
-import { useKeyCommand } from '@/lib/keybindings';
 import { activatePanelById, openPanel, panelTitle, pathFromPanelId } from '@/lib/layout';
-import { useSetting } from '@/lib/settings';
 import { buildSwitcherEntries, type SwitcherEntry } from '@/lib/switcher/build-switcher-entries';
 import { loadRecentEntities } from '@/lib/switcher/load-recent-entities';
 import { loadSwitcherFavourites } from '@/lib/switcher/load-switcher-favourites';
@@ -17,6 +15,8 @@ import { orderSwitcherCandidates } from '@/lib/switcher/order-switcher-candidate
 import { resolveSwitcherRecentLimit } from '@/lib/switcher/resolve-switcher-recent-limit';
 import { saveSwitcherFavourites } from '@/lib/switcher/save-switcher-favourites';
 import { toggleSwitcherFavourite } from '@/lib/switcher/toggle-switcher-favourite';
+import { useKeyCommand } from '@/lib/use-key-command';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

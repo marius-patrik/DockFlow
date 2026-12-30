@@ -1,4 +1,4 @@
-import { updateSettingsValues } from '@/lib/settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 export function setPinnedPanels(next: string[]) {
   updateSettingsValues({ 'general.pinnedPanels': next });

@@ -77,7 +77,8 @@ import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Illustrator editor server (.agents/notes/plans/illustrator-editor.md): document

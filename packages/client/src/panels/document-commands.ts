@@ -12,8 +12,8 @@ import {
   registerDocumentCommandHandler,
   runDocumentCommand,
 } from '@/lib/document';
-import { useKeyCommand } from '@/lib/keybindings';
-import { focusOmnibar } from '@/lib/omnibar';
+import { focusOmnibar } from '@/lib/focus-omnibar';
+import { useKeyCommand } from '@/lib/use-key-command';
 
 interface UseDocumentCommandsOptions {
   panelId: string;

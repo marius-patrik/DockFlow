@@ -36,7 +36,6 @@ import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { runDocumentCommand } from '@/lib/document';
-import { useKeyCommand } from '@/lib/keybindings';
 import {
   OPEN_PDF_EVENT,
   PDF_HIGHLIGHT_COLORS,
@@ -45,7 +44,8 @@ import {
 } from '@/lib/pdf';
 import { registerPdfCommandHandler } from '@/lib/register-pdf-command-handler';
 import { runPdfCommand } from '@/lib/run-pdf-command';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { useKeyCommand } from '@/lib/use-key-command';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {

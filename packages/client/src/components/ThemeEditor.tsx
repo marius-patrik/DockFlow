@@ -20,14 +20,10 @@ import { toast } from '@/components/ui/toast';
 import { checkContrast } from '@/lib/contrast/check-contrast';
 import { fixContrast } from '@/lib/contrast/fix-contrast';
 import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
-import {
-  parseThemeOverrides,
-  type ThemeOverrides,
-  type ThemeVariable,
-  themeValue,
-} from '@/lib/theme';
+import { parseThemeOverrides } from '@/lib/parse-theme-overrides';
+import type { ThemeOverrides, ThemeVariable } from '@/lib/theme';
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@/lib/theme-registry';
+import { themeValue } from '@/lib/theme-value';
 import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
 import { emptyThemeEditHistory } from '@/lib/theme-var-editor/empty-theme-edit-history';
 import { recordThemeEdit } from '@/lib/theme-var-editor/record-theme-edit';
@@ -36,6 +32,8 @@ import { referencedBy } from '@/lib/theme-var-editor/referenced-by';
 import type { ThemeEditHistory } from '@/lib/theme-var-editor/theme-edit-history';
 import { undoThemeEdit } from '@/lib/theme-var-editor/undo-theme-edit';
 import { THEME_VAR_USAGE } from '@/lib/theme-var-usage-data';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 // Grouped once at module load instead of filtering all variables per group

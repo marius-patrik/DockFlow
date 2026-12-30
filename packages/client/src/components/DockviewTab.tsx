@@ -10,13 +10,14 @@ import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
-import { FileTypeIcon } from '@/lib/file-icons';
+import { FileTypeIcon } from '@/lib/file-type-icon';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
 import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
 import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
+import { shouldCloseOnMiddleClick } from '@/lib/should-close-on-middle-click';
+import { useSetting } from '@/lib/use-setting';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import { useAppStore } from '@/store/app-store';
 

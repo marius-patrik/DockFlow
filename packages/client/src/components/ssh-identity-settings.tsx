@@ -8,9 +8,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 
 /**

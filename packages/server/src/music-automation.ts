@@ -20,8 +20,9 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { listMusicDevices } from './list-music-devices';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
 import { queueMusicDeviceCommand } from './queue-music-device-command';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 23: MCP & automation (.agents/notes/requirements/music-mcp-automation.md).

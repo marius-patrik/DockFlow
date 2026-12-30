@@ -12,13 +12,13 @@ import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
 import { isStatusItemVisible } from '@/lib/is-status-item-visible';
 import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
-import { useSetting } from '@/lib/settings';
 import {
   SHELL_ELEMENT_MAP,
   SHELL_REGIONS,
   type ShellElementInstance,
   type ShellRegionId,
 } from '@/lib/shell-layout';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import { COLLAPSED_VISIBLE, REGION_PREFIX } from './ShellLayout';
 import { instanceStyle } from './ShellLayout-instance-style';

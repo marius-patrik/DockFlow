@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Search } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { openGlobalPalette } from '@/lib/omnibar';
+import { openGlobalPalette } from '@/lib/open-global-palette';
 import { isShellElementPlaced } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
 import { ActivityBarOmnibarField } from './Omnibar-activity-bar-omnibar-field';

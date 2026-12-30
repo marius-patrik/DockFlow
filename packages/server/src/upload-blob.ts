@@ -1,7 +1,6 @@
 import { blobs, fileVersions, nodes, workspaceMembers } from '@dockflow/client/db/schema';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { assertWithinQuota } from './assert-within-quota';
-import { writeAuditAndOutbox } from './audit-outbox';
 import type { BlobStore } from './blob-store';
 import {
   BlobUploadError,
@@ -11,6 +10,7 @@ import {
 } from './blob-upload';
 import { lockBlobSha } from './blob-upload-lock-blob-sha';
 import { sha256Hex } from './sha256-hex';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 export async function uploadBlob(
   db: Db,

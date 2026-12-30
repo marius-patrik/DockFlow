@@ -10,8 +10,9 @@ import {
   type PinnedDockAlign,
   type PinnedDockPosition,
 } from '@/lib/pinned-placement';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useContextActions } from '@/lib/use-context-actions';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import { setPinnedPanels } from './set-pinned-panels';
 import { useDockSettings } from './use-dock-settings';

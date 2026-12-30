@@ -2,7 +2,7 @@ import { blenderScenes } from '@dockflow/client/db/schema';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { requireDb } from './require-db';
 import { toClient } from './to-client';
 
 export async function saveDocument(userId: string, id: number, document: BlenderSceneDocument) {

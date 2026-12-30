@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 import { type CSSProperties, createElement, type ReactNode, useMemo } from 'react';
-import { iconSizeTokenClass } from '@/lib/icon-size-token';
+import { iconSizeTokenClass } from '@/lib/icon-size-token-class';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
 
 /**

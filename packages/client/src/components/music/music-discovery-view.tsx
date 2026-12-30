@@ -12,8 +12,8 @@ import { orderHomeSections } from '@/lib/order-home-sections';
 import { parseRecentSearches } from '@/lib/parse-recent-searches';
 import { pushRecentSearch } from '@/lib/push-recent-search';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Music slice 15: Discover view — instant typo-tolerant global search

@@ -20,7 +20,8 @@ import { PLAYLIST_SORT_KEYS, type PlaylistRow } from '@dockflow/client/lib/video
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /** Video slice 13 (parity §11 + §14): playlist table operations
  * (add/remove/clear/duplicate entries, drag-reorder persistence,

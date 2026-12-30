@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useSidebar } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
+import { bindingLabel } from '@/lib/binding-label';
 import {
   type ClipboardContextProvider,
   editableOf,
@@ -48,8 +49,9 @@ import { contextGroupOrder } from '@/lib/context-group-order';
 import type { ContextTarget, MenuContext } from '@/lib/context-target';
 import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
+import { getToolbarContributions } from '@/lib/get-toolbar-contributions';
+import { groupContextActions } from '@/lib/group-context-actions';
 import { hasContextProducer } from '@/lib/has-context-producer';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { PANEL_IDS, splitPanelById } from '@/lib/layout';
 import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
 import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
@@ -57,8 +59,10 @@ import { resolveContextActions } from '@/lib/resolve-context-actions';
 import { resolveContextMenuSections } from '@/lib/resolve-context-menu-sections';
 import { resolveContextTarget } from '@/lib/resolve-context-target';
 import { sendTargetToComposer } from '@/lib/send-target-to-composer';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
-import { getToolbarContributions, groupContextActions, type ToolbarAction } from '@/lib/toolbar';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { runCommandById } from '@/lib/keybindings';
 import { openPanel, type PanelId } from '@/lib/layout';
-import { runActiveToolbarAction } from '@/lib/toolbar';
+import { runActiveToolbarAction } from '@/lib/run-active-toolbar-action';
+import { runCommandById } from '@/lib/run-command-by-id';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**

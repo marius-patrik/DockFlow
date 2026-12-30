@@ -35,20 +35,15 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { addShellElement } from '@/lib/add-shell-element';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { formatProbeValue } from '@/lib/geometry-probe/format-probe-value';
 import { summariseMeasurements } from '@/lib/geometry-probe/summarise-measurements';
-import {
-  matchesSearch,
-  SHELL_STYLE_DESCRIPTORS,
-  TAB_BAR_SELECTION_ID,
-} from '@dockflow/lib/layout-edit-forms';
-import { type SettingField, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
-import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
-import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
-import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
-import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
-import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { SHELL_STYLE_DESCRIPTORS, TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
+import { matchesSearch } from '@/lib/matches-search';
+import { removeShellElementInstance } from '@/lib/remove-shell-element-instance';
+import type { SettingField } from '@/lib/settings';
+import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
   createShellInstance,
   findShellInstance,
@@ -59,22 +54,12 @@ import {
   type ShellElementInstance,
   type ShellRegionId,
   withShellRegionVisible,
-} from '@dockflow/lib/shell-layout';
-import {
-  addShellElement,
-  removeShellElementInstance,
-  updateShellInstance,
-} from '@dockflow/lib/shell-layout-actions';
-import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { DeclarativeLayoutEditor } from './declarative-layout/DeclarativeLayoutEditor';
-import {
-  AllSettingsForm,
-  GeneratedSettingField,
-  TabBarInspector,
-  ThemeVariablesForm,
-} from './shell-edit-generated-forms';
+} from '@/lib/shell-layout';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { updateShellInstance } from '@/lib/update-shell-instance';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { useAppStore } from '@/store/app-store';
 
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);

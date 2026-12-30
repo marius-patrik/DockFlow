@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   type ImportedBookmark,
   parseBrowserBookmarks,
@@ -14,7 +15,6 @@ import {
 } from '@/lib/import-migrate/parse-vscode-settings';
 import { planBookmarkImport } from '@/lib/import-migrate/plan-bookmark-import';
 import { serializeVscodeSettings } from '@/lib/import-migrate/serialize-vscode-settings';
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
 import {
   type ProfileFolder,
   parseProfileFolder,
@@ -22,6 +22,7 @@ import {
   profileFromFiles,
 } from '@/lib/theme-stack';
 import { useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /**
  * UX §1 import/migrate (contract .agents/notes/plans/import-migrate.md):

@@ -5,7 +5,9 @@ import { isValidEmail } from '@dockflow/client/lib/is-valid-email';
 import { parseSshPublicKey } from '@dockflow/client/lib/parse-ssh-public-key';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
+import { getStoredGitHubConnection } from './github-auth';
 import { protectedProcedure } from './procedure';
+import { providerAccessToken } from './provider-access-token';
 
 /**
  * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1;

@@ -8,7 +8,7 @@ import { exportLanguagePack } from '@/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
 import { installLanguagePack } from '@/lib/language-pack/install-language-pack';
 import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { useChangeLanguage } from './LanguageMenu-use-change-language';
 
 /** Community translation flow (UX §19): report a string or contribute. */

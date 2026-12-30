@@ -65,17 +65,13 @@ import { nodesRouter } from './nodes';
 import { pdfRouter } from './pdf';
 import { pluginsRouter } from './plugin-scope';
 import { presentationsRouter } from './presentations';
-import {
-  protectedProcedure,
-  providerAccessToken,
-  providerFetch,
-  publicProcedure,
-  requireDb,
-  t,
-} from './procedure';
+import { protectedProcedure, publicProcedure, t } from './procedure';
 import { profilesRouter } from './profiles';
+import { providerAccessToken } from './provider-access-token';
+import { providerFetch } from './provider-fetch';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
+import { requireDb } from './require-db';
 import { resolveHealth } from './resolve-health';
 import { searchRouter } from './search-router';
 import { settingsRouter } from './settings';

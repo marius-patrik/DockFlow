@@ -13,6 +13,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   createVault,
   decryptItemPayload,
@@ -37,8 +38,8 @@ import {
 } from '@/lib/keychain-types';
 import { type ImportedItem, useKeychainSearch, useVaultStore } from '@/lib/keychain-vault';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
-import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 
 export function useKeychainPanel() {
   const { t } = useTranslation();

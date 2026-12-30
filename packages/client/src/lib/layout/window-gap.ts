@@ -1,4 +1,4 @@
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 
 export function windowGap(): number {
   const value = getSettingsValues()['general.windowGap'];

@@ -29,8 +29,8 @@ import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { clearPendingInviteToken } from '@/lib/invite-link/clear-pending-invite-token';
 import { pendingInviteToken } from '@/lib/invite-link/pending-invite-token';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import {
   PasswordStrengthMeter,

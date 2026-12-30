@@ -5,8 +5,8 @@ import { EDITOR_ENCODINGS, EDITOR_LANGUAGES, type EditorEncoding } from '@/lib/e
 import { encodingLabel } from '@/lib/encoding-label';
 import { indentationLabel } from '@/lib/indentation-label';
 import { languageDisplayName } from '@/lib/language-display-name';
-import { updateSettingsValues } from '@/lib/settings';
 import type { ToolbarStatusItem } from '@/lib/toolbar';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /**
  * Editor status-bar items with picker menus (VS Code parity slice 6):

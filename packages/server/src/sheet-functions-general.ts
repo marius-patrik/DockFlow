@@ -1,13 +1,16 @@
+import { confidenceHalfWidth } from './confidence-half-width';
 import { dateToExcelSerial } from './date-to-excel-serial';
 import { div0 } from './div0';
+import { etsStat } from './ets-stat';
 import { excelSerialToDate } from './excel-serial-to-date';
 import { fact } from './fact';
+import { forecastAt } from './forecast-at';
 import { gcd2 } from './gcd2';
 import { mean } from './mean';
 import { n } from './n';
 import { nums } from './nums';
 import { percentile } from './percentile';
-import { confidenceHalfWidth, etsStat, forecastAt, resolveFit } from './sheet-forecast';
+import { resolveFit } from './resolve-fit';
 import { FormulaError } from './sheet-formula-parser';
 import type { ExtendedFunctionArgs, FnValue } from './sheet-functions-shared';
 import { text } from './text';

@@ -9,7 +9,6 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { writeAuditAndOutbox } from './audit-outbox';
 import { canInviteAtRole } from './can-invite-at-role';
 import { ensureUserWorkspace } from './ensure-user-workspace';
 import { eraseWorkspaceData } from './erase-workspace-data';
@@ -23,8 +22,9 @@ import { mapDbError } from './map-db-error';
 import { nodePermissionCache } from './node-permissions';
 import type { WorkspaceTransferPlan } from './ownership-transfer';
 import { planWorkspaceOwnershipTransfer } from './plan-workspace-ownership-transfer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
 import { recordInviteSignupGrant } from './record-invite-signup-grant';
+import { requireDb } from './require-db';
 import { resolveNodeAccess } from './resolve-node-access';
 import { validateWorkspaceInviteInput } from './validate-workspace-invite-input';
 import { workspaceErasureRefusal } from './workspace-erasure-refusal';
@@ -35,6 +35,7 @@ import {
   validateWorkspaceInput,
   workspaceRoleAtLeast,
 } from './workspace-rls';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Workspaces + invites (TODO row 102 anyone programme, row 118

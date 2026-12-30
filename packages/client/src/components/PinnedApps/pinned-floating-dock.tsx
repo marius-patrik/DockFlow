@@ -5,7 +5,7 @@ import { partitionRailOverflow } from '@/lib/dock-rail/partition-rail-overflow';
 import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
 import { resolveDockSeparators } from '@/lib/dock-recents/resolve-dock-separators';
 import { openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
-import { useReducedMotion } from '@/lib/motion-preference';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { dockGeometry } from './dock-geometry';
 import { DockSeparator } from './dock-separator';
 import { ExtraButton } from './extra-button';

@@ -6,6 +6,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { bindingLabel } from '@/lib/binding-label';
 import {
   CAD_COMMANDS,
   CAD_SCRIPT_HELP,
@@ -15,8 +16,8 @@ import {
 import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
 import type { CadCustomisation, CadDesign, CadMousePreset, CadWorkspaceId } from '@/lib/cad-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useTRPC } from '@/lib/trpc';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 
 /**
  * Customisation sidebar section (Fusion parity §17): toolbar pins

@@ -29,8 +29,8 @@ import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '@/lib/
 import { templatePreviewBlocks } from '@/lib/document/template-preview-blocks';
 import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '@/lib/document/templates';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 /** Rendered mini preview of a template document for gallery cards. */

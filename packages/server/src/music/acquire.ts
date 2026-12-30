@@ -8,7 +8,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq, like } from 'drizzle-orm';
 import { classifyAcquisitionInput } from '../classify-acquisition-input';
 import { fetchUpstream } from '../fetch-upstream';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 import { aria2Path } from './aria2-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';

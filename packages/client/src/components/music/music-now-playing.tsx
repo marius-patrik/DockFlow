@@ -20,9 +20,9 @@ import { beatPulse } from '@/lib/beat-pulse';
 import { bestTextOn } from '@/lib/best-text-on';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { frameLevels } from '@/lib/frame-levels';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { isColourblindPalette } from '@/lib/is-colourblind-palette';
 import { lyricsOffsetKey } from '@/lib/lyrics-offset-key';
-import { useReducedMotion } from '@/lib/motion-preference';
 import {
   type ArtworkPalette,
   VISUALIZER_MODES,
@@ -40,7 +40,8 @@ import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { scrimOpacityForContrast } from '@/lib/scrim-opacity-for-contrast';
 import { seekBarModel } from '@/lib/seek-bar-model';
-import { getSettingsValues, useSetting } from '@/lib/settings';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
+import { useSetting } from '@/lib/use-setting';
 import { visualizerModeForDefault } from '@/lib/visualizer-mode-for-default';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { withLyricsOffset } from '@/lib/with-lyrics-offset';

@@ -6,8 +6,8 @@ import { dockPreviewCaption } from '@/lib/dock-preview/dock-preview-caption';
 import type { DockPreviewModel } from '@/lib/dock-preview/dock-preview-types';
 import { resolveDockPreview } from '@/lib/dock-preview/resolve-dock-preview';
 import { PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
-import { useReducedMotion } from '@/lib/motion-preference';
-import { useSetting } from '@/lib/settings';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

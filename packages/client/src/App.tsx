@@ -37,20 +37,22 @@ import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { useLayoutSync } from '@/hooks/use-layout-sync';
 import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
-import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { currentAccountEpoch } from '@/lib/current-account-epoch';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
-import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
+import { isCurrentAccount } from '@/lib/is-current-account';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
 import { endpointFetch } from '@/lib/remote-servers/endpoint-fetch';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-endpoint-epoch';
+import { resolveEditModeRegion } from '@/lib/resolve-edit-mode-region';
+import { setCurrentAccount } from '@/lib/set-current-account';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
@@ -100,8 +102,10 @@ const KeychainShareRedeemHost = lazy(() =>
 );
 
 import type { AppRouter } from '@dockflow/server/trpc';
+import { applySettings } from '@/lib/apply-settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { handleKeybindingEvent } from '@/lib/handle-keybinding-event';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
-import { handleKeybindingEvent } from '@/lib/keybindings';
 import {
   applySecondaryEnabledSettings,
   applyTabBarPosition,
@@ -124,15 +128,11 @@ import {
   useDockAreaState,
 } from '@/lib/layout';
 import { PALETTE_OPEN_EVENT } from '@/lib/palette/palette-open-request';
-import { recordShellPanelActivation } from '@/lib/panel-history';
-import {
-  applySettings,
-  getSettingsValues,
-  loadLocalSettings,
-  subscribeSettings,
-  updateSettingsValues,
-  useSetting,
-} from '@/lib/settings';
+import { recordShellPanelActivation } from '@/lib/record-shell-panel-activation';
+import { reportSyncFailure } from '@/lib/report-sync-failure';
+import { reportSyncStart } from '@/lib/report-sync-start';
+import { reportSyncSuccess } from '@/lib/report-sync-success';
+import { loadLocalSettings } from '@/lib/settings';
 import {
   noteSettingsServerUpdatedAt,
   noteSettingsServerVersion,
@@ -140,8 +140,8 @@ import {
   settingsServerUpdatedAt,
   settingsServerVersion,
 } from '@/lib/settings-save-queue';
+import { subscribeSettings } from '@/lib/subscribe-settings';
 import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
-import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import {
   ensureAllBuiltinProfiles,
   parseProfileState,
@@ -149,6 +149,8 @@ import {
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';

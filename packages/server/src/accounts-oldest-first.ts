@@ -1,6 +1,6 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { asc } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { requireDb } from './require-db';
 
 /** Every account oldest-first with stored roles, for role resolution. */
 export async function accountsOldestFirst() {

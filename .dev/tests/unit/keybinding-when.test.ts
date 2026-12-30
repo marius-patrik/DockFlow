@@ -119,8 +119,11 @@ describe('context-key registry', () => {
 
 describe('when-clause keybinding dispatch', () => {
   test('same key dispatches by clause; settings override and clear', async () => {
-    const { conflictsFor, handleBinding, registerCommand, setWhenClauseOverrides, whenClauseFor } =
-      await import('@/lib/keybindings');
+    const { conflictsFor } = await import('@/lib/conflicts-for');
+    const { handleBinding } = await import('@/lib/handle-binding');
+    const { registerCommand } = await import('@/lib/register-command');
+    const { setWhenClauseOverrides } = await import('@/lib/set-when-clause-overrides');
+    const { whenClauseFor } = await import('@/lib/when-clause-for');
     const { findDuplicateBindings } = await import(
       '@/lib/keybinding-conflict/find-duplicate-bindings'
     );

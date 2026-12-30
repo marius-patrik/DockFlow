@@ -16,7 +16,7 @@ import { recordUpdateRollback } from '@/lib/native-update/record-update-rollback
 import { restoreMigrationSnapshot } from '@/lib/native-update/restore-migration-snapshot';
 import { rollbackOffer } from '@/lib/native-update/rollback-offer';
 import { rolloutVerdict } from '@/lib/native-update/rollout-verdict';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-update-channel';
 
 /**

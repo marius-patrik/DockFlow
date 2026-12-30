@@ -12,8 +12,8 @@ import {
   resolvePinnedHoverCard,
 } from '@/lib/pinned-hover/resolve-pinned-hover-card';
 import { resolvePinnedHoverMode } from '@/lib/pinned-hover/resolve-pinned-hover-mode';
-import { useSetting } from '@/lib/settings';
-import { resolveDockAttention } from '@/lib/transient-motion';
+import { resolveDockAttention } from '@/lib/resolve-dock-attention';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import type { PinnedAppButtonProps } from './pinned-app-button-props';
 import { setPinnedPanels } from './set-pinned-panels';

@@ -5,27 +5,25 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@dockflow/lib/components/ui/select';
-import { parseLayoutDocument } from '@dockflow/lib/declarative-layout/parse-layout-document';
-import type { LayoutDocument } from '@dockflow/lib/declarative-layout/types';
+} from '@/components/ui/select';
+import { addLayoutElement } from '@/lib/declarative-layout/add-layout-element';
+import { collectLayoutDiagnostics } from '@/lib/declarative-layout/collect-layout-diagnostics';
+import { layoutContainerIds } from '@/lib/declarative-layout/layout-container-ids';
+import { layoutElementCatalogue } from '@/lib/declarative-layout/layout-element-catalogue';
+import { moveLayoutNode } from '@/lib/declarative-layout/move-layout-node';
+import { parseLayoutDocument } from '@/lib/declarative-layout/parse-layout-document';
+import { removeLayoutNode } from '@/lib/declarative-layout/remove-layout-node';
+import { restoreLayoutNode } from '@/lib/declarative-layout/restore-layout-node';
+import type { LayoutDocument } from '@/lib/declarative-layout/types';
 import {
   type WholeShellSeeds,
   wholeShellLayoutDocument,
-} from '@dockflow/lib/declarative-layout/whole-shell-layout-document';
-import { PANEL_IDS } from '@dockflow/lib/panel-ids';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
-import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
-import { useMemo, useState } from 'react';
-import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
-import {
-  addLayoutElement,
-  layoutContainerIds,
-  moveLayoutNode,
-  removeLayoutNode,
-  restoreLayoutNode,
-} from '../../functions/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
-import { LayoutNodeView } from './LayoutNodeView';
+} from '@/lib/declarative-layout/whole-shell-layout-document';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { PANEL_IDS } from '@/lib/layout/panel-ids';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by

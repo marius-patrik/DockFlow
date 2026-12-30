@@ -35,7 +35,6 @@ import { deleteSlides } from '@/lib/delete-slides';
 import { duplicateShape } from '@/lib/duplicate-shape';
 import { makeChartShape } from '@/lib/make-chart-shape';
 import { makeTableShape } from '@/lib/make-table-shape';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { resetSlideToLayout } from '@/lib/reset-slide-to-layout';
 import { selectAllShapeIds } from '@/lib/select-all-shape-ids';
 import { selectObjectIds } from '@/lib/select-object-ids';
@@ -50,8 +49,9 @@ import {
 import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import { SLIDE_TEMPLATES } from '@/lib/slide-templates';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 
 export interface SlideContributionsParams {
   deck: SlideDeck;

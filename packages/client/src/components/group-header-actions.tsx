@@ -18,7 +18,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { FileTypeIcon } from '@/lib/file-icons';
+import { FileTypeIcon } from '@/lib/file-type-icon';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   closeSecondaryPanel,
   closeSecondarySidebar,
@@ -28,7 +29,6 @@ import {
 } from '@/lib/layout';
 import { filterTabsByQuery } from '@/lib/panel-ux/filter-tabs-by-query';
 import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
-import { getSettingsValues } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 import { NewTabMenu } from './GroupHeaderActions-new-tab-menu';
 import { useTabPlusAlignment } from './GroupHeaderActions-use-tab-plus-alignment';

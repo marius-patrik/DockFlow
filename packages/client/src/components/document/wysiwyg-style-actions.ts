@@ -8,6 +8,7 @@ import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
 import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
 import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
 import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
+import { bindingFromEvent } from '@/lib/binding-from-event';
 import { effectiveBinding } from '@/lib/document/effective-binding';
 import { DOCUMENT_SHORTCUTS, SHORTCUT_CATEGORIES } from '@/lib/document/keyboard-shortcuts';
 import { keytipsFor } from '@/lib/document/keytips-for';
@@ -29,7 +30,8 @@ import {
   styleShortcutMatches,
 } from '@/lib/document/styles';
 import type { ViewSettings } from '@/lib/document/view';
-import { bindingFromEvent, getBindingOverrides, registerCommand } from '@/lib/keybindings';
+import { getBindingOverrides } from '@/lib/get-binding-overrides';
+import { registerCommand } from '@/lib/register-command';
 import { findInEditor, PARAGRAPH_FORMAT_ATTRS, styleInstancesKey } from './wysiwyg-extensions';
 
 interface UseWysiwygStyleActionsOptions {

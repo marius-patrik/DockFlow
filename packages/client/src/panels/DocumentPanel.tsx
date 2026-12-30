@@ -42,16 +42,18 @@ import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types
 import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
 import { tiptapStatistics } from '@/lib/document/tiptap-statistics';
 import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
-import { useOmnibarContribution } from '@/lib/omnibar';
+import type { PdfSource } from '@/lib/pdf';
+import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import {
   DOCUMENT_APP_MODE_KEY,
   type DocumentAppMode,
   resolveDocumentAppMode,
 } from '@/lib/resolve-document-app-mode';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import { useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 import { DocumentEmptyState } from './DocumentEmptyState';
 import { DocumentWorkspaceDialogs } from './DocumentWorkspaceDialogs';

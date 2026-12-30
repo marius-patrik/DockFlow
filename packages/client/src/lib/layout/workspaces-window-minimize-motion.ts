@@ -1,6 +1,6 @@
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-import { getSettingsValues } from '@/lib/settings';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 
 /** Minimize motion choice from settings; reduced motion always wins. */

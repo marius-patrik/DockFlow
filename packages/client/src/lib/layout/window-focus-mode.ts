@@ -1,4 +1,4 @@
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import type { WindowFocusMode } from '@/lib/window-manager/focus-policy';
 import { isWindowFocusMode } from '@/lib/window-manager/is-window-focus-mode';
 

@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { FileText, FolderPlus, FolderTree, RefreshCw } from '@/components/AnimatedIcon';
 import { FileTree, getFileTreeActions } from '@/components/FileTree';
 import { NodeTrashDialog } from '@/components/node-trash/NodeTrashDialog';
-import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { fileSearchSuggestions } from '@/lib/file-search-suggestions';
 import { useTRPCClient } from '@/lib/trpc';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 
 /** Full Files tab: content is the shared file tree; tools live in the toolbar. */

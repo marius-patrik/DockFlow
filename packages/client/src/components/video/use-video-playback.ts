@@ -8,6 +8,7 @@ import { clampSeek } from '@/lib/clamp-seek';
 import { decideEndAction } from '@/lib/decide-end-action';
 import { formatPlaybackTime } from '@/lib/format-playback-time';
 import { frameStepTarget } from '@/lib/frame-step-target';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { jumpTarget } from '@/lib/jump-target';
 import { mediaSessionMetadata } from '@/lib/media-session-metadata';
 import { mediaSessionPosition } from '@/lib/media-session-position';
@@ -15,7 +16,6 @@ import { normalizeJumps } from '@/lib/normalize-jumps';
 import { parseGoToTime } from '@/lib/parse-go-to-time';
 import { parsePlaybackPrefs } from '@/lib/parse-playback-prefs';
 import { resyncCueTime } from '@/lib/resync-cue-time';
-import { getSettingsValues } from '@/lib/settings';
 import {
   type AbLoop,
   type BufferedRange,

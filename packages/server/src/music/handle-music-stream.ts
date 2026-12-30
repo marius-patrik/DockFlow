@@ -5,7 +5,7 @@ import { and, eq } from 'drizzle-orm';
 import { getAuth } from '../get-auth';
 import { transcodeProfileFile } from '../music-formats';
 import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 /** Range streaming for server-resident tracks: GET /api/music/stream/:id */
 export async function handleMusicStream(request: Request): Promise<Response | null> {

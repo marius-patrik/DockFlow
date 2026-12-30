@@ -11,7 +11,8 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 24: accessibility & input (.agents/notes/requirements/music-accessibility.md).

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
 import { fetchSchematicClipboard } from '../../../packages/client/src/components/kicad/fetch-schematic-clipboard';
 import { stashSchematicClipboard } from '../../../packages/client/src/components/kicad/stash-schematic-clipboard';
-import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
+import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
 
 /**
  * PLAN row 63: localStorage mirrors are scoped per account. A value

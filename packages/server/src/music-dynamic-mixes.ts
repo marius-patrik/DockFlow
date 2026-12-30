@@ -13,7 +13,8 @@ import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { ownedTrackIds } from './music/owned-track-ids';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Dynamic mixes (slice 38, .agents/notes/plans/music-dynamic-mixes.md):

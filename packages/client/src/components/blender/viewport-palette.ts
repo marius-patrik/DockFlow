@@ -1,4 +1,4 @@
-import { themeColorHex } from '@/lib/theme';
+import { themeColorHex } from '@/lib/theme-color-hex';
 
 /** Viewport chrome colours from the theme stack (customisation audit:
  * no hardcoded canvas palette — profiles/themes recolour the viewport

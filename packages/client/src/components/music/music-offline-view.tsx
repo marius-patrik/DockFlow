@@ -11,6 +11,7 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectionRef } from '@/lib/collection-ref';
 import { connectionAllowsDownload } from '@/lib/connection-allows-download';
 import { formatOfflineBytes } from '@/lib/format-offline-bytes';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { isOfflineQuality } from '@/lib/is-offline-quality';
 import {
   type CachedDownload,
@@ -22,7 +23,6 @@ import { planEviction } from '@/lib/plan-eviction';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { resolveMusicSettings } from '@/lib/resolve-music-settings';
-import { getSettingsValues } from '@/lib/settings';
 import { summarizeCachedDownloads } from '@/lib/summarize-cached-downloads';
 import { useTRPC } from '@/lib/trpc';
 import { clearOfflineCache } from './clear-offline-cache';

@@ -13,10 +13,10 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { metadataFetchAllowed } from '@/lib/metadata-fetch-allowed';
 import { errorReason } from '@/lib/microcopy/error-reason';
-import { useSetting } from '@/lib/settings';
 import { subtitleProviderErrors } from '@/lib/subtitle-provider-errors';
 import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 import {
   type Cue,
   editCue,

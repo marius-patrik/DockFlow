@@ -6,7 +6,7 @@ import {
   lockNodeSiblingScope,
 } from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 /**
  * Nodes writer switch-over (DB slice 6, issue #298): document writers

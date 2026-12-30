@@ -9,6 +9,7 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { addLibraryRoot } from '@/lib/add-library-root';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { deleteCustomEqPreset } from '@/lib/delete-custom-eq-preset';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { moveTrackColumn } from '@/lib/move-track-column';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import { moveSection } from '@/lib/music-settings-move-section';
@@ -18,11 +19,11 @@ import { parseTrackColumns } from '@/lib/parse-track-columns';
 import { removeLibraryRoot } from '@/lib/remove-library-root';
 import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { saveCustomEqPreset } from '@/lib/save-custom-eq-preset';
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
 import { toggleLibraryRoot } from '@/lib/toggle-library-root';
 import { toggleSection } from '@/lib/toggle-section';
 import { toggleTrackColumn } from '@/lib/toggle-track-column';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /**
  * Music slice 20: Settings & customisation view. Every control writes

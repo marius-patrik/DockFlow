@@ -1,9 +1,9 @@
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   EDITOR_FILE_TAB,
   SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-registry';
-import { getSettingsValues } from '@/lib/settings';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';

@@ -4,7 +4,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { and, eq } from 'drizzle-orm';
 import { decryptPassword } from '../db-drivers';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 export interface StoredServiceKey {
   value: string;

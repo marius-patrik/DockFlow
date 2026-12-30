@@ -17,9 +17,9 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { buildBackgroundTaskToast } from '@/lib/background-notifications/build-background-task-toast';
 import { resolveBackgroundTaskNotifications } from '@/lib/background-notifications/resolve-background-task-notifications';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { openPanel } from '@/lib/layout/open-panel';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
-import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { validateCustomProfile } from '@/lib/validate-custom-profile';
 import {

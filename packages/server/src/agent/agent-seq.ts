@@ -1,4 +1,4 @@
-import type { requireDb } from '../procedure';
+import type { requireDb } from '../require-db';
 
 export type Db = ReturnType<typeof requireDb>;
 

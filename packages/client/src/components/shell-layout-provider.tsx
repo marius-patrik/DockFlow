@@ -12,18 +12,19 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { addShellElement } from '@/lib/add-shell-element';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { closePanelById, floatPanelById, openPanel } from '@/lib/layout';
-import { TAB_BAR_SELECTION_ID, tabBarPositionFromDrag } from '@/lib/layout-edit-forms';
-import { updateSettingsValues } from '@/lib/settings';
+import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
 import {
   findShellInstance,
   SHELL_ELEMENT_MAP,
   type ShellLayoutConfig,
   type ShellRegionId,
 } from '@/lib/shell-layout';
-import { addShellElement } from '@/lib/shell-layout-actions';
-import { computedThemeVar } from '@/lib/theme';
+import { tabBarPositionFromDrag } from '@/lib/tab-bar-position-from-drag';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { parseMotionDurationMs } from '@/lib/window-minimize/parse-motion-duration-ms';
 import { useAppStore } from '@/store/app-store';
 import { REGION_PREFIX } from './ShellLayout';

@@ -73,22 +73,23 @@ import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { detectDockflowExtension } from '@/lib/detect-dockflow-extension';
 import { dispatchOpenPdf } from '@/lib/dispatch-open-pdf';
 import { isDocumentPath } from '@/lib/document';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
-import { useOmnibarContribution } from '@/lib/omnibar';
+import { listActiveBindings } from '@/lib/list-active-bindings';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { registerBrowserFrame } from '@/lib/register-browser-frame';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { sendBrowserCommand } from '@/lib/send-browser-command';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 
 /**

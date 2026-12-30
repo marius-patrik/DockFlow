@@ -41,8 +41,8 @@ import {
 } from '@/lib/document/styles';
 import type { ViewSettings } from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
+import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 import { WysiwygEditorBars } from './WysiwygEditorBars';
 import { WysiwygEditorPage } from './WysiwygEditorPage';
 import { useWysiwygEditorEffects } from './wysiwyg-editor-effects';

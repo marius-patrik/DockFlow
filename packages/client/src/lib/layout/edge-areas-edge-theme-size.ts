@@ -1,5 +1,5 @@
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { computedThemeVar } from '@/lib/theme';
 
 /** Region geometry theme vars (§B), read live so profiles pin bounds
  * and defaults as data; constants above are the stock fallbacks. */

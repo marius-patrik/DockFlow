@@ -1,7 +1,7 @@
 import { appSearchInputVisible } from '@/lib/app-search-input-visible';
 import { resolveAppSearchInputsMode } from '@/lib/resolve-app-search-inputs';
-import { useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

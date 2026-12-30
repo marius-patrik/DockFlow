@@ -21,8 +21,8 @@ import type {
   PrimitiveKind,
 } from '@/lib/blender/scene-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { BlenderAddObject, BlenderApplyScene, BlenderRunOperator } from './BlenderPanelTypes';
 
 const PRIMITIVES: PrimitiveKind[] = ['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus'];

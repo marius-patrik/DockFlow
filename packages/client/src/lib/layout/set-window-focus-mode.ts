@@ -1,4 +1,4 @@
-import { updateSettingsValues } from '@/lib/settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import type { WindowFocusMode } from '@/lib/window-manager/focus-policy';
 import { setStrictFocusCleared } from './set-strict-focus-cleared';
 

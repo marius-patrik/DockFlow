@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Scrollable message column that sticks to the bottom while streaming,

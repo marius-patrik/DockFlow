@@ -3,20 +3,19 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
-import {
-  getBindingOverrides,
-  getWhenClauseOverrides,
-  listCommands,
-  useKeybindingsVersion,
-  whenClauseFor,
-} from '@/lib/keybindings';
+import { getBindingOverrides } from '@/lib/get-binding-overrides';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { getWhenClauseOverrides } from '@/lib/get-when-clause-overrides';
 import { applyKeybindingsEntries } from '@/lib/keybindings-json/apply-keybindings-entries';
 import { keybindingsJsonSchema } from '@/lib/keybindings-json/keybindings-json-schema';
 import { parseKeybindingsJson } from '@/lib/keybindings-json/parse-keybindings-json';
 import { serializeKeybindingsJson } from '@/lib/keybindings-json/serialize-keybindings-json';
 import { stripJsonc } from '@/lib/keybindings-json/strip-jsonc';
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
+import { listCommands } from '@/lib/list-commands';
 import { parseKeybindingOverrides, parseProfileState } from '@/lib/theme-stack';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { whenClauseFor } from '@/lib/when-clause-for';
 
 function baseBindings() {
   const defaults: Record<string, string> = {};

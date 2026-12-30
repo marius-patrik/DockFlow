@@ -14,8 +14,9 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/ctx-attrs';
-import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { formatPreviewSize } from '@/lib/file-tree/format-preview-size';
+import { FileTypeIcon } from '@/lib/file-type-icon';
+import { FolderTypeIcon } from '@/lib/folder-type-icon';
 import { useTRPC } from '@/lib/trpc';
 import type { FileEntry } from './FileTreeShared';
 

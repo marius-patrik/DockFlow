@@ -51,6 +51,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { bindingLabel } from '@/lib/binding-label';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   getLastEditable,
@@ -69,7 +70,6 @@ import { LATEST_WHATS_NEW_DATE } from '@/lib/help/latest-whats-new-date';
 import { loadWhatsNewSeenDate } from '@/lib/help/load-whats-new-seen-date';
 import { WHATS_NEW_SEEN_KEY } from '@/lib/help/unseen-whats-new';
 import { whatsNewBadgeAfterHelpOpen } from '@/lib/help/whats-new-badge-after-help-open';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -85,10 +85,13 @@ import {
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
-import { useSetting } from '@/lib/settings';
+import { mergeMenuItems } from '@/lib/merge-menu-items';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
-import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
+import type { ToolbarAction } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useActiveToolbarContributions } from '@/lib/use-active-toolbar-contributions';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
 import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
 import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';

@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  iconSizeToken,
-  iconSizeTokenClass,
-} from '../../../packages/client/src/lib/icon-size-token';
-import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
+import { iconSizeToken } from '../../../packages/client/src/lib/icon-size-token';
+import { iconSizeTokenClass } from '../../../packages/client/src/lib/icon-size-token-class';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { parseCss } from '../../scripts/css-rules';
 
 const root = path.resolve(import.meta.dir, '../../..');

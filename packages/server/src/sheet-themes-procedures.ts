@@ -8,9 +8,10 @@ import { setThemeFonts } from '@dockflow/client/lib/set-theme-fonts';
 import { sheetThemeSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
 import { themeInfo } from '@dockflow/client/lib/theme-info';
 import { z } from 'zod';
+import { buildThemeFile } from './build-theme-file';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { parseThemeFile } from './parse-theme-file';
 import { protectedProcedure } from './procedure';
-import { buildThemeFile, parseThemeFile } from './sheet-theme-file';
 
 /**
  * Page Layout > Themes procedures (slice 17,

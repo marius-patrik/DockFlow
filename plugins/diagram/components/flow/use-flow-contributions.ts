@@ -29,6 +29,13 @@ import {
 } from 'lucide-react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
+import { DIAGRAM_STYLE_PRESETS, generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
+import { MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
+import type { SaveState } from '@/lib/save-state/next-save-state';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { DiagramItem as DiagramItemType } from './diagram-item';
 import { BLANK_DIAGRAM_CODE } from './diagram-storage';
 import { presetLabelKey } from './preset-label-key';

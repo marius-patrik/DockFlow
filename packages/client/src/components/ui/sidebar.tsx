@@ -17,10 +17,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
-import { computedThemeVar } from '@/lib/theme';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

@@ -19,9 +19,10 @@ import { normalizeCharacterFormat } from '@/lib/document/normalize-character-for
 import { normalizeParagraphFormat } from '@/lib/document/normalize-paragraph-format';
 import type { ViewMode, ViewSettings } from '@/lib/document/view';
 import { wordBoundaryOffset } from '@/lib/document/word-boundary-offset';
-import { runCommandById } from '@/lib/keybindings';
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
-import { runToolbarAction } from '@/lib/toolbar';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { runCommandById } from '@/lib/run-command-by-id';
+import { runToolbarAction } from '@/lib/run-toolbar-action';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /** Host callbacks the shortcut dispatch needs from WysiwygEditor state. */
 export interface ShortcutActionContext {

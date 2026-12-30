@@ -25,7 +25,8 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { runCommand } from './music/run-command';
 import { TRANSCODE_CACHE_DIR } from './music-offline';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 interface ProbeInfo {
   codec: string | null;

@@ -12,8 +12,8 @@ import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
 import { useVaultStore } from '@/lib/keychain-vault/use-vault-store';
 import { openPanel } from '@/lib/layout';
 import { REMOTE_SERVE_TARGET_PORT } from '@/lib/tailscale/remote-login-serve-verification';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 
 export function useRemotePanel() {
   const { t } = useTranslation();

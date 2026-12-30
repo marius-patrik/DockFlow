@@ -7,7 +7,6 @@ import { z } from 'zod';
 import type { AccountErasureWorkspace } from './account-erasure';
 import { accountRoleFor } from './account-role-for';
 import { accountsOldestFirst } from './accounts-oldest-first';
-import { writeAuditAndOutbox } from './audit-outbox';
 import { canAdministerAccounts } from './can-administer-accounts';
 import { configuredOwnerEmail } from './configured-owner-email';
 import { effectiveAccountRole } from './effective-account-role';
@@ -20,12 +19,14 @@ import { nodePermissionCache } from './node-permissions';
 import type { AccountTransferPlan } from './ownership-transfer';
 import { planAccountErasure } from './plan-account-erasure';
 import { planAccountOwnershipTransfer } from './plan-account-ownership-transfer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { revokeHostCapability } from './revoke-host-capability';
 import { roleAssignmentEffects } from './role-assignment-effects';
 import { roleChangeAllowed } from './role-change-allowed';
 import { userWorkspaceRoot } from './user-workspace-root';
 import { setRlsUserId } from './workspace-rls';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Account administration (anyone programme, TODO 102): stored roles

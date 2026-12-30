@@ -22,7 +22,8 @@ import { withStoredLocations } from '@dockflow/client/lib/with-stored-locations'
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music library residency (slice 34, contract

@@ -19,7 +19,8 @@ import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { isMachineOwner } from './machine-owner';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;

@@ -15,9 +15,8 @@ import { runCommandById } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
-import { useSetting } from '@/lib/settings';
-import { runActiveToolbarAction } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Deep-link executor host (PLAN rows 23/50/81): `dockflow://action/…`

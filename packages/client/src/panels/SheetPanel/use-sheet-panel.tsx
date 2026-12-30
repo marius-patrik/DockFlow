@@ -17,8 +17,8 @@ import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 
 export const LOCAL_KEY = 'dockflow-sheet-workbook';
 export interface UniverHandle {

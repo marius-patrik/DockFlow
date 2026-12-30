@@ -3,7 +3,7 @@ import { Tip } from '@/components/Tip';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Localised relative time with the absolute instant (with

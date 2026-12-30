@@ -16,8 +16,8 @@ import {
   type PluginUiScope,
 } from '@/lib/plugins/build-plugin-rows';
 import { reorderPluginOrder } from '@/lib/plugins/reorder-plugin-order';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Preferences → Plugins (Cordis plan D3, issue #570): every plugin

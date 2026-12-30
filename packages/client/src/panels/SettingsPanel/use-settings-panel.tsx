@@ -6,13 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import type { PendingDangerousSetting } from '@/components/settings/SettingsDialogs';
 import { toast } from '@/components/ui/toast';
-import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
+import { applySettings } from '@/lib/apply-settings';
 import { useSession } from '@/lib/auth-client';
+import { currentAccountEpoch } from '@/lib/current-account-epoch';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { firstSectionIdForSurface } from '@/lib/first-section-id-for-surface';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { initialSettingsTab } from '@/lib/initial-settings-tab';
-import { useOmnibarContribution } from '@/lib/omnibar';
+import { isCurrentAccount } from '@/lib/is-current-account';
 import { consumePendingSettingsField } from '@/lib/palette/consume-pending-settings-field';
 import { consumePendingSettingsTab } from '@/lib/palette/consume-pending-settings-tab';
 import {
@@ -23,15 +25,12 @@ import { SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
 import { resolveSettingsNavGrouping } from '@/lib/resolve-settings-nav-grouping';
 import { sectionBelongsToSurface } from '@/lib/section-belongs-to-surface';
 import {
-  applySettings,
   defaultValues,
-  getSettingsValues,
   loadLocalSettings,
   mergeWithDefaults,
   type SettingField,
   type SettingsValues,
   saveLocalSettings,
-  useSetting,
 } from '@/lib/settings';
 import { recordSettingsHistory } from '@/lib/settings-history/record-settings-history';
 import {
@@ -55,8 +54,10 @@ import {
 import { surfaceTitle } from '@/lib/surface-title';
 import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { validateSettings } from '@/lib/validate-settings';
 import { viewBelongsToSurface } from '@/lib/view-belongs-to-surface';
 import { useAppStore } from '@/store/app-store';

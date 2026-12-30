@@ -1,4 +1,4 @@
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import type { LanguageMenuLocation } from './LanguageMenu';
 
 export function useLanguageMenuLocation(): LanguageMenuLocation {

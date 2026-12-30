@@ -105,10 +105,10 @@ import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-sa
 import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import { nextSaveState, type SaveState } from '@/lib/save-state/next-save-state';
-import { useSetting } from '@/lib/settings';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { recordVersion } from '@/lib/version-history/version-history-store';
+import { useSetting } from '@/lib/use-setting';
+import { recordVersion } from '@/lib/version-history/record-version';
 import { useAppStore } from '@/store/app-store';
 
 export function FlowPanel() {

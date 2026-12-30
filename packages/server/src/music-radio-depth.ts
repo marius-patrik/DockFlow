@@ -5,7 +5,8 @@ import { RADIO_MOODS, type RadioCandidate } from '@dockflow/client/lib/music-rad
 import { planStreamRecording } from '@dockflow/client/lib/plan-stream-recording';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /** Music slice 42: seeded radio + ICY artwork + recording plan (auto-MCP). */
 async function candidates(userId: string): Promise<RadioCandidate[]> {

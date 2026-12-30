@@ -18,7 +18,7 @@ import { plotDrill } from '@/lib/kicad/plot-drill';
 import { positionFile } from '@/lib/kicad/position-file';
 import { preflight } from '@/lib/kicad/preflight';
 import { serializeStackup } from '@/lib/kicad/serialize-stackup';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 
 export function useBoardEditorCommands(state: BoardEditorState) {
   const {

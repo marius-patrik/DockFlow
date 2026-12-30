@@ -5,7 +5,8 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { writeClipboardText } from '@/lib/clipboard';
 import { editorBreadcrumbSegments } from '@/lib/editor-breadcrumb-segments';
-import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
+import { FileTypeIcon } from '@/lib/file-type-icon';
+import { FolderTypeIcon } from '@/lib/folder-type-icon';
 import { openPanel } from '@/lib/layout';
 import { useAppStore } from '@/store/app-store';
 

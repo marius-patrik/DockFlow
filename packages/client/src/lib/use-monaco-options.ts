@@ -1,9 +1,11 @@
 import './monaco';
 import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { getSettingsValues, subscribeSettings, useSetting } from '@/lib/settings';
-import { computedThemeVar } from '@/lib/theme';
+import { subscribeSettings } from '@/lib/subscribe-settings';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import type { MonacoEditorOptions } from './monaco';
 

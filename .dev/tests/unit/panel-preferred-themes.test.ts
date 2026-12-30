@@ -98,14 +98,14 @@ describe('panel alignment + preferred themes settings contract', () => {
   test('consumers read the settings', () => {
     const read = (path: string) =>
       readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(tsStructure(read('packages/lib/src/settings.ts')).stringLiterals).toContain(
+    expect(tsStructure(read('packages/client/src/lib/apply-settings.ts')).stringLiterals).toContain(
       'workbench.panel.alignment',
     );
     const app = tsStructure(read('packages/client/src/App.tsx'));
     expect(app.stringLiterals).toContain('workbench.preferredDarkColorTheme');
     expect(app.stringLiterals).toContain('workbench.preferredLightColorTheme');
     expect(
-      tsStructure(read('packages/client/src/components/GroupHeaderActions.tsx')).identifiers,
+      tsStructure(read('packages/client/src/components/group-header-actions.tsx')).identifiers,
     ).toContain('dockflowEdgeArea');
     expect(
       parseCss(read('packages/client/src/index.css')).hasSelector(

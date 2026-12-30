@@ -14,10 +14,10 @@ import {
 import { themeFromXml } from '@dockflow/client/lib/theme-from-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
-import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 import { parseCellStylesFromXlsx } from './parse-cell-styles-from-xlsx';
+import { readCellStylesFromXlsx } from './read-cell-styles-from-xlsx';
 
 /**
  * ExcelJS drops rowBreaks in its worksheet model setter on import,

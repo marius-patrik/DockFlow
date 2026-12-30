@@ -20,7 +20,8 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
-import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { providerAccessToken } from './provider-access-token';
 import { WORKSPACE_ROOT } from './workspace-path';
 
 /**

@@ -5,9 +5,10 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { ContextMenuConfig } from '@/lib/context-menu-config';
 import type { ContextTarget } from '@/lib/context-target';
 import { fillContextTemplate } from '@/lib/fill-context-template';
-import { runCommandById } from '@/lib/keybindings';
 import { openFileInEditor, openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
-import { runActiveToolbarAction, type ToolbarAction } from '@/lib/toolbar';
+import { runActiveToolbarAction } from '@/lib/run-active-toolbar-action';
+import { runCommandById } from '@/lib/run-command-by-id';
+import type { ToolbarAction } from '@/lib/toolbar';
 
 /** Custom actions from the customization layer, executed against the
  * clicked target (templates filled from its payload). */

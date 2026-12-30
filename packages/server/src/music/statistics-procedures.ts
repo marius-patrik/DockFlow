@@ -8,7 +8,8 @@ import { rankByPlays } from '@dockflow/client/lib/rank-by-plays';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
 
 /** Listening statistics and library/playlist export procedures. */

@@ -8,7 +8,8 @@ import { genrePage } from '@dockflow/client/lib/genre-page';
 import { BROWSING_COLUMNS, type BrowsingTrack } from '@dockflow/client/lib/music-browsing-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Browsing depth procedures (slice 36,

@@ -16,7 +16,8 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
 

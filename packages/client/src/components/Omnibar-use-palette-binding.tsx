@@ -1,4 +1,5 @@
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { bindingLabel } from '@/lib/binding-label';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 
 export function usePaletteBinding(): string {
   useKeybindingsVersion();

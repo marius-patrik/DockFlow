@@ -4,7 +4,7 @@ import { resolveDockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-s
 import { isPinnedDockAlign } from '@/lib/is-pinned-dock-align';
 import { isPinnedDockPosition } from '@/lib/is-pinned-dock-position';
 import type { PinnedDockAlign, PinnedDockPosition } from '@/lib/pinned-placement';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 
 export function useDockSettings() {
   const positionSetting = useSetting<string>('general.pinnedDockPosition');

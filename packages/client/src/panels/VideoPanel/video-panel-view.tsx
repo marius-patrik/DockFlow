@@ -22,6 +22,7 @@ import { displayStyle } from '@/lib/display-style';
 import { fadeInFactor } from '@/lib/fade-in-factor';
 import { fadeOutFactor } from '@/lib/fade-out-factor';
 import { formatVideoStatus } from '@/lib/format-video-status';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { liveAdjustmentCssFilter } from '@/lib/live-adjustment-css-filter';
 import { nextQueueIndex } from '@/lib/next-queue-index';
 import { nextTimeDisplayMode } from '@/lib/next-time-display-mode';
@@ -30,7 +31,6 @@ import { osdVisible } from '@/lib/osd-visible';
 import { resolveAccessibility } from '@/lib/resolve-accessibility';
 import { resolveAudioPrefs } from '@/lib/resolve-audio-prefs';
 import { resolveViewMode } from '@/lib/resolve-view-mode';
-import { getSettingsValues } from '@/lib/settings';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,

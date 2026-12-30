@@ -29,7 +29,7 @@ import {
 } from '@/lib/document';
 import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '@/lib/document/templates';
 import type { tiptapStatistics } from '@/lib/document/tiptap-statistics';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { SaveStatus } from './DocumentPanel';
 
 const MODES: Array<{ id: DocumentMode; label: string }> = [

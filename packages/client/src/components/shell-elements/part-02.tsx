@@ -35,13 +35,14 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { bindingLabel } from '@/lib/binding-label';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { formatAppVersion } from '@/lib/help/format-app-version';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { openPanel, toggleSecondaryPanel, toggleSecondarySidebar } from '@/lib/layout';
-import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import type { ShellElementProps } from './part-01';
 import {

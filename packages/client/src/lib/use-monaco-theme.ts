@@ -2,7 +2,7 @@ import './monaco';
 import * as monaco from 'monaco-editor';
 import { useEffect } from 'react';
 import { buildMonacoTheme } from '@/lib/build-monaco-theme';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

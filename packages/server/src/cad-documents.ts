@@ -28,7 +28,8 @@ import {
   trashedNodeSourceIds,
   trashNodeIdentity,
 } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Documents & projects procedures (Fusion parity §1): templates,

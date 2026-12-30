@@ -32,7 +32,8 @@ import { eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { musicRateLimitState } from './music-rate-limit-state';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 export const buckets = new Map<string, TokenBucket>();
 

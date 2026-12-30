@@ -28,25 +28,19 @@ import {
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
+import { bindingLabel } from '@/lib/binding-label';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { FileTypeIcon } from '@/lib/file-icons';
+import { FileTypeIcon } from '@/lib/file-type-icon';
+import { flattenToolbarActions } from '@/lib/flatten-toolbar-actions';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
 import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
-import {
-  bindingLabel,
-  listCommands,
-  resolveCommandId,
-  runCommandById,
-  useKeybindingsVersion,
-} from '@/lib/keybindings';
 import { labsFlagEnabled } from '@/lib/labs/labs-flag-enabled';
 import { openPanel, panelTitle } from '@/lib/layout';
-import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
-import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
+import { listCommands } from '@/lib/list-commands';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
 import { consumePendingPaletteQuery } from '@/lib/palette/consume-pending-palette-query';
@@ -60,8 +54,10 @@ import { rankPaletteItems } from '@/lib/palette/rank-palette-items';
 import { recordPaletteUse } from '@/lib/palette/record-palette-use';
 import { scopeShowsGroup } from '@/lib/palette/scope-shows-group';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
+import { resolveCommandId } from '@/lib/resolve-command-id';
+import { runCommandById } from '@/lib/run-command-by-id';
 import { requestSignOut } from '@/lib/session/request-sign-out';
-import { getSettingsValues, useSetting } from '@/lib/settings';
+import { setOmnibarPaletteOpen } from '@/lib/set-omnibar-palette-open';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { settingSearchHaystack } from '@/lib/settings-search/setting-search-haystack';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
@@ -71,8 +67,11 @@ import {
   parseProfileState,
   profileActivationPatch,
 } from '@/lib/theme-stack';
-import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
+import { useActiveOmnibarContribution } from '@/lib/use-active-omnibar-contribution';
+import { useActiveToolbarContributions } from '@/lib/use-active-toolbar-contributions';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 export function CommandPalette({

@@ -35,7 +35,7 @@ import {
   connectDocumentCollaboration,
   type DocumentCollaborationConnection,
 } from '@/lib/document-collaboration-client/connect-document-collaboration';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 
 export const COLLABORATION_SETTINGS_KEY = 'dockflow-document-collaboration';
 

@@ -18,10 +18,11 @@ import {
 } from '@/components/ui/popover';
 import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
 import { resolveStatusItemDetail } from '@/lib/resolve-status-item-detail';
-import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { statusItemShedClass } from '@/lib/status-item-shed-class';
-import { type ToolbarStatusItem, useActiveToolbarContributions } from '@/lib/toolbar';
+import type { ToolbarStatusItem } from '@/lib/toolbar';
+import { useActiveToolbarContributions } from '@/lib/use-active-toolbar-contributions';
+import { useSetting } from '@/lib/use-setting';
 import { visibleStatusItems } from '@/lib/visible-status-items';
 import type { StatusElementProps } from './status-elements';
 import { statusButtonClass } from './status-elements-status-button-class';

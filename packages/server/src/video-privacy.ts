@@ -9,7 +9,8 @@ import { VIDEO_PRIVACY_CATALOGUE } from '@dockflow/client/lib/video-privacy';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Video slice 25 (parity §28): privacy & safety procedures. The

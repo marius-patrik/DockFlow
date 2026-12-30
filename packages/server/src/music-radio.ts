@@ -16,7 +16,8 @@ import { z } from 'zod';
 import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
 import { fetchUpstream } from './fetch-upstream';
 import { getAuth } from './get-auth';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 8: internet radio (.agents/notes/plans/music-app.md). Radio Browser

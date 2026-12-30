@@ -1,4 +1,5 @@
-import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
+import { accountMirrorKey } from '@/lib/account-mirror-key';
+import { currentAccountId } from '@/lib/current-account-id';
 import { REMOTE_SERVER_REGISTRY_KEY } from '@/lib/remote-servers/remote-server-store';
 
 /**

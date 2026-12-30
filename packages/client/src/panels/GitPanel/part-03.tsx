@@ -13,10 +13,10 @@ import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useMonacoOptions } from '@/lib/use-monaco-options';
 import { useMonacoTheme } from '@/lib/use-monaco-theme';
+import { useSetting } from '@/lib/use-setting';
 import type { SelectedDiff } from './part-01';
 import { languageFor } from './part-01';
 

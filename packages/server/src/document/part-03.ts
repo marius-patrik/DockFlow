@@ -41,7 +41,8 @@ import { remoteReadBytes } from '../hosts/remote-read-bytes';
 import { remoteWriteBytes } from '../hosts/remote-write-bytes';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
-import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
+import { hostProcedure, protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { withTypstPreamble } from '../tiptap-typst';
 import {

@@ -13,8 +13,9 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { dispatchOpenPdf } from '@/lib/dispatch-open-pdf';
+import { handleBinding } from '@/lib/handle-binding';
 import { installCredentialsOverride } from '@/lib/install-credentials-override';
-import { handleBinding, listActiveBindings } from '@/lib/keybindings';
+import { listActiveBindings } from '@/lib/list-active-bindings';
 import { onBrowserPageEvent } from '@/lib/on-browser-page-event';
 import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';

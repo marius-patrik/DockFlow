@@ -32,10 +32,8 @@ import { eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput } from './cad-input';
 import { snapshotCadVersion } from './cad-versioning';
-import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
-import { requireTupleCursor } from './require-keyset-cursor';
-import { sortedKeysetPage } from './sorted-keyset-page';
-import { runWithRlsContext } from './workspace-rls';
+import { protectedProcedure, publicProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Collaboration procedures (Fusion parity §1): share by email with

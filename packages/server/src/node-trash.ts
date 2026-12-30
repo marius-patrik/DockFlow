@@ -33,7 +33,7 @@ import {
 import { nodePermissionCache } from './node-permissions';
 import { lockNodeSiblingScope } from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 /**
  * Node soft delete (database.md §11): `nodes.deleted_at` is the trash

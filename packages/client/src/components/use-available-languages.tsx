@@ -4,7 +4,7 @@ import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
 import { installLanguagePack } from '@/lib/language-pack/install-language-pack';
 import { installedPackLanguages } from '@/lib/language-pack/installed-pack-languages';
 import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { LANGUAGES } from './LanguageMenu';
 
 /** Built-in locales plus every language an installed pack offers. */

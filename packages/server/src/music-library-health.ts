@@ -21,7 +21,8 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { probeAudio } from './music/probe-audio';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music library health (slice 30, contract

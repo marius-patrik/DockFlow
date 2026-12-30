@@ -21,7 +21,8 @@ import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
-import { hostProcedure, requireDb } from './procedure';
+import { hostProcedure } from './procedure';
+import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**

@@ -32,12 +32,14 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
+import { BrandIcon } from '@/lib/brand-icon';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-profile';
 import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
 import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
 import { serializeCodeProfile } from '@/lib/code-profile/serialize-code-profile';
-import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
+import { BRAND_ICONS } from '@/lib/file-icons';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
 import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
 import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';
@@ -48,7 +50,6 @@ import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { parseCustomIcons } from '@/lib/parse-custom-icons';
 import { buildProfileImportReport } from '@/lib/profile-import/build-profile-import-report';
 import { profilePreviewSwatches } from '@/lib/profile-preview/profile-preview-swatches';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
   BUILTIN_PROFILES,
@@ -71,6 +72,8 @@ import {
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { unzipFiles } from '@/lib/unzip-files';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { parseVsCodeIconThemeDocuments } from '@/lib/vscode-format/icon-theme-document';
 import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
 import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';

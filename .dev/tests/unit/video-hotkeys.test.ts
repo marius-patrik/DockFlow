@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { cycleTrackIndex } from '@/lib/cycle-track-index';
 import { effectiveHotkeyBinding } from '@/lib/effective-hotkey-binding';
+import { handleBinding } from '@/lib/handle-binding';
 import { hotkeyConflicts } from '@/lib/hotkey-conflicts';
 import { setContextKey } from '@/lib/keybinding-when/set-context-key';
-import { handleBinding, registerCommand } from '@/lib/keybindings';
 import { nextZoom } from '@/lib/next-zoom';
 import { percentSeekTarget } from '@/lib/percent-seek-target';
+import { registerCommand } from '@/lib/register-command';
 import { searchHotkeys } from '@/lib/search-hotkeys';
 import { VIDEO_HOTKEY_WHEN, VIDEO_HOTKEYS } from '@/lib/video-hotkeys';
 

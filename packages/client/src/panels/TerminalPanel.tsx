@@ -31,14 +31,13 @@ import { notifyBackgroundTask } from '@/lib/background-notifications/notify-back
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { openTerminalSession } from '@/lib/layout/open-terminal-session';
 import type { PanelId } from '@/lib/layout/panel-ids';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { terminalFindMatches } from '@/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '@/lib/panel-ux/terminal-link-ranges';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { endpointWsUrl } from '@/lib/remote-servers/endpoint-ws-url';
-import { useSetting } from '@/lib/settings';
 import {
   type CommandBlock,
   type CommandBlockTracking,
@@ -64,8 +63,10 @@ import { serializeScrollback } from '@/lib/terminal-scrollback/serialize-scrollb
 import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
 import { terminalSessionNumber } from '@/lib/terminal-sessions/terminal-session-number';
 import { terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
-import { computedThemeVar, themeColorHex } from '@/lib/theme';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { themeColorHex } from '@/lib/theme-color-hex';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 import { CommandBlocksDrawer } from './terminal-panel/CommandBlocksDrawer';
 import { CommandHistoryOverlay } from './terminal-panel/CommandHistoryOverlay';

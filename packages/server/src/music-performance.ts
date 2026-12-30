@@ -25,8 +25,8 @@ import { fetchUpstream } from './fetch-upstream';
 import { findAudioFiles } from './music/find-audio-files';
 import { importAudioFile } from './music/import-audio-file';
 import { STAGING_DIR } from './music/music-store-constants';
-import { musicLibraryKeysetPage } from './music-library-keyset-page';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 
 const ARTWORK_CACHE_DIR = path.join(process.cwd(), 'data', 'music', 'artwork-cache');

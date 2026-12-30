@@ -7,7 +7,8 @@ import { z } from 'zod';
 import { compactDocNode } from './compact-doc-node';
 import { docSnapshotStatus } from './doc-snapshot-status';
 import { loadDocSnapshotTail } from './load-doc-snapshot-tail';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { resolveDocSnapshotPolicy } from './resolve-doc-snapshot-policy';
 
 /**

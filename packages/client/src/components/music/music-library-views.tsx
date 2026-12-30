@@ -20,10 +20,10 @@ import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { searchLibrary } from '@/lib/search-library';
-import { useSetting } from '@/lib/settings';
 import { sortLibraryTracks } from '@/lib/sort-library-tracks';
 import { trackColumnLine } from '@/lib/track-column-line';
 import { typeaheadIndex } from '@/lib/typeahead-index';
+import { useSetting } from '@/lib/use-setting';
 import { formatMusicDuration } from './format-music-duration';
 
 export type MusicLibrarySection =

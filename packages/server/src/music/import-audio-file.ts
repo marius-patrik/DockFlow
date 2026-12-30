@@ -12,7 +12,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { eq } from 'drizzle-orm';
 import { LocalBlobStore } from '../blob-store';
 import { mediaContentType } from '../media-content-type';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 import { extractEmbeddedArtwork } from './extract-embedded-artwork';
 import { fileMetadataSnapshot } from './file-metadata-snapshot';
 import { MAX_AUDIO_BYTES, OBJECTS_DIR } from './music-store-constants';

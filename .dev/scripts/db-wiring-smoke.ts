@@ -53,7 +53,6 @@ import {
 import { allocateAgentSeqs } from '../../packages/server/src/agent/allocate-agent-seqs';
 import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
-import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { LocalBlobStore } from '../../packages/server/src/blob-store';
 import { listNodeAncestors } from '../../packages/server/src/list-node-ancestors';
 import { listNodeSubtree } from '../../packages/server/src/list-node-subtree';
@@ -70,11 +69,13 @@ import {
 } from '../../packages/server/src/node-sharing';
 import { restoreNode } from '../../packages/server/src/node-trash';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
+import { replaceSearchChunks } from '../../packages/server/src/replace-search-chunks';
 import { runBlobGc } from '../../packages/server/src/run-blob-gc';
-import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
+import { searchProjection } from '../../packages/server/src/search-projection';
 import { sha256Hex } from '../../packages/server/src/sha256-hex';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/sweep-expired-idempotency-keys';
 import { uploadBlob } from '../../packages/server/src/upload-blob';
+import { writeAuditAndOutbox } from '../../packages/server/src/write-audit-and-outbox';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

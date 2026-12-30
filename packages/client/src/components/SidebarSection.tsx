@@ -52,14 +52,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { FileTypeIcon } from '@/lib/file-icons';
+import { FileTypeIcon } from '@/lib/file-type-icon';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
-import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestGitDiff } from '@/lib/request-git-diff';
 import { requestLineReveal } from '@/lib/request-line-reveal';
 import { scanSymbols } from '@/lib/scan-symbols';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { moveSidebarSection } from '@/lib/sidebar-section-state/move-sidebar-section';
 import { orderSidebarSections } from '@/lib/sidebar-section-state/order-sidebar-sections';
 import { resolveSidebarSectionState } from '@/lib/sidebar-section-state/resolve-sidebar-section-state';
@@ -68,6 +66,9 @@ import {
   updateSidebarSectionState,
 } from '@/lib/sidebar-section-state/update-sidebar-section-state';
 import { useTRPC } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useKeyCommand } from '@/lib/use-key-command';
+import { useSetting } from '@/lib/use-setting';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 // Non-default sidebar views lazy-load on first selection (perf budget:

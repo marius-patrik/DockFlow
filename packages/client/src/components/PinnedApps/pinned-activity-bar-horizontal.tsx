@@ -9,7 +9,7 @@ import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
 import { resolveDockSeparators } from '@/lib/dock-recents/resolve-dock-separators';
 import { taskbarLabelsVisible } from '@/lib/dock-recents/taskbar-labels-visible';
 import { openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { computedPx } from './computed-px';
 import { DockSeparator } from './dock-separator';
 import { ExtraButton } from './extra-button';

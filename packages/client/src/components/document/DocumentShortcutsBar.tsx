@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { bindingFromEvent } from '@/lib/binding-from-event';
 import { assignShortcutBinding } from '@/lib/document/assign-shortcut-binding';
 import { effectiveBinding } from '@/lib/document/effective-binding';
 import { findShortcutConflicts } from '@/lib/document/find-shortcut-conflicts';
@@ -31,8 +32,9 @@ import { resetAllShortcutBindings } from '@/lib/document/reset-all-shortcut-bind
 import { resetShortcutBinding } from '@/lib/document/reset-shortcut-binding';
 import { saveShortcutTemplateStore } from '@/lib/document/save-shortcut-template-store';
 import { shortcutLabel } from '@/lib/document/shortcut-label';
-import { bindingFromEvent, getBindingOverrides, setKeybindingCapture } from '@/lib/keybindings';
-import { updateSettingsValues } from '@/lib/settings';
+import { getBindingOverrides } from '@/lib/get-binding-overrides';
+import { setKeybindingCapture } from '@/lib/set-keybinding-capture';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /** Every icon in this bar renders at this one size (icon max-3 rule). */
 const ICON_SIZE = 14;

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatBinding, getBindingOverrides } from '@/lib/keybindings';
+import { formatBinding } from '@/lib/format-binding';
+import { getBindingOverrides } from '@/lib/get-binding-overrides';
 import {
   DEFAULT_PCB_PREFERENCES,
   findKeymapConflicts,

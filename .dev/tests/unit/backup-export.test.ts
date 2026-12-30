@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { setCurrentAccount } from '@/lib/account-epoch';
 import { buildBackupExport } from '@/lib/backup/build-backup-export';
 import { isCurrentAccountBackupKey } from '@/lib/backup/is-current-account-backup-key';
+import { setCurrentAccount } from '@/lib/set-current-account';
 
 describe('buildBackupExport', () => {
   test('exports Dockflow entries with JSON parsed and manifest stamped', () => {

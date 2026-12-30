@@ -5,7 +5,8 @@ import { planAutomix } from '@dockflow/client/lib/plan-automix';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 12: automix / harmonic mixing (.agents/notes/plans/music-app.md).

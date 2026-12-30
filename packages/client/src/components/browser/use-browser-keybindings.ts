@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
-import { useKeyCommand } from '@/lib/keybindings';
+import { useKeyCommand } from '@/lib/use-key-command';
 
 interface BrowserKeybindingsOptions {
   applyZoom: (factor: number) => void;

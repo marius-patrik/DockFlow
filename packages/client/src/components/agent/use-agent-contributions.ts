@@ -13,9 +13,10 @@ import {
   Sparkles as SparklesAnimated,
   SquarePen,
 } from '@/components/AnimatedIcon';
-import { runOmnibarSubmitBridge, useOmnibarContribution } from '@/lib/omnibar';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { runOmnibarSubmitBridge } from '@/lib/run-omnibar-submit-bridge';
 import { useContextActions } from '@/lib/use-context-actions';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { GatewayModels } from './agent-view';
 import type { AcpAgent, Conversation } from './api';
 import { conversationTitle } from './conversation-title';

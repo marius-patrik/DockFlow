@@ -1,8 +1,8 @@
 /** Shared Music panel declarations split from ../MusicPanel.tsx (god-file split). */
 import { lazy } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useKeyCommand } from '@/lib/keybindings';
 import type { MUSIC_COMMANDS, MusicShellCommand } from '@/lib/music-shell';
+import { useKeyCommand } from '@/lib/use-key-command';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
 export const MusicNowPlayingView = lazy(() =>

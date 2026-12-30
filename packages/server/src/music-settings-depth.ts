@@ -16,7 +16,8 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { findAudioFiles } from './music/find-audio-files';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 
 export const musicSettingsDepthProcedures = {

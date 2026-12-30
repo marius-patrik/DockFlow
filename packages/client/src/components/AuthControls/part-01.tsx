@@ -52,12 +52,11 @@ import { passkeySignInDiagnostic } from '@/lib/auth-form/passkey-sign-in-diagnos
 import { passkeySupport } from '@/lib/auth-form/passkey-support';
 import { passwordStrengthLabel } from '@/lib/auth-form/password-strength-label';
 import { AUTH_PASSWORD_MIN_LENGTH } from '@/lib/auth-form/validate-auth-password';
+import { bindingLabel } from '@/lib/binding-label';
 import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { requestSignOut } from '@/lib/session/request-sign-out';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { useSyncState } from '@/lib/sync-status';
 import {
   allProfiles,
   ensureAllBuiltinProfiles,
@@ -65,6 +64,9 @@ import {
   profileActivationPatch,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
+import { useSyncState } from '@/lib/use-sync-state';
 import { useAppStore } from '@/store/app-store';
 
 export const providers = [

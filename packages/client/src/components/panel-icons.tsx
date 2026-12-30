@@ -29,7 +29,7 @@ import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';
-import { iconSizeTokenClass } from '@/lib/icon-size-token';
+import { iconSizeTokenClass } from '@/lib/icon-size-token-class';
 import type { IconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';

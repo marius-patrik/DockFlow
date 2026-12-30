@@ -12,7 +12,8 @@ import { searchMusicLibrary } from '@dockflow/client/lib/search-music-library';
 import { similarArtists } from '@dockflow/client/lib/similar-artists';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 15: global search + discovery (.agents/notes/plans/music-app.md).

@@ -47,11 +47,10 @@ assert(
 console.log('sheet smoke: all ok');
 
 // Slice 2: functions, CSV/TSV, templates, statistics
-import { delimitedToWorkbook, workbookToDelimited } from '../../packages/server/src/sheet-csv';
-import {
-  workbookFromTemplate,
-  workbookStatistics,
-} from '../../packages/server/src/sheet-templates';
+import { delimitedToWorkbook } from '../../packages/server/src/delimited-to-workbook';
+import { workbookStatistics } from '../../packages/server/src/sheet-templates-workbook-statistics';
+import { workbookFromTemplate } from '../../packages/server/src/workbook-from-template';
+import { workbookToDelimited } from '../../packages/server/src/workbook-to-delimited';
 
 const wb2 = blankWorkbook('Slice2');
 wb2.sheets['sheet-1']!.cellData = {
@@ -112,12 +111,10 @@ assert(budget.sheets['sheet-1']!.cellData['7']?.['2']?.v === 1056, 'budget templ
 assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
 console.log('sheet slice2 smoke: all ok');
 
-import {
-  evaluateConditionalFormats,
-  evaluateDataValidations,
-} from '../../packages/server/src/sheet-rules';
 // Slice 3: defined names, conditional formatting, data validation
-import { isValidDefinedName } from '../../plugins/sheet/functions/sheet-model';
+import { isValidDefinedName } from '../../packages/client/src/lib/sheet-model';
+import { evaluateConditionalFormats } from '../../packages/server/src/evaluate-conditional-formats';
+import { evaluateDataValidations } from '../../packages/server/src/evaluate-data-validations';
 
 const wb3 = blankWorkbook('Slice3');
 const s3 = wb3.sheets['sheet-1']!;
@@ -681,7 +678,8 @@ import { applyTheme } from '../../packages/client/src/lib/apply-theme';
 import { saveCustomTheme } from '../../packages/client/src/lib/save-custom-theme';
 import { setThemeColors } from '../../packages/client/src/lib/set-theme-colors';
 import { themeInfo } from '../../packages/client/src/lib/theme-info';
-import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
+import { buildThemeFile } from '../../packages/server/src/build-theme-file';
+import { parseThemeFile } from '../../packages/server/src/parse-theme-file';
 
 const wb17 = blankWorkbook('Slice17');
 const sheet17 = wb17.sheets[wb17.sheetOrder[0]!]!;

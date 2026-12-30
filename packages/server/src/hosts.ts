@@ -21,7 +21,8 @@ import { startPortForward } from './hosts/start-port-forward';
 import { stopPortForward } from './hosts/stop-port-forward';
 import { SSH_CONFIG_MAX_BYTES } from './hosts/user-ssh-dir';
 import { writeUserSshConfig } from './hosts/write-user-ssh-config';
-import { hostProcedure, requireDb, t } from './procedure';
+import { hostProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 // Host values land in ssh argv: never option-shaped, never whitespace.
 const hostToken = (max: number) =>

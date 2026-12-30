@@ -12,15 +12,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { clearNotifications } from '@/lib/clear-notifications';
 import { openPanel } from '@/lib/layout';
-import {
-  clearNotifications,
-  markNotificationsRead,
-  runNotificationAction,
-  unreadNotificationCount,
-  useNotifications,
-} from '@/lib/notifications';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { markNotificationsRead } from '@/lib/mark-notifications-read';
+import { runNotificationAction } from '@/lib/run-notification-action';
+import { unreadNotificationCount } from '@/lib/unread-notification-count';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useNotifications } from '@/lib/use-notifications';
+import { useSetting } from '@/lib/use-setting';
 import type { StatusElementProps } from './status-elements';
 import { statusButtonClass } from './status-elements-status-button-class';
 

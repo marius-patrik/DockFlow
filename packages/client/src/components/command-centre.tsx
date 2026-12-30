@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { openPanel, panelTitle } from '@/lib/layout';
 import type { PanelId } from '@/lib/layout/panel-ids';
 import { resolveLocationCrumbs } from '@/lib/location/resolve-location-crumbs';
-import { openGlobalPalette } from '@/lib/omnibar';
-import { useSetting } from '@/lib/settings';
+import { openGlobalPalette } from '@/lib/open-global-palette';
+import { useSetting } from '@/lib/use-setting';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 import { usePaletteBinding } from './Omnibar-use-palette-binding';
 

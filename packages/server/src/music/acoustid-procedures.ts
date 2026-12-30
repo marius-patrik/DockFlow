@@ -7,7 +7,8 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { OBJECTS_DIR } from './music-store-constants';
 import { runCommand } from './run-command';
 

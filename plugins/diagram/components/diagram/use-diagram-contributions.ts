@@ -7,9 +7,9 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Copy, Redo, Undo } from '@/components/AnimatedIcon';
 import type { DEdge, DNode, VisualPrefs } from '@/components/diagram/diagram-types';
 import { isTypingTarget } from '@/components/diagram/is-typing-target';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useContextActions } from '@/lib/use-context-actions';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 
 export interface DiagramContributionsParams {
   nodes: DNode[];

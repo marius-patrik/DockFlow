@@ -7,7 +7,7 @@ import { leaveDiagramCursorMessage } from '@/lib/diagram-cursors/leave-diagram-c
 import { parseDiagramCursorMessage } from '@/lib/diagram-cursors/parse-diagram-cursor-message';
 import { pruneDiagramCursors } from '@/lib/diagram-cursors/prune-diagram-cursors';
 import { upsertDiagramCursor } from '@/lib/diagram-cursors/upsert-diagram-cursor';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 
 interface DiagramCursorLayerProps {
   documentKey: string;

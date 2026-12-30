@@ -6,10 +6,8 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
-import { musicHistoryKeysetPage } from '../music-history-keyset-page';
-import { musicHistoryWhere } from '../music-history-where';
-import { protectedProcedure, requireDb } from '../procedure';
-import { requireMusicHistoryCursor } from '../require-music-history-cursor';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
 
 /** Play recording, history listing/export/deletion procedures. */

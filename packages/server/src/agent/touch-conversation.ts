@@ -1,6 +1,6 @@
 import { type Conversation, conversations } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 import { conversationAutoTitle } from './conversation-auto-title';
 
 /** Touch updatedAt, auto-titling from `parts` when the title is still empty. */

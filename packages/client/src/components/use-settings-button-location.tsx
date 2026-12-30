@@ -1,4 +1,4 @@
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import type { SettingsButtonLocation } from './SettingsButton';
 
 export function useSettingsButtonLocation(): SettingsButtonLocation {

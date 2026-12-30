@@ -7,11 +7,11 @@ import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/comp
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { requestLineReveal } from '@/lib/request-line-reveal';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 
 /**
  * Problems panel (.agents/notes/plans/lsp.md slice 2): every diagnostic from the

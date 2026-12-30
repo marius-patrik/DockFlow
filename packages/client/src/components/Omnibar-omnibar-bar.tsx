@@ -9,21 +9,19 @@ import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { useChromePlan } from '@/hooks/use-breakpoint';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import {
-  getActiveOmnibarContribution,
-  type OmnibarSuggestion,
-  openGlobalPalette,
-  registerOmnibarFocusHandler,
-  setOmnibarGlobalMode,
-  useActiveOmnibarContribution,
-  useOmnibarMode,
-} from '@/lib/omnibar';
+import { getActiveOmnibarContribution } from '@/lib/get-active-omnibar-contribution';
+import type { OmnibarSuggestion } from '@/lib/omnibar';
+import { openGlobalPalette } from '@/lib/open-global-palette';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { useSetting } from '@/lib/settings';
+import { registerOmnibarFocusHandler } from '@/lib/register-omnibar-focus-handler';
+import { setOmnibarGlobalMode } from '@/lib/set-omnibar-global-mode';
 import { isShellElementVisible } from '@/lib/shell-layout';
-import { computedThemeVar } from '@/lib/theme';
+import { useActiveOmnibarContribution } from '@/lib/use-active-omnibar-contribution';
+import { useOmnibarMode } from '@/lib/use-omnibar-mode';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import type { OmnibarVariant } from './Omnibar';
 import { SuggestionIcon } from './Omnibar-suggestion-icon';

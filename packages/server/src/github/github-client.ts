@@ -2,7 +2,7 @@ import { githubApiBaseUrl } from '@dockflow/client/lib/github-api-base-url';
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { getStoredGitHubConnection } from '../github-auth';
-import { providerAccessToken } from '../procedure';
+import { providerAccessToken } from '../provider-access-token';
 
 /**
  * GitHub client (contract: .agents/notes/plans/github-client.md). Octokit for

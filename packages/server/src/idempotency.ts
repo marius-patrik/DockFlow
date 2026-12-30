@@ -1,4 +1,4 @@
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
 

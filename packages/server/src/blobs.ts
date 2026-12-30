@@ -6,7 +6,8 @@ import { LocalBlobStore } from './blob-store';
 import { BlobUploadError } from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { isSha256 } from './is-sha256';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { requireNodeReadAccess } from './require-node-read-access';
 import { uploadBlob } from './upload-blob';
 

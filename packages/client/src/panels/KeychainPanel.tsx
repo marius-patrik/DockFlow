@@ -32,15 +32,15 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { ctxAttrs } from '@/lib/ctx-attrs';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { vaultHealth } from '@/lib/keychain-guidance/vault-health';
 import type { LoginPayload, VaultItemRecord } from '@/lib/keychain-types';
 import type { KeychainCategory } from '@/lib/keychain-vault';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
+import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 import { ServiceKeysSection } from './KeychainPanel/service-keys-section';
 import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
 

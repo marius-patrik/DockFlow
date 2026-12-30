@@ -4,7 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { allocateAgentSeqs } from '../agent/allocate-agent-seqs';
 import { ensureAgentSeq } from '../agent/ensure-agent-seq';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 export async function appendContextUserMessage(
   conversationId: number,

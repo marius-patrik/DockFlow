@@ -1,4 +1,4 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
+import { accountMirrorKey } from '@/lib/account-mirror-key';
 import { AGENT_ATTACHMENTS_STORAGE_KEY, type AgentAttachment } from './agent-attachment-types';
 import { loadPersistedAttachments } from './load-persisted-attachments';
 import { parsePersistedAttachments } from './parse-persisted-attachments';

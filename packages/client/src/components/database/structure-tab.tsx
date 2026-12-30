@@ -27,10 +27,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { ColumnFields } from './column-fields';
 import { ConfirmDialog } from './confirm-dialog';
 import type { ConfirmState, Engine, NewColumn } from './database-types';

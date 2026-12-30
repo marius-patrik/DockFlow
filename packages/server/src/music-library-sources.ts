@@ -10,7 +10,8 @@ import { planIncrementalScan } from '@dockflow/client/lib/plan-incremental-scan'
 import { validateRemoteSource } from '@dockflow/client/lib/validate-remote-source';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Library sources & ingestion (slice 39,

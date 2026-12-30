@@ -6,7 +6,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { openGlobalPalette, useActiveOmnibarContribution, useOmnibarMode } from '@/lib/omnibar';
+import { openGlobalPalette } from '@/lib/open-global-palette';
+import { useActiveOmnibarContribution } from '@/lib/use-active-omnibar-contribution';
+import { useOmnibarMode } from '@/lib/use-omnibar-mode';
 import { OmnibarBar } from './Omnibar-omnibar-bar';
 import { usePaletteBinding } from './Omnibar-use-palette-binding';
 

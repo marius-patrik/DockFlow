@@ -9,11 +9,9 @@ import {
 } from 'lucide-react';
 import { Copy, FolderOpen, X } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
-import i18n from '@/i18n';
+import { bindingLabel } from '@/lib/binding-label';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ContextTarget } from '@/lib/context-target';
-import { copyDeepLink } from '@/lib/deep-links/copy-deep-link';
-import { bindingLabel } from '@/lib/keybindings';
 import {
   activatePanelById,
   closeOtherPanels,

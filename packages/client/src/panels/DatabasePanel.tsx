@@ -48,14 +48,15 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useContextActions } from '@/lib/use-context-actions';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 
 export function DatabasePanel() {

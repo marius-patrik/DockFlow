@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { loadVersions } from '@/lib/version-history/version-history-store';
+import { loadVersions } from '@/lib/version-history/load-versions';
 import type { VersionEntry } from '@/lib/version-history/version-history-types';
 
 /**

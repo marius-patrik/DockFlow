@@ -5,7 +5,7 @@ import { normalizeCadVersioning } from '@dockflow/client/lib/cad/normalize-cad-v
 import type { CadDesign } from '@dockflow/client/lib/cad-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Assembly expansion (parity §8): evaluate hierarchy + joints, resolve

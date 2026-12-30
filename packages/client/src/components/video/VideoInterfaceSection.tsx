@@ -7,8 +7,9 @@ import { parseIdList } from '@/lib/parse-id-list';
 import { parsePlaylistColumns } from '@/lib/parse-playlist-columns';
 import { serialiseIdList } from '@/lib/serialise-id-list';
 import { serialisePlaylistColumns } from '@/lib/serialise-playlist-columns';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { toggleId } from '@/lib/toggle-id';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import {
   VIDEO_DOCKED_SECTIONS,
   VIDEO_PLAYLIST_COLUMNS,

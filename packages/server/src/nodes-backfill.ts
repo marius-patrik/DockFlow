@@ -9,9 +9,8 @@ import {
   presentations,
   sheetWorkbooks,
 } from '@dockflow/client/db/schema';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
-import { allocateNodeSiblingName, lockNodeSiblingScope } from './node-sibling-name';
-import type { requireDb } from './procedure';
+import { asc } from 'drizzle-orm';
+import type { requireDb } from './require-db';
 
 /**
  * Nodes backfill for existing document types (DB slice 6, issue #298).

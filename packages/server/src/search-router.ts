@@ -1,17 +1,11 @@
 import { searchChunks } from '@dockflow/client/db/search-schema';
 import { count, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb, t } from './procedure';
-import {
-  deleteSearchChunks,
-  replaceSearchChunks,
-  SEARCH_EMBEDDING_DIMENSIONS,
-  SEARCH_FUZZY_THRESHOLD,
-  SEARCH_MAX_LIMIT,
-  SEARCH_RRF_K,
-  SEARCH_SEMANTIC_THRESHOLD,
-  searchProjection,
-} from './search-projection';
+import { deleteSearchChunks } from './delete-search-chunks';
+import { protectedProcedure, t } from './procedure';
+import { replaceSearchChunks } from './replace-search-chunks';
+import { requireDb } from './require-db';
+import { SEARCH_FUZZY_THRESHOLD, SEARCH_MAX_LIMIT, searchProjection } from './search-projection';
 
 /**
  * Unified search API over the `search_chunks` projection (DB slice 7,

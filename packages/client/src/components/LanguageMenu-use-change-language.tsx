@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ensureLanguage } from '@/i18n';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { retitlePanels } from '@/lib/layout';
-import { updateSettingsValues } from '@/lib/settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 export function useChangeLanguage() {
   const { i18n } = useTranslation();

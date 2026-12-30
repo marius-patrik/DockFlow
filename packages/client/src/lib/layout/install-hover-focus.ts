@@ -1,4 +1,4 @@
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { clampAutoRaiseDelayMs } from '@/lib/window-manager/clamp-auto-raise-delay-ms';
 import { decideHoverFocus } from '@/lib/window-manager/decide-hover-focus';
 import { useAppStore } from '@/store/app-store';

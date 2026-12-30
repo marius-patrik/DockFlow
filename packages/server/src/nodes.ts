@@ -21,8 +21,8 @@ import {
   restoreNode,
   trashNode,
 } from './node-trash';
-import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
-import { requireKeysetCursor } from './require-keyset-cursor';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Node trash API (database.md §11): the trash bin every file-like

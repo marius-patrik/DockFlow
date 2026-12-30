@@ -24,7 +24,7 @@ import { saveDocumentMirror } from '@/lib/document-mirror';
 import { nodePlainText } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import type { useTRPCClient } from '@/lib/trpc';
-import { recordVersion } from '@/lib/version-history/version-history-store';
+import { recordVersion } from '@/lib/version-history/record-version';
 import type { SaveStatus, SourceMode } from './DocumentPanel';
 
 interface UseDocumentSaveOptions {

@@ -23,7 +23,8 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 16: artist/album enrichment (.agents/notes/plans/music-app.md).

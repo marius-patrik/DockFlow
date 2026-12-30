@@ -15,7 +15,8 @@ import { sortPlaylistTracks } from '@dockflow/client/lib/sort-playlist-tracks';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 14: playlist import/export + playlist tools

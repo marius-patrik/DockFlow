@@ -1,4 +1,4 @@
-export { removeShellElementInstance } from '@/lib/shell-layout-actions';
+export { removeShellElementInstance } from '@/lib/remove-shell-element-instance';
 
 export const REGION_PREFIX = 'region:';
 

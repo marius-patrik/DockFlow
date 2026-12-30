@@ -43,7 +43,8 @@ import { z } from 'zod';
 import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { fetchGuardedText } from './fetch-guarded-text';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**

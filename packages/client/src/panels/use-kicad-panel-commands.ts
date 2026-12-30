@@ -12,7 +12,6 @@ import {
   Waypoints,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
-import { registerCommand } from '@/lib/keybindings';
 import { annotateSchematic } from '@/lib/kicad/annotate-schematic';
 import { FOOTPRINT_LIBRARY, updateBoardFromSchematic } from '@/lib/kicad/board';
 import { bomFile } from '@/lib/kicad/bom-file';
@@ -34,9 +33,10 @@ import { emptySchematic, newUuid, nextReference } from '@/lib/kicad/schematic';
 import { BUILTIN_SYMBOLS, searchSymbols } from '@/lib/kicad/symbol-library';
 import { templateBoard } from '@/lib/kicad/template-board';
 import { zoomPercent } from '@/lib/kicad/zoom-percent';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { registerCommand } from '@/lib/register-command';
 import { useContextActions } from '@/lib/use-context-actions';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 import { useAppStore } from '@/store/app-store';
 import { DEFAULT_GRID } from './use-kicad-panel-state';
