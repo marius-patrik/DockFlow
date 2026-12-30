@@ -38,6 +38,7 @@ import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
 import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
 import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
 import { planExtensionSnippets } from '@dockflow/client/lib/vscode-extension-snippets';
+import { planExtensionDiagnostics } from '@dockflow/client/lib/vscode-extension-diagnostics';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -267,28 +268,44 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension snippets (parity §14, PLAN row 49): parse
-   * contributes.snippets plus the supplied snippet files, resolve
-   * what applies to a language, and optionally expand one prefix.
-   * Pure computation; nothing is inserted or persisted.
+   * VS Code extension diagnostics (parity §14, PLAN row 49): parse
+   * diagnostic collections as extensions would publish them, apply
+   * set/delete/clear/dispose operations, and build the Problems
+   * model. Pure computation; nothing is published or persisted.
    */
-  extensionsSnippets: protectedProcedure
+  extensionsDiagnostics: protectedProcedure
     .input(
       z.object({
-        extensions: z
+        collections: z
           .array(
             z.object({
               extensionId: z.string().max(300),
-              snippets: z.unknown().optional(),
-              files: z.record(z.string().max(500), z.unknown()).optional(),
+              name: z.string().max(200).optional(),
+              entries: z
+                .array(
+                  z.object({
+                    uri: z.string().max(4096),
+                    diagnostics: z.array(z.unknown()).max(1000),
+                  }),
+                )
+                .max(1000)
+                .optional(),
             }),
           )
-          .max(1000),
-        language: z.string().max(100),
-        prefixQuery: z.string().max(200).optional(),
-        expandPrefix: z.string().max(200).optional(),
-        variables: z.record(z.string().max(100), z.string().max(10000)).optional(),
+          .max(100)
+          .optional(),
+        operations: z.array(z.unknown()).max(1000).optional(),
+        filter: z
+          .object({
+            severities: z
+              .array(z.enum(['error', 'warning', 'information', 'hint']))
+              .max(4)
+              .optional(),
+            query: z.string().max(500).optional(),
+            uri: z.string().max(4096).optional(),
+          })
+          .optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionSnippets(input)),
+    .mutation(({ input }) => planExtensionDiagnostics(input)),
 });
