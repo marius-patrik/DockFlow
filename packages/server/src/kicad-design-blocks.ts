@@ -18,7 +18,7 @@ import {
   serializeDesignBlockLibrary,
   upsertDesignBlock,
 } from '@dockflow/client/lib/kicad/schematic-design-blocks';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

@@ -51,7 +51,7 @@ import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { fetchAllDbConnectionPages } from '@/lib/fetch-all-db-connection-pages';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { formatCount } from '@/lib/number-format/format-count';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';

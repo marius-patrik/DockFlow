@@ -8,7 +8,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   MUSIC_PERFORMANCE_BUDGETS,
   parseScanCheckpoint,

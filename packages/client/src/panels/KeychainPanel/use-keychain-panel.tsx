@@ -9,7 +9,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getAccountLocale } from '@/lib/date-time/account-locale';

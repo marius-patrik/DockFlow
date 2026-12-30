@@ -3,13 +3,13 @@ import {
   isSensitiveContextItem,
   makeContextItem,
   renderContextItems,
-} from '../../packages/client/src/lib/context-bus-core';
+} from '@dockflow/lib/context-bus-core';
 import { singleHunkPatch, splitFileDiff } from '../../packages/client/src/lib/diff-hunks';
 import {
   issueBranchName,
   parseGithubRemote,
   pullRequestPrefill,
-} from '../../packages/client/src/lib/github-remote';
+} from '@dockflow/lib/github-remote';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {

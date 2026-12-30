@@ -3,9 +3,9 @@ import {
   cloneCommands,
   filePermalink,
   rawFileUrl,
-} from '../../../packages/client/src/lib/github-code';
-import { gitHubRouteUrl, parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
-import { extractGitHubRouteFromText } from '../../../packages/client/src/lib/github-shell';
+} from '@dockflow/lib/github-code';
+import { gitHubRouteUrl, parseGitHubUrl } from '@dockflow/lib/github-route';
+import { extractGitHubRouteFromText } from '@dockflow/lib/github-shell';
 
 const GHES = 'github.example.com';
 const GHES_PORT = 'github.corp.example:8443';

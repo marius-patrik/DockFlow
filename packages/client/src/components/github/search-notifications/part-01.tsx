@@ -22,9 +22,9 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
@@ -32,8 +32,8 @@ import {
   qualifiersForType,
   type SavedGitHubSearch,
   upsertSavedSearch,
-} from '@/lib/github-search';
-import { formatCount } from '@/lib/number-format/format-count';
+} from '@dockflow/lib/github-search';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { useTRPC } from '@/lib/trpc';
 import { LabelChips, relativeTime, selectClassName, ToggleChips } from '../shared';
 

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
 import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';

@@ -20,7 +20,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { requestLineReveal } from '@/lib/outline';
 import { useTRPC } from '@/lib/trpc';
 import {

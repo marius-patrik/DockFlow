@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
+import { type HostInfo, LOCAL_HOST } from '@dockflow/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';

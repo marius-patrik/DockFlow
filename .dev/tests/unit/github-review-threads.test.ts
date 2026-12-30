@@ -8,7 +8,7 @@ import {
   parseSuggestion,
   reviewThreadStateByCommentId,
   suggestionBlock,
-} from '../../../packages/client/src/lib/github-review-threads';
+} from '@dockflow/lib/github-review-threads';
 
 describe('parseSuggestion', () => {
   test('extracts the first suggestion block', () => {

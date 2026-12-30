@@ -14,17 +14,17 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { GitHubRoute } from '@/lib/github-route';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import {
   filterNotifications,
   groupNotifications,
   type NotificationGroupBy,
   parseSavedNotificationIds,
-} from '@/lib/github-search';
-import { parseInboxPrefs } from '@/lib/github-triage/parse-inbox-prefs';
-import { serializeInboxPrefs } from '@/lib/github-triage/serialize-inbox-prefs';
-import { INBOX_PREFS_KEY, TRIAGE_CORE_ACTIONS } from '@/lib/github-triage/triage-types';
+} from '@dockflow/lib/github-search';
+import { parseInboxPrefs } from '@dockflow/lib/github-triage/parse-inbox-prefs';
+import { serializeInboxPrefs } from '@dockflow/lib/github-triage/serialize-inbox-prefs';
+import { INBOX_PREFS_KEY, TRIAGE_CORE_ACTIONS } from '@dockflow/lib/github-triage/triage-types';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

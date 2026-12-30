@@ -27,8 +27,8 @@ import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   conversationExportFilename,
   conversationMarkdown,
-} from '@/lib/panel-ux/conversation-markdown';
-import { groupConversations } from '@/lib/panel-ux/group-conversations';
+} from '@dockflow/lib/panel-ux/conversation-markdown';
+import { groupConversations } from '@dockflow/lib/panel-ux/group-conversations';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

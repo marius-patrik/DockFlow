@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { diffRows, type RowsDiff } from '@/lib/panel-ux/diff-rows';
+import { diffRows, type RowsDiff } from '@dockflow/lib/panel-ux/diff-rows';
 import { useTRPC } from '@/lib/trpc';
 import type { Row, SavedConnection } from './database-types';
 import { formatValue } from './format-value';

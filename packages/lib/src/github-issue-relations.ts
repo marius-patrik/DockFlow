@@ -5,7 +5,7 @@
  * saved-replies API), and the issue-to-discussion body (GitHub exposes
  * no convert mutation, so conversion recreates + cross-links).
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface IssueReference {
   owner: string;

@@ -1,5 +1,5 @@
 import { Table } from '@tiptap/extension-table';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { arrangeCssStyle, isDefaultArrange, normalizeObjectArrange } from '@/lib/document/arrange';
 
 /**

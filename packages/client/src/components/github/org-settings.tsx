@@ -14,7 +14,7 @@ import {
   ORG_BASE_PERMISSIONS,
   ORG_CREATION_TYPES,
   ORG_PRIVILEGE_FIELDS,
-} from '@/lib/github-org-settings';
+} from '@dockflow/lib/github-org-settings';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

@@ -13,8 +13,8 @@ import {
   commitSubject,
   isMergeCommit,
   parseConflictedFiles,
-} from '@dockflow/client/lib/github-commit-ops';
-import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
+} from '@dockflow/lib/github-commit-ops';
+import { githubCloneUrl } from '@dockflow/lib/github-enterprise';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

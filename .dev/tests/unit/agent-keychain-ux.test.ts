@@ -4,10 +4,10 @@ import {
   readPersistedAttachments,
   writePersistedAttachments,
 } from '../../../packages/client/src/lib/agent-attachments/persisted-attachments-storage';
-import { codeBlockRunCommand } from '../../../packages/client/src/lib/panel-ux/code-block-run-command';
-import { conversationMarkdown } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
-import { formatUsageLabel } from '../../../packages/client/src/lib/panel-ux/format-usage-label';
-import { permissionDecisionRecord } from '../../../packages/client/src/lib/panel-ux/permission-decision-record';
+import { codeBlockRunCommand } from '@dockflow/lib/panel-ux/code-block-run-command';
+import { conversationMarkdown } from '@dockflow/lib/panel-ux/conversation-markdown';
+import { formatUsageLabel } from '@dockflow/lib/panel-ux/format-usage-label';
+import { permissionDecisionRecord } from '@dockflow/lib/panel-ux/permission-decision-record';
 import { agentMessageMetadata } from '../../../packages/server/src/agent/agent-message-metadata';
 
 describe('Agent panel UX completion (PLAN row 39)', () => {

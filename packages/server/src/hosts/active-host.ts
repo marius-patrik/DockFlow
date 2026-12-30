@@ -1,6 +1,6 @@
 import { getDb } from '@dockflow/client/db/index';
 import { type SshHost, sshHosts, userActiveHost } from '@dockflow/client/db/schema';
-import { type HostAuthMethod, type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
+import { type HostAuthMethod, type HostInfo, LOCAL_HOST } from '@dockflow/lib/host-types';
 import { eq } from 'drizzle-orm';
 
 export function hostInfo(row: SshHost): HostInfo {

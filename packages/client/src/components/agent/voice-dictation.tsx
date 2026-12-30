@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VoiceInput, type VoiceStatus } from '@/components/hairline/voice-input';
-import { appendDictation } from '@/lib/panel-ux/append-dictation';
-import { dictationLocale } from '@/lib/panel-ux/dictation-locale';
+import { appendDictation } from '@dockflow/lib/panel-ux/append-dictation';
+import { dictationLocale } from '@dockflow/lib/panel-ux/dictation-locale';
 
 /**
  * Voice input for the Agent composer (UX §20, TODO row 63): Web

@@ -8,7 +8,7 @@
  * Enterprise link cannot silently open same-named github.com content.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   GITHUB_DOTCOM,
   githubSecurityLogUrl,

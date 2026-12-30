@@ -12,17 +12,17 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   isArmoredGpgPublicKey,
   isValidEmail,
   parseSshPublicKey,
   shortenKeyBlob,
-} from '@/lib/github-account';
-import type { GitHubRoute } from '@/lib/github-route';
-import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
-import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
+} from '@dockflow/lib/github-account';
+import type { GitHubRoute} from '@dockflow/lib/github-route';
+import { githubSessionsQueryPolicy} from '@/lib/github-sessions-query-policy';
+import { githubSessionsViewState} from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {

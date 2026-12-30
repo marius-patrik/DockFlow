@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   makeSlideShape,

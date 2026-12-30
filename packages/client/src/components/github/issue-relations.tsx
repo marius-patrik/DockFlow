@@ -18,9 +18,9 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { parseIssueReference } from '@/lib/github-issue-relations';
-import { issueBranchName } from '@/lib/github-remote';
-import type { GitHubRoute } from '@/lib/github-route';
+import { parseIssueReference } from '@dockflow/lib/github-issue-relations';
+import { issueBranchName } from '@dockflow/lib/github-remote';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

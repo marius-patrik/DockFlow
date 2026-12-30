@@ -14,7 +14,7 @@ import {
   capContextItems,
   contextBodyBytes,
   makeContextItem,
-} from '../../../packages/client/src/lib/context-bus-core';
+} from '@dockflow/lib/context-bus-core';
 import { changeCase } from '../../../packages/client/src/lib/document/change-case';
 import { fingerprint } from '../../scripts/ci-classify';
 

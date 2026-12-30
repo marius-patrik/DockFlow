@@ -12,7 +12,7 @@ import {
 import { openBrowserTab } from '@/lib/browser-engine';
 import type { SitePermissions } from '@/lib/browser-permissions/site-permission-keys';
 import { faviconUrlFor, hostnameOf } from '@/lib/browser-url';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   type ClipboardContextProvider,

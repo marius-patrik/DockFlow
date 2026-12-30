@@ -27,7 +27,7 @@ relative `/api/trpc`, terminal/watch/LSP WebSockets on
 Auth email/password + OAuth, `packages/server/src/auth.ts`), gates host
 access per account (`packages/server/src/host-access.ts`), then SSHes from
 that server to target hosts (`packages/server/src/hosts/`, `HostInfo` in
-`packages/client/src/lib/host-types.ts`, registry in that server's Postgres).
+`packages/lib/src/host-types.ts`, registry in that server's Postgres).
 SSH keys/agent/config belong to the server process user, never the
 client. There is no client-side server registry, no OS/PAM or
 SSH-key login, no bootstrap/tunnel, and the active host is global

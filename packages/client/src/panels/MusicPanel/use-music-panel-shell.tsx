@@ -21,7 +21,7 @@ import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { useMusicDevices } from '@/components/music/use-music-devices';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { useContextActions } from '@/lib/context-target';
 import type { MusicQueueItem } from '@/lib/music-queue';

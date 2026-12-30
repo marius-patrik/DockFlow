@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import 'react-diff-view/style/index.css';
 import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
 import { HunkReview } from '@/components/source-control/HunkReview';

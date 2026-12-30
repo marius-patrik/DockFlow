@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import type { PendingDangerousSetting } from '@/components/settings/SettingsDialogs';
 import { toast } from '@/components/ui/toast';
-import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
+import { currentAccountEpoch, isCurrentAccount } from '@dockflow/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { APP_VERSION } from '@/lib/help/app-version';

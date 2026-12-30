@@ -16,12 +16,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { fetchAllDiagramPages } from '@/lib/fetch-all-diagram-pages';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
-import { formatCount } from '@/lib/number-format/format-count';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

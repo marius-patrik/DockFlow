@@ -6,7 +6,7 @@
  * client-side SVG over these projections; all GitHub traffic stays
  * server-side through Octokit.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface GeoJsonPreview {
   featureCount: number;

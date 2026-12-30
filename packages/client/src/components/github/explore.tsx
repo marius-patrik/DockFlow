@@ -30,7 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
@@ -43,8 +43,8 @@ import {
   type TrendingWindow,
   topicSearchQuery,
   validateSocialPreviewImage,
-} from '@/lib/github-discovery';
-import type { GitHubRoute } from '@/lib/github-route';
+} from '@dockflow/lib/github-discovery';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { selectClassName, splitRepo } from './shared';
 

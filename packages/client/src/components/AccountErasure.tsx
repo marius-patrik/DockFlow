@@ -16,7 +16,7 @@ import { dataJobActions } from '@/lib/async-data-jobs/data-job-actions';
 import { queuedJobNotice } from '@/lib/async-data-jobs/queued-job-notice';
 import { resolveDataJobMode } from '@/lib/async-data-jobs/resolve-data-job-mode';
 import { signOut } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 

@@ -13,7 +13,7 @@ import {
   projectProgress,
   roadmapBuckets,
   roadmapField,
-} from '@/lib/github-projects';
+} from '@dockflow/lib/github-projects';
 import { ProjectFieldEditor, ProjectItemCard } from './project-items';
 import type { Navigate } from './projects/use-project-detail';
 import { useProjectDetail } from './projects/use-project-detail';

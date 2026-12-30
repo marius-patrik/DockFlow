@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { summariseWorkflowYaml, validateWorkflowYaml } from '@/lib/github-actions';
+import { summariseWorkflowYaml, validateWorkflowYaml } from '@dockflow/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, splitRepo, useInvalidateGitHub } from './shared';
 

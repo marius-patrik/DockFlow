@@ -19,7 +19,7 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { quoteMessage } from '@/lib/panel-ux/quote-message';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';

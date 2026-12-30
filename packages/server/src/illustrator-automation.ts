@@ -38,6 +38,7 @@ import {
   type TraceOptions,
   tracePixels,
 } from '@dockflow/plugin-vector/functions/illustrator/trace';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

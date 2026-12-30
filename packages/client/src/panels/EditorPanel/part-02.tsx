@@ -28,7 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { closePanelById, openFileInEditor } from '@/lib/layout';

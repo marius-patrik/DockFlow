@@ -1,5 +1,5 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { parseQueryHistoryStore } from './parse-query-history-store';
 import type { QueryHistoryStore } from './query-history-types';
 

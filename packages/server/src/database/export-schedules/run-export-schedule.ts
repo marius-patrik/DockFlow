@@ -1,8 +1,8 @@
 import {
   formatRowsExport,
   type RowsExportFormat,
-} from '@dockflow/client/lib/panel-ux/format-rows-export';
-import { wholeTableExportFileName } from '@dockflow/client/lib/panel-ux/whole-table-export-file-name';
+} from '@dockflow/lib/panel-ux/format-rows-export';
+import { wholeTableExportFileName } from '@dockflow/lib/panel-ux/whole-table-export-file-name';
 import type { BlobStore } from '../../blob-store';
 import type { Driver } from '../../db-drivers';
 

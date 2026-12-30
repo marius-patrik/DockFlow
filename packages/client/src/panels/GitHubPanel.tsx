@@ -11,7 +11,7 @@ import {
 import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { extractGitHubRouteFromText } from '@/lib/github-shell';
+import { extractGitHubRouteFromText } from '@dockflow/lib/github-shell';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';

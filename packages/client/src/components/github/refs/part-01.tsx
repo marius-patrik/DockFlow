@@ -27,7 +27,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
 import { prFileStatusLabel } from '../pr-files';

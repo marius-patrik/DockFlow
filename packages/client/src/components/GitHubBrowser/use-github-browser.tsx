@@ -43,7 +43,7 @@ import {
   type GitHubRoute,
   gitHubRouteUrl,
   parseGitHubUrl,
-} from '@/lib/github-route';
+} from '@dockflow/lib/github-route';
 import {
   canMoveRouteHistory,
   extractGitHubRouteFromText,
@@ -55,11 +55,11 @@ import {
   pushRouteHistory,
   routeLabel,
   routeRepo,
-} from '@/lib/github-shell';
+} from '@dockflow/lib/github-shell';
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
-import { classifyGitHubState } from '@/lib/panel-ux/classify-github-state';
-import { githubQuotaNotice } from '@/lib/panel-ux/github-quota-notice';
+import { classifyGitHubState } from '@dockflow/lib/panel-ux/classify-github-state';
+import { githubQuotaNotice } from '@dockflow/lib/panel-ux/github-quota-notice';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';

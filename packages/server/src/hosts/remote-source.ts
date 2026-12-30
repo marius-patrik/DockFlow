@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { remoteExec, remoteGuard, remotePathExpr, validateRemoteRel } from './remote-workspace';

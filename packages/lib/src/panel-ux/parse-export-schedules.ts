@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { exportScheduleKey } from './export-schedule-key';
 import { EXPORT_SCHEDULE_INTERVALS, type ExportSchedule } from './export-schedule-types';
 

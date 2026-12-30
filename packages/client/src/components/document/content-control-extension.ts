@@ -1,7 +1,7 @@
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Extension, Node } from '@tiptap/react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   addRepeatingItem,
   CONTENT_CONTROL_CATALOGUE,

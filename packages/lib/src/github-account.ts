@@ -4,7 +4,7 @@
  * validation, sponsor tier formatting. Shared by the server router
  * (input validation) and the account UI (inline errors before submit).
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export const SSH_KEY_TYPES = [
   'ssh-ed25519',

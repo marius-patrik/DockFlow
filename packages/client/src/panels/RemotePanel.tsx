@@ -19,7 +19,7 @@ import { toast } from '@/components/ui/toast';
 import {
   type RemoteVerificationStepId,
   remoteLoginServeVerification,
-} from '@/lib/tailscale/remote-login-serve-verification';
+} from '@dockflow/lib/tailscale/remote-login-serve-verification';
 import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 

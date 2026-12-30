@@ -5,7 +5,7 @@ import {
   COPILOT_REVIEWER_LOGIN,
   parseSuggestion,
   REVIEW_COMMENT_REACTIONS,
-} from '@/lib/github-review-threads';
+} from '@dockflow/lib/github-review-threads';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 

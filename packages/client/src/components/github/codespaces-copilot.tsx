@@ -15,7 +15,7 @@ import {
   parseOwnerRepo,
   summarizeCopilotSeats,
   validateCodespaceSecretName,
-} from '@/lib/github-codespaces-copilot';
+} from '@dockflow/lib/github-codespaces-copilot';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, SettingsSection, useInvalidateGitHub } from './shared';
 

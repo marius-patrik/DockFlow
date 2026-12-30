@@ -18,7 +18,7 @@ import {
 } from '@dockflow/client/lib/document/lists';
 import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/normalize-style-sets';
 import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

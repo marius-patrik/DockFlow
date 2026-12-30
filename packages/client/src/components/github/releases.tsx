@@ -19,7 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { defaultCompareTag } from '@/lib/github-actions';
+import { defaultCompareTag } from '@dockflow/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import {
   formatBytes,

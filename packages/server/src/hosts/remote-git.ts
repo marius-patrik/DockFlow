@@ -1,4 +1,4 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isEnvFile } from '../workspace-path';
 import { remoteExec, remotePathExpr } from './remote-workspace';

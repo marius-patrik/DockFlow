@@ -1,7 +1,7 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
 import { presentations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,

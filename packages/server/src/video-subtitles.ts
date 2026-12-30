@@ -1,6 +1,6 @@
 import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { validateOpenSubtitlesCredentials } from '@dockflow/client/lib/service-keys/validate-opensubtitles-credentials';
+import { validateOpenSubtitlesCredentials } from '@dockflow/lib/service-keys/validate-opensubtitles-credentials';
 import {
   captionStatus,
   cuesToFormat,

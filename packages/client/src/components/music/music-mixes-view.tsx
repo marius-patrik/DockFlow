@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/music-shell';

@@ -22,7 +22,7 @@ import {
   PRESET_VIEWS,
 } from '@dockflow/client/lib/kicad/view3d';
 import { parseVrmlModel } from '@dockflow/client/lib/kicad/vrml-model';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

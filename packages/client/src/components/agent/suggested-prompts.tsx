@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useContextBus } from '@/lib/context-bus';
-import { suggestedPrompts } from '@/lib/panel-ux/suggested-prompts';
+import { suggestedPrompts } from '@dockflow/lib/panel-ux/suggested-prompts';
 
 /**
  * Suggested prompts for an empty conversation (UX §20, TODO row 63):

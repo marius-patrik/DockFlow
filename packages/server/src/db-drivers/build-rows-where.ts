@@ -1,4 +1,4 @@
-import type { RowFilterCondition } from '@dockflow/client/lib/panel-ux/row-filter-condition';
+import type { RowFilterCondition } from '@dockflow/lib/panel-ux/row-filter-condition';
 import { badRequest } from './bad-request';
 import { likePattern } from './like-pattern';
 

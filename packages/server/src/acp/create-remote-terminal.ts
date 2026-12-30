@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { clampAcpOutputByteLimit } from '../clamp-acp-output-byte-limit';
 import { remotePathExpr } from '../hosts/remote-workspace';
 import { shellQuote, sshArgs } from '../hosts/ssh-args';

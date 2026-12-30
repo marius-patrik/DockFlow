@@ -1,5 +1,5 @@
-import { parseWorkflowDispatchInputs } from '@dockflow/client/lib/github-workflow-inputs';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { parseWorkflowDispatchInputs } from '@dockflow/lib/github-workflow-inputs';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

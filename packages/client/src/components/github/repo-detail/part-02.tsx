@@ -18,12 +18,12 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import {
   type GitHubTemplate,
   missingRequiredFields,
   renderIssueFormBody,
-} from '@/lib/github-thread-discovery';
+} from '@dockflow/lib/github-thread-discovery';
 import { useTRPC } from '@/lib/trpc';
 import { useFormRecovery } from '../../use-form-recovery';
 import { selectClassName, splitRepo } from '../shared';

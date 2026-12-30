@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { omitUndefined } from '../omit-undefined';
 import { getActiveRemoteServer, setActiveRemoteServer } from './active-endpoint';

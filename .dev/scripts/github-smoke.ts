@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { gitHubRouteUrl, parseGitHubUrl } from '../../packages/client/src/lib/github-route';
+import { gitHubRouteUrl, parseGitHubUrl } from '@dockflow/lib/github-route';
 import {
   openSealedGitHubSecret,
   sealGitHubSecret,
@@ -542,7 +542,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/thread-discovery.tsx',
     '../../packages/client/src/components/github/repo-detail.tsx',
-    '../../packages/client/src/lib/github-thread-discovery.ts',
+    '../../packages/lib/src/github-thread-discovery.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       ['githubThreadSearch', 'githubTemplates'].every((name) => server!.includes(name)) &&
@@ -563,7 +563,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/pr-readiness.tsx',
     '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/client/src/lib/github-pr-readiness.ts',
+    '../../packages/lib/src/github-pr-readiness.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       [
@@ -592,7 +592,7 @@ check(
     '../../packages/client/src/components/github/issue-relations.tsx',
     '../../packages/client/src/components/github/thread-detail.tsx',
     '../../packages/client/src/components/github/shared.tsx',
-    '../../packages/client/src/lib/github-issue-relations.ts',
+    '../../packages/lib/src/github-issue-relations.ts',
   ]).then(
     ([server, trpc, ui, detail, shared, lib]) =>
       [
@@ -617,7 +617,7 @@ check(
 check(
   'slice 17 shell integration wired',
   await readSources([
-    '../../packages/client/src/lib/github-shell.ts',
+    '../../packages/lib/src/github-shell.ts',
     '../../packages/client/src/components/GitHubBrowser.tsx',
     '../../packages/client/src/components/GitHubBrowser/use-github-browser.tsx',
     '../../packages/client/src/components/ContextProducers.tsx',
@@ -643,11 +643,11 @@ check(
 check(
   'slice 18 repo-home completion wired',
   await readSources([
-    '../../packages/client/src/lib/github-repo-home.ts',
+    '../../packages/lib/src/github-repo-home.ts',
     '../../packages/server/src/github-code.ts',
     '../../packages/client/src/components/github/code.tsx',
     '../../packages/client/src/components/github/repo-home.tsx',
-    '../../packages/client/src/lib/github-route.ts',
+    '../../packages/lib/src/github-route.ts',
   ]).then(
     ([lib, server, code, home, route]) =>
       lib!.includes('parseGeoJson') &&
@@ -669,7 +669,7 @@ check(
 check(
   'slice 19 actions completion wired',
   await readSources([
-    '../../packages/client/src/lib/github-actions.ts',
+    '../../packages/lib/src/github-actions.ts',
     '../../packages/server/src/github-actions-extra.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/workflow-file.tsx',
@@ -697,7 +697,7 @@ check(
 check(
   'slice 20 PR diff completion wired',
   await readSources([
-    '../../packages/client/src/lib/github-diff.ts',
+    '../../packages/lib/src/github-diff.ts',
     '../../packages/server/src/github-pr-files.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/pr-files.tsx',
@@ -725,7 +725,7 @@ check(
 check(
   'slice 21 org settings wired',
   await readSources([
-    '../../packages/client/src/lib/github-org-settings.ts',
+    '../../packages/lib/src/github-org-settings.ts',
     '../../packages/server/src/github-org-settings.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/org-settings.tsx',
@@ -748,7 +748,7 @@ check(
 check(
   'slice 22 wiki wired',
   await readSources([
-    '../../packages/client/src/lib/github-wiki.ts',
+    '../../packages/lib/src/github-wiki.ts',
     '../../packages/server/src/github-wiki.ts',
     '../../packages/server/src/github-wiki/wiki-read-procedures.ts',
     '../../packages/server/src/github-wiki/wiki-write-procedures.ts',
@@ -756,7 +756,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/wiki.tsx',
     '../../packages/client/src/components/github/repo-detail.tsx',
-    '../../packages/client/src/lib/github-route.ts',
+    '../../packages/lib/src/github-route.ts',
   ]).then(
     ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
       lib!.includes('rewriteWikiLinks') &&
@@ -775,12 +775,12 @@ check(
 check(
   'slice 23 discovery wired',
   await readSources([
-    '../../packages/client/src/lib/github-discovery.ts',
+    '../../packages/lib/src/github-discovery.ts',
     '../../packages/server/src/github-discovery.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/explore.tsx',
     '../../packages/client/src/components/GitHubBrowser.tsx',
-    '../../packages/client/src/lib/github-route.ts',
+    '../../packages/lib/src/github-route.ts',
   ]).then(
     ([lib, server, trpc, ui, browser, route]) =>
       lib!.includes('trendingQuery') &&
@@ -800,7 +800,7 @@ check(
 check(
   'slice 24 commit ops wired',
   await readSources([
-    '../../packages/client/src/lib/github-commit-ops.ts',
+    '../../packages/lib/src/github-commit-ops.ts',
     '../../packages/server/src/github-commit-ops.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/refs.tsx',
@@ -823,7 +823,7 @@ check(
 check(
   'slice 25 enterprise hostname wired',
   await readSources([
-    '../../packages/client/src/lib/github-enterprise.ts',
+    '../../packages/lib/src/github-enterprise.ts',
     '../../packages/server/src/github-auth.ts',
     '../../packages/server/src/github/github-client.ts',
     '../../packages/client/src/components/GitHubConnectDialog.tsx',
@@ -843,7 +843,7 @@ check(
 check(
   'slice 26 codespaces + copilot wired',
   await readSources([
-    '../../packages/client/src/lib/github-codespaces-copilot.ts',
+    '../../packages/lib/src/github-codespaces-copilot.ts',
     '../../packages/server/src/github-codespaces.ts',
     '../../packages/server/src/trpc.ts',
     '../../packages/client/src/components/github/codespaces-copilot.tsx',
@@ -1191,7 +1191,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../packages/server/src/github/review-procedures.ts',
     '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/client/src/lib/github-review-threads.ts',
+    '../../packages/lib/src/github-review-threads.ts',
   ]).then(
     ([server, trpc, github, ui, lib]) =>
       server!.includes('unresolveReviewThread') &&
@@ -1210,7 +1210,7 @@ check(
   await readSources([
     '../../packages/server/src/github-security.ts',
     '../../packages/client/src/components/github/security.tsx',
-    '../../packages/client/src/lib/github-dependabot-fix.ts',
+    '../../packages/lib/src/github-dependabot-fix.ts',
   ]).then(
     ([server, ui, lib]) =>
       server!.includes('githubDependabotCreateFixPr') &&
@@ -1243,7 +1243,7 @@ check(
     '../../packages/server/src/github-review-threads.ts',
     '../../packages/server/src/github/review-procedures.ts',
     '../../packages/client/src/components/github/thread-detail.tsx',
-    '../../packages/client/src/lib/github-review-threads.ts',
+    '../../packages/lib/src/github-review-threads.ts',
   ]).then(
     ([server, github, ui, lib]) =>
       server!.includes('githubUpdateReviewComment') &&
@@ -1266,7 +1266,7 @@ check(
     '../../packages/server/src/github/review-procedures.ts',
     '../../packages/server/src/github/discussion-procedures.ts',
     '../../packages/client/src/components/github/comment-minimize.tsx',
-    '../../packages/client/src/lib/github-comment-minimize.ts',
+    '../../packages/lib/src/github-comment-minimize.ts',
   ]).then(
     ([server, states, github, discussion, ui, lib]) =>
       server!.includes('githubMinimizeComment') &&

@@ -1,5 +1,5 @@
 import { agentMessages, conversations } from '@dockflow/client/db/schema';
-import { branchTitle } from '@dockflow/client/lib/panel-ux/branch-title';
+import { branchTitle } from '@dockflow/lib/panel-ux/branch-title';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

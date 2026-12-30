@@ -6,7 +6,7 @@
  * URLs follow the connected host (github.com or GHES, slice 41).
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
 
 function originFor(hostname?: string | null): string {

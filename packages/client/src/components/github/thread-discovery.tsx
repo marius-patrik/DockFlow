@@ -5,15 +5,15 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import type { GitHubTemplate, TemplateField } from '@/lib/github-thread-discovery';
+import type { GitHubTemplate, TemplateField } from '@dockflow/lib/github-thread-discovery';
 import {
   parseSavedThreadFilters,
   SAVED_THREAD_FILTERS_KEY,
   type SavedThreadFilter,
   type ThreadFilterFields,
-} from '@/lib/panel-ux/parse-saved-thread-filters';
-import { removeSavedThreadFilter } from '@/lib/panel-ux/remove-saved-thread-filter';
-import { upsertSavedThreadFilter } from '@/lib/panel-ux/upsert-saved-thread-filter';
+} from '@dockflow/lib/panel-ux/parse-saved-thread-filters';
+import { removeSavedThreadFilter } from '@dockflow/lib/panel-ux/remove-saved-thread-filter';
+import { upsertSavedThreadFilter } from '@dockflow/lib/panel-ux/upsert-saved-thread-filter';
 import { selectClassName } from './shared';
 
 /**

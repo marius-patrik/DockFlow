@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   applyTextBoxGallery,
   BUILDING_BLOCKS,

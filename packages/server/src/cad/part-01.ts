@@ -41,7 +41,7 @@ import type {
   CadRecomputeResult,
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';

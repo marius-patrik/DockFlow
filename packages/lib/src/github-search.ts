@@ -4,7 +4,7 @@
  * saved-search persistence shape, notification grouping/filtering.
  * Server traffic lives in packages/server/src/github-search-notifications.ts.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export const GITHUB_SEARCH_TYPES = [
   'code',

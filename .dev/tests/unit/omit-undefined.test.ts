@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { omitUndefined } from '../../../packages/client/src/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 describe('omitUndefined', () => {
   test('drops undefined-valued keys, keeps everything else', () => {

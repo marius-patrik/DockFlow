@@ -6,7 +6,7 @@
  * parameters, audiobook progress. Transport/deletion run through
  * the existing offline/download paths.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface PodcastChapter {
   startSec: number;

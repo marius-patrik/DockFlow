@@ -9,7 +9,7 @@ import type {
 } from '@/components/video/VideoSnapshotSection';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';

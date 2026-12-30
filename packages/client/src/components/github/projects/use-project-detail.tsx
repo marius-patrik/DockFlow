@@ -3,8 +3,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
-import { boardGroupField, filterProjectItems } from '@/lib/github-projects';
-import type { GitHubRoute } from '@/lib/github-route';
+import { boardGroupField, filterProjectItems } from '@dockflow/lib/github-projects';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, useInvalidateGitHub } from '../shared';
 

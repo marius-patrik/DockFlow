@@ -16,7 +16,7 @@ import type {
   CadFaceSet,
   CadFilletMode,
 } from '@/lib/cad-types';
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 /**
  * Fillet & chamfer sidebar section (Fusion parity §4, slice 29):

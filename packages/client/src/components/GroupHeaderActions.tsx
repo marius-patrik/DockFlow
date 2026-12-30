@@ -29,8 +29,8 @@ import {
   openPanelInGroup,
   pathFromPanelId,
 } from '@/lib/layout';
-import { filterTabsByQuery } from '@/lib/panel-ux/filter-tabs-by-query';
-import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
+import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 

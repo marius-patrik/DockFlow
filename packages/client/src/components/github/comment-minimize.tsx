@@ -8,7 +8,7 @@ import {
   type CommentMinimizeClassifier,
   type CommentMinimizedState,
   minimizedReasonKey,
-} from '@/lib/github-comment-minimize';
+} from '@dockflow/lib/github-comment-minimize';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, selectClassName, useInvalidateGitHub } from './shared';
 

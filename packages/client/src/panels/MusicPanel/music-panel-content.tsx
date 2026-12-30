@@ -37,7 +37,7 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { abLoopJump, advanceAbLoop } from '@/lib/music-playback';
 import {
   introSkipDue,
@@ -48,7 +48,7 @@ import {
 } from '@/lib/music-playback-engine';
 import { nextQueueIndex } from '@/lib/music-queue';
 import { crossfadeInFactor, crossfadeOutFactor } from '@/lib/music-settings';
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';

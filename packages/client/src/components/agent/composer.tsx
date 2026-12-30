@@ -15,7 +15,7 @@ import {
   writePersistedAttachments,
 } from '@/lib/agent-attachments/persisted-attachments-storage';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   captureContext,
   makeContextItem,

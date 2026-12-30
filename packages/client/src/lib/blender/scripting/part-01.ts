@@ -1,6 +1,6 @@
 /** Part 1 of 4 — split from ../scripting.ts; entry re-exports all parts. */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type {
   BlenderAddon,
   BlenderRegisteredClass,

@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /** Origin a per-site zoom preference belongs to; null for non-web pages. */
 export function siteOrigin(url: string): string | null {
   try {

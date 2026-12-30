@@ -6,7 +6,7 @@ import i18n from '@/i18n';
 import { CAD_FLAT_PATTERN_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
 import type { CadFlatPattern, CadNestingResult } from '@/lib/cad/sheet-metal';
 import type { CadDesign, CadSheetMetalRule } from '@/lib/cad-types';
-import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
+import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useTRPC } from '@/lib/trpc';
 
 /**

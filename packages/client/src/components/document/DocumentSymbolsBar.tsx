@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import { normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
@@ -39,7 +39,7 @@ import {
   searchSymbols,
 } from '@/lib/document/symbols';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { DOCUMENT_INK_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 
 /**

@@ -5,7 +5,7 @@
  * plainly (never a silent no-op) when the manifest kind is
  * unsupported or the package is not a direct entry (transitive).
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type ManifestBump =
   { ok: true; content: string; from: string; to: string } | { ok: false; reason: string };

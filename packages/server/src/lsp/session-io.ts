@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import type { LspConnection } from './connection';
 import { pathToFileUri } from './file-uri';

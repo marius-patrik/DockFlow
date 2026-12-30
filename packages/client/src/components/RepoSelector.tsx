@@ -21,7 +21,7 @@ import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { openPanel } from '@/lib/layout';
-import { formatCount } from '@/lib/number-format/format-count';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { useTRPC } from '@/lib/trpc';
 import { type ActiveRepo, useAppStore } from '@/store/app-store';

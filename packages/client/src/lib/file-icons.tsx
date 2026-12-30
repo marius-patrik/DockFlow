@@ -31,7 +31,7 @@ import {
   siYarn,
 } from '@/lib/brand-icons';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { monacoLanguageForPath } from '@/lib/github-code';
+import { monacoLanguageForPath } from '@dockflow/lib/github-code';
 import { iconVariantPrefix } from '@/lib/icon-pack/icon-variant-prefix';
 import { legibleIconColour } from '@/lib/icon-pack/legible-icon-colour';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';

@@ -3,8 +3,8 @@ import {
   normaliseLinkedPullRequests,
   planIssueToDiscussionConversion,
   subIssueProgress,
-} from '@dockflow/client/lib/github-issue-relations';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/lib/github-issue-relations';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

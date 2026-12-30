@@ -14,7 +14,7 @@ import {
   ROW_FILTER_OPERATORS,
   type RowFilterCondition,
   type RowFilterOperator,
-} from '@/lib/panel-ux/row-filter-condition';
+} from '@dockflow/lib/panel-ux/row-filter-condition';
 
 const OPERATOR_LABEL_KEYS: Record<RowFilterOperator, string> = {
   contains: 'panelUx.filterOpContains',

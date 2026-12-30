@@ -1,5 +1,5 @@
 import { makeContextItem, useContextProducer } from '@/lib/context-bus';
-import { renderGitHubRepoContext, renderGitHubThreadContext } from '@/lib/github-shell';
+import { renderGitHubRepoContext, renderGitHubThreadContext } from '@dockflow/lib/github-shell';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**

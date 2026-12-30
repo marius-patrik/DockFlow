@@ -5,7 +5,7 @@ import {
   parseGithubRemote,
   pullRequestPrefill,
   summariseChecks,
-} from '../../../packages/client/src/lib/github-remote';
+} from '@dockflow/lib/github-remote';
 
 describe('parseGithubRemote', () => {
   test('https, ssh and scp forms', () => {

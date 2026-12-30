@@ -20,8 +20,8 @@ import {
   cherryPickGuidance,
   commitSubject,
   revertGuidance,
-} from '@/lib/github-commit-ops';
-import type { GitHubRoute } from '@/lib/github-route';
+} from '@dockflow/lib/github-commit-ops';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { prFileStatusLabel } from '../pr-files';
 import { MarkdownBody, relativeTime, selectClassName, splitRepo, UserChip } from '../shared';

@@ -5,7 +5,7 @@
  * The component owns state/effects; everything decidable lives here.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
 import { type GitHubRepoTab, type GitHubRoute, parseGitHubUrl } from './github-route';
 

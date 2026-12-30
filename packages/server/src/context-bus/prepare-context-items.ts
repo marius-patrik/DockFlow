@@ -4,7 +4,7 @@ import {
   capContextItems,
   isSensitiveContextItem,
   renderContextItems,
-} from '@dockflow/client/lib/context-bus-core';
+} from '@dockflow/lib/context-bus-core';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { activeRepoRoot } from '../active-repo';

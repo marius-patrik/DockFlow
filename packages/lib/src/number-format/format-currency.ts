@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * Localised currency (UX §19): Intl currency style in the app
  * locale — symbol placement, grouping and decimal separator follow

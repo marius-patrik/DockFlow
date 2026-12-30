@@ -6,7 +6,7 @@ import { type Editor, Extension, Mark } from '@tiptap/react';
 import type { ReactNode } from 'react';
 import { findEditorMatches } from '@/components/document/DocumentFindBar';
 import { insertPageBreak } from '@/components/document/DocumentInsertBar';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
 import {
   characterFormatStyle,

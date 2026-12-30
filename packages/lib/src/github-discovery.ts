@@ -5,7 +5,7 @@
  * and pinned-item selection rules. Server + client share these;
  * unit-tested in .dev/tests/unit/github-discovery.test.ts.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
 
 export type TrendingWindow = 'day' | 'week' | 'month';

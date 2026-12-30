@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useCallback, useRef, useState } from 'react';
-import { triageActionForKey } from '@/lib/github-triage/triage-action-for-key';
-import type { TriageAction } from '@/lib/github-triage/triage-types';
-import { nextTriageIndex } from '@/lib/panel-ux/next-triage-index';
+import { triageActionForKey } from '@dockflow/lib/github-triage/triage-action-for-key';
+import type { TriageAction } from '@dockflow/lib/github-triage/triage-types';
+import { nextTriageIndex } from '@dockflow/lib/panel-ux/next-triage-index';
 
 /**
  * Keyboard triage for a GitHub list, matching the issue/PR roving-focus

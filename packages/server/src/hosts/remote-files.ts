@@ -1,4 +1,4 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { parseGlobList } from '@dockflow/client/lib/workspace-search/parse-glob-list';
 import { parseRemoteSearchOutput } from '@dockflow/client/lib/workspace-search/parse-remote-search-output';
 import type {

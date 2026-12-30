@@ -23,7 +23,7 @@ import {
   removeSavedReply,
   type SavedReply,
   upsertSavedReply,
-} from '@/lib/github-issue-relations';
+} from '@dockflow/lib/github-issue-relations';
 import { useTRPC } from '@/lib/trpc';
 
 export interface GitHubUserRef {

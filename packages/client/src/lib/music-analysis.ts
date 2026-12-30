@@ -8,7 +8,7 @@
  * procedures (auto-MCP) and .dev/scripts/music-analysis-smoke.ts.
  * No new dependencies; estimation is heuristic and labelled as such.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface LoudnessResult {
   integratedLufs: number;

@@ -19,8 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { formatCount } from '@/lib/number-format/format-count';
-import { filterLogLines } from '@/lib/panel-ux/filter-log-lines';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { filterLogLines } from '@dockflow/lib/panel-ux/filter-log-lines';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

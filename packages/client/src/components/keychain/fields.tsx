@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { copySecret, passwordStrength } from '@/lib/keychain-crypto';
-import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
+import { countdownSeconds } from '@dockflow/lib/panel-ux/countdown-seconds';
 import { Check, Copy, Eye, EyeOff } from './icon';
 
 /** Copy-to-clipboard button; secrets auto-clear after the setting's delay. */

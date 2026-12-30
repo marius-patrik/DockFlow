@@ -4,7 +4,7 @@ import { CircleUserRound, LogIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 // GitHub connect dialog loads on first open (perf budget).
 export const GitHubConnectDialog = lazy(() =>

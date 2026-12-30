@@ -30,8 +30,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { writeClipboardText } from '@/lib/clipboard';
-import { gistDraftErrors } from '@/lib/github-gist-draft-errors';
-import type { GitHubRoute } from '@/lib/github-route';
+import { gistDraftErrors } from '@dockflow/lib/github-gist-draft-errors';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { suggestFileName } from '@/lib/smart-defaults/suggest-file-name';
 import { useTRPC } from '@/lib/trpc';
 import {

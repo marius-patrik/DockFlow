@@ -5,7 +5,7 @@ import { PanelError, PanelLoading } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
-import { buildErDiagram } from '@/lib/panel-ux/build-er-diagram';
+import { buildErDiagram } from '@dockflow/lib/panel-ux/build-er-diagram';
 import { ER_DIAGRAM_EDGE_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import { useTRPC } from '@/lib/trpc';
 

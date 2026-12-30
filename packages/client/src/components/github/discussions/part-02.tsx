@@ -15,8 +15,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { normalizeReactionGroups, pollPercent } from '@/lib/github-discussion';
-import type { GitHubRoute } from '@/lib/github-route';
+import { normalizeReactionGroups, pollPercent } from '@dockflow/lib/github-discussion';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { CommentMinimize } from '../comment-minimize';
 import {

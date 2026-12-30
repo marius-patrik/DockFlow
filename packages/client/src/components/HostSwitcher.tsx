@@ -32,7 +32,7 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import type { HostInfo } from '@/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { openPanel } from '@/lib/layout';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

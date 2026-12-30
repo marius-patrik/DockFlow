@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /** Saved GitHub issue/PR thread filters (§20 GitHub, TODO row 59). */
 
 export interface ThreadFilterFields {

@@ -1,4 +1,4 @@
-import { omitUndefined, type PartialUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   columnLetters,

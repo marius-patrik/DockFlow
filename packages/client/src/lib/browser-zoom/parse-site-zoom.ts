@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /** Stored per-site zoom map, keeping only sane origin → factor entries. */
 export function parseSiteZoom(raw: string | null): Record<string, number> {
   if (!raw) return {};

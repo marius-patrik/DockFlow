@@ -25,9 +25,9 @@ import {
   parseDelimited,
   parseNotebook,
   rawFileUrl,
-} from '@/lib/github-code';
-import { extractSymbols, findHighlightLine, parseGeoJson, parseStl } from '@/lib/github-repo-home';
-import type { GitHubRoute } from '@/lib/github-route';
+} from '@dockflow/lib/github-code';
+import { extractSymbols, findHighlightLine, parseGeoJson, parseStl } from '@dockflow/lib/github-repo-home';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import {
   GITHUB_GEOJSON_PREVIEW_STROKE_WIDTH,
   GITHUB_STL_PREVIEW_STROKE_WIDTH,

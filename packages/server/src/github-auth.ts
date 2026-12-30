@@ -8,12 +8,12 @@ import {
   githubApiBaseUrl,
   githubDeviceUrl,
   normalizeGithubHostname,
-} from '@dockflow/client/lib/github-enterprise';
-import { assessGithubPatScopes } from '@dockflow/client/lib/github-pat/assess-github-pat-scopes';
-import { assessGithubPatExpiration } from '@dockflow/client/lib/github-pat/github-pat-expiration';
-import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
+} from '@dockflow/lib/github-enterprise';
+import { assessGithubPatScopes} from '@dockflow/lib/github-pat/assess-github-pat-scopes';
+import { assessGithubPatExpiration} from '@dockflow/lib/github-pat/github-pat-expiration';
+import { normalizeGithubPat} from '@dockflow/lib/github-pat/normalize-github-pat';
+import { omitUndefined} from '@dockflow/lib/omit-undefined';
+import { resolveGithubStoredHostname} from '@dockflow/client/lib/resolve-github-stored-hostname';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';

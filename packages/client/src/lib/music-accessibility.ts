@@ -6,7 +6,7 @@
  * transcript JSON/plain). No DOM here so the panel, the server
  * procedures and the tests share one engine.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type MusicPaletteId = 'artwork' | 'accent' | 'okabe-ito' | 'tol-bright' | 'monochrome';
 export type MusicMotionPref = 'system' | 'reduced' | 'full';

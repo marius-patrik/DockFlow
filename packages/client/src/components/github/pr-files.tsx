@@ -15,7 +15,7 @@ import {
   splitRows,
   type ViewedState,
   viewedProgress,
-} from '@/lib/github-diff';
+} from '@dockflow/lib/github-diff';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './shared';
 

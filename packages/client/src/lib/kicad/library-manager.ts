@@ -11,7 +11,7 @@
  * data; library contents load from file, directory, URL or git source.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { EditableFootprint } from './footprint-editor';
 import { atom, childLists, headOf, list, parseSexpr, scalarAt, serializeSexpr, str } from './sexpr';
 import type { EditableSymbol } from './symbol-editor';
