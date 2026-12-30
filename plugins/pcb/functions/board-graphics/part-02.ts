@@ -1,27 +1,7 @@
-/** Part 2 of 2 — split from ../board-graphics.ts; entry re-exports all parts. */
-import type { Board, BoardGraphic } from '../board';
-import type { Point } from './part-01';
-import { arcPoints, dimensionGeometry, KINDS, normalizeGraphic } from './part-01';
-
-/** Origin marker geometry (cross + circle) for board/drill origins. */
-export function originMarkers(board: Board) {
-  const origins = board.origins ?? { board: [0, 0] as Point, drill: [0, 0] as Point };
-  const marker = (centre: Point) => ({
-    centre,
-    lines: [
-      [
-        [centre[0] - 3, centre[1]],
-        [centre[0] + 3, centre[1]],
-      ],
-      [
-        [centre[0], centre[1] - 3],
-        [centre[0], centre[1] + 3],
-      ],
-    ] as Array<[Point, Point]>,
-    radius: 2,
-  });
-  return { board: marker(origins.board), drill: marker(origins.drill) };
-}
+import type { BoardGraphic } from '../board';
+import { arcPoints } from './arc-points';
+import { dimensionGeometry } from './dimension-geometry';
+import { normalizeGraphic } from './normalize-graphic';
 
 /**
  * Expand a graphic into plot primitives (line/rect/circle/text/polygon)
@@ -194,25 +174,3 @@ export function expandGraphicForPlot(graphic: BoardGraphic): BoardGraphic[] {
       return [graphic];
   }
 }
-
-export const GRAPHIC_KINDS = KINDS;
-export const GRAPHIC_LAYERS = [
-  'F.SilkS',
-  'B.SilkS',
-  'F.Fab',
-  'B.Fab',
-  'F.CrtYd',
-  'B.CrtYd',
-  'Edge.Cuts',
-  'Dwgs.User',
-  'Cmts.User',
-  'Eco1.User',
-  'Eco2.User',
-  'Margin',
-  'F.Cu',
-  'B.Cu',
-  'F.Mask',
-  'B.Mask',
-  'F.Paste',
-  'B.Paste',
-];

@@ -11,12 +11,6 @@ import type {
 } from '../../functions/image-options';
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
-} from '@dockflow/plugin-image/functions/image-options';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
@@ -32,7 +26,6 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * Everything server-side via image.* (auto-MCP). */
 export function OptionsSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const catalogue = useQuery(trpc.image.toolOptionsCatalogue.queryOptions({}));
   const saved = useQuery(trpc.image.toolOptionsState.queryOptions());
   const uid = useId();

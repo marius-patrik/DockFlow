@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises';
-import { legacyOpenSubtitlesFile } from './read-opensubtitles-credentials';
+import { legacyOpenSubtitlesFile } from './legacy-open-subtitles-file';
 
 /**
  * Delete the pre-Keychain plaintext provider file for the account.

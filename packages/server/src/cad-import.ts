@@ -32,8 +32,10 @@ import { and, eq } from 'drizzle-orm';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { designInput } from './cad-input';
-import { cadKernelInstalled, callCadKernel } from './cad-kernel';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { cadKernelInstalled } from './cad-kernel-installed';
+import { callCadKernel } from './call-cad-kernel';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Import procedures (Fusion parity §1): format catalogue with honest

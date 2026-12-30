@@ -1,22 +1,20 @@
-import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
-import { planPrintPages } from '@dockflow/plugin-vector/functions/illustrator/prepress';
-import {
-  deletePrintPreset,
-  exportPrintPresets,
-  flattenerDecision,
-  importPrintPresets,
-  MEDIA_PRESETS,
-  normalizePrintPresets,
-  normalizePrintSettings,
-  printSummary,
-  readAttributes,
-  screeningTable,
-  separationsReport,
-  setAttributes,
-  upsertPrintPreset,
-} from '@dockflow/plugin-vector/functions/illustrator/print-system';
+import { deletePrintPreset } from '@dockflow/client/lib/illustrator/delete-print-preset';
+import { exportPrintPresets } from '@dockflow/client/lib/illustrator/export-print-presets';
+import { flattenerDecision } from '@dockflow/client/lib/illustrator/flattener-decision';
+import { importPrintPresets } from '@dockflow/client/lib/illustrator/import-print-presets';
+import { normalizeDocument } from '@dockflow/client/lib/illustrator/model';
+import { normalizePrintPresets } from '@dockflow/client/lib/illustrator/normalize-print-presets';
+import { normalizePrintSettings } from '@dockflow/client/lib/illustrator/normalize-print-settings';
+import { planPrintPages } from '@dockflow/client/lib/illustrator/prepress';
+import { printSummary } from '@dockflow/client/lib/illustrator/print-summary';
+import { MEDIA_PRESETS } from '@dockflow/client/lib/illustrator/print-system';
+import { readAttributes } from '@dockflow/client/lib/illustrator/read-attributes';
+import { screeningTable } from '@dockflow/client/lib/illustrator/screening-table';
+import { separationsReport } from '@dockflow/client/lib/illustrator/separations-report';
+import { setAttributes } from '@dockflow/client/lib/illustrator/set-attributes';
+import { upsertPrintPreset } from '@dockflow/client/lib/illustrator/upsert-print-preset';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-35 procedures (parity §21 Print & Prepress depth),

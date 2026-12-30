@@ -11,8 +11,9 @@ import {
 } from 'ai';
 import { and, eq } from 'drizzle-orm';
 import { DOCKFLOW_AGENT_SYSTEM_NOTE, dockflowAgentTools } from '../mcp/agent-tools';
-import { type Context, requireDb } from '../procedure';
+import type { Context } from '../procedure';
 import { readBodyWithCap } from '../read-body-with-cap';
+import { requireDb } from '../require-db';
 import { agentMessageMetadata } from './agent-message-metadata';
 import type { AgentRequestBody } from './agent-request-body';
 import { fetchGatewayModels } from './fetch-gateway-models';

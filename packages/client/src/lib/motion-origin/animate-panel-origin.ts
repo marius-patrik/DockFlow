@@ -1,8 +1,8 @@
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { computedThemeVar } from '@/lib/theme';
-import { resolveTransientMotion } from '@/lib/transient-motion';
+import { resolveTransientMotion } from '@/lib/resolve-transient-motion';
 import { parseMotionDurationMs } from '@/lib/window-minimize/parse-motion-duration-ms';
 import type { MotionRect } from './origin-transform-origin';
 import { panelMotionKeyframes } from './panel-motion-keyframes';

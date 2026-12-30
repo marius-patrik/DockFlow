@@ -5,7 +5,7 @@ import { openSubtitlesConfigRecord } from '@dockflow/plugin-keychain/functions/s
 import { serviceKeyHint } from '@dockflow/plugin-keychain/functions/service-keys/service-key-hint';
 import { and, eq } from 'drizzle-orm';
 import { encryptPassword } from '../db-drivers';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 /**
  * Persist the account's OpenSubtitles credentials as its Keychain

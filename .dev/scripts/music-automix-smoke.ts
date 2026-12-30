@@ -5,16 +5,15 @@
  * arc, harmonic-next ranking, deterministic smart shuffle, and MCP
  * projection of the automix procedures.
  */
-import {
-  type AutomixTrack,
-  foldedBpmDeltaPct,
-  harmonicNext,
-  keyRelation,
-  parseCamelot,
-  planAutomix,
-  scoreTransition,
-  smartShuffle,
-} from '../../packages/client/src/lib/music-automix';
+
+import { foldedBpmDeltaPct } from '../../packages/client/src/lib/folded-bpm-delta-pct';
+import { harmonicNext } from '../../packages/client/src/lib/harmonic-next';
+import { keyRelation } from '../../packages/client/src/lib/key-relation';
+import type { AutomixTrack } from '../../packages/client/src/lib/music-automix';
+import { parseCamelot } from '../../packages/client/src/lib/parse-camelot';
+import { planAutomix } from '../../packages/client/src/lib/plan-automix';
+import { scoreTransition } from '../../packages/client/src/lib/score-transition';
+import { smartShuffle } from '../../packages/client/src/lib/smart-shuffle';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

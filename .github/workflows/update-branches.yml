@@ -35,11 +35,11 @@ permissions:
 
 concurrency:
   group: update-branches-${{ github.event_name }}-${{ github.ref }}
-  # A newer base push supersedes a queued/running rebase sweep for the
-  # same base: cancel it, the newest run rebases onto the newest tip
-  # (lease-guarded pushes already made stay valid). Manual/comment
-  # runs are never cancelled.
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  # Never cancel a running sweep: dev pushes land minutes apart and a
+  # cancelled sweep rebases nothing. GitHub keeps only the newest
+  # pending run per group, and the script fetches the base tip per PR,
+  # so the queued sweep rebases onto the newest tip anyway.
+  cancel-in-progress: false
 
 jobs:
   auto-update:

@@ -8,9 +8,9 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
-import { requestMusicPlayback } from '@/lib/music-shell';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { formatMusicDuration } from './music-queue-playlist-views';
+import { requestMusicPlayback } from '@/lib/request-music-playback';
+import { useTRPC } from '@/lib/trpc';
+import { formatMusicDuration } from './format-music-duration';
 
 const FOLLOWED_KEY = 'dockflow.music.followedArtists';
 

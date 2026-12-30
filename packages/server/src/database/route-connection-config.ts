@@ -1,8 +1,9 @@
 import path from 'node:path';
 import type { ConnectionConfig } from '../db-drivers';
 import { activeHost } from '../hosts/active-host';
-import { ensureDbForward, isLoopbackDbHost } from '../hosts/db-forward';
-import { fetchRemoteToCache } from '../hosts/remote-source';
+import { ensureDbForward } from '../hosts/ensure-db-forward';
+import { fetchRemoteToCache } from '../hosts/fetch-remote-to-cache';
+import { isLoopbackDbHost } from '../hosts/is-loopback-db-host';
 
 /**
  * SSH slice 4: on a selected SSH host, a loopback Postgres/MySQL

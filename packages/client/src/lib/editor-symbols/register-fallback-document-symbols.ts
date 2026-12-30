@@ -1,5 +1,6 @@
 import type * as Monaco from 'monaco-editor';
-import { isLspConnected, lspServerForLanguage } from '@/lib/lsp-client';
+import { isLspConnected } from '@/lib/is-lsp-connected';
+import { lspServerForLanguage } from '@/lib/lsp-server-for-language';
 import { fallbackDocumentSymbols } from './fallback-document-symbols';
 
 /**

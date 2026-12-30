@@ -1,7 +1,7 @@
 import { type CSSProperties, Fragment, type ReactNode } from 'react';
 import { layoutNodeId } from '@/lib/declarative-layout/layout-node-id';
 import { layoutNodeStyle } from '@/lib/declarative-layout/layout-node-style';
-import { panelIdFromElementId } from '@/lib/declarative-layout/panel-element-id';
+import { panelIdFromElementId } from '@/lib/declarative-layout/panel-id-from-element-id';
 import { resolveLayoutProps } from '@/lib/declarative-layout/resolve-layout-props';
 import { SHELL_REGION_CONTAINER_IDS } from '@/lib/declarative-layout/shell-surface-tokens';
 import type { LayoutDocument, LayoutElementNode, LayoutNode } from '@/lib/declarative-layout/types';

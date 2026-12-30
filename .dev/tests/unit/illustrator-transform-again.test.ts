@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { describeTransform } from '../../../packages/client/src/lib/illustrator/describe-transform';
 import {
   createDocument,
   nodeBounds,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  describeTransform,
-  recordTransform,
-  transformAgain,
-} from '@dockflow/plugin-vector/functions/illustrator/transform-again';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { recordTransform } from '../../../packages/client/src/lib/illustrator/record-transform';
+import { transformAgain } from '../../../packages/client/src/lib/illustrator/transform-again';
 
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({

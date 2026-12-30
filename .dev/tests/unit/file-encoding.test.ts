@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  decodeFileBuffer,
-  detectFileEncoding,
-  encodeFileContent,
-  FILE_ENCODINGS,
-} from '../../../packages/server/src/file-encoding';
+import { decodeFileBuffer } from '../../../packages/server/src/decode-file-buffer';
+import { detectFileEncoding } from '../../../packages/server/src/detect-file-encoding';
+import { encodeFileContent } from '../../../packages/server/src/encode-file-content';
+import { FILE_ENCODINGS } from '../../../packages/server/src/file-encoding';
 
 describe('file encoding codec', () => {
   test('every supported encoding round-trips Slovak text', () => {

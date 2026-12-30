@@ -20,8 +20,8 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseHostUpdateManifest } from './host-update-manifest';
-import { verifyMinisignSignature } from './minisign-verify';
+import { parseHostUpdateManifest } from './parse-host-update-manifest';
+import { verifyMinisignSignature } from './verify-minisign-signature';
 
 function option(args: string[], name: string): string | undefined {
   const at = args.indexOf(name);

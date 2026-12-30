@@ -1,4 +1,4 @@
-import { documentDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
+import { documentDefaultAppearance } from '@dockflow/client/lib/illustrator/document-default-appearance';
 import {
   addAnchorAtPoint,
   blobOutline,
@@ -21,15 +21,8 @@ import {
   normalizeDrawingOptions,
   pencilSubpath,
   smoothSubpaths,
-} from '@dockflow/plugin-vector/functions/illustrator/drawing';
-import {
-  freeTransformNodes,
-  pathIntersections,
-  pencilWidthPoints,
-  smartGuidesComplete,
-  snapDrawingPointComplete,
-  strokePreview,
-} from '@dockflow/plugin-vector/functions/illustrator/drawing-finish';
+} from '@dockflow/client/lib/illustrator/drawing';
+import { freeTransformNodes } from '@dockflow/client/lib/illustrator/free-transform-nodes';
 import {
   fillItem,
   newId,
@@ -38,9 +31,14 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
+} from '@dockflow/client/lib/illustrator/model';
+import { pathIntersections } from '@dockflow/client/lib/illustrator/path-intersections';
+import { pencilWidthPoints } from '@dockflow/client/lib/illustrator/pencil-width-points';
+import { smartGuidesComplete } from '@dockflow/client/lib/illustrator/smart-guides-complete';
+import { snapDrawingPointComplete } from '@dockflow/client/lib/illustrator/snap-drawing-point-complete';
+import { strokePreview } from '@dockflow/client/lib/illustrator/stroke-preview';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

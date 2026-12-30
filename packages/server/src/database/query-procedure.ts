@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { requireHostAccess } from '../host-access';
 import { protectedProcedure } from '../procedure';
+import { requireHostAccess } from '../require-host-access';
 import { base } from './database-inputs';
 import { INTERNAL_TABLES } from './internal-tables';
 import { internalTablesRevealed } from './internal-tables-revealed';

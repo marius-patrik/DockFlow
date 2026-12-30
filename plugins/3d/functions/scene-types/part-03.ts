@@ -1,11 +1,10 @@
-/** Part 3 of 4 — split from ../scene-types.ts; entry re-exports all parts. */
-import type { Vec3 } from './part-01';
 import type {
   BlenderDriverType,
   BlenderFCurve,
   BlenderNlaBlend,
   BlenderNlaExtrapolation,
-} from './part-02';
+} from './geometry-types';
+import type { Vec3 } from './object-types';
 
 export interface BlenderAction {
   id: string;

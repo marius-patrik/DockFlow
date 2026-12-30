@@ -3,20 +3,22 @@ import { Captions, Download, KeyRound, Search, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { NumericInput } from '@/components/numeric-input';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { metadataFetchAllowed } from '@/lib/metadata-fetch-allowed';
 import { errorReason } from '@/lib/microcopy/error-reason';
-import { useSetting } from '@/lib/settings';
 import { subtitleProviderErrors } from '@/lib/subtitle-provider-errors';
 import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
 import { useTRPC } from '@/lib/trpc';
-import { metadataFetchAllowed } from '@/lib/video-privacy';
+import { useSetting } from '@/lib/use-setting';
 import {
   type Cue,
   editCue,
@@ -27,12 +29,10 @@ import {
   splitCue,
   validateCues,
 } from '@/lib/video-subtitles';
-import {
-  downloadTextFile,
-  subtitleProviderStatusText,
-  subtitleTrackLabel,
-  type VideoSubtitlesSectionProps,
-} from './video-subtitles-helpers';
+import { downloadTextFile } from './download-text-file';
+import { subtitleProviderStatusText } from './subtitle-provider-status-text';
+import { subtitleTrackLabel } from './subtitle-track-label';
+import type { VideoSubtitlesSectionProps } from './video-subtitles-helpers';
 
 /** Video subtitles sidebar section (parity §7); playback state stays panel-owned. */
 export function VideoSubtitlesSection({

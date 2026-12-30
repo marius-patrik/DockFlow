@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,19 +29,15 @@ import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import {
-  clearPendingInviteToken,
-  pendingInviteToken,
-} from '@/lib/invite-link/pending-invite-token';
-import { useSetting } from '@/lib/settings';
+import { clearPendingInviteToken } from '@/lib/invite-link/clear-pending-invite-token';
+import { pendingInviteToken } from '@/lib/invite-link/pending-invite-token';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
-import {
-  PasswordStrengthMeter,
-  ProviderIcon,
-  useAvailableProviders,
-  usePasskeyEnabled,
-} from './part-01';
+import { PasswordStrengthMeter } from './password-strength-meter';
+import { ProviderIcon } from './provider-icon';
+import { useAvailableProviders } from './use-available-providers';
+import { usePasskeyEnabled } from './use-passkey-enabled';
 
 /** Global sign-in dialog, mounted once in App and opened via the store. */
 export function AuthDialog() {

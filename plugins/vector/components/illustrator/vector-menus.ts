@@ -1,24 +1,22 @@
-import type { ToolbarAction } from '@dockflow/lib/toolbar';
-import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
-import {
-  addAnchorPoints,
-  alignNodes,
-  averageAnchors,
-  cleanUpNodes,
-  distributeNodes,
-  joinNodes,
-  type Matrix,
-  makeCompoundPath,
-  reflectMatrix,
-  releaseCompoundPath,
-  reverseSubpaths,
-  rotateMatrix,
-  scaleMatrix,
-  selectionCentre,
-  shearMatrix,
-  simplifySubpaths,
-  transformEach,
-} from '../../functions/illustrator/path-ops';
+import { addAnchorPoints } from '@/lib/illustrator/add-anchor-points';
+import { alignNodes } from '@/lib/illustrator/align-nodes';
+import { averageAnchors } from '@/lib/illustrator/average-anchors';
+import { cleanUpNodes } from '@/lib/illustrator/clean-up-nodes';
+import { distributeNodes } from '@/lib/illustrator/distribute-nodes';
+import { joinNodes } from '@/lib/illustrator/join-nodes';
+import { makeCompoundPath } from '@/lib/illustrator/make-compound-path';
+import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import type { Matrix } from '@/lib/illustrator/path-ops';
+import { reflectMatrix } from '@/lib/illustrator/reflect-matrix';
+import { releaseCompoundPath } from '@/lib/illustrator/release-compound-path';
+import { reverseSubpaths } from '@/lib/illustrator/reverse-subpaths';
+import { rotateMatrix } from '@/lib/illustrator/rotate-matrix';
+import { scaleMatrix } from '@/lib/illustrator/scale-matrix';
+import { selectionCentre } from '@/lib/illustrator/selection-centre';
+import { shearMatrix } from '@/lib/illustrator/shear-matrix';
+import { simplifySubpaths } from '@/lib/illustrator/simplify-subpaths';
+import { transformEach } from '@/lib/illustrator/transform-each';
+import type { ToolbarAction } from '@/lib/toolbar';
 import type { PathfinderOp } from './use-vector-ops';
 
 export interface VectorMenuContext {

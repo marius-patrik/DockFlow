@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  forecastBranch,
-  isHotFile,
-  landingOrder,
-  pairwiseOverlap,
-  summariseForecasts,
-} from '../../scripts/merge-forecast';
+import { forecastBranch } from '../../scripts/forecast-branch';
+import { isHotFile } from '../../scripts/is-hot-file';
+import { landingOrder } from '../../scripts/landing-order';
+import { pairwiseOverlap } from '../../scripts/pairwise-overlap';
+import { summariseForecasts } from '../../scripts/summarise-forecasts';
 
 describe('merge forecast', () => {
   test('hot files are the union-resolve set', () => {

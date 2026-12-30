@@ -6,16 +6,13 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { formatNowPlaying } from '@/lib/format-now-playing';
+import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
 import { openPanel } from '@/lib/layout';
-import {
-  formatNowPlaying,
-  getMusicNowPlaying,
-  requestMusicPlayback,
-  runMusicShellCommand,
-  subscribeMusicNowPlaying,
-} from '@/lib/music-shell';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { requestMusicPlayback } from '@/lib/request-music-playback';
+import { runMusicShellCommand } from '@/lib/run-music-shell-command';
+import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
+import { useTRPC } from '@/lib/trpc';
 
 /**
  * Compact Music view for the sidebar lower section (slice 22): the

@@ -7,14 +7,13 @@ import {
   surfaceCatalogue,
 } from '@dockflow/client/lib/cad/surfaces';
 import { orientedSweepSections } from '@dockflow/client/lib/cad/sweep-orientation';
-} from '@dockflow/plugin-cad/functions/surfaces';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure } from './procedure';
 
 /**
  * Surface creation + boundary editing procedures (Fusion parity §5,
- * slice 32; contract .agents/notes/plans/cad-surfaces.md): catalogue and
+ * slice 32; contract .agents/plans/cad-surfaces.md): catalogue and
  * feature resolution. Auto-MCP (dockflow_cad_surface_*).
  */
 

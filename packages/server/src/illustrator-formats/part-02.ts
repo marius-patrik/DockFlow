@@ -19,7 +19,8 @@ import {
   type PDFRef,
 } from 'pdf-lib';
 import { z } from 'zod';
-import { extractPrivateData, marksInput } from './part-01';
+import { extractPrivateData } from './extract-private-data';
+import { marksInput } from './part-01';
 
 /** PDF read (§26): content-stream artwork extraction (paths, colour,
  * text) for foreign PDFs; Dockflow .ai files reopen losslessly from

@@ -17,17 +17,16 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { canAdministerAccounts } from './account-role';
-import { accountRoleFor } from './assistant';
-import { writeAuditAndOutbox } from './audit-outbox';
-import {
-  availablePluginIds,
-  type PluginDiagnostic,
-  pluginCatalog,
-  pluginDiagnostics,
-  reloadPluginsForInstallState,
-} from './plugin-availability';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { accountRoleFor } from './account-role-for';
+import { availablePluginIds } from './available-plugin-ids';
+import { canAdministerAccounts } from './can-administer-accounts';
+import type { PluginDiagnostic } from './plugin-availability';
+import { pluginCatalog } from './plugin-catalog';
+import { pluginDiagnostics } from './plugin-diagnostics';
+import { protectedProcedure, t } from './procedure';
+import { reloadPluginsForInstallState } from './reload-plugins-for-install-state';
+import { requireDb } from './require-db';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Plugin enable scope and load order (Cordis plan decision D3,

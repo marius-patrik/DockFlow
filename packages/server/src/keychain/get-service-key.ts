@@ -4,7 +4,7 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import type { ServiceKeyService } from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
 import { and, eq } from 'drizzle-orm';
 import { decryptPassword } from '../db-drivers';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 export interface StoredServiceKey {
   value: string;

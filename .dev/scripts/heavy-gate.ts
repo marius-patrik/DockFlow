@@ -18,7 +18,9 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { type LoadThresholds, parseLoadThresholds, waitForLoad } from './load-aware';
+import type { LoadThresholds } from './load-aware';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { waitForLoad } from './wait-for-load';
 
 const lockRoot = process.env.DOCKFLOW_HEAVY_GATE_DIR ?? path.join(tmpdir(), 'dockflow-heavy-gate');
 const slots = Math.max(1, Number(process.env.DOCKFLOW_HEAVY_SLOTS ?? 2));

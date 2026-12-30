@@ -1,4 +1,7 @@
-import { type GalleryShape, g, polygon, star } from './slide-shape-gallery-basic';
+import { g } from './g';
+import { polygon } from './polygon';
+import type { GalleryShape } from './slide-shape-gallery-basic';
+import { star } from './star';
 
 /** Shape gallery, part 2: equation shapes, flowchart, stars and
  * banners, and callouts (see slide-drawing.ts). */

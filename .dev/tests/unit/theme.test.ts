@@ -1,13 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import {
-  accentDerivedVars,
-  EMPTY_THEME_OVERRIDES,
-  parseThemeOverrides,
-  type ThemeVariable,
-  themeValue,
-} from '../../../packages/client/src/lib/theme';
-import { THEME_GROUPS, THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
+import { accentDerivedVars } from '../../../packages/client/src/lib/accent-derived-vars';
+import { parseThemeOverrides } from '../../../packages/client/src/lib/parse-theme-overrides';
+import { EMPTY_THEME_OVERRIDES, type ThemeVariable } from '../../../packages/client/src/lib/theme';
+import { THEME_GROUPS, THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { themeValue } from '../../../packages/client/src/lib/theme-value';
 
 describe('theme apply/parse logic', () => {
   test('parseThemeOverrides keeps only --vars with string values', () => {

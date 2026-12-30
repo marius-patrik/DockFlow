@@ -12,15 +12,6 @@ export interface FileSaveOptions {
   eol: 'auto' | 'lf' | 'crlf';
 }
 
-export function resolveFileSaveOptions(values: Record<string, unknown>): FileSaveOptions {
-  const eol = values['files.eol'];
-  return {
-    trimTrailingWhitespace: values['files.trimTrailingWhitespace'] === true,
-    insertFinalNewline: values['files.insertFinalNewline'] === true,
-    eol: eol === 'lf' || eol === 'crlf' ? eol : 'auto',
-  };
-}
-
 export function applyFileSaveOptions(content: string, options: FileSaveOptions): string {
   let result = content;
   if (options.trimTrailingWhitespace) {

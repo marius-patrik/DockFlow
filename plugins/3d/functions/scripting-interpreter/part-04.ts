@@ -1,8 +1,10 @@
-/** Part 4 of 4 — split from ../scripting-interpreter.ts; entry re-exports all parts. */
-import type { ScriptRuntimeValue } from './part-01';
-import { ScriptError, ScriptFacade } from './part-01';
-import { builtin, isRecord, scriptRepr, scriptStr, truthy } from './part-02';
-import type { Interpreter } from './part-03';
+import { builtin } from './builtin';
+import type { Interpreter } from './interpreter';
+import { isRecord } from './is-record';
+import { scriptRepr } from './script-repr';
+import { scriptStr } from './script-str';
+import { ScriptError, ScriptFacade, type ScriptRuntimeValue } from './script-types';
+import { truthy } from './truthy';
 
 export function scriptBuiltins(interpreter: () => Interpreter): Record<string, ScriptRuntimeValue> {
   const num = (value: ScriptRuntimeValue | undefined) =>
@@ -105,44 +107,4 @@ export function scriptBuiltins(interpreter: () => Interpreter): Record<string, S
         null,
     ),
   };
-}
-
-export const MATH_MODULE: Record<string, ScriptRuntimeValue> = {
-  pi: Math.PI,
-  e: Math.E,
-  tau: Math.PI * 2,
-  sqrt: builtin((args) => Math.sqrt(typeof args[0] === 'number' ? args[0] : 0)),
-  sin: builtin((args) => Math.sin(typeof args[0] === 'number' ? args[0] : 0)),
-  cos: builtin((args) => Math.cos(typeof args[0] === 'number' ? args[0] : 0)),
-  tan: builtin((args) => Math.tan(typeof args[0] === 'number' ? args[0] : 0)),
-  floor: builtin((args) => Math.floor(typeof args[0] === 'number' ? args[0] : 0)),
-  ceil: builtin((args) => Math.ceil(typeof args[0] === 'number' ? args[0] : 0)),
-  radians: builtin((args) => ((typeof args[0] === 'number' ? args[0] : 0) * Math.PI) / 180),
-  degrees: builtin((args) => ((typeof args[0] === 'number' ? args[0] : 0) * 180) / Math.PI),
-  log: builtin((args) => Math.log(typeof args[0] === 'number' ? args[0] : 0)),
-  exp: builtin((args) => Math.exp(typeof args[0] === 'number' ? args[0] : 0)),
-};
-
-/** JSON-safe projection of a runtime value, or undefined if not storable. */
-export function toScriptValue(
-  value: ScriptRuntimeValue,
-): import('.././scene-types').BlenderScriptValue | undefined {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
-  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
-  if (Array.isArray(value)) {
-    const items = value.map(toScriptValue);
-    return items.some((item) => item === undefined)
-      ? undefined
-      : (items as import('.././scene-types').BlenderScriptValue[]);
-  }
-  if (isRecord(value)) {
-    const record: Record<string, import('.././scene-types').BlenderScriptValue> = {};
-    for (const [key, entry] of Object.entries(value)) {
-      const projected = toScriptValue(entry);
-      if (projected === undefined) return undefined;
-      record[key] = projected;
-    }
-    return record;
-  }
-  return undefined;
 }

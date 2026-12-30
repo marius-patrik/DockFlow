@@ -2,9 +2,8 @@ import { pdfAnnotations } from '@dockflow/client/db/pdf-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { decodePdfAnnotationCursor } from '../decode-pdf-annotation-cursor';
-import { pdfAnnotationsKeysetPage } from '../pdf-annotations-keyset-page';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { annotationToClient } from './annotation-to-client';
 import { annotationInput } from './pdf-inputs';
 

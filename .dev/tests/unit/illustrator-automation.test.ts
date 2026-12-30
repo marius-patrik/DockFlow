@@ -1,39 +1,33 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyDataSet,
-  captureDataSet,
-  createGraph,
-  exportActionSet,
-  exportVariablesXml,
-  importActionSet,
-  importVariablesXml,
-  parseGraphData,
-  playAction,
-  runScript,
-  transposeGraphData,
-} from '@dockflow/plugin-vector/functions/illustrator/automation';
+import { applyDataSet } from '../../../packages/client/src/lib/illustrator/apply-data-set';
+import { attachToPlane } from '../../../packages/client/src/lib/illustrator/attach-to-plane';
+import { captureDataSet } from '../../../packages/client/src/lib/illustrator/capture-data-set';
+import { createGraph } from '../../../packages/client/src/lib/illustrator/create-graph';
+import { defaultTraceOptions } from '../../../packages/client/src/lib/illustrator/default-trace-options';
+import { dimensionArtwork } from '../../../packages/client/src/lib/illustrator/dimension-artwork';
+import { effectivePpi } from '../../../packages/client/src/lib/illustrator/effective-ppi';
+import { exportActionSet } from '../../../packages/client/src/lib/illustrator/export-action-set';
+import { exportVariablesXml } from '../../../packages/client/src/lib/illustrator/export-variables-xml';
+import { importActionSet } from '../../../packages/client/src/lib/illustrator/import-action-set';
+import { importVariablesXml } from '../../../packages/client/src/lib/illustrator/import-variables-xml';
+import { maskBoundaryRings } from '../../../packages/client/src/lib/illustrator/mask-boundary-rings';
+import { measurePoints } from '../../../packages/client/src/lib/illustrator/measure-points';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  attachToPlane,
-  dimensionArtwork,
-  measurePoints,
-  perspectiveGridLines,
-  planePoint,
-  planeQuad,
-} from '@dockflow/plugin-vector/functions/illustrator/perspective';
-import {
-  defaultTraceOptions,
-  effectivePpi,
-  maskBoundaryRings,
-  quantizePalette,
-  tracePixels,
-} from '@dockflow/plugin-vector/functions/illustrator/trace';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { parseGraphData } from '../../../packages/client/src/lib/illustrator/parse-graph-data';
+import { perspectiveGridLines } from '../../../packages/client/src/lib/illustrator/perspective-grid-lines';
+import { planePoint } from '../../../packages/client/src/lib/illustrator/plane-point';
+import { planeQuad } from '../../../packages/client/src/lib/illustrator/plane-quad';
+import { playAction } from '../../../packages/client/src/lib/illustrator/play-action';
+import { quantizePalette } from '../../../packages/client/src/lib/illustrator/quantize-palette';
+import { runScript } from '../../../packages/client/src/lib/illustrator/run-script';
+import { tracePixels } from '../../../packages/client/src/lib/illustrator/trace-pixels';
+import { transposeGraphData } from '../../../packages/client/src/lib/illustrator/transpose-graph-data';
 
 function pixels(
   width: number,

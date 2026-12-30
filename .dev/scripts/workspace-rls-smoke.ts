@@ -20,13 +20,15 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolClient } from 'pg';
 import * as authSchema from '../../packages/client/src/db/auth-schema';
 import * as appSchema from '../../packages/client/src/db/schema';
-import { eraseAccountData, planAccountErasure } from '../../packages/server/src/account-erasure';
 import { LocalBlobStore } from '../../packages/server/src/blob-store';
-import { runBlobGc } from '../../packages/server/src/blob-upload';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
-import { resolveNodeAccess } from '../../packages/server/src/node-permissions';
-import { eraseWorkspaceData, exportWorkspaceData } from '../../packages/server/src/workspace-data';
+import { eraseAccountData } from '../../packages/server/src/erase-account-data';
+import { eraseWorkspaceData } from '../../packages/server/src/erase-workspace-data';
+import { exportWorkspaceData } from '../../packages/server/src/export-workspace-data';
+import { planAccountErasure } from '../../packages/server/src/plan-account-erasure';
+import { resolveNodeAccess } from '../../packages/server/src/resolve-node-access';
+import { runBlobGc } from '../../packages/server/src/run-blob-gc';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

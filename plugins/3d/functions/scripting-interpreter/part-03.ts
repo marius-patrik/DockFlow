@@ -1,28 +1,18 @@
-/** Part 3 of 4 — split from ../scripting-interpreter.ts; entry re-exports all parts. */
-import type { Expression, ScriptBuiltin, ScriptRuntimeValue, Statement } from './part-01';
-import {
-  Environment,
-  isScriptBuiltin,
-  isScriptClass,
-  isScriptClosure,
-  ScriptError,
-  ScriptFacade,
-  tokenize,
-} from './part-01';
-import type { ScriptLimits, ScriptRunResult } from './part-02';
-import {
-  asNumber,
-  BreakSignal,
-  builtin,
-  ContinueSignal,
-  deepEqual,
-  isRecord,
-  Parser,
-  ReturnSignal,
-  scriptRepr,
-  scriptStr,
-  truthy,
-} from './part-02';
+import { asNumber } from './as-number';
+import { builtin } from './builtin';
+import { deepEqual } from './deep-equal';
+import { isRecord } from './is-record';
+import { isScriptBuiltin } from './is-script-builtin';
+import { isScriptClass } from './is-script-class';
+import { isScriptClosure } from './is-script-closure';
+import type { ScriptLimits, ScriptRunResult } from './parser';
+import { BreakSignal, ContinueSignal, Parser, ReturnSignal } from './parser';
+import { scriptRepr } from './script-repr';
+import { scriptStr } from './script-str';
+import type { Expression, ScriptBuiltin, ScriptRuntimeValue, Statement } from './script-types';
+import { Environment, ScriptError, ScriptFacade } from './script-types';
+import { tokenize } from './tokenize';
+import { truthy } from './truthy';
 
 export class Interpreter {
   readonly output: string[] = [];

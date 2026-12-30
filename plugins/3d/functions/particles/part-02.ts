@@ -1,40 +1,25 @@
-/** Part 2 of 3 — split from ../particles.ts; entry re-exports all parts. */
 import { hash01 } from '../geometry-nodes';
-import type {
-  BlenderObject,
-  BlenderParticleSystem,
-  BlenderParticleType,
-  BlenderSceneDocument,
-  Vec3,
-} from '../scene-types';
-import type {
-  EvaluatedParticle,
-  EvaluatedStrand,
-  ParticleEvaluation,
-  ParticleSettingsPatch,
-} from './part-01';
+import type { BlenderParticleSystem, BlenderSceneDocument, Vec3 } from '../scene-types';
+import { add } from './add';
+import { birthFrame } from './birth-frame';
+import { initialVelocity } from './initial-velocity';
+import { integrate } from './integrate';
+import { lerpVec } from './lerp-vec';
+import { meshForParticleObject } from './mesh-for-particle-object';
 import {
-  add,
-  birthFrame,
-  clamp,
+  type EvaluatedParticle,
+  type EvaluatedStrand,
   FPS,
-  initialVelocity,
-  integrate,
-  length,
-  lerpVec,
-  meshForParticleObject,
-  nextId,
-  normalize,
   PARTICLE_CHILD_CAP,
   PARTICLE_PARENT_CAP,
-  particleLifetime,
-  sampleEmission,
-  scale,
-  strandPoints,
-  sub,
-  vertexGroupWeights,
-} from './part-01';
-import { uniqueObjectName } from './part-03';
+  type ParticleEvaluation,
+} from './particle-catalogue';
+import { particleLifetime } from './particle-lifetime';
+import { sampleEmission } from './sample-emission';
+import { scale } from './scale';
+import { strandPoints } from './strand-points';
+import { sub } from './sub';
+import { vertexGroupWeights } from './vertex-group-weights';
 
 export function evaluateParticleSystem(
   document: BlenderSceneDocument,
@@ -274,259 +259,5 @@ export function evaluateParticleSystem(
     particles,
     strands,
     warnings,
-  };
-}
-
-// --- operators ------------------------------------------------------------
-
-export type ParticleOperator =
-  | 'add'
-  | 'remove'
-  | 'duplicate'
-  | 'copyToSelected'
-  | 'rename'
-  | 'setType'
-  | 'updateSettings'
-  | 'setSeed'
-  | 'toggleViewport'
-  | 'toggleRender'
-  | 'bake'
-  | 'freeBake'
-  | 'groom'
-  | 'clearGroom'
-  | 'convertToCurves'
-  | 'convertToPointCloud';
-
-export interface ParticleOperatorOptions {
-  systemId?: string;
-  objectId?: string;
-  targetObjectIds?: string[];
-  name?: string;
-  type?: BlenderParticleType;
-  seed?: number;
-  settings?: ParticleSettingsPatch;
-  frame?: number;
-  brush?: 'comb' | 'length' | 'puff' | 'cut' | 'smooth';
-  amount?: number;
-  direction?: Vec3;
-  centre?: Vec3;
-  radius?: number;
-}
-
-export interface ParticleOperatorResult {
-  system?: BlenderParticleSystem;
-  createdObjectId?: string;
-  evaluation?: ParticleEvaluation;
-  message: string;
-}
-
-export function uniqueSystemName(document: BlenderSceneDocument, base: string): string {
-  const names = new Set((document.particleSystems ?? []).map((system) => system.name));
-  if (!names.has(base)) return base;
-  let i = 1;
-  while (names.has(`${base}.${String(i).padStart(3, '0')}`)) i += 1;
-  return `${base}.${String(i).padStart(3, '0')}`;
-}
-
-export function requireSystem(
-  document: BlenderSceneDocument,
-  options: ParticleOperatorOptions,
-): BlenderParticleSystem {
-  const system = (document.particleSystems ?? []).find(
-    (candidate) => candidate.id === options.systemId,
-  );
-  if (!system) throw new Error('Particle system not found');
-  return system;
-}
-
-export function applyGroomBrush(
-  document: BlenderSceneDocument,
-  system: BlenderParticleSystem,
-  options: ParticleOperatorOptions,
-): string {
-  if (system.type !== 'hair') throw new Error('Groom brushes apply to hair systems');
-  const brush = options.brush ?? 'comb';
-  const amount = clamp(options.amount ?? 0.1, -10, 10, 0.1);
-  const object = document.objects.find((candidate) => candidate.id === system.objectId);
-  const mesh = object ? meshForParticleObject(object) : null;
-  if (!mesh) throw new Error('Emitter object has no mesh geometry');
-  const count = system.settings.count;
-  const groom = system.groom ?? { lengthScale: [], offsets: [] };
-  while (groom.lengthScale.length < count) groom.lengthScale.push(1);
-  while (groom.offsets.length < count) groom.offsets.push([0, 0, 0]);
-  const roots: Vec3[] = [];
-  const normals: Vec3[] = [];
-  for (let index = 0; index < count; index++) {
-    const sample = sampleEmission(mesh, system, index);
-    roots.push(sample.position);
-    normals.push(sample.normal);
-  }
-  const centroid = roots.reduce<Vec3>((sum, root) => add(sum, root), [0, 0, 0]);
-  const centre = options.centre ?? scale(centroid, 1 / Math.max(1, count));
-  const radius = options.radius && options.radius > 0 ? options.radius : Infinity;
-  const weightAt = (index: number): number => {
-    if (!Number.isFinite(radius)) return 1;
-    const distance = length(sub(roots[index] as Vec3, centre));
-    return clamp(1 - distance / radius, 0, 1, 0);
-  };
-  if (brush === 'smooth') {
-    const previous = groom.offsets.map((offset) => [...offset] as Vec3);
-    for (let index = 0; index < count; index++) {
-      const neighbours = [index - 1, index + 1].filter((n) => n >= 0 && n < count);
-      if (!neighbours.length) continue;
-      const average = scale(
-        neighbours.reduce<Vec3>((sum, n) => add(sum, previous[n] as Vec3), [0, 0, 0]),
-        1 / neighbours.length,
-      );
-      groom.offsets[index] = lerpVec(
-        previous[index] as Vec3,
-        average,
-        clamp(Math.abs(amount), 0, 1, 0.5) * weightAt(index),
-      );
-    }
-  } else {
-    for (let index = 0; index < count; index++) {
-      const weight = weightAt(index);
-      if (weight === 0) continue;
-      if (brush === 'comb') {
-        const direction = normalize(options.direction ?? [1, 0, 0], [1, 0, 0]);
-        groom.offsets[index] = add(groom.offsets[index] as Vec3, scale(direction, amount * weight));
-      } else if (brush === 'puff') {
-        const outward = normalize(sub(roots[index] as Vec3, centre), normals[index]);
-        groom.offsets[index] = add(
-          groom.offsets[index] as Vec3,
-          scale(add(outward, normals[index] as Vec3), amount * 0.5 * weight),
-        );
-      } else if (brush === 'length') {
-        groom.lengthScale[index] = clamp(
-          (groom.lengthScale[index] as number) * (1 + amount * weight),
-          0,
-          16,
-          1,
-        );
-      } else if (brush === 'cut') {
-        const remaining = clamp(amount, 0, 1, 0.5);
-        groom.lengthScale[index] = Math.min(
-          groom.lengthScale[index] as number,
-          remaining + (1 - weight) * (groom.lengthScale[index] as number),
-        );
-      }
-    }
-  }
-  system.groom = groom;
-  return `Groom brush ${brush} applied to ${count} strands`;
-}
-
-export function convertHairToCurves(
-  document: BlenderSceneDocument,
-  system: BlenderParticleSystem,
-  options: ParticleOperatorOptions,
-): ParticleOperatorResult {
-  if (system.type !== 'hair') throw new Error('Convert to curves applies to hair systems');
-  const evaluation = evaluateParticleSystem(
-    document,
-    system,
-    options.frame ?? system.settings.frameStart,
-  );
-  const emitter = document.objects.find((object) => object.id === system.objectId);
-  const object: BlenderObject = {
-    id: nextId('hair-curves'),
-    name: uniqueObjectName(document, `${system.name} Curves`),
-    kind: 'curve',
-    transform: emitter
-      ? structuredClone(emitter.transform)
-      : { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-    color: emitter?.color ?? '#8a8f98',
-    visible: true,
-    curve: {
-      splines: evaluation.strands.map((strand) => ({
-        type: 'poly' as const,
-        cyclic: false,
-        order: 2,
-        useEndpoint: true,
-        points: strand.points.map((point, segment) => ({
-          co: point,
-          handleType: 'vector' as const,
-          radius:
-            strand.rootRadius +
-            (strand.tipRadius - strand.rootRadius) *
-              (segment / Math.max(1, strand.points.length - 1)),
-          tilt: 0,
-          weight: 1,
-        })),
-      })),
-      resolutionU: 1,
-      bevelDepth: system.settings.rootRadius,
-      bevelResolution: 1,
-      extrudeDepth: 0,
-      fillCaps: false,
-      twistMethod: 'minimum',
-    },
-  };
-  document.objects.push(object);
-  return {
-    system,
-    createdObjectId: object.id,
-    evaluation,
-    message: `Converted ${evaluation.strandCount} hair strands to curve object ${object.name}`,
-  };
-}
-
-export function convertEmitterToPointCloud(
-  document: BlenderSceneDocument,
-  system: BlenderParticleSystem,
-  options: ParticleOperatorOptions,
-): ParticleOperatorResult {
-  if (system.type !== 'emitter') {
-    throw new Error('Convert to point cloud applies to emitter systems');
-  }
-  const evaluation = evaluateParticleSystem(
-    document,
-    system,
-    options.frame ?? system.settings.frameStart + system.settings.lifetime / 2,
-  );
-  const emitter = document.objects.find((object) => object.id === system.objectId);
-  const object: BlenderObject = {
-    id: nextId('particle-cloud'),
-    name: uniqueObjectName(document, `${system.name} Points`),
-    kind: 'pointCloud',
-    transform: emitter
-      ? structuredClone(emitter.transform)
-      : { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-    color: emitter?.color ?? '#8a8f98',
-    visible: true,
-    pointCloud: {
-      points: evaluation.particles.map((particle) => ({
-        co: particle.position,
-        radius: Math.max(0.001, particle.size),
-        color: emitter?.color ?? '#ffffff',
-      })),
-      attributes: [
-        {
-          name: 'velocity',
-          type: 'vector',
-          values: evaluation.particles.map((particle) => particle.velocity),
-        },
-        {
-          name: 'age',
-          type: 'float',
-          values: evaluation.particles.map((particle) => particle.age),
-        },
-        {
-          name: 'lifetime',
-          type: 'float',
-          values: evaluation.particles.map((particle) => particle.lifetime),
-        },
-      ],
-      displaySize: 1,
-      showRadius: true,
-    },
-  };
-  document.objects.push(object);
-  return {
-    system,
-    createdObjectId: object.id,
-    evaluation,
-    message: `Converted ${evaluation.particles.length} particles to point cloud ${object.name}`,
   };
 }

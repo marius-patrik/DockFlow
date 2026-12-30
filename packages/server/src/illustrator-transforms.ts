@@ -1,35 +1,31 @@
-import {
-  alignCatalogue,
-  alignObjects,
-  distributeObjects,
-  snapToPixelGrid,
-} from '@dockflow/plugin-vector/functions/illustrator/align-system';
+import { alignCatalogue } from '@dockflow/client/lib/illustrator/align-catalogue';
+import { alignObjects } from '@dockflow/client/lib/illustrator/align-objects';
+import { applyDialogTransform } from '@dockflow/client/lib/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '@dockflow/client/lib/illustrator/apply-transform-each';
+import { distributeObjects } from '@dockflow/client/lib/illustrator/distribute-objects';
+import { editBlendSpine } from '@dockflow/client/lib/illustrator/edit-blend-spine';
+import { freeDistort } from '@dockflow/client/lib/illustrator/free-distort';
 import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  recordTransform,
-  transformAgain,
-} from '@dockflow/plugin-vector/functions/illustrator/transform-again';
-import {
-  applyDialogTransform,
-  applyTransformEach,
-  type DialogTransform,
-  editBlendSpine,
-  freeDistort,
-  parseUnitExpression,
-  puppetPinOrder,
-  type ReferencePoint,
-  repeatHandleDrag,
-  repeatHandles,
-  transformEachPreview,
-  transformFillsOnly,
-  transformSnapHints,
-} from '@dockflow/plugin-vector/functions/illustrator/transform-system';
+} from '@dockflow/client/lib/illustrator/model';
+import { parseUnitExpression } from '@dockflow/client/lib/illustrator/parse-unit-expression';
+import { puppetPinOrder } from '@dockflow/client/lib/illustrator/puppet-pin-order';
+import { recordTransform } from '@dockflow/client/lib/illustrator/record-transform';
+import { repeatHandleDrag } from '@dockflow/client/lib/illustrator/repeat-handle-drag';
+import { repeatHandles } from '@dockflow/client/lib/illustrator/repeat-handles';
+import { snapToPixelGrid } from '@dockflow/client/lib/illustrator/snap-to-pixel-grid';
+import { transformAgain } from '@dockflow/client/lib/illustrator/transform-again';
+import { transformEachPreview } from '@dockflow/client/lib/illustrator/transform-each-preview';
+import { transformFillsOnly } from '@dockflow/client/lib/illustrator/transform-fills-only';
+import { transformSnapHints } from '@dockflow/client/lib/illustrator/transform-snap-hints';
+import type {
+  DialogTransform,
+  ReferencePoint,
+} from '@dockflow/client/lib/illustrator/transform-system';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-26 procedures (parity §14 Transforms), auto-MCP. */

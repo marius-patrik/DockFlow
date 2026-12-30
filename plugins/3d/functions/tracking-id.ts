@@ -1,0 +1,3 @@
+let counter = 0;
+
+export const trackingId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;

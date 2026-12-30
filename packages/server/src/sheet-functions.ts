@@ -1,6 +1,7 @@
+import { nums } from './nums';
 import { evaluateFinancialFunction } from './sheet-functions-financial';
 import { evaluateGeneralFunction } from './sheet-functions-general';
-import { type FnValue, nums } from './sheet-functions-shared';
+import type { FnValue } from './sheet-functions-shared';
 
 export type { FnValue } from './sheet-functions-shared';
 

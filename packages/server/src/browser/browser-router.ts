@@ -7,10 +7,8 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { browserDownloadsKeysetPage } from '../browser-downloads-keyset-page';
-import { browserHistoryKeysetPage } from '../browser-history-keyset-page';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { downloadToWorkspace } from './download-to-workspace';
 
 const urlInput = z.string().min(1).max(8192);

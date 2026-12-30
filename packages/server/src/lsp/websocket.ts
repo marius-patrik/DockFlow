@@ -1,9 +1,9 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { JsonRpcMessage } from './connection';
-import { sessionById } from './host';
+import { languageServerById } from './language-server-by-id';
 import { normalizeDiagnosticResult } from './normalize-diagnostic-result';
-import { languageServerById } from './registry';
 import type { LspSession } from './session';
+import { sessionById } from './session-by-id';
 
 /**
  * Editor WebSocket proxy (/api/lsp/ws?server=typescript): raw JSON-RPC

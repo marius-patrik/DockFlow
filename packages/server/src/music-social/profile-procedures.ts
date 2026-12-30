@@ -6,13 +6,13 @@ import {
   musicShares,
   musicSocialProfiles,
 } from '@dockflow/client/db/schema';
-import { parseSocialPrivacy, topArtists } from '@dockflow/client/lib/music-social';
+import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
+import { topArtists } from '@dockflow/client/lib/top-artists';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from '../procedure';
-import { requireTupleCursor } from '../require-keyset-cursor';
-import { sortedKeysetPage } from '../sorted-keyset-page';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { blockedPair } from './blocked-pair';
 import { privacyOf } from './privacy-of';
 import { publicShare } from './public-share';

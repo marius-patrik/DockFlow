@@ -1,4 +1,4 @@
-import { waveformPeaks } from '@dockflow/client/lib/music-visualizer';
+import { waveformPeaks } from '@dockflow/client/lib/waveform-peaks';
 
 /**
  * Server waveform overview (music slice 10): decode a server-resident

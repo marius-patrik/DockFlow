@@ -1,8 +1,5 @@
-import {
-  INVITE_TOKEN_PREFIX,
-  pendingInviteToken,
-  setPendingInviteToken,
-} from './pending-invite-token';
+import { INVITE_TOKEN_PREFIX, pendingInviteToken } from './pending-invite-token';
+import { setPendingInviteToken } from './set-pending-invite-token';
 
 /**
  * Capture `?invite=` from the current URL into session storage and

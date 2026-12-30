@@ -11,7 +11,7 @@ import {
   RefreshCw,
   X,
 } from '@/components/AnimatedIcon';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,7 +21,7 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
 import { omitUndefined } from '@/lib/omit-undefined';
-import { requestLineReveal } from '@/lib/outline';
+import { requestLineReveal } from '@/lib/request-line-reveal';
 import { useTRPC } from '@/lib/trpc';
 import {
   buildTestCommand,

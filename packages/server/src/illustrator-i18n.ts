@@ -1,25 +1,22 @@
-import {
-  collate,
-  diacriticsCoverage,
-  fontFallbackChain,
-  formatDate,
-  formatMeasurement,
-  formatNumber,
-  hyphenate,
-  I18N_CATALOGUE,
-  languageMetadata,
-  localizeName,
-  lookupTerm,
-  missingTranslations,
-  normalizeLocale,
-  parseMeasurement,
-  punctuationSpacing,
-  shortcutDisplay,
-  smartQuotes,
-  spellCheck,
-  TERM_CATALOGUE,
-  textDirection,
-} from '@dockflow/plugin-vector/functions/illustrator/i18n';
+import { collate } from '@dockflow/client/lib/illustrator/collate';
+import { diacriticsCoverage } from '@dockflow/client/lib/illustrator/diacritics-coverage';
+import { fontFallbackChain } from '@dockflow/client/lib/illustrator/font-fallback-chain';
+import { formatDate } from '@dockflow/client/lib/illustrator/format-date';
+import { formatMeasurement } from '@dockflow/client/lib/illustrator/format-measurement';
+import { formatNumber } from '@dockflow/client/lib/illustrator/format-number';
+import { hyphenate } from '@dockflow/client/lib/illustrator/hyphenate';
+import { I18N_CATALOGUE, TERM_CATALOGUE } from '@dockflow/client/lib/illustrator/i18n';
+import { languageMetadata } from '@dockflow/client/lib/illustrator/language-metadata';
+import { localizeName } from '@dockflow/client/lib/illustrator/localize-name';
+import { lookupTerm } from '@dockflow/client/lib/illustrator/lookup-term';
+import { missingTranslations } from '@dockflow/client/lib/illustrator/missing-translations';
+import { normalizeLocale } from '@dockflow/client/lib/illustrator/normalize-locale';
+import { parseMeasurement } from '@dockflow/client/lib/illustrator/parse-measurement';
+import { punctuationSpacing } from '@dockflow/client/lib/illustrator/punctuation-spacing';
+import { shortcutDisplay } from '@dockflow/client/lib/illustrator/shortcut-display';
+import { smartQuotes } from '@dockflow/client/lib/illustrator/smart-quotes';
+import { spellCheck } from '@dockflow/client/lib/illustrator/spell-check';
+import { textDirection } from '@dockflow/client/lib/illustrator/text-direction';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

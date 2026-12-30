@@ -1,7 +1,7 @@
-/** Part 4 of 4 — split from ../scripting.ts; entry re-exports all parts. */
 import type { BlenderSceneDocument } from '../scene-types';
-import { normalizeScripting, searchApiDocs } from './part-01';
-import { consoleCompletions } from './part-03';
+import { consoleCompletions } from './console-completions';
+import { normalizeScripting } from './normalize-scripting';
+import { searchApiDocs } from './search-api-docs';
 
 export function scriptingReadout(document: BlenderSceneDocument, query = '') {
   const scripting = normalizeScripting(document);

@@ -2,7 +2,6 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
@@ -57,13 +56,13 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
   );
   const [intent, setIntent] = useState<'perceptual' | 'relative' | 'saturation' | 'absolute'>(
     'relative',
+  );
   const assignProfile = useMutation(
     trpc.image.assignProfile.mutationOptions({ onSuccess: () => onDone?.() }),
+  );
   const convertProfile = useMutation(
     trpc.image.convertProfile.mutationOptions({ onSuccess: () => onDone?.() }),
- * JPEG/PNG export with embedded profile, verify-all probes. All
-export function ColourSection({ doc }: { doc: Doc }) {
-  const trpc = getImageHost().useImageApi();
+  );
   const catalogue = useQuery(
     trpc.image.colourCatalogue.queryOptions(query ? { query } : undefined),
   );
@@ -106,12 +105,15 @@ export function ColourSection({ doc }: { doc: Doc }) {
                       .split(/\s+/)
                       .map((pair) => pair.split(',').map(Number)) as [
                       [number, number],
+                      [number, number],
+                      [number, number],
                     ],
                     white: white.split(',').map(Number) as [number, number],
                     gamma: customGamma,
                   }
                 : {}),
               ...(embedSpace.startsWith('dockflow-cmyk')
+                ? {
                     inkColours: {
                       cyan: hexToRgb(inkCyan),
                       magenta: hexToRgb(inkMagenta),
@@ -124,6 +126,8 @@ export function ColourSection({ doc }: { doc: Doc }) {
                     uca: uca / 100,
                     spotInkColour: hexToRgb(spotInk),
                     spotDotGain: spotDotGain / 100,
+                  }
+                : {}),
             },
           })
         : await client.image.stripProfileFromFile.mutate({ dataBase64 });
@@ -135,9 +139,11 @@ export function ColourSection({ doc }: { doc: Doc }) {
     link.click();
     URL.revokeObjectURL(url);
     setNote(
+      mode === 'embed'
         ? `Embedded ${result.profileName ?? embedSpace} ICC in ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`
         : `Stripped ICC profile from ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`,
     );
+  };
   const download = async () => {
     const result = await client.image.exportWithProfile.query({ id: doc.id, format, space });
     if (!result) return;
@@ -153,22 +159,10 @@ export function ColourSection({ doc }: { doc: Doc }) {
     };
     const url = URL.createObjectURL(
       new Blob([bytes], { type: mime[format] ?? 'application/octet-stream' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
     link.download = `${doc.name}.${format === 'jpeg' ? 'jpg' : format}`;
-  const exportJpeg = useQuery({
-    ...trpc.image.exportWithProfile.queryOptions({ id: doc.id, format: 'jpeg', space }),
-    enabled: false,
-  });
-  const exportPng = useQuery({
-    ...trpc.image.exportWithProfile.queryOptions({ id: doc.id, format: 'png', space }),
-
-  const download = (
-    result:
-      | { base64: string; bytes: number; profileName: string; profileBytes: number }
-      | undefined,
-    format: 'jpeg' | 'png',
-  ) => {
-      new Blob([bytes], { type: format === 'jpeg' ? 'image/jpeg' : 'image/png' }),
-    link.download = `${doc.name}.${format === 'jpeg' ? 'jpg' : 'png'}`;
     link.click();
     URL.revokeObjectURL(url);
     setNote(
@@ -186,8 +180,6 @@ export function ColourSection({ doc }: { doc: Doc }) {
             {catalogue.data.summary.partial} partial) — binary ICC profiles (RGB matrix, CMYK/gray
             LUT), JPEG/PNG/PSD/TIFF/WebP/AVIF/HEIC/JXL embedding, per-mode colour policies, assign
             vs convert, proof presets, gamut warning.
-            {catalogue.data.summary.partial} partial) — binary ICC profiles, JPEG APP2 / PNG iCCP
-            embedding, assign vs convert, proof presets, gamut warning.
           </div>
         )}
         <div className={rowCls}>
@@ -266,11 +258,6 @@ export function ColourSection({ doc }: { doc: Doc }) {
           </select>
           <Button size="sm" variant="outline" onClick={() => void download()}>
             Export + ICC
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void exportJpeg.refetch().then((r) => download(r.data, 'jpeg'))}
-            Export JPEG + ICC
           </Button>
           <Button
             size="sm"
@@ -289,6 +276,7 @@ export function ColourSection({ doc }: { doc: Doc }) {
             className={inputCls}
             value={intent}
             onChange={(e) => setIntent(e.target.value as typeof intent)}
+          >
             <option value="relative">Relative</option>
             <option value="perceptual">Perceptual</option>
             <option value="saturation">Saturation</option>
@@ -297,10 +285,15 @@ export function ColourSection({ doc }: { doc: Doc }) {
           <Button
             size="sm"
             variant="outline"
+            onClick={() =>
               convertProfile.mutate(
                 { id: doc.id, profile: space, intent },
                 { onSuccess: () => setNote(`Converted to ${space} (${intent})`) },
+              )
+            }
+          >
             Convert to profile
+          </Button>
         </div>
         {policy && (
           <div className={rowCls}>
@@ -335,9 +328,14 @@ export function ColourSection({ doc }: { doc: Doc }) {
               />
               Ask on mismatch
             </label>
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
                 checked={policy.askOnMissing}
                 onChange={(e) => patchPolicy({ askOnMissing: e.target.checked })}
+              />
               Ask on missing profile
+            </label>
           </div>
         )}
         <div className={rowCls}>
@@ -362,12 +360,19 @@ export function ColourSection({ doc }: { doc: Doc }) {
               <option value="dockflow-gray-dotgain">Dockflow Gray Dot Gain 20%</option>
             </select>
           </label>
+          <label className="flex items-center gap-1">
             LUT encoding
+            <select
               aria-label="ICC LUT encoding"
+              className={inputCls}
               value={lutType}
               onChange={(e) => setLutType(e.target.value as typeof lutType)}
+            >
               <option value="mft2">mft2 (ICC v2)</option>
               <option value="mAB">mAB (ICC v4)</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-1">
             Embed in file
             <input
               aria-label="Embed profile in file"
@@ -379,62 +384,106 @@ export function ColourSection({ doc }: { doc: Doc }) {
                   void profileFile(file, 'embed').catch((error: Error) => setNote(error.message));
               }}
             />
+          </label>
+          <label className="flex items-center gap-1">
             Strip profile from file
+            <input
               aria-label="Strip profile from file"
+              type="file"
+              className="text-xs"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file)
                   void profileFile(file, 'strip').catch((error: Error) => setNote(error.message));
+              }}
+            />
+          </label>
+        </div>
         {embedSpace === 'dockflow-custom-rgb' && (
+          <div className={rowCls}>
+            <label className="flex items-center gap-1">
               Primaries xy (R G B)
+              <input
                 aria-label="Custom RGB primaries"
                 className={inputCls}
                 value={primaries}
                 onChange={(e) => setPrimaries(e.target.value)}
+              />
+            </label>
+            <label className="flex items-center gap-1">
               White xy
+              <input
                 aria-label="Custom RGB white point"
+                className={inputCls}
                 value={white}
                 onChange={(e) => setWhite(e.target.value)}
+              />
+            </label>
             <span className="flex items-center gap-1">
               Gamma
               <NumericInput
                 aria-label="Custom RGB gamma"
+                className={inputCls}
                 step={0.1}
                 min={0.5}
                 max={3.5}
                 value={customGamma}
                 onChange={setCustomGamma}
+              />
             </span>
+          </div>
+        )}
         {embedSpace.startsWith('dockflow-cmyk') && (
+          <div className={rowCls}>
             <span className="opacity-70">Ink colours</span>
+            {(
+              [
                 ['Cyan ink', inkCyan, setInkCyan],
                 ['Magenta ink', inkMagenta, setInkMagenta],
                 ['Yellow ink', inkYellow, setInkYellow],
                 ['Black ink', inkBlack, setInkBlack],
                 ['Spot ink (K plate)', spotInk, setSpotInk],
+              ] as const
             ).map(([label, value, set]) => (
               <span key={label} className="flex items-center gap-1">
+                {label}
                 <ColorPicker compact label={label} value={value} onChange={set} />
               </span>
+            ))}
+            <label className="flex items-center gap-1">
               Separation
               <select
                 aria-label="CMYK separation type"
+                className={inputCls}
                 value={separation}
                 onChange={(e) => setSeparation(e.target.value as typeof separation)}
               >
                 <option value="gcr">GCR</option>
                 <option value="ucr">UCR</option>
               </select>
+            </label>
+            {(
+              [
                 ['UCR %', ucr, setUcr],
                 ['Black generation %', blackGeneration, setBlackGeneration],
                 ['UCA %', uca, setUca],
                 ['Spot dot gain %', spotDotGain, setSpotDotGain],
+              ] as const
+            ).map(([label, value, set]) => (
+              <span key={label} className="flex items-center gap-1">
+                {label}
                 <NumericInput
                   aria-label={label}
+                  className={inputCls}
                   min={0}
                   max={100}
                   value={value}
                   onChange={(next) => set(next)}
                 />
-            onClick={() => void exportPng.refetch().then((r) => download(r.data, 'png'))}
-            Export PNG + ICC
+              </span>
+            ))}
+          </div>
+        )}
         {report.data && (
           <ul className="text-xs opacity-80">
             <li>Proof presets: {report.data.proofPresets.map((p) => p.name).join(' · ')}</li>

@@ -1,13 +1,17 @@
-/** Part 1 of 4 — split from ../geometry-nodes.ts; entry re-exports all parts. */
-import { faceCentroid, faceNormal } from '../mesh-geometry';
 import type {
   BlenderGeometrySocketType,
   BlenderGeometrySocketValue,
   BlenderMesh,
   Vec3,
 } from '../scene-types';
+import { bool } from './bool';
+import { flt } from './flt';
+import { geo } from './geo';
+import { str } from './str';
+import { vec } from './vec';
 
 export type GeometryDomain = 'point' | 'face' | 'instance';
+
 export type AttributeType = 'float' | 'int' | 'bool' | 'vector' | 'color';
 
 export interface GeometryAttribute {
@@ -38,6 +42,7 @@ export interface FieldContext {
 }
 
 export type FieldValue = number | Vec3 | boolean | string;
+
 export type Field = (ctx: FieldContext) => FieldValue;
 
 export type SocketValue = GeometryValue | Field | FieldValue;
@@ -56,28 +61,6 @@ export interface GeometryNodeDefinition {
   outputs: GeometryNodeSocket[];
   props?: Record<string, string | number | boolean>;
 }
-
-export const geo = (name: string): GeometryNodeSocket => ({ name, type: 'geometry' });
-export const flt = (name: string, def = 0): GeometryNodeSocket => ({
-  name,
-  type: 'float',
-  default: def,
-});
-export const vec = (name: string, def: Vec3 = [0, 0, 0]): GeometryNodeSocket => ({
-  name,
-  type: 'vector',
-  default: def,
-});
-export const bool = (name: string, def = false): GeometryNodeSocket => ({
-  name,
-  type: 'bool',
-  default: def,
-});
-export const str = (name: string, def = ''): GeometryNodeSocket => ({
-  name,
-  type: 'string',
-  default: def,
-});
 
 export const GEOMETRY_NODE_CATALOGUE: GeometryNodeDefinition[] = [
   {
@@ -497,131 +480,6 @@ export const GEOMETRY_NODE_CATALOGUE: GeometryNodeDefinition[] = [
   },
 ];
 
-export const geometryNodeDefinition = (type: string): GeometryNodeDefinition | undefined =>
-  GEOMETRY_NODE_CATALOGUE.find((d) => d.type === type);
-
 export const MAX_VERTICES = 250_000;
+
 export const MAX_INSTANCES = 50_000;
-
-export const emptyGeometry = (): GeometryValue => ({
-  mesh: { vertices: [], faces: [] },
-  attributes: {},
-  instances: [],
-});
-
-export const geometryFromMesh = (mesh: BlenderMesh): GeometryValue => ({
-  mesh: {
-    vertices: mesh.vertices.map((v) => [...v] as Vec3),
-    faces: mesh.faces.map((f) => [...f]),
-    ...(mesh.shadeSmooth !== undefined ? { shadeSmooth: mesh.shadeSmooth } : {}),
-    ...(mesh.faceMaterialIndices ? { faceMaterialIndices: [...mesh.faceMaterialIndices] } : {}),
-  },
-  attributes: {},
-  instances: [],
-});
-
-export function cloneGeometry(g: GeometryValue): GeometryValue {
-  return {
-    mesh: {
-      vertices: g.mesh.vertices.map((v) => [...v] as Vec3),
-      faces: g.mesh.faces.map((f) => [...f]),
-      ...(g.mesh.shadeSmooth !== undefined ? { shadeSmooth: g.mesh.shadeSmooth } : {}),
-      ...(g.mesh.faceMaterialIndices
-        ? { faceMaterialIndices: [...g.mesh.faceMaterialIndices] }
-        : {}),
-    },
-    attributes: Object.fromEntries(
-      Object.entries(g.attributes).map(([k, a]) => [
-        k,
-        { ...a, values: a.values.map((v) => (Array.isArray(v) ? ([...v] as Vec3) : v)) },
-      ]),
-    ),
-    instances: g.instances.map((i) => ({
-      mesh: i.mesh,
-      position: [...i.position] as Vec3,
-      rotation: [...i.rotation] as Vec3,
-      scale: [...i.scale] as Vec3,
-    })),
-  };
-}
-
-/** Deterministic hash → [0,1). */
-export function hash01(seed: number, index: number, salt = 0): number {
-  let h = (seed * 374761393 + index * 668265263 + salt * 2246822519) >>> 0;
-  h = (h ^ (h >> 13)) >>> 0;
-  h = Math.imul(h, 1274126177) >>> 0;
-  return ((h ^ (h >> 16)) >>> 0) / 4294967296;
-}
-
-export const isField = (v: SocketValue | undefined): v is Field => typeof v === 'function';
-export const isGeometry = (v: SocketValue | undefined): v is GeometryValue =>
-  typeof v === 'object' && v !== null && 'mesh' in v && 'instances' in v;
-
-export function toNumber(v: FieldValue | undefined, fallback = 0): number {
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'boolean') return v ? 1 : 0;
-  return fallback;
-}
-export function toVec3(v: FieldValue | undefined, fallback: Vec3 = [0, 0, 0]): Vec3 {
-  if (Array.isArray(v)) return [toNumber(v[0]), toNumber(v[1]), toNumber(v[2])];
-  if (typeof v === 'number') return [v, v, v];
-  if (typeof v === 'boolean') return v ? [1, 1, 1] : [0, 0, 0];
-  return [...fallback] as Vec3;
-}
-export function toBool(v: FieldValue | undefined, fallback = false): boolean {
-  if (typeof v === 'boolean') return v;
-  if (typeof v === 'number') return v !== 0;
-  return fallback;
-}
-
-export function vertexNormals(mesh: BlenderMesh): Vec3[] {
-  const normals: Vec3[] = mesh.vertices.map(() => [0, 0, 0]);
-  for (const face of mesh.faces) {
-    const n = faceNormal(mesh, face);
-    for (const v of face) {
-      const acc = normals[v] as Vec3;
-      acc[0] += n[0];
-      acc[1] += n[1];
-      acc[2] += n[2];
-    }
-  }
-  return normals.map((n) => {
-    const len = Math.hypot(n[0], n[1], n[2]) || 1;
-    return [n[0] / len, n[1] / len, n[2] / len] as Vec3;
-  });
-}
-
-export function pointContexts(g: GeometryValue): FieldContext[] {
-  const normals = vertexNormals(g.mesh);
-  return g.mesh.vertices.map((position, index) => ({
-    index,
-    position,
-    normal: normals[index] as Vec3,
-    attributes: g.attributes,
-    domain: 'point' as const,
-  }));
-}
-export function faceContexts(g: GeometryValue): FieldContext[] {
-  return g.mesh.faces.map((face, index) => ({
-    index,
-    position: faceCentroid(g.mesh, face),
-    normal: faceNormal(g.mesh, face),
-    attributes: g.attributes,
-    domain: 'face' as const,
-  }));
-}
-export function instanceContexts(g: GeometryValue): FieldContext[] {
-  return g.instances.map((instance, index) => ({
-    index,
-    position: instance.position,
-    normal: [0, 1, 0] as Vec3,
-    attributes: g.attributes,
-    domain: 'instance' as const,
-  }));
-}
-
-export function evalField(value: SocketValue | undefined, ctx: FieldContext): FieldValue {
-  if (isField(value)) return value(ctx);
-  if (isGeometry(value)) return 0;
-  return value ?? 0;
-}

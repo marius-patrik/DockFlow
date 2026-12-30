@@ -1,4 +1,3 @@
-import type { ClipperLike } from '@dockflow/lib/clipper-boolean';
 import {
   editShaperShape,
   expandLivePaint,
@@ -15,8 +14,6 @@ import {
 } from '@dockflow/plugin-vector/functions/illustrator/live-paint';
 import { normalizeDocument, type Paint } from '@dockflow/plugin-vector/functions/illustrator/model';
 import type { ClipperLike } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
-} from '@dockflow/plugin-vector/functions/live-paint';
-import { normalizeDocument, type Paint } from '@dockflow/plugin-vector/functions/model';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

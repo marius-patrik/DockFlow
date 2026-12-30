@@ -3,14 +3,14 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { isColourblindPalette } from '@/lib/is-colourblind-palette';
 import {
   COLOURBLIND_PALETTES,
-  isColourblindPalette,
   type MusicAccessibilityPrefs,
   type MusicPaletteId,
   type MusicVoiceCommand,
-  parseVoiceCommand,
 } from '@/lib/music-accessibility';
+import { parseVoiceCommand } from '@/lib/parse-voice-command';
 
 /**
  * Music slice 24: Accessibility section — prefs (announcements,

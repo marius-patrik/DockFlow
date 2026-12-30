@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { KeyRound, Link2 } from 'lucide-react';
 import { useMemo } from 'react';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';

@@ -1,4 +1,7 @@
-import { c, f, type ShaderNodeDef, v } from './shader-node-catalogue-shader';
+import { c } from './c';
+import { f } from './f';
+import type { ShaderNodeDef } from './shader-node-catalogue-shader';
+import { v } from './v';
 
 /** Shader node catalogue, part 2: color, converter, vector and
  * layout/misc nodes (see shader-nodes.ts). */

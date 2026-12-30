@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  audioFocusActions,
-  duckedVolume,
-  exportVideoState,
-  importVideoState,
-  normalizeSnapshot,
-  recoverSession,
-  sleepTimerPlan,
-  stateKeyFor,
-  stripCredentials,
-  upsertFileState,
-  wakeStatus,
-} from '../../../packages/client/src/lib/video-session';
+import { audioFocusActions } from '../../../packages/client/src/lib/audio-focus-actions';
+import { duckedVolume } from '../../../packages/client/src/lib/ducked-volume';
+import { exportVideoState } from '../../../packages/client/src/lib/export-video-state';
+import { importVideoState } from '../../../packages/client/src/lib/import-video-state';
+import { normalizeSnapshot } from '../../../packages/client/src/lib/normalize-snapshot';
+import { recoverSession } from '../../../packages/client/src/lib/recover-session';
+import { sleepTimerPlan } from '../../../packages/client/src/lib/sleep-timer-plan';
+import { stateKeyFor } from '../../../packages/client/src/lib/state-key-for';
+import { stripCredentials } from '../../../packages/client/src/lib/strip-credentials';
+import { upsertFileState } from '../../../packages/client/src/lib/upsert-file-state';
+import { wakeStatus } from '../../../packages/client/src/lib/wake-status';
 
 describe('video session/state (§37)', () => {
   test('snapshot normalises junk, strips credentials, dedupes ids', () => {

@@ -101,7 +101,9 @@ describe('workbench chrome settings contract', () => {
     expect(read('packages/client/src/components/shell-elements.tsx')).toContain(
       'window.menuBarVisibility',
     );
-    expect(read('packages/client/src/components/Omnibar.tsx')).toContain('window.commandCenter');
+    expect(read('packages/client/src/components/command-centre.tsx')).toContain(
+      'window.commandCenter',
+    );
     expect(read('packages/client/src/components/AppFooter.tsx')).toContain(
       'appearance.statusbarVisible',
     );

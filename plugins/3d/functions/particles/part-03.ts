@@ -1,21 +1,21 @@
 import type { BlenderParticleSystem, BlenderSceneDocument } from '../scene-types';
-import {
-  clamp,
-  defaultParticleSettings,
-  meshForParticleObject,
-  nextId,
-  normalizeParticleSystems,
-  normalizeSettings,
-} from './part-01';
-import type { ParticleOperator, ParticleOperatorOptions, ParticleOperatorResult } from './part-02';
-import {
-  applyGroomBrush,
-  convertEmitterToPointCloud,
-  convertHairToCurves,
-  evaluateParticleSystem,
-  requireSystem,
-  uniqueSystemName,
-} from './part-02';
+import { applyGroomBrush } from './apply-groom-brush';
+import { clamp } from './clamp';
+import { convertEmitterToPointCloud } from './convert-emitter-to-point-cloud';
+import { convertHairToCurves } from './convert-hair-to-curves';
+import { defaultParticleSettings } from './default-particle-settings';
+import { evaluateParticleSystem } from './evaluate-particle-system';
+import { meshForParticleObject } from './mesh-for-particle-object';
+import { nextId } from './next-id';
+import { normalizeParticleSystems } from './normalize-particle-systems';
+import { normalizeSettings } from './normalize-settings';
+import type {
+  ParticleOperator,
+  ParticleOperatorOptions,
+  ParticleOperatorResult,
+} from './particle-operator-types';
+import { requireSystem } from './require-system';
+import { uniqueSystemName } from './unique-system-name';
 
 export function applyParticleOperator(
   document: BlenderSceneDocument,
@@ -166,12 +166,4 @@ export function applyParticleOperator(
     default:
       throw new Error(`Unknown particle operator ${operator as string}`);
   }
-}
-
-export function uniqueObjectName(document: BlenderSceneDocument, base: string): string {
-  const names = new Set(document.objects.map((object) => object.name));
-  if (!names.has(base)) return base;
-  let i = 1;
-  while (names.has(`${base}.${String(i).padStart(3, '0')}`)) i += 1;
-  return `${base}.${String(i).padStart(3, '0')}`;
 }

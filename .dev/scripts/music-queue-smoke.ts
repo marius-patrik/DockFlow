@@ -1,16 +1,16 @@
 /** Music queue ops smoke (slice 2): pure logic, no DB/server. */
+import { dedupeQueue } from '../../packages/client/src/lib/dedupe-queue';
+import { moveQueueItem } from '../../packages/client/src/lib/move-queue-item';
 import {
-  dedupeQueue,
   emptyQueue,
   type MusicQueueItem,
   type MusicQueueState,
-  moveQueueItem,
-  nextQueueIndex,
-  previousQueueIndex,
-  queueDurationMs,
-  removeQueueItem,
-  shuffleQueue,
 } from '../../packages/client/src/lib/music-queue';
+import { nextQueueIndex } from '../../packages/client/src/lib/music-queue-next-queue-index';
+import { previousQueueIndex } from '../../packages/client/src/lib/music-queue-previous-queue-index';
+import { queueDurationMs } from '../../packages/client/src/lib/queue-duration-ms';
+import { removeQueueItem } from '../../packages/client/src/lib/remove-queue-item';
+import { shuffleQueue } from '../../packages/client/src/lib/shuffle-queue';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

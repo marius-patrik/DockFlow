@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildRadioQueue,
-  matchNowPlayingArtwork,
-  planStreamRecording,
-  type RadioCandidate,
-} from '../../../packages/client/src/lib/music-radio-depth';
+import { buildRadioQueue } from '../../../packages/client/src/lib/build-radio-queue';
+import { matchNowPlayingArtwork } from '../../../packages/client/src/lib/match-now-playing-artwork';
+import type { RadioCandidate } from '../../../packages/client/src/lib/music-radio-depth';
+import { planStreamRecording } from '../../../packages/client/src/lib/plan-stream-recording';
 
 const t = (
   id: number,

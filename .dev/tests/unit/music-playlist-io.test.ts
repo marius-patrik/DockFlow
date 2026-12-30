@@ -1,20 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  detectPlaylistFormat,
-  matchPlaylistEntries,
-  normalizeForMatch,
-  parsePlaylistFile,
-  resolvePlaylistLocation,
-} from '../../../packages/client/src/lib/music-playlist-io';
-import {
-  dedupeTrackIds,
-  exportPlaylistPls,
-  exportPlaylistXspf,
-  filterPlaylistTracks,
-  mergeTrackIds,
-  playlistStats,
-  sortPlaylistTracks,
-} from '../../../packages/client/src/lib/music-playlist-tools';
+import { dedupeTrackIds } from '../../../packages/client/src/lib/dedupe-track-ids';
+import { detectPlaylistFormat } from '../../../packages/client/src/lib/detect-playlist-format';
+import { exportPlaylistPls } from '../../../packages/client/src/lib/export-playlist-pls';
+import { exportPlaylistXspf } from '../../../packages/client/src/lib/export-playlist-xspf';
+import { filterPlaylistTracks } from '../../../packages/client/src/lib/filter-playlist-tracks';
+import { matchPlaylistEntries } from '../../../packages/client/src/lib/match-playlist-entries';
+import { mergeTrackIds } from '../../../packages/client/src/lib/merge-track-ids';
+import { normalizeForMatch } from '../../../packages/client/src/lib/normalize-for-match';
+import { parsePlaylistFile } from '../../../packages/client/src/lib/parse-playlist-file';
+import { playlistStats } from '../../../packages/client/src/lib/playlist-stats';
+import { resolvePlaylistLocation } from '../../../packages/client/src/lib/resolve-playlist-location';
+import { sortPlaylistTracks } from '../../../packages/client/src/lib/sort-playlist-tracks';
 
 const library = [
   {

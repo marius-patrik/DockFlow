@@ -1,17 +1,15 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import {
-  decidePipelineKind,
-  mergeWatchPosition,
-  orderPipelineJobs,
-  resolveRangeRequest,
-  segmentCacheEviction,
-  VIDEO_PIPELINE_CATALOGUE,
-  VIDEO_WORKER_CAPS,
-  videoContextPayload,
-} from '@dockflow/client/lib/video-pipeline';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { randomBytes } from 'node:crypto';
+import { decidePipelineKind } from '@dockflow/client/lib/decide-pipeline-kind';
+import { mergeWatchPosition } from '@dockflow/client/lib/merge-watch-position';
+import { orderPipelineJobs } from '@dockflow/client/lib/order-pipeline-jobs';
+import { resolveRangeRequest } from '@dockflow/client/lib/resolve-range-request';
+import { segmentCacheEviction } from '@dockflow/client/lib/segment-cache-eviction';
+import { videoContextPayload } from '@dockflow/client/lib/video-context-payload';
+import { VIDEO_PIPELINE_CATALOGUE, VIDEO_WORKER_CAPS } from '@dockflow/client/lib/video-pipeline';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
+import { signStreamToken } from './sign-stream-token';
+import { verifyStreamToken } from './verify-stream-token';
 
 /**
  * Video slice 28 (parity §31): server pipeline procedures.
@@ -20,49 +18,9 @@ import { protectedProcedure } from './procedure';
  * secret comes from DOCKFLOW_STREAM_SECRET or a per-process random
  * value (tokens then die with the process, stated in the result).
  */
-const streamSecret = process.env.DOCKFLOW_STREAM_SECRET ?? randomBytes(32).toString('hex');
+export const streamSecret = process.env.DOCKFLOW_STREAM_SECRET ?? randomBytes(32).toString('hex');
+
 const secretIsEphemeral = !process.env.DOCKFLOW_STREAM_SECRET;
-
-export function signStreamToken(accountId: string, sessionId: string, expiresAtMs: number): string {
-  const payload = Buffer.from(
-    JSON.stringify({ a: accountId, s: sessionId, e: expiresAtMs }),
-  ).toString('base64url');
-  const signature = createHmac('sha256', streamSecret).update(payload).digest('base64url');
-  return `${payload}.${signature}`;
-}
-
-export function verifyStreamToken(
-  token: string,
-  accountId: string,
-  nowMs: number,
-): { valid: boolean; sessionId: string | null; reason: string } {
-  const [payload, signature] = token.split('.');
-  if (!payload || !signature) return { valid: false, sessionId: null, reason: 'malformed token' };
-  const expected = createHmac('sha256', streamSecret).update(payload).digest('base64url');
-  const given = Buffer.from(signature);
-  const wanted = Buffer.from(expected);
-  if (given.length !== wanted.length || !timingSafeEqual(given, wanted))
-    return { valid: false, sessionId: null, reason: 'bad signature' };
-  let parsed: { a?: unknown; s?: unknown; e?: unknown };
-  try {
-    parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as typeof parsed;
-  } catch (error) {
-    ignoreCaughtError(
-      'verify stream token in video pipeline',
-      error,
-      'malformed or absent input is an expected validation outcome',
-    );
-    return { valid: false, sessionId: null, reason: 'malformed payload' };
-  }
-  if (parsed.a !== accountId) return { valid: false, sessionId: null, reason: 'account mismatch' };
-  if (typeof parsed.e !== 'number' || parsed.e < nowMs)
-    return { valid: false, sessionId: null, reason: 'expired' };
-  return {
-    valid: true,
-    sessionId: typeof parsed.s === 'string' ? parsed.s : null,
-    reason: 'ok',
-  };
-}
 
 const watchPositionInput = z.object({
   mediaId: z.string().max(512),

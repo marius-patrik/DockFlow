@@ -1,5 +1,5 @@
-/** Part 1 of 2 — split from ../symbols.ts; entry re-exports all parts. */
-import type { AutoCorrectOptions } from '../autocorrect';
+import { emojiList } from './emoji-list';
+import { rangeChars } from './range-chars';
 
 export interface SymbolFont {
   id: string;
@@ -175,14 +175,6 @@ export const SYMBOL_NAMES: Record<string, string> = {
   ℤ: 'Double-struck capital Z',
 };
 
-export function rangeChars(from: number, to: number, exclude: number[] = []): string[] {
-  const chars: string[] = [];
-  for (let cp = from; cp <= to; cp += 1) {
-    if (!exclude.includes(cp)) chars.push(String.fromCodePoint(cp));
-  }
-  return chars;
-}
-
 export const SUBSET_CHARS: Record<string, string[]> = {
   latin1: rangeChars(0xa1, 0xff, [0xad]),
   'latin-ext-a': rangeChars(0x100, 0x17f),
@@ -200,54 +192,6 @@ export const SUBSET_CHARS: Record<string, string[]> = {
   misc: rangeChars(0x2600, 0x26ff),
   dingbats: rangeChars(0x2700, 0x27bf),
 };
-
-export let catalogueCache: SymbolEntry[] | null = null;
-
-export function symbolCatalogue(): SymbolEntry[] {
-  if (catalogueCache) return catalogueCache;
-  const entries: SymbolEntry[] = [];
-  for (const subset of SYMBOL_SUBSETS) {
-    const seen = new Set<string>();
-    for (const char of SUBSET_CHARS[subset.id] ?? []) {
-      if (seen.has(char)) continue;
-      seen.add(char);
-      const codepoint = char.codePointAt(0) ?? 0;
-      const code = `U+${codepoint.toString(16).toUpperCase().padStart(4, '0')}`;
-      entries.push({
-        char,
-        codepoint,
-        code,
-        name: SYMBOL_NAMES[char] ?? `${subset.label} ${code}`,
-        subset: subset.id,
-      });
-    }
-  }
-  catalogueCache = entries;
-  return entries;
-}
-
-export function fold(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-export function searchSymbols(
-  query: string,
-  options: { font?: string; subset?: string } = {},
-): SymbolEntry[] {
-  const font = SYMBOL_FONTS.find((entry) => entry.id === options.font);
-  const allowed = font?.subsets ?? null;
-  const needle = fold(query.trim());
-  const hex = needle.replace(/^u\+/, '').replace(/^0x/, '');
-  return symbolCatalogue().filter((entry) => {
-    if (allowed && !allowed.includes(entry.subset)) return false;
-    if (options.subset && entry.subset !== options.subset) return false;
-    if (!needle) return true;
-    if (entry.char === query.trim()) return true;
-    if (/^[0-9a-f]{2,6}$/.test(hex) && entry.code.toLowerCase() === `u+${hex.padStart(4, '0')}`)
-      return true;
-    return fold(entry.name).includes(needle);
-  });
-}
 
 export interface SpecialCharacter {
   char: string;
@@ -301,9 +245,6 @@ export interface EmojiCategory {
   label: string;
   emoji: Array<{ char: string; name: string }>;
 }
-
-export const emojiList = (pairs: Array<[string, string]>) =>
-  pairs.map(([char, name]) => ({ char, name }));
 
 export const EMOJI_CATEGORIES: EmojiCategory[] = [
   {
@@ -531,77 +472,12 @@ export const EMOJI_CATEGORIES: EmojiCategory[] = [
   },
 ];
 
-export function searchEmoji(
-  query: string,
-): Array<{ char: string; name: string; category: string }> {
-  const needle = fold(query.trim());
-  const out: Array<{ char: string; name: string; category: string }> = [];
-  for (const category of EMOJI_CATEGORIES) {
-    for (const entry of category.emoji) {
-      if (!needle || fold(entry.name).includes(needle) || entry.char === query.trim()) {
-        out.push({ ...entry, category: category.id });
-      }
-    }
-  }
-  return out;
-}
-
 export const RECENT_SYMBOL_LIMIT = 24;
-
-export function normalizeRecentSymbols(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const entry of value) {
-    if (typeof entry !== 'string' || !entry || [...entry].length > 4) continue;
-    if (seen.has(entry)) continue;
-    seen.add(entry);
-    out.push(entry);
-    if (out.length >= RECENT_SYMBOL_LIMIT) break;
-  }
-  return out;
-}
-
-export function pushRecentSymbol(recent: string[], char: string): string[] {
-  return normalizeRecentSymbols([char, ...recent]);
-}
-
-/**
- * Word's "AutoCorrect:" field in the Symbol dialog: assign a typed
- * sequence to a symbol through the existing replacements store.
- */
-export function assignSymbolAutoCorrect(
-  options: AutoCorrectOptions,
-  sequence: string,
-  char: string,
-): { ok: true; options: AutoCorrectOptions } | { ok: false; error: string } {
-  const key = sequence.trim();
-  if (!key) return { ok: false, error: 'Enter the text to replace.' };
-  if (/\s/.test(key)) return { ok: false, error: 'AutoCorrect text cannot contain spaces.' };
-  if (key.length > 32) return { ok: false, error: 'AutoCorrect text is too long.' };
-  if (!char) return { ok: false, error: 'Choose a symbol first.' };
-  return {
-    ok: true,
-    options: { ...options, replacements: { ...options.replacements, [key]: char } },
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* Equations                                                           */
-/* ------------------------------------------------------------------ */
 
 export interface Equation {
   /** Linear source, Word/LaTeX-flavoured (`\frac{a}{b}`, `x^2`). */
   source: string;
   display: boolean;
-}
-
-export function normalizeEquation(value: unknown): Equation {
-  const raw = (value ?? {}) as Partial<Equation>;
-  return {
-    source: typeof raw.source === 'string' ? raw.source.slice(0, 500) : '',
-    display: raw.display === true,
-  };
 }
 
 export interface EquationPreset {

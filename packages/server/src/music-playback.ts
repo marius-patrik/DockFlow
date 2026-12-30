@@ -1,10 +1,8 @@
-import {
-  dspSpec,
-  normaliseDspPrefs,
-  playbackRecoveryPlan,
-  resolvePlaybackGain,
-  seekBarModel,
-} from '@dockflow/client/lib/music-playback-engine';
+import { dspSpec } from '@dockflow/client/lib/dsp-spec';
+import { normaliseDspPrefs } from '@dockflow/client/lib/normalise-dsp-prefs';
+import { playbackRecoveryPlan } from '@dockflow/client/lib/playback-recovery-plan';
+import { resolvePlaybackGain } from '@dockflow/client/lib/resolve-playback-gain';
+import { seekBarModel } from '@dockflow/client/lib/seek-bar-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

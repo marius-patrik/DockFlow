@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  alignLyricsTranslation,
-  extractEmbeddedLyrics,
-  karaokeProgress,
-  lyricsAvailability,
-  lyricsScript,
-  parseEnhancedLyrics,
-  parseSidecarLyrics,
-  planLyricsSave,
-  romaniseLyrics,
-  serializeLyricsLrc,
-  shareLyricSnippet,
-  sidecarLyricsName,
-} from '../../../packages/client/src/lib/music-lyrics-depth';
+import { alignLyricsTranslation } from '../../../packages/client/src/lib/align-lyrics-translation';
+import { extractEmbeddedLyrics } from '../../../packages/client/src/lib/extract-embedded-lyrics';
+import { karaokeProgress } from '../../../packages/client/src/lib/karaoke-progress';
+import { lyricsAvailability } from '../../../packages/client/src/lib/lyrics-availability';
+import { lyricsScript } from '../../../packages/client/src/lib/lyrics-script';
+import { parseEnhancedLyrics } from '../../../packages/client/src/lib/parse-enhanced-lyrics';
+import { parseSidecarLyrics } from '../../../packages/client/src/lib/parse-sidecar-lyrics';
+import { planLyricsSave } from '../../../packages/client/src/lib/plan-lyrics-save';
+import { romaniseLyrics } from '../../../packages/client/src/lib/romanise-lyrics';
+import { serializeLyricsLrc } from '../../../packages/client/src/lib/serialize-lyrics-lrc';
+import { shareLyricSnippet } from '../../../packages/client/src/lib/share-lyric-snippet';
+import { sidecarLyricsName } from '../../../packages/client/src/lib/sidecar-lyrics-name';
 
 const ENHANCED = [
   '[ti:Test Song]',

@@ -1,0 +1,24 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import type { FillPayload } from './keychain-autofill';
+import { otpCode } from './keychain-otp';
+import type { DecryptedItem, LoginPayload } from './keychain-types';
+
+export function buildFillPayload(item: DecryptedItem): FillPayload {
+  const payload = item.payload as LoginPayload;
+  let totp: string | null = null;
+  if (payload.totp?.secret) {
+    try {
+      totp = otpCode(payload.totp);
+    } catch (error) {
+      ignoreCaughtError('compute totp code', error, 'an invalid TOTP secret yields no code');
+      totp = null;
+    }
+  }
+  return {
+    itemId: item.record.id,
+    title: item.record.title,
+    username: item.record.username,
+    password: payload.password,
+    totp,
+  };
+}

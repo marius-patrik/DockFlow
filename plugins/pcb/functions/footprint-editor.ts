@@ -10,47 +10,36 @@
  * Dimensions mm, KiCad convention (x right, y down).
  */
 
+export { applyPadTable } from './apply-pad-table';
+export { checkFootprint } from './check-footprint';
 export { footprintBounds } from './footprint-bounds';
-export {
-  checkFootprint,
-  ipc7351Name,
-  pinPadMapping,
-} from './footprint-checks';
+export { applyPadArray } from './footprint-editor/apply-pad-array';
+/** Split into declaration parts under ./footprint-editor/ so no single file is a god-file. */
+export { bgaBallMap } from './footprint-editor/bga-ball-map';
+export { builtinEditableFootprints } from './footprint-editor/builtin-editable-footprints';
+export { copyFootprintToLibrary } from './footprint-editor/copy-footprint-to-library';
+export { createFootprint } from './footprint-editor/create-footprint';
+export { depopulateBalls } from './footprint-editor/depopulate-balls';
+export { editableFromBoardFootprint } from './footprint-editor/editable-from-board-footprint';
+export { exportFootprint } from './footprint-editor/export-footprint';
+export { exportFootprintLibrary } from './footprint-editor/export-footprint-library';
 export type {
   EditableFootprint,
   EditorPad,
   PadShape,
   PadType,
-} from './footprint-editor/part-01';
-/** Split into declaration parts under ./footprint-editor/ so no single file is a god-file. */
-export {
-  bgaBallMap,
-  createFootprint,
-  depopulateBalls,
-  editableFromBoardFootprint,
-  generateCourtyard,
-  generateSilkscreen,
-  PAD_SHAPES,
-  PAD_TYPES,
-  polarityMarker,
-  wizardFootprint,
-} from './footprint-editor/part-01';
-export {
-  applyPadArray,
-  builtinEditableFootprints,
-  copyFootprintToLibrary,
-  exportFootprint,
-  exportFootprintLibrary,
-  footprintFromBoardInstance,
-  importFootprint,
-  importFootprintLibrary,
-  padArrayPads,
-} from './footprint-editor/part-02';
-export {
-  footprintLibraryTree,
-  searchFootprints,
-} from './footprint-library-tree';
-export {
-  applyPadTable,
-  padTableTsv,
-} from './footprint-pad-table';
+} from './footprint-editor/footprint-editor-types';
+export { PAD_SHAPES, PAD_TYPES } from './footprint-editor/footprint-editor-types';
+export { footprintFromBoardInstance } from './footprint-editor/footprint-from-board-instance';
+export { generateCourtyard } from './footprint-editor/generate-courtyard';
+export { generateSilkscreen } from './footprint-editor/generate-silkscreen';
+export { importFootprint } from './footprint-editor/import-footprint';
+export { importFootprintLibrary } from './footprint-editor/import-footprint-library';
+export { padArrayPads } from './footprint-editor/pad-array-pads';
+export { polarityMarker } from './footprint-editor/polarity-marker';
+export { wizardFootprint } from './footprint-editor/wizard-footprint';
+export { footprintLibraryTree } from './footprint-library-tree';
+export { ipc7351Name } from './ipc7351-name';
+export { padTableTsv } from './pad-table-tsv';
+export { pinPadMapping } from './pin-pad-mapping';
+export { searchFootprints } from './search-footprints';

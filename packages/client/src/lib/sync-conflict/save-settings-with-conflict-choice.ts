@@ -10,6 +10,7 @@ export interface SettingsSaveOutcome {
   /** `already-synced`: the server already held exactly this record. */
   outcome: 'saved' | 'already-synced';
 }
+
 /**
  * Save the settings record, turning a CONFLICT into a choice instead
  * of a dead end. Previously a stale base 409'd every later save too
@@ -61,9 +62,7 @@ export async function saveSettingsWithConflictChoice(
       serverUpdatedAt: server.updatedAt,
       serverVersion: server.version ?? null,
       entries,
+    });
     throw error;
   }
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell closure enabling preferences components/panel extraction). Import from
- * '@dockflow/lib/sync-conflict/save-settings-with-conflict-choice' in new code. */
-export * from '@dockflow/lib/sync-conflict/save-settings-with-conflict-choice';
+}

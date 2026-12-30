@@ -1,10 +1,13 @@
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { resolveProgress } from '@dockflow/lib/perf/resolve-progress';
-import { nodeBounds, type VectorDocument } from '../../functions/illustrator/model';
+import { Button } from '@/components/ui/button';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { nodeBounds, type VectorDocument } from '@/lib/illustrator/model';
+import { resolveProgress } from '@/lib/perf/resolve-progress';
+import { downloadBase64 } from './download-base64';
 import { ExportPanelSections } from './export-panel-sections';
-import { downloadBase64, type ExportPanelProps, useExportPanel } from './export-panel-state';
-import { panelHeading, panelSection, Sel } from './panel-controls';
+import type { ExportPanelProps } from './export-panel-state';
+import { panelHeading, panelSection } from './panel-controls';
+import { Sel } from './panel-controls-sel';
+import { useExportPanel } from './use-export-panel';
 
 /**
  * Export sidebar (slice 9, parity §22/§24): Export for Screens, Asset

@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { orgTeamInput, ownerInput, ownerRepoInput } from './github-inputs';
-import { mapUser, settledValue } from './github-mappers';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
+import { settledValue } from './settled-value';
 
 export const githubOrgProcedures = {
   githubOrgs: protectedProcedure.input(z.object({}).optional()).query(async ({ ctx }) => {

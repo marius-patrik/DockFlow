@@ -7,8 +7,9 @@ import {
 import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Particle procedures (slice 28), spread into the blender router
  * so they auto-project as MCP tools. */

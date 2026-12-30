@@ -1,12 +1,10 @@
-import { Button } from '@dockflow/lib/components/ui/button';
-import { paintBaseColor, proxyPaint } from '../functions/illustrator/appearance';
-import { allArtboardsBounds, artboardGuides } from '../functions/illustrator/artboard-view';
-import {
-  freeTransformHandles,
-  smartGuidesComplete,
-  strokePreview,
-} from '../functions/illustrator/drawing-finish';
-import { nodeBounds } from '../functions/illustrator/model';
+import { Button } from '@/components/ui/button';
+import { allArtboardsBounds } from '@/lib/illustrator/all-artboards-bounds';
+import { artboardGuides } from '@/lib/illustrator/artboard-guides';
+import { freeTransformHandles } from '@/lib/illustrator/free-transform-handles';
+import { gridLines } from '@/lib/illustrator/grid-lines';
+import { guideFromRuler } from '@/lib/illustrator/guide-from-ruler';
+import { nodeBounds } from '@/lib/illustrator/model';
 import {
   ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
   ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
@@ -14,27 +12,25 @@ import {
   ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
   ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
-} from '../functions/illustrator/overlay-stroke-widths';
-import { perspectiveGridLines } from '../functions/illustrator/perspective';
-import {
-  vectorBrightnessFilter,
-  vectorCanvasColor,
-  vectorCanvasCursor,
-  vectorGridInFront,
-  vectorGridSpacing,
-  vectorGridSubdivisions,
-  vectorSmartGuideColor,
-  vectorSmartGuidesEnabled,
-} from '../functions/illustrator/preferences';
-import { shapeWidgets } from '../functions/illustrator/shape-widgets';
-import { truncateCanvasLabel } from '../functions/illustrator/truncate-canvas-label';
-import {
-  gridLines,
-  guideFromRuler,
-  rulerOrigin,
-  rulerTicks,
-  zoomAtPoint,
-} from '../functions/illustrator/view-system';
+} from '@/lib/illustrator/overlay-stroke-widths';
+import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import { perspectiveGridLines } from '@/lib/illustrator/perspective-grid-lines';
+import { proxyPaint } from '@/lib/illustrator/proxy-paint';
+import { rulerOrigin } from '@/lib/illustrator/ruler-origin';
+import { rulerTicks } from '@/lib/illustrator/ruler-ticks';
+import { shapeWidgets } from '@/lib/illustrator/shape-widgets';
+import { smartGuidesComplete } from '@/lib/illustrator/smart-guides-complete';
+import { strokePreview } from '@/lib/illustrator/stroke-preview';
+import { truncateCanvasLabel } from '@/lib/illustrator/truncate-canvas-label';
+import { vectorBrightnessFilter } from '@/lib/illustrator/vector-brightness-filter';
+import { vectorCanvasColor } from '@/lib/illustrator/vector-canvas-color';
+import { vectorCanvasCursor } from '@/lib/illustrator/vector-canvas-cursor';
+import { vectorGridInFront } from '@/lib/illustrator/vector-grid-in-front';
+import { vectorGridSpacing } from '@/lib/illustrator/vector-grid-spacing';
+import { vectorGridSubdivisions } from '@/lib/illustrator/vector-grid-subdivisions';
+import { vectorSmartGuideColor } from '@/lib/illustrator/vector-smart-guide-color';
+import { vectorSmartGuidesEnabled } from '@/lib/illustrator/vector-smart-guides-enabled';
+import { zoomAtPoint } from '@/lib/illustrator/zoom-at-point';
 import { IllustratorOverlayExtras } from './illustrator-overlay';
 import type { IllustratorCtx } from './illustrator-toolbar';
 

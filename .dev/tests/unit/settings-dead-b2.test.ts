@@ -7,38 +7,6 @@ import {
   imageUiFontScale,
   imageZoomFactor,
 } from '@dockflow/plugin-image/functions/image-workspace';
-  blenderDabPressure,
-  defaultPreferences as blenderDefaults,
-  blenderDragThresholdScale,
-  blenderFontSize,
-  blenderLineWidth,
-  blenderOrbitStyle,
-  blenderPixelRatio,
-  blenderStudioLightIntensity,
-  blenderToneExposure,
-  blenderZoomToMouse,
-} from '@dockflow/plugin-3d/functions/workspaces';
-import {
-  cadNewDesignDefaults,
-  cadPixelRatio,
-  cadThreadStandard,
-  cadViewportBackground,
-  cadViewportEdgeColour,
-  DEFAULT_CAD_PREFERENCES,
-  formatCadLength,
-} from '@dockflow/plugin-cad/functions/customisation';
-import {
-  imageCanvasCursor,
-  imageChecker,
-  imageClampPan,
-  imageShowTooltips,
-  imageUiFontScale,
-  imageZoomFactor,
-} from '@dockflow/plugin-image/functions/image-workspace';
-import {
-  DEFAULT_PCB_PREFERENCES,
-  pcbGridPositions,
-} from '@dockflow/plugin-pcb/functions/customisation';
 import {
   vectorBrightnessFilter,
   vectorConstrainAngle,
@@ -52,6 +20,18 @@ import {
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
 import {
+  blenderDabPressure,
+  defaultPreferences as blenderDefaults,
+  blenderDragThresholdScale,
+  blenderFontSize,
+  blenderLineWidth,
+  blenderOrbitStyle,
+  blenderPixelRatio,
+  blenderStudioLightIntensity,
+  blenderToneExposure,
+  blenderZoomToMouse,
+} from '../../../packages/client/src/lib/blender/workspaces';
+import {
   cadNewDesignDefaults,
   cadPixelRatio,
   cadThreadStandard,
@@ -60,18 +40,10 @@ import {
   DEFAULT_CAD_PREFERENCES,
   formatCadLength,
 } from '../../../packages/client/src/lib/cad/customisation';
+import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,
 } from '../../../packages/client/src/lib/kicad/customisation';
-  imageCanvasCursor,
-  imageChecker,
-  imageClampPan,
-  imageShowTooltips,
-  imageUiFontScale,
-  imageZoomFactor,
-} from '../../../packages/client/src/lib/image-workspace';
-} from '@dockflow/plugin-vector/functions/preferences';
-import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/workspace';
 
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {

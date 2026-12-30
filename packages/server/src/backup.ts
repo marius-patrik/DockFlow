@@ -14,10 +14,8 @@ import {
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { ensureConversationParticipant } from './conversation-participants';
-import { batchedInsert } from './db/batched-insert';
-import { stagedBulkInsert } from './db/staged-bulk-insert';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Workspace backup (UX §12): one-click export of the account's

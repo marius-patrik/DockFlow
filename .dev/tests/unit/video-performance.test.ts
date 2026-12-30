@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  assessSamples,
-  cacheEvictionPlan,
-  cancelJob,
-  fairQueueOrder,
-  ladderFallback,
-  recoveryPlan,
-  sessionHealth,
-  transcodeCost,
-  VIDEO_PERFORMANCE_CATALOGUE,
-} from '../../../packages/client/src/lib/video-performance';
+import { assessSamples } from '../../../packages/client/src/lib/assess-samples';
+import { cacheEvictionPlan } from '../../../packages/client/src/lib/cache-eviction-plan';
+import { cancelJob } from '../../../packages/client/src/lib/cancel-job';
+import { fairQueueOrder } from '../../../packages/client/src/lib/fair-queue-order';
+import { ladderFallback } from '../../../packages/client/src/lib/ladder-fallback';
+import { recoveryPlan } from '../../../packages/client/src/lib/recovery-plan';
+import { sessionHealth } from '../../../packages/client/src/lib/session-health';
+import { transcodeCost } from '../../../packages/client/src/lib/transcode-cost';
+import { VIDEO_PERFORMANCE_CATALOGUE } from '../../../packages/client/src/lib/video-performance';
 
 describe('video performance (§29)', () => {
   test('budget verdicts use p95, junk dropped, empty honest', () => {

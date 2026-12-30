@@ -7,27 +7,26 @@ import { toast } from '@/components/ui/toast';
 import { useVideoWindow } from '@/components/video/use-video-window';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { registerCommand } from '@/lib/keybindings';
+import { clampDelayMs } from '@/lib/clamp-delay-ms';
+import { cycleAbLoop } from '@/lib/cycle-ab-loop';
+import { cycleAspect } from '@/lib/cycle-aspect';
+import { cycleCrop } from '@/lib/cycle-crop';
+import { cycleTrackIndex } from '@/lib/cycle-track-index';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { errorReason } from '@/lib/microcopy/error-reason';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { cycleAspect, cycleCrop, DEINTERLACE_MODES, FIT_MODES } from '@/lib/video-display';
-import { parseVideoOmnibarCommand, VIDEO_CONTROL_ACTIONS } from '@/lib/video-extensions';
-import {
-  cycleTrackIndex,
-  nextZoom,
-  percentSeekTarget,
-  VIDEO_HOTKEY_WHEN,
-  VIDEO_HOTKEYS,
-} from '@/lib/video-hotkeys';
-import {
-  clampDelayMs,
-  cycleAbLoop,
-  nextTimeDisplayMode,
-  presetRate,
-  stepRate,
-  stepVolume,
-} from '@/lib/video-playback';
+import { nextTimeDisplayMode } from '@/lib/next-time-display-mode';
+import { nextZoom } from '@/lib/next-zoom';
+import { parseVideoOmnibarCommand } from '@/lib/parse-video-omnibar-command';
+import { percentSeekTarget } from '@/lib/percent-seek-target';
+import { presetRate } from '@/lib/preset-rate';
+import { registerCommand } from '@/lib/register-command';
+import { stepRate } from '@/lib/step-rate';
+import { stepVolume } from '@/lib/step-volume';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { DEINTERLACE_MODES, FIT_MODES } from '@/lib/video-display';
+import { VIDEO_CONTROL_ACTIONS } from '@/lib/video-extensions';
+import { VIDEO_HOTKEY_WHEN, VIDEO_HOTKEYS } from '@/lib/video-hotkeys';
 import type { VideoPanelControls } from './use-video-panel-controls';
 import type { VideoPanelCore } from './use-video-panel-core';
 import type { VideoPanelOpen } from './use-video-panel-open';

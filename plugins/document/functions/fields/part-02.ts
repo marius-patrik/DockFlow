@@ -1,4 +1,4 @@
-import type { FieldContext } from './part-01';
+import type { FieldContext } from './field-types';
 
 /** Safe formula evaluator: arithmetic, comparisons, aggregate functions. */
 export function evaluateFormula(expression: string, context: FieldContext): number {
@@ -152,54 +152,3 @@ export function evaluateFormula(expression: string, context: FieldContext): numb
   const result = parseComparison();
   return Number.isFinite(result) ? result : 0;
 }
-
-export function property(context: FieldContext, key: string): string {
-  const value = context.properties?.[key] ?? context.customProperties?.[key];
-  return value === undefined ? '' : String(value);
-}
-
-export function dateValue(context: FieldContext, key?: string): Date {
-  const raw = key ? property(context, key) : context.now;
-  const date = raw ? new Date(raw) : new Date();
-  return Number.isNaN(date.getTime()) ? new Date() : date;
-}
-
-export function compareValues(left: string, op: string, right: string): boolean {
-  const ln = Number(left);
-  const rn = Number(right);
-  const numeric =
-    left.trim() !== '' && right.trim() !== '' && Number.isFinite(ln) && Number.isFinite(rn);
-  const a = numeric ? ln : left.toLowerCase();
-  const b = numeric ? rn : right.toLowerCase();
-  switch (op) {
-    case '=':
-      return a === b;
-    case '<>':
-      return a !== b;
-    case '<':
-      return a < b;
-    case '>':
-      return a > b;
-    case '<=':
-      return a <= b;
-    case '>=':
-      return a >= b;
-    default:
-      return false;
-  }
-}
-
-export const STATUS_ONLY = new Set([
-  'EMBED',
-  'LINK',
-  'SHAPE',
-  'DATABASE',
-  'INCLUDETEXT',
-  'INCLUDEPICTURE',
-  'BARCODE',
-  'DISPLAYBARCODE',
-  'MERGEBARCODE',
-  'PRINT',
-  'PRIVATE',
-]);
-export const HIDDEN = new Set(['TA', 'TC', 'XE', 'RD', 'NEXT']);

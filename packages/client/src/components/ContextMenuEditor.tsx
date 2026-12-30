@@ -30,13 +30,14 @@ import {
   type ContextMenuConfig,
   type ContextMenuCustomAction,
   type CustomActionKind,
-  parseContextMenuConfig,
 } from '@/lib/context-menu-config';
-import { listCommands } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import { listCommands } from '@/lib/list-commands';
+import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
 import { parseYaml } from '@/lib/parse-yaml';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { stringifyYaml } from '@/lib/stringify-yaml';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Context menu customization editor (Settings → Context menu).

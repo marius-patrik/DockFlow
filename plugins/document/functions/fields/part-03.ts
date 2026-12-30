@@ -1,22 +1,14 @@
-/** Part 3 of 3 — split from ../fields.ts; entry re-exports all parts. */
 import { FIELD_CATALOGUE } from '../fields-catalogue';
-import type { DocumentField, FieldContext } from './part-01';
-import {
-  applyGeneralFormat,
-  FIELD_CATEGORIES,
-  formatDatePicture,
-  formatNumericPicture,
-  normalizeField,
-  parseFieldInstruction,
-} from './part-01';
-import {
-  compareValues,
-  dateValue,
-  evaluateFormula,
-  HIDDEN,
-  property,
-  STATUS_ONLY,
-} from './part-02';
+import { applyGeneralFormat } from './apply-general-format';
+import { compareValues } from './compare-values';
+import { dateValue } from './date-value';
+import { evaluateFormula } from './evaluate-formula';
+import { HIDDEN, STATUS_ONLY } from './field-status-sets';
+import type { FieldContext } from './field-types';
+import { formatDatePicture } from './format-date-picture';
+import { formatNumericPicture } from './format-numeric-picture';
+import { parseFieldInstruction } from './parse-field-instruction';
+import { property } from './property';
 
 export function evaluateField(instruction: string, context: FieldContext = {}): string {
   const parsed = parseFieldInstruction(instruction);
@@ -337,127 +329,4 @@ export function evaluateField(instruction: string, context: FieldContext = {}): 
     result = applyGeneralFormat(result, String(switches['*']));
   }
   return result;
-}
-
-export function defaultFieldInstruction(name: string): string {
-  const samples: Record<string, string> = {
-    DATE: 'DATE \\@ "dd MMMM yyyy"',
-    TIME: 'TIME \\@ "HH:mm"',
-    PAGE: 'PAGE',
-    NUMPAGES: 'NUMPAGES',
-    REF: 'REF Bookmark \\h',
-    PAGEREF: 'PAGEREF Bookmark \\h',
-    SEQ: 'SEQ Figure \\* ARABIC',
-    IF: 'IF { MERGEFIELD City } = "Example City" "home" "away"',
-    FORMULA: '=SUM(ABOVE) \\# "#,##0.00"',
-    HYPERLINK: 'HYPERLINK "https://example.com" "Example"',
-    MERGEFIELD: 'MERGEFIELD FirstName',
-    DOCPROPERTY: 'DOCPROPERTY Title',
-    DOCVARIABLE: 'DOCVARIABLE Name',
-    SET: 'SET Bookmark "value"',
-    ASK: 'ASK Bookmark "Prompt" \\d "default"',
-    FILLIN: 'FILLIN "Prompt" \\d "default"',
-    SYMBOL: 'SYMBOL 169',
-    LISTNUM: 'LISTNUM \\l 1',
-    STYLEREF: 'STYLEREF "Heading 1"',
-    QUOTE: 'QUOTE "literal text"',
-  };
-  return samples[name.toUpperCase()] ?? name.toUpperCase();
-}
-
-export interface CollectedField {
-  field: DocumentField;
-  blockIndex: number;
-  index: number;
-}
-
-export type DocNode = {
-  type?: string;
-  attrs?: Record<string, unknown>;
-  content?: DocNode[];
-  [key: string]: unknown;
-};
-
-export function collectFields(doc: unknown): CollectedField[] {
-  const found: CollectedField[] = [];
-  const root = (doc ?? {}) as DocNode;
-  const walk = (node: DocNode, blockIndex: number) => {
-    if (node.type === 'field') {
-      found.push({ field: normalizeField(node.attrs), blockIndex, index: found.length });
-    }
-    for (const child of node.content ?? []) walk(child, blockIndex);
-  };
-  (root.content ?? []).forEach((block, index) => {
-    walk(block, index);
-  });
-  return found;
-}
-
-export interface FieldUpdateReport {
-  instruction: string;
-  before: string;
-  after: string;
-  locked: boolean;
-}
-
-/** Update every field in doc JSON; locked fields keep their result. */
-export function updateAllFields(
-  doc: unknown,
-  context: FieldContext = {},
-): { doc: unknown; report: FieldUpdateReport[] } {
-  const clone = JSON.parse(JSON.stringify(doc ?? { type: 'doc', content: [] })) as DocNode;
-  const ctx: FieldContext = {
-    ...context,
-    bookmarks: { ...(context.bookmarks ?? {}) },
-    seqCounters: { ...(context.seqCounters ?? {}) },
-  };
-  const report: FieldUpdateReport[] = [];
-  const walk = (node: DocNode) => {
-    if (node.type === 'field') {
-      const field = normalizeField(node.attrs);
-      let after = field.result;
-      if (!field.locked) {
-        after = evaluateField(field.instruction, ctx);
-        const parsed = parseFieldInstruction(field.instruction);
-        const general = String(parsed.switches['*'] ?? '').toLowerCase();
-        if (general === 'mergeformat' && field.result) {
-          if (field.result === field.result.toUpperCase()) after = after.toUpperCase();
-          else if (field.result === field.result.toLowerCase()) after = after.toLowerCase();
-        }
-      }
-      node.attrs = {
-        ...node.attrs,
-        instruction: field.instruction,
-        result: after,
-        locked: field.locked,
-      };
-      report.push({
-        instruction: field.instruction,
-        before: field.result,
-        after,
-        locked: field.locked,
-      });
-    }
-    for (const child of node.content ?? []) walk(child);
-  };
-  walk(clone);
-  return { doc: clone, report };
-}
-
-export function fieldNavigation(count: number, current: number, direction: 1 | -1): number {
-  if (count <= 0) return -1;
-  if (current < 0) return direction === 1 ? 0 : count - 1;
-  return (current + direction + count) % count;
-}
-
-/** Typst clause for export: live page counters, escaped result otherwise. */
-export function fieldTypst(field: DocumentField): string {
-  const { name } = parseFieldInstruction(field.instruction);
-  if (name === 'PAGE') return '#context counter(page).display()';
-  if (name === 'NUMPAGES') return '#context counter(page).final().first()';
-  return `#text(${JSON.stringify(field.result)})`;
-}
-
-export function fieldCatalogue() {
-  return { categories: FIELD_CATEGORIES, fields: FIELD_CATALOGUE };
 }

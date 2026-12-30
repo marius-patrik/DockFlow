@@ -2,11 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  daemonInfo,
-  ensureTailscaleDaemon,
-  stopManagedTailscaleDaemons,
-} from '../../../packages/server/src/tailscale/run-cli';
+import { daemonInfo } from '../../../packages/server/src/tailscale/daemon-info';
+import { ensureTailscaleDaemon } from '../../../packages/server/src/tailscale/ensure-tailscale-daemon';
+import { stopManagedTailscaleDaemons } from '../../../packages/server/src/tailscale/stop-managed-tailscale-daemons';
 
 /**
  * Managed update apply replaces the binaries on disk; a running

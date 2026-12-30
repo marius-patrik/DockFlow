@@ -96,8 +96,10 @@ describe('workbench behaviour settings contract', () => {
     expect(read('packages/client/src/App.tsx')).toContain(
       'workbench.secondarySideBarDefaultVisibility',
     );
-    expect(read('packages/lib/src/settings.ts')).toContain('workbench.viewAlwaysShowHeaderActions');
-    expect(read('packages/client/src/components/Omnibar.tsx')).toContain(
+    expect(read('packages/client/src/lib/apply-settings.ts')).toContain(
+      'workbench.viewAlwaysShowHeaderActions',
+    );
+    expect(read('packages/client/src/components/command-centre.tsx')).toContain(
       'chat.commandCenterEnabled',
     );
     expect(read('packages/client/src/components/TitleBar.tsx')).toContain(

@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { albumResidencyKinds } from '../../../packages/client/src/lib/album-residency-kinds';
+import { diffClientManifest } from '../../../packages/client/src/lib/diff-client-manifest';
+import { locationsForTrack } from '../../../packages/client/src/lib/locations-for-track';
+import { matchesResidencyFilter } from '../../../packages/client/src/lib/matches-residency-filter';
 import {
-  albumResidencyKinds,
-  diffClientManifest,
-  locationsForTrack,
-  matchesResidencyFilter,
-  normalizeManifest,
-  normalizeTrackLocation,
-  recordingKey,
-  residencyBadges,
-  residencyUsage,
-  resolvePlaybackLocation,
   SOURCE_CAPABILITIES,
   type TrackLocation,
-  unifyLibraryRows,
-  withStoredLocations,
 } from '../../../packages/client/src/lib/music-residency';
+import { normalizeManifest } from '../../../packages/client/src/lib/normalize-manifest';
+import { normalizeTrackLocation } from '../../../packages/client/src/lib/normalize-track-location';
+import { recordingKey } from '../../../packages/client/src/lib/recording-key';
+import { residencyBadges } from '../../../packages/client/src/lib/residency-badges';
+import { residencyUsage } from '../../../packages/client/src/lib/residency-usage';
+import { resolvePlaybackLocation } from '../../../packages/client/src/lib/resolve-playback-location';
+import { unifyLibraryRows } from '../../../packages/client/src/lib/unify-library-rows';
+import { withStoredLocations } from '../../../packages/client/src/lib/with-stored-locations';
 
 const serverTrack = {
   id: 1,

@@ -1,4 +1,3 @@
-/** Part 2 of 2 — split from ../animation.ts; entry re-exports all parts. */
 import type {
   BlenderAction,
   BlenderAnimationData,
@@ -7,20 +6,18 @@ import type {
   BlenderKeyframe,
   BlenderSceneDocument,
 } from '../scene-types';
-import type { AnimationEvaluation } from './part-01';
-import {
-  BUILTIN_KEYING_SETS,
-  clamp,
-  ensureAction,
-  evaluateAnimation,
-  evaluateCurve,
-  finite,
-  normalizeAnimation,
-  normalizeCurve,
-  objectValue,
-  uid,
-  upsertKey,
-} from './part-01';
+import type { AnimationEvaluation } from './animation-catalogue';
+import { BUILTIN_KEYING_SETS } from './animation-catalogue';
+import { clamp } from './clamp';
+import { ensureAction } from './ensure-action';
+import { evaluateAnimation } from './evaluate-animation';
+import { evaluateCurve } from './evaluate-curve';
+import { finite } from './finite';
+import { normalizeAnimation } from './normalize-animation';
+import { normalizeCurve } from './normalize-curve';
+import { objectValue } from './object-value';
+import { uid } from './uid';
+import { upsertKey } from './upsert-key';
 
 export type AnimationOperator =
   | 'updateSettings'

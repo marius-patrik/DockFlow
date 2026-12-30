@@ -1,4 +1,5 @@
-import { faceNormal, meshEdges } from './mesh-geometry';
+import { faceNormal } from './face-normal';
+import { meshEdges } from './mesh-edges';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
 /** Knife tool (.agents/notes/plans/blender-editor.md slice 6, parity §4).

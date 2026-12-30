@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildActivityFeed,
-  buildShareLink,
-  formatTimestamp,
-  normalizeComment,
-  parseShareLink,
-  parseSocialPrivacy,
-  parseTimestamp,
-  shareAccess,
-  shareCardHues,
-  shareCardSvg,
-  topArtists,
-  wrapCardText,
-} from '../../../packages/client/src/lib/music-social';
+import { buildActivityFeed } from '../../../packages/client/src/lib/build-activity-feed';
+import { buildShareLink } from '../../../packages/client/src/lib/build-share-link';
+import { formatTimestamp } from '../../../packages/client/src/lib/music-social-format-timestamp';
+import { normalizeComment } from '../../../packages/client/src/lib/normalize-comment';
+import { parseShareLink } from '../../../packages/client/src/lib/parse-share-link';
+import { parseSocialPrivacy } from '../../../packages/client/src/lib/parse-social-privacy';
+import { parseTimestamp } from '../../../packages/client/src/lib/parse-timestamp';
+import { shareAccess } from '../../../packages/client/src/lib/share-access';
+import { shareCardHues } from '../../../packages/client/src/lib/share-card-hues';
+import { shareCardSvg } from '../../../packages/client/src/lib/share-card-svg';
+import { topArtists } from '../../../packages/client/src/lib/top-artists';
+import { wrapCardText } from '../../../packages/client/src/lib/wrap-card-text';
 
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUv';
 

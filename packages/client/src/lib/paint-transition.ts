@@ -1,0 +1,10 @@
+import { applyTransition } from './apply-transition';
+import type { SlideDeck } from './slide-model';
+import { clampIndex } from './slide-transitions';
+
+/** Transition painter: copy effect + timing from one slide to another. */
+export function paintTransition(deck: SlideDeck, fromIndex: number, toIndex: number): SlideDeck {
+  const from = deck.slides[clampIndex(deck, fromIndex)];
+  if (!from) return deck;
+  return applyTransition(deck, toIndex, from.transition);
+}

@@ -1,12 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  contextQueueItems,
-  enqueueQueueItem,
-  type MusicQueueItem,
-  type MusicQueueState,
-  nextQueueIndex,
-  queueTiming,
-} from '../../../packages/client/src/lib/music-queue';
+import { contextQueueItems } from '../../../packages/client/src/lib/context-queue-items';
+import { enqueueQueueItem } from '../../../packages/client/src/lib/enqueue-queue-item';
+import type { MusicQueueItem, MusicQueueState } from '../../../packages/client/src/lib/music-queue';
+import { nextQueueIndex } from '../../../packages/client/src/lib/music-queue-next-queue-index';
+import { queueTiming } from '../../../packages/client/src/lib/music-queue-queue-timing';
 
 const item = (title: string, durationMs: number | null = 180_000): MusicQueueItem => ({
   trackId: null,

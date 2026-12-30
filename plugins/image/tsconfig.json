@@ -1,5 +1,7 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["components", "functions"]
-  "include": ["functions"]
+  "include": [
+    "components",
+    "functions"
+  ]
 }

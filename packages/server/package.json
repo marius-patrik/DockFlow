@@ -88,21 +88,7 @@
     "sharp": "0.35.6",
     "simple-git": "^4.3.0",
     "vscode-languageserver-protocol": "^3.18.7",
-    "zod": "^4.6.7",
-    "@dockflow/plugin-git": "workspace:*",
-    "@dockflow/plugin-forge": "workspace:*"
-    "@dockflow/plugin-forge": "workspace:*",
-    "@dockflow/plugin-pcb": "workspace:*",
-    "@dockflow/plugin-keychain": "workspace:*",
-    "@dockflow/plugin-3d": "workspace:*",
-    "@dockflow/plugin-vector": "workspace:*",
-    "@dockflow/plugin-document": "workspace:*",
-    "@dockflow/plugin-image": "workspace:*",
-    "@dockflow/plugin-cad": "workspace:*",
-    "@dockflow/plugin-browser": "workspace:*",
-    "@dockflow/plugin-slide": "workspace:*",
-    "@dockflow/plugin-remote": "workspace:*",
-    "@dockflow/plugin-explorer": "workspace:*"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6"

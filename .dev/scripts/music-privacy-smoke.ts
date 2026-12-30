@@ -5,14 +5,11 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  buildMusicDataExport,
-  explicitLabel,
-  REMOTE_SOURCE_LICENCES,
-  TokenBucket,
-  validateClientRelPath,
-  validateMusicUpload,
-} from '../../packages/client/src/lib/music-privacy';
+import { buildMusicDataExport } from '../../packages/client/src/lib/build-music-data-export';
+import { explicitLabel } from '../../packages/client/src/lib/explicit-label';
+import { REMOTE_SOURCE_LICENCES, TokenBucket } from '../../packages/client/src/lib/music-privacy';
+import { validateClientRelPath } from '../../packages/client/src/lib/validate-client-rel-path';
+import { validateMusicUpload } from '../../packages/client/src/lib/validate-music-upload';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

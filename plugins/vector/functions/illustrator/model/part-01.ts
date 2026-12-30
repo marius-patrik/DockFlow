@@ -1,4 +1,4 @@
-import type { VectorNode } from './part-02';
+import type { VectorNode } from './model-entities';
 
 export interface Vec {
   x: number;

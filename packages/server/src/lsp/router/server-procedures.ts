@@ -1,11 +1,9 @@
 import { z } from 'zod';
 import { hostProcedure } from '../../procedure';
-import {
-  installServer,
-  languageServerStatuses,
-  restartLanguageServer,
-  stopLanguageServer,
-} from '../host';
+import { installServer } from '../host-install-server';
+import { languageServerStatuses } from '../language-server-statuses';
+import { restartLanguageServer } from '../restart-language-server';
+import { stopLanguageServer } from '../stop-language-server';
 
 export const serverProcedures = {
   servers: hostProcedure.query(async ({ ctx }) => ({

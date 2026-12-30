@@ -8,32 +8,27 @@
  * .agents/notes/requirements/document-accessibility.md.
  */
 
+export { accessibilityCatalogue } from './accessibility/accessibility-catalogue';
+export { accessibilityGate } from './accessibility/accessibility-gate';
 export type {
   A11yMetadata,
   A11ySettings,
   HeadingEntry,
-} from './accessibility/part-01';
+} from './accessibility/accessibility-model';
 /** Split into declaration parts under ./accessibility/ so no single file is a god-file. */
-export {
-  A11Y_LANGUAGES,
-  applyAltText,
-  collectAltTextTargets,
-  contrastRatio,
-  generateAltDescription,
-  headingTree,
-  isValidLanguageTag,
-  normalizeA11yMetadata,
-  normalizeA11ySettings,
-} from './accessibility/part-01';
-
-export {
-  accessibilityCatalogue,
-  accessibilityGate,
-  announcementFor,
-  checkAccessibility,
-  designateTableHeader,
-  parseWebVtt,
-  readingOrder,
-  structureTree,
-  validateCaptions,
-} from './accessibility/part-02';
+export { A11Y_LANGUAGES } from './accessibility/accessibility-model';
+export { announcementFor } from './accessibility/announcement-for';
+export { applyAltText } from './accessibility/apply-alt-text';
+export { checkAccessibility } from './accessibility/check-accessibility';
+export { collectAltTextTargets } from './accessibility/collect-alt-text-targets';
+export { contrastRatio } from './accessibility/contrast-ratio';
+export { designateTableHeader } from './accessibility/designate-table-header';
+export { generateAltDescription } from './accessibility/generate-alt-description';
+export { headingTree } from './accessibility/heading-tree';
+export { isValidLanguageTag } from './accessibility/is-valid-language-tag';
+export { normalizeA11yMetadata } from './accessibility/normalize-a11y-metadata';
+export { normalizeA11ySettings } from './accessibility/normalize-a11y-settings';
+export { parseWebVtt } from './accessibility/parse-web-vtt';
+export { readingOrder } from './accessibility/reading-order';
+export { structureTree } from './accessibility/structure-tree';
+export { validateCaptions } from './accessibility/validate-captions';

@@ -1,6 +1,13 @@
 import { primitiveMesh } from '../primitive-mesh';
 import type { BlenderGeometryNode, Vec3 } from '../scene-types';
+import { cloneGeometry } from './clone-geometry';
+import { emptyGeometry } from './empty-geometry';
+import type { EvalEnv } from './eval-env';
+import { evalField } from './eval-field';
 import { evaluatePrimitiveNode } from './evaluate-primitive-node';
+import { faceContexts } from './face-contexts';
+import { fieldOf } from './field-of';
+import { geometryFromMesh } from './geometry-from-mesh';
 import type {
   AttributeType,
   FieldContext,
@@ -8,33 +15,22 @@ import type {
   GeometryDomain,
   GeometryValue,
   SocketValue,
-} from './part-01';
-import {
-  cloneGeometry,
-  emptyGeometry,
-  evalField,
-  faceContexts,
-  geometryFromMesh,
-  hash01,
-  instanceContexts,
-  isField,
-  isGeometry,
-  MAX_INSTANCES,
-  pointContexts,
-  toBool,
-  toNumber,
-  toVec3,
-} from './part-01';
-import type { EvalEnv } from './part-02';
-import {
-  fieldOf,
-  joinGeometries,
-  mathOp,
-  realizeGeometry,
-  rotateVec,
-  transformMesh,
-  vectorMathOp,
-} from './part-02';
+} from './geometry-node-catalogue';
+import { MAX_INSTANCES } from './geometry-node-catalogue';
+import { hash01 } from './hash01';
+import { instanceContexts } from './instance-contexts';
+import { isField } from './is-field';
+import { isGeometry } from './is-geometry';
+import { joinGeometries } from './join-geometries';
+import { mathOp } from './math-op';
+import { pointContexts } from './point-contexts';
+import { realizeGeometry } from './realize-geometry';
+import { rotateVec } from './rotate-vec';
+import { toBool } from './to-bool';
+import { toNumber } from './to-number';
+import { toVec3 } from './to-vec3';
+import { transformMesh } from './transform-mesh';
+import { vectorMathOp } from './vector-math-op';
 
 export function evaluateNode(
   node: BlenderGeometryNode,

@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  resolveTabHeight,
-  resolveTabSizing,
-  shouldCloseOnMiddleClick,
-} from '../../../packages/client/src/lib/tab-sizing';
+import { resolveTabHeight } from '../../../packages/client/src/lib/resolve-tab-height';
+import { resolveTabSizing } from '../../../packages/client/src/lib/resolve-tab-sizing';
+import { shouldCloseOnMiddleClick } from '../../../packages/client/src/lib/should-close-on-middle-click';
 
 describe('resolveTabSizing', () => {
   test('known values pass through', () => {

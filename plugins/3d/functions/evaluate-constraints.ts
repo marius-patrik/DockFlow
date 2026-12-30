@@ -1,13 +1,9 @@
-import type { BlenderConstraint, BlenderObject, BlenderTransform, Vec3 } from './scene-types';
+import { lerp } from './evaluate-constraints-lerp';
+import type { BlenderObject, BlenderTransform, Vec3 } from './scene-types';
 
-/** Constraint stack evaluation (slice 3, parity §3). World-space core:
- * copy/limit/damped-track with per-axis masks + influence, evaluated in
- * stack order against target objects' evaluated transforms (cycle-safe).
- * Server authoritative; client echoes with the same pure code. */
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpVec = (a: Vec3, b: Vec3, t: number, axes: [boolean, boolean, boolean]): Vec3 =>
   a.map((v, i) => (axes[i] ? lerp(v, b[i] as number, t) : v)) as Vec3;
+
 const clampVec = (a: Vec3, min: Vec3, max: Vec3, axes: [boolean, boolean, boolean]): Vec3 =>
   a.map((v, i) =>
     axes[i] ? Math.min(Math.max(v, min[i] as number), max[i] as number) : v,
@@ -139,33 +135,3 @@ export function evaluateTransform(
   }
   return transform;
 }
-
-export const defaultConstraint = (
-  type: BlenderConstraint['type'],
-  id: string,
-  targetId: string | null,
-): BlenderConstraint => {
-  const base = {
-    id,
-    name: type.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()),
-    enabled: true,
-    influence: 1,
-    axes: [true, true, true] as [boolean, boolean, boolean],
-    targetId,
-  };
-  switch (type) {
-    case 'limitLocation':
-      return { ...base, type, min: [-5, -5, -5], max: [5, 5, 5] };
-    case 'limitRotation':
-      return {
-        ...base,
-        type,
-        min: [-Math.PI, -Math.PI, -Math.PI],
-        max: [Math.PI, Math.PI, Math.PI],
-      };
-    case 'limitScale':
-      return { ...base, type, min: [0.1, 0.1, 0.1], max: [10, 10, 10] };
-    default:
-      return { ...base, type };
-  }
-};

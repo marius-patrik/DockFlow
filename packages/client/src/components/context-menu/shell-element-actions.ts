@@ -3,13 +3,15 @@ import { Settings } from '@/components/AnimatedIcon';
 import { removeShellElementInstance } from '@/components/ShellLayout';
 import { toast } from '@/components/ui/toast';
 import type { ContextTarget } from '@/lib/context-target';
+import { getToolbarContributions } from '@/lib/get-toolbar-contributions';
+import { isStatusItemVisible } from '@/lib/is-status-item-visible';
 import { openPanel } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
-import { updateSettingsValues } from '@/lib/settings';
 import { humaniseSettingKey } from '@/lib/settings-search/humanise-setting-key';
 import { findShellElementInstance, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
-import { isStatusItemVisible, toggleHiddenStatusItem } from '@/lib/status-items';
-import { getToolbarContributions, type ToolbarAction } from '@/lib/toolbar';
+import { toggleHiddenStatusItem } from '@/lib/toggle-hidden-status-item';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useAppStore } from '@/store/app-store';
 
 /** Configure… / Remove element for any shell element, plus status-bar

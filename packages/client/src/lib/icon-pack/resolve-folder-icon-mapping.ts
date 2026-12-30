@@ -32,9 +32,6 @@ export function resolveFolderIconMapping(
   if (open) {
     const openGeneric = lookup('folder-open');
     if (openGeneric) return openGeneric;
+  }
   return lookup('folder');
 }
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell closure enabling explorer components/panel move). Import from
- * '@dockflow/lib/icon-pack/resolve-folder-icon-mapping' in new code. */
-export * from '@dockflow/lib/icon-pack/resolve-folder-icon-mapping';

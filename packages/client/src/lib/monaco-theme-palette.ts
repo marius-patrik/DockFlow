@@ -1,7 +1,8 @@
 import { mixColors } from '@/lib/color/mix-colors';
 import { withAlpha } from '@/lib/color/with-alpha';
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { computedThemeVar, themeColorHex } from '@/lib/theme';
+import { themeColorHex } from '@/lib/theme-color-hex';
 
 function hexVar(name: string, fallback: string): string {
   // Normalise ALL colours: expand #rgb/#rgba, convert oklch/rgba, safe

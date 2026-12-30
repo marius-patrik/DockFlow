@@ -1,18 +1,13 @@
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
-import {
-  cloneAppearance,
-  paintBaseColor,
-  proxyPaint,
-  setProxyPaint,
-} from '../functions/illustrator/appearance';
-import { defaultBlend, makeBlend } from '../functions/illustrator/containers';
-import {
-  boundingBoxHit,
-  directHitTest,
-  selectionBoundsOf,
-  toggleAnchorRefs,
-} from '../functions/illustrator/direct-selection';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { applyEffectToSelection } from '@/lib/illustrator/apply-effect-to-selection';
+import { applySymbolismTool } from '@/lib/illustrator/apply-symbolism-tool';
+import { boundingBoxHit } from '@/lib/illustrator/bounding-box-hit';
+import { cloneAppearance } from '@/lib/illustrator/clone-appearance';
+import { copyNodes } from '@/lib/illustrator/copy-nodes';
+import { createGradientMesh } from '@/lib/illustrator/create-gradient-mesh';
+import { defaultBlend } from '@/lib/illustrator/default-blend';
+import { defaultGradientPaint } from '@/lib/illustrator/default-gradient-paint';
+import { directHitTest } from '@/lib/illustrator/direct-hit-test';
 import {
   addAnchorAtPoint,
   convertAnchorAtPoint,
@@ -20,38 +15,30 @@ import {
   editCurvaturePath,
   findOpenEndpoint,
   nearestAnchor,
-} from '../functions/illustrator/drawing';
-import {
-  type FreeTransformHandle,
-  freeTransformHandles,
-} from '../functions/illustrator/drawing-finish';
-import { defaultEffect } from '../functions/illustrator/effect-catalog';
-import { applyEffectToSelection } from '../functions/illustrator/effects';
-import {
-  createGradientMesh,
-  defaultGradientPaint,
-  meshPointOp,
-  setGradientOnNode,
-} from '../functions/illustrator/gradients';
-import {
-  nodeBounds,
-  nodeSubpaths,
-  solidPaint,
-  type VectorDocument,
-} from '../functions/illustrator/model';
-import { scissorsCut } from '../functions/illustrator/path-ops';
-import {
-  copyNodes,
-  flattenNodes,
-  groupSelectionAscend,
-  magicWand,
-  pasteClipboard,
-} from '../functions/illustrator/selection';
-import { hitShapeWidget, type ShapeWidget } from '../functions/illustrator/shape-widgets';
-import { duplicateArtboard } from '../functions/illustrator/structure';
-import { applySymbolismTool } from '../functions/illustrator/symbols';
+} from '@/lib/illustrator/drawing';
+import type { FreeTransformHandle } from '@/lib/illustrator/drawing-finish';
+import { duplicateArtboard } from '@/lib/illustrator/duplicate-artboard';
+import { defaultEffect } from '@/lib/illustrator/effect-catalog';
+import { freeTransformHandles } from '@/lib/illustrator/free-transform-handles';
+import { groupSelectionAscend } from '@/lib/illustrator/group-selection-ascend';
+import { hitShapeWidget } from '@/lib/illustrator/hit-shape-widget';
+import { magicWand } from '@/lib/illustrator/magic-wand';
+import { makeBlend } from '@/lib/illustrator/make-blend';
+import { meshPointOp } from '@/lib/illustrator/mesh-point-op';
+import { nodeBounds, nodeSubpaths, solidPaint, type VectorDocument } from '@/lib/illustrator/model';
+import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import { pasteClipboard } from '@/lib/illustrator/paste-clipboard';
+import { proxyPaint } from '@/lib/illustrator/proxy-paint';
+import { scissorsCut } from '@/lib/illustrator/scissors-cut';
+import { selectionBoundsOf } from '@/lib/illustrator/selection-bounds-of';
+import { flattenNodes } from '@/lib/illustrator/selection-flatten-nodes';
+import { setGradientOnNode } from '@/lib/illustrator/set-gradient-on-node';
+import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
+import type { ShapeWidget } from '@/lib/illustrator/shape-widgets';
+import { toggleAnchorRefs } from '@/lib/illustrator/toggle-anchor-refs';
+import { promptText } from '@/lib/prompt/prompt-text';
+import { hitNode } from './hit-node';
 import type { useIllustratorFinish } from './illustrator-finish';
-import { hitNode } from './illustrator-state';
 
 /** Canvas pointer-down tool dispatch.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour

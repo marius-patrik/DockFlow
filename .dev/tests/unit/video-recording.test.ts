@@ -1,18 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { buildConvertArgs, profileById } from '../../../packages/client/src/lib/video-convert';
-import {
-  buildOverlayFilterComplex,
-  clampBehindLive,
-  describeTimeshiftBuffer,
-  estimateConvertBytes,
-  logoOverlayXY,
-  normalizeTimeshiftConfig,
-  recordingFileStem,
-  timeshiftBufferStats,
-  timeshiftExportSegments,
-  timeshiftSegmentWrap,
-  validateCustomProfile,
-} from '../../../packages/client/src/lib/video-recording';
+import { buildConvertArgs } from '../../../packages/client/src/lib/build-convert-args';
+import { buildOverlayFilterComplex } from '../../../packages/client/src/lib/build-overlay-filter-complex';
+import { clampBehindLive } from '../../../packages/client/src/lib/clamp-behind-live';
+import { describeTimeshiftBuffer } from '../../../packages/client/src/lib/describe-timeshift-buffer';
+import { estimateConvertBytes } from '../../../packages/client/src/lib/estimate-convert-bytes';
+import { logoOverlayXY } from '../../../packages/client/src/lib/logo-overlay-xy';
+import { normalizeTimeshiftConfig } from '../../../packages/client/src/lib/normalize-timeshift-config';
+import { profileById } from '../../../packages/client/src/lib/profile-by-id';
+import { recordingFileStem } from '../../../packages/client/src/lib/recording-file-stem';
+import { timeshiftBufferStats } from '../../../packages/client/src/lib/timeshift-buffer-stats';
+import { timeshiftExportSegments } from '../../../packages/client/src/lib/timeshift-export-segments';
+import { timeshiftSegmentWrap } from '../../../packages/client/src/lib/timeshift-segment-wrap';
+import { validateCustomProfile } from '../../../packages/client/src/lib/validate-custom-profile';
 
 const segments = Array.from({ length: 10 }, (_, i) => ({
   name: `seg-${String(i).padStart(5, '0')}.ts`,

@@ -1,9 +1,7 @@
-import {
-  defaultPerformance,
-  enforceUndoBudget,
-  normalizePerformance,
-  PERFORMANCE_CATALOGUE,
-} from './performance';
+import { defaultPerformance } from './default-performance';
+import { enforceUndoBudget } from './enforce-undo-budget';
+import { normalizePerformance } from './normalize-performance';
+import { PERFORMANCE_CATALOGUE } from './performance';
 import type { BlenderSceneDocument } from './scene-types';
 
 /** Performance operators (slice 39, §21): the only mutation path

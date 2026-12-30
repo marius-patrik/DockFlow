@@ -27,8 +27,10 @@ import { decryptPassword, encryptPassword } from '../db-drivers';
 import { removeLegacyOpenSubtitlesFile } from '../opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';
 import { testOpenSubtitlesConnection } from '../opensubtitles/test-opensubtitles-connection';
-import { protectedProcedure, requireDb, t } from '../procedure';
-import { audioscrobblerAuthFinish, audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
+import { audioscrobblerAuthFinish } from '../scrobble/audioscrobbler-auth-finish';
+import { audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth-start';
 import { getServiceKey } from './get-service-key';
 
 /**

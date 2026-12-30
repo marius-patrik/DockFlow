@@ -2,15 +2,15 @@ import { Keyboard } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import {
-  bindingFor,
-  formatBinding,
-  getBindingOverrides,
-  listCommands,
-  useKeybindingsVersion,
-  whenClauseFor,
-} from '@/lib/keybindings';
-import { hotkeyConflicts, searchHotkeys, VIDEO_HOTKEY_STATUS } from '@/lib/video-hotkeys';
+import { bindingFor } from '@/lib/binding-for';
+import { formatBinding } from '@/lib/format-binding';
+import { getBindingOverrides } from '@/lib/get-binding-overrides';
+import { hotkeyConflicts } from '@/lib/hotkey-conflicts';
+import { listCommands } from '@/lib/list-commands';
+import { searchHotkeys } from '@/lib/search-hotkeys';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { VIDEO_HOTKEY_STATUS } from '@/lib/video-hotkeys';
+import { whenClauseFor } from '@/lib/when-clause-for';
 
 /**
  * Video slice 24 sidebar section (parity §27): searchable VLC hotkey

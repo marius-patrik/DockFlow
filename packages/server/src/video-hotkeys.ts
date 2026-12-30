@@ -1,6 +1,6 @@
+import { hotkeyConflicts } from '@dockflow/client/lib/hotkey-conflicts';
+import { searchHotkeys } from '@dockflow/client/lib/search-hotkeys';
 import {
-  hotkeyConflicts,
-  searchHotkeys,
   VIDEO_HOTKEY_STATUS,
   VIDEO_HOTKEY_WHEN,
   VIDEO_HOTKEYS,

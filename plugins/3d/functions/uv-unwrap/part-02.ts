@@ -1,27 +1,21 @@
-/** Part 2 of 3 — split from ../uv-unwrap.ts; entry re-exports all parts. */
-import { faceNormal } from '../mesh-geometry';
-import type { BlenderMesh, BlenderUvMap, Vec2, Vec3 } from '../scene-types';
-import type { UvMapOperator, UvSeamOperator, UvUnwrapMethod, UvUnwrapOptions } from './part-01';
-import {
-  clamp,
-  cross3,
-  dot3,
-  EPS,
-  edgeKey,
-  faceNeighbours,
-  flattenFace,
-  islandBounds,
-  length3,
-  meshBounds,
-  packUvIslands,
-  projectPlanar,
-  seamIslands,
-  sub3,
-  translateIsland,
-  unfoldIsland,
-  uvIslands,
-  withUv,
-} from './part-01';
+import { faceNormal } from '../face-normal';
+import type { BlenderMesh, Vec2, Vec3 } from '../scene-types';
+import { clamp } from './clamp';
+import { dot3 } from './dot3';
+import { edgeKey } from './edge-key';
+import { faceNeighbours } from './face-neighbours';
+import { flattenFace } from './flatten-face';
+import { islandBounds } from './island-bounds';
+import { length3 } from './length3';
+import { meshBounds } from './mesh-bounds';
+import { packUvIslands } from './pack-uv-islands';
+import { projectPlanar } from './project-planar';
+import { seamIslands } from './seam-islands';
+import { sub3 } from './sub3';
+import { translateIsland } from './translate-island';
+import { unfoldIsland } from './unfold-island';
+import { EPS, type UvUnwrapMethod, type UvUnwrapOptions } from './uv-unwrap-types';
+import { withUv } from './with-uv';
 
 export function unwrapMesh(
   mesh: BlenderMesh,
@@ -250,147 +244,4 @@ export function unwrapMesh(
       udimTile: options.udimTile,
     });
   return result;
-}
-
-export function applyUvMapOperator(
-  mesh: BlenderMesh,
-  operator: UvMapOperator,
-  options: { name?: string | undefined; index?: number | undefined } = {},
-): BlenderMesh {
-  const { result, data } = withUv(mesh);
-  const uniqueName = (base: string) => {
-    let name = base.trim() || 'UVMap';
-    let suffix = 1;
-    while (data.maps.some((map) => map.name === name)) name = `${base}.${suffix++}`;
-    return name;
-  };
-  const index = clamp(Math.round(options.index ?? data.activeIndex), 0, data.maps.length - 1);
-  switch (operator) {
-    case 'add': {
-      const map: BlenderUvMap = {
-        name: uniqueName(options.name ?? 'UVMap'),
-        uvs: result.faces.map((face) => face.map(() => [0, 0] as Vec2)),
-        pinned: result.faces.map((face) => face.map(() => false)),
-      };
-      data.maps.push(map);
-      data.activeIndex = data.maps.length - 1;
-      break;
-    }
-    case 'duplicate': {
-      const source = data.maps[index] as BlenderUvMap;
-      data.maps.push({
-        name: uniqueName(options.name ?? source.name),
-        uvs: structuredClone(source.uvs),
-        pinned: structuredClone(source.pinned),
-      });
-      data.activeIndex = data.maps.length - 1;
-      break;
-    }
-    case 'remove': {
-      if (data.maps.length <= 1) break;
-      data.maps.splice(index, 1);
-      data.activeIndex = clamp(data.activeIndex, 0, data.maps.length - 1);
-      data.renderIndex = clamp(data.renderIndex, 0, data.maps.length - 1);
-      break;
-    }
-    case 'rename': {
-      const map = data.maps[index] as BlenderUvMap;
-      const name = (options.name ?? '').trim();
-      if (name && !data.maps.some((other) => other !== map && other.name === name)) map.name = name;
-      break;
-    }
-    case 'setActive':
-      data.activeIndex = index;
-      break;
-    case 'setRender':
-      data.renderIndex = index;
-      break;
-    case 'copyToActive': {
-      const source = data.maps[index] as BlenderUvMap;
-      const target = data.maps[data.activeIndex] as BlenderUvMap;
-      target.uvs = structuredClone(source.uvs);
-      break;
-    }
-  }
-  return result;
-}
-
-export function applyUvSeamOperator(
-  mesh: BlenderMesh,
-  operator: UvSeamOperator,
-  options: {
-    edges?: Array<[number, number]> | undefined;
-    angleLimitDeg?: number | undefined;
-  } = {},
-): BlenderMesh {
-  const { result, data, map } = withUv(mesh);
-  const seamSet = new Set(data.seams.map(([a, b]) => edgeKey(a, b)));
-  const validEdges = new Set<string>();
-  for (const face of result.faces)
-    for (let i = 0; i < face.length; i++)
-      validEdges.add(edgeKey(face[i] as number, face[(i + 1) % face.length] as number));
-  switch (operator) {
-    case 'mark':
-      for (const [a, b] of options.edges ?? [])
-        if (validEdges.has(edgeKey(a, b))) seamSet.add(edgeKey(a, b));
-      break;
-    case 'clear':
-      for (const [a, b] of options.edges ?? []) seamSet.delete(edgeKey(a, b));
-      break;
-    case 'clearAll':
-      seamSet.clear();
-      break;
-    case 'fromSharp': {
-      const limit = ((options.angleLimitDeg ?? 30) * Math.PI) / 180;
-      const neighbours = faceNeighbours(result);
-      neighbours.forEach((list, face) => {
-        const normal = faceNormal(result, result.faces[face] as number[]);
-        for (const neighbour of list) {
-          const other = faceNormal(result, result.faces[neighbour.face] as number[]);
-          if (Math.acos(clamp(dot3(normal, other), -1, 1)) > limit)
-            seamSet.add(edgeKey(neighbour.a, neighbour.b));
-        }
-      });
-      break;
-    }
-    case 'fromUvIslands': {
-      const islands = uvIslands(result, map);
-      const islandOf = new Map<number, number>();
-      islands.forEach((island, index) => {
-        for (const face of island) islandOf.set(face, index);
-      });
-      faceNeighbours(result).forEach((list, face) => {
-        for (const neighbour of list)
-          if (islandOf.get(face) !== islandOf.get(neighbour.face))
-            seamSet.add(edgeKey(neighbour.a, neighbour.b));
-      });
-      break;
-    }
-  }
-  data.seams = [...seamSet]
-    .map((key) => key.split('-').map(Number) as [number, number])
-    .sort((x, y) => x[0] - y[0] || x[1] - y[1]);
-  return result;
-}
-
-export function faceArea3d(mesh: BlenderMesh, face: number[]): number {
-  let area = 0;
-  const origin = mesh.vertices[face[0] as number] as Vec3;
-  for (let i = 1; i < face.length - 1; i++) {
-    const a = sub3(mesh.vertices[face[i] as number] as Vec3, origin);
-    const b = sub3(mesh.vertices[face[i + 1] as number] as Vec3, origin);
-    area += length3(cross3(a, b)) / 2;
-  }
-  return area;
-}
-
-export function faceAreaUv(map: BlenderUvMap, face: number): number {
-  const uvs = map.uvs[face] as Vec2[];
-  let area = 0;
-  for (let i = 0; i < uvs.length; i++) {
-    const [x1, y1] = uvs[i] as Vec2;
-    const [x2, y2] = uvs[(i + 1) % uvs.length] as Vec2;
-    area += x1 * y2 - x2 * y1;
-  }
-  return Math.abs(area) / 2;
 }

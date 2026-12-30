@@ -1,5 +1,5 @@
 import { musicSocialProfiles } from '@dockflow/client/db/schema';
-import { parseSocialPrivacy } from '@dockflow/client/lib/music-social';
+import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
 import { eq } from 'drizzle-orm';
 import type { Db } from './social-types';
 

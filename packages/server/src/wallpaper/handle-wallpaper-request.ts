@@ -1,9 +1,9 @@
 import { blobs } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
-import { getAuth } from '../auth';
-import { isSha256 } from '../blob-store';
-import { requireDb } from '../procedure';
-import { resolveBlobStore } from '../s3-blob-store';
+import { LocalBlobStore } from '../blob-store';
+import { getAuth } from '../get-auth';
+import { isSha256 } from '../is-sha256';
+import { requireDb } from '../require-db';
 
 /**
  * Same-origin wallpaper image: GET /api/wallpaper/<sha256>.

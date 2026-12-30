@@ -9,19 +9,14 @@
  * the server zips the 3MF parts. Units: mm.
  */
 
-export type { CuttingProcess } from './cam-additive/part-01';
-/** Split into declaration parts under ./cam-additive/ so no single file is a god-file. */
-export {
-  ADDITIVE_MACHINES,
-  additiveBuild,
-  additiveOrientationCandidates,
-  CUTTING_PROCESSES,
-} from './cam-additive/part-01';
+export { additiveBuild } from './cam-additive/additive-build';
+export type { CuttingProcess } from './cam-additive/additive-catalogue';
+/** One function per file under ./cam-additive/; this entry re-exports the public surface. */
+export { ADDITIVE_MACHINES, CUTTING_PROCESSES } from './cam-additive/additive-catalogue';
+export { additiveOrientationCandidates } from './cam-additive/additive-orientation-candidates';
 
-export {
-  cuttingParameters,
-  cuttingToolpath,
-  inspectionDeviation,
-  nestParts,
-  stockVerification,
-} from './cam-additive/part-02';
+export { cuttingParameters } from './cam-additive/cutting-parameters';
+export { cuttingToolpath } from './cam-additive/cutting-toolpath';
+export { inspectionDeviation } from './cam-additive/inspection-deviation';
+export { nestParts } from './cam-additive/nest-parts';
+export { stockVerification } from './cam-additive/stock-verification';

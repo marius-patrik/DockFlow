@@ -9,9 +9,10 @@
  * Form follows function.
  */
 
-import { localeDirection } from '../layout-direction/resolve-layout-direction';
-import { zipFiles } from '../profile-zip';
-import { buildCanonicalPayload, canonicalNamespaces } from './build-canonical-payload';
+import { localeDirection } from '../layout-direction/locale-direction';
+import { zipFiles } from '../zip-files';
+import { buildCanonicalPayload } from './build-canonical-payload';
+import { canonicalNamespaces } from './canonical-namespaces';
 import type { LanguagePack } from './language-pack-types';
 
 export interface ExportLanguagePackOptions {

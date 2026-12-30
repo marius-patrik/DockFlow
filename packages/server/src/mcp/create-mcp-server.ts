@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { serverAppVersion } from '../app-version';
 import type { Context } from '../procedure';
 import { callDockflowTool } from './call-tool';
+import { getToolRegistry } from './get-tool-registry';
 import { mcpScopeDenial } from './mcp-scope-denial';
 import { PANEL_CATALOGUE } from './panel-catalogue';
-import { getToolRegistry } from './registry';
 
 /**
  * Build an MCP server bound to one authenticated session: every

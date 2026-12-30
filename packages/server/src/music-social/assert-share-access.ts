@@ -1,4 +1,4 @@
-import { shareAccess } from '@dockflow/client/lib/music-social';
+import { shareAccess } from '@dockflow/client/lib/share-access';
 import { TRPCError } from '@trpc/server';
 import { blockedPair } from './blocked-pair';
 import type { Db, ShareRow } from './social-types';

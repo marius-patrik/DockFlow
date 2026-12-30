@@ -6,12 +6,10 @@
  * all consume this one evaluated form, so they cannot diverge.
  */
 
+export { applyIsolationEdit } from './evaluate/apply-isolation-edit';
+export { evaluateDocument } from './evaluate/evaluate-document';
 /** Split into declaration parts under ./evaluate/ so no single file is a god-file. */
-export type { EvaluatedNode, MaskShape } from './evaluate/part-01';
-export type { IsolationKind } from './evaluate/part-02';
-export {
-  applyIsolationEdit,
-  evaluateDocument,
-  expandAppearance,
-  expandSymbolInstance,
-} from './evaluate/part-02';
+export type { EvaluatedNode, MaskShape } from './evaluate/evaluate-types';
+export { expandAppearance } from './evaluate/expand-appearance';
+export { expandSymbolInstance } from './evaluate/expand-symbol-instance';
+export type { IsolationKind } from './evaluate/isolation-kind';

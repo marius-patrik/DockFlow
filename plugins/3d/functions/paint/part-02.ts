@@ -1,16 +1,12 @@
 import type { BlenderMesh, BlenderPaintData, Vec3 } from '../scene-types';
-import { sculptDataOf, vertexNormals } from '../sculpt';
-import { syncMultiresAfterEdit } from '../sculpt-multires';
-import type { PaintOperator, PaintOperatorOptions } from './part-01';
-import {
-  clamp,
-  clampColor,
-  clonePaintMesh,
-  ensureGroup,
-  neighborLists,
-  normalizeVertex,
-  paintDataOf,
-} from './part-01';
+import { vertexNormals } from '../sculpt';
+import { syncMultiresAfterEdit } from '../sync-multires-after-edit';
+import { clampColor } from './clamp-color';
+import { clonePaintMesh } from './clone-paint-mesh';
+import { ensureGroup } from './ensure-group';
+import { neighborLists } from './neighbor-lists';
+import { normalizeVertex } from './normalize-vertex';
+import { clamp, type PaintOperator, type PaintOperatorOptions } from './paint-types';
 
 /** Whole-mesh paint operators (Blender Paint/Weights menus). */
 export function applyPaintOperator(
@@ -184,153 +180,4 @@ export function applyPaintOperator(
       break;
   }
   return syncMultiresAfterEdit(result);
-}
-
-export type VertexGroupOperator =
-  'add' | 'remove' | 'rename' | 'duplicate' | 'setActive' | 'lock' | 'unlock';
-
-export const VERTEX_GROUP_OPERATORS: VertexGroupOperator[] = [
-  'add',
-  'remove',
-  'rename',
-  'duplicate',
-  'setActive',
-  'lock',
-  'unlock',
-];
-
-/** Vertex-group lifecycle. Names stay unique with Blender-style
- * .001 suffixing on add/duplicate collisions. */
-export function applyVertexGroupOperator(
-  mesh: BlenderMesh,
-  operator: VertexGroupOperator,
-  options: { name?: string | undefined; newName?: string | undefined } = {},
-): BlenderMesh {
-  const result = clonePaintMesh(mesh);
-  const data = result.paint as BlenderPaintData;
-  const uniqueName = (base: string) => {
-    const trimmed = (base || 'Group').slice(0, 100);
-    if (!data.vertexGroups.some((g) => g.name === trimmed)) return trimmed;
-    for (let suffix = 1; suffix < 1000; suffix++) {
-      const candidate = `${trimmed}.${String(suffix).padStart(3, '0')}`;
-      if (!data.vertexGroups.some((g) => g.name === candidate)) return candidate;
-    }
-    return trimmed;
-  };
-  const name = options.name ?? data.activeGroup;
-  const group = data.vertexGroups.find((g) => g.name === name);
-  switch (operator) {
-    case 'add': {
-      const created = {
-        name: uniqueName(options.name ?? 'Group'),
-        weights: result.vertices.map(() => 0),
-      };
-      data.vertexGroups.push(created);
-      data.activeGroup = created.name;
-      break;
-    }
-    case 'remove':
-      if (group) {
-        data.vertexGroups = data.vertexGroups.filter((g) => g !== group);
-        if (data.activeGroup === group.name) {
-          const nextActive = data.vertexGroups[0]?.name;
-          if (nextActive) data.activeGroup = nextActive;
-          else delete data.activeGroup;
-        }
-      }
-      break;
-    case 'rename':
-      if (group && options.newName) {
-        const renamed = uniqueName(options.newName);
-        if (data.activeGroup === group.name) data.activeGroup = renamed;
-        group.name = renamed;
-      }
-      break;
-    case 'duplicate':
-      if (group) {
-        const copy = {
-          name: uniqueName(`${group.name} copy`),
-          weights: [...group.weights],
-          ...(group.locked ? { locked: true } : {}),
-        };
-        data.vertexGroups.push(copy);
-        data.activeGroup = copy.name;
-      }
-      break;
-    case 'setActive':
-      if (group) data.activeGroup = group.name;
-      break;
-    case 'lock':
-      if (group) group.locked = true;
-      break;
-    case 'unlock':
-      if (group) delete group.locked;
-      break;
-  }
-  return result;
-}
-
-export interface PaintSample {
-  vertex: number;
-  color: Vec3;
-  weights: Array<{ group: string; weight: number }>;
-}
-
-/** Sample colour + weights at the nearest vertex (eyedropper). */
-export function samplePaint(mesh: BlenderMesh, point: Vec3): PaintSample {
-  const sculpt = sculptDataOf(mesh);
-  const data = paintDataOf(mesh);
-  let nearest = 0;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-  mesh.vertices.forEach((vertex, index) => {
-    const d = Math.hypot(vertex[0] - point[0], vertex[1] - point[1], vertex[2] - point[2]);
-    if (d < nearestDistance) {
-      nearestDistance = d;
-      nearest = index;
-    }
-  });
-  return {
-    vertex: nearest,
-    color: sculpt.colors[nearest] ?? [1, 1, 1],
-    weights: data.vertexGroups.map((g) => ({
-      group: g.name,
-      weight: g.weights[nearest] ?? 0,
-    })),
-  };
-}
-
-export interface PaintStatistics {
-  vertexCount: number;
-  paintedVertices: number;
-  groupCount: number;
-  activeGroup: string | null;
-  groups: Array<{
-    name: string;
-    locked: boolean;
-    weightedVertices: number;
-    maxWeight: number;
-    meanWeight: number;
-  }>;
-  paletteCount: number;
-}
-
-export function paintStatistics(mesh: BlenderMesh): PaintStatistics {
-  const sculpt = sculptDataOf(mesh);
-  const data = paintDataOf(mesh);
-  return {
-    vertexCount: mesh.vertices.length,
-    paintedVertices: sculpt.colors.filter((c) => c[0] < 0.99 || c[1] < 0.99 || c[2] < 0.99).length,
-    groupCount: data.vertexGroups.length,
-    activeGroup: data.activeGroup ?? null,
-    groups: data.vertexGroups.map((group) => ({
-      name: group.name,
-      locked: group.locked === true,
-      weightedVertices: group.weights.filter((w) => w > 0.001).length,
-      maxWeight: Math.max(...group.weights, 0),
-      meanWeight: group.weights.length
-        ? group.weights.reduce((sum, w) => sum + w, 0) / group.weights.length
-        : 0,
-    })),
-    paletteCount: data.palettes.length,
-  };
 }

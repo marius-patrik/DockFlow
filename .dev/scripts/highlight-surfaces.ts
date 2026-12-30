@@ -56,13 +56,6 @@ export const GATED_SCOPES: string[] = [
  * migrating a surface removes its entry in that change.
  */
 export const KNOWN_FINDINGS: Record<string, number> = {};
-/** Scopes migrated to the highlight token; the gate enforces these. */
-  'packages/client/src/components/',
-  'plugins/3d/components/blender/',
-  'plugins/forge/components/',
-  'plugins/vector/components/',
-  'plugins/slide/components/slide/',
-];
 
 const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
 

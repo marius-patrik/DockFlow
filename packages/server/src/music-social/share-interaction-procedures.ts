@@ -10,21 +10,18 @@ import {
   musicSocialProfiles,
   musicTracks,
 } from '@dockflow/client/db/schema';
-import {
-  buildActivityFeed,
-  normalizeComment,
-  type ShareKind,
-  shareCardSvg,
-} from '@dockflow/client/lib/music-social';
+import { buildActivityFeed } from '@dockflow/client/lib/build-activity-feed';
+import type { ShareKind } from '@dockflow/client/lib/music-social';
+import { normalizeComment } from '@dockflow/client/lib/normalize-comment';
+import { shareCardSvg } from '@dockflow/client/lib/share-card-svg';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';
-import { protectedProcedure, requireDb } from '../procedure';
-import { requireTupleCursor } from '../require-keyset-cursor';
-import { sortedKeysetPage } from '../sorted-keyset-page';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { assertShareAccess } from './assert-share-access';
 import { loadShare } from './load-share';
 import { shareTracks } from './share-tracks';

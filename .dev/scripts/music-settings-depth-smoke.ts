@@ -5,16 +5,14 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  autoplayPlan,
-  parseLibraryRoots,
-  parseTrackColumns,
-  rankSimilarTracks,
-  scanDue,
-  trackColumnLine,
-  validateLibraryRootPath,
-} from '../../packages/client/src/lib/music-settings-depth';
+import { autoplayPlan } from '../../packages/client/src/lib/autoplay-plan';
 import { MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
+import { parseLibraryRoots } from '../../packages/client/src/lib/parse-library-roots';
+import { parseTrackColumns } from '../../packages/client/src/lib/parse-track-columns';
+import { rankSimilarTracks } from '../../packages/client/src/lib/rank-similar-tracks';
+import { scanDue } from '../../packages/client/src/lib/scan-due';
+import { trackColumnLine } from '../../packages/client/src/lib/track-column-line';
+import { validateLibraryRootPath } from '../../packages/client/src/lib/validate-library-root-path';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

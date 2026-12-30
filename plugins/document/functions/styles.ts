@@ -9,36 +9,32 @@
  * helpers shared by the editor extension and the Typst serializer.
  */
 
+/** Split into declaration parts under ./styles/ so no single file is a god-file. */
+export { characterStyleCss } from './styles/character-style-css';
+export { customStyleCssRules } from './styles/custom-style-css-rules';
+export { documentStyle } from './styles/document-style';
 export type {
   DocumentStyle,
   DocumentStyleKind,
   StyleCharacter,
   StyleTextAlign,
-} from './styles/part-01';
-/** Split into declaration parts under ./styles/ so no single file is a god-file. */
-export {
-  characterStyleCss,
-  DOCUMENT_STYLES,
-  documentStyle,
-  headingStyleId,
-  isUserStyleId,
-  normalizeStyleId,
-  paragraphStyleCss,
-  resolveDocumentStyle,
-  styleCatalogue,
-} from './styles/part-01';
-export type { CapturedFormatting } from './styles/part-02';
-export {
-  customStyleCssRules,
-  exportStylesJson,
-  importStylesJson,
-  mergeImportedStyles,
-  normalizeCustomStyles,
-  styleDescription,
-  styleFromSelection,
-  styleShortcutMatches,
-  stylesInUse,
-  styleUpdatedFromSelection,
-  typstStyleDefinitions,
-  typstStyleFunction,
-} from './styles/part-02';
+} from './styles/document-styles';
+export { DOCUMENT_STYLES } from './styles/document-styles';
+export { exportStylesJson } from './styles/export-styles-json';
+export { headingStyleId } from './styles/heading-style-id';
+export { importStylesJson } from './styles/import-styles-json';
+export { isUserStyleId } from './styles/is-user-style-id';
+export { mergeImportedStyles } from './styles/merge-imported-styles';
+export { normalizeCustomStyles } from './styles/normalize-custom-styles';
+export { normalizeStyleId } from './styles/normalize-style-id';
+export { paragraphStyleCss } from './styles/paragraph-style-css';
+export { resolveDocumentStyle } from './styles/resolve-document-style';
+export { styleCatalogue } from './styles/style-catalogue';
+export { styleDescription } from './styles/style-description';
+export { styleFromSelection } from './styles/style-from-selection';
+export { styleShortcutMatches } from './styles/style-shortcut-matches';
+export type { CapturedFormatting } from './styles/style-shortcut-types';
+export { styleUpdatedFromSelection } from './styles/style-updated-from-selection';
+export { stylesInUse } from './styles/styles-in-use';
+export { typstStyleDefinitions } from './styles/typst-style-definitions';
+export { typstStyleFunction } from './styles/typst-style-function';

@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  freeTransformHandles,
-  freeTransformMatrix,
-  freeTransformNodes,
-  pathIntersections,
-  pencilWidthPoints,
-  segmentIntersection,
-  smartGuidesComplete,
-  snapDrawingPointComplete,
-  strokePreview,
-  tangentHints,
-  variableWidthOutline,
-  widthProfileAt,
-} from '@dockflow/plugin-vector/functions/illustrator/drawing-finish';
+import { applyMatrix } from '../../../packages/client/src/lib/illustrator/apply-matrix';
+import { freeTransformHandles } from '../../../packages/client/src/lib/illustrator/free-transform-handles';
+import { freeTransformMatrix } from '../../../packages/client/src/lib/illustrator/free-transform-matrix';
+import { freeTransformNodes } from '../../../packages/client/src/lib/illustrator/free-transform-nodes';
 import {
   createDocument,
   defaultAppearance,
   newId,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import { applyMatrix } from '@dockflow/plugin-vector/functions/illustrator/path-ops';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { pathIntersections } from '../../../packages/client/src/lib/illustrator/path-intersections';
+import { pencilWidthPoints } from '../../../packages/client/src/lib/illustrator/pencil-width-points';
+import { segmentIntersection } from '../../../packages/client/src/lib/illustrator/segment-intersection';
+import { smartGuidesComplete } from '../../../packages/client/src/lib/illustrator/smart-guides-complete';
+import { snapDrawingPointComplete } from '../../../packages/client/src/lib/illustrator/snap-drawing-point-complete';
+import { strokePreview } from '../../../packages/client/src/lib/illustrator/stroke-preview';
+import { tangentHints } from '../../../packages/client/src/lib/illustrator/tangent-hints';
+import { variableWidthOutline } from '../../../packages/client/src/lib/illustrator/variable-width-outline';
+import { widthProfileAt } from '../../../packages/client/src/lib/illustrator/width-profile-at';
 
 const rect = (name: string, x: number, y: number, w: number, h: number): VectorNode => ({
   kind: 'path',

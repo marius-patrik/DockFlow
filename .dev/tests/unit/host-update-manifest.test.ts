@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import {
-  buildHostUpdateManifest,
-  parseHostUpdateManifest,
-} from '../../scripts/host-update-manifest';
-import { parseMinisignPublicKey, verifyMinisignSignature } from '../../scripts/minisign-verify';
+import { buildHostUpdateManifest } from '../../scripts/build-host-update-manifest';
+import { parseHostUpdateManifest } from '../../scripts/parse-host-update-manifest';
+import { parseMinisignPublicKey } from '../../scripts/parse-minisign-public-key';
+import { verifyMinisignSignature } from '../../scripts/verify-minisign-signature';
 
 const SHA256_A = 'a'.repeat(64);
 const SHA256_B = 'b'.repeat(64);

@@ -1,10 +1,11 @@
 import { musicTracks } from '@dockflow/client/db/schema';
-import { classifyAudioFormat, transcodeProfile } from '@dockflow/client/lib/music-formats';
+import { classifyAudioFormat } from '@dockflow/client/lib/classify-audio-format';
+import { transcodeProfile } from '@dockflow/client/lib/transcode-profile';
 import { and, eq } from 'drizzle-orm';
-import { getAuth } from '../auth';
+import { getAuth } from '../get-auth';
 import { transcodeProfileFile } from '../music-formats';
 import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
-import { requireDb } from '../procedure';
+import { requireDb } from '../require-db';
 
 /** Range streaming for server-resident tracks: GET /api/music/stream/:id */
 export async function handleMusicStream(request: Request): Promise<Response | null> {

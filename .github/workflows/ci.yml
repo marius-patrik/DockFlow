@@ -141,6 +141,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Bun
+        if: runner.environment == 'github-hosted'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}

@@ -94,7 +94,7 @@ describe('version history ring (§12)', () => {
   test('document, diagram and profile surfaces record and restore versions', () => {
     const recordCalls = (rel: string) =>
       structure(rel).calls.filter((call) => call.startsWith('recordVersion'));
-    expect(recordCalls('plugins/document/components/document-save.ts')).toEqual([
+    expect(recordCalls('packages/client/src/panels/document-save.ts')).toEqual([
       "recordVersion('document')",
     ]);
     expect(recordCalls('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -105,7 +105,7 @@ describe('version history ring (§12)', () => {
     ]);
     const dialogTags = (rel: string) =>
       structure(rel).jsxTags.filter((tag) => tag === 'VersionHistoryDialog');
-    expect(dialogTags('plugins/document/components/DocumentPanel.tsx')).toEqual([
+    expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(dialogTags('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -180,7 +180,7 @@ describe('chat trash (§12)', () => {
   });
 
   test('agent panel wires trash query, restore, delete-forever and the undo toast', () => {
-    const panel = structure('plugins/agent/components/AgentPanel.tsx');
+    const panel = structure('packages/client/src/panels/AgentPanel.tsx');
     expect(
       panel.calls.filter((call) =>
         /conversations\.(trash|restore|deleteForever|delete)\b/.test(call),
@@ -196,7 +196,7 @@ describe('chat trash (§12)', () => {
     expect(
       panel.stringLiterals.filter((literal) => literal.includes('conversationTrashed')),
     ).toEqual(['dataLoss.conversationTrashed']);
-    const sidebar = structure('plugins/agent/components/agent/conversation-sidebar.tsx');
+    const sidebar = structure('packages/client/src/components/agent/conversation-sidebar.tsx');
     expect(sidebar.calls.filter((call) => call.startsWith('trashedConversations'))).toEqual([
       'trashedConversations.map',
     ]);
@@ -307,21 +307,13 @@ describe('account mirror scoping (§12)', () => {
     ]);
     expect(mirrorImports('packages/client/src/components/slide/persist-slide-deck.ts')).toEqual([
       writeClient,
-    expect(mirrorImports('plugins/slide/components/slide/load-local-slide-deck.ts')).toEqual([
-      read,
     ]);
-    expect(mirrorImports('plugins/slide/components/slide/persist-slide-deck.ts')).toEqual([write]);
     expect(mirrorImports('plugins/sheet/components/SheetPanel/use-sheet-panel.tsx')).toEqual([
       read,
       write,
     ]);
-    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([
-      readClient,
-      writeClient,
-    ]);
-    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
     expect(mirrorImports('plugins/vector/components/illustrator-state.ts')).toEqual([read, write]);
-    expect(mirrorImports('plugins/3d/components/BlenderPanel.tsx')).toEqual([write]);
+    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
     expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
       '../account-mirror/read-scoped-mirror:readScopedMirror',
       '../account-mirror/write-scoped-mirror:writeScopedMirror',

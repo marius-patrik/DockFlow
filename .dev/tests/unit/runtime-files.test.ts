@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  mockAgentCandidates,
-  mockAgentPath,
-} from '../../../packages/server/src/acp/mock-agent-path';
-import { kernelScriptCandidates } from '../../../packages/server/src/cad-kernel';
+import { mockAgentCandidates } from '../../../packages/server/src/acp/mock-agent-candidates';
+import { mockAgentPath } from '../../../packages/server/src/acp/mock-agent-path';
+import { kernelScriptCandidates } from '../../../packages/server/src/kernel-script-candidates';
 import { RUNTIME_FILES } from '../../scripts/package-server';
 
 const root = path.resolve(import.meta.dir, '../../..');

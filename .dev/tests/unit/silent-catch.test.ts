@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { isGated, scanSource, summarize } from '../../scripts/silent-catch';
+import { isGated } from '../../scripts/silent-catch-is-gated';
+import { scanSource } from '../../scripts/silent-catch-scan-source';
+import { summarize } from '../../scripts/summarize';
 
 /**
  * The silent-catch scanner finds failures that vanish —

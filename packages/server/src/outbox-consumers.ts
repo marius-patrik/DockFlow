@@ -3,8 +3,9 @@ import { blobs, fileVersions } from '@dockflow/client/db/blob-schema';
 import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
 import { nodes } from '@dockflow/client/db/nodes-schema';
 import { and, eq, sql } from 'drizzle-orm';
+import { deleteSearchChunks } from './delete-search-chunks';
 import type { OutboxConsumer } from './outbox-relay';
-import { deleteSearchChunks, replaceSearchChunks } from './search-projection';
+import { replaceSearchChunks } from './replace-search-chunks';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
 /**

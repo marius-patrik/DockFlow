@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  BoundedCache,
-  buildMusicSearchIndex,
-  parseScanCheckpoint,
-  pickArtworkThumbnailSize,
-  planScan,
-  playbackStartStats,
-  preloadDecision,
-  scanProgress,
-  searchMusicIndex,
-} from '../../../packages/client/src/lib/music-performance';
+import { buildMusicSearchIndex } from '../../../packages/client/src/lib/build-music-search-index';
+import { BoundedCache } from '../../../packages/client/src/lib/music-performance';
+import { scanProgress } from '../../../packages/client/src/lib/music-performance-scan-progress';
+import { parseScanCheckpoint } from '../../../packages/client/src/lib/parse-scan-checkpoint';
 import { scrollTopForIndex } from '../../../packages/client/src/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '../../../packages/client/src/lib/perf/virtual-window';
+import { pickArtworkThumbnailSize } from '../../../packages/client/src/lib/pick-artwork-thumbnail-size';
+import { planScan } from '../../../packages/client/src/lib/plan-scan';
+import { playbackStartStats } from '../../../packages/client/src/lib/playback-start-stats';
+import { preloadDecision } from '../../../packages/client/src/lib/preload-decision';
+import { searchMusicIndex } from '../../../packages/client/src/lib/search-music-index';
 
 describe('virtualWindow', () => {
   test('100k rows render only the visible window plus overscan', () => {

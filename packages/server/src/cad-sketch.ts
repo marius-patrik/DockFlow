@@ -1,7 +1,6 @@
 import { resolveRevolveExtent } from '@dockflow/client/lib/cad/resolve-revolve-extent';
 import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
 import { curvatureJoinReport } from '@dockflow/client/lib/cad/sketch-curvature';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   autoDimension,
   constraintGlyphs,
@@ -11,7 +10,7 @@ import {
   measureDimensions,
   ordinateDimensions,
   toggleRadiusDiameter,
-} from '@dockflow/plugin-cad/functions/sketch-dimensions';
+} from '@dockflow/client/lib/cad/sketch-dimensions';
 import {
   breakEntity,
   buildArc,
@@ -45,8 +44,6 @@ import {
   sketchEditHistory,
 } from '@dockflow/client/lib/cad/sketch-history';
 import { inferenceGuides } from '@dockflow/client/lib/cad/sketch-inference';
-} from '@dockflow/plugin-cad/functions/sketch-geometry';
-import { inferenceGuides } from '@dockflow/plugin-cad/functions/sketch-inference';
 import {
   centrelineAxes,
   explodeSketchText,
@@ -57,18 +54,19 @@ import {
   setEntityRole,
   sketchesByComponent,
   sketchLifecycle,
-} from '@dockflow/plugin-cad/functions/sketch-planes';
+} from '@dockflow/client/lib/cad/sketch-planes';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Sketch geometry procedures (Fusion parity §3, slice 25; contract
- * .agents/notes/requirements/cad-sketch-geometry.md): builders, editing transforms,
+ * .agents/requirements/cad-sketch-geometry.md): builders, editing transforms,
  * health analysis and snap candidates over line/arc/circle entities.
  * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
  * entity roles, sketch text, projection/section and DXF/SVG curve
- * import (.agents/notes/requirements/cad-sketch-planes.md); smooth/curvature
+ * import (.agents/requirements/cad-sketch-planes.md); smooth/curvature
  * join engine (`curvatureJoin`); 3D sketch mode and the tangent
  * constraint stay status-only.
  */

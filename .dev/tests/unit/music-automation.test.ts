@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildAutomationEvent,
-  parseSmartPlaylistRequest,
-  summariseNowPlaying,
-  validateWebhookUrl,
-} from '../../../packages/client/src/lib/music-automation';
+import { buildAutomationEvent } from '../../../packages/client/src/lib/build-automation-event';
+import { parseSmartPlaylistRequest } from '../../../packages/client/src/lib/parse-smart-playlist-request';
+import { summariseNowPlaying } from '../../../packages/client/src/lib/summarise-now-playing';
+import { validateWebhookUrl } from '../../../packages/client/src/lib/validate-webhook-url';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 
 describe('parseSmartPlaylistRequest', () => {

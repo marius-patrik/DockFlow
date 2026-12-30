@@ -11,16 +11,12 @@
  * Units: mm, N, MPa (= N/mm²), °C. E is GPa in the material library.
  */
 
-/** Split into declaration parts under ./simulation/ so no single file is a god-file. */
-export {
-  fatigueLifeCycles,
-  pointInMesh,
-  principalStresses,
-  SIMULATION_STUDY_TYPES,
-} from './simulation/part-01';
-export {
-  compareResults,
-  probeResult,
-  solveSimulation,
-  studyMaterial,
-} from './simulation/part-02';
+export { compareResults } from './simulation/compare-results';
+/** One function per file under ./simulation/; this entry re-exports the public surface. */
+export { fatigueLifeCycles } from './simulation/fatigue-life-cycles';
+export { pointInMesh } from './simulation/point-in-mesh';
+export { principalStresses } from './simulation/principal-stresses';
+export { probeResult } from './simulation/probe-result';
+export { SIMULATION_STUDY_TYPES } from './simulation/simulation-types';
+export { solveSimulation } from './simulation/solve-simulation';
+export { studyMaterial } from './simulation/study-material';

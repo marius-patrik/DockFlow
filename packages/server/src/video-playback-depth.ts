@@ -1,17 +1,15 @@
-import {
-  effectiveVolume,
-  liveDvr,
-  nearestBookmark,
-  nextQueueItem,
-  normalizeOsdStyle,
-  osdMessage,
-  rendererStatus,
-  seekStrategy,
-  shuffleOrder,
-  stopPlan,
-  timelineBookmarks,
-  timeshiftPlan,
-} from '@dockflow/client/lib/video-playback-depth';
+import { effectiveVolume } from '@dockflow/client/lib/effective-volume';
+import { liveDvr } from '@dockflow/client/lib/live-dvr';
+import { nearestBookmark } from '@dockflow/client/lib/nearest-bookmark';
+import { nextQueueItem } from '@dockflow/client/lib/next-queue-item';
+import { normalizeOsdStyle } from '@dockflow/client/lib/normalize-osd-style';
+import { osdMessage } from '@dockflow/client/lib/osd-message';
+import { rendererStatus } from '@dockflow/client/lib/renderer-status';
+import { seekStrategy } from '@dockflow/client/lib/seek-strategy';
+import { shuffleOrder } from '@dockflow/client/lib/shuffle-order';
+import { stopPlan } from '@dockflow/client/lib/stop-plan';
+import { timelineBookmarks } from '@dockflow/client/lib/timeline-bookmarks';
+import { timeshiftPlan } from '@dockflow/client/lib/timeshift-plan';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

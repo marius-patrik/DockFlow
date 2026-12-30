@@ -1,6 +1,5 @@
 /** cad router procedures, part 3 of 4 — merged by ../cad.ts. */
 
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   accessibleCadTree,
   CAD_COLOUR_MAPS,
@@ -12,18 +11,12 @@ import {
   HIGH_CONTRAST_VIEWPORT,
   normalizeCadAccessibility,
   normalizeCadLocale,
-} from '@dockflow/plugin-cad/functions/accessibility';
+} from '@dockflow/client/lib/cad/accessibility';
 import {
   captureJointAction,
   explodeOffsets,
   sampleStoryboard,
-} from '@dockflow/plugin-cad/functions/animation';
-import type {
-  CadDesign,
-  CadDrawing,
-  CadRenderScene,
-  CadStoryboard,
-} from '@dockflow/plugin-cad/functions/cad-types';
+} from '@dockflow/client/lib/cad/animation';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -38,17 +31,16 @@ import {
   runCadScript,
 } from '@dockflow/client/lib/cad/customisation';
 import { cutAcrossBend } from '@dockflow/client/lib/cad/cut-across-bend';
-} from '@dockflow/plugin-cad/functions/customisation';
 import {
   drawingSheetToSvg,
   drawingToDxf,
   drawingToPdf,
-} from '@dockflow/plugin-cad/functions/drawing-export';
+} from '@dockflow/client/lib/cad/drawing-export';
 import {
   generateDrawing,
   renumberBalloons,
   verifyPrintScale,
-} from '@dockflow/plugin-cad/functions/drawings';
+} from '@dockflow/client/lib/cad/drawings';
 import {
   coolingStudy,
   ELECTRONICS_SCOPE,
@@ -60,19 +52,26 @@ import {
   outlineFromBodyFace,
   outlineFromSketch,
   pullOutlineToBoard,
-} from '@dockflow/plugin-cad/functions/electronics';
+} from '@dockflow/client/lib/cad/electronics';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,
   RENDER_ENVIRONMENTS,
   RENDER_RESOLUTION_PRESETS,
-} from '@dockflow/plugin-cad/functions/render';
+} from '@dockflow/client/lib/cad/render';
 import {
   nestFlatPattern,
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
-} from '@dockflow/plugin-cad/functions/sheet-metal';
-import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
+} from '@dockflow/client/lib/cad/sheet-metal';
+import type {
+  CadDesign,
+  CadDrawing,
+  CadRenderScene,
+  CadStoryboard,
+} from '@dockflow/client/lib/cad-types';
+import { parseBoard } from '@dockflow/client/lib/kicad/board';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

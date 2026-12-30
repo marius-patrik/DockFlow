@@ -9,7 +9,7 @@
  * Form follows function.
  */
 
-import { unzipFiles } from '../profile-zip';
+import { unzipFiles } from '../unzip-files';
 import type {
   LanguagePack,
   LanguagePackManifest,

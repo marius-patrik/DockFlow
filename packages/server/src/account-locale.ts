@@ -3,7 +3,7 @@ import { resolveAccountLocale } from '@dockflow/client/lib/date-time/resolve-acc
 import { resolveTimeZone } from '@dockflow/client/lib/date-time/resolve-time-zone';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Account locale server-side (anyone programme): exports and

@@ -1,24 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { scanTodoTable } from '../../scripts/merge-artefacts';
+import { mergeTodoTables } from '../../scripts/merge-todo-tables';
+import { scanTodoTable } from '../../scripts/scan-todo-table';
+import { todoFileForRow } from '../../scripts/todo-file-for-row';
+import { todoItemName } from '../../scripts/todo-item-name';
+import { todoRowIsBacklog } from '../../scripts/todo-row-is-backlog';
+import { todoRowIsBacklogLater } from '../../scripts/todo-row-is-backlog-later';
+import { todoRowIsEditorParity } from '../../scripts/todo-row-is-editor-parity';
+import { todoRowNeedsMaintainerApproval } from '../../scripts/todo-row-needs-maintainer-approval';
+import { todoRowNumber } from '../../scripts/todo-row-number';
+import { todoSectionForRow } from '../../scripts/todo-section-for-row';
 import {
   BACKLOG_LATER_MARKER,
   EDITOR_PARITY_MARKER,
-  mergeTodoTables,
   NEEDS_MAINTAINER_APPROVAL_MARKER,
-  NOT_AGENT_CLOSABLE_MARKER,
-  parseTodoRows,
-  todoFileForRow,
-  todoItemName,
-  todoRowIsBacklog,
-  todoRowIsBacklogLater,
-  todoRowIsEditorParity,
-  todoRowNeedsMaintainerApproval,
-  todoRowNotAgentClosable,
-  todoRowNumber,
-  todoSectionForRow,
 } from '../../scripts/todo-table';
+import { parseTodoRows } from '../../scripts/todo-table-parse-todo-rows';
 
 const header = [
   '# TODO',

@@ -1,4 +1,4 @@
-import { faceNormal } from './mesh-geometry';
+import { faceNormal } from './face-normal';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
 /** Vertex bevel (Ctrl+Shift+B, .agents/notes/plans/blender-editor.md slice 5,

@@ -1,11 +1,10 @@
-/**
- * Word Insert > Illustrations > Shapes & Icons engine (parity §3):
- * shape/icon catalogues as data, the DocumentShape model with
- * junk-repair normalisation, deterministic SVG rendering, style
- * gallery presets and icon search. Pure — shared by the editor
- * Shapes bar, the shape node view and the server document.insert.*
- * procedures (auto-MCP). Contract: .agents/notes/requirements/document-shapes-icons.md.
- */
+import { shape } from './shapes-shape';
+
+const icon = (id: string, path: string, keywords: string): IconDefinition => ({
+  id,
+  path,
+  keywords,
+});
 
 export const SHAPE_CATEGORIES = [
   'lines',
@@ -17,6 +16,7 @@ export const SHAPE_CATEGORIES = [
   'stars-banners',
   'callouts',
 ] as const;
+
 export type ShapeCategory = (typeof SHAPE_CATEGORIES)[number];
 
 export interface ShapeDefinition {
@@ -27,13 +27,6 @@ export interface ShapeDefinition {
   /** Open shapes (lines) render stroke-only with no fill area. */
   open?: boolean;
 }
-
-const shape = (
-  id: string,
-  category: ShapeCategory,
-  path: string,
-  open = false,
-): ShapeDefinition => ({ id, category, path, ...(open ? { open } : {}) });
 
 export const SHAPE_CATALOGUE: ShapeDefinition[] = [
   // Lines
@@ -182,22 +175,12 @@ export const SHAPE_CATALOGUE: ShapeDefinition[] = [
   shape('callout-line', 'callouts', 'M8 12 H92 V52 H8 Z M30 52 L18 90', true),
 ];
 
-export function shapeDefinition(id: string): ShapeDefinition {
-  return SHAPE_CATALOGUE.find((entry) => entry.id === id) ?? SHAPE_CATALOGUE[6]!;
-}
-
 export interface IconDefinition {
   id: string;
   /** 24x24 stroke path data (Lucide-style geometry, drawn in-house). */
   path: string;
   keywords: string;
 }
-
-const icon = (id: string, path: string, keywords: string): IconDefinition => ({
-  id,
-  path,
-  keywords,
-});
 
 export const ICON_CATALOGUE: IconDefinition[] = [
   icon('check', 'M4 12.5 L9.5 18 L20 6.5', 'tick done ok áno hotovo'),
@@ -313,26 +296,14 @@ export const ICON_CATALOGUE: IconDefinition[] = [
   icon('warning', 'M12 4.5 L21 19.5 H3 Z M12 10 V14.5 M12 16.8 V16.9', 'alert pozor výstraha'),
 ];
 
-export function iconDefinition(id: string): IconDefinition {
-  return ICON_CATALOGUE.find((entry) => entry.id === id) ?? ICON_CATALOGUE[0]!;
-}
-
-function fold(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-export function searchIcons(query: string): IconDefinition[] {
-  const needle = fold(query.trim());
-  if (!needle) return ICON_CATALOGUE;
-  return ICON_CATALOGUE.filter(
-    (entry) => fold(entry.id).includes(needle) || fold(entry.keywords).includes(needle),
-  );
-}
-
 export const SHAPE_FILL_KINDS = ['solid', 'none', 'gradient'] as const;
+
 export type ShapeFillKind = (typeof SHAPE_FILL_KINDS)[number];
+
 export const SHAPE_OUTLINE_DASHES = ['solid', 'dash', 'dot', 'dash-dot'] as const;
+
 export type ShapeOutlineDash = (typeof SHAPE_OUTLINE_DASHES)[number];
+
 export const SHAPE_EFFECTS = [
   'none',
   'shadow',
@@ -341,6 +312,7 @@ export const SHAPE_EFFECTS = [
   'reflection',
   'bevel',
 ] as const;
+
 export type ShapeEffect = (typeof SHAPE_EFFECTS)[number];
 
 export interface DocumentShape {
@@ -454,229 +426,11 @@ export const SHAPE_STYLES: ShapeStyle[] = [
   },
 ];
 
-const HEX = /^#[0-9a-fA-F]{6}$/;
+export const HEX = /^#[0-9a-fA-F]{6}$/;
 
-function clamp(value: unknown, min: number, max: number, fallback: number): number {
-  const number = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-  return Math.min(max, Math.max(min, number));
-}
-
-function colour(value: unknown, fallback: string): string {
-  return typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : fallback;
-}
-
-function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
-  return options.includes(value as T) ? (value as T) : fallback;
-}
-
-export function defaultDocumentShape(shapeId = 'rounded-rectangle'): DocumentShape {
-  return normalizeDocumentShape({ kind: 'shape', shapeId });
-}
-
-export function defaultDocumentIcon(iconId = 'check'): DocumentShape {
-  return normalizeDocumentShape({ kind: 'icon', shapeId: iconId, widthCm: 2, heightCm: 2 });
-}
-
-export function normalizeDocumentShape(input: unknown): DocumentShape {
-  const raw = (input ?? {}) as Partial<DocumentShape>;
-  const kind = raw.kind === 'icon' ? 'icon' : 'shape';
-  const shapeId =
-    kind === 'icon'
-      ? iconDefinition(String(raw.shapeId ?? 'check')).id
-      : shapeDefinition(String(raw.shapeId ?? 'rounded-rectangle')).id;
-  const definition = kind === 'shape' ? shapeDefinition(shapeId) : null;
-  const lineLike = definition?.open === true;
-  return {
-    kind,
-    shapeId,
-    text: String(raw.text ?? '').slice(0, 2000),
-    widthCm: clamp(raw.widthCm, 0.3, 40, kind === 'icon' ? 2 : 6),
-    heightCm: clamp(raw.heightCm, 0.3, 40, kind === 'icon' ? 2 : lineLike ? 1.2 : 3.6),
-    rotation:
-      (((typeof raw.rotation === 'number' && Number.isFinite(raw.rotation) ? raw.rotation : 0) %
-        360) +
-        360) %
-      360,
-    flipH: raw.flipH === true,
-    flipV: raw.flipV === true,
-    fill: colour(raw.fill, '#4472c4'),
-    fillKind: oneOf(raw.fillKind, SHAPE_FILL_KINDS, lineLike || kind === 'icon' ? 'none' : 'solid'),
-    gradientTo: colour(raw.gradientTo, '#2f5597'),
-    outline: colour(raw.outline, kind === 'icon' ? '#262626' : '#2f5597'),
-    outlineWidthPt: clamp(raw.outlineWidthPt, 0, 12, kind === 'icon' ? 2 : 1),
-    outlineDash: oneOf(raw.outlineDash, SHAPE_OUTLINE_DASHES, 'solid'),
-    arrowStart: raw.arrowStart === true || shapeId === 'double-arrow',
-    arrowEnd: raw.arrowEnd === true || shapeId === 'arrow' || shapeId === 'double-arrow',
-    effect: oneOf(raw.effect, SHAPE_EFFECTS, 'none'),
-    styleId: SHAPE_STYLES.some((style) => style.id === raw.styleId) ? String(raw.styleId) : '',
-    textDirection: raw.textDirection === 'vertical' ? 'vertical' : 'horizontal',
-    textAlign: oneOf(raw.textAlign, ['left', 'center', 'right'] as const, 'center'),
-    autofit: raw.autofit !== false,
-    marginCm: clamp(raw.marginCm, 0, 2, 0.25),
-    altText: String(raw.altText ?? '').slice(0, 500),
-  };
-}
-
-export function applyShapeStyle(shape: DocumentShape, styleId: string): DocumentShape {
-  const style = SHAPE_STYLES.find((entry) => entry.id === styleId);
-  if (!style) return normalizeDocumentShape({ ...shape, styleId: '' });
-  return normalizeDocumentShape({
-    ...shape,
-    styleId: style.id,
-    fill: style.fill,
-    fillKind: shape.kind === 'icon' ? 'none' : style.fillKind,
-    gradientTo: style.gradientTo,
-    outline: style.outline,
-    outlineWidthPt: style.outlineWidthPt,
-    effect: style.effect,
-  });
-}
-
-/** Change shape (or convert an icon to a shape) keeping text/format. */
-export function changeShape(shape: DocumentShape, shapeId: string): DocumentShape {
-  return normalizeDocumentShape({ ...shape, kind: 'shape', shapeId, styleId: shape.styleId });
-}
-
-function escapeXml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
-
-const DASH_ARRAYS: Record<ShapeOutlineDash, string> = {
+export const DASH_ARRAYS: Record<ShapeOutlineDash, string> = {
   solid: '',
   dash: '7 4',
   dot: '1.5 3.5',
   'dash-dot': '8 3.5 1.5 3.5',
 };
-
-function effectFilter(shape: DocumentShape, id: string): string {
-  switch (shape.effect) {
-    case 'shadow':
-      return `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="3" stdDeviation="2.5" flood-opacity="0.35"/></filter>`;
-    case 'glow':
-      return `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="${shape.fill}" flood-opacity="0.8"/></filter>`;
-    case 'soft-edge':
-      return `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>`;
-    case 'bevel':
-      return `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.5" dy="1.5" stdDeviation="0.8" flood-opacity="0.45"/><feDropShadow dx="-1.5" dy="-1.5" stdDeviation="0.8" flood-color="#ffffff" flood-opacity="0.7"/></filter>`;
-    default:
-      return '';
-  }
-}
-
-function wrappedLines(text: string, widthCm: number, marginCm: number): string[] {
-  const chars = Math.max(4, Math.floor(((widthCm - marginCm * 2) * 10) / 3.4));
-  const lines: string[] = [];
-  for (const paragraph of text.split('\n')) {
-    let line = '';
-    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      if (line && line.length + word.length + 1 > chars) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = line ? `${line} ${word}` : word;
-      }
-    }
-    lines.push(line);
-  }
-  return lines.slice(0, 12);
-}
-
-/**
- * Deterministic SVG for a shape/icon. Shapes use a 100x100 unit box
- * stretched to width/height (real geometry); icons keep their 24x24
- * aspect. Text is centred (or aligned) inside the margin box.
- */
-export function shapeSvg(input: DocumentShape): string {
-  const shape = normalizeDocumentShape(input);
-  const uid = `${shape.kind}-${shape.shapeId}`.replace(/[^a-z0-9-]/gi, '');
-  const gradientId = `grad-${uid}`;
-  const filterId = `fx-${uid}`;
-  const markerId = `arrow-${uid}`;
-  const fill =
-    shape.fillKind === 'none'
-      ? 'none'
-      : shape.fillKind === 'gradient'
-        ? `url(#${gradientId})`
-        : shape.fill;
-  const dash = DASH_ARRAYS[shape.outlineDash];
-  const strokeWidth = shape.kind === 'icon' ? shape.outlineWidthPt : shape.outlineWidthPt * 0.9;
-  const common =
-    `fill="${fill}" fill-rule="evenodd" stroke="${shape.outline}" ` +
-    `stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"` +
-    (dash ? ` stroke-dasharray="${dash}"` : '') +
-    (shape.arrowStart ? ` marker-start="url(#${markerId})"` : '') +
-    (shape.arrowEnd ? ` marker-end="url(#${markerId})"` : '');
-  const defs = [
-    shape.fillKind === 'gradient'
-      ? `<linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shape.fill}"/><stop offset="1" stop-color="${shape.gradientTo}"/></linearGradient>`
-      : '',
-    effectFilter(shape, filterId),
-    shape.arrowStart || shape.arrowEnd
-      ? `<marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="${shape.outline}"/></marker>`
-      : '',
-  ].join('');
-  const filterAttr = effectFilter(shape, filterId) ? ` filter="url(#${filterId})"` : '';
-
-  if (shape.kind === 'icon') {
-    const iconDef = iconDefinition(shape.shapeId);
-    return (
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" ` +
-      `aria-label="${escapeXml(shape.altText || shape.shapeId)}"><defs>${defs}</defs>` +
-      `<path d="${iconDef.path}" ${common} fill="${shape.fillKind === 'solid' ? shape.fill : 'none'}"${filterAttr}/></svg>`
-    );
-  }
-
-  const definition = shapeDefinition(shape.shapeId);
-  const lines = shape.text ? wrappedLines(shape.text, shape.widthCm, shape.marginCm) : [];
-  const fontSize = shape.autofit
-    ? Math.max(6, Math.min(15, 90 / Math.max(1, lines.length * 1.9)))
-    : 13;
-  const anchor =
-    shape.textAlign === 'left' ? 'start' : shape.textAlign === 'right' ? 'end' : 'middle';
-  const textX =
-    shape.textAlign === 'left'
-      ? (shape.marginCm / shape.widthCm) * 100
-      : shape.textAlign === 'right'
-        ? 100 - (shape.marginCm / shape.widthCm) * 100
-        : 50;
-  const firstY = 50 - ((lines.length - 1) * fontSize * 0.62) / 2;
-  const textSvg = lines.length
-    ? `<text x="${textX}" y="${firstY}" text-anchor="${anchor}" dominant-baseline="middle" ` +
-      `font-size="${fontSize}" fill="#ffffff" style="paint-order:stroke" stroke="rgba(0,0,0,0.25)" stroke-width="0.6"` +
-      (shape.textDirection === 'vertical' ? ` transform="rotate(90 50 50)"` : '') +
-      `>${lines
-        .map(
-          (line, index) =>
-            `<tspan x="${textX}" dy="${index === 0 ? 0 : fontSize * 1.24}">${escapeXml(line)}</tspan>`,
-        )
-        .join('')}</text>`
-    : '';
-  const reflection =
-    shape.effect === 'reflection'
-      ? `<use href="#shape-${uid}" transform="translate(0 196) scale(1 -0.92)" opacity="0.28"/>`
-      : '';
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" ` +
-    `aria-label="${escapeXml(shape.altText || shape.text || shape.shapeId)}"><defs>${defs}</defs>` +
-    `<path id="shape-${uid}" d="${definition.path}" ${common}${filterAttr}/>${reflection}${textSvg}</svg>`
-  );
-}
-
-/** CSS box for the node view: real cm size, rotation and flips. */
-export function shapeBoxStyle(shape: DocumentShape): string {
-  const transforms = [
-    shape.rotation ? `rotate(${shape.rotation}deg)` : '',
-    shape.flipH ? 'scaleX(-1)' : '',
-    shape.flipV ? 'scaleY(-1)' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return (
-    `width:${shape.widthCm}cm;height:${shape.heightCm}cm;max-width:100%;` +
-    (transforms ? `transform:${transforms};` : '')
-  );
-}

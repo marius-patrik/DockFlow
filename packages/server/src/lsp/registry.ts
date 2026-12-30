@@ -1,12 +1,3 @@
-/**
- * Declarative language-server registry (.agents/notes/plans/lsp.md). Entries are
- * data: adding a server is a registry row, never a new code path
- * through the host. Slice 3 ships the tier-1 breadth: command
- * candidates resolved workspace-local -> managed install -> bundled ->
- * PATH (resolve-server-command.ts), plus pinned managed-install
- * recipes (install-server.ts) that run only on explicit action.
- */
-
 export interface ServerCommandCandidate {
   /** Executable name looked up in workspace/managed/bundled/PATH. */
   bin: string;
@@ -50,6 +41,7 @@ export interface LanguageServerDefinition {
 }
 
 const EXTRACTED = '4.10.0';
+
 const extracted = {
   kind: 'npm',
   package: 'vscode-langservers-extracted',
@@ -235,14 +227,3 @@ export const LANGUAGE_SERVERS: LanguageServerDefinition[] = [
     },
   },
 ];
-
-export function languageServerById(id: string): LanguageServerDefinition | null {
-  return LANGUAGE_SERVERS.find((entry) => entry.id === id) ?? null;
-}
-
-/** Every server serving a language, best priority first. */
-export function languageServersForLanguage(languageId: string): LanguageServerDefinition[] {
-  return LANGUAGE_SERVERS.filter((entry) => entry.languages.includes(languageId)).sort(
-    (a, b) => a.priority - b.priority,
-  );
-}

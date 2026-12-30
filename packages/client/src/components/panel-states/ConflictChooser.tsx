@@ -27,12 +27,14 @@ export function ConflictChooser(props: {
       at: props.mineAt,
       action: t('panelStates.conflictKeepMine', { defaultValue: 'Keep mine' }),
     },
+    {
       choice: 'theirs' as const,
       heading:
         props.theirsHeading ?? t('panelStates.conflictTheirs', { defaultValue: 'Other version' }),
       summary: props.theirsSummary,
       at: props.theirsAt,
       action: t('panelStates.conflictUseTheirs', { defaultValue: 'Use other version' }),
+    },
   ];
   return (
     <div data-panel-state="conflict" className="flex flex-col gap-3 p-4" role="alert">
@@ -70,7 +72,3 @@ export function ConflictChooser(props: {
     </div>
   );
 }
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell closure enabling cad components/panel extraction). Import from
- * '@dockflow/lib/components/panel-states/ConflictChooser' in new code. */
-export * from '@dockflow/lib/components/panel-states/ConflictChooser';

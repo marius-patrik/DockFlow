@@ -1,4 +1,3 @@
-/** Part 1 of 3 — split from ../workspaces.ts; entry re-exports all parts. */
 import type { BlenderEditorType } from '../scene-types';
 
 export const WORKSPACES_CATALOGUE = {

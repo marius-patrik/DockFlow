@@ -1,52 +1,48 @@
-import {
-  artboardGuides,
-  visibleArtboards,
-} from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
+import { activeArtboard } from '@dockflow/client/lib/illustrator/active-artboard';
+import { allArtboardPresets } from '@dockflow/client/lib/illustrator/all-artboard-presets';
+import { applyLayerComp } from '@dockflow/client/lib/illustrator/apply-layer-comp';
+import { arrangeNode } from '@dockflow/client/lib/illustrator/arrange-node';
+import { artboardGuides } from '@dockflow/client/lib/illustrator/artboard-guides';
+import { captureLayerComp } from '@dockflow/client/lib/illustrator/capture-layer-comp';
+import { collectInNewLayer } from '@dockflow/client/lib/illustrator/collect-in-new-layer';
+import { convertRectangleToArtboard } from '@dockflow/client/lib/illustrator/convert-rectangle-to-artboard';
+import { createArtboard } from '@dockflow/client/lib/illustrator/create-artboard';
+import { createLayer } from '@dockflow/client/lib/illustrator/create-layer';
+import { deleteArtboard } from '@dockflow/client/lib/illustrator/delete-artboard';
+import { deleteLayer } from '@dockflow/client/lib/illustrator/delete-layer';
+import { duplicateArtboard } from '@dockflow/client/lib/illustrator/duplicate-artboard';
+import { duplicateLayer } from '@dockflow/client/lib/illustrator/duplicate-layer';
+import { fitArtboardToArtwork } from '@dockflow/client/lib/illustrator/fit-artboard-to-artwork';
+import { flattenArtwork } from '@dockflow/client/lib/illustrator/flatten-artwork';
+import { groupNodes } from '@dockflow/client/lib/illustrator/group-nodes';
+import { isolateLayerVisibility } from '@dockflow/client/lib/illustrator/isolate-layer-visibility';
+import { layerTargetState } from '@dockflow/client/lib/illustrator/layer-target-state';
+import { layerTree } from '@dockflow/client/lib/illustrator/layer-tree';
+import { lockAllAbove } from '@dockflow/client/lib/illustrator/lock-all-above';
+import { lockOtherLayers } from '@dockflow/client/lib/illustrator/lock-other-layers';
+import { mergeLayers } from '@dockflow/client/lib/illustrator/merge-layers';
 import {
   normalizeDocument,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  activeArtboard,
-  allArtboardPresets,
-  applyLayerComp,
-  arrangeNode,
-  captureLayerComp,
-  collectInNewLayer,
-  convertRectangleToArtboard,
-  createArtboard,
-  createLayer,
-  deleteArtboard,
-  deleteLayer,
-  duplicateArtboard,
-  duplicateLayer,
-  fitArtboardToArtwork,
-  flattenArtwork,
-  groupNodes,
-  isolateLayerVisibility,
-  layerTargetState,
-  layerTree,
-  lockAllAbove,
-  lockOtherLayers,
-  mergeLayers,
-  moveArtboard,
-  navigateArtboard,
-  parseArtboardRange,
-  pasteNodes,
-  pasteOnAllArtboards,
-  rearrangeArtboards,
-  releaseArtboardsToRectangles,
-  releaseToLayers,
-  reorderArtboard,
-  searchLayers,
-  sendToLayer,
-  ungroupNode,
-  updateArtboard,
-  updateLayer,
-} from '@dockflow/plugin-vector/functions/illustrator/structure';
+} from '@dockflow/client/lib/illustrator/model';
+import { moveArtboard } from '@dockflow/client/lib/illustrator/move-artboard';
+import { navigateArtboard } from '@dockflow/client/lib/illustrator/navigate-artboard';
+import { parseArtboardRange } from '@dockflow/client/lib/illustrator/parse-artboard-range';
+import { pasteNodes } from '@dockflow/client/lib/illustrator/paste-nodes';
+import { pasteOnAllArtboards } from '@dockflow/client/lib/illustrator/paste-on-all-artboards';
+import { rearrangeArtboards } from '@dockflow/client/lib/illustrator/rearrange-artboards';
+import { releaseArtboardsToRectangles } from '@dockflow/client/lib/illustrator/release-artboards-to-rectangles';
+import { releaseToLayers } from '@dockflow/client/lib/illustrator/release-to-layers';
+import { reorderArtboard } from '@dockflow/client/lib/illustrator/reorder-artboard';
+import { searchLayers } from '@dockflow/client/lib/illustrator/search-layers';
+import { sendToLayer } from '@dockflow/client/lib/illustrator/send-to-layer';
+import { ungroupNode } from '@dockflow/client/lib/illustrator/ungroup-node';
+import { updateArtboard } from '@dockflow/client/lib/illustrator/update-artboard';
+import { updateLayer } from '@dockflow/client/lib/illustrator/update-layer';
+import { visibleArtboards } from '@dockflow/client/lib/illustrator/visible-artboards';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

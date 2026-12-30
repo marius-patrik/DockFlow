@@ -6,6 +6,13 @@ import { themeColorHex } from '@dockflow/lib/theme';
 import { diagramExportBackground } from '@dockflow/plugin-diagram/functions/diagram/diagram-export-background';
 import { svgWithBackground } from '@dockflow/plugin-diagram/functions/diagram/svg-with-background';
 import type { RefObject } from 'react';
+import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { writeClipboardText } from '@/lib/clipboard';
+import { diagramExportBackground } from '@/lib/diagram/diagram-export-background';
+import { svgWithBackground } from '@/lib/diagram/svg-with-background';
+import { themeColorHex } from '@/lib/theme-color-hex';
+import { useSetting } from '@/lib/use-setting';
 import type { DiagramItem } from './diagram-item';
 
 /** SVG/PNG export + copy-code for the current diagram. Export renders

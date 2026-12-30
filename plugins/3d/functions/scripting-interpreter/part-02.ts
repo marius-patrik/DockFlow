@@ -1,13 +1,11 @@
-/** Part 2 of 4 — split from ../scripting-interpreter.ts; entry re-exports all parts. */
-import type { Expression, ScriptBuiltin, ScriptRuntimeValue, Statement, Token } from './part-01';
 import {
-  isScriptBuiltin,
-  isScriptClass,
-  isScriptClosure,
+  type Expression,
   ScriptError,
-  ScriptFacade,
-  tokenize,
-} from './part-01';
+  type ScriptRuntimeValue,
+  type Statement,
+  type Token,
+} from './script-types';
+import { tokenize } from './tokenize';
 
 export class Parser {
   private pos = 0;
@@ -522,91 +520,10 @@ export interface ScriptLimits {
 export class ReturnSignal {
   constructor(readonly value: ScriptRuntimeValue) {}
 }
+
 export class BreakSignal {}
+
 export class ContinueSignal {}
-
-export function scriptRepr(value: ScriptRuntimeValue): string {
-  if (value === null) return 'None';
-  if (typeof value === 'boolean') return value ? 'True' : 'False';
-  if (typeof value === 'string') return `'${value}'`;
-  if (typeof value === 'number') return String(value);
-  if (value instanceof ScriptFacade) return `<${value.label}>`;
-  if (Array.isArray(value)) return `[${value.map(scriptRepr).join(', ')}]`;
-  if (isScriptBuiltin(value)) return '<built-in function>';
-  if (isScriptClosure(value)) return `<function ${value.__closure.name}>`;
-  if (isScriptClass(value)) return `<class ${value.__class.name}>`;
-  const entries = Object.entries(value).map(([k, v]) => `${scriptRepr(k)}: ${scriptRepr(v)}`);
-  return `{${entries.join(', ')}}`;
-}
-
-export function scriptStr(value: ScriptRuntimeValue): string {
-  return typeof value === 'string' ? value : scriptRepr(value);
-}
-
-export function truthy(value: ScriptRuntimeValue): boolean {
-  if (value === null || value === false || value === 0 || value === '') return false;
-  if (Array.isArray(value)) return value.length > 0;
-  if (typeof value === 'object' && !(value instanceof ScriptFacade))
-    return Object.keys(value).length > 0;
-  return true;
-}
-
-export function deepEqual(a: ScriptRuntimeValue, b: ScriptRuntimeValue): boolean {
-  if (a === b) return true;
-  if (Array.isArray(a) && Array.isArray(b))
-    return (
-      a.length === b.length && a.every((item, i) => deepEqual(item, b[i] as ScriptRuntimeValue))
-    );
-  if (
-    a &&
-    b &&
-    typeof a === 'object' &&
-    typeof b === 'object' &&
-    !(a instanceof ScriptFacade) &&
-    !(b instanceof ScriptFacade) &&
-    !Array.isArray(a) &&
-    !Array.isArray(b)
-  ) {
-    const aKeys = Object.keys(a);
-    return (
-      aKeys.length === Object.keys(b).length &&
-      aKeys.every((key) =>
-        deepEqual(
-          (a as Record<string, ScriptRuntimeValue>)[key] as ScriptRuntimeValue,
-          (b as Record<string, ScriptRuntimeValue>)[key] as ScriptRuntimeValue,
-        ),
-      )
-    );
-  }
-  return false;
-}
-
-export function asNumber(value: ScriptRuntimeValue, line: number): number {
-  if (typeof value === 'number') return value;
-  if (typeof value === 'boolean') return value ? 1 : 0;
-  throw new ScriptError(`expected a number, got ${scriptRepr(value)}`, line);
-}
-
-export function isRecord(
-  value: ScriptRuntimeValue,
-): value is { [key: string]: ScriptRuntimeValue } {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    !(value instanceof ScriptFacade) &&
-    !isScriptBuiltin(value) &&
-    !isScriptClosure(value) &&
-    !isScriptClass(value)
-  );
-}
-
-export const builtin = (
-  fn: (
-    args: ScriptRuntimeValue[],
-    kwargs: Record<string, ScriptRuntimeValue>,
-  ) => ScriptRuntimeValue,
-): ScriptBuiltin => ({ __builtin: fn });
 
 export interface ScriptRunResult {
   output: string[];

@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  crossfadeInFactor,
-  crossfadeOutFactor,
-  deleteCustomEqPreset,
-  effectiveStreamQuality,
-  filterExplicit,
-  isMeteredConnection,
-  lyricsSourcePlan,
-  moveSection,
-  musicStreamUrl,
-  nextScanAt,
-  normaliseSections,
-  normaliseSourcePriority,
-  orderHomeSections,
-  parseCustomEqPresets,
-  pickAutoTagCandidate,
-  resolveMusicSettings,
-  saveCustomEqPreset,
-  storageWithinLimit,
-  toggleSection,
-  visualizerModeForDefault,
-} from '../../../packages/client/src/lib/music-settings';
+import { crossfadeInFactor } from '../../../packages/client/src/lib/crossfade-in-factor';
+import { crossfadeOutFactor } from '../../../packages/client/src/lib/crossfade-out-factor';
+import { deleteCustomEqPreset } from '../../../packages/client/src/lib/delete-custom-eq-preset';
+import { effectiveStreamQuality } from '../../../packages/client/src/lib/effective-stream-quality';
+import { filterExplicit } from '../../../packages/client/src/lib/filter-explicit';
+import { isMeteredConnection } from '../../../packages/client/src/lib/is-metered-connection';
+import { lyricsSourcePlan } from '../../../packages/client/src/lib/lyrics-source-plan';
+import { moveSection } from '../../../packages/client/src/lib/music-settings-move-section';
+import { musicStreamUrl } from '../../../packages/client/src/lib/music-stream-url';
+import { nextScanAt } from '../../../packages/client/src/lib/next-scan-at';
+import { normaliseSections } from '../../../packages/client/src/lib/normalise-sections';
+import { normaliseSourcePriority } from '../../../packages/client/src/lib/normalise-source-priority';
+import { orderHomeSections } from '../../../packages/client/src/lib/order-home-sections';
+import { parseCustomEqPresets } from '../../../packages/client/src/lib/parse-custom-eq-presets';
+import { pickAutoTagCandidate } from '../../../packages/client/src/lib/pick-auto-tag-candidate';
+import { resolveMusicSettings } from '../../../packages/client/src/lib/resolve-music-settings';
+import { saveCustomEqPreset } from '../../../packages/client/src/lib/save-custom-eq-preset';
+import { storageWithinLimit } from '../../../packages/client/src/lib/storage-within-limit';
+import { toggleSection } from '../../../packages/client/src/lib/toggle-section';
+import { visualizerModeForDefault } from '../../../packages/client/src/lib/visualizer-mode-for-default';
 
 describe('resolveMusicSettings', () => {
   test('defaults reproduce stock behaviour', () => {

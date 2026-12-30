@@ -1,5 +1,5 @@
 import type * as monaco from 'monaco-editor';
-import { themeColorHex } from '@/lib/theme';
+import { themeColorHex } from '@/lib/theme-color-hex';
 
 /** Syntax token rules from --editor-* syntax variables (theme stack). */
 export function buildMonacoTokenRules(editorForeground: string): monaco.editor.ITokenThemeRule[] {

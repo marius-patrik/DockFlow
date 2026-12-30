@@ -4,6 +4,7 @@ export interface ScriptBuiltin {
     kwargs: Record<string, ScriptRuntimeValue>,
   ) => ScriptRuntimeValue;
 }
+
 export interface ScriptClosure {
   __closure: {
     params: string[];
@@ -13,6 +14,7 @@ export interface ScriptClosure {
     name: string;
   };
 }
+
 export interface ScriptClass {
   __class: { name: string; members: Record<string, ScriptRuntimeValue> };
 }
@@ -56,16 +58,6 @@ export type ScriptRuntimeValue =
   | ScriptClass
   | ScriptFacade;
 
-export function isScriptBuiltin(value: ScriptRuntimeValue): value is ScriptBuiltin {
-  return typeof value === 'object' && value !== null && '__builtin' in value;
-}
-export function isScriptClosure(value: ScriptRuntimeValue): value is ScriptClosure {
-  return typeof value === 'object' && value !== null && '__closure' in value;
-}
-export function isScriptClass(value: ScriptRuntimeValue): value is ScriptClass {
-  return typeof value === 'object' && value !== null && '__class' in value;
-}
-
 export class ScriptError extends Error {
   constructor(
     message: string,
@@ -96,34 +88,6 @@ export interface Token {
   kind: 'name' | 'number' | 'string' | 'fstring' | 'op' | 'newline' | 'indent' | 'dedent' | 'eof';
   text: string;
   line: number;
-}
-
-export function stripComment(line: string): string {
-  let quote = '';
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i] as string;
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = '';
-    } else if (ch === '"' || ch === "'") quote = ch;
-    else if (ch === '#') return line.slice(0, i);
-  }
-  return line;
-}
-
-export function bracketDepth(line: string): number {
-  let depth = 0;
-  let quote = '';
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i] as string;
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = '';
-    } else if (ch === '"' || ch === "'") quote = ch;
-    else if ('([{'.includes(ch)) depth++;
-    else if (')]}'.includes(ch)) depth--;
-  }
-  return depth;
 }
 
 export const OPERATORS = [
@@ -160,98 +124,6 @@ export const OPERATORS = [
   ';',
   '@',
 ];
-
-export function tokenizeLine(text: string, line: number, out: Token[]): void {
-  let i = 0;
-  while (i < text.length) {
-    const ch = text[i] as string;
-    if (ch === ' ' || ch === '\t' || ch === '\r') {
-      i++;
-      continue;
-    }
-    const rest = text.slice(i);
-    const fstring = /^f(["'])/.exec(rest);
-    if (fstring || ch === '"' || ch === "'") {
-      const quote = (fstring ? fstring[1] : ch) as string;
-      const start = i + (fstring ? 2 : 1);
-      let j = start;
-      let value = '';
-      while (j < text.length && text[j] !== quote) {
-        if (text[j] === '\\' && j + 1 < text.length) {
-          const esc = text[j + 1] as string;
-          value += esc === 'n' ? '\n' : esc === 't' ? '\t' : esc;
-          j += 2;
-        } else {
-          value += text[j];
-          j++;
-        }
-      }
-      if (j >= text.length) throw new ScriptError('unterminated string', line);
-      out.push({ kind: fstring ? 'fstring' : 'string', text: value, line });
-      i = j + 1;
-      continue;
-    }
-    const number = /^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(rest);
-    if (number) {
-      out.push({ kind: 'number', text: number[0], line });
-      i += number[0].length;
-      continue;
-    }
-    const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
-    if (name) {
-      out.push({ kind: 'name', text: name[0], line });
-      i += name[0].length;
-      continue;
-    }
-    const op = OPERATORS.find((candidate) => rest.startsWith(candidate));
-    if (!op) throw new ScriptError(`unexpected character ${ch}`, line);
-    out.push({ kind: 'op', text: op, line });
-    i += op.length;
-  }
-}
-
-export function tokenize(source: string): Token[] {
-  const out: Token[] = [];
-  const indents = [0];
-  const rawLines = source.split('\n');
-  let pending = '';
-  let pendingLine = 1;
-  let pendingIndent = 0;
-  const flush = () => {
-    if (!pending.trim()) return;
-    const indent = pendingIndent;
-    if (indent > (indents[indents.length - 1] as number)) {
-      indents.push(indent);
-      out.push({ kind: 'indent', text: '', line: pendingLine });
-    } else {
-      while (indent < (indents[indents.length - 1] as number)) {
-        indents.pop();
-        out.push({ kind: 'dedent', text: '', line: pendingLine });
-      }
-    }
-    tokenizeLine(pending, pendingLine, out);
-    out.push({ kind: 'newline', text: '', line: pendingLine });
-    pending = '';
-  };
-  rawLines.forEach((raw, index) => {
-    const stripped = stripComment(raw);
-    if (!pending && !stripped.trim()) return;
-    if (!pending) {
-      pendingLine = index + 1;
-      pendingIndent = /^[ ]*/.exec(stripped.replace(/\t/g, '    '))?.[0].length ?? 0;
-    }
-    pending += (pending ? ' ' : '') + stripped.trim();
-    if (bracketDepth(pending) <= 0 && !pending.endsWith('\\')) flush();
-    else pending = pending.replace(/\\$/, '');
-  });
-  flush();
-  while (indents.length > 1) {
-    indents.pop();
-    out.push({ kind: 'dedent', text: '', line: rawLines.length });
-  }
-  out.push({ kind: 'eof', text: '', line: rawLines.length });
-  return out;
-}
 
 export type Expression =
   | { kind: 'literal'; value: ScriptRuntimeValue; line: number }

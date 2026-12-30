@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  deriveTailnetProxy,
-  isLocalHost,
-  parseSeedE2eArgs,
-  probeCurlArgs,
-} from '../../scripts/serving-host';
+import { deriveTailnetProxy } from '../../scripts/derive-tailnet-proxy';
+import { isLocalHost } from '../../scripts/is-local-host';
+import { parseSeedE2eArgs } from '../../scripts/parse-seed-e2e-args';
+import { probeCurlArgs } from '../../scripts/probe-curl-args';
 
 describe('deriveTailnetProxy', () => {
   test('explicit DOCKFLOW_TAILNET_PROXY wins and gains a scheme', () => {

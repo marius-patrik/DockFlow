@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildViewActions } from '../../../packages/client/src/components/context-menu/scoped-action-lists';
+import { buildViewActions } from '../../../packages/client/src/components/context-menu/build-view-actions';
 import { featureReachabilityOrphans } from '../../../packages/client/src/lib/feature-reachability/feature-reachability-orphans';
 import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 import { panelSearchAliases } from '../../../packages/client/src/lib/palette/panel-search-aliases';
@@ -62,8 +62,8 @@ describe('feature reachability (UX §2)', () => {
       }),
     );
     expect(featureReachabilityOrphans(entries)).toEqual([]);
-    expect(entries.length).toBe(475);
-    expect(new Set(entries.map((entry) => entry.id)).size).toBe(475);
+    expect(entries.length).toBe(472);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(472);
   });
 
   test('setting reset explains itself when already at the default', () => {

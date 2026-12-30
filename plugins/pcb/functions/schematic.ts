@@ -5,6 +5,19 @@
  * are KiCad millimetres, Y down on the sheet.
  */
 
+export { compileNets } from './schematic/compile-nets';
+/** Split into declaration parts under ./schematic/ so no single file is a god-file. */
+export { defaultErcSettings } from './schematic/default-erc-settings';
+export { duplicateReferences } from './schematic/duplicate-references';
+export { emptySchematic } from './schematic/empty-schematic';
+export type { ErcMarker } from './schematic/erc-marker';
+export { expandBusMembers } from './schematic/expand-bus-members';
+export { isBusName } from './schematic/is-bus-name';
+export { newUuid } from './schematic/new-uuid';
+export { nextReference } from './schematic/next-reference';
+export { parseSchematic } from './schematic/parse-schematic';
+export { placedPins } from './schematic/placed-pins';
+export { runErc } from './schematic/run-erc';
 export type {
   ErcSettings,
   LabelShape,
@@ -16,24 +29,7 @@ export type {
   SheetPin,
   SymbolField,
   Wire,
-} from './schematic/part-01';
-/** Split into declaration parts under ./schematic/ so no single file is a god-file. */
-export {
-  defaultErcSettings,
-  emptySchematic,
-  expandBusMembers,
-  isBusName,
-  newUuid,
-  parseSchematic,
-  placedPins,
-  symbolDefFor,
-} from './schematic/part-01';
-export type { ErcMarker } from './schematic/part-02';
-export {
-  compileNets,
-  duplicateReferences,
-  nextReference,
-  runErc,
-  serializeSchematic,
-} from './schematic/part-02';
+} from './schematic/schematic-types';
+export { serializeSchematic } from './schematic/serialize-schematic';
+export { symbolDefFor } from './schematic/symbol-def-for';
 export type { SchematicGraphic } from './schematic-graphics';

@@ -1,33 +1,32 @@
-/** Part 2 of 2 — split from ../baking.ts; entry re-exports all parts. */
-import { linearToSrgb, samplePaintChannel } from '../images';
-import { hexToLinear, normalizeMaterials } from '../materials';
+import { evaluateShaderTree } from '../evaluate-shader-tree';
+import { hexToLinear } from '../hex-to-linear';
+import { linearToSrgb } from '../linear-to-srgb';
+import { normalizeMaterials } from '../normalize-materials';
+import { samplePaintChannel } from '../sample-paint-channel';
 import type { BlenderSceneDocument, Vec2, Vec3 } from '../scene-types';
-import { evaluateShaderTree } from '../shader-evaluate';
 import { normalizeUvData, unwrapMesh } from '../uv-unwrap';
-import type { BakeResult, BakeTypeInfo, ShadePoint, WorldMesh } from './part-01';
-import {
-  add,
-  BAKE_TYPE_CATALOGUE,
-  buildBvh,
-  clamp01,
-  cross,
-  dot,
-  environmentSampler,
-  length,
-  materialForFace,
-  mix3,
-  mul3,
-  normalize3,
-  normalizeBakeSettings,
-  objectMesh,
-  occluded,
-  rotateEuler,
-  scale3,
-  sceneLights,
-  sceneTriangles,
-  sub,
-  worldMesh,
-} from './part-01';
+import { add } from './add';
+import type { BakeResult, BakeTypeInfo, ShadePoint, WorldMesh } from './baking-types';
+import { BAKE_TYPE_CATALOGUE } from './baking-types';
+import { buildBvh } from './build-bvh';
+import { clamp01 } from './clamp01';
+import { cross } from './cross';
+import { dot } from './dot';
+import { environmentSampler } from './environment-sampler';
+import { length } from './length';
+import { materialForFace } from './material-for-face';
+import { mix3 } from './mix3';
+import { mul3 } from './mul3';
+import { normalizeBakeSettings } from './normalize-bake-settings';
+import { normalize3 } from './normalize3';
+import { objectMesh } from './object-mesh';
+import { occluded } from './occluded';
+import { rotateEuler } from './rotate-euler';
+import { scale3 } from './scale3';
+import { sceneLights } from './scene-lights';
+import { sceneTriangles } from './scene-triangles';
+import { sub } from './sub';
+import { worldMesh } from './world-mesh';
 
 /** Bake one object into an RGBA byte grid (top row first). */
 export function bakeObject(

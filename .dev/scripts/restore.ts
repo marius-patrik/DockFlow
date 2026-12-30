@@ -13,15 +13,13 @@
  * and restoring onto the database the backup was taken from
  * (--allow-same-target overrides that one guard for in-place restores).
  */
-import {
-  BackupError,
-  describeTarget,
-  executeRestore,
-  parseDbUrl,
-  parseFlags,
-  planRestore,
-  targetFingerprint,
-} from './backup-core';
+import { BackupError } from './backup-core';
+import { describeTarget } from './describe-target';
+import { executeRestore } from './execute-restore';
+import { parseDbUrl } from './parse-db-url';
+import { parseFlags } from './parse-flags';
+import { planRestore } from './plan-restore';
+import { targetFingerprint } from './target-fingerprint';
 
 function main(): void {
   const flags = parseFlags(process.argv.slice(2), {

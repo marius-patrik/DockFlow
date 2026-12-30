@@ -1,0 +1,11 @@
+import { listCellStyles } from './list-cell-styles';
+import type { SheetWorkbook } from './sheet-model';
+
+export function uniquifiedName(workbook: SheetWorkbook, base: string): string {
+  const taken = new Set(listCellStyles(workbook).map((s) => s.name.toLowerCase()));
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let i = 2; ; i++) {
+    const candidate = `${base} ${i}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+}

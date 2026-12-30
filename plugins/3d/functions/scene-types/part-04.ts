@@ -1,11 +1,9 @@
-/** Part 4 of 4 — split from ../scene-types.ts; entry re-exports all parts. */
 import type {
-  BlenderImage,
-  BlenderMaterial,
-  BlenderNodeGroup,
-  BlenderTransform,
-  BlenderWorld,
-} from './part-01';
+  BlenderAnimationData,
+  BlenderGreasePencil,
+  BlenderRenderSettings,
+  BlenderSequencerStrip,
+} from './animation-types';
 import type {
   BlenderArmature,
   BlenderAsset,
@@ -13,13 +11,8 @@ import type {
   BlenderObject,
   BlenderParticleSystem,
   BlenderPhysicsWorld,
-} from './part-02';
-import type {
-  BlenderAnimationData,
-  BlenderGreasePencil,
-  BlenderRenderSettings,
-  BlenderSequencerStrip,
-} from './part-03';
+} from './geometry-types';
+import type { BlenderImage, BlenderMaterial, BlenderNodeGroup, BlenderWorld } from './object-types';
 
 export interface BlenderSequencer {
   fps: number;
@@ -46,6 +39,7 @@ export interface BlenderSequencer {
 /** Motion Tracking & Masking (slice 35, §17). Engine in tracking.ts. */
 export type BlenderMotionModel =
   'translation' | 'translationRotation' | 'translationScale' | 'affine' | 'perspective';
+
 export interface BlenderTrackMarker {
   frame: number;
   x: number;
@@ -53,6 +47,7 @@ export interface BlenderTrackMarker {
   keyframed: boolean;
   error: number;
 }
+
 export interface BlenderTrack {
   id: string;
   name: string;
@@ -68,6 +63,7 @@ export interface BlenderTrack {
   parentObject: string;
   selected: boolean;
 }
+
 export interface BlenderMaskPoint {
   x: number;
   y: number;
@@ -75,6 +71,7 @@ export interface BlenderMaskPoint {
   featherY: number;
   parentTrackId: string;
 }
+
 export interface BlenderMaskLayer {
   id: string;
   name: string;
@@ -84,6 +81,7 @@ export interface BlenderMaskLayer {
   points: BlenderMaskPoint[];
   keyframes: { frame: number; points: BlenderMaskPoint[] }[];
 }
+
 export interface BlenderTracking {
   clip: {
     source: string;
@@ -137,6 +135,7 @@ export interface BlenderTracking {
  * Python-subset interpreter against a `bpy` facade. */
 export type BlenderScriptValue =
   string | number | boolean | null | BlenderScriptValue[] | { [key: string]: BlenderScriptValue };
+
 export interface BlenderScriptText {
   id: string;
   name: string;
@@ -145,6 +144,7 @@ export interface BlenderScriptText {
   trusted: boolean;
   registered: boolean;
 }
+
 export interface BlenderScriptProperty {
   name: string;
   type: 'float' | 'int' | 'bool' | 'string' | 'enum' | 'floatVector' | 'color';
@@ -153,6 +153,7 @@ export interface BlenderScriptProperty {
   max: number;
   items: string[];
 }
+
 export interface BlenderRegisteredClass {
   id: string;
   kind: 'operator' | 'panel' | 'menu' | 'uiList' | 'propertyGroup' | 'gizmoGroup';
@@ -164,6 +165,7 @@ export interface BlenderRegisteredClass {
   poll: string;
   sourceTextId: string;
 }
+
 export interface BlenderAddon {
   id: string;
   name: string;
@@ -175,6 +177,7 @@ export interface BlenderAddon {
   repository: string;
   preferences: Record<string, string | number | boolean>;
 }
+
 export interface BlenderScripting {
   texts: BlenderScriptText[];
   activeTextId: string;
@@ -252,10 +255,12 @@ export type BlenderEditorType =
   | 'info'
   | 'preferences'
   | 'drivers';
+
 export interface BlenderEditorRegion {
   collapsed: boolean;
   side: 'left' | 'right' | 'top' | 'bottom';
 }
+
 export interface BlenderEditorArea {
   id: string;
   type: BlenderEditorType;
@@ -271,6 +276,7 @@ export interface BlenderEditorArea {
     statusBar: BlenderEditorRegion;
   };
 }
+
 export interface BlenderWorkspace {
   id: string;
   name: string;
@@ -284,7 +290,7 @@ export interface BlenderWorkspace {
   addonFilter: string[];
   propertiesTab: string;
 }
-// Type alias, not interface: aliases carry an implicit index signature,
+
 // so this is assignable to the Record<string, unknown> workspace input.
 export type BlenderWorkspacePreferences = {
   resolutionScale: number;
@@ -311,6 +317,7 @@ export type BlenderWorkspacePreferences = {
   lights: { studioLight: string; matcap: string };
   colourManagement: { viewTransform: string; look: string; exposure: number; gamma: number };
 };
+
 export interface BlenderWorkspaces {
   workspaces: BlenderWorkspace[];
   activeWorkspaceId: string;
@@ -343,6 +350,7 @@ export interface BlenderWorkspaces {
 /** Keyboard, mouse & input (slice 38, §20). Engine in input.ts;
  * mutated server-side, persisted in the document. */
 export type BlenderKeymapPreset = 'blender' | 'industryCompatible';
+
 export interface BlenderKeyBinding {
   id: string;
   operator: string;
@@ -354,6 +362,7 @@ export interface BlenderKeyBinding {
   enabled: boolean;
   builtin: boolean;
 }
+
 export interface BlenderModalKeymap {
   operator: string;
   confirm: string;
@@ -363,6 +372,7 @@ export interface BlenderModalKeymap {
   axisZ: string;
   numericEntry: boolean;
 }
+
 // Type alias for the same Record<string, unknown> input reason as above.
 export type BlenderInputPreferences = {
   numpadEmulation: boolean;
@@ -382,6 +392,7 @@ export type BlenderInputPreferences = {
   pieOnDrag: boolean;
   shortcutOs: 'auto' | 'mac' | 'windows';
 };
+
 export interface BlenderInput {
   preset: BlenderKeymapPreset;
   bindings: BlenderKeyBinding[];
@@ -395,7 +406,9 @@ export interface BlenderInput {
 /** Performance & large scenes (slice 39, §21). Engine in
  * performance.ts; mutated server-side, persisted in the document. */
 export type BlenderPerfJobKind = 'simulation' | 'render' | 'bake';
+
 export type BlenderPerfJobStatus = 'queued' | 'running' | 'paused' | 'cancelled' | 'done';
+
 export interface BlenderPerfJob {
   id: string;
   kind: BlenderPerfJobKind;
@@ -408,6 +421,7 @@ export interface BlenderPerfJob {
   resumable: boolean;
   createdAt: number;
 }
+
 export interface BlenderPerfUndoStep {
   id: string;
   label: string;
@@ -417,6 +431,7 @@ export interface BlenderPerfUndoStep {
   snapshotBytes: number;
   at: number;
 }
+
 export interface BlenderPerfPresence {
   actorId: string;
   name: string;
@@ -425,6 +440,7 @@ export interface BlenderPerfPresence {
   activeObjectId: string;
   lastSeenAt: number;
 }
+
 export interface BlenderPerformance {
   frameBudget: { targetFps: number; referenceTriangles: number };
   simplify: {
@@ -514,92 +530,4 @@ export interface BlenderSceneDocument {
   input?: BlenderInput | undefined;
   /** Performance & large scenes (slice 39, §21); absent on older scenes. */
   performance?: BlenderPerformance | undefined;
-}
-
-export const identityTransform = (): BlenderTransform => ({
-  position: [0, 0, 0],
-  rotation: [0, 0, 0],
-  scale: [1, 1, 1],
-});
-
-export function defaultSceneDocument(): BlenderSceneDocument {
-  return {
-    schemaVersion: 1,
-    assets: {},
-    worlds: [
-      {
-        id: 'world',
-        name: 'World',
-        fakeUser: false,
-        useNodes: true,
-        color: [0.05, 0.05, 0.05],
-        strength: 1,
-        mist: { use: false, start: 5, depth: 25, height: 0, falloff: 'quadratic' },
-      },
-    ],
-    activeWorldId: 'world',
-    objects: [
-      {
-        id: 'cube',
-        name: 'Cube',
-        kind: 'primitive',
-        primitive: 'cube',
-        transform: { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        color: '#8a8f98',
-        visible: true,
-      },
-      {
-        id: 'camera',
-        name: 'Camera',
-        kind: 'camera',
-        transform: { position: [7, 5, 7], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        camera: {
-          type: 'perspective',
-          focalLength: 50,
-          sensorWidth: 36,
-          sensorHeight: 24,
-          sensorFit: 'horizontal',
-          shiftX: 0,
-          shiftY: 0,
-          clipStart: 0.1,
-          clipEnd: 100,
-          orthoScale: 6,
-          useDepthOfField: false,
-          focusDistance: 10,
-          fStop: 2.8,
-          apertureBlades: 0,
-          apertureRotation: 0,
-          apertureRatio: 1,
-          passepartoutAlpha: 0.5,
-          showSafeAreas: false,
-          backgroundImages: [],
-        },
-        color: '#ffffff',
-        visible: true,
-      },
-      {
-        id: 'light',
-        name: 'Light',
-        kind: 'light',
-        transform: { position: [4, 6, 2], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        light: {
-          type: 'point',
-          energy: 1000,
-          color: '#ffffff',
-          radius: 0.1,
-          shape: 'square',
-          sizeY: 1,
-          spotSize: Math.PI / 3,
-          spotBlend: 0.15,
-          shadow: true,
-          shadowRadius: 1,
-          useCustomDistance: false,
-          cutoffDistance: 0,
-          specularFactor: 1,
-        },
-        color: '#ffffff',
-        visible: true,
-      },
-    ],
-  };
 }

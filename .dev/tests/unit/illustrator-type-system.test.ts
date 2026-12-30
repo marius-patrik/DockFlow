@@ -1,39 +1,37 @@
 import { describe, expect, test } from 'bun:test';
+import { bindTextVariables } from '../../../packages/client/src/lib/illustrator/bind-text-variables';
+import { composeParagraph } from '../../../packages/client/src/lib/illustrator/compose-paragraph';
+import { defaultHyphenationOptions } from '../../../packages/client/src/lib/illustrator/default-hyphenation-options';
+import { defaultJustificationOptions } from '../../../packages/client/src/lib/illustrator/default-justification-options';
+import { defaultKeepOptions } from '../../../packages/client/src/lib/illustrator/default-keep-options';
+import { defaultTypeAreaOptions } from '../../../packages/client/src/lib/illustrator/default-type-area-options';
+import { expandTabs } from '../../../packages/client/src/lib/illustrator/expand-tabs';
+import { findFontNodes } from '../../../packages/client/src/lib/illustrator/find-font-nodes';
+import { firstBaselineOffset } from '../../../packages/client/src/lib/illustrator/first-baseline-offset';
+import { fitHeadlineSize } from '../../../packages/client/src/lib/illustrator/fit-headline-size';
+import { fontStatus } from '../../../packages/client/src/lib/illustrator/font-status';
+import { justificationStretch } from '../../../packages/client/src/lib/illustrator/justification-stretch';
+import { keepPushCount } from '../../../packages/client/src/lib/illustrator/keep-push-count';
+import { layoutAreaInPath } from '../../../packages/client/src/lib/illustrator/layout-area-in-path';
 import {
   createDocument,
   type Subpath,
   type TextNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  bindTextVariables,
-  composeParagraph,
-  defaultHyphenationOptions,
-  defaultJustificationOptions,
-  defaultKeepOptions,
-  defaultTypeAreaOptions,
-  expandTabs,
-  findFontNodes,
-  firstBaselineOffset,
-  fitHeadlineSize,
-  fontStatus,
-  justificationStretch,
-  keepPushCount,
-  layoutAreaInPath,
-  namedInstances,
-  nextStyleChain,
-  opticalMarginOffset,
-  redefineCharacterStyle,
-  replaceFont,
-  STYLISTIC_SETS,
-  scanlineSpans,
-  selectionRange,
-  setTouchTypeChar,
-  spellcheck,
-  threadPorts,
-  typeAreaCells,
-  verticalMetrics,
-  wrapExclusionSpans,
-} from '@dockflow/plugin-vector/functions/illustrator/type-system';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { namedInstances } from '../../../packages/client/src/lib/illustrator/named-instances';
+import { nextStyleChain } from '../../../packages/client/src/lib/illustrator/next-style-chain';
+import { opticalMarginOffset } from '../../../packages/client/src/lib/illustrator/optical-margin-offset';
+import { redefineCharacterStyle } from '../../../packages/client/src/lib/illustrator/redefine-character-style';
+import { scanlineSpans } from '../../../packages/client/src/lib/illustrator/scanline-spans';
+import { selectionRange } from '../../../packages/client/src/lib/illustrator/selection-range';
+import { setTouchTypeChar } from '../../../packages/client/src/lib/illustrator/set-touch-type-char';
+import { spellcheck } from '../../../packages/client/src/lib/illustrator/spellcheck';
+import { threadPorts } from '../../../packages/client/src/lib/illustrator/thread-ports';
+import { typeAreaCells } from '../../../packages/client/src/lib/illustrator/type-area-cells';
+import { STYLISTIC_SETS } from '../../../packages/client/src/lib/illustrator/type-system';
+import { replaceFont } from '../../../packages/client/src/lib/illustrator/type-system-replace-font';
+import { verticalMetrics } from '../../../packages/client/src/lib/illustrator/vertical-metrics';
+import { wrapExclusionSpans } from '../../../packages/client/src/lib/illustrator/wrap-exclusion-spans';
 
 const measure = (t: string) => t.length * 10;
 const rect = (x: number, y: number, w: number, h: number): Subpath[] => [

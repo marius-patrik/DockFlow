@@ -3,25 +3,6 @@ import {
   imageWheelZooms,
   resolveImageCanvasColour,
 } from '@dockflow/plugin-image/functions/image-workspace';
-  defaultPreferences as blenderDefaults,
-  blenderResolutionScale,
-  blenderShowGizmos,
-} from '@dockflow/plugin-3d/functions/workspaces';
-import {
-  cadRecoveryIntervalMs,
-  DEFAULT_CAD_PREFERENCES,
-  snapSketchPoint,
-} from '@dockflow/plugin-cad/functions/customisation';
-import {
-  imageWheelZooms,
-  resolveImageCanvasColour,
-} from '@dockflow/plugin-image/functions/image-workspace';
-import {
-  DEFAULT_PCB_PREFERENCES,
-  nearestPinSnap,
-  pcbTouchTargetMinHeightPx,
-  resolvePcbReducedMotion,
-} from '@dockflow/plugin-pcb/functions/customisation';
 import {
   loadVectorPreferences,
   nudgeDistance,
@@ -30,20 +11,21 @@ import {
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
 import {
+  defaultPreferences as blenderDefaults,
+  blenderResolutionScale,
+  blenderShowGizmos,
+} from '../../../packages/client/src/lib/blender/workspaces';
+import {
   cadRecoveryIntervalMs,
   DEFAULT_CAD_PREFERENCES,
   snapSketchPoint,
 } from '../../../packages/client/src/lib/cad/customisation';
+import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,
   pcbTouchTargetMinHeightPx,
   resolvePcbReducedMotion,
 } from '../../../packages/client/src/lib/kicad/customisation';
-  imageWheelZooms,
-  resolveImageCanvasColour,
-} from '../../../packages/client/src/lib/image-workspace';
-} from '@dockflow/plugin-vector/functions/preferences';
-import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/workspace';
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

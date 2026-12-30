@@ -43,10 +43,11 @@ import {
 } from '@dockflow/plugin-image/functions/image-metadata';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { compositeRaw, type ImageDocument } from './image-core';
 import { queueBackgroundTask } from './image-engine';
 import { documentFileInfo } from './image-metadata';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 // ------------------------------------------------------------- account state
 

@@ -1,21 +1,19 @@
+import { ACCESSIBILITY_CATALOGUE } from '@dockflow/client/lib/illustrator/accessibility';
+import { accessibilityTree } from '@dockflow/client/lib/illustrator/accessibility-tree';
+import { altTextAudit } from '@dockflow/client/lib/illustrator/alt-text-audit';
+import { announce } from '@dockflow/client/lib/illustrator/announce';
+import { commentPinList } from '@dockflow/client/lib/illustrator/comment-pin-list';
+import { contrastPresets } from '@dockflow/client/lib/illustrator/contrast-presets';
+import { editAnchor } from '@dockflow/client/lib/illustrator/edit-anchor';
+import { jumpToLetter } from '@dockflow/client/lib/illustrator/jump-to-letter';
+import { keyboardNavStops } from '@dockflow/client/lib/illustrator/keyboard-nav-stops';
+import type { Subpath } from '@dockflow/client/lib/illustrator/model';
+import { navigateStops } from '@dockflow/client/lib/illustrator/navigate-stops';
+import { nextUnresolvedPin } from '@dockflow/client/lib/illustrator/next-unresolved-pin';
+import { validateGuideColour } from '@dockflow/client/lib/illustrator/validate-guide-colour';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  ACCESSIBILITY_CATALOGUE,
-  accessibilityTree,
-  altTextAudit,
-  announce,
-  commentPinList,
-  contrastPresets,
-  editAnchor,
-  jumpToLetter,
-  keyboardNavStops,
-  navigateStops,
-  nextUnresolvedPin,
-  validateGuideColour,
-} from '@dockflow/plugin-vector/functions/illustrator/accessibility';
-import type { Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-30 procedures (parity §24 Accessibility), auto-MCP. */

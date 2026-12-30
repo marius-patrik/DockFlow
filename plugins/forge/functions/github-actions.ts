@@ -1,12 +1,11 @@
-/**
- * Pure helpers for the Actions completion slice (parity slice 19,
- * .agents/notes/requirements/github.md §7-8): starter-workflow catalogue, workflow
- * YAML summary/validation (indentation subset, no YAML dependency —
- * same approach as github-workflow-inputs), billable-minutes
- * aggregation from job durations, and release-tag comparison picks.
- * Server procedures live in packages/server/src/github-actions-extra.ts; the
- * client only renders what these return.
- */
+const starter = (
+  id: string,
+  name: string,
+  description: string,
+  category: string,
+  filename: string,
+  yaml: string,
+): StarterWorkflow => ({ id, name, description, category, filename, yaml: `${yaml.trim()}\n` });
 
 export interface StarterWorkflow {
   id: string;
@@ -16,15 +15,6 @@ export interface StarterWorkflow {
   filename: string;
   yaml: string;
 }
-
-const starter = (
-  id: string,
-  name: string,
-  description: string,
-  category: string,
-  filename: string,
-  yaml: string,
-): StarterWorkflow => ({ id, name, description, category, filename, yaml: `${yaml.trim()}\n` });
 
 /** Starter workflows offered in the Actions tab (GitHub's own set, trimmed). */
 export const STARTER_WORKFLOWS: StarterWorkflow[] = [
@@ -291,89 +281,10 @@ jobs:
   ),
 ];
 
-/** `.github/workflows/<name>.yml|yaml` with a plain filename only. */
-export function isWorkflowPath(path: string): boolean {
-  return /^\.github\/workflows\/[A-Za-z0-9_.-]+\.ya?ml$/.test(path.trim());
-}
-
 export interface WorkflowSummary {
   name: string | null;
   triggers: string[];
   jobs: string[];
-}
-
-const unquote = (value: string): string => {
-  const trimmed = value.trim();
-  if (
-    (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
-    (trimmed.startsWith('"') && trimmed.endsWith('"'))
-  )
-    return trimmed.slice(1, -1);
-  return trimmed;
-};
-
-/**
- * Name, trigger events and job ids from workflow YAML (top-level keys
- * plus the `on:` block; indentation subset, comments ignored).
- */
-export function summariseWorkflowYaml(yaml: string): WorkflowSummary {
-  const lines = yaml.split(/\r?\n/);
-  let name: string | null = null;
-  const triggers: string[] = [];
-  const jobs: string[] = [];
-  let section: 'on' | 'jobs' | null = null;
-  for (const line of lines) {
-    if (!line.trim() || line.trim().startsWith('#')) continue;
-    const indent = line.length - line.trimStart().length;
-    const trimmed = line.trim();
-    if (indent === 0) {
-      const match = trimmed.match(/^'?([A-Za-z_-]+)'?:\s*(.*)$/);
-      section = null;
-      if (!match) continue;
-      const [, key, rest = ''] = match;
-      if (key === 'name' && rest) name = unquote(rest);
-      if (key === 'on') {
-        section = 'on';
-        const inline = rest.replace(/^\[|\]$/g, '');
-        for (const event of inline.split(',')) {
-          const value = unquote(event).trim();
-          if (value && !value.startsWith('{')) triggers.push(value);
-        }
-      }
-      if (key === 'jobs') section = 'jobs';
-      continue;
-    }
-    if (indent === 2 && section) {
-      const match = trimmed.match(/^'?([A-Za-z0-9_-]+)'?:/);
-      if (!match) continue;
-      if (section === 'on' && !triggers.includes(match[1] ?? '')) triggers.push(match[1] ?? '');
-      if (section === 'jobs' && !jobs.includes(match[1] ?? '')) jobs.push(match[1] ?? '');
-    }
-  }
-  return { name, triggers, jobs };
-}
-
-/**
- * Shape validation before a workflow file is committed: the checks
- * GitHub itself rejects on (tabs, missing triggers/jobs) plus size.
- * Returns human-readable problems; empty means saveable.
- */
-export function validateWorkflowYaml(yaml: string): string[] {
-  const problems: string[] = [];
-  if (!yaml.trim()) return ['Workflow file is empty.'];
-  if (yaml.length > 256_000) problems.push('Workflow file is larger than 256 KB.');
-  if (/^\t/m.test(yaml) || /^ +\t/m.test(yaml))
-    problems.push('YAML indentation must use spaces, not tabs.');
-  const summary = summariseWorkflowYaml(yaml);
-  if (summary.triggers.length === 0)
-    problems.push('No trigger found: add an `on:` block (push, pull_request, workflow_dispatch…).');
-  if (summary.jobs.length === 0)
-    problems.push('No jobs found: add a `jobs:` block with at least one job.');
-  if (!/runs-on:/.test(yaml) && !/uses:\s*\S+\/\.github\/workflows\//.test(yaml))
-    problems.push(
-      'No `runs-on:` found: every job needs a runner (or a reusable-workflow `uses:`).',
-    );
-  return problems;
 }
 
 export type RunnerOs = 'linux' | 'windows' | 'macos' | 'self-hosted' | 'other';
@@ -386,15 +297,6 @@ export const RUNNER_MULTIPLIERS: Record<RunnerOs, number> = {
   'self-hosted': 0,
   other: 1,
 };
-
-export function runnerOsFromLabels(labels: string[]): RunnerOs {
-  const joined = labels.join(' ').toLowerCase();
-  if (joined.includes('self-hosted')) return 'self-hosted';
-  if (joined.includes('macos') || joined.includes('mac-os')) return 'macos';
-  if (joined.includes('windows')) return 'windows';
-  if (joined.includes('ubuntu') || joined.includes('linux')) return 'linux';
-  return 'other';
-}
 
 export interface UsageJob {
   startedAt: string | null;
@@ -410,62 +312,4 @@ export interface ActionsUsage {
   /** Billable minutes: each job rounded up, OS multiplier applied. */
   billableMinutes: number;
   byOs: Array<{ os: RunnerOs; jobs: number; jobMinutes: number; billableMinutes: number }>;
-}
-
-/**
- * Aggregate billable minutes the way GitHub bills them: per job,
- * duration rounded up to the whole minute, multiplied by the runner
- * OS rate; self-hosted runners are free. Jobs without both
- * timestamps (queued/running/skipped) do not count.
- */
-export function aggregateActionsUsage(jobs: UsageJob[]): ActionsUsage {
-  const byOs = new Map<RunnerOs, { jobs: number; jobMinutes: number; billableMinutes: number }>();
-  let counted = 0;
-  for (const job of jobs) {
-    if (!job.startedAt || !job.completedAt) continue;
-    const ms = Date.parse(job.completedAt) - Date.parse(job.startedAt);
-    if (!Number.isFinite(ms) || ms <= 0) continue;
-    const os = runnerOsFromLabels(job.labels);
-    const minutes = ms / 60_000;
-    const billable = Math.ceil(minutes) * RUNNER_MULTIPLIERS[os];
-    const entry = byOs.get(os) ?? { jobs: 0, jobMinutes: 0, billableMinutes: 0 };
-    entry.jobs += 1;
-    entry.jobMinutes += minutes;
-    entry.billableMinutes += billable;
-    byOs.set(os, entry);
-    counted += 1;
-  }
-  const rows = [...byOs.entries()]
-    .map(([os, entry]) => ({
-      os,
-      jobs: entry.jobs,
-      jobMinutes: Math.round(entry.jobMinutes * 10) / 10,
-      billableMinutes: entry.billableMinutes,
-    }))
-    .sort((a, b) => b.billableMinutes - a.billableMinutes);
-  return {
-    jobs: counted,
-    jobMinutes: Math.round(rows.reduce((sum, row) => sum + row.jobMinutes, 0) * 10) / 10,
-    billableMinutes: rows.reduce((sum, row) => sum + row.billableMinutes, 0),
-    byOs: rows,
-  };
-}
-
-/**
- * The release tag to compare against by default: the next older
- * release in list order (GitHub lists newest first), skipping drafts
- * when the current release is published.
- */
-export function defaultCompareTag(
-  releases: Array<{ tag: string; draft: boolean }>,
-  currentTag: string,
-): string | null {
-  const index = releases.findIndex((release) => release.tag === currentTag);
-  if (index === -1) return null;
-  const current = releases[index]!;
-  for (let i = index + 1; i < releases.length; i++) {
-    if (!current.draft && (releases[i]?.draft ?? false)) continue;
-    if ((releases[i]?.tag ?? '') !== currentTag) return releases[i]?.tag ?? '';
-  }
-  return null;
 }

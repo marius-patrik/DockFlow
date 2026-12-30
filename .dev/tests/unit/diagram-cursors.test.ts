@@ -1,15 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type DiagramCursor,
-  diagramCursorColor,
-  diagramCursorInitials,
-} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
-import { leaveDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/leave-diagram-cursor-message';
-import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
-import {
-  pruneDiagramCursors,
-  upsertDiagramCursor,
-} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
+import type { DiagramCursor } from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor';
+import { diagramCursorColor } from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor-color';
+import { diagramCursorInitials } from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor-initials';
+import { leaveDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/leave-diagram-cursor-message';
+import { parseDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/parse-diagram-cursor-message';
+import { pruneDiagramCursors } from '../../../packages/client/src/lib/diagram-cursors/prune-diagram-cursors';
+import { upsertDiagramCursor } from '../../../packages/client/src/lib/diagram-cursors/upsert-diagram-cursor';
 
 function cursor(overrides: Partial<DiagramCursor> = {}): DiagramCursor {
   return {

@@ -1,6 +1,4 @@
-/** Part 3 of 3 — split from ../grease-pencil.ts; entry re-exports all parts. */
 import type {
-  BlenderGreasePencil,
   BlenderGreasePencilKeyframe,
   BlenderGreasePencilLayer,
   BlenderGreasePencilModifier,
@@ -9,102 +7,28 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '../scene-types';
-import {
-  activeGp,
-  activeLayer,
-  clamp,
-  clone,
-  createGreasePencil,
-  defaultGreasePencilMaterial,
-  finite,
-  keyframeAt,
-  noise,
-  normalizeGreasePencils,
-  strokeFrom,
-  uid,
-} from './part-01';
+import { activeGp } from './active-gp';
+import { activeLayer } from './active-layer';
+import { captureStroke } from './capture-stroke';
+import { clamp } from './clamp';
+import { clone } from './clone';
+import { createGreasePencil } from './create-grease-pencil';
+import { defaultGreasePencilMaterial } from './default-grease-pencil-material';
+import { distanceToSegment } from './distance-to-segment';
+import { editableKeyframe } from './editable-keyframe';
+import { evaluateGreasePencil } from './evaluate-grease-pencil';
+import { finite } from './finite';
 import type {
   GreasePencilOperator,
   GreasePencilOperatorOptions,
   GreasePencilOperatorResult,
-} from './part-02';
-import {
-  captureStroke,
-  distanceToSegment,
-  editableKeyframe,
-  evaluateGreasePencil,
-} from './part-02';
-
-export function strokesToSvg(
-  gp: BlenderGreasePencil,
-  frame: number,
-  document: BlenderSceneDocument,
-): string {
-  const evaluation = evaluateGreasePencil(document, frame, gp.id);
-  const paths: string[] = [];
-  for (const layer of evaluation.layers) {
-    for (const stroke of layer.strokes) {
-      if (stroke.points.length === 0) continue;
-      const material = gp.materials.find((entry) => entry.id === stroke.materialId);
-      const colour = material?.strokeColor ?? [0, 0, 0, 1];
-      const hex = `#${colour
-        .slice(0, 3)
-        .map((value) =>
-          Math.round(clamp(value, 0, 1) * 255)
-            .toString(16)
-            .padStart(2, '0'),
-        )
-        .join('')}`;
-      const d = stroke.points
-        .map(
-          (entry, index) =>
-            `${index === 0 ? 'M' : 'L'}${entry.position[0].toFixed(4)} ${(-entry.position[1]).toFixed(4)}`,
-        )
-        .join(' ');
-      paths.push(
-        `<path d="${d}${stroke.cyclic ? ' Z' : ''}" fill="${stroke.fill ? hex : 'none'}" stroke="${hex}" stroke-width="${((stroke.points[0]?.radius ?? 0.02) * 2).toFixed(4)}" opacity="${layer.opacity}"/>`,
-      );
-    }
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 4 4">${paths.join('')}</svg>`;
-}
-
-/** Parse SVG path/polyline/polygon geometry into strokes (M/L/Z + points). */
-export function svgToStrokes(svg: string, materialId: string): BlenderGreasePencilStroke[] {
-  const strokes: BlenderGreasePencilStroke[] = [];
-  for (const match of svg.matchAll(/<path[^>]*\bd="([^"]+)"/g)) {
-    const tokens = (match[1] ?? '').match(/[MLZmlz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? [];
-    const positions: Vec3[] = [];
-    let cyclic = false;
-    let index = 0;
-    while (index < tokens.length) {
-      const token = tokens[index] as string;
-      if (/[Zz]/.test(token)) {
-        cyclic = true;
-        index += 1;
-      } else if (/[MLml]/.test(token)) {
-        index += 1;
-      } else {
-        const x = Number(token);
-        const y = Number(tokens[index + 1] ?? 0);
-        if (Number.isFinite(x) && Number.isFinite(y)) positions.push([x, -y, 0]);
-        index += 2;
-      }
-    }
-    if (positions.length > 1) strokes.push(strokeFrom(materialId, positions, { cyclic }));
-  }
-  for (const match of svg.matchAll(/<(?:polyline|polygon)[^>]*\bpoints="([^"]+)"/g)) {
-    const numbers = (match[1] ?? '').match(/-?\d*\.?\d+(?:e[-+]?\d+)?/g)?.map(Number) ?? [];
-    const positions: Vec3[] = [];
-    for (let index = 0; index + 1 < numbers.length; index += 2) {
-      positions.push([numbers[index] as number, -(numbers[index + 1] as number), 0]);
-    }
-    if (positions.length > 1) {
-      strokes.push(strokeFrom(materialId, positions, { cyclic: match[0].startsWith('<polygon') }));
-    }
-  }
-  return strokes;
-}
+} from './grease-pencil-operator-types';
+import { keyframeAt } from './keyframe-at';
+import { noise } from './noise';
+import { normalizeGreasePencils } from './normalize-grease-pencils';
+import { strokesToSvg } from './strokes-to-svg';
+import { svgToStrokes } from './svg-to-strokes';
+import { uid } from './uid';
 
 export function applyGreasePencilOperator(
   document: BlenderSceneDocument,

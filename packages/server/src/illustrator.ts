@@ -1,12 +1,6 @@
 import { illustratorDocuments } from '@dockflow/client/db/schema';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
-  fromClipperPaths,
-  pathfinder,
-  type Ring,
-  toClipperPaths,
-} from '@dockflow/lib/clipper-boolean';
-import {
   addUsedColorsToSwatches,
   deleteUnusedSwatches,
   recolorDocument,
@@ -48,8 +42,6 @@ import {
   toClipperPaths,
 } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
-} from '@dockflow/plugin-vector/functions/path-ops';
-import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/svg';
 import {
   changeCase,
   createOutlines,
@@ -99,7 +91,7 @@ import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nod
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
- * Illustrator editor server (.agents/notes/plans/illustrator-editor.md): document
+ * Illustrator editor server (.agents/plans/illustrator-editor.md): document
  * persistence, Clipper2 WASM booleans/offset, HarfBuzz WASM text shaping,
  * SVG import/export. Every procedure is auto-exposed as an MCP tool
  * (dockflow_illustrator_*) by the MCP registry introspection.

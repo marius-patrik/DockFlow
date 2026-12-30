@@ -13,7 +13,6 @@ import {
   normalizeGithubHostname,
   resolveGithubSessionsLinks,
 } from '../../../packages/client/src/lib/github-enterprise';
-} from '../../../plugins/forge/functions/github-enterprise';
 
 describe('normalizeGithubHostname', () => {
   test('empty and dotcom variants normalise to github.com', () => {

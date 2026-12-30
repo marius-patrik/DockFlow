@@ -29,9 +29,14 @@ import { RowsTab } from '@/components/database/rows-tab';
 import { SqlTab } from '@/components/database/sql-tab';
 import { StructureTab } from '@/components/database/structure-tab';
 import { useInvalidateDb } from '@/components/database/use-invalidate-db';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
+import { RequiredMark } from '@/components/required-mark';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -52,15 +57,15 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
-import { useContextActions } from '@/lib/context-target';
-import { fetchAllDbConnectionPages } from '@/lib/fetch-all-db-connection-pages';
+import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
+import { useContextActions } from '@/lib/use-context-actions';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useSetting } from '@/lib/use-setting';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 
 export function DatabasePanel() {

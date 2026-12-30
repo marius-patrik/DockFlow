@@ -1,4 +1,4 @@
-/** Part 2 of 4 — split from ../scene-types.ts; entry re-exports all parts. */
+import type { BlenderGreasePencil } from './animation-types';
 import type {
   BlenderCamera,
   BlenderCurve,
@@ -18,8 +18,7 @@ import type {
   PrimitiveKind,
   Vec3,
   VolumeDisplay,
-} from './part-01';
-import type { BlenderGreasePencil } from './part-03';
+} from './object-types';
 
 /** Principled Volume shader binding (slice 13): which grid drives
  * density/colour/emission plus the physical parameters a renderer

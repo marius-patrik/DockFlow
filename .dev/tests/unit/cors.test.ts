@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { classifyOrigin, corsGate, withCorsHeaders } from '../../../packages/server/src/cors';
+import { classifyOrigin } from '../../../packages/server/src/classify-origin';
+import { corsGate } from '../../../packages/server/src/cors-gate';
 import { resolveServerConfig } from '../../../packages/server/src/resolve-server-config';
+import { withCorsHeaders } from '../../../packages/server/src/with-cors-headers';
 
 const SERVER = 'https://server.example.ts.net:8443';
 const CLIENT = 'https://client.example.ts.net';

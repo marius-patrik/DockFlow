@@ -3,6 +3,12 @@
  * Every field added after slice 1 carries a zod default, so decks saved
  * by older builds (Postgres JSON / localStorage) parse unchanged. */
 
+export { blankDeck } from './slide-model/blank-deck';
+export { blankSlide } from './slide-model/blank-slide';
+export { makeSlide } from './slide-model/make-slide';
+export { makeSlideShape } from './slide-model/make-slide-shape';
+export { makeSlideTransition } from './slide-model/make-slide-transition';
+export { newSlideId } from './slide-model/new-slide-id';
 export type {
   SlideAnimationEntry,
   SlideBackgroundFill,
@@ -41,12 +47,6 @@ export type {
   SlideViewSettings,
 } from './slide-model/part-02';
 export {
-  blankDeck,
-  blankSlide,
-  makeSlide,
-  makeSlideShape,
-  makeSlideTransition,
-  newSlideId,
   slideDeckSchema,
   slideHandoutMasterSchema,
   slideLayoutDefSchema,

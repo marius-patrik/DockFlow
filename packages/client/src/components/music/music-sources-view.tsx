@@ -4,12 +4,9 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import {
-  classifyIngestFiles,
-  LIBRARY_SOURCE_KINDS,
-  type LibrarySourceKind,
-  planChunkedUpload,
-} from '@/lib/music-library-sources';
+import { classifyIngestFiles } from '@/lib/classify-ingest-files';
+import { LIBRARY_SOURCE_KINDS, type LibrarySourceKind } from '@/lib/music-library-sources';
+import { planChunkedUpload } from '@/lib/plan-chunked-upload';
 import { useTRPC } from '@/lib/trpc';
 
 function fileToBase64(file: File): Promise<string> {

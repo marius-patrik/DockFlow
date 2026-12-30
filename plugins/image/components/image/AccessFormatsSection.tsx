@@ -81,9 +81,17 @@ function rememberedProfileAction(name: string): ProfileAction | null {
   }
 }
 function rememberProfileAction(name: string, action: ProfileAction) {
+  try {
+    const map = JSON.parse(readScopedMirror(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+      string,
+      ProfileAction
+    >;
     map[name] = action;
     writeScopedMirror(PROFILE_ACTIONS_KEY, JSON.stringify(map));
+  } catch {
     // Remembering is best-effort; the import itself still proceeds.
+  }
+}
 
 /** Slice 14 panel section: accessibility, i18n & formats (§25/§26) —
  * accessibility preferences (high contrast, UI/panel scale, cursor,
@@ -103,7 +111,6 @@ export function AccessFormatsSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const prefs = useQuery(trpc.image.accessibilityPrefs.queryOptions());
   const catalogue = useQuery(trpc.image.formatCatalogue.queryOptions());
   const fidelity = useQuery(trpc.image.fidelityReport.queryOptions({ id: doc.id }));
@@ -182,7 +189,6 @@ export function AccessFormatsSection({
   const importFormat = useMutation(trpc.image.importFormat.mutationOptions(refresh));
   const applyLut = useMutation(trpc.image.applyCubeLut.mutationOptions(refresh));
   const client = getImageHost().useClient();
-  const client = getImageHost().useImageClient();
 
   const p = prefs.data;
   const patchPrefs = (patch: Record<string, unknown>) => {
@@ -400,7 +406,6 @@ export function AccessFormatsSection({
               if (next === 'cineon' || next === 'dpx') setLegacyBitDepth(10);
               if (next === 'jp2') setLegacyBitDepth((doc.bitDepth ?? 8) >= 16 ? 16 : 8);
             }}
-            onChange={(e) => setExportFormat(e.target.value as typeof exportFormat)}
           >
             {EXPORT_FORMATS.map((f) => (
               <option key={f} value={f}>
@@ -466,18 +471,29 @@ export function AccessFormatsSection({
                 </select>
               )}
               {exportFormat === 'cineon' && (
+                <select
+                  className={inputCls}
                   value={cineonMode}
                   aria-label="Cineon channel form"
                   onChange={(e) => setCineonMode(e.target.value as typeof cineonMode)}
+                >
                   <option value="density">Printing density</option>
                   <option value="rec709">Rec.709 RGB(A)</option>
+                </select>
+              )}
               {exportFormat === 'dpx' && (
+                <select
+                  className={inputCls}
                   value={dpxTransfer}
                   aria-label="DPX transfer"
                   onChange={(e) => setDpxTransfer(e.target.value as typeof dpxTransfer)}
+                >
+                  <option value="density">Printing density</option>
                   <option value="srgb">sRGB</option>
                   <option value="bt709">BT.709</option>
                   <option value="linear">Linear</option>
+                </select>
+              )}
               <label className={rowCls}>
                 <input
                   type="checkbox"
@@ -495,9 +511,11 @@ export function AccessFormatsSection({
                   />
                   Compression
                 </label>
+              )}
             </>
           )}
           {exportFormat === 'jp2' && (
+            <>
               <select
                 className={inputCls}
                 value={legacyBitDepth}
@@ -510,12 +528,18 @@ export function AccessFormatsSection({
                   </option>
                 ))}
               </select>
+              <select
+                className={inputCls}
                 value={jp2Container}
                 aria-label="JPEG 2000 container"
                 onChange={(e) => setJp2Container(e.target.value as typeof jp2Container)}
+              >
                 <option value="jp2">JP2 container</option>
                 <option value="jpx">JPX container</option>
                 <option value="j2k">J2K codestream</option>
+              </select>
+              <select
+                className={inputCls}
                 value={jp2ColourSpace}
                 aria-label="JPEG 2000 colour space"
                 onChange={(e) => {
@@ -526,16 +550,24 @@ export function AccessFormatsSection({
                   if (next === 'sycc' || next === 'cmyk') setJp2EmbedProfile(false);
                   if (next !== 'srgb' && jp2Container === 'j2k') setJp2Container('jp2');
                 }}
+              >
                 <option value="srgb">sRGB</option>
                 <option value="adobe-rgb">Adobe RGB (ICC)</option>
                 <option value="prophoto">ProPhoto (ICC)</option>
                 <option value="display-p3">Display P3 (ICC)</option>
                 <option value="sycc">sYCC</option>
                 <option value="cmyk">CMYK</option>
+              </select>
               {jp2ColourSpace !== 'sycc' && jp2ColourSpace !== 'cmyk' && (
+                <label className={rowCls}>
+                  <input
+                    type="checkbox"
                     checked={jp2EmbedProfile}
                     onChange={(e) => setJp2EmbedProfile(e.target.checked)}
+                  />
                   Embed ICC profile
+                </label>
+              )}
               {jp2Container !== 'j2k' && (
                 <span className={rowCls}>
                   <span className={labelCls}>Resolution dpi</span>
@@ -546,17 +578,41 @@ export function AccessFormatsSection({
                     value={jp2ResolutionDpi}
                     aria-label="JPEG 2000 capture resolution dpi"
                     onChange={setJp2ResolutionDpi}
+                  />
                 </span>
+              )}
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={legacyAlpha}
+                  onChange={(e) => setLegacyAlpha(e.target.checked)}
+                />
+                Alpha channel
+              </label>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
                   checked={jp2Lossless}
                   onChange={(e) => setJp2Lossless(e.target.checked)}
+                />
                 Lossless
+              </label>
               {!jp2Lossless && (
+                <select
+                  className={inputCls}
                   value={jp2Ratio}
                   aria-label="JPEG 2000 compression ratio"
                   onChange={(e) => setJp2Ratio(Number(e.target.value))}
+                >
                   {[2, 5, 10, 20, 50, 100].map((ratio) => (
                     <option key={ratio} value={ratio}>
                       {ratio}:1
+                    </option>
+                  ))}
+                </select>
+              )}
+            </>
+          )}
           {exportFormat === 'hdr' && (
             <label className={rowCls}>
               <input
@@ -577,15 +633,26 @@ export function AccessFormatsSection({
                 />
                 Lossless
               </label>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
                   checked={jxlAlpha}
                   onChange={(e) => setJxlAlpha(e.target.checked)}
+                />
                 Alpha
+              </label>
             </>
           )}
           {ICC_FORMATS.includes(exportFormat) && (
+            <>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
                   checked={iccEmbed}
                   onChange={(e) => setIccEmbed(e.target.checked)}
+                />
                 Embed ICC profile
+              </label>
               {iccEmbed && (
                 <select
                   className={inputCls}
@@ -600,6 +667,8 @@ export function AccessFormatsSection({
                   <option value="display-p3">Display P3</option>
                 </select>
               )}
+            </>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -635,7 +704,6 @@ export function AccessFormatsSection({
                 say(
                   `Exported ${r.name} (${r.bytes} B)${r.icc.embedded ? ` with ${r.icc.space} ICC` : ''}`,
                 );
-                say(`Exported ${r.name} (${r.bytes} B)`);
               }
             }}
           >
@@ -683,11 +751,15 @@ export function AccessFormatsSection({
                 }
                 if (parsed?.recognisedSpaceId === workingSpace) {
                   runImport();
+                  return;
+                }
                 const remembered =
                   rememberedProfileAction(profileName) ??
                   (policy?.exceptions[profileName] as ProfileAction | undefined);
                 if (remembered && remembered !== ('ask' as ProfileAction)) {
                   runImport(remembered);
+                  return;
+                }
                 const resolved = policy
                   ? resolveMismatch(
                       policy,
@@ -699,16 +771,15 @@ export function AccessFormatsSection({
                 if (resolved && !resolved.needsDialog) {
                   runImport(
                     resolved.action === 'ask' ? 'use-embedded' : (resolved.action as ProfileAction),
+                  );
+                  return;
+                }
                 setPendingImport({
                   name: file.name,
                   dataBase64,
                   profileName,
                   recognised: parsed?.recognisedSpaceId !== null,
                 });
-                importFormat.mutate(
-                  { name: file.name, dataBase64: await toB64(file) },
-                  { onSuccess: (r) => say(`Imported ${file.name} as ${r.format ?? 'image'}`) },
-                );
               }}
             />
           </label>
@@ -742,6 +813,7 @@ export function AccessFormatsSection({
                   action === 'convert' && !pendingImport.recognised
                     ? 'Conversion needs a recognised matrix profile'
                     : undefined
+                }
                 onClick={() => {
                   if (rememberProfile && pendingImport.profileName) {
                     rememberProfileAction(pendingImport.profileName, action);
@@ -765,10 +837,12 @@ export function AccessFormatsSection({
                       profileAction: action,
                       workingSpace: doc.profile ?? 'srgb',
                     },
+                    {
                       onSuccess: (r) =>
                         say(
                           `Imported ${pending.name} as ${r.format ?? 'image'}${r.profile ? ` — ${r.profile.note}` : ''}`,
                         ),
+                    },
                   );
                 }}
               >

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { settingsIntentGroup, settingsIntentRank } from '@/lib/settings-intent-group';
+import { sectionBelongsToSurface } from '@/lib/section-belongs-to-surface';
+import { settingsIntentGroup } from '@/lib/settings-intent-group';
+import { settingsIntentRank } from '@/lib/settings-intent-rank';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
-import { sectionBelongsToSurface } from '@/lib/settings-surface';
 
 describe('settings IA grouped by user intent (UX §15)', () => {
   test('every schema section has an intent group and groups stay contiguous in nav order', () => {

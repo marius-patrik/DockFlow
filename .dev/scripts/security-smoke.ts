@@ -10,20 +10,18 @@
  */
 import { mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { assertUpstreamUrlAllowed } from '../../packages/server/src/assert-upstream-url-allowed';
+import { assertWorkspacePathAllowed } from '../../packages/server/src/assert-workspace-path-allowed';
 import { INTERNAL_TABLES, isInternalTable } from '../../packages/server/src/database';
 import { createDriver } from '../../packages/server/src/db-drivers';
 import { filterEnvFileDiffSections } from '../../packages/server/src/git';
+import { isEnvFile } from '../../packages/server/src/is-env-file';
+import { isInternalWorkspacePath } from '../../packages/server/src/is-internal-workspace-path';
 import { fetchRemotePdf } from '../../packages/server/src/pdf';
+import { resolveWorkspacePath } from '../../packages/server/src/resolve-workspace-path';
+import { resolvesToForbiddenWorkspacePath } from '../../packages/server/src/resolves-to-forbidden-workspace-path';
 import { countSqlStatements } from '../../packages/server/src/sql/count-sql-statements';
 import { buildTerminalEnv } from '../../packages/server/src/terminal-env';
-import { assertUpstreamUrlAllowed } from '../../packages/server/src/upstream-url';
-import {
-  assertWorkspacePathAllowed,
-  isEnvFile,
-  isInternalWorkspacePath,
-  resolvesToForbiddenWorkspacePath,
-  resolveWorkspacePath,
-} from '../../packages/server/src/workspace-path';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

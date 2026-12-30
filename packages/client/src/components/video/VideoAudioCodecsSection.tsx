@@ -2,12 +2,10 @@ import { AudioLines } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import {
-  audioCodecPlan,
-  audioCodecsCatalogue,
-  classifyAudioCodec,
-  selectAudioTrack,
-} from '@/lib/video-audio-codecs';
+import { audioCodecPlan } from '@/lib/audio-codec-plan';
+import { audioCodecsCatalogue } from '@/lib/audio-codecs-catalogue';
+import { classifyAudioCodec } from '@/lib/classify-audio-codec';
+import { selectAudioTrack } from '@/lib/select-audio-track';
 
 /**
  * Video slice 39 sidebar section (parity §4): audio codec catalogue
