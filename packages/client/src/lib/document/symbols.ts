@@ -4,7 +4,7 @@
  * used symbols, AutoCorrect assignment, equation gallery with linear
  * source → Unicode preview / Typst math conversion, and ink-equation
  * template recognition. Pure data + text logic; no DOM.
- * Contract: .agents/notes/plans/document-symbols.md.
+ * Contract: .agents/notes/requirements/document-symbols.md.
  */
 
 export type { EquationPreset } from './symbols/part-01';

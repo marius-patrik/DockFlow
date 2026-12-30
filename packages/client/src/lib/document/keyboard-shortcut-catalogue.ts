@@ -2,7 +2,7 @@
  * Document keyboard shortcut catalogue data (Word parity §19): every
  * command id, category, default binding and EN/CS/SK label. Logic
  * lives in keyboard-shortcuts.ts; contract
- * .agents/notes/plans/document-keyboard-shortcuts.md.
+ * .agents/notes/requirements/document-keyboard-shortcuts.md.
  */
 
 export const SHORTCUT_CATEGORIES = [

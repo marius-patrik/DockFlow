@@ -28,7 +28,7 @@ import { resolveLayout } from '@/lib/document/layout';
 import type { PageSetup } from '@/lib/document-types';
 
 /**
- * Arrange section of the Layout bar (.agents/notes/plans/document-arrange.md):
+ * Arrange section of the Layout bar (.agents/notes/requirements/document-arrange.md):
  * Position presets + More Layout Options, Wrap Text, Selection pane
  * with z-order, Align/Distribute, Group, Rotate, Size and Anchor —
  * one shared engine for pictures, shapes, drawings, charts,

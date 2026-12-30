@@ -27,7 +27,8 @@ directory.
   PLAN, never in slice-time status lines. An implemented module
   contract that code links is requirements, not a plan: it lives in
   `.agents/notes/requirements/` beside the owning checklist (the
-  Sheet family is converted; code links the requirements file),
+  Sheet and Document families are converted; code links the
+  requirements file),
   kept current in the same change as behaviour. Governing
   contracts and app master plans stay here while they govern
   future work.
@@ -38,7 +39,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 197 plans retained); PLAN is canonical when
+(2026-12-30, 164 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -153,10 +154,6 @@ only by leaving the directory (retention rule above).
 ### desktop (1)
 
 [desktop-tiling.md](desktop-tiling.md)
-
-### document (33)
-
-[document-accessibility.md](document-accessibility.md), [document-arrange.md](document-arrange.md), [document-charts.md](document-charts.md), [document-code-merge.md](document-code-merge.md), [document-collaboration.md](document-collaboration.md), [document-content-controls.md](document-content-controls.md), [document-design.md](document-design.md), [document-dictate-editor.md](document-dictate-editor.md), [document-draw.md](document-draw.md), [document-equations.md](document-equations.md), [document-fields.md](document-fields.md), [document-file-formats.md](document-file-formats.md), [document-header-footer.md](document-header-footer.md), [document-insert-pages.md](document-insert-pages.md), [document-insert-pictures.md](document-insert-pictures.md), [document-insert-tables.md](document-insert-tables.md), [document-insert-text.md](document-insert-text.md), [document-keyboard-shortcuts.md](document-keyboard-shortcuts.md), [document-layout.md](document-layout.md), [document-links.md](document-links.md), [document-lists.md](document-lists.md), [document-macros.md](document-macros.md), [document-mailings.md](document-mailings.md), [document-printing.md](document-printing.md), [document-references.md](document-references.md), [document-review.md](document-review.md), [document-sections.md](document-sections.md), [document-shapes-icons.md](document-shapes-icons.md), [document-smartart.md](document-smartart.md), [document-style-sets.md](document-style-sets.md), [document-symbols.md](document-symbols.md), [document-tables.md](document-tables.md), [document-view.md](document-view.md)
 
 ### fusion360 (1)
 
