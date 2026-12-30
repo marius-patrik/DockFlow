@@ -587,3 +587,63 @@ export function vectorZoomFrame(
     offsetY: from.offsetY + (to.offsetY - from.offsetY) * eased,
   };
 }
+
+/* Accessibility preferences wired: every catalogue field in the
+ * section drives the canvas — highContrastUi forces the CVD guide/
+ * selection colours and doubles overlay stroke widths, a non-default
+ * CVD colour wins on its own, announceSelection gates the polite
+ * live-region selection announcement. Stock values reproduce the
+ * previous overlay exactly (theme ring, document guide colour, 1x
+ * strokes); announceSelection defaults on, so the live region is new
+ * but invisible. */
+
+export interface VectorAccessibility {
+  highContrastUi: boolean;
+  /** Guide colour override; undefined keeps the Guides & Grid colour. */
+  guideColor: string | undefined;
+  /** Selection overlay colour; stock keeps the theme ring token. */
+  selectionColor: string;
+  /** Overlay stroke-width multiplier (2 in high contrast, else 1). */
+  overlayStrokeScale: number;
+  announceSelection: boolean;
+}
+
+export function vectorAccessibility(prefs: VectorPreferences): VectorAccessibility {
+  const a11y = prefs.accessibility;
+  const valid = (value: string): boolean => /^#[0-9a-f]{6}$/i.test(value);
+  return {
+    highContrastUi: a11y.highContrastUi,
+    guideColor: a11y.highContrastUi
+      ? valid(a11y.guideColorCvd)
+        ? a11y.guideColorCvd
+        : '#f08c00'
+      : a11y.guideColorCvd !== '#f08c00' && valid(a11y.guideColorCvd)
+        ? a11y.guideColorCvd
+        : undefined,
+    selectionColor: a11y.highContrastUi
+      ? valid(a11y.selectionColorCvd)
+        ? a11y.selectionColorCvd
+        : '#1971c2'
+      : a11y.selectionColorCvd !== '#1971c2' && valid(a11y.selectionColorCvd)
+        ? a11y.selectionColorCvd
+        : 'var(--ring)',
+    overlayStrokeScale: a11y.highContrastUi ? 2 : 1,
+    announceSelection: a11y.announceSelection,
+  };
+}
+
+/** Live-region text for the current selection ('' when announcements
+ * are off, so the region stays silent). Names are capped so a
+ * select-all does not read out the whole document. */
+export function vectorSelectionAnnouncement(
+  prefs: VectorPreferences,
+  names: readonly string[],
+): string {
+  if (!prefs.accessibility.announceSelection) return '';
+  if (names.length === 0) return 'Nothing selected';
+  if (names.length === 1) return `Selected ${names[0]}`;
+  const shown = names.slice(0, 3).join(', ');
+  return names.length > 3
+    ? `Selected ${names.length} objects: ${shown}, and ${names.length - 3} more`
+    : `Selected ${names.length} objects: ${shown}`;
+}
