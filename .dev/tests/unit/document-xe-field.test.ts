@@ -11,9 +11,7 @@ import {
 
 describe('document XE field round-trip', () => {
   test('parses entry levels and every switch', () => {
-    const { field, issues } = parseXeField(
-      ' XE "kůň:tažný" \\b \\i \\f "a" \\y "kun" ',
-    );
+    const { field, issues } = parseXeField(' XE "kůň:tažný" \\b \\i \\f "a" \\y "kun" ');
     expect(issues).toEqual([]);
     expect(field).toEqual({
       levels: ['kůň', 'tažný'],
@@ -27,12 +25,8 @@ describe('document XE field round-trip', () => {
   });
 
   test('parses \\r range and \\t cross-reference forms, braces tolerated', () => {
-    expect(parseXeField('{ XE "Alpha" \\r AlphaRange }').field?.rangeBookmark).toBe(
-      'AlphaRange',
-    );
-    expect(parseXeField('XE "Alpha" \\t "See Beta"').field?.crossReference).toBe(
-      'See Beta',
-    );
+    expect(parseXeField('{ XE "Alpha" \\r AlphaRange }').field?.rangeBookmark).toBe('AlphaRange');
+    expect(parseXeField('XE "Alpha" \\t "See Beta"').field?.crossReference).toBe('See Beta');
     // Unquoted single-word entry (Word writes quotes, readers accept both).
     expect(parseXeField('XE Alpha').field?.levels).toEqual(['Alpha']);
     // Lowercase field name and switches.
@@ -89,12 +83,10 @@ describe('document XE field round-trip', () => {
 
   test('xeFieldIssues names unrepresentable fields', () => {
     expect(xeFieldIssues({ levels: [] })).toEqual(['missing entry text']);
-    expect(xeFieldIssues({ levels: ['a:b'] })).toEqual([
-      "level contains ':' separator: a:b",
+    expect(xeFieldIssues({ levels: ['a:b'] })).toEqual(["level contains ':' separator: a:b"]);
+    expect(xeFieldIssues({ levels: ['A'], rangeBookmark: 'two words' })).toEqual([
+      'range bookmark contains whitespace: two words',
     ]);
-    expect(
-      xeFieldIssues({ levels: ['A'], rangeBookmark: 'two words' }),
-    ).toEqual(['range bookmark contains whitespace: two words']);
     expect(xeFieldIssues({ levels: ['A', 'B'], boldPage: true })).toEqual([]);
     expect(serializeXeField({ levels: [] })).toBe('');
   });
@@ -147,7 +139,7 @@ describe('document XE field round-trip', () => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
       return seed / 2147483648;
     };
-    const pick = <T,>(items: T[]): T => items[Math.floor(rand() * items.length)] as T;
+    const pick = <T>(items: T[]): T => items[Math.floor(rand() * items.length)] as T;
     const words = ['kůň', 'Alpha', 'say "hi"', 'back\\slash', 'žluťoučký', 'a b'];
     for (let n = 0; n < 200; n += 1) {
       const range = rand() < 0.3;
@@ -197,9 +189,7 @@ describe('document XE field round-trip', () => {
       { main: 'A', sub: '', crossReference: 'See B', pageRange: true },
       { rangeBookmark: 'AlphaRange' },
     );
-    expect(both.losses).toEqual([
-      '\\t cross-reference dropped: \\r page range takes precedence',
-    ]);
+    expect(both.losses).toEqual(['\\t cross-reference dropped: \\r page range takes precedence']);
     expect(both.field.crossReference).toBe('');
   });
 });

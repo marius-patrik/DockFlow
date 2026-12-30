@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
-import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
 import {
   applyAutoCaptions,
   autoCaptionForObject,
   normalizeAutoCaptionSettings,
 } from '../../../packages/client/src/lib/document/auto-caption';
+import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
 import {
   analyseReferences,
   bibliographyEntries,
@@ -27,6 +26,7 @@ import {
   tableOfFigures,
   tocEntries,
 } from '../../../packages/client/src/lib/document/references';
+import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',
@@ -249,10 +249,16 @@ describe('cross-reference to caption (§7)', () => {
     type: 'doc',
     content: [
       heading(1, 'Chapter one'),
-      { type: 'documentCaption', attrs: { label: 'Figure', text: 'Diagram', includeChapter: true } },
+      {
+        type: 'documentCaption',
+        attrs: { label: 'Figure', text: 'Diagram', includeChapter: true },
+      },
       para(text('See it above.')),
       { type: 'documentCaption', attrs: { label: 'Figure', text: 'Second', includeChapter: true } },
-      { type: 'documentCaption', attrs: { label: 'Listing', text: 'Code', numberFormat: 'roman-upper' } },
+      {
+        type: 'documentCaption',
+        attrs: { label: 'Listing', text: 'Code', numberFormat: 'roman-upper' },
+      },
       { type: 'documentCaption', attrs: { label: 'Table', text: 'Data', excludeLabel: true } },
       { type: 'documentCaption', attrs: { label: 'Figure', text: '' } },
     ],

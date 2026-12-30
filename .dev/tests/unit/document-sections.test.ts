@@ -262,10 +262,7 @@ describe('document sections (§12)', () => {
       [{ height: 4 }, { height: 1, keepWithNext: true }, { height: 4 }, { height: 4 }],
       2,
     );
-    expect(kept.columns.map((c) => c.blocks)).toEqual([
-      [0, 1, 2],
-      [3],
-    ]);
+    expect(kept.columns.map((c) => c.blocks)).toEqual([[0, 1, 2], [3]]);
   });
 
   test('planSectionColumns: continuous break balances, next-page fills first', () => {
@@ -306,7 +303,11 @@ describe('document sections (§12)', () => {
   test('planSectionColumns: columnBreakBefore attr starts a new column', () => {
     const d = doc(
       para('a'),
-      { type: 'paragraph', attrs: { columnBreakBefore: true }, content: [{ type: 'text', text: 'b' }] },
+      {
+        type: 'paragraph',
+        attrs: { columnBreakBefore: true },
+        content: [{ type: 'text', text: 'b' }],
+      },
       para('c'),
       {
         type: 'sectionBreak',

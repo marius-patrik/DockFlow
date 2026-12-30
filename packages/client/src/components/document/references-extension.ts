@@ -1,6 +1,5 @@
 import { Node } from '@tiptap/react';
-import { citationDisplayText } from '@/lib/document/citation-edit';
-import { normalizeCitationOptions } from '@/lib/document/citation-edit';
+import { citationDisplayText, normalizeCitationOptions } from '@/lib/document/citation-edit';
 import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
 import type { TiptapNode } from '@/lib/document-types';
 

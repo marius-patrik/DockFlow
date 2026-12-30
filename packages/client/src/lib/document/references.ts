@@ -1,9 +1,5 @@
 import type { TiptapNode } from '../document-types';
-import {
-  collectCrossReferenceTargets,
-  type CrossReferenceTarget,
-  documentNodeText,
-} from './links';
+import { type CrossReferenceTarget, collectCrossReferenceTargets, documentNodeText } from './links';
 
 /**
  * References (Word parity §7): table of contents, footnotes/endnotes,

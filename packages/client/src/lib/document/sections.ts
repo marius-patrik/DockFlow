@@ -688,12 +688,7 @@ export function balanceColumns(blocks: readonly unknown[], columnCount: unknown)
             from,
             prev,
           };
-          if (
-            frontier.some(
-              (s) => s.max <= candidate.max && s.sumSq <= candidate.sumSq,
-            )
-          )
-            continue;
+          if (frontier.some((s) => s.max <= candidate.max && s.sumSq <= candidate.sumSq)) continue;
           for (let i = frontier.length - 1; i >= 0; i--) {
             const s = frontier[i] as State;
             if (candidate.max <= s.max && candidate.sumSq <= s.sumSq) frontier.splice(i, 1);

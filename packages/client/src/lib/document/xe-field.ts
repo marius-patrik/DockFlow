@@ -71,8 +71,7 @@ export function normalizeXeField(value: unknown): XeField {
   };
 }
 
-const quote = (text: string): string =>
-  `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+const quote = (text: string): string => `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
 /**
  * Canonical serialisation: `XE "main:sub" \b \i \r Bookmark \t "xref"
@@ -319,8 +318,7 @@ export function indexMarkToXeField(
     field: normalizeXeField({
       levels,
       rangeBookmark: normalized.pageRange ? rangeBookmark : '',
-      crossReference:
-        normalized.pageRange && rangeBookmark ? '' : normalized.crossReference,
+      crossReference: normalized.pageRange && rangeBookmark ? '' : normalized.crossReference,
     }),
     losses,
   };

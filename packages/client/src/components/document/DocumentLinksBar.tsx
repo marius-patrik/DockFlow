@@ -24,8 +24,8 @@ import {
   TARGET_FRAMES,
   validateBookmarkName,
 } from '@/lib/document/links';
-import type { TiptapNode } from '@/lib/document-types';
 import { collectAllCrossReferenceTargets } from '@/lib/document/references';
+import type { TiptapNode } from '@/lib/document-types';
 
 /**
  * Transient Insert > Links bar (find/insert-bar pattern, no in-panel
