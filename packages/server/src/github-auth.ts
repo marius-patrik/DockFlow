@@ -70,14 +70,15 @@ import { stripAnsiEscapes } from './strip-ansi-escapes';
  * `deviceFlowEnabled` so clients can offer the other sign-in
  * options when a host turns this one off.
  *
- * Own OAuth app (`startOauth`): the same device-code UX over plain
- * HTTPS with the install's own registered OAuth app — public
- * client_id only, no secret anywhere (resolve-oauth-config.ts).
- * The server requests the code, polls honouring interval/slow_down
- * until expiry, confirms identity and stores the token encrypted
- * with authMethod 'oauth'. Status reports `oauthConfigured` so
- * the client can show honest setup guidance when no client_id is
- * configured on the host.
+ * OAuth app (`startOauth`): the same device-code UX over plain
+ * HTTPS with a registered OAuth app — public client_id only, no
+ * secret anywhere (resolve-oauth-config.ts; repo-default client_id
+ * for github.com, env overrides, `DOCKFLOW_GITHUB_OAUTH=off`
+ * disables). The server requests the code, polls honouring
+ * interval/slow_down until expiry, confirms identity and stores
+ * the token encrypted with authMethod 'oauth'. Status reports
+ * `oauthConfigured` so the client can show honest setup guidance
+ * when no client_id applies on the host.
  */
 
 const ROOT = process.cwd();
