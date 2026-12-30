@@ -5,14 +5,14 @@ import {
   curveQuadrilateral,
   endpointSelection,
   filletCurve,
+  type GridValue,
   gridBoolean,
   gridClip,
   gridMean,
   pointsToCurves,
   reverseCurve,
-  setSplineCyclic,
-  type GridValue,
   type SplineValue,
+  setSplineCyclic,
 } from '../../../packages/client/src/lib/blender/curve-volume-editing';
 import type { Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 
@@ -34,29 +34,66 @@ const grid = (values: number[], resolution: [number, number, number] = [2, 1, 1]
 
 describe('reverseCurve / setSplineCyclic', () => {
   test('reverse flips points and carries radius/tilt; twice is identity', () => {
-    const curve = spline([[0, 0, 0], [1, 0, 0], [1, 1, 0]]);
+    const curve = spline([
+      [0, 0, 0],
+      [1, 0, 0],
+      [1, 1, 0],
+    ]);
     const reversed = reverseCurve(curve);
     expect(reversed.ok).toBe(true);
     if (!reversed.ok) return;
-    expect(reversed.value.points).toEqual([[1, 1, 0], [1, 0, 0], [0, 0, 0]]);
+    expect(reversed.value.points).toEqual([
+      [1, 1, 0],
+      [1, 0, 0],
+      [0, 0, 0],
+    ]);
     expect(reversed.value.radius).toEqual([3, 2, 1]);
     const twice = reverseCurve(reversed.value);
     expect(twice.ok && twice.value).toEqual(curve);
   });
 
   test('closing needs three points; opening always works', () => {
-    expect(setSplineCyclic(spline([[0, 0, 0], [1, 0, 0]]), true).ok).toBe(false);
-    const closed = setSplineCyclic(spline([[0, 0, 0], [1, 0, 0], [1, 1, 0]]), true);
+    expect(
+      setSplineCyclic(
+        spline([
+          [0, 0, 0],
+          [1, 0, 0],
+        ]),
+        true,
+      ).ok,
+    ).toBe(false);
+    const closed = setSplineCyclic(
+      spline([
+        [0, 0, 0],
+        [1, 0, 0],
+        [1, 1, 0],
+      ]),
+      true,
+    );
     expect(closed.ok && closed.value.cyclic).toBe(true);
     expect(closed.ok && closed.value.points.length).toBe(3);
-    const opened = setSplineCyclic(spline([[0, 0, 0], [1, 0, 0]], true), false);
+    const opened = setSplineCyclic(
+      spline(
+        [
+          [0, 0, 0],
+          [1, 0, 0],
+        ],
+        true,
+      ),
+      false,
+    );
     expect(opened.ok && opened.value.cyclic).toBe(false);
   });
 });
 
 describe('endpointSelection', () => {
   test('selects start/end counts, clamps, cyclic selects nothing', () => {
-    const curve = spline([[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0]]);
+    const curve = spline([
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+      [3, 0, 0],
+    ]);
     const selection = endpointSelection(curve, 1, 2);
     expect(selection.ok && selection.value).toEqual([true, false, true, true]);
     const clamped = endpointSelection(curve, 99, 0);
@@ -69,7 +106,17 @@ describe('endpointSelection', () => {
 
 describe('curveOfPoint', () => {
   test('fields map concatenated points to curve and local index', () => {
-    const curves = [spline([[0, 0, 0], [1, 0, 0]]), spline([[2, 0, 0], [3, 0, 0], [4, 0, 0]])];
+    const curves = [
+      spline([
+        [0, 0, 0],
+        [1, 0, 0],
+      ]),
+      spline([
+        [2, 0, 0],
+        [3, 0, 0],
+        [4, 0, 0],
+      ]),
+    ];
     const fields = curveOfPointFields(curves);
     expect(fields.ok && fields.value.curveIndex).toEqual([0, 0, 1, 1, 1]);
     expect(fields.ok && fields.value.indexInCurve).toEqual([0, 1, 0, 1, 2]);
@@ -94,7 +141,11 @@ describe('pointsToCurves', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.length).toBe(2);
-    expect(result.value[0]?.points).toEqual([[0, 0, 0], [1, 0, 0], [2, 0, 0]]);
+    expect(result.value[0]?.points).toEqual([
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+    ]);
     expect(result.value[0]?.radius).toEqual([1, 1, 0.5]);
     expect(result.value[1]?.points).toEqual([[10, 0, 0]]);
   });
@@ -110,21 +161,49 @@ describe('pointsToCurves', () => {
 
 describe('curveQuadrilateral', () => {
   test('cyclic quad, resolution subdivides each edge once per corner', () => {
-    const quad = curveQuadrilateral([[0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]], 2);
+    const quad = curveQuadrilateral(
+      [
+        [0, 0, 0],
+        [2, 0, 0],
+        [2, 2, 0],
+        [0, 2, 0],
+      ],
+      2,
+    );
     expect(quad.ok).toBe(true);
     if (!quad.ok) return;
     expect(quad.value.cyclic).toBe(true);
     expect(quad.value.points).toEqual([
-      [0, 0, 0], [1, 0, 0], [2, 0, 0], [2, 1, 0],
-      [2, 2, 0], [1, 2, 0], [0, 2, 0], [0, 1, 0],
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+      [2, 1, 0],
+      [2, 2, 0],
+      [1, 2, 0],
+      [0, 2, 0],
+      [0, 1, 0],
     ]);
-    expect(curveQuadrilateral([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], 0).ok).toBe(false);
+    expect(
+      curveQuadrilateral(
+        [
+          [0, 0, 0],
+          [1, 0, 0],
+          [1, 1, 0],
+          [0, 1, 0],
+        ],
+        0,
+      ).ok,
+    ).toBe(false);
   });
 });
 
 describe('filletCurve', () => {
   test('right-angle corner becomes a tangent arc, endpoints kept', () => {
-    const curve = spline([[0, 0, 0], [2, 0, 0], [2, 2, 0]]);
+    const curve = spline([
+      [0, 0, 0],
+      [2, 0, 0],
+      [2, 2, 0],
+    ]);
     const filleted = filletCurve(curve, { radius: 1, count: 2 });
     expect(filleted.ok).toBe(true);
     if (!filleted.ok) return;
@@ -140,7 +219,11 @@ describe('filletCurve', () => {
   });
 
   test('limit radius clamps trim to half the shorter segment', () => {
-    const curve = spline([[0, 0, 0], [2, 0, 0], [2, 0.4, 0]]);
+    const curve = spline([
+      [0, 0, 0],
+      [2, 0, 0],
+      [2, 0.4, 0],
+    ]);
     const filleted = filletCurve(curve, { radius: 10, count: 1 });
     expect(filleted.ok).toBe(true);
     if (!filleted.ok) return;
@@ -149,7 +232,11 @@ describe('filletCurve', () => {
   });
 
   test('zero radius and collinear corners pass through; bad params refused', () => {
-    const curve = spline([[0, 0, 0], [1, 0, 0], [2, 0, 0]]);
+    const curve = spline([
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+    ]);
     const zero = filletCurve(curve, { radius: 0 });
     expect(zero.ok && zero.value.points).toEqual(curve.points);
     const straight = filletCurve(curve, { radius: 0.5, count: 4 });
@@ -159,7 +246,12 @@ describe('filletCurve', () => {
   });
 
   test('cyclic spline fillets every corner and stays cyclic', () => {
-    const quad = curveQuadrilateral([[0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]]);
+    const quad = curveQuadrilateral([
+      [0, 0, 0],
+      [2, 0, 0],
+      [2, 2, 0],
+      [0, 2, 0],
+    ]);
     expect(quad.ok).toBe(true);
     if (!quad.ok) return;
     const filleted = filletCurve(quad.value, { radius: 0.5, count: 1 });

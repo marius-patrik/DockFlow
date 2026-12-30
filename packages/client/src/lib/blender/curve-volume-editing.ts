@@ -118,10 +118,16 @@ function validateGrid(grid: GridValue): EditingIssue | undefined {
     !Number.isFinite(grid.voxelSize) ||
     grid.voxelSize <= 0
   )
-    return { code: 'grid-invalid', message: 'Grid resolution, min, voxel size and background must be valid.' };
+    return {
+      code: 'grid-invalid',
+      message: 'Grid resolution, min, voxel size and background must be valid.',
+    };
   const cells = rx * ry * rz;
   if (cells > MAX_EDITING_GRID_CELLS)
-    return { code: 'grid-too-large', message: `Grid has ${cells} cells, cap is ${MAX_EDITING_GRID_CELLS}.` };
+    return {
+      code: 'grid-too-large',
+      message: `Grid has ${cells} cells, cap is ${MAX_EDITING_GRID_CELLS}.`,
+    };
   if (grid.values.length !== cells)
     return {
       code: 'grid-invalid',
@@ -271,8 +277,7 @@ export function pointsToCurves(
     return fail('attribute-length-mismatch', 'Weights must carry one value per point.');
   for (let i = 0; i < points.length; i++) {
     const point = points[i] as CurvePointInput;
-    if (!finiteVec(point.position))
-      return fail('non-finite-point', `Point ${i} is not finite.`);
+    if (!finiteVec(point.position)) return fail('non-finite-point', `Point ${i} is not finite.`);
     if (point.radius !== undefined && (!Number.isFinite(point.radius) || point.radius < 0))
       return fail('negative-radius', `Radius ${i} must be finite and >= 0.`);
     if (point.tilt !== undefined && !Number.isFinite(point.tilt))
@@ -292,9 +297,7 @@ export function pointsToCurves(
   const curves: SplineValue[] = [];
   for (const bucket of groups.values()) {
     const ordered = weights
-      ? [...bucket].sort(
-          (a, b) => (weights[a] as number) - (weights[b] as number) || a - b,
-        )
+      ? [...bucket].sort((a, b) => (weights[a] as number) - (weights[b] as number) || a - b)
       : bucket;
     curves.push({
       points: ordered.map((i) => [...(points[i] as CurvePointInput).position] as Vec3),
@@ -326,8 +329,7 @@ export function curveQuadrilateral(
   for (let edge = 0; edge < 4; edge++) {
     const from = corners[edge] as Vec3;
     const to = corners[(edge + 1) % 4] as Vec3;
-    for (let step = 0; step < resolution; step++)
-      points.push(lerpVec(from, to, step / resolution));
+    for (let step = 0; step < resolution; step++) points.push(lerpVec(from, to, step / resolution));
   }
   return ok({
     points,
@@ -356,7 +358,10 @@ export interface FilletOptions {
  * distance never exceeds half the shorter adjacent segment, so
  * neighbouring fillets cannot overlap.
  */
-export function filletCurve(curve: SplineValue, options: FilletOptions): EditingResult<SplineValue> {
+export function filletCurve(
+  curve: SplineValue,
+  options: FilletOptions,
+): EditingResult<SplineValue> {
   const issue = validateSpline(curve);
   if (issue) return fail(issue.code, issue.message);
   const count = options.count ?? 1;
