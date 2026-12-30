@@ -261,7 +261,7 @@ if [ "${1:-}" = "--render-only" ]; then
     render_unit "$OPS_DIR/systemd/$unit" > "$out/$unit"
     assert_rendered "$out/$unit"
   done
-  for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
+  for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer dockflow-restore-drill.service dockflow-restore-drill.timer; do
     render_unit "$OPS_DIR/backup/$unit" > "$out/$unit"
     assert_rendered "$out/$unit"
   done
@@ -341,7 +341,7 @@ install_branch_timers
 # project .env; .dev/scripts/backup.ts still refuses a missing source.
 mkdir -p "$DOCKFLOW_BACKUP_DIR" "$DOCKFLOW_PITR_DIR/wal"
 backup_changed=0
-for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
+for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer dockflow-restore-drill.service dockflow-restore-drill.timer; do
   tmp=$(mktemp)
   render_unit "$OPS_DIR/backup/$unit" > "$tmp"
   assert_rendered "$tmp"
@@ -355,8 +355,8 @@ if [ "$backup_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
 # Production data safety: a backup/PITR timer that failed to enable
 # must fail this script loudly, never report a healthy stack with
 # backups silently off.
-"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer dockflow-pitr.timer
-for timer in dockflow-backup.timer dockflow-pitr.timer; do
+"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer dockflow-pitr.timer dockflow-restore-drill.timer
+for timer in dockflow-backup.timer dockflow-pitr.timer dockflow-restore-drill.timer; do
   if ! "$DOCKFLOW_SYSTEMCTL_BIN" is-enabled "$timer" >/dev/null 2>&1; then
     echo "invalid: $timer is not enabled; backups would not run" >&2
     exit 1
