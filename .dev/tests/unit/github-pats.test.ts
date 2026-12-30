@@ -12,9 +12,7 @@ describe('githubPersonalAccessTokensState (PLAN row 57)', () => {
     expect(state.reason).toBe('no-user-token-api');
     expect(state.hostname).toBe('github.com');
     expect(state.classicTokensUrl).toBe('https://github.com/settings/tokens');
-    expect(state.fineGrainedTokensUrl).toBe(
-      'https://github.com/settings/personal-access-tokens',
-    );
+    expect(state.fineGrainedTokensUrl).toBe('https://github.com/settings/personal-access-tokens');
     expect(state.createClassicTokenUrl.startsWith('https://github.com/settings/tokens/new?')).toBe(
       true,
     );

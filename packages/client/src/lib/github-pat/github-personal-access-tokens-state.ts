@@ -24,9 +24,7 @@ export interface GithubPersonalAccessTokensState {
   createClassicTokenUrl: string;
 }
 
-export function githubPersonalAccessTokensState(
-  hostname: string,
-): GithubPersonalAccessTokensState {
+export function githubPersonalAccessTokensState(hostname: string): GithubPersonalAccessTokensState {
   const host = normalizeGithubHostname(hostname);
   const origin = githubWebOrigin(host);
   return {

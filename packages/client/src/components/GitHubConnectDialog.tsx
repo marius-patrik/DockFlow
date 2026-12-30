@@ -644,12 +644,7 @@ function HostnameField({
           <p id="github-pat-hint" className="text-xs text-muted-foreground">
             {t('repository.connectDialog.patHint')}{' '}
             {patCreateUrl ? (
-              <a
-                className="underline"
-                href={patCreateUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a className="underline" href={patCreateUrl} target="_blank" rel="noreferrer">
                 {t('repository.connectDialog.patCreate')}
               </a>
             ) : null}
