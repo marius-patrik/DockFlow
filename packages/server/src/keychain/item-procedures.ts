@@ -1,22 +1,57 @@
 import { keychainItems } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNotNull, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { decodeKeychainItemCursor } from './decode-keychain-item-cursor';
 import { itemToClient } from './item-to-client';
 import { idInput, itemFields, MAX_BULK_ITEMS } from './keychain-inputs';
+import { keychainItemsKeysetPage } from './keychain-items-keyset-page';
 import { requireOwnVault } from './require-own-vault';
 
 export const itemProcedures = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(keychainItems)
-      .where(eq(keychainItems.userId, ctx.session.user.id))
-      .orderBy(asc(keychainItems.title));
-    return rows.map(itemToClient);
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(2048).optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (title, id) asc (database.md §22): no
+      // OFFSET, so concurrent item creation cannot shift a page.
+      // Malformed cursors fail closed.
+      const limit = input?.limit ?? 200;
+      let cursor: ReturnType<typeof decodeKeychainItemCursor> | null = null;
+      if (input?.cursor) {
+        try {
+          cursor = decodeKeychainItemCursor(input.cursor);
+        } catch {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+        }
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(keychainItems)
+        .where(
+          and(
+            eq(keychainItems.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  gt(keychainItems.title, cursor.title),
+                  and(eq(keychainItems.title, cursor.title), gt(keychainItems.id, cursor.id)),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(asc(keychainItems.title), asc(keychainItems.id))
+        .limit(limit + 1);
+      const page = keychainItemsKeysetPage(rows, limit);
+      return { items: page.items.map(itemToClient), nextCursor: page.nextCursor };
+    }),
   create: protectedProcedure
     .input(z.object({ id: idInput, ...itemFields }))
     .mutation(async ({ ctx, input }) => {
