@@ -32,6 +32,7 @@ import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview'
 import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extension-settings';
 import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
+import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -257,46 +258,36 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code built-in extensions set (parity §14, PLAN row 49): plan
-   * the `@builtin` section rows, category/language coverage and
-   * enable/disable/uninstall/update action outcomes. Pure
-   * computation; nothing is rendered or persisted.
+   * VS Code marketplace trust (parity §14, PLAN row 49): normalise
+   * raw marketplace listings, assess publisher verification /
+   * lookalikes / policy gates, select stable vs pre-release
+   * versions, plan channel switches, and build rating/downloads
+   * display rows. Pure computation; nothing is fetched or persisted.
    */
-  extensionsBuiltinPlan: protectedProcedure
+  extensionsMarketplaceTrust: protectedProcedure
     .input(
       z.object({
+        listings: z.array(z.unknown()).max(500),
         query: z
           .object({
-            text: z.string().max(500).optional(),
-            category: z
-              .enum([
-                'language-basics',
-                'language-features',
-                'themes',
-                'git',
-                'debug-adapters',
-                'markdown',
-                'json',
-                'notebooks',
-                'productivity',
-              ])
-              .optional(),
-            language: z.string().max(100).optional(),
-            state: z.enum(['enabled', 'disabled']).optional(),
-            disabledIds: z.array(z.string().max(200)).max(500).optional(),
+            channel: z.enum(['stable', 'prerelease']).optional(),
+            verifiedOnly: z.boolean().optional(),
+            minRating: z.number().min(0).max(5).optional(),
+            sort: z.enum(['downloads', 'rating', 'trust', 'name']).optional(),
+            knownPublishers: z.array(z.string().max(200)).max(500).optional(),
+            blockedPublishers: z.array(z.string().max(200)).max(500).optional(),
+            requireVerifiedPublisher: z.boolean().optional(),
           })
           .optional(),
-        actions: z
-          .array(
-            z.object({
-              id: z.string().max(200),
-              action: z.enum(['enable', 'disable', 'uninstall', 'update']),
-            }),
-          )
-          .max(100)
+        switchRequest: z
+          .object({
+            id: z.string().max(200),
+            installedVersion: z.string().max(100),
+            installedPrerelease: z.boolean(),
+            to: z.enum(['stable', 'prerelease']),
+          })
           .optional(),
-        requiredLanguages: z.array(z.string().max(100)).max(200).optional(),
       }),
     )
-    .mutation(({ input }) => planBuiltinExtensionsSurface(input)),
+    .mutation(({ input }) => planMarketplaceTrustSurface(input)),
 });
