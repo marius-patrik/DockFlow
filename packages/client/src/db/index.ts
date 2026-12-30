@@ -1,7 +1,7 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { applyRlsContextToPool } from './apply-rls-context-to-pool';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { applyRlsContextToPool } from './apply-rls-context-to-pool';
 import * as authSchema from './auth-schema';
 import { resolvePoolConfig } from './resolve-pool-config';
 import { resolveReadTarget } from './resolve-read-target';
