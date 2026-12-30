@@ -103,7 +103,6 @@
     "@modelcontextprotocol/server": "2.6.0",
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-react": "^2.1.1",
-    "@stryker-mutator/core": "^10.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
     "@tiptap/core": "3.35.3",

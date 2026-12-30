@@ -16,4 +16,4 @@ export const keysetListInput = z
   })
   .optional();
 
-export type KeysetListInput = z.infer<typeof keysetListInput>;
+type KeysetListInput = z.infer<typeof keysetListInput>;

@@ -93,4 +93,4 @@ export async function assemblyRequest(
   return { prepared, evaluation, instances };
 }
 
-export const hasAssembly = (document: CadDesign) => (document.components?.length ?? 0) > 0;
+const hasAssembly = (document: CadDesign) => (document.components?.length ?? 0) > 0;

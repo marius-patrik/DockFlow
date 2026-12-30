@@ -16,4 +16,4 @@ export const creatorListInput = z
   })
   .optional();
 
-export type CreatorListInput = z.infer<typeof creatorListInput>;
+type CreatorListInput = z.infer<typeof creatorListInput>;

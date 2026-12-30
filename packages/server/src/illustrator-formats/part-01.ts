@@ -59,7 +59,7 @@ export const BLEND_PDF: Record<string, string> = {
  * CMYK for press/PDF/X presets, overprint + transparency ExtGStates,
  * XMP metadata and a PDF/X output intent. Print output uses this same
  * renderer, so print and PDF export match by construction (§21). */
-export async function renderPdf(
+async function renderPdf(
   doc: VectorDocument,
   options: {
     preset?: PdfPreset | undefined;
@@ -373,7 +373,7 @@ export async function renderPdf(
 }
 
 /** Extract the Dockflow private editing document from an .ai/PDF, if any. */
-export async function extractPrivateData(pdf: PDFDocument): Promise<VectorDocument | null> {
+async function extractPrivateData(pdf: PDFDocument): Promise<VectorDocument | null> {
   for (const [, object] of pdf.context.enumerateIndirectObjects()) {
     if (!(object instanceof PDFRawStream)) continue;
     const subtype = object.dict.get(PDFName.of('Subtype'))?.toString() ?? '';
