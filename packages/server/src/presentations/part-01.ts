@@ -40,49 +40,85 @@ import {
 } from '@dockflow/client/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { presentationsKeysetPage } from '../presentations-keyset-page';
 import { protectedProcedure, requireDb } from '../procedure';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
 import { MAX_PPTX_BYTES, nameInput, toClient } from './shared';
 
 export const presentationsProceduresPart01 = {
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(presentations)
-      .where(eq(presentations.userId, ctx.session.user.id))
-      .orderBy(desc(presentations.updatedAt), desc(presentations.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'slide',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return sortRecentPresentations(
-      rows
-        .filter((row) => !trashed.has(row.id))
-        .map((r) => {
-          const deck = slideDeckSchema.parse(r.deck);
-          const info = slideDeckInfo(deck);
-          return {
-            id: r.id,
-            name: r.name,
-            createdAt: r.createdAt.toISOString(),
-            updatedAt: r.updatedAt.toISOString(),
-            pinned: deck.pinned,
-            final: deck.final,
-            slideCount: info.slideCount,
-            sizeBytes: info.sizeBytes,
-          };
-        }),
-    );
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (updated_at, id) desc (database.md
+      // §22): no OFFSET, so concurrent saves cannot shift a page.
+      // Rows carry their full deck JSON, so the page cap is 100.
+      const limit = input?.limit ?? 50;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const cursorId = cursor ? Number(cursor.id) : null;
+      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(presentations)
+        .where(
+          and(
+            eq(presentations.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(presentations.updatedAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(presentations.updatedAt, new Date(cursor.createdAt)),
+                    lt(presentations.id, cursorId as number),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(presentations.updatedAt), desc(presentations.id))
+        .limit(limit + 1);
+      const trashed = await trashedNodeSourceIds(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'slide',
+        sourceIds: rows.map((row) => row.id),
+      });
+      const page = presentationsKeysetPage(rows, limit, trashed);
+      return {
+        items: sortRecentPresentations(
+          page.items.map((r) => {
+            const deck = slideDeckSchema.parse(r.deck);
+            const info = slideDeckInfo(deck);
+            return {
+              id: r.id,
+              name: r.name,
+              createdAt: r.createdAt.toISOString(),
+              updatedAt: r.updatedAt.toISOString(),
+              pinned: deck.pinned,
+              final: deck.final,
+              slideCount: info.slideCount,
+              sizeBytes: info.sizeBytes,
+            };
+          }),
+        ),
+        nextCursor: page.nextCursor,
+      };
+    }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {

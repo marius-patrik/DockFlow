@@ -47,6 +47,7 @@ import {
   parseBlenderWorkspaceLayout,
 } from '@/lib/blender/workspace-layout-settings';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import {
   BLENDER_LAYOUT_SETTINGS_KEY,
@@ -140,7 +141,16 @@ export function BlenderPanel() {
   const saveTimer = useRef<number | null>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
 
-  const list = useQuery({ ...trpc.blender.list.queryOptions(), enabled: !!session });
+  const list = useQuery({
+    queryKey: trpc.blender.list.queryKey(),
+    queryFn: () =>
+      fetchAllBlenderPages((cursor) =>
+        queryClient.fetchQuery(
+          trpc.blender.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
+        ),
+      ),
+    enabled: !!session,
+  });
   const create = useMutation(trpc.blender.create.mutationOptions());
   const save = useMutation(trpc.blender.save.mutationOptions());
   const addObject = useMutation(trpc.blender.addObject.mutationOptions());

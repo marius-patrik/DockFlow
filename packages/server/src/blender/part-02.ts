@@ -44,7 +44,7 @@ import {
   identityTransform,
 } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { animationProcedures } from '../blender-animation';
@@ -55,6 +55,7 @@ import { geometryNodeProcedures } from '../blender-geometry-nodes';
 import { greasePencilProcedures } from '../blender-grease-pencil';
 import { imageProcedures } from '../blender-images';
 import { inputProcedures } from '../blender-input';
+import { blenderKeysetPage } from '../blender-keyset-page';
 import { latticeProcedures } from '../blender-lattice';
 import { materialProcedures } from '../blender-materials';
 import { meshOperatorInput } from '../blender-mesh-operator-input';
@@ -82,6 +83,7 @@ import { volumeProcedures } from '../blender-volume';
 import { pointCloudPresetInput, volumePresetInput } from '../blender-volume-input';
 import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import {
@@ -94,27 +96,61 @@ import {
 } from './part-01';
 
 export const blenderRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(blenderScenes)
-      .where(eq(blenderScenes.userId, ctx.session.user.id))
-      .orderBy(desc(blenderScenes.updatedAt), desc(blenderScenes.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'blender',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows
-      .filter((row) => !trashed.has(row.id))
-      .map((row) => ({
-        id: row.id,
-        name: row.name,
-        objectCount: (row.document as BlenderSceneDocument).objects.length,
-        updatedAt: row.updatedAt.toISOString(),
-      }));
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (updated_at, id) desc (database.md
+      // §22): no OFFSET, so concurrent saves cannot shift a page.
+      // Rows carry their full scene JSON, so the page cap is 100.
+      const limit = input?.limit ?? 50;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const cursorId = cursor ? Number(cursor.id) : null;
+      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(blenderScenes)
+        .where(
+          and(
+            eq(blenderScenes.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(blenderScenes.updatedAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(blenderScenes.updatedAt, new Date(cursor.createdAt)),
+                    lt(blenderScenes.id, cursorId as number),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(blenderScenes.updatedAt), desc(blenderScenes.id))
+        .limit(limit + 1);
+      const trashed = await trashedNodeSourceIds(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'blender',
+        sourceIds: rows.map((row) => row.id),
+      });
+      const page = blenderKeysetPage(rows, limit, trashed);
+      return {
+        items: page.items.map((row) => ({
+          id: row.id,
+          name: row.name,
+          objectCount: (row.document as BlenderSceneDocument).objects.length,
+          updatedAt: row.updatedAt.toISOString(),
+        })),
+        nextCursor: page.nextCursor,
+      };
+    }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => toClient(await loadScene(ctx.session.user.id, input.id))),
