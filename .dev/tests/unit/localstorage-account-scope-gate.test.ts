@@ -128,15 +128,42 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/native-update/read-update-rollback.ts :: storage.getItem(ROLLBACK_RECORD_KEY)', 'device'],
   ['lib/native-update/record-update-rollback.ts :: storage.setItem(ROLLBACK_RECORD_KEY)', 'device'],
   ['lib/native-update/restore-migration-snapshot.ts :: storage.setItem(key)', 'device'],
-  ['lib/palette/palette-open-request.ts :: sessionStorage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/palette-open-request.ts :: sessionStorage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/palette-open-request.ts :: sessionStorage.removeItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-field-request.ts :: sessionStorage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-field-request.ts :: sessionStorage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-field-request.ts :: sessionStorage.removeItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-tab-request.ts :: sessionStorage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-tab-request.ts :: sessionStorage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-tab-request.ts :: sessionStorage.removeItem(STORAGE_KEY)', 'session'],
+  [
+    'lib/palette/consume-pending-palette-query.ts :: sessionStorage.getItem(PENDING_PALETTE_QUERY_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-palette-query.ts :: sessionStorage.removeItem(PENDING_PALETTE_QUERY_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-field.ts :: sessionStorage.getItem(PENDING_SETTINGS_FIELD_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-field.ts :: sessionStorage.removeItem(PENDING_SETTINGS_FIELD_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-tab.ts :: sessionStorage.getItem(PENDING_SETTINGS_TAB_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-tab.ts :: sessionStorage.removeItem(PENDING_SETTINGS_TAB_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/palette-open-request.ts :: sessionStorage.setItem(PENDING_PALETTE_QUERY_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/settings-field-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_FIELD_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/settings-tab-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_TAB_KEY)',
+    'session',
+  ],
   ['lib/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
   ['lib/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
   [

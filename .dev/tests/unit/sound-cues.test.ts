@@ -1,14 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cueDuration,
-  cueForCategory,
-} from '../../../packages/client/src/lib/sound-cues/cue-for-category';
+import { cueDuration } from '../../../packages/client/src/lib/sound-cues/cue-duration';
+import { cueForCategory } from '../../../packages/client/src/lib/sound-cues/cue-for-category';
+import { cueGain } from '../../../packages/client/src/lib/sound-cues/cue-gain';
 import { resolveSoundPreferences } from '../../../packages/client/src/lib/sound-cues/resolve-sound-preferences';
-import {
-  cueGain,
-  shouldPlaySoundCue,
-  soundEventForType,
-} from '../../../packages/client/src/lib/sound-cues/should-play-sound-cue';
+import { shouldPlaySoundCue } from '../../../packages/client/src/lib/sound-cues/should-play-sound-cue';
+import { soundEventForType } from '../../../packages/client/src/lib/sound-cues/sound-event-for-type';
 import {
   DEFAULT_SOUND_PREFERENCES,
   type SoundPreferences,

@@ -11,12 +11,13 @@ import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { consumePendingSettingsField } from '@/lib/palette/consume-pending-settings-field';
+import { consumePendingSettingsTab } from '@/lib/palette/consume-pending-settings-tab';
 import {
-  consumePendingSettingsField,
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
 } from '@/lib/palette/settings-field-request';
-import { consumePendingSettingsTab, SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
+import { SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
 import {
   applySettings,
   defaultValues,

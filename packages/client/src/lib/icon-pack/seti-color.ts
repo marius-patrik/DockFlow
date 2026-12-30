@@ -22,8 +22,3 @@ const SETI_COLORS: Record<string, string> = {
 export function setiColor(colorName: string): string {
   return SETI_COLORS[colorName] ?? '#6d8086';
 }
-
-/** Seti SVGs carry no fill; force currentColor so colour modes work. */
-export function setiSvg(svg: string): string {
-  return svg.replace('<svg ', '<svg fill="currentColor" ');
-}

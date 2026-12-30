@@ -1,5 +1,5 @@
+import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
 import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
-import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/scrobble-credential';
 import {
   SCROBBLE_SERVICE_INFO,
   type ScrobbleService,
