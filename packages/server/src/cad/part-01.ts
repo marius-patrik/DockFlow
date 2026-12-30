@@ -16,6 +16,7 @@ import {
   parametersToCsv,
   snapshotConfiguration,
 } from '@dockflow/client/lib/cad/history';
+import { snapJointOrigin } from '@dockflow/client/lib/cad/joint-origin-snap';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -420,6 +421,28 @@ export const cadProceduresPart01 = {
         exploded: explodeAssembly(evaluation, input.explodeFactor ?? 0.5),
       };
     }),
+  /** Joint-origin placement snap (§8): nearest face-centre / edge-
+   * midpoint / vertex / hole-axis candidate to a picked point. */
+  jointOriginSnap: protectedProcedure
+    .input(
+      z.object({
+        point: z.tuple([num, num, num]),
+        toleranceMm: num.min(0).max(1000),
+        candidates: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(200),
+              kind: z.enum(['face-centre', 'edge-midpoint', 'vertex', 'hole-axis']),
+              position: z.tuple([num, num, num]),
+              axis: z.tuple([num, num, num]).optional(),
+            }),
+          )
+          .max(10000),
+      }),
+    )
+    .query(({ input }) => ({
+      snap: snapJointOrigin(input.point, input.candidates, input.toleranceMm),
+    })),
   importStep: protectedProcedure
     .input(
       z.object({
