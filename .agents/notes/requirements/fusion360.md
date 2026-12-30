@@ -235,14 +235,14 @@
 - [x] Polygon: circumscribed, inscribed, edge-defined — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Spline handles: tangent magnitude/direction drag
+- [ ] Spline handles: tangent magnitude/direction drag — kernel on branch `agent/annie-refill0921-row39r-cad18`: `lib/cad/spline-handles` drag resolution (symmetric/smooth/broken coupling, direction/magnitude locks, angle snap, Catmull-Rom defaults matching fit spline) + `cad.splineHandles.*` auto-MCP + unit tests; canvas drag wiring remains
 - [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Point (construction / reference) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Text on path (curve-following text) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Text explodes to profile geometry for extrude/engrave — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; onto-face projection pending
+- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; engine `cad.surface.projectToSurface`/`projectToSurfaceCatalogue` — closest-point and along-vector (nearest/farthest hit) projection of a curve polyline onto plane/cylinder/sphere faces with normals, travel distances, projected length and named per-point refusals; canvas face picking, trimmed-face bounds, torus/freeform faces and wrap projection pending
 - [x] Intersect geometry: section curves of body with sketch plane — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Include 3D geometry (reference edges in 3D sketch) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Construction geometry toggle per entity — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
@@ -266,15 +266,17 @@
 - [x] Collinear
 - [x] Concentric
 - [x] Midpoint
-- [ ] Tangent (endpoint tangent, curve-curve tangent)
+- [ ] Tangent (endpoint tangent, curve-curve tangent) — continuity engine `cad.sketch.continuity`: endpoint tangent deviation + curve-curve external/internal tangency residuals, unit-tested; solver constraint kind remains (curve-curve external only in solver)
 - [x] Equal (length/radius)
 - [x] Parallel
 - [x] Perpendicular
 - [x] Horizontal / Vertical
 - [x] Fix / lock point or entity
 - [x] Symmetry about a line/point
-- [ ] Smooth (G2 curvature continuity, spline joins)
-- [ ] Curvature constraint (equal curvature at join)
+- [ ] Smooth (G2 curvature continuity, spline joins) — continuity engine reports G0/G1/G2 with signed curvature per side (`cad.sketch.continuity`, unit-tested); solver smooth constraint kind remains
+- [ ] Smooth (G2 curvature continuity, spline joins) — engine: `curvatureJoinReport` classifies G0/G1/G2 and solves the corrected second derivative, `cad.sketch.curvatureJoin`, unit tests; applying to stored spline entities/canvas remains
+- [ ] Curvature constraint (equal curvature at join) — continuity engine reports signed curvature difference residual (`cad.sketch.continuity`, unit-tested); solver curvature constraint kind remains
+- [ ] Curvature constraint (equal curvature at join) — engine: signed curvature + equal-curvature correction in `sketch-curvature.ts`, `cad.sketch.curvatureJoin`, unit tests; persistent constraint in solver remains
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions)
 - [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement; in-canvas snap glyphs during drawing pending viewport interaction
 - [x] Constraint glyphs display, hover highlights constrained entities — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
@@ -317,7 +319,7 @@
 - [x] Nested profiles (islands) handled as holes in extrusion — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Self-intersecting profile detection with error location — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Sketch health check: open ends, tiny entities, duplicate geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Undo/redo inside sketch editing session
+- [ ] Undo/redo inside sketch editing session — engine + `cad.sketch.history` (snapshot stack, drag coalescing, cap, redo invalidation), unit tests; canvas session wiring pending
 - [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides — engine on branch `agent/annie-even-68-70`: `inferenceGuides` horizontal/vertical/parallel/perpendicular/tangent within tolerance with snapped cursor, `cad.sketch.inference`; canvas guide rendering remains
 - [ ] Dimension input boxes appear during geometry creation (type-to-size)
@@ -335,7 +337,7 @@
 - [x] Pipe primitive (path, section diameter, hollow option)
 - [x] Construction plane: offset from face/plane
 - [x] Construction plane: at angle to face/edge
-- [ ] Construction plane: tangent to cylindrical face (slice 5: offset/angle/three-points/midplane planes host sketches via planeId; tangent pending)
+- [x] Construction plane: tangent to cylindrical face — `mode: 'tangent'` with `tangentCylinder` (axis point/direction, radius, angle around axis, flip), arbitrary axis, frame x circumferential / y axial / normal radial matching the tangent-cylinder sketch host for Z cylinders; `lib/cad/solid-tangent-plane.ts` resolution + `cad.tangentPlane.*`, Construct toolbar entry naming the latest cylinder primitive, hosts sketches via `planeId`; kernel-verified: r10 cylinder + tangent-plane sketch pad 8×10×3 = +240 mm³ exact, bbox x max 13 (click-picked face pending, cylinder named numerically)
 - [x] Construction plane: through two edges / three points
 - [x] Construction plane: midplane between two faces
 - [x] Construction axis: through cylinder/cone, two points, edge, face normal
@@ -352,15 +354,15 @@
 - [ ] Revolve: angle, full, symmetric (done, slice 4), to-object extents
 - [x] Revolve operations: new body, join, cut, intersect
 - [ ] Sweep: profile along path (done, slice 4), guide rail, guide surface
-- [ ] Sweep: orientation control (perpendicular, parallel, fixed twist)
-- [ ] Sweep: twist angle along path, scale along path
-- [ ] Loft: multiple profiles (done, slice 4: sections at heights, scale, ruled), guide rails, centreline
-- [ ] Loft: tangent/smooth condition at start/end profiles
+- [x] Sweep: orientation control (perpendicular, parallel, fixed twist) — `orientation` on the sweep feature, station frames in `lib/cad/solid-sweep.ts` mirrored by kernel `sweep_stations` (perpendicular parallel-transports, parallel keeps world profile orientation, fixed-twist re-derives its reference per segment); `cad.solid.*` catalogue/resolution, toolbar twist+scale entry
+- [x] Sweep: twist angle along path, scale along path — `twistAngle` (total degrees about the tangent, by arc length, 5° stations) + `scaleEnd` (linear by arc length); kernel station-loft verified: 10×10 profile, twist 90°/360° over 40 mm = 3994.9 mm³ (ideal 4000), scaleEnd 2 over 30 mm = 7000 mm³ exact, parallel oblique = 4000, perpendicular oblique = 5000
+- [x] Loft: multiple profiles (done, slice 4: sections at heights, scale, ruled), guide rails, centreline — `guideRails` scale the profile by rail distance from the centreline relative to the first section (averaged, spread reported), `centreline` carries the profile origin, rail/centreline vertices between same-sketch sections become intermediate stations (`lib/cad/solid-loft.ts` mirrored by kernel `loft_stations`, `cad.loft.*`, guided toolbar entry); kernel-verified: r10 profile over 30 mm, rail bulging to 2× at mid-height = 27017.7 mm³ vs plain 9424.8, centreline bend preserves 9424.8
+- [x] Loft: tangent/smooth condition at start/end profiles — `startCondition`/`endCondition` + magnitudes; tangent pins the end derivative to the section progression, smooth to the quadratic through three sections, realised as ghost stations inside the end profiles so the solid ends exactly at them; kernel-verified: taper tangent×2 = 4338.0 mm³ vs free 5497.8, smooth ghosts at the exact quadratic stations. Closed loft below stays open (horizontal sections would need oriented section planes)
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface
 - [x] Rib: profile to walls, thickness, direction, draft
 - [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending)
-- [ ] Emboss: sketch/profile onto curved face, depth, taper
-- [ ] Deboss (engrave) counterpart of emboss
+- [x] Emboss: sketch/profile onto curved face, depth, taper — `kind: 'emboss'` on a cylindrical face (feature `cylinder` or tangent-cylinder sketch host), profile in tangent-plane coordinates projected radially (side walls are planes through the axis), tool clipped to the radius..radius+depth annular shell so the raised face conforms; `lib/cad/solid-emboss.ts` resolution + `cad.emboss.*`, toolbar entry; kernel-verified: 8×10 profile on r10 cylinder, depth 2 = +167.42 mm³ exact sector volume, offset profile exact, taper 20° = +144.26 (click-picked face pending, cylinder named numerically)
+- [x] Deboss (engrave) counterpart of emboss — same feature `mode: 'deboss'`, shell radius−depth..radius, cut; kernel-verified −136.98 mm³ exact sector volume, taper 20° = −118.37, depth ≥ radius refused by name
 - [x] Hole: simple, counterbore, countersink, spotface — slice 28 placement variants below complete the box
 - [x] Hole: clearance/tapped/threaded, thread standard + size + class — slice 28 fit resolution (`cad.holeThread.*`, clearance close/normal/free, tap-drill, minor)
 - [x] Hole: depth types (distance, through all, to object), drill point angle — slice 28 `depthType` + `targetZ`, drill-point cone kept
@@ -386,15 +388,15 @@
 - [x] Thicken: surface to solid, thickness, side, join/cut
 - [x] Offset face: push/pull face distance, tangent chain option
 - [x] Replace face with surface/plane
-- [ ] Delete face with heal (patch gap)
+- [ ] Delete face with heal (patch gap) — heal resolution engine `cad.dressUp.deleteFaceHeal`: extend neighbours to triple-plane intersections (chamfer triangle restores the corner point) or patch the boundary loop (planar/faceted fan, g1 tangent deviations), auto falls back with named reason, refusals named; kernel patch application + viewport face picking pending
 - [x] Split face by sketch/curve/plane
 - [x] Split body by plane, keep both sides option (face/sketch split open)
 - [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound (named second body pending multi-body)
-- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; multi-surface boundary fill pending)
+- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; planar-boundary engine `cad/boundary-fill.ts` + `cad.surface.boundaryFill*`: exact convex cell volume/centroid/faces, void subtraction, per-cell selection, overlap/redundancy/unbounded diagnostics, unit tests; curved surface boundaries + timeline feature pending)
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
 - [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point (free-drag triad pending)
 - [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis (click-picked face pairs pending)
-- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole press-pull pending)
+- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole resolution engine `cad.modify.pressPull` — drag/value, adjacent-face radius limit, edge/counterbore diameter limits, fit-override warning, named refusals; viewport face picking pending)
 - [ ] Remove features: delete feature keeps downstream references healed
 
 ### Patterns and mirror
@@ -492,12 +494,12 @@
 - [x] Hem: closed, open, teardrop, rolled types
 - [x] Bend feature: bend existing flat region about sketch line
 - [ ] Unfold: flatten selected bends for editing, refold (slice 6: unfold feature flattens all bends to the blank solid, suppress to refold; per-bend selection pending)
-- [ ] Cut across bend (cut in flat state propagates to folded)
+- [ ] Cut across bend (cut in flat state propagates to folded) — engine landed on branch: leg/bend chain on the neutral axis, flat cut polygon subdivided at tangent lines + bend arc steps and mapped to the folded surface with normals, crossed bends named, per-zone area with inner/outer face stretch, distortion warnings, `cad.sheetMetalCutAcrossBend` auto-MCP; viewport cut-tool wiring remains
 - [x] Hole/punch features in sheet metal (§4 hole, sheet-aware)
 - [ ] Corner relief editing per corner (slice 6: relief width per flange feature + rule relief shape/depth; per-corner editing pending)
 - [ ] Corner seam / rip corner for closed corners
 - [x] Extrude/solid features interoperate with sheet-metal body
-- [ ] Mirror/pattern of flanges and bends (§4 patterns) (slice 6: whole-body mirror/pattern carries flanges; flange-only pattern pending)
+- [ ] Mirror/pattern of flanges and bends (§4 patterns) (slice 6: whole-body mirror/pattern carries flanges; engine `cad.pattern.resolveFlangePattern` — flange-only mirror/rectangular/circular copies of bend line + leg/tip geometry, bend allowance/developed length, relief side flips on mirror, suppression, named fail-closed refusals; kernel feature emission + panel picking pending)
 
 ### Flat pattern and manufacturing output
 
@@ -535,12 +537,13 @@
 - [x] Pin-slot joint (rotate + slide along slot direction)
 - [x] Planar joint (slide in plane + rotate about normal)
 - [x] Ball joint (rotation about point, angular limits)
-- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; viewport snap picking pending)
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; snap resolution engine `jointOriginSnap` + `cad.jointOrigin.snap` auto-MCP — face area centroid/normal, edge midpoint, vertex, hole-axis projection clamped to depth, nearest wins with specificity tie-break, degenerate candidates refused by name; viewport snap picking pending)
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; `snapJointOrigin` engine + `cad.jointOriginSnap` resolve nearest candidate within tolerance, hole-axis picks project onto the bore centreline at picked depth; viewport candidate harvesting/snap picking pending)
 - [ ] Joint origin offset/rotation edit after creation (partial: offset stored and honoured; inspector edit pending)
 - [x] As-built joint (capture current positions, no snap move)
 - [ ] Joint limits: min/max, rest, stiffness/damping for motion study (partial: limits/rest enforced, stiffness/damping stored; motion-study dynamics pending)
 - [x] Joint drive: animate single joint through its range
-- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving pending)
+- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving engine `solveContactSets` + `cad.contactSets.solve` auto-MCP — pairs sharing an enabled set separate along the minimum-overlap axis by inverse mass, grounded never moves, dragged component is kinematic and reports `blockedBy`, residual penetration per contact, velocity impulse with restitution, degenerate input refused by name; viewport drag wiring pending)
 - [x] Ground / pin component, unground
 - [x] Joint conflict diagnostics: over-constrained assembly report
 - [ ] Edit joint type/origin/limits from timeline or browser (partial: drive/suppress/delete in browser; type/origin/limits inspector pending)
@@ -549,14 +552,14 @@
 ### Motion and analysis
 
 - [ ] Drag component with joints solving live (partial: joint drive slider recomputes live; viewport drag pending)
-- [ ] Motion study: joint positions keyframed over time
+- [ ] Motion study: joint positions keyframed over time (engine `cad.bodies.motionStudy*` — per-joint keyframe tracks, storyboard easing, joint-limit validation with named refusals, sample/apply poses the design; viewport keyframe editing pending)
 - [x] Motion link: ratio coupling between two joints (gear/belt relation)
-- [ ] Animate model: play joint motion, loop, speed control
+- [ ] Animate model: play joint motion, loop, speed control (playback clock `cad.bodies.motionPlayback` — elapsed × speed, once/loop/ping-pong, cycle + direction, frame times; viewport play controls pending)
 - [x] Interference check: all-pairs or selected, overlap volume reported
 - [x] Clearance check: minimum gap below threshold flagged
 - [ ] Section view through assembly (§2)
 - [ ] Exploded view: auto-explode by hierarchy/distance (partial: exploded transforms computed server-side by depth/distance; viewport toggle pending)
-- [ ] Exploded view: manual tweak component along axes, trail lines
+- [ ] Exploded view: manual tweak component along axes, trail lines (engine `cad.viewport.explodeTweak` — axis/plane/free drag over auto/manual offset, snap + max-travel clamp, grounded/unknown/duplicate refused by name fail-closed, straight or axis-elbow trail polylines with lengths; viewport drag handles pending)
 - [x] Exploded view saved as named view / animation storyboard (§15)
 - [x] Assembly mass properties: total mass, centroid, inertia (§4)
 - [ ] Centre-of-mass marker follows joint motion (partial: assembly centroid readout updates; viewport marker pending)
@@ -585,7 +588,7 @@
 ### Direct modelling
 
 - [ ] Press-pull faces/edges on history-free bodies (§4) (slice 8: offset-face press-pull on planar top/bottom faces as a timeline feature; arbitrary face/edge picking pending)
-- [ ] Move face, offset face, delete face with heal (slice 8: offset/replace face live; delete-face heal pending)
+- [ ] Move face, offset face, delete face with heal (slice 8: offset/replace face live; delete-face heal resolution engine `cad.dressUp.deleteFaceHeal` — extend/patch strategies with named refusals; kernel application + viewport picking pending)
 - [ ] Direct edit of imported STEP body (hole resize, face move)
 - [x] Direct modelling edits inside parametric timeline as features
 
@@ -628,7 +631,7 @@
 - [x] Appearance: texture image, scale, rotation, bump/normal map
 - [x] Appearance assignment per body and per face (face override)
 - [x] Appearance override removal returns to body appearance
-- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces continuation remains)
+- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces split engine + `cad.decalChain` land per-face UV polygons/world points with uncovered fraction — viewport rendering of chained segments remains)
 - [x] Canvas: reference image on plane, calibrate scale, opacity
 - [x] Canvas calibration by two-point known distance
 - [x] Material/appearance sync: appearance follows physical material option

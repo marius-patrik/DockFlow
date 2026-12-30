@@ -251,6 +251,9 @@ export const featureInput = z.discriminatedUnion('kind', [
     kind: z.literal('sweep'),
     sketchId: featureId,
     path: z.array(vec3).min(2).max(1000),
+    orientation: z.enum(['perpendicular', 'parallel', 'fixed-twist']).optional(),
+    twistAngle: num.optional(),
+    scaleEnd: num.optional(),
     operation,
   }),
   z.object({
@@ -261,6 +264,15 @@ export const featureInput = z.discriminatedUnion('kind', [
       .min(2)
       .max(100),
     ruled: z.boolean().optional(),
+    guideRails: z
+      .array(z.object({ points: z.array(vec3).min(2).max(1000) }))
+      .max(16)
+      .optional(),
+    centreline: z.array(vec3).min(2).max(1000).optional(),
+    startCondition: z.enum(['free', 'tangent', 'smooth']).optional(),
+    endCondition: z.enum(['free', 'tangent', 'smooth']).optional(),
+    startMagnitude: num.optional(),
+    endMagnitude: num.optional(),
     operation,
   }),
   z.object({
@@ -294,13 +306,22 @@ export const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('constructionPlane'),
-    mode: z.enum(['offset', 'angle', 'three-points', 'midplane']),
+    mode: z.enum(['offset', 'angle', 'three-points', 'midplane', 'tangent']),
     basePlane: z.enum(['XY', 'XZ', 'YZ']),
     offset: num,
     offset2: num.optional(),
     angle: num.optional(),
     rotationAxis: z.enum(['x', 'y', 'z']).optional(),
     points: z.tuple([vec3, vec3, vec3]).optional(),
+    tangentCylinder: z
+      .object({
+        centre: vec3,
+        axis: vec3,
+        radius: num,
+        angleDeg: num,
+        flip: z.boolean().optional(),
+      })
+      .optional(),
     visible: z.boolean().optional(),
   }),
   z.object({
@@ -549,6 +570,22 @@ export const featureInput = z.discriminatedUnion('kind', [
     ribType: z.enum(['rib', 'web']).optional(),
     thickness: num,
     depth: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('emboss'),
+    sketchId: featureId,
+    mode: z.enum(['emboss', 'deboss']).optional(),
+    depth: num.positive(),
+    taperAngle: num.optional(),
+    cylinder: z
+      .object({
+        centre: z.tuple([num, num]),
+        radius: num.positive(),
+        angleDeg: num.optional(),
+      })
+      .optional(),
     operation,
   }),
   z.object({
