@@ -263,7 +263,8 @@ export function VersionsSection({
                 type="button"
                 size="sm"
                 variant="ghost"
-                className={cn(compareFrom === version.version && 'bg-muted')}
+                aria-pressed={compareFrom === version.version}
+                data-highlight-active={compareFrom === version.version || undefined}
                 onClick={() =>
                   setCompareFrom(compareFrom === version.version ? null : version.version)
                 }

@@ -250,9 +250,8 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             </Button>
           </div>
           <pre
-            className={
-              highlight ? 'rounded bg-muted p-2 whitespace-pre-wrap' : 'p-2 whitespace-pre-wrap'
-            }
+            data-highlight-active={highlight || undefined}
+            className="rounded p-2 whitespace-pre-wrap"
           >
             {addressBlock(record, mapping, { country: true })}
             {'\n'}

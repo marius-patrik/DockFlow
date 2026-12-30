@@ -52,11 +52,6 @@ export const GATED_SCOPES: string[] = [
  * `data-highlight-active` removes its entry in the same change.
  */
 export const KNOWN_FINDINGS: Record<string, number> = {
-  'packages/client/src/components/cad/AccessibilitySection.tsx': 1,
-  'packages/client/src/components/cad/DocumentsSection.tsx': 1,
-  'packages/client/src/components/cad/VersionsSection.tsx': 1,
-  'packages/client/src/components/document/DocumentDesignBar.tsx': 1,
-  'packages/client/src/components/document/DocumentMailingsBar.tsx': 1,
   'packages/client/src/panels/BlenderPanel.tsx': 1,
   'packages/client/src/panels/CadPanel.tsx': 2,
   'packages/client/src/panels/ImagePanelLayersSection.tsx': 1,
