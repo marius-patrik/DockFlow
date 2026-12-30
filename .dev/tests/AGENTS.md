@@ -1,6 +1,6 @@
 # tests — agent notes
 
-Root rules: [`../../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
+Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only test-local gotchas; keep it short.
 
 - Positive tests only (root § Verification): assert the exact behaviour/outcome through the real API, never mere absence. Screenshots for any UI change: root § Verification.

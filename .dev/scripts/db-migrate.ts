@@ -1,9 +1,10 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from 'pg';
 import { migratorUrl } from '../../packages/client/src/db/migrator-url';
-import { SUPERSEDED_MIGRATION_HASHES } from '../../packages/server/src/db/migrate';
+import { migratorChildEnv } from './migrator-child-env';
+import { migratorLockSql } from './migrator-lock-sql';
+import { planRecordApplied } from './plan-record-applied';
 
 /**
  * `bun run db:migrate` — reviewed migrations under a session advisory
@@ -26,40 +27,10 @@ import { SUPERSEDED_MIGRATION_HASHES } from '../../packages/server/src/db/migrat
  * when the schema is missing tables or the journal already holds
  * unknown/newer entries — recording is never a guess.
  */
-export const MIGRATOR_LOCK_KEY = 'dockflow-migrator';
-
-export function migratorLockSql(): { lock: string; unlock: string } {
-  return {
-    lock: `select pg_advisory_lock(hashtext('${MIGRATOR_LOCK_KEY}'))`,
-    unlock: `select pg_advisory_unlock(hashtext('${MIGRATOR_LOCK_KEY}'))`,
-  };
-}
-
-/** Child env for drizzle-kit: session lock/RLS contract via PGOPTIONS. */
-export function migratorChildEnv(
-  env: Record<string, string | undefined>,
-): Record<string, string | undefined> {
-  const contract = '-c lock_timeout=5000 -c row_security=off';
-  const existing = env.PGOPTIONS?.trim();
-  return { ...env, PGOPTIONS: existing ? `${existing} ${contract}` : contract };
-}
-
 export interface MigrationJournalEntry {
   idx: number;
   when: number;
   tag: string;
-}
-
-/** Drizzle's journal hash: sha256 hex of the migration file content. */
-export function migrationHash(sql: string): string {
-  return createHash('sha256').update(sql).digest('hex');
-}
-
-/** Tables a migration creates — the convergence evidence for recording. */
-export function migrationCreatedTables(sql: string): string[] {
-  return [...sql.matchAll(/CREATE TABLE(?: IF NOT EXISTS)? "([a-z0-9_]+)"/gi)].map(
-    (match) => match[1] as string,
-  );
 }
 
 export interface RecordAppliedPlan {
@@ -67,59 +38,6 @@ export interface RecordAppliedPlan {
   record: { tag: string; hash: string; when: number }[];
   /** Tables that must already exist before recording is allowed. */
   requiredTables: string[];
-}
-
-/**
- * Plan a `--record-applied-through` run. Pure: journal + file contents
- * + existing journal hashes in, plan or refusal out.
- */
-export function planRecordApplied(input: {
-  entries: readonly MigrationJournalEntry[];
-  sqlByTag: Readonly<Record<string, string>>;
-  throughTag: string;
-  existingHashes: readonly string[];
-}): RecordAppliedPlan {
-  const throughIndex = input.entries.findIndex((entry) => entry.tag === input.throughTag);
-  if (throughIndex < 0) {
-    throw new Error(
-      `unknown migration tag ${input.throughTag}; known tags: ${input.entries.map((e) => e.tag).join(', ')}`,
-    );
-  }
-  const knownHashes = new Map<string, string>();
-  for (const entry of input.entries) {
-    const sql = input.sqlByTag[entry.tag];
-    if (sql === undefined) throw new Error(`missing migration file for ${entry.tag}`);
-    knownHashes.set(migrationHash(sql), entry.tag);
-    // A journal row under a superseded hash (migration corrected in
-    // place, PLAN row 20) records the same migration as applied.
-    for (const hash of SUPERSEDED_MIGRATION_HASHES[entry.tag] ?? [])
-      knownHashes.set(hash, entry.tag);
-  }
-  for (const hash of input.existingHashes) {
-    const tag = knownHashes.get(hash);
-    if (!tag) {
-      throw new Error('journal already holds an unknown migration hash; refusing to record');
-    }
-    const index = input.entries.findIndex((entry) => entry.tag === tag);
-    if (index > throughIndex) {
-      throw new Error(
-        `journal already records ${tag}, newer than ${input.throughTag}; refusing to record backwards`,
-      );
-    }
-  }
-  const existing = new Set(input.existingHashes);
-  const record: RecordAppliedPlan['record'] = [];
-  const requiredTables = new Set<string>();
-  for (const entry of input.entries.slice(0, throughIndex + 1)) {
-    const sql = input.sqlByTag[entry.tag] as string;
-    for (const table of migrationCreatedTables(sql)) requiredTables.add(table);
-    const hash = migrationHash(sql);
-    const recorded =
-      existing.has(hash) ||
-      (SUPERSEDED_MIGRATION_HASHES[entry.tag] ?? []).some((old) => existing.has(old));
-    if (!recorded) record.push({ tag: entry.tag, hash, when: entry.when });
-  }
-  return { record, requiredTables: [...requiredTables].sort() };
 }
 
 const MIGRATIONS_DIR = path.join(import.meta.dir, '..', '..', 'packages/server/src/db/migrations');

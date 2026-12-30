@@ -15,12 +15,12 @@
  *
  * Usage: bun .dev/scripts/styling-ratchet.ts
  */
-import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { measureRepo } from './measure-repo';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
-const EXCLUDED = [
+export const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
@@ -83,43 +83,6 @@ export const DISTINCT_PATTERNS: Record<string, RegExp> = {
   distinctSpacingArbitraryValues:
     /(?<![\w-])-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy])-\[(-?\d+(?:\.\d+)?(?:px|rem|em|%))\]/g,
 };
-
-export function measureStylingRatchet(texts: Iterable<string>): Record<string, number> {
-  const counts: Record<string, number> = Object.fromEntries(
-    [...Object.keys(COUNT_PATTERNS), ...Object.keys(DISTINCT_PATTERNS)].map((k) => [k, 0]),
-  );
-  const distinct = new Map<string, Set<string>>(
-    Object.keys(DISTINCT_PATTERNS).map((k) => [k, new Set()]),
-  );
-  for (const text of texts) {
-    // Drop comment lines, then match whole-text (per-line matching
-    // over ~2k files is needlessly slow under parallel load).
-    const body = text
-      .split('\n')
-      .filter((line) => {
-        const trimmed = line.trimStart();
-        return !(trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*'));
-      })
-      .join('\n');
-    for (const [name, re] of Object.entries(COUNT_PATTERNS)) {
-      counts[name] = (counts[name] ?? 0) + (body.match(re)?.length ?? 0);
-    }
-    for (const [name, re] of Object.entries(DISTINCT_PATTERNS)) {
-      for (const match of body.matchAll(re)) {
-        distinct.get(name)?.add(match[1]!);
-      }
-    }
-  }
-  for (const [name, values] of distinct) counts[name] = values.size;
-  return counts;
-}
-
-export function measureRepo(): Record<string, number> {
-  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root }).filter(
-    (f) => !EXCLUDED.some((prefix) => f.startsWith(prefix)),
-  );
-  return measureStylingRatchet(files.map((f) => readFileSync(path.join(root, f), 'utf8')));
-}
 
 const REPORT_ONLY = new Set(['distinctSizeClassValues', 'distinctSpacingScaleValues']);
 

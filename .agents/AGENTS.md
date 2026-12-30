@@ -54,7 +54,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   not kept: no changelogs, maintenance logs, dated one-off audit/review
   reports, raw evidence dumps or superseded sections in artefacts — git
   history is the record. Stale/negative framing gets rewritten in the same
-  change, never appended to. Agents apply this by judgement in the same change; no string-matching gate.
+  change, never appended to. Volatile positions (PLAN row numbers, counts, dates) live in their canonical artefact only; other docs name the programme, issue or gate instead of pinning a number that renumbering stale-dates. Agents apply this by judgement in the same change; no string-matching gate.
 - **`.agents/PLAN.md` is the canonical work list** (root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: TODO = agent-closable work that is not editor parity checklist work or explicitly later work (companion browser extension, hosted instance, dual licence), whatever its priority; BACKLOG = editor parity checklist work plus explicitly later work, carrying the `Editor parity checklist — BACKLOG` or `Later — BACKLOG` marker, Active: no, gate-enforced; DECISIONS = decisions awaiting the maintainer plus anything that is not agent-closable (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs maintainer approval — do not implement until approved` marker, and a human/host/live-gated row carries the `Not agent-closable — DECISIONS` marker naming its exact blocker, Active: no, lives in DECISIONS — gate-enforced; a partially closable row keeps its agent part in TODO with its gated remainder as a DECISIONS row). Priority P0/P1/P2/P3 shared; rows order within each section by priority band, then dependency/efficiency sequence (unblockers and near-complete work first, programme groups together, separate tracks last in their band — sequence in PLAN frontmatter Order), and a new/moved row inserts at its sequence position; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify in hours, anything bigger explodes into constituent task rows same-change; checklist work explodes by checklist section group with at most 12 open boxes per row stated in Status/counts (gate: umbrella markers, larger open-box counts and rows without an issue link are refused); Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
 - **Entire app API as MCP**: AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
@@ -137,7 +137,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/client/src/db/tables/` (re-exported by `packages/client/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit, db-migrations and db-uuidv7 scanners all include `packages/client/src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/client/src/db/tables/` (re-exported by `packages/client/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit and db-migrations scan `packages/client/src/db/tables/*.ts` (db-uuidv7 tests the helper and named tables) — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -163,8 +163,9 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   One highlight token: every active/selected/highlighted surface (tab,
   sidebar, menu, command, segmented, activity, group, status) defaults to
   `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
-  no surface-specific active background, bar or solid pill (gate
-  `.dev/tests/unit/highlight-token.test.ts`).
+  no surface-specific active background, bar or solid pill (gates
+  `.dev/tests/unit/highlight-token.test.ts` registry vars +
+  `.dev/scripts/highlight-surfaces.ts --gate` surface tranches).
 - One button system: every app button is the canonical `Button`
   (`packages/client/src/components/ui/button.tsx`, variants default/outline/secondary/
   ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
@@ -231,7 +232,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 
 ## Performance (lag/input latency first, load second)
 
-Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); no budgets: § Autonomy & gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
+Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); no budgets: § Autonomy & gates. Every planned latency sample must be observed — a missing target, an unmounted shell, a panel host that did not render selected, or a keystroke that never applied fails the measurement instead of shrinking the median (`.dev/scripts/summarise-latency-samples.ts`). Headless geometry asserts shell spacing per profile (junctions on the token, main-card inset, dock offset, rail pitch; `.dev/scripts/geometry-probe-headless.ts`) and the e2e flow asserts every panel renders from its own host, never from its title in the shell (`.dev/scripts/e2e-panels.ts` `panelRenderVerdict`). Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
 
 - **Dragging writes DOM per frame, commits once**: every drag (windows/tabs/splitters via Dockview, rails, panel sidebars, floating omnibar, lists) goes through `packages/client/src/lib/drag/begin-pointer-drag.ts` — pointer capture, rAF-coalesced moves writing transform/CSS-var/width straight to the DOM, one settings/state/persist commit on release, `html[data-dragging]` dropping transitions/backdrop-blur/iframe hit-tests. Never `updateSettingsValues`, `setState`, or localStorage per pointermove; Dockview layout-change sync is rAF-coalesced in `layout/blob.ts`.
 - **Interaction latency beats load time.** Shell re-renders stay off the keystroke path: subscriptions are per-key/per-slice (`useSetting` snapshots the value, Zustand selectors select primitives), list rows memoized (chat messages), server search debounced, typing state local.
@@ -239,7 +240,7 @@ Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame g
 - **Barrel imports are guilty until proven tree-shaken.** `simple-icons` pulls its whole icon set — use the `packages/client/src/lib/brand-icons.ts` subset (gate `.dev/tests/unit/brand-icons-subset.test.ts`). `lucide-animated` is a barrel without `sideEffects:false` (rspack rule in rsbuild.config.ts marks it). Check any new icon/component library the same way before adopting.
 - **Tailwind scans vendor dirs by default** — hairline/react-bits are `@source not` in index.css with explicit `@source` lines for used hairline components; add a line when adopting another (gate `.dev/tests/unit/tailwind-vendor-source.test.ts`: reachable class-bearing vendor files and explicit `@source` lines stay in sync).
 - Query defaults: staleTime 30 s, no refetch-on-focus; live surfaces opt in explicitly. Server does processing (rule above); client echoes optimistically and reconciles diffs.
-- Dev: Rsbuild `lazyCompilation` + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
+- Dev: Rsbuild eager-compiles panel chunks at start (`lazyCompilation: false`, tabs open instantly) + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
 
 ## Gotchas
 
@@ -386,10 +387,11 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   batches under a claim lock, merges ready slice branches into `dev`
   locally, serially, 3-way (ort;
   conflicts resolved once in the batch; union only for append-only files
-  plus the structured PLAN/database-checklist merges, never line-dedupe code), verifies once per batch (preflight + targeted
-  tests + the verify sections the batch touches; a batch that changes a
-  status from status-only to implemented updates the stale status assertions
-  in the same batch), then pushes `dev` directly. CI runs on the `dev` push;
+  plus the structured PLAN/database-checklist merges, never line-dedupe code), verifies once per batch (batch preflight;
+  targeted tests run in each slice's `preflight --push`, and a batch that
+  changes a status from status-only to implemented updates the stale status
+  assertions in the same batch), then pushes `dev` directly. CI runs the
+  full verify sections on the `dev` push;
   a red `dev` is fixed forward immediately. Own batcher/integrator, no
   vendor merge queue.
 - **Dependent/related streams are GitHub's native stacked PRs**

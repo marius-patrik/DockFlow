@@ -32,22 +32,51 @@
  *   bun .dev/scripts/provision-tools.ts --install [--json] [tool...]
  *   --tools-dir <dir>   default: $DOCKFLOW_TOOLS_DIR, else <repo>/tools
  * Exit 1 when any selected tool is missing or fails verification.
- * Self-contained (node/bun stdlib only) so a host can run a copy of
- * this one file against an existing checkout's tools/ directory.
+ * Node/bun stdlib only; a host runs it from an existing checkout
+ * against that checkout's tools/ directory.
  */
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
 import path from 'node:path';
+import { checkTool } from './check-tool';
+import { installTool } from './install-tool';
+import { defaultToolsDir } from './provision-tools-default-tools-dir';
+import { selectTools } from './select-tools';
+
+async function main(argv: string[]): Promise<number> {
+  const mode = argv.includes('--install') ? 'install' : 'check';
+  const json = argv.includes('--json');
+  const toolsDirArg = argv.indexOf('--tools-dir');
+  const toolsDir =
+    toolsDirArg >= 0 && argv[toolsDirArg + 1]
+      ? path.resolve(argv[toolsDirArg + 1] as string)
+      : defaultToolsDir();
+  const ids = argv.filter((arg, index) => !arg.startsWith('--') && index !== toolsDirArg + 1);
+  const tools = selectTools(ids);
+  const statuses: ToolStatus[] = [];
+  for (const tool of tools) {
+    let status = checkTool(tool, toolsDir);
+    if (mode === 'install' && !status.ok) {
+      if (!json) console.log(`provision ${tool.id}: ${tool.label}`);
+      try {
+        await installTool(tool, toolsDir);
+      } catch (error) {
+        status = { ...status, detail: error instanceof Error ? error.message : String(error) };
+        statuses.push(status);
+        continue;
+      }
+      status = checkTool(tool, toolsDir);
+    }
+    statuses.push(status);
+  }
+  if (json) console.log(JSON.stringify({ toolsDir, mode, statuses }, null, 2));
+  else {
+    for (const status of statuses) {
+      console.log(
+        `${status.ok ? 'ok  ' : 'FAIL'} ${status.id} [${status.source}] ${status.bin} — ${status.detail}`,
+      );
+    }
+  }
+  return statuses.every((status) => status.ok) ? 0 : 1;
+}
 
 export interface ProvisionArtifact {
   url: string;
@@ -321,406 +350,12 @@ export const PROVISION_TOOLS: ProvisionTool[] = [
   },
 ];
 
-export function sha256Hex(bytes: Uint8Array): string {
-  return createHash('sha256').update(bytes).digest('hex');
-}
-
-export function selectTools(ids: string[]): ProvisionTool[] {
-  if (ids.length === 0) return PROVISION_TOOLS;
-  const unknown = ids.filter((id) => !PROVISION_TOOLS.some((tool) => tool.id === id));
-  if (unknown.length > 0) throw new Error(`unknown tool(s): ${unknown.join(', ')}`);
-  return PROVISION_TOOLS.filter((tool) => ids.includes(tool.id));
-}
-
 export interface ToolStatus {
   id: string;
   ok: boolean;
   source: 'env' | 'managed' | 'path' | 'missing';
   bin: string;
   detail: string;
-}
-
-function binaryFile(tool: ProvisionTool, platform: string): string {
-  return platform === 'win32' ? `${tool.binary}.exe` : tool.binary;
-}
-
-function onPath(name: string, env: Record<string, string | undefined>): string | null {
-  const dirs = (env.PATH ?? '').split(path.delimiter).filter(Boolean);
-  for (const dir of dirs) {
-    const candidate = path.join(dir, name);
-    if (existsSync(candidate)) return candidate;
-  }
-  return null;
-}
-
-function runCapture(bin: string, args: string[]): { code: number | null; output: string } {
-  const result = spawnSync(bin, args, { encoding: 'utf8', timeout: 30_000, input: '' });
-  return {
-    code: result.status,
-    output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ? String(result.error) : ''}`,
-  };
-}
-
-export function checkTool(
-  tool: ProvisionTool,
-  toolsDir: string,
-  env: Record<string, string | undefined> = process.env,
-  platform: string = process.platform,
-): ToolStatus {
-  const file = binaryFile(tool, platform);
-  const managed = path.join(toolsDir, tool.managedDir, file);
-  const fromEnv = env[tool.envVar];
-  const candidates: Array<[ToolStatus['source'], string]> = [
-    ...(fromEnv ? [['env', fromEnv] as [ToolStatus['source'], string]] : []),
-    ['managed', managed],
-    ...(onPath(file, env)
-      ? [['path', onPath(file, env) as string] as [ToolStatus['source'], string]]
-      : []),
-  ];
-  for (const [source, bin] of candidates) {
-    if (source !== 'env' && !existsSync(bin)) continue;
-    const version = runCapture(bin, tool.versionArgs);
-    if (!tool.versionPattern.test(version.output)) {
-      return {
-        id: tool.id,
-        ok: false,
-        source,
-        bin,
-        detail: `present but failed to run (exit ${version.code}): ${version.output.trim().split('\n')[0] ?? ''}`,
-      };
-    }
-    if (tool.requiredDecoders) {
-      const decoders = runCapture(bin, ['-hide_banner', '-decoders']).output;
-      const missing = tool.requiredDecoders.filter(
-        (decoder) => !new RegExp(`\\b${decoder}\\b`).test(decoders),
-      );
-      if (missing.length > 0) {
-        return {
-          id: tool.id,
-          ok: false,
-          source,
-          bin,
-          detail: `ffmpeg lacks required decoder(s): ${missing.join(', ')}`,
-        };
-      }
-    }
-    if (tool.requiredEncoders) {
-      const encoders = runCapture(bin, ['-hide_banner', '-encoders']).output;
-      const missing = tool.requiredEncoders.filter(
-        (encoder) => !new RegExp(`\\b${encoder}\\b`).test(encoders),
-      );
-      if (missing.length > 0) {
-        return {
-          id: tool.id,
-          ok: false,
-          source,
-          bin,
-          detail: `ffmpeg lacks required encoder(s): ${missing.join(', ')}`,
-        };
-      }
-    }
-    return {
-      id: tool.id,
-      ok: true,
-      source,
-      bin,
-      detail: version.output.trim().split('\n')[0] ?? 'ok',
-    };
-  }
-  return {
-    id: tool.id,
-    ok: false,
-    source: 'missing',
-    bin: managed,
-    detail: `not installed; ${tool.systemHint}, set ${tool.envVar}, or run provision-tools --install`,
-  };
-}
-
-async function downloadVerified(artifact: ProvisionArtifact, dest: string): Promise<void> {
-  const response = await fetch(artifact.url);
-  if (!response.ok) throw new Error(`download failed ${response.status}: ${artifact.url}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const actual = sha256Hex(bytes);
-  if (actual !== artifact.sha256) {
-    throw new Error(
-      `sha256 mismatch for ${artifact.url}: expected ${artifact.sha256}, got ${actual}; installing nothing`,
-    );
-  }
-  writeFileSync(dest, bytes);
-}
-
-function extract(archive: string, staging: string): void {
-  mkdirSync(staging, { recursive: true });
-  // Windows bsdtar reads zip + zstd; GNU tar reads the MSYS2 zstd
-  // packages; unzip covers zip where tar cannot.
-  const tar = spawnSync('tar', ['-xf', archive, '-C', staging], { encoding: 'utf8' });
-  if (tar.status === 0) return;
-  const unzip = spawnSync('unzip', ['-o', '-q', archive, '-d', staging], { encoding: 'utf8' });
-  if (unzip.status === 0) return;
-  throw new Error(`could not extract ${path.basename(archive)}: ${tar.stderr || unzip.stderr}`);
-}
-
-function copyTree(from: string, to: string): void {
-  mkdirSync(to, { recursive: true });
-  for (const entry of readdirSync(from, { withFileTypes: true })) {
-    const src = path.join(from, entry.name);
-    const dest = path.join(to, entry.name);
-    if (entry.isDirectory()) copyTree(src, dest);
-    else if (entry.isFile()) copyFileSync(src, dest);
-  }
-}
-
-async function installDownloaded(tool: ProvisionTool, toolsDir: string): Promise<void> {
-  const staging = path.join(toolsDir, `.provision-staging-${tool.id}`);
-  const target = path.join(toolsDir, tool.managedDir);
-  rmSync(staging, { recursive: true, force: true });
-  mkdirSync(staging, { recursive: true });
-  try {
-    for (const [index, artifact] of tool.artifacts.entries()) {
-      const archive = path.join(staging, `artifact-${index}`);
-      console.log(`  download ${artifact.url}`);
-      await downloadVerified(artifact, archive);
-      extract(archive, path.join(staging, `x-${index}`));
-      rmSync(archive, { force: true });
-    }
-    rmSync(target, { recursive: true, force: true });
-    mkdirSync(target, { recursive: true });
-    if (tool.layout === 'root') {
-      copyTree(path.join(staging, 'x-0'), target);
-    } else if (tool.layout === 'libraw-bin') {
-      const roots = readdirSync(path.join(staging, 'x-0'));
-      const binDir = roots
-        .map((root) => path.join(staging, 'x-0', root, 'bin'))
-        .find((candidate) => existsSync(path.join(candidate, 'dcraw_emu.exe')));
-      if (!binDir) throw new Error('LibRaw archive has no bin/dcraw_emu.exe; installing nothing');
-      copyTree(binDir, target);
-    } else if (tool.layout === 'msys2-bin') {
-      for (let index = 0; index < tool.artifacts.length; index++) {
-        const binDir = path.join(staging, `x-${index}`, 'ucrt64', 'bin');
-        if (!existsSync(binDir)) continue;
-        for (const name of readdirSync(binDir)) {
-          if (name.endsWith('.dll') || /^heif-(dec|enc|info)\.exe$/.test(name)) {
-            copyFileSync(path.join(binDir, name), path.join(target, name));
-          }
-        }
-      }
-      // Upstream renamed heif-convert to heif-dec (same program);
-      // the decoder plan spawns heif-convert.
-      copyFileSync(path.join(target, 'heif-dec.exe'), path.join(target, 'heif-convert.exe'));
-    }
-  } finally {
-    rmSync(staging, { recursive: true, force: true });
-  }
-}
-
-function installFfmpegWinget(tool: ProvisionTool, toolsDir: string): void {
-  const target = path.join(toolsDir, tool.managedDir);
-  const localAppData = process.env.LOCALAPPDATA ?? '';
-  const wingetLinks = path.join(localAppData, 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe');
-  // lstat, not exists: the winget link is a symlink whose target a
-  // restricted session may not traverse, but its presence still
-  // proves the package is installed.
-  const linkPresent = (() => {
-    try {
-      return lstatSync(wingetLinks).isSymbolicLink() || existsSync(wingetLinks);
-    } catch {
-      return false;
-    }
-  })();
-  if (!linkPresent && !onPath('ffmpeg.exe', process.env)) {
-    console.log(`  winget install ${tool.wingetId}`);
-    const result = spawnSync(
-      'winget',
-      [
-        'install',
-        '--id',
-        tool.wingetId as string,
-        '-e',
-        '--accept-source-agreements',
-        '--accept-package-agreements',
-      ],
-      { encoding: 'utf8', timeout: 600_000 },
-    );
-    if (result.status !== 0 && !existsSync(wingetLinks)) {
-      throw new Error(
-        `winget install ${tool.wingetId} failed (exit ${result.status}): ${result.stderr || result.stdout || result.error?.message || 'no output'}`,
-      );
-    }
-  }
-  // Copy the real binary (winget Links is a symlink the server
-  // process may not traverse) into the managed dir.
-  const packagesDir = path.join(localAppData, 'Microsoft', 'WinGet', 'Packages');
-  const packaged = existsSync(packagesDir)
-    ? readdirSync(packagesDir)
-        .filter((name) => name.startsWith('Gyan.FFmpeg'))
-        .flatMap((name) => {
-          const root = path.join(packagesDir, name);
-          return readdirSync(root).map((inner) => path.join(root, inner, 'bin', 'ffmpeg.exe'));
-        })
-        .find((candidate) => existsSync(candidate))
-    : undefined;
-  const source = packaged ?? onPath('ffmpeg.exe', process.env);
-  if (!source) throw new Error('ffmpeg not found after winget install; installing nothing');
-  mkdirSync(target, { recursive: true });
-  copyFileSync(source, path.join(target, 'ffmpeg.exe'));
-}
-
-function runBuildStep(
-  label: string,
-  bin: string,
-  args: string[],
-  cwd: string,
-  env: Record<string, string> = {},
-): void {
-  const result = spawnSync(bin, args, {
-    cwd,
-    encoding: 'utf8',
-    timeout: 1_800_000,
-    maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, ...env },
-  });
-  if (result.status !== 0) {
-    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().split('\n');
-    throw new Error(
-      `${label} failed (exit ${result.status ?? result.error?.message ?? 'unknown'}):\n${output.slice(-20).join('\n')}`,
-    );
-  }
-}
-
-/** Prefer clang for source builds when present: measured on
- * LibreDWG 0.15's largest translation units, gcc cc1 peaks above
- * 3 GB RSS where clang stays under 1 GB, which decides whether a
- * small host or CI runner finishes the build at all. $CC wins. */
-export function sourceBuildCompiler(
-  env: Record<string, string | undefined> = process.env,
-  probe: (bin: string) => boolean = (bin) =>
-    spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 10_000 }).status === 0,
-): string | undefined {
-  if (env.CC) return env.CC;
-  return probe('clang') ? 'clang' : undefined;
-}
-
-async function installSourceBuild(tool: ProvisionTool, toolsDir: string): Promise<void> {
-  const build = tool.sourceBuild as ProvisionSourceBuild;
-  const staging = path.join(toolsDir, `.provision-staging-${tool.id}`);
-  const target = path.join(toolsDir, tool.managedDir);
-  rmSync(staging, { recursive: true, force: true });
-  mkdirSync(staging, { recursive: true });
-  try {
-    const archive = path.join(staging, 'source.tar.gz');
-    console.log(`  download ${build.artifact.url}`);
-    await downloadVerified(build.artifact, archive);
-    const extracted = path.join(staging, 'src');
-    extract(archive, extracted);
-    rmSync(archive, { force: true });
-    const roots = readdirSync(extracted);
-    const root = roots.length === 1 ? path.join(extracted, roots[0] as string) : extracted;
-    if (!existsSync(path.join(root, 'configure'))) {
-      throw new Error(`${tool.id} source archive has no configure script; installing nothing`);
-    }
-    console.log(`  configure ${build.configureArgs.join(' ')}`);
-    // CFLAGS -O1 without -g: LibreDWG's largest translation units
-    // OOM small hosts at parallel -g -O2 (measured cc1 RSS >3 GB on
-    // decode2.c); the managed converter needs no debug info and
-    // -O1 conversion speed is ample.
-    const compiler = sourceBuildCompiler();
-    runBuildStep(`${tool.id} configure`, './configure', build.configureArgs, root, {
-      CFLAGS: '-O1 -pipe',
-      ...(compiler ? { CC: compiler } : {}),
-    });
-    const jobs = Math.max(1, Math.min(8, Number(process.env.DOCKFLOW_PROVISION_JOBS) || 2));
-    // Library + the named programs only; examples/test trees are
-    // most of the remaining compile time and ship nothing.
-    console.log(`  make -j${jobs} (src + ${build.programs.join(' ')})`);
-    runBuildStep(`${tool.id} make src`, 'make', [`-j${jobs}`, '-C', 'src'], root);
-    runBuildStep(
-      `${tool.id} make programs`,
-      'make',
-      [`-j${jobs}`, '-C', 'programs', ...build.programs],
-      root,
-    );
-    // Stage the programs beside the target first so a missing
-    // program installs nothing instead of a half-populated dir.
-    const staged = path.join(staging, 'programs');
-    mkdirSync(staged, { recursive: true });
-    for (const program of build.programs) {
-      const built = path.join(root, 'programs', program);
-      if (!existsSync(built)) {
-        throw new Error(`${tool.id} build produced no programs/${program}; installing nothing`);
-      }
-      copyFileSync(built, path.join(staged, program));
-      chmodSync(path.join(staged, program), 0o755);
-    }
-    rmSync(target, { recursive: true, force: true });
-    mkdirSync(target, { recursive: true });
-    copyTree(staged, target);
-  } finally {
-    rmSync(staging, { recursive: true, force: true });
-  }
-}
-
-export async function installTool(
-  tool: ProvisionTool,
-  toolsDir: string,
-  platform: string = process.platform,
-): Promise<void> {
-  if (platform === 'win32') {
-    if (tool.layout === 'winget') installFfmpegWinget(tool, toolsDir);
-    else await installDownloaded(tool, toolsDir);
-    return;
-  }
-  if ((platform === 'linux' || platform === 'darwin') && tool.sourceBuild) {
-    await installSourceBuild(tool, toolsDir);
-    return;
-  }
-  throw new Error(`${tool.id}: no managed download for ${platform}; ${tool.systemHint}`);
-}
-
-function defaultToolsDir(): string {
-  if (process.env.DOCKFLOW_TOOLS_DIR) return process.env.DOCKFLOW_TOOLS_DIR;
-  const scriptDir = path.dirname(new URL(import.meta.url).pathname);
-  // In a checkout this file lives at .dev/scripts/; standalone copies
-  // pass --tools-dir (or set DOCKFLOW_TOOLS_DIR) explicitly.
-  return scriptDir.endsWith(path.join('.dev', 'scripts'))
-    ? path.resolve(scriptDir, '..', '..', 'tools')
-    : path.resolve(process.cwd(), 'tools');
-}
-
-async function main(argv: string[]): Promise<number> {
-  const mode = argv.includes('--install') ? 'install' : 'check';
-  const json = argv.includes('--json');
-  const toolsDirArg = argv.indexOf('--tools-dir');
-  const toolsDir =
-    toolsDirArg >= 0 && argv[toolsDirArg + 1]
-      ? path.resolve(argv[toolsDirArg + 1] as string)
-      : defaultToolsDir();
-  const ids = argv.filter((arg, index) => !arg.startsWith('--') && index !== toolsDirArg + 1);
-  const tools = selectTools(ids);
-  const statuses: ToolStatus[] = [];
-  for (const tool of tools) {
-    let status = checkTool(tool, toolsDir);
-    if (mode === 'install' && !status.ok) {
-      if (!json) console.log(`provision ${tool.id}: ${tool.label}`);
-      try {
-        await installTool(tool, toolsDir);
-      } catch (error) {
-        status = { ...status, detail: error instanceof Error ? error.message : String(error) };
-        statuses.push(status);
-        continue;
-      }
-      status = checkTool(tool, toolsDir);
-    }
-    statuses.push(status);
-  }
-  if (json) console.log(JSON.stringify({ toolsDir, mode, statuses }, null, 2));
-  else {
-    for (const status of statuses) {
-      console.log(
-        `${status.ok ? 'ok  ' : 'FAIL'} ${status.id} [${status.source}] ${status.bin} — ${status.detail}`,
-      );
-    }
-  }
-  return statuses.every((status) => status.ok) ? 0 : 1;
 }
 
 if (import.meta.main) {

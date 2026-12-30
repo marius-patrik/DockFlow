@@ -8,7 +8,7 @@
  * backstop there. Exit 0 = clean merge written into %A.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { mergeTodoTables } from './todo-table';
+import { mergeTodoTables } from './merge-todo-tables';
 
 const [base, ours, theirs] = process.argv.slice(2);
 if (!base || !ours || !theirs) {
