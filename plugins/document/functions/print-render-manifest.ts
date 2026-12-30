@@ -1,4 +1,4 @@
-import type { PageSetup } from '../document-types';
+import type { PageSetup } from '@dockflow/lib/document-types';
 import type { PrintJobPlan, PrintSide } from './printing';
 import { resolveLayout } from './resolve-layout';
 

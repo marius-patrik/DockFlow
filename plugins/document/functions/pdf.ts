@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RouterOutputs } from './trpc';
+import type { RouterOutputs } from '@/lib/trpc';
 
 export type PdfSource =
   | { kind: 'path'; path: string }
@@ -8,7 +8,7 @@ export type PdfSource =
 
 export const OPEN_PDF_EVENT = 'dockflow:open-pdf';
 
-export type PdfAnnotation = RouterOutputs['pdf']['annotations']['list'][number];
+export type PdfAnnotation = RouterOutputs['pdf']['annotations']['list']['items'][number];
 
 export type PdfRect = PdfAnnotation['rects'][number];
 

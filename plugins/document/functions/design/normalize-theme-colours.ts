@@ -1,4 +1,4 @@
-import type { ThemeColours } from '../../document-types';
+import type { ThemeColours } from '@dockflow/lib/document-types';
 import { colourOf } from './colour-of';
 import { DEFAULT_DOCUMENT_DESIGN } from './design-catalogue';
 import { recordOf } from './record-of';

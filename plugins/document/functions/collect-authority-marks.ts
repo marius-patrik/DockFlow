@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import type { AuthorityMark } from './references';
 import { str } from './references-str';
 import { walkNodes } from './walk-nodes';

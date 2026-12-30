@@ -1,4 +1,4 @@
-import type { PageSetup } from '../document-types';
+import type { PageSetup } from '@dockflow/lib/document-types';
 import { printRenderManifest } from './print-render-manifest';
 import type { PreviewPage, PrintJobPlan, PrintSide } from './printing';
 

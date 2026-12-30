@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { STYLE_SETS, type StyleSet } from './design-catalogue';
 
 export function styleSetOf(design: DocumentDesign): StyleSet {

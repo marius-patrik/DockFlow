@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { collectSources } from './collect-sources';
 import { foldText } from './fold-text';
 import { formatBibliographyEntry } from './format-bibliography-entry';

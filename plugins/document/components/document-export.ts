@@ -7,6 +7,8 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { useSetting } from '@dockflow/lib/settings';
 import { useCallback } from 'react';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   type DocumentComment,
   type DocumentMode,
@@ -25,7 +27,6 @@ import {
   type FidelityFeature,
   scanDocumentFeatures,
 } from '../functions/file-formats';
-import { base64ToBytes, bytesToBase64 } from '../functions/pdf';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { DocumentStyle } from '../functions/styles';
 import type { SourceMode } from './DocumentPanel';

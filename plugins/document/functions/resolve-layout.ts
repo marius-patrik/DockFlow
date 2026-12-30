@@ -1,4 +1,4 @@
-import type { PageSetup } from '../document-types';
+import type { PageSetup } from '@dockflow/lib/document-types';
 import { CONTRACT_PAPER_CM, type ResolvedLayout } from './layout';
 import { clamp } from './layout-clamp';
 import { normalizeColumns } from './normalize-columns';
