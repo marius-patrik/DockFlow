@@ -37,6 +37,7 @@ import {
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostInfo } from '@/lib/host-types';
 import { useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import { getRemoteHost } from './remote-host/get-remote-host';
 import { SshIdentitySettings } from './SshIdentitySettings';
 
@@ -202,7 +203,7 @@ export function AccountHostMenu() {
   );
 }
 
-const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
+export const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
 
 function openManageHostsDialog(): void {
   window.dispatchEvent(new CustomEvent(MANAGE_HOSTS_EVENT));

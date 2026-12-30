@@ -216,7 +216,7 @@ describe('document references', () => {
     ]);
     expect(once.skippedExisting).toBe(1);
     expect(once.skippedInline).toBe(1);
-    expect(once.doc.content?.map((node) => node.type)).toEqual([
+    expect(once.doc.content?.map((node: TiptapNode) => node.type)).toEqual([
       'heading',
       'documentCaption',
       'table',

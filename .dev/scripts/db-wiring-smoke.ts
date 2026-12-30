@@ -27,14 +27,21 @@ import { backfillNodes } from '../../packages/server/src/backfill-nodes';
 import { blenderRouter } from '../../packages/server/src/blender';
 import { blobStorageKey } from '../../packages/server/src/blob-storage-key';
 import { type BlobStore, LocalBlobStore } from '../../packages/server/src/blob-store';
+import {
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+} from '../../packages/server/src/blob-upload';
 import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { cadRouter } from '../../packages/server/src/cad';
+import { syncCadProject } from '../../packages/server/src/cad-project-metadata';
 import { compactDocNode } from '../../packages/server/src/compact-doc-node';
 import { completeMultipartBlobUpload } from '../../packages/server/src/complete-multipart-blob-upload';
 import {
   advanceParticipantReadCursor,
+  ensureConversationParticipant,
+  listConversationParticipants,
   setParticipantMuted,
 } from '../../packages/server/src/conversation-participants';
 import { databaseRouter } from '../../packages/server/src/database';
@@ -57,7 +64,13 @@ import {
   nodeTags,
   tags,
 } from '../../packages/server/src/db/node-comments-tags-schema';
-import { sheetCells, sheetTabs } from '../../packages/server/src/db/node-subtypes-schema';
+import {
+  documents,
+  sheetCells,
+  sheets,
+  sheetTabs,
+} from '../../packages/server/src/db/node-subtypes-schema';
+import { pdfAnnotations } from '../../packages/server/src/db/pdf-schema';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import {
   agentMessages,
@@ -123,7 +136,7 @@ import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-w
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { keychainRouter } from '../../packages/server/src/keychain';
-import { legacyNodeId } from '../../packages/server/src/legacy-node-id';
+import { fileNodeId, legacyNodeId } from '../../packages/server/src/legacy-node-id';
 import { listClipboardItems } from '../../packages/server/src/list-clipboard-items';
 import { listNodeAncestors } from '../../packages/server/src/list-node-ancestors';
 import { listNodeSubtree } from '../../packages/server/src/list-node-subtree';
@@ -138,6 +151,7 @@ import {
 import {
   accessibleNode,
   addNodeComment,
+  assignNodeTag,
   createNodeComment,
   deleteNodeComment,
   deleteTag,
@@ -157,7 +171,9 @@ import {
   hashShareToken,
   resolveShareLink,
   revokeNodeShare,
+  revokeShareLink,
 } from '../../packages/server/src/node-sharing';
+import { syncDocumentSubtype, syncSheetSubtype } from '../../packages/server/src/node-subtypes';
 import { syncNodeIdentity, trashNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { pdfRouter } from '../../packages/server/src/pdf';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
@@ -729,7 +745,8 @@ try {
   ]);
   const cursors = await db.transaction(async (tx) => {
     const ensured = await ensureAgentSeq(tx, conversation.id);
-    const next = await allocateAgentSeq(tx, conversation.id);
+    const [next] = await allocateAgentSeqs(tx, conversation.id, 1);
+    if (next === undefined) throw new Error('agent seq allocation failed');
     await tx.insert(agentMessages).values({
       conversationId: conversation.id,
       senderId: userId,
@@ -855,15 +872,17 @@ try {
     .insert(musicTracks)
     .values({ userId, title: `Probe track ${suffix}` })
     .returning();
+  if (!track) throw new Error('track seed failed');
   const [playlist] = await db
     .insert(musicPlaylists)
-    .values({ userId, name: 'Probe playlist', trackIds: [track?.id, track?.id] })
+    .values({ userId, name: 'Probe playlist', trackIds: [track.id, track.id] })
     .returning();
-  const synced = await syncMusicPlaylistItems(db as never, playlist?.id, playlist?.trackIds);
+  if (!playlist) throw new Error('playlist seed failed');
+  const synced = await syncMusicPlaylistItems(db as never, playlist.id, playlist.trackIds);
   const memberRows = await db
     .select()
     .from(musicPlaylistItems)
-    .where(eq(musicPlaylistItems.playlistId, playlist?.id));
+    .where(eq(musicPlaylistItems.playlistId, playlist.id));
   check(
     'playlist membership promotes to one deduped join row with an order key',
     synced === 1 &&
@@ -910,10 +929,19 @@ try {
   const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
     i === 3 ? 1 : 0,
   );
+  const [semanticNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: `Semantic ${suffix}`,
+    })
+    .returning();
+  if (!semanticNode) throw new Error('semantic node seed failed');
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNode.id,
     title: 'Unrelated heading',
     body: 'words that share nothing with the probe',
     embeddings: [probeEmbedding],
@@ -923,7 +951,7 @@ try {
     queryEmbedding: probeEmbedding,
     embeddingModel: 'db-wiring-probe',
   });
-  const semanticHit = hybridHits.find((hit) => hit.entityId === `semantic:${suffix}`);
+  const semanticHit = hybridHits.find((hit) => hit.nodeId === semanticNode.id);
   check(
     'hybrid RRF search fuses a semantic-only hit with cosine score',
     semanticHit !== undefined &&
@@ -935,8 +963,8 @@ try {
   let dimensionRefused = false;
   try {
     await db.execute(
-      sql`insert into search_chunks (user_id, entity_type, entity_id, chunk_index, title, body, embedding, embedding_model)
-          values (${userId}, 'document', ${`bad-dim:${suffix}`}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+      sql`insert into search_chunks (user_id, workspace_id, node_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, ${workspace.id}, ${semanticNode.id}, 1, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
     );
   } catch {
     dimensionRefused = true;
@@ -944,8 +972,7 @@ try {
   check('embedding dimension CHECK refuses a short vector', dimensionRefused);
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNode.id,
     title: '',
     body: '',
   });
@@ -1354,12 +1381,19 @@ try {
     kind: 'document',
     name: siblingBase,
   });
-  const conflictMove = siblingRoot
-    ? await moveNode(db, { ownerId: userId, nodeId: siblingRoot.id, newParentId: moveDest.id })
-    : null;
+  // moveNode has no name-conflict result: the live parent+name unique
+  // index refuses the move and the transaction rolls back.
+  let conflictRefused = false;
+  try {
+    if (siblingRoot) {
+      await moveNode(db, { ownerId: userId, nodeId: siblingRoot.id, newParentId: moveDest.id });
+    }
+  } catch {
+    conflictRefused = true;
+  }
   check(
-    'move into a folder holding the same live name is a named name-conflict',
-    conflictMove?.moved === false && conflictMove.reason === 'name-conflict',
+    'move into a folder holding the same live name is refused',
+    siblingRoot !== undefined && conflictRefused,
   );
 
   // --- Search projection shape (database.md §1/§23): node FK, trgm --
@@ -2568,11 +2602,11 @@ try {
   const [movedClip] = await db
     .select()
     .from(clipboardItems)
-    .where(eq(clipboardItems.id, legacyClip?.id));
+    .where(eq(clipboardItems.id, legacyClip!.id));
   const [keptClip] = await db
     .select()
     .from(clipboardItems)
-    .where(eq(clipboardItems.id, brokenClip?.id));
+    .where(eq(clipboardItems.id, brokenClip!.id));
   if (movedClip?.imageBlobSha) createdShas.push(movedClip.imageBlobSha);
   check(
     'clipboard backfill moves image bytes to blobs and clears the data URL',
@@ -2588,12 +2622,12 @@ try {
   await db
     .update(blobs)
     .set({ createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) })
-    .where(eq(blobs.sha256, movedClip!.imageBlobSha));
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
   await runBlobGc(db, store, { graceMs: 7 * 24 * 60 * 60 * 1000 });
   const clipBlobLeft = await db
     .select()
     .from(blobs)
-    .where(eq(blobs.sha256, movedClip!.imageBlobSha));
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
   check('blob GC keeps clipboard-referenced image bytes', clipBlobLeft.length === 1);
   await db.delete(clipboardItems).where(eq(clipboardItems.userId, userId));
 
@@ -2685,7 +2719,7 @@ try {
     }
     check(name, refusedToken);
   }
-  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace?.id));
+  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace!.id));
   const boundTokensLeft = await db
     .select()
     .from(mcpTokens)
@@ -4008,8 +4042,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'diagram',
-    sourceId: seededDiagrams[2]?.id,
-    name: seededDiagrams[2]?.name,
+    sourceId: seededDiagrams[2]!.id,
+    name: seededDiagrams[2]!.name,
   });
   const expectedDiagrams = seededDiagrams
     .filter((row) => row.id !== seededDiagrams[2]?.id)
@@ -4107,8 +4141,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'cad',
-    sourceId: seededCad[6]?.id,
-    name: seededCad[6]?.name,
+    sourceId: seededCad[6]!.id,
+    name: seededCad[6]!.name,
   });
   const walkedCad = await walkCreator((input) => cadRouter.createCaller(creatorCtx).list(input));
   check(
@@ -4132,8 +4166,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'document',
-    sourceId: seededDocs[1]?.id,
-    name: seededDocs[1]?.title,
+    sourceId: seededDocs[1]!.id,
+    name: seededDocs[1]!.title,
   });
   const walkedDocs = await walkCreator((input) =>
     documentRouter.createCaller(creatorCtx).state.list(input),
@@ -4160,8 +4194,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'sheet',
-    sourceId: seededSheets[0]?.id,
-    name: seededSheets[0]?.name,
+    sourceId: seededSheets[0]!.id,
+    name: seededSheets[0]!.name,
   });
   const walkedSheets = await walkCreator((input) =>
     sheetRouter.createCaller(creatorCtx).list(input),
@@ -4185,8 +4219,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'vector',
-    sourceId: seededVectors[1]?.id,
-    name: seededVectors[1]?.name,
+    sourceId: seededVectors[1]!.id,
+    name: seededVectors[1]!.name,
   });
   const walkedVectors = await walkCreator((input) =>
     illustratorRouter.createCaller(creatorCtx).list(input),
@@ -4210,8 +4244,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'blender',
-    sourceId: seededScenes[2]?.id,
-    name: seededScenes[2]?.name,
+    sourceId: seededScenes[2]!.id,
+    name: seededScenes[2]!.name,
   });
   const walkedScenes = await walkCreator((input) =>
     blenderRouter.createCaller(creatorCtx).list(input),
@@ -4297,7 +4331,9 @@ try {
     const page = await profilesRouter
       .createCaller(creatorCtx)
       .list({ cursor: profileCursor, limit: 2 });
-    walkedProfiles.push(...page.items.map((item) => (item.manifest as { id: string }).id));
+    walkedProfiles.push(
+      ...page.profiles.map((item) => (item as { manifest: { id: string } }).manifest.id),
+    );
     if (!page.nextCursor) break;
     profileCursor = page.nextCursor;
   }
@@ -4312,7 +4348,7 @@ try {
     .list({ limit: profileIds.length });
   check(
     'profiles exact page size closes with null nextCursor',
-    exactProfiles.items.length === profileIds.length && exactProfiles.nextCursor === null,
+    exactProfiles.profiles.length === profileIds.length && exactProfiles.nextCursor === null,
   );
   let malformedProfileCursor = '';
   try {
@@ -4468,11 +4504,45 @@ try {
     'keychain shares item filter applies before paging',
     sharesForItem.items.length === 2 && sharesForItem.nextCursor !== null,
   );
+  // pdf_annotations.node_id is NOT NULL FK: register the pdf nodes first.
+  const annotationNodeIds = {
+    smoke: fileNodeId(userId, 'pdf', 'smoke.pdf'),
+    other: fileNodeId(userId, 'pdf', 'other.pdf'),
+    foreign: fileNodeId(otherId, 'pdf', 'smoke.pdf'),
+  };
+  await db
+    .insert(nodes)
+    .values([
+      {
+        id: annotationNodeIds.smoke,
+        ownerId: userId,
+        workspaceId: workspace.id,
+        kind: 'pdf',
+        name: 'smoke.pdf',
+      },
+      {
+        id: annotationNodeIds.other,
+        ownerId: userId,
+        workspaceId: workspace.id,
+        kind: 'pdf',
+        name: 'other.pdf',
+      },
+      {
+        id: annotationNodeIds.foreign,
+        ownerId: otherId,
+        workspaceId: workspace.id,
+        kind: 'pdf',
+        name: 'smoke.pdf',
+      },
+    ])
+    .onConflictDoNothing();
   const annotationRows = await db
     .insert(pdfAnnotations)
     .values([
       {
         userId,
+        workspaceId: workspace.id,
+        nodeId: annotationNodeIds.smoke,
         fileKey: 'smoke.pdf',
         page: 2,
         type: 'note',
@@ -4481,6 +4551,8 @@ try {
       },
       {
         userId,
+        workspaceId: workspace.id,
+        nodeId: annotationNodeIds.smoke,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4489,6 +4561,8 @@ try {
       },
       {
         userId,
+        workspaceId: workspace.id,
+        nodeId: annotationNodeIds.smoke,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'highlight',
@@ -4497,6 +4571,8 @@ try {
       },
       {
         userId,
+        workspaceId: workspace.id,
+        nodeId: annotationNodeIds.smoke,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4505,6 +4581,8 @@ try {
       },
       {
         userId,
+        workspaceId: workspace.id,
+        nodeId: annotationNodeIds.other,
         fileKey: 'other.pdf',
         page: 1,
         type: 'note',
@@ -4513,6 +4591,8 @@ try {
       },
       {
         userId: otherId,
+        workspaceId: workspace.id,
+        nodeId: annotationNodeIds.foreign,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',

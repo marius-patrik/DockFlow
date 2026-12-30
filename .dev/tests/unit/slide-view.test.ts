@@ -12,6 +12,7 @@ import { grayscaleFilter } from '../../../packages/client/src/lib/grayscale-filt
 import { moveGuide } from '../../../packages/client/src/lib/move-guide';
 import { moveSection } from '../../../packages/client/src/lib/move-section';
 import { moveSlide } from '../../../packages/client/src/lib/move-slide';
+import { normalizeViewSettings } from '../../../packages/client/src/lib/normalize-view-settings';
 import { notesPageModel } from '../../../packages/client/src/lib/notes-page-model';
 import { outlineDemote } from '../../../packages/client/src/lib/outline-demote';
 import { outlineLines } from '../../../packages/client/src/lib/outline-lines';
@@ -26,6 +27,7 @@ import { setShapeGrayscale } from '../../../packages/client/src/lib/set-shape-gr
 import { snapPoint } from '../../../packages/client/src/lib/snap-point';
 import { sorterCells } from '../../../packages/client/src/lib/sorter-cells';
 import { statusBarModel } from '../../../packages/client/src/lib/status-bar-model';
+import { viewCatalogue } from '../../../packages/client/src/lib/view-catalogue';
 import { viewSummary } from '../../../packages/client/src/lib/view-summary';
 import { zoomLinks } from '../../../packages/client/src/lib/zoom-links';
 import { zoomToSelectionPercent } from '../../../packages/client/src/lib/zoom-to-selection-percent';

@@ -1,3 +1,4 @@
+import { peekInviteSignupGrant } from './peek-invite-signup-grant';
 /**
  * Invite signup grants (.agents/plans/anyone-ssh-and-invites.md,
  * PLAN row 61): host login is the gate, and a valid workspace invite

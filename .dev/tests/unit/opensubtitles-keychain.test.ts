@@ -7,7 +7,7 @@ import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-o
 import { validateOpenSubtitlesCredentials } from '@dockflow/lib/service-keys/validate-opensubtitles-credentials';
 
 import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
-import { legacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/read-opensubtitles-credentials';
+import { legacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/legacy-open-subtitles-file';
 import { removeLegacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../../../packages/server/src/opensubtitles/resolve-opensubtitles-credentials';
 import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';

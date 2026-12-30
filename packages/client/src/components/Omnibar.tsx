@@ -6,3 +6,7 @@ export interface FloatingPos {
   x: number;
   y: number;
 }
+export { ActivityBarOmnibar } from './activity-bar-omnibar';
+export { CommandCentre } from './command-centre';
+export { FloatingOmnibar } from './floating-omnibar';
+export { ShellOmnibar } from './shell-omnibar';

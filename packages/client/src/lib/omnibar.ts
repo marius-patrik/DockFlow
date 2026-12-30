@@ -143,3 +143,5 @@ export interface FileSearchClient {
     };
   };
 }
+export { setOmnibarPaletteOpen } from './set-omnibar-palette-open';
+export { useActiveOmnibarContribution } from './use-active-omnibar-contribution';
