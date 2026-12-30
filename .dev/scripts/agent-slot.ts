@@ -9,7 +9,7 @@
  *   bun .dev/scripts/agent-slot.ts claim <task-slug> [--no-worktree]
  *     [--base <branch>]  stack on a parent branch instead of dev:
  *     the new branch starts at the parent tip and its PR bases on
- *     the parent (native GitHub PR stack, .dev/scripts/pr-stack.ts)
+ *     the parent (GitHub's native stacked PRs: base = parent branch)
  *     (worktree-by-default since autonomy phase 2: claim always
  *     creates the slot worktree/branch; --no-worktree is the
  *     explicit opt-out for read-only/docs slots only. Coordinators

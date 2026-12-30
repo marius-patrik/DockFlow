@@ -9,6 +9,14 @@
  * Usage: bun .dev/scripts/dispatch.ts <task-slug> [--stack-on <branch>]
  *        bun .dev/scripts/dispatch.ts --check --running <n>  (capacity watchdog)
  *
+ * Stacked PRs are GitHub's native feature (reaffirmed 2026-12-30):
+ * use it as-is, no wrapper tooling. Child PR base = parent branch,
+ * merge bottom-up (only roots with base dev are landable/enqueued),
+ * GitHub retargets children to dev when the merged parent branch is
+ * deleted. Related things stay on the same branch (one related
+ * change, atomic commits); a new branch is a new stream or a
+ * dependent layer, never a micro-slice.
+ *
  * Dependent work stacks (2026-12-28, native GitHub PR stacks):
  * --stack-on <parent-branch> branches off the parent tip and the PR
  * bases on the parent, not dev — stacks on stacks, branches off stack
@@ -262,13 +270,16 @@ console.log(
   '  brief:    .agents/templates/task-brief.md (owned/forbidden globs, done-command, risk tier)',
 );
 console.log(
-  `  integrate: automated land-queue daemon claims the pushed tip (bun run land:queue status); manual equivalent: bun run land`,
+  stackOn
+    ? '  integrate: stacked child — not landable until its parent merges and GitHub retargets this PR to dev; then explicitly enqueue it (bun run land:queue enqueue ' +
+        `${slot.branch}) and show queue state. Never auto-merge a child into its parent.`
+    : `  integrate: stack root — explicitly enqueue when ready (bun run land:queue enqueue ${slot.branch}) and show queue state (bun run land:queue status); pushed is not queued`,
 );
 console.log(
-  `  pr base:  ${prBase}${stackOn ? ' (stacked: lands after its parent, retargeted to dev on parent merge)' : ''}`,
+  `  pr base:  ${prBase}${stackOn ? ' (native GitHub stack: base = parent branch, merges bottom-up, GitHub retargets to dev after parent merges + branch deleted)' : ' (stack root: dependent follow-ups stack on this branch with --stack-on)'}`,
 );
 console.log(
-  `  open PR:  gh pr create --base ${prBase} --head ${slot.branch} (ready, auto-merge armed when root)`,
+  `  open PR:  gh pr create --base ${prBase} --head ${slot.branch} (ready; related commits stay on this branch)`,
 );
 console.log(
   '  contract: one closable unit; checkpoint commit/report at 30-45m; claim outside PLAN',
