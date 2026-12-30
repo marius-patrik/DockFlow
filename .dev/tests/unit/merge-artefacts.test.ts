@@ -2,21 +2,19 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  checkJsonText,
-  checkTomlText,
-  checkWhatsNewText,
-  checkYamlText,
-  findConflictMarkers,
-  scanAdjacentDuplicateBlock,
-  scanDuplicateDeclarations,
-  scanJson,
-  scanMergeArtefacts,
-  scanText,
-  scanTodoTable,
-  scanWhatsNew,
-  WHATS_NEW_PATH,
-} from '../../scripts/merge-artefacts';
+import { checkJsonText } from '../../scripts/check-json-text';
+import { checkTomlText } from '../../scripts/check-toml-text';
+import { checkWhatsNewText } from '../../scripts/check-whats-new-text';
+import { checkYamlText } from '../../scripts/check-yaml-text';
+import { findConflictMarkers } from '../../scripts/find-conflict-markers';
+import { WHATS_NEW_PATH } from '../../scripts/merge-artefacts';
+import { scanText } from '../../scripts/merge-artefacts-scan-text';
+import { scanAdjacentDuplicateBlock } from '../../scripts/scan-adjacent-duplicate-block';
+import { scanDuplicateDeclarations } from '../../scripts/scan-duplicate-declarations';
+import { scanJson } from '../../scripts/scan-json';
+import { scanMergeArtefacts } from '../../scripts/scan-merge-artefacts';
+import { scanTodoTable } from '../../scripts/scan-todo-table';
+import { scanWhatsNew } from '../../scripts/scan-whats-new';
 import { EDITOR_PARITY_MARKER } from '../../scripts/todo-table';
 
 // Conflict markers are assembled at runtime so this file itself passes

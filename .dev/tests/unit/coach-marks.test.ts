@@ -10,7 +10,7 @@ import { markCoachMarkSeen } from '../../../packages/client/src/lib/coach-marks/
 import { nextCoachMark } from '../../../packages/client/src/lib/coach-marks/next-coach-mark';
 import { parseSeenCoachMarks } from '../../../packages/client/src/lib/coach-marks/parse-seen-coach-marks';
 import { placeCoachMark } from '../../../packages/client/src/lib/coach-marks/place-coach-mark';
-import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed';
+import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
 
 describe('coach marks', () => {
   test('registry covers omnibar, toolbar, pinned, context menus in order', () => {

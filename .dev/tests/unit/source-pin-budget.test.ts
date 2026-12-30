@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { auditSourcePinFiles } from '../../scripts/source-pin-audit';
+import { auditSourcePinFiles } from '../../scripts/audit-source-pin-files';
 
 /**
  * Zero gate for PLAN 34 (source-snippet test pins purged).

@@ -28,6 +28,9 @@
  * ratchet, no arbitrary number to reach. Surviving mutants are read
  * as a list of untested behaviours and fixed by adding tests.
  */
+import type { mutationConfig } from './mutation-config';
+import { mutationTestingStatus } from './mutation-testing-status';
+
 export type MutationState =
   'not-declared' | 'declared-not-installed' | 'declared-unverified' | 'ready';
 
@@ -71,89 +74,6 @@ export const MUTATION_TEST_FILES = [
   './.dev/tests/unit/dwg-convert.test.ts',
   './.dev/tests/unit/todo-odd-format-media.test.ts',
 ];
-
-/** Stryker config for the critical modules named in the autonomy plan. */
-export function mutationConfig() {
-  return {
-    $schema:
-      'https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-schema.json',
-    mutate: [
-      'packages/client/src/lib/keychain-crypto.ts',
-      'packages/client/src/lib/keychain-crypto/*.ts',
-      'packages/client/src/lib/context-bus-core.ts',
-      'plugins/sheet/functions/sheet-model.ts',
-      'plugins/sheet/functions/sheet-model/*.ts',
-      'packages/client/src/lib/cad/solve-sketch.ts',
-      'packages/client/src/lib/cad/planegcs-primitives.ts',
-      'packages/client/src/lib/keybindings-json/*.ts',
-      'packages/client/src/lib/code-profile/*.ts',
-      'packages/server/src/dwg-convert.ts',
-      'packages/server/src/image-ai-provider.ts',
-    ],
-    testRunner: 'command',
-    commandRunner: { command: `bun test ${MUTATION_TEST_FILES.join(' ')}` },
-    reporters: ['clear-text', 'progress', 'json'],
-    jsonReporter: { fileName: 'reports/mutation/mutation.json' },
-    coverageAnalysis: 'off',
-  };
-}
-
-/**
- * The validly declared `@stryker-mutator/core` version spec, or null.
- *
- * Both dependency sections are checked independently: an empty or
- * blank devDependencies entry must not shadow a real dependencies
- * entry (the old `dev ?? deps` lookup did exactly that). Empty,
- * blank, non-string and unpinned (`*`, `latest`, `x`) specs are not
- * a declaration an approval could have covered, so they do not
- * count.
- */
-export function mutationDependencyDeclared(packageJson: unknown): string | null {
-  if (!packageJson || typeof packageJson !== 'object' || Array.isArray(packageJson)) {
-    return null;
-  }
-  const pkg = packageJson as {
-    devDependencies?: unknown;
-    dependencies?: unknown;
-  };
-  for (const section of [pkg.devDependencies, pkg.dependencies]) {
-    if (!section || typeof section !== 'object' || Array.isArray(section)) continue;
-    const spec = (section as Record<string, unknown>)['@stryker-mutator/core'];
-    if (typeof spec !== 'string') continue;
-    const trimmed = spec.trim();
-    if (!trimmed || ['*', 'latest', 'x', 'X'].includes(trimmed)) continue;
-    return trimmed;
-  }
-  return null;
-}
-
-export function mutationTestingStatus(packageJson: unknown, probe?: MutationProbe): MutationStatus {
-  const declaredVersion = mutationDependencyDeclared(packageJson);
-  const declared = declaredVersion !== null;
-  const state: MutationState = !declared
-    ? 'not-declared'
-    : probe === undefined
-      ? 'declared-unverified'
-      : probe.packagePresent
-        ? 'ready'
-        : 'declared-not-installed';
-  const installed = state === 'ready' || state === 'declared-unverified';
-  const detail =
-    state === 'not-declared'
-      ? 'Stryker not installed: dependency approval needed (@stryker-mutator/core, ADR-0038). Config is ready in stryker.config.json; no mutation score is claimed.'
-      : state === 'declared-not-installed'
-        ? `Stryker declared (${declaredVersion}) but not present in node_modules; run bun install --frozen-lockfile. Failing closed: no registry fetch, no mutation score is claimed.`
-        : 'Stryker installed; run via bun run test:mutation (heavy-gate it locally).';
-  return {
-    installed,
-    declared,
-    declaredVersion,
-    state,
-    detail,
-    requiredPackages: [...MUTATION_REQUIRED_PACKAGES],
-    config: mutationConfig(),
-  };
-}
 
 if (import.meta.main) {
   const root = new URL('../../', import.meta.url);

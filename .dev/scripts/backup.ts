@@ -8,7 +8,11 @@
  * Both must be set explicitly — there is no guessed default target.
  * Writes `<dump>` + `<dump>.manifest.json` (SHA-256, source, TOC count).
  */
-import { BackupError, createBackup, describeTarget, parseDbUrl, parseFlags } from './backup-core';
+import { BackupError } from './backup-core';
+import { createBackup } from './create-backup';
+import { describeTarget } from './describe-target';
+import { parseDbUrl } from './parse-db-url';
+import { parseFlags } from './parse-flags';
 
 function main(): void {
   const flags = parseFlags(process.argv.slice(2), {

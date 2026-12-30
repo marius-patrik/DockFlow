@@ -10,7 +10,7 @@ import {
   UPDATED_AT_TABLES,
   updatedAtTriggerSql,
 } from '../../../packages/client/src/db/updated-at-trigger-sql';
-import { migratorLockSql } from '../../scripts/db-migrate';
+import { migratorLockSql } from '../../scripts/migrator-lock-sql';
 
 /**
  * database.md §13/§5/§21: auth instants are timestamptz, the migrator

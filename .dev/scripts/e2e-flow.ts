@@ -14,11 +14,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { firstSuccessVerdict } from '../../packages/client/src/lib/measurement/first-success-verdict';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
-import { seedCoachMarksSeen } from './coach-mark-seed';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { defaultLayoutVerdict } from './e2e-default-layout';
 import { E2E_PANELS } from './e2e-panels';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();

@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  auditSourcePinFiles,
-  auditSourcePins,
-  countAbsenceAssertions,
-} from '../../scripts/source-pin-audit';
+import { auditSourcePinFiles } from '../../scripts/audit-source-pin-files';
+import { auditSourcePins } from '../../scripts/audit-source-pins';
+import { countAbsenceAssertions } from '../../scripts/count-absence-assertions';
 
 describe('source-snippet pin audit (PLAN row 34)', () => {
   test('exact snippet pins on source text count; behavioural assertions do not', () => {
