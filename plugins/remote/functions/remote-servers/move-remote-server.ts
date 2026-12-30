@@ -1,4 +1,4 @@
-import type { RemoteServerEntry, RemoteServerRegistry } from './remote-server-types';
+import type { RemoteServerEntry, RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 export function moveRemoteServer(
   registry: RemoteServerRegistry,

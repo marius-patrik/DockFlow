@@ -19,7 +19,7 @@ import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/di
 import { pruneDiagramCursors } from '@dockflow/plugin-diagram/functions/diagram-cursors/prune-diagram-cursors';
 import { upsertDiagramCursor } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface DiagramCursorLayerProps {
   documentKey: string;

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
+import { countdownSeconds } from '@dockflow/lib/panel-ux/countdown-seconds';
 import { CopyButton } from './copy-button';
 import { Eye, EyeOff } from './icon';
 

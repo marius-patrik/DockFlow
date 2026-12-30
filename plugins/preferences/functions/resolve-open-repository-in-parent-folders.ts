@@ -1,4 +1,4 @@
-import type { OpenRepositoryInParentFolders } from './resolve-settings-batch5';
+import type { OpenRepositoryInParentFolders } from '@dockflow/lib/workbench-options/resolve-settings-batch5';
 
 export function resolveOpenRepositoryInParentFolders(
   value: unknown,
