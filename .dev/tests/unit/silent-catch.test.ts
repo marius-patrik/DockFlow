@@ -91,7 +91,7 @@ describe('silent-catch scanner', () => {
     expect(isGated('plugins/preferences/functions/hot-exit-draft.ts')).toBe(true);
     expect(isGated('packages/client/src/components/agent/agent-view.tsx')).toBe(true);
     expect(isGated('plugins/forge/components/github/explore.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/slide/use-slide-clipboard.ts')).toBe(true);
+    expect(isGated('plugins/slide/components/slide/use-slide-clipboard.ts')).toBe(true);
     expect(isGated('plugins/cad/components/cad/VersionsSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-view-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/video/use-video-window.ts')).toBe(true);

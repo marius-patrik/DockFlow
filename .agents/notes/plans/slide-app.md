@@ -39,8 +39,8 @@ geometry/fill/line/font/underline/strike/hyperlink/alt-text, pictures,
 tables, charts, speaker notes, hidden slides, transitions and entrance
 animations; returns deck, optionally saved).
 
-Client (`packages/client/src/panels/SlidePanel.tsx`, panel id `slide`, orchestration only;
-split sections in `packages/client/src/components/slide/`: `SlideCanvas` (incl. Draw Table
+Client (`plugins/slide/components/SlidePanel.tsx`, panel id `slide`, orchestration only;
+split sections in `plugins/slide/components/slide/`: `SlideCanvas` (incl. Draw Table
 overlay), `SlideThumbnail`, `SlideShapeView` (every shape kind incl.
 table/chart), `SlideInspector` hosting the File/Insert/Font/Paragraph/
 Drawing/Editing sections, `SlideClipboardPane`, `SlidePanelBanners`, and
@@ -105,7 +105,7 @@ recovery offer on open when snapshot is newer than the saved row,
 restore/discard; pure decision logic in plugins/slide/functions/slide-file.ts).
 All new procedures auto-MCP. No new dependencies, no DB schema change
 (properties/final/pin live in deck JSON). Panel surface:
-packages/client/src/components/slide/SlideFileSection.tsx in the inspector sidebar.
+plugins/slide/components/slide/SlideFileSection.tsx in the inspector sidebar.
 
 Slice 11 parity scope (§4 Draw): ink shapes on the deck model
 (kind 'ink', points in inches with pressure/tilt/time, tool

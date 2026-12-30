@@ -92,6 +92,7 @@ describe('package inventory over the real client tree', () => {
       // 3d, appearance, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
       // 3d, appearance, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
       // 3d, appearance, browser, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, browser, cad, diagram, document, forge, git, image, keychain, layout, pcb, preferences, sheet, slide, terminal and vector are fully extracted:
       // no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
@@ -110,6 +111,9 @@ describe('package inventory over the real client tree', () => {
           name !== 'preferences' &&
           name !== 'sheet' &&
           name !== 'terminal',
+          name !== 'slide' &&
+          name !== 'terminal' &&
+          name !== 'vector',
       ).map((name) => `plugins/${name}`),
     ].sort();
     expect(Object.keys(inventory.counts).sort()).toEqual(expectedTargets);

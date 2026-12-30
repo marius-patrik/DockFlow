@@ -377,6 +377,20 @@ directly (caught-error and omit-undefined already live in
 files (3) stay in client importing the plugin functions, and
 server imports the slide functions. Client slide inventory
 69 → 33.
+Slide components/panel tranche (2026-12-30) moved the slide
+components (30) and the SlidePanel files (3) into `plugins/slide`
+importing `@dockflow/lib/...` directly (shell AnimatedIcon/
+ColorPicker/FormErrorSummary/NumericInput/PanelSidebar/PanelStates/
+Tip, ui button/input/toast, account-mirror, caught-error, confirm,
+date-time account locale, form errors, omnibar, omit-undefined,
+toolbar, toolbar focus and with-content-keys already live in
+`packages/lib`), with the paragraph-align-for-key-event helper
+moved into `packages/lib` behind a shim; session and the typed
+presentations tRPC surface (3 queries, 11 mutations,
+queryOptions/mutationOptions/queryKey, names asserted at
+registration) reach the panel through a typed slide-host registry
+the client registers before the panel loads (loader and prefetch).
+Client slide inventory 33 → 0.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

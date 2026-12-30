@@ -21,7 +21,7 @@ Measure and report real numbers; a nonzero count is a TODO item.
 | `plugins/git/components/SourceControl.tsx` | 853 | Shared with Git panel; extract row + actions |
 | `plugins/document/components/document/DocumentBackstageBar.tsx` | 846 | Backstage sections per component |
 | `packages/client/src/components/video/VideoConvertSection/part-02.tsx` | 834 | Convert options per component |
-| `packages/client/src/components/slide/SlideParagraphSection.tsx` | 834 | Paragraph controls per component |
+| `plugins/slide/components/slide/SlideParagraphSection.tsx` | 834 | Paragraph controls per component |
 
 Locale data (`packages/client/src/i18n/*/part-*.ts`, ~840 lines each) is data, not
 logic; split per namespace when touched. Split oversized files when

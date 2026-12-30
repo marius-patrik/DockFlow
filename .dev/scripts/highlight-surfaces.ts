@@ -60,6 +60,9 @@ export const KNOWN_FINDINGS: Record<string, number> = {};
   'packages/client/src/components/',
   'plugins/3d/components/blender/',
   'plugins/forge/components/',
+  'plugins/vector/components/',
+  'plugins/slide/components/slide/',
+];
 
 const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
 

@@ -307,7 +307,10 @@ describe('account mirror scoping (§12)', () => {
     ]);
     expect(mirrorImports('packages/client/src/components/slide/persist-slide-deck.ts')).toEqual([
       writeClient,
+    expect(mirrorImports('plugins/slide/components/slide/load-local-slide-deck.ts')).toEqual([
+      read,
     ]);
+    expect(mirrorImports('plugins/slide/components/slide/persist-slide-deck.ts')).toEqual([write]);
     expect(mirrorImports('plugins/sheet/components/SheetPanel/use-sheet-panel.tsx')).toEqual([
       read,
       write,

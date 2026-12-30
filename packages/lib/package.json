@@ -515,6 +515,10 @@
       "types": "./src/detect-shell-kind.ts",
       "default": "./src/detect-shell-kind.ts"
     },
+    "./paragraph-align-for-key-event": {
+      "types": "./src/paragraph-align-for-key-event.ts",
+      "default": "./src/paragraph-align-for-key-event.ts"
+    },
     "./document-page-setup": {
       "types": "./src/document-page-setup.ts",
       "default": "./src/document-page-setup.ts"

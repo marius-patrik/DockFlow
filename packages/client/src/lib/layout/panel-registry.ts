@@ -167,7 +167,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   slide: {
     id: 'slide',
     titleKey: 'slide.title',
-    loader: () => import('@/panels/SlidePanel').then((m) => ({ default: m.SlidePanel })),
+    loader: () =>
+      import('@/store/register-slide-host')
+        .then(() => import('@dockflow/plugin-slide/components/SlidePanel'))
+        .then((m) => ({ default: m.SlidePanel })),
     loadingLabel: 'Loading Slide…',
   },
   sheet: {
@@ -538,7 +541,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-sheet-host').then(
       () => import('@dockflow/plugin-sheet/components/SheetPanel'),
     ),
-  slide: () => import('@/panels/SlidePanel'),
+  slide: () =>
+    import('@/store/register-slide-host').then(
+      () => import('@dockflow/plugin-slide/components/SlidePanel'),
+    ),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),
   layout: () =>
