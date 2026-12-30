@@ -430,6 +430,10 @@
     "./perf/*": {
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
+    },
+    "./close-socket-quietly": {
+      "types": "./src/close-socket-quietly.ts",
+      "default": "./src/close-socket-quietly.ts"
     }
   },
   "files": [

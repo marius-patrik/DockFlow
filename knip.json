@@ -125,7 +125,8 @@
         "src/prompt/*.ts",
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
-        "src/perf/*.ts"
+        "src/perf/*.ts",
+        "src/close-socket-quietly.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -159,6 +160,15 @@
     },
     "plugins/vector": {
       "entry": ["components/IllustratorPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/terminal": {
+      "entry": [
+        "components/TerminalPanel.tsx",
+        "components/plugin-entry.ts",
+        "functions/plugin-entry.ts",
+        "functions/terminal-sessions/is-terminal-panel-id.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

@@ -1,9 +1,9 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { filterCommandHistory } from '@dockflow/plugin-terminal/functions/terminal-history/record-command-history';
 import { Play, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { filterCommandHistory } from '@/lib/terminal-history/record-command-history';
 
 /**
  * Command history search (Terminal UX P1): filter the account's

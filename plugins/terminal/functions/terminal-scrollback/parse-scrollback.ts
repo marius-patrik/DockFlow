@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { capScrollbackLines, SCROLLBACK_MAX_CHARS } from './cap-scrollback-lines';
 
 /** Scrollback older than a week is stale context, not recovery. */

@@ -51,8 +51,8 @@ import { savedQueryName } from '../../../packages/client/src/lib/panel-ux/saved-
 import { sqlRowCountPreview } from '../../../packages/client/src/lib/panel-ux/sql-row-count-preview';
 import { suggestedPrompts } from '../../../packages/client/src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../../packages/client/src/lib/panel-ux/tab-hover-preview';
-import { terminalFindMatches } from '../../../packages/client/src/lib/panel-ux/terminal-find-matches';
-import { terminalLinkRanges } from '../../../packages/client/src/lib/panel-ux/terminal-link-ranges';
+import { terminalFindMatches } from '@dockflow/plugin-terminal/functions/terminal-find-matches';
+import { terminalLinkRanges } from '@dockflow/plugin-terminal/functions/terminal-link-ranges';
 import { upsertExportSchedule } from '../../../packages/client/src/lib/panel-ux/upsert-export-schedule';
 import { upsertSavedQuery } from '../../../packages/client/src/lib/panel-ux/upsert-saved-query';
 import { upsertSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/upsert-saved-thread-filter';

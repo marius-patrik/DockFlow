@@ -1,4 +1,4 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
 
 /**
  * Account-scoped: terminal output never crosses an account switch.
