@@ -98,15 +98,8 @@ jobs:
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       behind: ${{ steps.classify.outputs.behind }}
-      pool_online: ${{ steps.classify.outputs.pool_online }}
       headless_matrix: ${{ steps.classify.outputs.headless_matrix }}
-      runner_docs: ${{ steps.classify.outputs.runner_docs }}
-      runner_static: ${{ steps.classify.outputs.runner_static }}
-      runner_build: ${{ steps.classify.outputs.runner_build }}
-      runner_typecheck: ${{ steps.classify.outputs.runner_typecheck }}
-      runner_lint: ${{ steps.classify.outputs.runner_lint }}
-      runner_format: ${{ steps.classify.outputs.runner_format }}
-      runner_dead_code: ${{ steps.classify.outputs.runner_dead_code }}
+      portable_runner: ${{ steps.classify.outputs.portable_runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -138,7 +131,7 @@ jobs:
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_docs) }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -164,7 +157,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_static) }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 20
     env:
       DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
@@ -270,7 +263,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_build) }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 20
     # Build + bundle measurement only. The smoke suite this job
     # used to repeat on the runner (Postgres service, document/media
@@ -478,15 +471,14 @@ jobs:
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     # Dynamic runner allocation (ci-runner-allocator.ts): no job
-    # is fixed to a pool. All self-hosted runners share the
-    # dockflow-ci label; Changes probes how many are online and
-    # allocates that many portable jobs to the pool (any free
-    # runner takes the job), the rest to elastic hosted ubuntu,
-    # so every job starts immediately and total runner count
-    # scales with enrollment. DOCKFLOW_CI_POOL=false drains the
-    # pool to hosted. Linux/Docker/service jobs (tests,
-    # smoke-container, headless) run on elastic hosted runners.
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_typecheck) }}
+    # is fixed to a runner or fixed-size pool. Every self-hosted
+    # runner shares the dockflow-ci label and every portable job
+    # asks for it: whichever runner is free takes the next job,
+    # total runner count is however many are enrolled.
+    # DOCKFLOW_CI_POOL=false drains to hosted. Linux/Docker/
+    # service jobs (tests, smoke-container, headless) run on
+    # elastic hosted runners.
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -505,7 +497,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_lint) }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -524,7 +516,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_format) }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -543,7 +535,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.runner_dead_code) }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository

@@ -9,12 +9,7 @@ import {
   hasSymlink,
   isDocsOnly,
 } from '../../scripts/ci-changes';
-import {
-  allocateRunners,
-  HOSTED_RUNNER,
-  POOL_RUNNER,
-  PORTABLE_JOBS,
-} from '../../scripts/ci-runner-allocator';
+import { HOSTED_RUNNER, POOL_RUNNER, poolRunner } from '../../scripts/ci-runner-allocator';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -99,40 +94,15 @@ describe('dynamic runner allocation', () => {
     eventName: 'pull_request',
     headRepo: 'example-org/example-repo',
     repository: 'example-org/example-repo',
-    poolOnline: 5,
-    docsOnly: false,
   };
-  test('pool slots fill longest-first, rest hosted, nothing queues', () => {
-    const a = allocateRunners(base);
-    const pooled = PORTABLE_JOBS.filter((j) => a[j] === POOL_RUNNER);
-    expect(pooled).toEqual(PORTABLE_JOBS.slice(0, 5));
-    expect(PORTABLE_JOBS.filter((j) => a[j] === HOSTED_RUNNER)).toEqual(PORTABLE_JOBS.slice(5));
+  test('every portable job shares the one pool label, no fixed amount', () => {
+    expect(poolRunner(base)).toEqual(['self-hosted', 'dockflow-ci']);
+    expect(poolRunner({ ...base, eventName: 'push' })).toEqual(POOL_RUNNER);
   });
-  test('allocation scales with enrolled runners, no fixed amount', () => {
-    expect(
-      PORTABLE_JOBS.filter((j) => allocateRunners({ ...base, poolOnline: 2 })[j] === POOL_RUNNER),
-    ).toHaveLength(2);
-    expect(
-      PORTABLE_JOBS.filter((j) => allocateRunners({ ...base, poolOnline: 99 })[j] === POOL_RUNNER),
-    ).toHaveLength(PORTABLE_JOBS.length);
-    expect(
-      PORTABLE_JOBS.every((j) => allocateRunners({ ...base, poolOnline: 0 })[j] === HOSTED_RUNNER),
-    ).toBe(true);
-  });
-  test('variable off or fork head allocates everything hosted', () => {
-    expect(
-      PORTABLE_JOBS.every(
-        (j) => allocateRunners({ ...base, variable: 'false' })[j] === HOSTED_RUNNER,
-      ),
-    ).toBe(true);
-    expect(
-      PORTABLE_JOBS.every(
-        (j) => allocateRunners({ ...base, headRepo: 'someone/example-repo' })[j] === HOSTED_RUNNER,
-      ),
-    ).toBe(true);
-  });
-  test('docs-only run gives the one running job a pool slot', () => {
-    expect(allocateRunners({ ...base, docsOnly: true }).docs).toEqual(POOL_RUNNER);
+  test('variable off or fork head routes portable jobs hosted', () => {
+    expect(poolRunner({ ...base, variable: 'false' })).toEqual(HOSTED_RUNNER);
+    expect(poolRunner({ ...base, variable: undefined })).toEqual(HOSTED_RUNNER);
+    expect(poolRunner({ ...base, headRepo: 'someone/example-repo' })).toEqual(HOSTED_RUNNER);
   });
 });
 
@@ -151,13 +121,5 @@ describe('stack-child queue guard', () => {
         'edited',
       ]);
     }
-  });
-});
-
-describe('pool probe', () => {
-  test('counts every online instance, one restarting does not hide the pool', () => {
-    expect(countOnlineRunners(['online', 'online', 'online'])).toBe(3);
-    expect(countOnlineRunners(['offline', 'online', 'online'])).toBe(2);
-    expect(countOnlineRunners([])).toBe(0);
   });
 });

@@ -27,22 +27,18 @@
  *
  * Env in: EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY,
  * GH_TOKEN, CI_POOL_VAR, HEAD_REPO. Out: docs_only/behind,
- * pool_online, headless_matrix, and runner_<job> (JSON label
- * array per portable job) appended to $GITHUB_OUTPUT.
+ * portable_runner (JSON label array shared by every portable
+ * job) and headless_matrix appended to $GITHUB_OUTPUT.
  *
  * Dynamic runner allocation (ci-runner-allocator.ts): no job is
- * fixed to a pool. The Changes job probes how many self-hosted
- * runners carrying the shared dockflow-ci label are online right
- * now and allocates that many portable jobs to the pool, the
- * rest to elastic hosted ubuntu, so every job starts immediately
- * and the total runner count scales with enrollment. Variable
- * false, pool offline, fork head, or probe failure => all
- * hosted, so an offline pool can never queue CI (2026-12-28
- * incident: 12 jobs queued for hours on an offline runner).
+ * fixed to a runner or fixed-size pool; every portable job asks
+ * for the shared dockflow-ci label and whichever enrolled runner
+ * is free takes it. DOCKFLOW_CI_POOL=false or fork head routes
+ * portable jobs to hosted ubuntu.
  */
 import { appendFileSync, lstatSync } from 'node:fs';
 import path from 'node:path';
-import { allocateRunners, PORTABLE_JOBS } from './ci-runner-allocator';
+import { poolRunner } from './ci-runner-allocator';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -110,30 +106,6 @@ export function classifyCompare(input: {
   };
 }
 
-/** Pure count: online instances in the shared dockflow-ci pool. */
-export function countOnlineRunners(statuses: string[]): number {
-  return statuses.filter((status) => status === 'online').length;
-}
-
-async function poolRunnersOnline(repo: string): Promise<number> {
-  // Count every pool instance, not just the first: one instance
-  // restarting must not route named jobs back to the saturated
-  // ubuntu queue while its siblings sit idle (measured 2026-12-28:
-  // probe must count the whole pool).
-  const proc = Bun.spawn(
-    [
-      'gh',
-      'api',
-      `repos/${repo}/actions/runners`,
-      '--jq',
-      '[.runners[] | select(.labels | map(.name) | index("dockflow-ci")) | .status] | @tsv',
-    ],
-    { stdout: 'pipe', stderr: 'pipe' },
-  );
-  const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return code === 0 ? countOnlineRunners(out.trim().split(/\s+/).filter(Boolean)) : 0;
-}
-
 async function compareFiles(
   repo: string,
   base: string,
@@ -192,18 +164,11 @@ if (import.meta.main) {
   } catch (e) {
     verdict = { docsOnly: false, behind: false, reason: `classifier error (${String(e)})` };
   }
-  // Probe only when opted in: variable false needs no API call.
-  const runnersOnline =
-    CI_POOL_VAR === 'true' && GITHUB_REPOSITORY
-      ? await poolRunnersOnline(GITHUB_REPOSITORY).catch(() => 0)
-      : 0;
-  const allocation = allocateRunners({
+  const runner = poolRunner({
     variable: CI_POOL_VAR,
     eventName: EVENT_NAME,
     headRepo: HEAD_REPO || GITHUB_REPOSITORY,
     repository: GITHUB_REPOSITORY,
-    poolOnline: runnersOnline,
-    docsOnly: verdict.docsOnly,
   });
   // Headless matrix is generated, not hand-listed: client-smoke
   // panels shard across elastic hosted runners, so shard count is
@@ -219,13 +184,10 @@ if (import.meta.main) {
     { part: 'shell', smoke_shard: '' },
   ];
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
-  console.log(
-    `pool_online=${runnersOnline} allocation=${PORTABLE_JOBS.map((j) => `${j}:${allocation[j].includes('dockflow-ci') ? 'pool' : 'hosted'}`).join(' ')}`,
-  );
+  console.log(`portable_runner=${JSON.stringify(runner)}`);
   if (GITHUB_OUTPUT)
     appendFileSync(
       GITHUB_OUTPUT,
-      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\npool_online=${runnersOnline}\nheadless_matrix=${JSON.stringify(headlessMatrix)}\n` +
-        PORTABLE_JOBS.map((j) => `runner_${j}=${JSON.stringify(allocation[j])}\n`).join(''),
+      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\nportable_runner=${JSON.stringify(runner)}\nheadless_matrix=${JSON.stringify(headlessMatrix)}\n`,
     );
 }
