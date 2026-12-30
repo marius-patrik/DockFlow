@@ -7,6 +7,7 @@ import {
   Eraser,
   Hand,
   Lasso,
+  LayoutGrid,
   PaintBucket,
   Pipette,
   RectangleHorizontal,
@@ -44,6 +45,8 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
     setBgColor,
     view,
     setView,
+    showGrid,
+    setShowGrid,
     editTarget,
     gradientStyle,
     feather,
@@ -127,6 +130,17 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             </Button>
           </Tip>
         ))}
+        <Tip content={imageShowTooltips(imagePrefs) ? "Toggle grid (Ctrl+')" : null} side="right">
+          <Button
+            size="icon"
+            variant={showGrid ? 'default' : 'ghost'}
+            aria-label="Toggle grid"
+            aria-pressed={showGrid}
+            onClick={() => setShowGrid((shown) => !shown)}
+          >
+            <LayoutGrid className="size-4" />
+          </Button>
+        </Tip>
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
         <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
         <Button

@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import {
   birdsEyeCanvasZoom,
+  canvasGridDash,
+  canvasGridSegments,
+  canvasPixelGridSegments,
   canvasPixelGridVisible,
   canvasScreenModeChrome,
   canvasSizeAnchorOffset,
@@ -26,6 +29,7 @@ import {
   normalizeViewRotation,
   parseCanvasZoomPercent,
   printSizeCanvasZoom,
+  resolveCanvasGridSettings,
   revealAllBounds,
   rulerReading,
   scrubbyCanvasZoom,
@@ -234,5 +238,103 @@ describe('image canvas surfaces (§2, PLAN 94)', () => {
         cloudState: 'synced',
       }),
     ).toBe('poster.psd* (RGB/16, 3 artboards, synced)');
+  });
+});
+
+describe('image canvas grid overlay (§2, PLAN 63)', () => {
+  test('grid settings resolve from guidesGridSlices preferences with stock fallbacks', () => {
+    expect(resolveCanvasGridSettings(undefined)).toEqual({
+      colour: '#c8c8c8',
+      style: 'lines',
+      everyPx: 25,
+      subdivisions: 4,
+    });
+    expect(
+      resolveCanvasGridSettings({
+        guidesGridSlices: {
+          gridColour: '#00ff00',
+          gridStyle: 'dashed',
+          gridlineEveryPx: 50,
+          subdivisions: 5,
+        },
+      }),
+    ).toEqual({ colour: '#00ff00', style: 'dashed', everyPx: 50, subdivisions: 5 });
+    expect(
+      resolveCanvasGridSettings({
+        guidesGridSlices: {
+          gridColour: 'red',
+          gridStyle: 'wavy',
+          gridlineEveryPx: 99999,
+          subdivisions: 0,
+        },
+      }),
+    ).toEqual({ colour: '#c8c8c8', style: 'lines', everyPx: 1000, subdivisions: 1 });
+    expect(canvasGridDash('lines', true)).toEqual([]);
+    expect(canvasGridDash('dashed', true)).toEqual([6, 4]);
+    expect(canvasGridDash('dashed', false)).toEqual([3, 3]);
+    expect(canvasGridDash('dots', false)).toEqual([1, 3]);
+  });
+
+  test('grid segments clip to the visible rect and mark major lines', () => {
+    const doc = { width: 200, height: 100 };
+    const segments = canvasGridSegments(
+      doc,
+      { everyPx: 50, subdivisions: 2 },
+      { x: 40, y: 0, width: 90, height: 100 },
+      1,
+    );
+    const vertical = segments.filter((segment) => segment.x1 === segment.x2);
+    expect(vertical.map((segment) => [segment.x1, segment.major])).toEqual([
+      [50, true],
+      [75, false],
+      [100, true],
+      [125, false],
+    ]);
+    expect(vertical[0]).toEqual({ x1: 50, y1: 0, x2: 50, y2: 100, major: true });
+    const horizontal = segments.filter((segment) => segment.y1 === segment.y2);
+    expect(horizontal.map((segment) => [segment.y1, segment.major])).toEqual([
+      [25, false],
+      [50, true],
+      [75, false],
+    ]);
+    expect(horizontal[0]?.x1).toBe(40);
+    expect(horizontal[0]?.x2).toBe(130);
+  });
+
+  test('grid density guard drops minor lines, then the whole grid, as zoom falls', () => {
+    const doc = { width: 1000, height: 1000 };
+    const visible = { x: 0, y: 0, width: 1000, height: 1000 };
+    const settings = { everyPx: 25, subdivisions: 4 };
+    const full = canvasGridSegments(doc, settings, visible, 1);
+    expect(full.some((segment) => !segment.major)).toBe(true);
+    const majorOnly = canvasGridSegments(doc, settings, visible, 0.2);
+    expect(majorOnly.length).toBeGreaterThan(0);
+    expect(majorOnly.every((segment) => segment.major)).toBe(true);
+    expect(canvasGridSegments(doc, settings, visible, 0.05)).toEqual([]);
+    expect(canvasGridSegments(doc, settings, { x: 2000, y: 0, width: 10, height: 10 }, 1)).toEqual(
+      [],
+    );
+  });
+
+  test('pixel grid draws per-pixel lines only above 500% and refuses junk spans', () => {
+    const doc = { width: 100, height: 80 };
+    const visible = { x: 10.2, y: 5.6, width: 3.5, height: 2.5 };
+    expect(canvasPixelGridSegments(doc, visible, 5)).toEqual([]);
+    const segments = canvasPixelGridSegments(doc, visible, 6);
+    expect(segments).toEqual([
+      { x1: 11, y1: 5.6, x2: 11, y2: 8.1, major: false },
+      { x1: 12, y1: 5.6, x2: 12, y2: 8.1, major: false },
+      { x1: 13, y1: 5.6, x2: 13, y2: 8.1, major: false },
+      { x1: 10.2, y1: 6, x2: 13.7, y2: 6, major: false },
+      { x1: 10.2, y1: 7, x2: 13.7, y2: 7, major: false },
+      { x1: 10.2, y1: 8, x2: 13.7, y2: 8, major: false },
+    ]);
+    expect(
+      canvasPixelGridSegments(
+        { width: 9000, height: 10 },
+        { x: 0, y: 0, width: 9000, height: 10 },
+        6,
+      ),
+    ).toEqual([]);
   });
 });
