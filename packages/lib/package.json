@@ -519,6 +519,14 @@
       "types": "./src/paragraph-align-for-key-event.ts",
       "default": "./src/paragraph-align-for-key-event.ts"
     },
+    "./host-types": {
+      "types": "./src/host-types.ts",
+      "default": "./src/host-types.ts"
+    },
+    "./validate-host-draft": {
+      "types": "./src/validate-host-draft.ts",
+      "default": "./src/validate-host-draft.ts"
+    },
     "./document-page-setup": {
       "types": "./src/document-page-setup.ts",
       "default": "./src/document-page-setup.ts"

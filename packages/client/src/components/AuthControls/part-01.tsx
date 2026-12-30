@@ -24,10 +24,11 @@ import {
   AccountSettingsItem,
   SignedOutSettingsButton,
 } from '@dockflow/plugin-preferences/components/SettingsButton';
-import { AccountHostMenu } from '@/components/HostSwitcher';
+import { AccountHostMenu } from '@dockflow/plugin-remote/components/HostSwitcher';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
 import '@/store/register-preferences-host';
+import '@/store/register-remote-host';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {

@@ -1,24 +1,28 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { confirmDestructiveEnabled } from '@dockflow/lib/settings';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getRemoteHost } from './remote-host/get-remote-host';
 
 /**
  * Per-account SSH identity (PLAN row 25): the account's own ssh
@@ -29,7 +33,7 @@ import { useTRPC } from '@/lib/trpc';
  */
 export function SshIdentitySettings() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();
   const config = useQuery(trpc.hosts.sshConfig.queryOptions());
   const keys = useQuery(trpc.hosts.sshKeys.queryOptions());
@@ -264,7 +268,7 @@ export function SshConfigImportDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();
   const [configText, setConfigText] = useState('');
   const [submitted, setSubmitted] = useState(false);

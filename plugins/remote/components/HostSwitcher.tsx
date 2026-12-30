@@ -1,19 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { SshIdentitySettings } from '@/components/SshIdentitySettings';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@dockflow/lib/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +38,18 @@ import { isShellElementVisible } from '@/lib/shell-layout';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { validateHostDraft } from '@/lib/validate-host-draft';
 import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/dropdown-menu';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import type { HostInfo } from '@dockflow/lib/host-types';
+import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getRemoteHost } from './remote-host/get-remote-host';
+import { SshIdentitySettings } from './SshIdentitySettings';
 
 /**
  * Host switcher (account menu by default; shell element `host-switcher`
@@ -61,6 +73,9 @@ function useHosts() {
       ),
     enabled: Boolean(session),
   });
+  const trpc = getRemoteHost().useRemoteApi();
+  const { data: session } = getRemoteHost().useSession();
+  const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
   const invalidate = () => {
     fireAndForget(
       'invalidate hosts queries',
@@ -73,7 +88,9 @@ function useHosts() {
         invalidate();
         // Host-bound surfaces refetch against the new host.
         void queryClient.invalidateQueries();
-        const host = list.data?.hosts.find((entry) => entry.id === variables.hostId);
+        const host = list.data?.hosts.find(
+          (entry) => entry.id === (variables ? variables.hostId : undefined),
+        );
         toast.add({ title: t('hosts.switched', { name: host?.name ?? 'Local' }) });
       },
       onError: (error) => toast.add({ title: error.message }),
@@ -132,7 +149,7 @@ export function HostSwitcher() {
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => openPanel('remote')}>
+          <DropdownMenuItem onClick={() => getRemoteHost().openPanel('remote')}>
             <Settings2 />
             {t('remote.title')}
           </DropdownMenuItem>
@@ -155,9 +172,7 @@ export function HostSwitcher() {
  */
 export function AccountHostMenu() {
   const { t, session, list, setActive } = useHosts();
-  const placedInBar = useAppStore((state) =>
-    isShellElementVisible(state.shellLayout, 'host-switcher'),
-  );
+  const placedInBar = getRemoteHost().useHostSwitcherPlaced();
   if (!session || !list.data || placedInBar) return null;
   const active = list.data.hosts.find((host) => host.id === list.data.activeId);
   return (
@@ -188,7 +203,7 @@ export function AccountHostMenu() {
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => openPanel('remote')}>
+        <DropdownMenuItem onClick={() => getRemoteHost().openPanel('remote')}>
           <Settings2 />
           {t('remote.title')}
         </DropdownMenuItem>
@@ -234,7 +249,7 @@ function ManageHostsDialog({
   hosts: HostInfo[];
 }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     name: '',

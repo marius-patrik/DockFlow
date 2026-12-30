@@ -1,7 +1,9 @@
 /** Extracted from ../RemotePanel.tsx (ratchet split): remote/Tailscale status, peers and actions hook. Behavior preserved verbatim. */
 
-import { useVaultStore } from '@dockflow/plugin-keychain/functions/keychain-vault/use-vault-store';
-import { REMOTE_SERVE_TARGET_PORT } from '@dockflow/plugin-remote/functions/tailscale/remote-login-serve-verification';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import type { HostAuthMethod, HostInfo } from '@dockflow/lib/host-types';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -19,8 +21,11 @@ export function useRemotePanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const client = useTRPCClient();
+import { REMOTE_SERVE_TARGET_PORT } from '../../functions/tailscale/remote-login-serve-verification';
+import { getRemoteHost } from '../remote-host/get-remote-host';
+  const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
+  const { data: session } = getRemoteHost().useSession();
   const [authKey, setAuthKey] = useState('');
   const [hostname, setHostname] = useState('dockflow');
   const [qr, setQr] = useState<string | null>(null);
@@ -30,8 +35,8 @@ export function useRemotePanel() {
   const [hostPort, setHostPort] = useState('22');
   const [hostAuth, setHostAuth] = useState<HostAuthMethod>('agent');
   const [hostCredentialItem, setHostCredentialItem] = useState('');
-  const vaultItems = useVaultStore((state) => state.items);
-  const vaultStatus = useVaultStore((state) => state.status);
+  const vaultItems = getRemoteHost().useVaultStore((state) => state.items);
+  const vaultStatus = getRemoteHost().useVaultStore((state) => state.status);
   const [netcheck, setNetcheck] = useState<string | null>(null);
   const [taildropTarget, setTaildropTarget] = useState('');
   const [routesText, setRoutesText] = useState<string | null>(null);
@@ -304,7 +309,7 @@ export function useRemotePanel() {
       });
     }
     sessionStorage.setItem('dockflow-terminal-host', String(host.id));
-    openPanel('terminal');
+    getRemoteHost().openPanel('terminal');
   };
   const shareUrl = status.data?.shareUrl ?? null;
   useEffect(() => {

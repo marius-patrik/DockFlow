@@ -403,6 +403,26 @@ consumers import lib directly); remote components (4) and
 the RemotePanel files (3) stay in client importing the
 plugin functions, and server imports the tailscale
 functions. Client remote inventory 64 → 7.
+Remote components/panel tranche (2026-12-30) moved the remote
+components (4: HostAccessAdmin, HostSwitcher,
+RemoteServerSwitcher, SshIdentitySettings) and the RemotePanel
+files (3) into `plugins/remote` importing `@dockflow/lib/...`
+directly (shell FormErrorSummary/NumericInput/PanelStates/Tip, ui
+button/dialog/dropdown-menu/input/select/switch/textarea/toast,
+account-mirror, caught-error, confirm, form errors, settings,
+shell-layout and toolbar already live in `packages/lib`), with
+host-types and validate-host-draft moved into `packages/lib`
+behind shims; session, the typed admin/hosts/remote tRPC surface
+(7 queries, 35 mutations, queryOptions/mutationOptions/queryKey/
+pathFilter, names asserted at registration), the layout opener,
+the app-store shell placement and auth-dialog setter, and
+plugin-keychain's useVaultStore (injected, never a plugin→plugin
+edge) reach the surfaces through a typed remote-host registry the
+client registers before they load (panel loader and prefetch,
+shell-element/account-menu surfaces, App and preferences
+loaders). Live Tailscale auth remains a human action; per-user
+SSH identity is preserved server-side. Client remote inventory
+7 → 0.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

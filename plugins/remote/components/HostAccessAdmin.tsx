@@ -1,6 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { PanelError, PanelLoading } from '@dockflow/lib/components/PanelStates';
 import {
   Select,
   SelectContent,
@@ -15,6 +14,14 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/select';
+import { Switch } from '@dockflow/lib/components/ui/switch';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { confirmDestructiveEnabled } from '@dockflow/lib/settings';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { getRemoteHost } from './remote-host/get-remote-host';
 
 type AccountRole = 'owner' | 'admin' | 'member';
 
@@ -31,6 +38,7 @@ export function HostAccessAdmin() {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const client = useTRPCClient();
+  const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();
   const status = useQuery(trpc.admin.status.queryOptions());
   const users = useQuery({

@@ -212,7 +212,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   remote: {
     id: 'remote',
     titleKey: 'remote.title',
-    loader: () => import('@/panels/RemotePanel').then((m) => ({ default: m.RemotePanel })),
+    loader: () =>
+      import('@/store/register-remote-host')
+        .then(() => import('@dockflow/plugin-remote/components/RemotePanel'))
+        .then((m) => ({ default: m.RemotePanel })),
     loadingLabel: 'Loading Remote…',
   },
   blender: {
@@ -491,7 +494,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-code-host').then(
       () => import('@dockflow/plugin-code/components/ProblemsPanel'),
     ),
-  remote: () => import('@/panels/RemotePanel'),
+  remote: () =>
+    import('@/store/register-remote-host').then(
+      () => import('@dockflow/plugin-remote/components/RemotePanel'),
+    ),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),
   flow: () =>

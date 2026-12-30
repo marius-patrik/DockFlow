@@ -1,4 +1,6 @@
 import { ShellSettingsButton } from '@dockflow/plugin-preferences/components/SettingsButton';
+import { HostSwitcher } from '@dockflow/plugin-remote/components/HostSwitcher';
+import { RemoteServerSwitcher } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
 import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import {
@@ -11,14 +13,13 @@ import {
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
-import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
-import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
 import '@/store/register-preferences-host';
+import '@/store/register-remote-host';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import {

@@ -1,12 +1,16 @@
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import type { HostAuthMethod } from '@dockflow/lib/host-types';
+import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { SshConfigImportDialog } from '@/components/SshIdentitySettings';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import type { HostAuthMethod } from '@/lib/host-types';
-import { validateHostDraft } from '@/lib/validate-host-draft';
+import { SshConfigImportDialog } from '../SshIdentitySettings';
 import type { useRemotePanel } from './use-remote-panel';
 
 /**

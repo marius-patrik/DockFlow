@@ -145,9 +145,11 @@ registerPreferencesHost({
       default: module.ContextMenuEditor,
     })),
   loadHostAccessAdmin: () =>
-    import('@/components/HostAccessAdmin').then((module) => ({
-      default: module.HostAccessAdmin,
-    })),
+    import('./register-remote-host')
+      .then(() => import('@dockflow/plugin-remote/components/HostAccessAdmin'))
+      .then((module) => ({
+        default: module.HostAccessAdmin,
+      })),
   loadAccountErasure: () =>
     import('@/components/AccountErasure').then((module) => ({
       default: module.AccountErasure,
@@ -157,9 +159,11 @@ registerPreferencesHost({
       default: module.WorkspaceInvites,
     })),
   loadRemoteServerSettings: () =>
-    import('@/components/RemoteServerSwitcher').then((module) => ({
-      default: module.RemoteServerSettings,
-    })),
+    import('./register-remote-host')
+      .then(() => import('@dockflow/plugin-remote/components/RemoteServerSwitcher'))
+      .then((module) => ({
+        default: module.RemoteServerSettings,
+      })),
   loadJsonValuesView: async () => {
     const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
       import('@monaco-editor/react'),

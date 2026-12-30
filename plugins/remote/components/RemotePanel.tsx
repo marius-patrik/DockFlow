@@ -1,7 +1,8 @@
-import {
-  type RemoteVerificationStepId,
-  remoteLoginServeVerification,
-} from '@dockflow/plugin-remote/functions/tailscale/remote-login-serve-verification';
+import { SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import {
   Check,
   Circle,
@@ -15,11 +16,10 @@ import {
   Trash2,
   TriangleAlert,
 } from 'lucide-react';
-import { SignInRequired } from '@/components/PanelStates';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
+import {
+  type RemoteVerificationStepId,
+  remoteLoginServeVerification,
+} from '../functions/tailscale/remote-login-serve-verification';
 import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 

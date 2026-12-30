@@ -253,8 +253,14 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/remote": {
-      "entry": ["functions/**/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": [
+        "components/RemotePanel.tsx",
+        "components/HostSwitcher.tsx",
+        "components/RemoteServerSwitcher.tsx",
+        "components/HostAccessAdmin.tsx",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

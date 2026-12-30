@@ -53,14 +53,18 @@ import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-o
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
 const RemoteServerStartupGate = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((m) => ({
-    default: m.RemoteServerStartupGate,
-  })),
+  import('@/store/register-remote-host')
+    .then(() => import('@dockflow/plugin-remote/components/RemoteServerSwitcher'))
+    .then((m) => ({
+      default: m.RemoteServerStartupGate,
+    })),
 );
 const RemoteSessionDialogs = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((m) => ({
-    default: m.RemoteSessionDialogs,
-  })),
+  import('@/store/register-remote-host')
+    .then(() => import('@dockflow/plugin-remote/components/RemoteServerSwitcher'))
+    .then((m) => ({
+      default: m.RemoteSessionDialogs,
+    })),
 );
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
@@ -69,7 +73,9 @@ const InviteAcceptDialog = lazy(() =>
   import('@/components/InviteAcceptDialog').then((m) => ({ default: m.InviteAcceptDialog })),
 );
 const ManageHostsHost = lazy(() =>
-  import('@/components/HostSwitcher').then((m) => ({ default: m.ManageHostsHost })),
+  import('@/store/register-remote-host')
+    .then(() => import('@dockflow/plugin-remote/components/HostSwitcher'))
+    .then((m) => ({ default: m.ManageHostsHost })),
 );
 const ClipboardManagerDialog = lazy(() =>
   import('@/components/ClipboardManager').then((m) => ({ default: m.ClipboardManagerDialog })),

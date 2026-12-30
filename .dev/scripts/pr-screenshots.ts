@@ -114,7 +114,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/vector/components/IllustratorPanel', surfaces: ['vector'] },
   { prefix: 'plugins/terminal/components/TerminalPanel', surfaces: ['terminal'] },
   { prefix: 'plugins/code/components/ProblemsPanel', surfaces: ['problems'] },
-  { prefix: 'packages/client/src/panels/RemotePanel', surfaces: ['remote'] },
+  { prefix: 'plugins/remote/components/RemotePanel', surfaces: ['remote'] },
   { prefix: 'plugins/3d/components/BlenderPanel', surfaces: ['blender'] },
   { prefix: 'plugins/pcb/components/KicadPanel', surfaces: ['pcb'] },
   { prefix: 'plugins/cad/components/CadPanel', surfaces: ['cad'] },

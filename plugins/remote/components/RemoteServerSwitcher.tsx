@@ -1,39 +1,8 @@
-import type {
-  RemoteServerEntry,
-  RemoteServerRegistry,
-} from '@dockflow/lib/remote-servers/remote-server-types';
-import {
-  cancelPendingHostKey,
-  confirmPendingHostKey,
-  connectRemoteServer,
-  disconnectRemoteServer,
-  type RemoteSessionState,
-  recheckRemoteSession,
-  restorePersistedRemoteServer,
-} from '@dockflow/plugin-remote/functions/remote-servers/connect-remote-server';
-import { currentOriginServer } from '@dockflow/plugin-remote/functions/remote-servers/current-origin-server';
-import { probeRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/probe-remote-server';
-import {
-  moveRemoteServer,
-  removeRemoteServer,
-  selectRemoteServer,
-  upsertRemoteServer,
-} from '@dockflow/plugin-remote/functions/remote-servers/remote-server-registry-ops';
-import { planRemoteServerLogin } from '@dockflow/plugin-remote/functions/remote-servers/remote-server-session';
-import {
-  loadRemoteServerRegistry,
-  saveRemoteServerRegistry,
-} from '@dockflow/plugin-remote/functions/remote-servers/remote-server-store';
-import { shouldAutoOpenServerPicker } from '@dockflow/plugin-remote/functions/remote-servers/should-auto-open-server-picker';
-import { forgetKnownHostKey } from '@dockflow/plugin-remote/functions/remote-servers/ssh-login/known-host-keys';
-import {
-  useActiveRemoteServer,
-  useRemoteSessionState,
-} from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
-import { ArrowDown, ArrowUp, ChevronDown, Globe, Pencil, Plus, Server, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -41,7 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@dockflow/lib/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,14 +19,45 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/dropdown-menu';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import type {
+  RemoteServerEntry,
+  RemoteServerRegistry,
+} from '@dockflow/lib/remote-servers/remote-server-types';
+import { ArrowDown, ArrowUp, ChevronDown, Globe, Pencil, Plus, Server, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  cancelPendingHostKey,
+  confirmPendingHostKey,
+  connectRemoteServer,
+  disconnectRemoteServer,
+  type RemoteSessionState,
+  recheckRemoteSession,
+  restorePersistedRemoteServer,
+} from '../functions/remote-servers/connect-remote-server';
+import { currentOriginServer } from '../functions/remote-servers/current-origin-server';
+import { probeRemoteServer } from '../functions/remote-servers/probe-remote-server';
+import {
+  moveRemoteServer,
+  removeRemoteServer,
+  selectRemoteServer,
+  upsertRemoteServer,
+} from '../functions/remote-servers/remote-server-registry-ops';
+import { planRemoteServerLogin } from '../functions/remote-servers/remote-server-session';
+import {
+  loadRemoteServerRegistry,
+  saveRemoteServerRegistry,
+} from '../functions/remote-servers/remote-server-store';
+import { shouldAutoOpenServerPicker } from '../functions/remote-servers/should-auto-open-server-picker';
+import { forgetKnownHostKey } from '../functions/remote-servers/ssh-login/known-host-keys';
+import {
+  useActiveRemoteServer,
+  useRemoteSessionState,
+} from '../functions/remote-servers/use-active-remote-server';
+import { getRemoteHost } from './remote-host/get-remote-host';
 
 /**
  * Remote server picker/login UI (.agents/notes/plans/remote-server-login.md):
@@ -620,7 +620,7 @@ export function RemoteHostKeyPromptDialog() {
 export function RemoteNeedsAuthDialog() {
   const { t } = useTranslation();
   const session = useRemoteSessionState();
-  const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const setAuthDialogOpen = getRemoteHost().setAuthDialogOpen;
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   if (session.status !== 'needs-auth' || dismissedFor === session.serverId) return null;
   const disconnect = () => {

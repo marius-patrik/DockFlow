@@ -301,7 +301,7 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['panels/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())', 'scoped'],
   ['plugins/keychain/components/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
   [
-    "panels/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",
+    "plugins/remote/components/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",
     'session',
   ],
   [
