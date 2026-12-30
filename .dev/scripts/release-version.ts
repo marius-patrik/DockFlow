@@ -1,35 +1,16 @@
-/**
- * Release version: the one Dockflow scheme
- * (.agents/notes/plans/commit-count-versioning.md) — semver parts sum
- * to the total commit count, only adding, never resetting (commit
- * 6347 can be `3.6340.4`); major increments on `main` promotion, dev
- * merges choose minor or patch by PR tag. The base version in the
- * root package.json carries the chosen major/minor. Tag/human form
- * stays `v<count>`: it names the same count the version's parts sum
- * to, and release asset URLs already carry it.
- * Contract: .agents/notes/requirements/release-assets.md.
- *
- * Usage:
- *   bun .dev/scripts/release-version.ts             print count/version/tag/sha
- *   bun .dev/scripts/release-version.ts --stamp     also stamp the version
- *                                              into every manifest
- *                                              (version-manifests.ts,
- *                                              CI checkout only)
- *   bun .dev/scripts/release-version.ts --github-output
- *                                              append outputs to $GITHUB_OUTPUT
- *   bun .dev/scripts/release-version.ts --check-tag v2348
- *                                              fail unless tag == v<count>
- *
- * The stamped version is what the Tauri updater compares
- * (latest.json `version` against the installed bundle version), so
- * it must be the same scheme the bundle was stamped with: semver
- * order then matches commit order — patch increments per commit, a
- * minor/major increment outranks any patch remainder.
- */
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
-import { stampVersionManifests } from './version-manifests';
+import { parseReleaseTag } from './parse-release-tag';
+import { releaseVersionFromCommitCount } from './release-version-from-commit-count';
+import { stampVersionManifests } from './stamp-version-manifests';
+
+function git(args: string[]): string {
+  const proc = Bun.spawnSync(['git', ...args], { cwd: root });
+  if (proc.exitCode !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${proc.stderr.toString().trim()}`);
+  }
+  return proc.stdout.toString().trim();
+}
 
 export interface ReleaseVersion {
   commitCount: number;
@@ -39,40 +20,7 @@ export interface ReleaseVersion {
   tag: string;
 }
 
-export function releaseVersionFromCommitCount(
-  commitCount: number,
-  baseVersion: string,
-): ReleaseVersion {
-  if (!Number.isInteger(commitCount) || commitCount <= 0) {
-    throw new Error(`commit count must be a positive integer, got ${commitCount}`);
-  }
-  const version = versionForCommitCount(baseVersion, commitCount);
-  // Windows MSI caps the third version field at 65535; patch is the
-  // remainder, so it is the field that grows with the commit count.
-  const patch = Number(version.split('.')[2]);
-  if (patch > 65535) {
-    throw new Error(
-      `version ${version} patch exceeds the MSI version field cap (65535); ` +
-        'increment major/minor so the remainder drops',
-    );
-  }
-  return { commitCount, version, tag: `v${commitCount}` };
-}
-
-export function parseReleaseTag(tag: string): number | null {
-  const match = /^v([0-9]+)$/.exec(tag.trim());
-  return match ? Number(match[1]) : null;
-}
-
 const root = path.resolve(import.meta.dir, '../..');
-
-function git(args: string[]): string {
-  const proc = Bun.spawnSync(['git', ...args], { cwd: root });
-  if (proc.exitCode !== 0) {
-    throw new Error(`git ${args.join(' ')} failed: ${proc.stderr.toString().trim()}`);
-  }
-  return proc.stdout.toString().trim();
-}
 
 if (import.meta.main) {
   const args = process.argv.slice(2);

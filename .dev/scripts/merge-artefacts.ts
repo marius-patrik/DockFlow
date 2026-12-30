@@ -39,7 +39,8 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { isCodePath, scanDuplicateDeclarations } from './merge-artefacts-code';
+import { isCodePath } from './is-code-path';
+import { scanDuplicateDeclarations } from './scan-duplicate-declarations';
 import {
   isPlanPath,
   isTodoPath,

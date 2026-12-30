@@ -23,15 +23,13 @@ import { searchChunks } from '../../packages/client/src/db/search-schema';
 import { purgeTrashedNode } from '../../packages/server/src/purge-trashed-node';
 import { searchProjection } from '../../packages/server/src/search-projection';
 import { trashNode } from '../../packages/server/src/trash-node';
-import {
-  factorySuffix,
-  makeNode,
-  makeSearchChunk,
-  makeTrack,
-  makeUser,
-  makeWorkspace,
-  withRollback,
-} from './db-test-factories';
+import { factorySuffix } from './factory-suffix';
+import { makeNode } from './make-node';
+import { makeSearchChunk } from './make-search-chunk';
+import { makeTrack } from './make-track';
+import { makeUser } from './make-user';
+import { makeWorkspace } from './make-workspace';
+import { withRollback } from './with-rollback';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

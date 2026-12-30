@@ -8,13 +8,8 @@ import { DrawingPanel } from '../../../packages/client/src/components/illustrato
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
-import {
-  findingsByFile,
-  isGated,
-  KNOWN_FINDINGS,
-  scanSource,
-  scanTree,
-} from '../../scripts/highlight-surfaces';
+import { isGated } from '../../scripts/highlight-surfaces-is-gated';
+import { scanSource } from '../../scripts/highlight-surfaces-scan-source';
 
 /** Selected surfaces paint through the one highlight token (PLAN
  * row 39): aria-current / data-highlight-active hooks, which the

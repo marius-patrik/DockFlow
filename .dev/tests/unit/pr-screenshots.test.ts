@@ -3,7 +3,7 @@ import {
   COACH_MARK_IDS,
   COACH_MARK_STORAGE_KEY,
 } from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
-import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed';
+import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
 import {
   COMMENT_MARKER,
   devScreenshotPrefix,

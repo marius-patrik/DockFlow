@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { measureStylingRatchet } from '../../scripts/styling-ratchet';
+import { measureStylingRatchet } from '../../scripts/measure-styling-ratchet';
 
 describe('styling ratchet', () => {
   test('tokenised forms are free', () => {
