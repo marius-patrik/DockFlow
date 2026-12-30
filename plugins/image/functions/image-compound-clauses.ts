@@ -133,9 +133,15 @@ export function compoundClauseStatus(
   title: string,
   verified: Iterable<string>,
 ): CompoundClauseStatus {
-  const { clauses } = splitCompoundClauses(title);
-  // An empty key (punctuation-only clause or evidence) never matches:
-  // junk evidence must not flip a box (fail-closed).
+  const { clauses: mainClauses } = splitCompoundClauses(title);
+  // A "; remains: …" list inside an evidence note names work that is
+  // explicitly not done yet; it must carry evidence too, or a box
+  // could flip while its own remains list is unverified.
+  const seen = new Set(mainClauses.map(clauseKey));
+  const clauses = [
+    ...mainClauses,
+    ...extractRemainingClauses(title).filter((clause) => !seen.has(clauseKey(clause))),
+  ];
   const verifiedKeys = new Set([...verified].map(clauseKey).filter((key) => key.length > 0));
   const isVerified = (clause: string): boolean => {
     const key = clauseKey(clause);
@@ -200,7 +206,8 @@ export function auditCompoundChecklist(markdown: string): CompoundChecklistAudit
   let openClauses = 0;
   for (const item of items) {
     if (item.checked) continue;
-    const { clauses } = splitCompoundClauses(item.title);
+    const { clauses: mainClauses } = splitCompoundClauses(item.title);
+    const clauses = [...mainClauses, ...extractRemainingClauses(item.title)];
     openClauses += clauses.length;
     if (clauses.length > 1) compoundOpen += 1;
     else singleOpen += 1;
@@ -258,4 +265,29 @@ export function flipCompoundClause(
   const lines = markdown.split('\n');
   lines[item.line] = (lines[item.line] ?? '').replace('- [ ]', '- [x]');
   return { ok: true, markdown: lines.join('\n'), flippedTitle: item.title };
+}
+
+/**
+ * Clauses from a "; remains: …" list, wherever it sits in the title
+ * (in photoshop.md it trails the PLAN evidence note, e.g. "TIFF
+ * read/write: … — PLAN 27 evidence: …; remains: layered/spot/CMYK/Lab
+ * TIFF, compression+byte-order options, pyramid, XMP embedding").
+ * Each item is prefixed "remains: " so evidence for it is explicit and
+ * cannot be satisfied accidentally by a same-named main clause.
+ * Items split on top-level commas and " and "; commas inside
+ * parentheses stay intact and " + " stays one named item. A trailing
+ * meta segment ("; compound box stays unchecked …") is not a clause.
+ * No remains list means no extra clauses.
+ */
+export function extractRemainingClauses(title: string): string[] {
+  const match = /\bremains:\s*/i.exec(title);
+  if (!match) return [];
+  let rest = title.slice(match.index + match[0].length);
+  const metaAt = rest.search(/;\s*(?:compound box stays|stays unchecked)\b/i);
+  if (metaAt >= 0) rest = rest.slice(0, metaAt);
+  return splitTopLevel(rest, ',')
+    .flatMap((part) => splitTopLevel(part, ' and '))
+    .map(cleanClause)
+    .filter((clause) => clause.length > 0)
+    .map((clause) => `remains: ${clause}`);
 }
