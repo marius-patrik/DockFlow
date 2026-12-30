@@ -3,7 +3,9 @@ import path from 'node:path';
 import { git } from './git';
 import { lines } from './landing-merge-lines';
 import { showFile } from './landing-show-file';
+import { snapshotPath } from './landing-snapshot-path';
 import {
+  isMigrationCollisionPath,
   MIGRATIONS_DIR,
   type MigrationRenumberPlan,
   mergeFinalSnapshot,

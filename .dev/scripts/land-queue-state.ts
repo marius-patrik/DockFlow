@@ -60,6 +60,22 @@ export type CiCheck =
 
 export const failedJobConclusions = new Set(['failure', 'timed_out', 'startup_failure']);
 
+export const inconclusiveConclusions = new Set([
+  'cancelled',
+  'skipped',
+  'neutral',
+  'action_required',
+  'stale',
+]);
+
+export const withoutCiPause = (state: QueueState, now: string): QueueState => {
+  const next: QueueState = { ...state, updatedAt: now };
+  delete next.ciRedSha;
+  delete next.ciInconclusiveSha;
+  delete next.ciInconclusiveSince;
+  return next;
+};
+
 /** Why a held entry is stale: its work is provably in dev already. */
 export type HeldVerdict = 'landed' | 'superseded';
 
