@@ -52,6 +52,10 @@ export const nodes = pgTable(
   },
   (table) => [
     index('nodes_workspace_idx').on(table.workspaceId, table.ownerId),
+    // Composite parent key (database.md §19 shard-readiness): child
+    // rows composite-FK on (workspace_id, node_id) at the flip;
+    // created CONCURRENTLY by migration 0058.
+    uniqueIndex('nodes_workspace_id_id_idx').on(table.workspaceId, table.id),
     index('nodes_parent_idx').on(table.parentId),
     index('nodes_owner_parent_idx').on(table.ownerId, table.parentId),
     index('nodes_owner_kind_idx').on(table.ownerId, table.kind),

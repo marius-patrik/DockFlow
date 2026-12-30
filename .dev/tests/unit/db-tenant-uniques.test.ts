@@ -134,7 +134,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       }
     }
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(86);
+    expect(UNIQUE_INVENTORY).toHaveLength(88);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -173,7 +173,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'composite-pk': 6,
       'global-identity': 46,
       'owner-pk': 7,
-      'parent-scoped': 12,
+      'parent-scoped': 14,
       'promote-to-unique': 1,
       'rekey-workspace': 4,
       'tenant-defining': 2,
@@ -245,6 +245,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'doc_versions',
       'document_states',
       'file_versions',
+      'mcp_tokens',
       'media_derivatives',
       'music_acquisitions',
       'music_history',

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
@@ -40,7 +40,12 @@ describe('live-only partial uniques (§11)', () => {
       for (const index of config.indexes.filter((candidate) => candidate.config.unique)) {
         checked.push(`${getTableName(value as never)}.${index.config.name}`);
         const entry = UNIQUE_INVENTORY.find((candidate) => candidate.name === index.config.name);
-        if (entry?.disposition === 'global-identity') {
+        // Composite parent keys (workspace_id, id) are identity too:
+        // a composite FK must resolve trashed parents, so the key
+        // spans live and trashed rows by design (§19).
+        const compositeParentKey =
+          entry?.disposition === 'parent-scoped' && entry.columns.join(',') === 'workspace_id,id';
+        if (entry?.disposition === 'global-identity' || compositeParentKey) {
           expect(index.config.where, index.config.name).toBeUndefined();
         } else {
           expect(index.config.where, index.config.name).toBeDefined();
@@ -50,6 +55,7 @@ describe('live-only partial uniques (§11)', () => {
     expect(checked.sort()).toEqual([
       'conversations.conversations_uuid_id_idx',
       'nodes.nodes_live_parent_lower_name_idx',
+      'nodes.nodes_workspace_id_id_idx',
       'workspaces.workspaces_owner_slug_idx',
       'workspaces.workspaces_personal_owner_idx',
     ]);
@@ -73,5 +79,115 @@ describe('live-only partial uniques (§11)', () => {
       'DROP INDEX "workspaces_owner_slug_idx"',
       'CREATE UNIQUE INDEX "workspaces_owner_slug_idx" ON "workspaces" USING btree ("owner_id","slug") WHERE "workspaces"."deleted_at" is null',
     ]);
+  });
+});
+
+describe('ON CONFLICT predicates repeat partial-unique predicates (§11)', () => {
+  // Every partial unique index in the schema, by table + column set.
+  const partialUniques: Array<{ table: string; name: string; columns: string[] }> = [];
+  // Drizzle export name -> { property: column name } for target refs.
+  const exportColumns = new Map<string, Map<string, string>>();
+  for (const [exportName, value] of Object.entries(schema)) {
+    let config: ReturnType<typeof getTableConfig>;
+    try {
+      config = getTableConfig(value as never);
+    } catch {
+      continue;
+    }
+    const props = new Map<string, string>();
+    for (const [prop, column] of Object.entries(value as Record<string, unknown>)) {
+      const name = (column as { name?: unknown })?.name;
+      if (typeof name === 'string') props.set(prop, name);
+    }
+    exportColumns.set(exportName, props);
+    for (const index of config.indexes) {
+      if (!index.config.unique || index.config.where === undefined) continue;
+      partialUniques.push({
+        table: getTableName(value as never),
+        name: index.config.name ?? '',
+        columns: index.config.columns
+          .map((column) => (column as { name?: string }).name ?? '')
+          .filter(Boolean)
+          .sort(),
+      });
+    }
+  }
+
+  function serverSources(dir: string): Array<{ file: string; src: string }> {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return serverSources(full);
+      return entry.name.endsWith('.ts') ? [{ file: full, src: readFileSync(full, 'utf8') }] : [];
+    });
+  }
+
+  test('partial uniques are inventoried from the live schema', () => {
+    expect(partialUniques.map((entry) => entry.name).sort()).toContain(
+      'nodes_live_parent_lower_name_idx',
+    );
+    expect(partialUniques.length).toBeGreaterThan(5);
+  });
+
+  test('drizzle onConflict targets on partial uniques carry targetWhere', () => {
+    const violations: string[] = [];
+    const root = join(import.meta.dir, '../../../packages/server/src');
+    for (const { file, src } of serverSources(root)) {
+      for (const match of src.matchAll(/\.onConflictDo(?:Update|Nothing)\(\{([\s\S]*?)\}\)/g)) {
+        const body = match[1] ?? '';
+        const target = body.match(/target:\s*(\[[^\]]*\]|\w+\.\w+)/)?.[1];
+        if (!target) continue; // no target: any unique, predicate-free
+        const refs = [...target.matchAll(/(\w+)\.(\w+)/g)];
+        if (refs.length === 0) continue;
+        const tableVar = refs[0]?.[1] ?? '';
+        const props = exportColumns.get(tableVar);
+        if (!props) continue;
+        const columns = refs
+          .map((ref) => props.get(ref[2] ?? '') ?? '')
+          .filter(Boolean)
+          .sort();
+        const partial = partialUniques.find(
+          (entry) =>
+            entry.columns.join(',') === columns.join(',') &&
+            // Same table: the export's table name must match.
+            entry.table ===
+              (() => {
+                try {
+                  return getTableName((schema as Record<string, unknown>)[tableVar] as never);
+                } catch {
+                  return '';
+                }
+              })(),
+        );
+        if (partial && !body.includes('targetWhere'))
+          violations.push(
+            `${file}: onConflict target ${target} hits partial unique ${partial.name} without targetWhere`,
+          );
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  test('raw ON CONFLICT with a column target repeats a predicate when partial', () => {
+    const violations: string[] = [];
+    const root = join(import.meta.dir, '../../../packages/server/src');
+    for (const { file, src } of serverSources(root)) {
+      for (const match of src.matchAll(
+        /on conflict \(([a-z_, ]+)\)\s*([\s\S]{0,120}?)(?:do nothing|do update)/gi,
+      )) {
+        const columns = (match[1] ?? '')
+          .split(',')
+          .map((c) => c.trim())
+          .sort();
+        const between = (match[2] ?? '').trim().toLowerCase();
+        const partial = partialUniques.find(
+          (entry) => entry.columns.join(',') === columns.join(','),
+        );
+        if (partial && !between.startsWith('where'))
+          violations.push(
+            `${file}: raw on conflict (${columns}) hits partial unique ${partial.name} without predicate`,
+          );
+      }
+    }
+    expect(violations).toEqual([]);
   });
 });

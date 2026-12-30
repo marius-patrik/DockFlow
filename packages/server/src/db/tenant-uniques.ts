@@ -205,6 +205,20 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
   },
+  {
+    table: 'nodes',
+    name: 'nodes_workspace_id_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for child composite FKs (§19, migration 0058 concurrent)',
+  },
+  {
+    table: 'oauth_grants',
+    name: 'oauth_grants_workspace_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for refresh-token composite FK (§19, migration 0057)',
+  },
   // --- global-identity ---
   {
     table: 'user',
