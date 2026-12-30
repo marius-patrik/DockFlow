@@ -273,7 +273,7 @@ export function CommandPalette({
   const historyItems =
     query && !argumentStep
       ? byScore(
-          historySearch.data ?? [],
+          historySearch.data?.items ?? [],
           (entry) => `history-${entry.id}`,
           (entry) => `${entry.title} ${entry.url}`,
         ).slice(0, 8)

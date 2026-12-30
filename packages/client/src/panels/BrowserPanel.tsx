@@ -187,7 +187,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const enabled = Boolean(session);
   const historyQuery = useQuery({
     queryKey: ['browser', 'history'],
-    queryFn: () => api.history.list.query({ limit: 200 }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        api.history.list.query(cursor ? { cursor, limit: 200 } : { limit: 200 }),
+      ),
     enabled,
   });
   const bookmarksQuery = useQuery({
