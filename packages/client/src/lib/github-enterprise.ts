@@ -97,8 +97,17 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
   }
-  // api.github.com is the API host, not a web host to connect to.
-  if (host === 'api.github.com') return GITHUB_DOTCOM;
+  // GitHub-owned service subdomains (api, www, gist, raw, codeload,
+  // uploads, docs, ...) are dotcom surfaces, never a customer's GHES
+  // account host — a GHES instance lives on its own domain. Pasted
+  // or stored as the connection hostname they must canonicalise to
+  // github.com, or the sessions/security-log handoff, device flow
+  // and API base would point at e.g. https://gist.github.com/api/v3
+  // and https://gist.github.com/settings/sessions. A non-default
+  // port is a distinct endpoint, kept verbatim. Lookalikes such as
+  // github.com.evil.example.com do not end with .github.com and stay
+  // enterprise hosts.
+  if (!port && host.endsWith('.github.com')) return GITHUB_DOTCOM;
   // www.github.com is the same dotcom web host (sessions/security-log
   // links are often pasted with it); canonicalise so the handoff
   // hostname, enterprise check and API base agree it is dotcom, not
