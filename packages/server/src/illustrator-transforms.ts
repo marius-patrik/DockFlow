@@ -38,6 +38,7 @@ import {
   nudgeRepeatHandle,
   repeatOverlay,
 } from '@dockflow/plugin-vector/functions/illustrator/repeat-canvas-edit';
+import { applyScaleWithToggles } from '@dockflow/plugin-vector/functions/illustrator/scale-corners-effects';
 import {
   recordTransform,
   transformAgain,
@@ -782,4 +783,35 @@ export const illustratorTransformProcedures = {
           };
       }
     }),
+
+  scaleCornersEffects: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).max(500),
+        scaleX: num,
+        scaleY: num,
+        pivot: vec.optional(),
+        referencePoint: z.number().int().min(0).max(8).optional(),
+        copy: z.boolean().optional(),
+        scaleStrokes: z.boolean().optional(),
+        scaleCorners: z.boolean().optional(),
+        scaleEffects: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      applyScaleWithToggles(
+        doc(input),
+        input.nodeIds,
+        { kind: 'scale', scaleX: input.scaleX, scaleY: input.scaleY },
+        {
+          pivot: input.pivot,
+          referencePoint: input.referencePoint as ReferencePoint | undefined,
+          copy: input.copy,
+          scaleStrokes: input.scaleStrokes,
+          scaleCorners: input.scaleCorners,
+          scaleEffects: input.scaleEffects,
+        },
+      ),
+    ),
 };
