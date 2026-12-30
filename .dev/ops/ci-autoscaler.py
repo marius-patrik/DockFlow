@@ -129,8 +129,35 @@ def queued_jobs():
     return n
 
 def runners():
-    data = gh(f"repos/{REPO}/actions/runners?per_page=100") or {}
+    # None on API failure, distinct from an empty pool: reap must
+    # never treat "could not list runners" as "no runner is busy".
+    # Measured 2026-12-30 (PR #1576): Verify (docs), Verify (static)
+    # and Typecheck on annie-vm ephemerals died with "self-hosted
+    # runner lost communication", declared exactly 10m after job
+    # start (GitHub heartbeat timeout) with no step completed —
+    # the old reap killed any child older than IDLE_TIMEOUT whose
+    # record was absent from the list, so one failed list call
+    # reaped busy runners mid-job.
+    data = gh(f"repos/{REPO}/actions/runners?per_page=100")
+    if data is None:
+        return None
     return data.get("runners", [])
+
+
+def should_reap(age_seconds, record):
+    """Idle-kill only a runner proven idle (pure; unit-tested).
+
+    record is the runner's GitHub record or None when absent from
+    the list. Absent, offline, or busy-unknown all keep the runner:
+    an ephemeral exits by itself after its one job, and proc.poll()
+    cleanup handles the finished case, so keeping is safe while
+    killing on unknown state destroys a running job.
+    """
+    if age_seconds <= IDLE_TIMEOUT:
+        return False
+    if record is None:
+        return False
+    return record.get("status") == "online" and record.get("busy") is False
 
 def idle_runners(all_runners):
     return sum(1 for r in all_runners if r["status"] == "online" and not r["busy"]
@@ -171,7 +198,7 @@ def reap(all_runners):
         if proc.poll() is not None:
             print(f"finished {name} rc={proc.returncode}", flush=True)
             shutil.rmtree(dest, ignore_errors=True); del children[name]
-        elif time.time() - born > IDLE_TIMEOUT and not by_name.get(name, {}).get("busy"):
+        elif should_reap(time.time() - born, by_name.get(name)):
             print(f"idle timeout {name}, deregistering", flush=True)
             proc.kill()
             if name in by_name:
@@ -184,6 +211,13 @@ def main():
     while True:
         try:
             all_runners = runners()
+            if all_runners is None:
+                # Unknown pool state: reap nothing, spawn nothing,
+                # retry next poll. Killing or spawning blind is how
+                # busy runners died on PR #1576.
+                print("runner list unavailable; skipping poll", flush=True)
+                time.sleep(POLL)
+                continue
             reap(all_runners)
             q = queued_jobs()
             _, avail_gb = mem_gb()
