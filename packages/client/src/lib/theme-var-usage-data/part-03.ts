@@ -291,6 +291,84 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--inline-chat-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-diff-inserted-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-diff-removed-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-input-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-input-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-input-focus-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-input-placeholder-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-minimap-inserted': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-overview-ruler-inserted': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-overview-ruler-removed': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--inline-chat-shadow': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--input': [
     {
       area: 'index.css',

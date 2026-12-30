@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(177);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(170);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(163);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(156);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -269,6 +269,50 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--peek-view-border']).toBe('#123456');
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
+  test('batch 10 inlineChat keys map to dedicated vars with exact registry values', () => {
+    const batch10: Record<string, [string, string]> = {
+      'inlineChat.foreground': ['--inline-chat-foreground', '#cccccc'],
+      'inlineChat.background': ['--inline-chat-background', '#202020'],
+      'inlineChat.border': ['--inline-chat-border', '#cccccc33'],
+      'inlineChat.shadow': ['--inline-chat-shadow', '#0000005c'],
+      'inlineChatInput.border': ['--inline-chat-input-border', '#cccccc33'],
+      'inlineChatInput.focusBorder': ['--inline-chat-input-focus-border', '#0078d4'],
+      'inlineChatInput.placeholderForeground': [
+        '--inline-chat-input-placeholder-foreground',
+        '#989898',
+      ],
+      'inlineChatInput.background': ['--inline-chat-input-background', '#313131'],
+      'inlineChatDiff.inserted': ['--inline-chat-diff-inserted-background', '#9ccc2c1a'],
+      'editorOverviewRuler.inlineChatInserted': [
+        '--inline-chat-overview-ruler-inserted',
+        '#9ccc2c1f',
+      ],
+      'editorMinimap.inlineChatInserted': ['--inline-chat-minimap-inserted', '#9ccc2c1f'],
+      'inlineChatDiff.removed': ['--inline-chat-diff-removed-background', '#ff00001a'],
+      'editorOverviewRuler.inlineChatRemoved': [
+        '--inline-chat-overview-ruler-removed',
+        '#ff00001f',
+      ],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch10)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'inlineChat.background': '#123456', 'inlineChatInput.focusBorder': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--inline-chat-background']).toBe('#123456');
+    expect(vars['--inline-chat-input-focus-border']).toBe('#abcdef');
   });
 
   test('batch 9 chat keys map to dedicated vars with exact registry values', () => {

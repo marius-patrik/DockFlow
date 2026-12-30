@@ -5983,3 +5983,48 @@ html[data-high-contrast="on"] :focus-visible {
   color: var(--chat-dictation-active-mic-glow);
 }
 
+
+
+/* VS Code §29 batch 10 consumers: inline chat colours paint elements
+   stamped with the matching data attribute; stock vars alias core
+   surface/status colours, so invisible change by default. */
+[data-inline-chat="foreground"] {
+  color: var(--inline-chat-foreground);
+}
+[data-inline-chat="background"] {
+  background: var(--inline-chat-background);
+}
+[data-inline-chat="border"] {
+  border-color: var(--inline-chat-border);
+}
+[data-inline-chat="shadow"] {
+  box-shadow: 0 2px 8px: var(--inline-chat-shadow);
+}
+[data-inline-chat="input-border"] {
+  border-color: var(--inline-chat-input-border);
+}
+[data-inline-chat="input-focus-border"] {
+  border-color: var(--inline-chat-input-focus-border);
+}
+[data-inline-chat="input-placeholder-foreground"] {
+  color: var(--inline-chat-input-placeholder-foreground);
+}
+[data-inline-chat="input-background"] {
+  background: var(--inline-chat-input-background);
+}
+[data-inline-chat="diff-inserted"] {
+  background: var(--inline-chat-diff-inserted-background);
+}
+[data-inline-chat="overview-ruler-inserted"] {
+  background: var(--inline-chat-overview-ruler-inserted);
+}
+[data-inline-chat="minimap-inserted"] {
+  background: var(--inline-chat-minimap-inserted);
+}
+[data-inline-chat="diff-removed"] {
+  background: var(--inline-chat-diff-removed-background);
+}
+[data-inline-chat="overview-ruler-removed"] {
+  background: var(--inline-chat-overview-ruler-removed);
+}
+
