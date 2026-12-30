@@ -1,7 +1,7 @@
 /**
  * Dockflow verification system:
  * `bun run verify [--quick] [--no-headless] [--require-headless]
- *   [--shard=docs|static-tests|build|headless]`
+ *   [--shard=docs|static|tests|build|headless]`
  *
  * Runs, in order: docs presence, parity checkbox counts,
  * format check, lint, typecheck, unit tests (.dev/tests/unit, bun test),
@@ -38,7 +38,7 @@ const shardArg =
   process.argv.find((a) => a.startsWith('--shard='))?.slice('--shard='.length) ?? null;
 const sections = sectionsForShard(shardArg);
 if (!sections) {
-  console.error(`unknown --shard=${shardArg} (docs|static-tests|build|headless|all)`);
+  console.error(`unknown --shard=${shardArg} (docs|static|tests|build|headless|all)`);
   process.exit(2);
 }
 const inSection = (section: VerifySection) => sections.has(section);
@@ -365,93 +365,107 @@ if (inSection('headless') && noHeadless) {
     record('headless', requireHeadless ? 'fail' : 'skip', `dev server not reachable at ${url}`);
   else {
     const exe = chrome;
+    // CI shards the headless section across parallel jobs
+    // (DOCKFLOW_HEADLESS_PART); unset/all runs every part locally.
+    const headlessPart = process.env.DOCKFLOW_HEADLESS_PART ?? 'all';
+    const inPart = (...parts: string[]) => headlessPart === 'all' || parts.includes(headlessPart);
     const shot = path.join(tmpdir(), 'dockflow-verify.png');
-    const okShot = await run('headless screenshot', [
-      exe,
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--window-size=1600,1000',
-      '--virtual-time-budget=15000',
-      `--screenshot=${shot}`,
-      url,
-    ]);
+    const okShot =
+      inPart('shell') &&
+      (await run('headless screenshot', [
+        exe,
+        '--headless',
+        '--no-sandbox',
+        '--disable-gpu',
+        '--window-size=1600,1000',
+        '--virtual-time-budget=15000',
+        `--screenshot=${shot}`,
+        url,
+      ]));
     if (okShot) {
       const size = existsSync(shot) ? statSync(shot).size : 0;
       record('headless screenshot non-empty', size > 5000 ? 'pass' : 'fail', `${size} bytes`);
     }
     // DOM contains the app shell (signed-out state is fine).
-    const proc = Bun.spawn(
-      [
-        exe,
-        '--headless',
-        '--no-sandbox',
-        '--disable-gpu',
-        '--virtual-time-budget=15000',
-        '--dump-dom',
-        url,
-      ],
-      { stdout: 'pipe', stderr: 'pipe' },
-    );
-    const [dom] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    record(
-      'headless DOM renders shell',
-      dom.includes('Dockflow') && dom.length > 2000 ? 'pass' : 'fail',
-      `${dom.length} chars`,
-    );
+    if (inPart('shell')) {
+      const proc = Bun.spawn(
+        [
+          exe,
+          '--headless',
+          '--no-sandbox',
+          '--disable-gpu',
+          '--virtual-time-budget=15000',
+          '--dump-dom',
+          url,
+        ],
+        { stdout: 'pipe', stderr: 'pipe' },
+      );
+      const [dom] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+      record(
+        'headless DOM renders shell',
+        dom.includes('Dockflow') && dom.length > 2000 ? 'pass' : 'fail',
+        `${dom.length} chars`,
+      );
+    }
     // Flow tests: sign in, open panels, settings change, terminal echo.
-    await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
-      timeoutMs: 600_000,
-    });
+    if (inPart('flow'))
+      await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
+        timeoutMs: 600_000,
+      });
     // Passkey enrol + sign-in ceremony with a virtual authenticator
     // against a spawned localhost API server (PLAN row 63): proves
     // RP ID/origin derivation and the Better Auth ceremony end to end.
-    await run(
-      'headless passkey ceremony (virtual authenticator)',
-      ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
-      { timeoutMs: 300_000 },
-    );
+    if (inPart('flow'))
+      await run(
+        'headless passkey ceremony (virtual authenticator)',
+        ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
+        { timeoutMs: 300_000 },
+      );
     // Automated client smoke: every menu, every panel, safe-click
     // every labelled button; console/network blockers fail. The owner
     // hand-tests only what needs their judgement.
-    await run(
-      'headless client smoke (menus/panels/buttons)',
-      ['bun', 'run', '.dev/scripts/client-smoke.ts'],
-      {
-        timeoutMs: 1_200_000,
-      },
-    );
+    if (inPart('smoke'))
+      await run(
+        'headless client smoke (menus/panels/buttons)',
+        ['bun', 'run', '.dev/scripts/client-smoke.ts'],
+        {
+          timeoutMs: 1_200_000,
+        },
+      );
     // Interaction latency measurement (report only, no budget;
     // missing targets still fail).
-    await run('headless latency check', ['bun', 'run', '.dev/scripts/latency-check.ts'], {
-      timeoutMs: 300_000,
-      echo: /^(ok\s|FAIL|load shell|latency-check:)/,
-    });
+    if (inPart('shell'))
+      await run('headless latency check', ['bun', 'run', '.dev/scripts/latency-check.ts'], {
+        timeoutMs: 300_000,
+        echo: /^(ok\s|FAIL|load shell|latency-check:)/,
+      });
     // Geometry assertions (STYLING-ENGINE \u00a7Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock
     // offset = setting, rail pitch = button + surface gap, min target.
-    await run(
-      'headless geometry probe',
-      ['bun', 'run', '.dev/scripts/geometry-probe-headless.ts'],
-      {
-        timeoutMs: 300_000,
-      },
-    );
+    if (inPart('geometry'))
+      await run(
+        'headless geometry probe',
+        ['bun', 'run', '.dev/scripts/geometry-probe-headless.ts'],
+        {
+          timeoutMs: 300_000,
+        },
+      );
     // Visual regression measurement (report only, no pixel budget:
     // drift numbers per profile surface echo into the log; missing
     // baselines, blank frames and capture failures still fail).
     // Baselines change only via --update --reviewed. Captures go to
     // a temp dir so verify never dirties the tree.
-    await run(
-      'headless visual regression',
-      [
-        'bun',
-        '.dev/scripts/visual-regression.ts',
-        '--out-dir',
-        path.join(tmpdir(), 'dockflow-visual'),
-      ],
-      { timeoutMs: 600_000, echo: /^visual-regression:/ },
-    );
+    if (inPart('geometry'))
+      await run(
+        'headless visual regression',
+        [
+          'bun',
+          '.dev/scripts/visual-regression.ts',
+          '--out-dir',
+          path.join(tmpdir(), 'dockflow-visual'),
+        ],
+        { timeoutMs: 600_000, echo: /^visual-regression:/ },
+      );
   }
 }
 

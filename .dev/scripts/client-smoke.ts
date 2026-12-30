@@ -43,6 +43,12 @@ const pwtest = pwtestDir();
 const chrome = resolveChromeBin();
 const playwrightEntry = path.join(pwtest, 'node_modules/playwright-core/index.mjs');
 const maxButtons = Number(process.env.DOCKFLOW_SMOKE_MAX_BUTTONS_PER_PANEL ?? 40);
+// CI shards panels across parallel jobs: DOCKFLOW_SMOKE_SHARD=i/n
+// checks panels i, i+n, ... and menus only on shard 0. Unset = all.
+const smokeShard = (() => {
+  const m = /^(\d+)\/(\d+)$/.exec(process.env.DOCKFLOW_SMOKE_SHARD ?? '');
+  return m ? { index: Number(m[1]), count: Number(m[2]) } : null;
+})();
 const settleMs = Number(process.env.DOCKFLOW_SMOKE_SETTLE_MS ?? 300);
 
 if (!chrome || !existsSync(playwrightEntry)) {
@@ -250,7 +256,8 @@ try {
 
   // --- Every menubar menu opens, items enumerated -------------------------
   const menuTriggers = page.locator('[data-slot="menubar-trigger"]');
-  const triggerCount = await menuTriggers.count().catch(() => 0);
+  const triggerCount =
+    smokeShard && smokeShard.index !== 0 ? 0 : await menuTriggers.count().catch(() => 0);
   for (let i = 0; i < triggerCount; i++) {
     const trigger = menuTriggers.nth(i);
     if (
@@ -473,7 +480,8 @@ try {
       await domClick(showSidebar);
       await page.waitForTimeout(1_000);
     }
-    for (const panel of E2E_PANELS) {
+    for (const [panelIndex, panel] of E2E_PANELS.entries()) {
+      if (smokeShard && panelIndex % smokeShard.count !== smokeShard.index) continue;
       const panelStarted = Date.now();
       where = `panel:${panel.title}`;
       const opened = await openPanel(panel.title, panel.probe);
