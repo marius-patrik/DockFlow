@@ -1,8 +1,12 @@
-# Browser / keychain trust boundary — plan + contract
+# Browser / keychain trust boundary
 
-Status: implemented 2026-12-27. Companion browser extension is
-PLAN BACKLOG row 119 (later).
-Positive contract: this document states what the system does.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in the owning requirements
+checklists ([browser.md](browser.md), [keychain.md](keychain.md),
+[security.md](security.md)). The companion browser extension is
+future BACKLOG work in `.agents/PLAN.md` (ADR-0014); the bridge
+contract below is the boundary for every secret release until it
+lands. Positive contract: this document states what the system does.
 
 ## Model
 
