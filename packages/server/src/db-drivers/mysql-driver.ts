@@ -1,4 +1,5 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import mysql from 'mysql2/promise';
 import { countSqlStatements } from '../sql/count-sql-statements';
@@ -46,7 +47,13 @@ export class MysqlDriver implements Driver {
   }
 
   async close(): Promise<void> {
-    await this.poolInstance.end().catch(() => undefined);
+    await this.poolInstance.end().catch((error: unknown) => {
+      ignoreCaughtError(
+        'close in mysql driver',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 
   private async assertSchema(schema: string): Promise<void> {
@@ -368,7 +375,13 @@ export class MysqlDriver implements Driver {
     try {
       await connection
         .query(`set session max_execution_time = ${STATEMENT_TIMEOUT_MS}`)
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          ignoreCaughtError(
+            'query in mysql driver',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
       let result: unknown;
       let fields: mysql.FieldPacket[] | undefined;
       if (readOnly) {
@@ -376,7 +389,13 @@ export class MysqlDriver implements Driver {
         try {
           [result, fields] = await connection.query(sql);
         } finally {
-          await connection.query('rollback').catch(() => undefined);
+          await connection.query('rollback').catch((error: unknown) => {
+            ignoreCaughtError(
+              'query in mysql driver',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
         }
       } else {
         [result, fields] = await connection.query(sql);
@@ -414,7 +433,13 @@ export class MysqlDriver implements Driver {
       throw engineError(error);
     } finally {
       if (readOnlyConnection) {
-        await readOnlyConnection.end().catch(() => undefined);
+        await readOnlyConnection.end().catch((error: unknown) => {
+          ignoreCaughtError(
+            'query in mysql driver',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
       } else {
         (connection as mysql.PoolConnection).release();
       }

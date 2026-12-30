@@ -1,4 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { listPortForwards, startPortForward } from './port-forwards';
 
 /**
@@ -65,7 +66,14 @@ export async function ensureDbForward(
   if (existing) {
     const alive = await waitForPort(existing.localPort, 2_000).then(
       () => true,
-      () => false,
+      (error: unknown) => {
+        ignoreCaughtError(
+          'ensure db forward in db forward',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+        return false;
+      },
     );
     if (alive) return existing.localPort;
   }

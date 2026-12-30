@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { WORKSPACE_ROOT } from '../workspace-path';
 import { managedServerDir } from './managed-dir';
 import type { LanguageServerDefinition } from './registry';
@@ -17,7 +18,12 @@ function packageVersionIn(dir: string, packageName: string): string | null {
       readFileSync(path.join(dir, 'node_modules', packageName, 'package.json'), 'utf8'),
     ) as { version?: string | undefined };
     return pkg.version ?? null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'package version in in resolve server command',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }

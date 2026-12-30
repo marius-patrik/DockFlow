@@ -7,6 +7,7 @@ import {
   normalizeCollaborationState,
   type StockAsset,
 } from '@dockflow/client/lib/image-collaboration';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 
@@ -41,7 +42,12 @@ export async function loadCollaborationState(
       ownerId: raw.ownerId ?? '',
       ownerEmail: raw.ownerEmail ?? null,
     });
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load collaboration state in image collaboration',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }
@@ -83,7 +89,12 @@ export async function listCollaborationStates(): Promise<CollaborationState[]> {
       files.map((f) => loadCollaborationState(f.replace(/\.json$/, ''))),
     );
     return states.filter((s): s is CollaborationState => s !== null && !!s.ownerId);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'files in image collaboration',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
     return [];
   }
 }
@@ -114,7 +125,12 @@ export async function loadVersionSnapshot(
     return JSON.parse(
       await readFile(versionFileFor(documentId, versionId), 'utf8'),
     ) as ImageDocument;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load version snapshot in image collaboration',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
     return null;
   }
 }

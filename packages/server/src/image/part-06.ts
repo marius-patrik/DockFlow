@@ -26,6 +26,7 @@ import {
   toggleWorkspacePanel,
 } from '@dockflow/client/lib/image-workspace';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -406,7 +407,14 @@ export const imageProceduresPart06 = {
     .input(z.object({ id: z.string(), script: z.string().max(100000) }))
     .mutation(async ({ ctx, input }) => {
       let report = { log: [] as string[], operations: [] as string[] };
-      const workspace = await loadWorkspaceState(ctx.session.user.id).catch(() => null);
+      const workspace = await loadWorkspaceState(ctx.session.user.id).catch((error: unknown) => {
+        ignoreCaughtError(
+          'run script in image',
+          error,
+          'malformed or absent input is an expected validation outcome',
+        );
+        return null;
+      });
       const doc = await mutate(
         ctx.session.user.id,
         input.id,

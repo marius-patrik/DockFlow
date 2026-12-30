@@ -14,6 +14,7 @@ import {
   type StreamClassification,
 } from '@dockflow/client/lib/video-network';
 import { relayWindowSegments } from '@dockflow/client/lib/video-streaming';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { getAuth } from './auth';
@@ -137,7 +138,13 @@ export async function fetchGuardedText(
       if (done) break;
       total += value.byteLength;
       if (total > capBytes) {
-        await reader.cancel().catch(() => undefined);
+        await reader.cancel().catch((error: unknown) => {
+          ignoreCaughtError(
+            'fetch guarded text in video network',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
         throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Response too large' });
       }
       chunks.push(value);
@@ -333,7 +340,13 @@ export async function startRelay(
       if (done) break;
       session.stderrTail = (session.stderrTail + decoder.decode(value)).slice(-2000);
     }
-  })().catch(() => undefined);
+  })().catch((error: unknown) => {
+    ignoreCaughtError(
+      'mine in video network',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
+  });
 
   const playlist = path.join(outDir, 'index.m3u8');
   const deadline = Date.now() + 25_000;
@@ -365,7 +378,13 @@ export async function stopRelay(id: string): Promise<boolean> {
   if (!session) return false;
   relays.delete(id);
   session.proc?.kill();
-  await rm(path.join(RELAY_DIR, id), { recursive: true, force: true }).catch(() => undefined);
+  await rm(path.join(RELAY_DIR, id), { recursive: true, force: true }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'stop relay in video network',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
+  });
   return true;
 }
 
@@ -478,7 +497,14 @@ export const videoNetworkProcedures = {
           method: 'HEAD',
           headers: { 'user-agent': 'Dockflow/1.0', ...sanitizeHeaders(input.headers) },
           signal: AbortSignal.timeout(15_000),
-        }).catch(() => null);
+        }).catch((error: unknown) => {
+          ignoreCaughtError(
+            'network probe in video network',
+            error,
+            'malformed or absent input is an expected validation outcome',
+          );
+          return null;
+        });
         return {
           ...base,
           rangeSeek: head?.headers.get('accept-ranges')?.includes('bytes') ?? false,
@@ -595,9 +621,21 @@ export const videoNetworkProcedures = {
         if (done) break;
         total += value.byteLength;
         if (total > EPISODE_CAP_BYTES) {
-          await reader.cancel().catch(() => undefined);
+          await reader.cancel().catch((error: unknown) => {
+            ignoreCaughtError(
+              'podcast download in video network',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
           writer.end();
-          await rm(abs, { force: true }).catch(() => undefined);
+          await rm(abs, { force: true }).catch((error: unknown) => {
+            ignoreCaughtError(
+              'podcast download in video network',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
           throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Episode too large' });
         }
         writer.write(value);

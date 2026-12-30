@@ -1,5 +1,6 @@
 import { cp, lstat, readlink, rm, symlink } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isEnvFile } from '../workspace-path';
 import { createTrashEntry } from './create-trash-entry';
 import { trashPayloadPath } from './trash-payload-path';
@@ -37,7 +38,13 @@ export async function snapshotToTrash(input: {
     await rm(path.join(trashRootForUser(input.userId), meta.id), {
       recursive: true,
       force: true,
-    }).catch(() => undefined);
+    }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'snapshot to trash',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     throw error;
   }
   return meta;

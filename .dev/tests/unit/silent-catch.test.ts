@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { isGated, scanSource, summarize } from '../../scripts/silent-catch';
 
 /**
- * PLAN row 41: the silent-catch scanner finds failures that vanish —
+ * The silent-catch scanner finds failures that vanish —
  * empty catch, constant-fallback catch, `.catch(() => undefined)`,
  * unhandled `void` fire-and-forget — and accepts the triaged forms:
  * surfaced via report/log/throw, `ignoreCaughtError` with its reason,
  * cleanup-only handling, and reason comments at the site.
  */
-describe('silent-catch scanner (row 41)', () => {
+describe('silent-catch scanner', () => {
   test('finds each silent shape with its kind and line', () => {
     const findings = scanSource(
       'packages/client/src/lib/example.ts',
@@ -103,6 +103,11 @@ describe('silent-catch scanner (row 41)', () => {
     expect(isGated('packages/client/src/panels/CadPanel.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/MusicPanel/music-panel-content.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/VideoPanel/use-video-panel-open.tsx')).toBe(true);
-    expect(isGated('packages/server/src/index.ts')).toBe(false);
+    expect(isGated('packages/server/src/index.ts')).toBe(true);
+    expect(isGated('packages/server/src/music/library-procedures.ts')).toBe(true);
+    expect(isGated('packages/client/src/hooks/shell-view-commands.ts')).toBe(true);
+    expect(isGated('packages/client/src/App.tsx')).toBe(true);
+    expect(isGated('packages/client/src/db/index.ts')).toBe(true);
+    expect(isGated('packages/lib/src/plugin/load-plugin-entry.ts')).toBe(true);
   });
 });

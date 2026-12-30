@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { fireAndForget } from '../../../packages/client/src/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '../../../packages/client/src/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '../../../packages/client/src/lib/caught-error/report-caught-error';
+import { fireAndForget } from '../../../packages/lib/src/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '../../../packages/lib/src/caught-error/ignore-caught-error';
+import { reportCaughtError } from '../../../packages/lib/src/caught-error/report-caught-error';
 
 /**
- * PLAN row 65: silent-catch / fire-and-forget triage. Reported
+ * Silent-catch / fire-and-forget triage. Reported
  * errors stay visible with context, ignored errors carry their
  * reason at the call site, and fire-and-forget work runs to
  * completion with rejections reported instead of unhandled.
  */
-describe('caught-error triage (row 65)', () => {
+describe('caught-error triage', () => {
   test('reportCaughtError surfaces context and the error', () => {
     const warnings: unknown[][] = [];
     const originalWarn = console.warn;

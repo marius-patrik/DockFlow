@@ -15,6 +15,7 @@ import {
   sourceUsage,
   type TrackFileState,
 } from '@dockflow/client/lib/music-library-health';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -60,10 +61,24 @@ async function userTracks(userId: string): Promise<TrackRow[]> {
 
 async function fileState(location: string | null, deepProbe: boolean): Promise<TrackFileState> {
   if (!location) return { exists: false, sizeBytes: null };
-  const info = await stat(location).catch(() => null);
+  const info = await stat(location).catch((error: unknown) => {
+    ignoreCaughtError(
+      'file state in music library health',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info?.isFile()) return { exists: false, sizeBytes: null };
   if (!deepProbe || info.size === 0) return { exists: true, sizeBytes: info.size };
-  const probe = await probeAudio(location).catch(() => null);
+  const probe = await probeAudio(location).catch((error: unknown) => {
+    ignoreCaughtError(
+      'info in music library health',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   return {
     exists: true,
     sizeBytes: info.size,
@@ -77,11 +92,25 @@ async function orphanObjects(rows: TrackRow[]): Promise<RelinkCandidate[]> {
   const referenced = new Set(
     rows.map((row) => objectBasename(row.location)).filter((name): name is string => Boolean(name)),
   );
-  const names = await readdir(OBJECTS_DIR).catch(() => [] as string[]);
+  const names = await readdir(OBJECTS_DIR).catch((error: unknown) => {
+    ignoreCaughtError(
+      'orphan objects in music library health',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [] as string[];
+  });
   const orphans: RelinkCandidate[] = [];
   for (const name of names.slice(0, 2000)) {
     if (referenced.has(name)) continue;
-    const info = await stat(path.join(OBJECTS_DIR, name)).catch(() => null);
+    const info = await stat(path.join(OBJECTS_DIR, name)).catch((error: unknown) => {
+      ignoreCaughtError(
+        'names in music library health',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (info?.isFile()) orphans.push({ objectName: name, sizeBytes: info.size });
   }
   return orphans;
@@ -99,7 +128,13 @@ async function deleteUnsharedObjects(userId: string, locations: Array<string | n
     if (!location || stillUsed.has(location)) continue;
     // Only ever delete inside the content-addressed store.
     if (path.dirname(path.resolve(location)) !== path.resolve(OBJECTS_DIR)) continue;
-    await rm(location, { force: true }).catch(() => undefined);
+    await rm(location, { force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'still used in music library health',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }
 
@@ -235,11 +270,25 @@ export const musicLibraryHealthProcedures = {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object name must be a basename' });
       }
       const location = path.join(OBJECTS_DIR, objectName);
-      const info = await stat(location).catch(() => null);
+      const info = await stat(location).catch((error: unknown) => {
+        ignoreCaughtError(
+          'relink track in music library health',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info?.isFile() || info.size === 0) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found in the store' });
       }
-      const probe = await probeAudio(location).catch(() => null);
+      const probe = await probeAudio(location).catch((error: unknown) => {
+        ignoreCaughtError(
+          'relink track in music library health',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!probe) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object is not readable audio' });
       }
@@ -334,7 +383,14 @@ export const musicLibraryHealthProcedures = {
         let residency = 'remote';
         if (track.objectName) {
           const candidate = path.join(OBJECTS_DIR, track.objectName);
-          const info = await stat(candidate).catch(() => null);
+          const info = await stat(candidate).catch((error: unknown) => {
+            ignoreCaughtError(
+              'restore library in music library health',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return null;
+          });
           if (info?.isFile() && info.size > 0) {
             location = candidate;
             residency = 'server';

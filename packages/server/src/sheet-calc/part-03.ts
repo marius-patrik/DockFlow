@@ -1,5 +1,6 @@
 /** Part 3 of 3 — split from ../sheet-calc.ts; entry re-exports all parts. */
 import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ComputedCell } from './part-01';
 import { SheetCalculator } from './part-02';
 
@@ -19,7 +20,12 @@ export function withComputedValues(workbook: SheetWorkbook): SheetWorkbook {
         if (!cell.f) continue;
         try {
           cell.v = calc.cellValue(sheetId, Number(rowKey), Number(colKey));
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'with computed values in sheet calc',
+            error,
+            'formula error reads as an empty cell value',
+          );
           cell.v = null;
         }
       }

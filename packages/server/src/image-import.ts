@@ -24,6 +24,7 @@ import {
   rasterisePlan,
   scannerStatus,
 } from '@dockflow/client/lib/image-import';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import { fetchUpstream } from './fetch-upstream';
 import {
@@ -134,7 +135,14 @@ export async function decodeImportSource(
   const meta = await sharp(png).metadata();
   const sourceMeta = await sharp(buffer)
     .metadata()
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'decode import source in image import',
+        error,
+        'unreadable media is an expected probe outcome',
+      );
+      return null;
+    });
   return {
     png,
     width: meta.width ?? 1,
@@ -559,7 +567,12 @@ export async function verifyImportWorkflows(): Promise<{
     let scheme = false;
     try {
       await importFromUrl('file:///etc/passwd');
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'assert in image import',
+        error,
+        'unreadable media is an expected probe outcome',
+      );
       scheme = true;
     }
     assert(scheme, 'file URL must refuse');

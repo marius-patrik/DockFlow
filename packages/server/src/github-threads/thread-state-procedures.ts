@@ -1,4 +1,5 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from '../github';
 import { protectedProcedure } from '../procedure';
@@ -47,8 +48,26 @@ export const threadStateProcedures = {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const base = { owner: input.owner, repo: input.repo, issue_number: input.number };
     const [blockedBy, blocking] = await Promise.all([
-      runGithub(() => octokit.rest.issues.listDependenciesBlockedBy(base)).catch(() => null),
-      runGithub(() => octokit.rest.issues.listDependenciesBlocking(base)).catch(() => null),
+      runGithub(() => octokit.rest.issues.listDependenciesBlockedBy(base)).catch(
+        (error: unknown) => {
+          ignoreCaughtError(
+            'github issue dependencies in thread state procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        },
+      ),
+      runGithub(() => octokit.rest.issues.listDependenciesBlocking(base)).catch(
+        (error: unknown) => {
+          ignoreCaughtError(
+            'github issue dependencies in thread state procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        },
+      ),
     ]);
     return {
       blockedBy: (blockedBy?.data ?? []).map(mapThreadRef),

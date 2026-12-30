@@ -3,6 +3,7 @@ import { readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { effectiveRole } from '@dockflow/client/lib/image-collaboration';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { deleteCollaborationState, listCollaborationStates } from '../image-collaboration';
@@ -67,7 +68,12 @@ export const imageProceduresPart01 = {
               JSON.parse(await readFile(join(dirFor(userId), f), 'utf8')) as ImageDocument,
           ),
       );
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'list in image',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
       own = [];
     }
     // Slice 13: documents shared with this account ride the same list.
