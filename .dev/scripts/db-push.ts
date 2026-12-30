@@ -261,6 +261,7 @@ if (import.meta.main) {
       // backfill + RLS converge the same way; idempotent.
       const { CONVERSATION_PARTICIPANT_BACKFILL_SQL, NODE_SHARING_RLS_SQL } = await import(
         '../../packages/server/src/db/node-sharing-rls-sql'
+      );
       // Serial-PK UUIDv7 expand convergence (issue #305): the push adds
       // the uuid_id columns/indexes, but only migration 0043 backfills
       // existing rows and installs the mint trigger — a push-only host
@@ -285,6 +286,7 @@ if (import.meta.main) {
         ),
       );
     }
-  } finally 
+  } finally {
     await pool?.end();
+  }
 }

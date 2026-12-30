@@ -30,7 +30,7 @@ import type { requireDb } from './procedure';
  * with a named conflict when a live sibling already reused the name
  * (case-insensitive, same owner + parent) instead of silently
  * creating two live rows with one name; the partial unique index
- * (§1/§11, migration 0043) plus the per-owner sibling lock make
+ * (§1/§11, migration 0051) plus the per-owner sibling lock make
  * that check race-proof.
  *
  * Hard delete is the purge below (retention job, or the owner's

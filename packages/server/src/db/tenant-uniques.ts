@@ -16,7 +16,7 @@
  *   (row 21): a unique key containing a nullable `workspace_id` would
  *   treat null-workspace rows as distinct and silently stop enforcing.
  * - `promote-to-unique`: live sibling-name partial unique on `nodes`
- *   (owner-keyed since migration 0043, §1 sibling names); the flip
+ *   (owner-keyed since migration 0051, §1 sibling names); the flip
  *   re-keys it on `workspace_id` with NULLS NOT DISTINCT.
  * - `parent-scoped`: keyed by a parent row id; tenant safety comes
  *   from the composite FK on that parent column, no re-key needed.
@@ -888,7 +888,7 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'set null',
     reason: READY,
   },
-  // --- composite-ready: participants/sharing, migration 0044 (3) ---
+  // --- composite-ready: participants/sharing, migration 0052 (3) ---
   {
     child: 'conversation_participants',
     column: 'conversation_id',

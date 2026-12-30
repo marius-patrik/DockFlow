@@ -146,7 +146,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
         continue;
       }
       if (entry.disposition === 'promote-to-unique') {
-        // Owner-keyed partial unique since migration 0043; the two
+        // Owner-keyed partial unique since migration 0051; the two
         // expression columns are asserted by name here because the
         // schema-config walk cannot spell coalesce/lower.
         expect(entry.columns).toEqual([
