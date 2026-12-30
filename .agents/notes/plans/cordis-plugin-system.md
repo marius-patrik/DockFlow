@@ -178,8 +178,13 @@ change. The client host (`packages/client/src/lib/plugin-host.ts`)
 composes the generated client index against install + account
 state and enables client entries, loading lazily only when the
 generated index is non-empty. Catalogue projections beyond the
-index (panels, commands, settings, i18n, theme vars) and the
-plugins UI ride the extraction rows that first need them.
+index (panels, commands, settings, i18n, theme vars) ride the
+extraction rows that first need them. The plugins UI is
+Preferences → Plugins (`PluginsSettings`): install defaults and
+per-account overrides for enable/disable and load order,
+diagnostics, and remembered choices for absent folders, over
+the same `plugins.*` procedures agents use; install edits
+re-compose the server loader immediately.
 Folder is the source of truth throughout: the index is a
 projection of folders + manifests, persisted state is only
 enable/order choices layered on top, and deleting the index
@@ -354,8 +359,12 @@ Enable scope + load order state is implemented
 the default, account overrides, both scopes enable/disable and
 reorder — wholesale (`setOrder`) or one plugin at a time
 (`plugins.move`, clamped index, inserts when unplaced, other
-placements untouched), same procedures projected to MCP. The
-plugins UI listing these states remains.
+placements untouched), same procedures projected to MCP.
+Preferences → Plugins lists these states per scope (tri-state
+inherit/on/off, reorder by button or Alt+Arrow, diagnostics,
+dormant choices, reset/refresh, `plugins.*` view settings);
+`plugins.state` carries the manifest catalog and both resolved
+orders, and install-scope edits reload the server loader live.
 
 - **Enable** is transactional: validate manifest + config
   schema (zod/Standard Schema) → resolve inject graph →
@@ -388,13 +397,12 @@ plugins UI listing these states remains.
   is disabled — Enable / Remove from layout"), keep their
   stored values untouched, and restore exactly on re-add.
   Preferences/Appearance UI hides absent plugins' sections; values stay.
-- **Plugins UI**: one Preferences/Appearance-adjacent
-  surface listing every plugin with state, version,
-  services provided/required, dependents, permissions,
-  and enable/disable/remove/add actions — itself projected
-  from manifests, itself a plugin (`plugins/preferences`
-  hosts it; core keeps a minimal fallback list so disabling
-  preferences cannot strand the user).
+- **Plugins UI**: Preferences → Plugins lists every available
+  plugin with state, version, source, services
+  provided/required, permissions, diagnostics and
+  enable/disable/reorder per scope. Dependents, remove/add
+  actions and hosting it as a plugin (`plugins/preferences`,
+  core fallback list) ride the extraction/lifecycle rows.
 - Dev: HMR reloads a changed plugin fiber in place
   (dispose + re-apply) without restarting client or server;
   state that must survive declares itself in `ctx.storage`
@@ -455,8 +463,8 @@ adds a plugin by copying a folder — no build, no registry:
   `.data/plugins/` into the composed index at boot and on folder
   change, registers availability, and enables drop-in server
   entries per install state; enable/disable/reorder resolve
-  through `plugins.*` (API + MCP), and the plugins UI listing
-  rides the enable-scope row.
+  through `plugins.*` (API + MCP) and the Preferences →
+  Plugins UI, with install edits reloading the loader live.
 
 ### Data ownership
 

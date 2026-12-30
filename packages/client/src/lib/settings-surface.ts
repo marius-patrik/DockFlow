@@ -18,6 +18,7 @@ export const PREFERENCES_VIEW_IDS = [
   'host-access',
   'remote-servers',
   'language-servers',
+  'plugins',
   'history',
   'json',
 ] as const;

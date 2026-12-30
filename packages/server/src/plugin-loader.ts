@@ -12,7 +12,7 @@ import {
   type PluginIndexDiagnostic,
   type PluginScopeState,
 } from '@dockflow/lib/plugin';
-import { registerPluginAvailability } from './plugin-availability';
+import { type PluginCatalogEntry, registerPluginAvailability } from './plugin-availability';
 import { type PluginFolderRoots, scanPluginFolders } from './plugin-scan';
 import { generatedServerPlugins } from './plugins.generated.server';
 
@@ -56,10 +56,15 @@ export async function startPluginLoader(options: PluginLoaderOptions): Promise<P
   let index: PluginIndex = { entries: [], diagnostics: [] };
   let diagnostics: PluginIndexDiagnostic[] = [];
   let availableIds: string[] = [];
-  const unregister = registerPluginAvailability(
-    () => availableIds,
-    () => diagnostics,
-  );
+  let catalog: PluginCatalogEntry[] = [];
+  const unregister = registerPluginAvailability({
+    available: () => availableIds,
+    catalog: () => catalog,
+    diagnostics: () => diagnostics,
+    reloadInstall: async (installState) => {
+      await reload(installState);
+    },
+  });
 
   async function reload(installState: PluginScopeState): Promise<PluginIndex> {
     const discovered = scanPluginFolders(options);
@@ -102,6 +107,26 @@ export async function startPluginLoader(options: PluginLoaderOptions): Promise<P
     for (const diagnostic of diagnostics) {
       log(`[plugins] ${diagnostic.pluginId}: ${diagnostic.reason}`);
     }
+    const composed = new Map(index.entries.map((entry) => [entry.id, entry]));
+    catalog = availableIds.flatMap((id) => {
+      const entry = composed.get(id);
+      if (!entry) return [];
+      return [
+        {
+          id: entry.id,
+          title: entry.manifest.title,
+          version: entry.manifest.version,
+          source: entry.source,
+          path: entry.path,
+          hasClientEntry: entry.manifest.clientEntry !== null,
+          hasServerEntry: entry.manifest.serverEntry !== null,
+          serverRunning: handles.has(entry.id),
+          inject: [...(entry.manifest.inject ?? [])],
+          provides: [...(entry.manifest.provides ?? [])],
+          permissions: [...(entry.manifest.permissions ?? [])],
+        },
+      ];
+    });
     return index;
   }
 

@@ -3,6 +3,13 @@ import type { WhatsNewEntry } from '../whats-new';
 
 export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
+    date: '2026-12-30',
+    title:
+      'Plugins view in Preferences: install defaults and per-account enable/disable and load order, diagnostics, and remembered choices for absent plugin folders',
+    surface: 'Preferences → Plugins',
+    target: { kind: 'settings', sectionId: 'plugins', fieldKey: 'plugins.defaultScope' },
+  },
+  {
     date: '2026-12-29',
     title:
       'Trash bin for file-like items: restore with name-conflict errors, delete forever, empty trash, automatic purge after the retention period',

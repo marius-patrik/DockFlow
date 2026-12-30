@@ -303,6 +303,7 @@ export function registerShellViewCommands(deps: {
         ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
         ['general.manage-profiles', 'Manage profiles', 'profiles'],
         ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
+        ['general.plugins', 'Show plugins', 'plugins'],
         ['general.sync-configure', 'Configure preferences sync', 'form'],
       ] as const
     ).map(([id, label, tab]) =>

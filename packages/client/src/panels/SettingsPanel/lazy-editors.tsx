@@ -25,6 +25,12 @@ export const LanguageServersSettings = lazy(() =>
     default: module.LanguageServersSettings,
   })),
 );
+export const PluginsSettings = lazy(() =>
+  import('@/components/settings/PluginsSettings').then((module) => ({
+    default: module.PluginsSettings,
+  })),
+);
+export const prefetchPlugins = () => void import('@/components/settings/PluginsSettings');
 export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
 export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
 export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
