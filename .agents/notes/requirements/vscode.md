@@ -228,7 +228,7 @@
 - [ ] Inline values in editor while debugging, hover evaluation, debug console REPL — partial 2026-12-30: `inlineValuesForLine` (active-frame scope variables matched as whole words, appearance order) + debug-console REPL model in `debug-session.ts` (frame-scoped evaluation, refusal without paused frame, console entries with cap/monotonic seq, unit-tested); editor rendering, hover and adapter evaluation remain
 - [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask — engine on branch `agent/annie-even-80-82`: `debug-launch.ts` parse/validate (named issues, duplicate names, compound references), compound resolution with preLaunchTask order + stopAll, variable substitution with unresolved refusal, `settings.debugLaunch`; IntelliSense + adapter start remain
 - [ ] Attach configs, remote debugging framework — partial on branch `agent/annie-even-80-82`: attach configurations validated (processId/port/url target required, named issue otherwise) and resolvable like launch configs; remote debugging framework remains
-- [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight)
+- [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight) — partial: debug colours engine `packages/client/src/lib/debug-colors.ts` (full debug colour-key catalogue with css-var contract + named fallback chains, hex parse/normalise, unknown/invalid/transparent-highlight/low-contrast named issues, breakpoint/toolbar/console/token key helpers, stopped-only top/focused stack-frame decoration plan with glyph precedence; unit-tested); theme vars/consumers for keys beyond debugToolBar.background + statusBar.debuggingBackground and editor decoration wiring remain
 
 ## 13. Testing
 
