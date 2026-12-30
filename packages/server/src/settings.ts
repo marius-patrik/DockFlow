@@ -8,53 +8,13 @@ import {
   parseLaunchFile,
   resolveLaunch,
 } from '@dockflow/client/lib/debug-launch';
-import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
-import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
-import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
-import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-detail';
-import { planExtensionDiagnostics } from '@dockflow/client/lib/vscode-extension-diagnostics';
-import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-host';
-import {
-  applyExtensionAction,
-  extensionEnablementCounts,
-  planExtensionInstall,
-  planExtensionUninstall,
-  resolveExtensionEnablement,
-} from '@dockflow/client/lib/vscode-extension-lifecycle';
-import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
-import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
-import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extension-settings';
-import { planExtensionSnippets } from '@dockflow/client/lib/vscode-extension-snippets';
-import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-extension-statusbar';
-import { planExtensionTreeView } from '@dockflow/client/lib/vscode-extension-tree-view';
 import {
   clearIgnoredExtensionUpdate,
   ignoreExtensionUpdate,
   planExtensionUpdates,
 } from '@dockflow/client/lib/vscode-extension-updates';
-import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview';
-import {
-  filterExtensions,
-  parseExtensionsFile,
-  parseExtensionsQuery,
-  resolveRecommendations,
-} from '@dockflow/client/lib/vscode-extensions';
-import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
-import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
-import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
-import { planQuickPick } from '@dockflow/client/lib/vscode-quick-pick';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
-import {
-  bundledThemePickerEntries,
-  cancelThemePicker,
-  commitThemePicker,
-  filterThemePickerEntries,
-  highlightTheme,
-  moveThemeHighlight,
-  openThemePicker,
-  themePickerOutcome,
-} from '@dockflow/client/lib/vscode-theme-picker';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
