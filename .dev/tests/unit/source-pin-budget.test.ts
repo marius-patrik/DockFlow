@@ -12,16 +12,16 @@ import { auditSourcePinFiles } from '../../scripts/source-pin-audit';
  * count, so behavioural toContain on real output (SQL strings, audit
  * errors, rendered text) never trips this gate, and pins written
  * through a local `read()` helper count just like raw readFileSync.
- * Measured 2026-12-30 with that classifier: 101 pins in 33 files
- * (164 in 40 before the scramjet/watch/data-loss/perf/community/
- * ops-origin/uuidv7 tranche; 463 in 63 before the CSS tranche).
+ * Measured 2026-12-30 with that classifier: 45 pins in 13 files
+ * (101 in 33 before the UI-wiring tranche; 463 in 63 before the
+ * CSS tranche).
  * The budget only ever goes down: replacing a class of pins lowers
  * both numbers in the same change, and a new pin fails this gate.
  * This file and source-pin-audit.test.ts are excluded: the audit
  * test's fixture literals are example pins, not real ones.
  */
-const PIN_BUDGET = 101;
-const FILE_BUDGET = 33;
+const PIN_BUDGET = 45;
+const FILE_BUDGET = 13;
 
 const unitDir = import.meta.dir;
 const EXCLUDED = new Set(['source-pin-budget.test.ts', 'source-pin-audit.test.ts']);
