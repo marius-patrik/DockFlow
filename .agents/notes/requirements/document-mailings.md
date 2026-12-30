@@ -52,6 +52,10 @@ label catalogues with geometry. Auto-check engine
 merge error report (unknown fields, blank used values, validation;
 excluded/SkipIf records counted, not flagged), wrapping
 diacritic-folded find-in-preview. Server `document.mailings.*`
+label catalogues with geometry. Update Labels engine
+`mailings-labels.ts` (pure): source label propagates to all labels
+with `{{NextRecord}}` markers (idempotent), sheet render advances
+one included recipient per marker, honouring Skip Record If. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Return-address default engine
 `packages/client/src/lib/document/mailings-return-address.ts` (pure,
