@@ -936,6 +936,13 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `checkbox.foreground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `checkbox.border` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `progressBar.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `textBlockQuote.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textBlockQuote.border` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textCodeBlock.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textLink.activeForeground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textPreformat.foreground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textPreformat.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textSeparator.foreground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 

@@ -695,4 +695,46 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--text-blockquote-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-blockquote-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-code-block-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-link-active-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-preformat-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-preformat-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-separator-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

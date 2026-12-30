@@ -6350,3 +6350,27 @@ html[data-high-contrast="on"] :focus-visible {
   background: var(--progress-bar-background);
 }
 
+
+
+/* VS Code §29 batch 16 consumers: text surfaces (blockquote, code
+   block, preformat, separator, active link) paint from the dedicated
+   vars when stamped; stock vars alias muted/border/foreground/link,
+   so unchanged by default. */
+[data-text-blockquote] {
+  background: var(--text-blockquote-background);
+  border-color: var(--text-blockquote-border);
+}
+[data-text-code-block] {
+  background: var(--text-code-block-background);
+}
+[data-text-link]:active {
+  color: var(--text-link-active-foreground);
+}
+[data-text-preformat] {
+  color: var(--text-preformat-foreground);
+  background: var(--text-preformat-background);
+}
+[data-text-separator] {
+  color: var(--text-separator-foreground);
+}
+

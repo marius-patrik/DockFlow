@@ -29,25 +29,24 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     }
   });
 
-  test('batch 15 form-control keys map to dedicated vars with exact Dark Modern values', () => {
-    const batch15: Record<string, [string, string]> = {
-      'dropdown.background': ['--dropdown-background', '#313131'],
-      'dropdown.foreground': ['--dropdown-foreground', '#cccccc'],
-      'dropdown.border': ['--dropdown-border', '#3c3c3c'],
-      'dropdown.listBackground': ['--dropdown-list-background', '#1f1f1f'],
-      'checkbox.background': ['--checkbox-background', '#313131'],
-      'checkbox.foreground': ['--checkbox-foreground', '#cccccc'],
-      'checkbox.border': ['--checkbox-border', '#3c3c3c'],
-      'progressBar.background': ['--progress-bar-background', '#0078d4'],
+  test('batch 16 text-surface keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch16: Record<string, [string, string]> = {
+      'textBlockQuote.background': ['--text-blockquote-background', '#2b2b2b'],
+      'textBlockQuote.border': ['--text-blockquote-border', '#616161'],
+      'textCodeBlock.background': ['--text-code-block-background', '#2b2b2b'],
+      'textLink.activeForeground': ['--text-link-active-foreground', '#4daafc'],
+      'textPreformat.foreground': ['--text-preformat-foreground', '#d0d0d0'],
+      'textPreformat.background': ['--text-preformat-background', '#3c3c3c'],
+      'textSeparator.foreground': ['--text-separator-foreground', '#21262d'],
     };
-    for (const [key, [varName, hex]] of Object.entries(batch15)) {
+    for (const [key, [varName, hex]] of Object.entries(batch16)) {
       expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
       expect(darkVars[varName], key).toBe(hex);
     }
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',
       type: 'dark',
-      colors: { 'dropdown.background': '#123456', 'progressBar.background': '#abcdef' },
+      colors: { 'textBlockQuote.background': '#123456', 'textSeparator.foreground': '#abcdef' },
     });
     if (!profile?.layers.color) throw new Error('expected colour profile');
     const vars = (
@@ -55,13 +54,13 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
         dark: Record<string, string>;
       }
     ).dark;
-    expect(vars['--dropdown-background']).toBe('#123456');
-    expect(vars['--progress-bar-background']).toBe('#abcdef');
+    expect(vars['--text-blockquote-background']).toBe('#123456');
+    expect(vars['--text-separator-foreground']).toBe('#abcdef');
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-  expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
-  expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(151);
+expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
+expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(150);
 });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {

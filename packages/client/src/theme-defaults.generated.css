@@ -60,6 +60,13 @@
   --checkbox-border: var(--input);
   --progress-bar-background: var(--primary);
   --selection-background: var(--selection);
+  --text-blockquote-background: var(--muted);
+  --text-blockquote-border: var(--border);
+  --text-code-block-background: var(--muted);
+  --text-link-active-foreground: var(--link-color);
+  --text-preformat-foreground: var(--foreground);
+  --text-preformat-background: var(--muted);
+  --text-separator-foreground: var(--border);
   --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
   --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
