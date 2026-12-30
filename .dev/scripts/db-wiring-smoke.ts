@@ -38,6 +38,7 @@ import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
+import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -77,6 +78,83 @@ try {
     userId,
     role: 'owner',
   });
+
+  // --- Workspace shape (database.md §23): live-DB verification -------
+  // kind defaults to shared, storage_bytes to 0; the CHECKs and the
+  // one-live-personal / owner-slug uniques refuse bad rows in
+  // Postgres itself, not just in TypeScript.
+  check(
+    'workspace defaults: kind=shared, storage_bytes=0',
+    workspace.kind === 'shared' && workspace.storageBytes === 0,
+    `${workspace.kind}/${workspace.storageBytes}`,
+  );
+  const refused = async (name: string, attempt: () => Promise<unknown>) => {
+    let threw = false;
+    try {
+      await attempt();
+    } catch {
+      threw = true;
+    }
+    check(name, threw);
+  };
+  await refused('workspace kind outside personal|shared is refused', () =>
+    db.insert(workspaces).values({
+      ownerId: userId,
+      name: 'Bad kind',
+      slug: `bad-kind-${suffix}`,
+      kind: 'team',
+    }),
+  );
+  await refused('negative storage_bytes is refused', () =>
+    db.insert(workspaces).values({
+      ownerId: userId,
+      name: 'Bad storage',
+      slug: `bad-storage-${suffix}`,
+      storageBytes: -1,
+    }),
+  );
+  await refused('non-kebab slug is refused', () =>
+    db.insert(workspaces).values({ ownerId: userId, name: 'Bad slug', slug: 'Bad Slug!' }),
+  );
+  await refused('duplicate owner slug is refused', () =>
+    db.insert(workspaces).values({ ownerId: userId, name: 'Dupe', slug: workspace.slug }),
+  );
+  await refused('member role outside owner|admin|member is refused', () =>
+    db
+      .insert(workspaceMembers)
+      .values({ workspaceId: workspace.id, userId: otherId, role: 'root' }),
+  );
+  const personalId = await ensurePersonalWorkspaceId(db, userId);
+  const personalAgain = await ensurePersonalWorkspaceId(db, userId);
+  const [personal] = await db.select().from(workspaces).where(eq(workspaces.id, personalId));
+  check(
+    'personal workspace ensured once, kind=personal, owner member enrolled',
+    personalId === personalAgain && personal?.kind === 'personal' && personal?.ownerId === userId,
+  );
+  await refused('second live personal workspace for one owner is refused', () =>
+    db.insert(workspaces).values({
+      ownerId: userId,
+      name: 'Personal 2',
+      slug: `personal-2-${suffix}`,
+      kind: 'personal',
+    }),
+  );
+  const [throwaway] = await db
+    .insert(workspaces)
+    .values({ ownerId: userId, name: 'Throwaway', slug: `throwaway-${suffix}` })
+    .returning();
+  if (!throwaway) throw new Error('throwaway workspace seed failed');
+  await db.insert(workspaceMembers).values({
+    workspaceId: throwaway.id,
+    userId: otherId,
+    role: 'member',
+  });
+  await db.delete(workspaces).where(eq(workspaces.id, throwaway.id));
+  const orphanMembers = await db
+    .select()
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.workspaceId, throwaway.id));
+  check('deleting a workspace cascades its members', orphanMembers.length === 0);
 
   // --- Nodes backfill (33): existing doc types, idempotent -----------
   const [diagram] = await db

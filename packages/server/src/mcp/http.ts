@@ -1,7 +1,7 @@
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { getAuth } from '../auth';
 import type { Context } from '../procedure';
-import { resolveRequestId } from '../request-id';
+import { resolveRequestId, withRequestIdHeader } from '../request-id';
 import { createDockflowMcpServer } from './create-mcp-server';
 import { ownerSessionForBearer } from './owner-session';
 
@@ -11,25 +11,29 @@ import { ownerSessionForBearer } from './owner-session';
  * agents, owner account). Unauthenticated = 401 before MCP handling.
  */
 export async function handleMcpRequest(request: Request): Promise<Response> {
+  // One correlation id per request (database.md §21): it rides the
+  // context into audit/outbox rows, names this request in logs and
+  // echoes on the response header, including the 401 below.
+  const requestId = resolveRequestId(request.headers.get('x-request-id'));
   const session =
     (await getAuth().api.getSession({ headers: request.headers })) ??
     (await ownerSessionForBearer(request));
   if (!session) {
-    return Response.json(
-      { error: 'unauthorized', message: 'Sign in or present DOCKFLOW_MCP_TOKEN bearer' },
-      { status: 401 },
+    return withRequestIdHeader(
+      Response.json(
+        { error: 'unauthorized', message: 'Sign in or present DOCKFLOW_MCP_TOKEN bearer' },
+        { status: 401 },
+      ),
+      requestId,
     );
   }
-  // One correlation id per request (database.md §21): it rides the
-  // context into audit/outbox rows and names this request in logs.
-  const requestId = resolveRequestId(request.headers.get('x-request-id'));
   const ctx: Context = { session, headers: request.headers, requestId };
   const handler = createMcpHandler(() => createDockflowMcpServer(ctx), {
     maxRequestBodySize: 64 * 1024 * 1024,
     onerror: (error) => console.error(`MCP error request_id=${requestId}:`, error),
   });
   try {
-    return await handler.fetch(request);
+    return withRequestIdHeader(await handler.fetch(request), requestId);
   } finally {
     void handler.close().catch(() => undefined);
   }
