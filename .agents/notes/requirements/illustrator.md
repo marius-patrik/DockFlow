@@ -230,7 +230,7 @@ verification (ADR-0022).
 - [ ] Global objects spanning artboards render/clip correctly per artboard — slice 10 partial: per-board export viewBox clips; canvas renders global artwork once
 - [x] Artboard presets saved as user presets in settings/profile layer (slice 10; unit tests + illustrator-smoke)
 - [x] Snap artboard edges to grid/guides/other artboards (slice 10; unit tests + illustrator-smoke)
-- [ ] Artboard rotation is expressed as artwork transform with explicit status (parity note)
+- [ ] Artboard rotation is expressed as artwork transform with explicit status (parity note) — engine: `artboard-rotation.ts` `rotateArtboard` rotates on-board artwork about board centre, quarter turns swap board W/H, other angles keep board axis-aligned, locked skipped+named, named refusals; canvas/panel wiring remains
 
 ## 3. Drawing Tools
 
