@@ -42,19 +42,12 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(37);
+    expect(ids.length).toBe(34);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco ids: editor.action.* plus bare core/find/reference
-      // commands (actions.find, undo, toggleFind*, goTo*Reference, …).
+      // Monaco ids: editor.action.* plus bare core commands
+      // (actions.find, cursorColumnSelect*, …).
       expect(
-        id.startsWith('editor.action.') ||
-          id.startsWith('actions.') ||
-          id.startsWith('toggleFind') ||
-          id.startsWith('togglePreserve') ||
-          id.startsWith('goTo') ||
-          id.startsWith('cursor') ||
-          id === 'undo' ||
-          id === 'redo',
+        id.startsWith('editor.action.') || id.startsWith('actions.') || id.startsWith('cursor'),
       ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }

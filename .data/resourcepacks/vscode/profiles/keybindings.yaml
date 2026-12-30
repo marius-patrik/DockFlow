@@ -180,6 +180,17 @@ settings:
     editor.action.selectAllMatches: alt+enter
     goToNextReference: f4
     goToPreviousReference: shift+f4
+    cursorColumnSelectUp: mod+alt+shift+arrowup
+    cursorColumnSelectDown: mod+alt+shift+arrowdown
+    cursorColumnSelectLeft: mod+alt+shift+arrowleft
+    cursorColumnSelectRight: mod+alt+shift+arrowright
+    editor.action.inPlaceReplace.up: "mod+shift+,"
+    editor.action.inPlaceReplace.down: "mod+shift+."
+    editor.action.wordHighlight.next: f7
+    editor.action.wordHighlight.prev: shift+f7
+    editor.action.clipboardCopyAction: mod+c
+    editor.action.clipboardCutAction: mod+x
+    editor.action.clipboardPasteAction: mod+v
   keybindings.whenClauses:
     editor.action.insertLineAfter: editorTextFocus
     actions.find: editorTextFocus
@@ -251,3 +262,15 @@ settings:
     editor.action.selectAllMatches: editorTextFocus
     goToNextReference: editorTextFocus
     goToPreviousReference: editorTextFocus
+  keybindings.whenClauses:
+    cursorColumnSelectUp: editorTextFocus
+    cursorColumnSelectDown: editorTextFocus
+    cursorColumnSelectLeft: editorTextFocus
+    cursorColumnSelectRight: editorTextFocus
+    editor.action.inPlaceReplace.up: editorTextFocus
+    editor.action.inPlaceReplace.down: editorTextFocus
+    editor.action.wordHighlight.next: editorTextFocus
+    editor.action.wordHighlight.prev: editorTextFocus
+    editor.action.clipboardCopyAction: editorTextFocus
+    editor.action.clipboardCutAction: editorTextFocus
+    editor.action.clipboardPasteAction: editorTextFocus
