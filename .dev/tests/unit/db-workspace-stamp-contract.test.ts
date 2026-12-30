@@ -84,7 +84,7 @@ describe('workspace_id stamp trigger (row 21)', () => {
           `for each row execute function dockflow_private.stamp_workspace_id('${ownerColumn}')`,
       );
     }
-    expect(WORKSPACE_BACKFILL_TABLES).toHaveLength(27);
+    expect(WORKSPACE_BACKFILL_TABLES).toHaveLength(28);
   });
 
   test('stamp only fills nulls, from the row owner personal workspace', () => {
@@ -92,13 +92,13 @@ describe('workspace_id stamp trigger (row 21)', () => {
     expect(WORKSPACE_STAMP_SQL).toContain("row_json ->> 'workspace_id' is not null");
     expect(WORKSPACE_STAMP_SQL).toContain('w.owner_id = row_owner_id');
     expect(WORKSPACE_STAMP_SQL).toContain("w.kind = 'personal'");
-    expect(WORKSPACE_STAMP_SQL).toContain('insert into public.workspace_members');
+    expect(WORKSPACE_STAMP_SQL).toContain('insert into app.workspace_members');
   });
 });
 
 describe('workspace_id NOT NULL contract (row 21)', () => {
   test('contract tables are the registry minus audit/outbox', () => {
-    expect(WORKSPACE_CONTRACT_TABLES).toHaveLength(25);
+    expect(WORKSPACE_CONTRACT_TABLES).toHaveLength(26);
     const names = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table);
     expect(names).toEqual(
       WORKSPACE_BACKFILL_TABLES.map(({ table }) => table).filter(
@@ -161,18 +161,26 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
     const preExport = (sql: string) =>
       sql
         .split('\n')
-        .filter((line) => !line.includes('db_export_schedules'))
-        .join('\n');
+        .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
+        .join('\n')
+        // Namespaces (0057) qualified app tables and widened the
+        // pinned search_path; 0019 carries the public-era form.
+        .replaceAll('app.workspaces', 'public.workspaces')
+        .replaceAll('app.workspace_members', 'public.workspace_members')
+        .replaceAll(
+          'set search_path = app, auth, system, public, pg_temp',
+          'set search_path = public, pg_temp',
+        );
     expect(segments[0]?.body).toBe(preExport(WORKSPACE_OWNER_STAMP_SQL).trim());
     expect(segments[1]?.body).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
     expect(segments.slice(2).map((segment) => segment.body)).toEqual(
-      WORKSPACE_CONTRACT_TABLES.filter(({ table }) => table !== 'db_export_schedules').flatMap(
-        ({ table }) => [
-          `ALTER TABLE "${table}" ADD CONSTRAINT "${table}_workspace_id_not_null" ` +
-            `CHECK ("${table}"."workspace_id" is not null) NOT VALID;`,
-          `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null";`,
-        ],
-      ),
+      WORKSPACE_CONTRACT_TABLES.filter(
+        ({ table }) => table !== 'db_export_schedules' && table !== 'media_assets',
+      ).flatMap(({ table }) => [
+        `ALTER TABLE "${table}" ADD CONSTRAINT "${table}_workspace_id_not_null" ` +
+          `CHECK ("${table}"."workspace_id" is not null) NOT VALID;`,
+        `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null";`,
+      ]),
     );
   });
 
@@ -186,8 +194,6 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
     ]);
     expect(dbPush.callArgs.filter((arg) => arg.startsWith('pool.query(WORKSPACE_'))).toEqual([
       'pool.query(WORKSPACE_BACKFILL_SQL)',
-      'pool.query(WORKSPACE_OWNER_BACKFILL_SQL)',
-      'pool.query(WORKSPACE_OWNER_STAMP_SQL)',
       'pool.query(WORKSPACE_STAMP_SQL)',
     ]);
     expect(dbPush.stringLiterals.filter((literal) => literal.includes('has_workspace_id'))).toEqual(
@@ -291,10 +297,12 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     // 0039 predates outbox_deliveries joining the parent backfill
     // registry (0046); scope that later line out of the verbatim SQL.
     const preOutbox = WORKSPACE_BACKFILL_SQL.split('\n')
-      .filter((line) => !line.includes('outbox_deliveries'))
+      .filter((line) => !line.includes('outbox_deliveries') && !line.includes('media_assets'))
       .join('\n');
     expect(flip.split(preOutbox.trim())).toHaveLength(2);
-    const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table).sort();
+    const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table)
+      .filter((table) => table !== 'media_assets')
+      .sort();
     const asserted = [
       ...flip.matchAll(/RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in (\w+)'/g),
     ]
@@ -412,7 +420,12 @@ describe('parent-derived workspace_id expand (row 9)', () => {
           }
           continue;
         }
-        if (line.includes('db_export_schedules') || line.includes('outbox_deliveries')) continue;
+        if (
+          line.includes('db_export_schedules') ||
+          line.includes('outbox_deliveries') ||
+          line.includes('media_assets')
+        )
+          continue;
         kept.push(line);
       }
       return kept.join('\n');
@@ -448,8 +461,28 @@ describe('parent-derived workspace_id expand (row 9)', () => {
       'CREATE INDEX IF NOT EXISTS "outbox_deliveries_workspace_idx" ON "outbox_deliveries" USING btree ("workspace_id","event_id");',
     );
     // Column + index land before the verbatim stamp and backfill SQL.
-    expect(segments[3]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
-    expect(segments[4]?.body).toBe(WORKSPACE_BACKFILL_SQL.trim());
+    const historical = (sql: string) =>
+      sql
+        .split('\n')
+        .filter((line) => !line.includes('media_assets'))
+        .join('\n')
+        .replaceAll('app.workspaces', 'public.workspaces')
+        .replaceAll('app.workspace_members', 'public.workspace_members')
+        .replaceAll(
+          'set search_path = app, auth, system, public, pg_temp',
+          'set search_path = public, pg_temp',
+        )
+        .replaceAll(
+          "format('select workspace_id, true from %I",
+          "format('select workspace_id, true from public.%I",
+        )
+        .replaceAll(
+          "format('update %I set workspace_id",
+          "format('update public.%I set workspace_id",
+        )
+        .trim();
+    expect(segments[3]?.body).toBe(historical(WORKSPACE_STAMP_SQL));
+    expect(segments[4]?.body).toBe(historical(WORKSPACE_BACKFILL_SQL));
   });
 });
 

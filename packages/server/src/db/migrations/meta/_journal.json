@@ -414,6 +414,13 @@
       "when": 1798614763979,
       "tag": "0058_playlist-fractional-order-keys",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798614763980,
+      "tag": "0059_media-assets",
+      "breakpoints": true
     }
   ]
 }

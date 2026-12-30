@@ -56,6 +56,7 @@ export const WORKSPACE_BACKFILL_TABLES: ReadonlyArray<{
   { table: 'ssh_hosts', ownerColumn: 'user_id' },
   { table: 'layouts', ownerColumn: 'user_id' },
   { table: 'nodes', ownerColumn: 'owner_id' },
+  { table: 'media_assets', ownerColumn: 'owner_id' },
   { table: 'search_chunks', ownerColumn: 'user_id' },
   { table: 'db_export_schedules', ownerColumn: 'user_id' },
   { table: 'audit_events', ownerColumn: 'user_id' },
