@@ -5,7 +5,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 
 /**
  * Shell integration injection for local terminals (contract
- * `.agents/notes/plans/vscode-terminal-profiles.md`): prompt hooks emit
+ * `.agents/plans/vscode-terminal-profiles.md`): prompt hooks emit
  * OSC 633 `D;<exit>` / `A` / `P;Cwd=<cwd>` so the panel can show the
  * working directory and last exit status; zsh/fish preexec hooks also
  * emit `E;<command>` (backslash and `;` escaped) for command history

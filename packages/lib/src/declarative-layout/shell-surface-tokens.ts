@@ -11,7 +11,7 @@ export const SHELL_REGION_CONTAINER_IDS = new Set(['titlebar', 'statusbar', 'sid
  * omnibar/dock are markers for surfaces owned elsewhere (Dockview
  * edge groups, fixed hosts). Two trees with equal tokens place
  * every surface identically — the auto-mode parity check.
- * Contract: .agents/notes/plans/declarative-layout.md
+ * Contract: .agents/plans/declarative-layout.md
  */
 export function shellSurfaceTokens(root: LayoutNode): string[] {
   const tokens: string[] = [];

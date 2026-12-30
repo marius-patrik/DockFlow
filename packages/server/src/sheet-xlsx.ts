@@ -1,6 +1,6 @@
 /**
  * Server-side .xlsx <-> SheetWorkbook conversion via ExcelJS
- * (.agents/notes/plans/sheet-app.md). Values, formulas, merges, dimensions, freeze
+ * (.agents/plans/sheet-app.md). Values, formulas, merges, dimensions, freeze
  * panes and basic font/fill/alignment/number-format styles round-trip.
  */
 

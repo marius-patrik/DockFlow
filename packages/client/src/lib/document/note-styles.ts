@@ -18,7 +18,7 @@ import type { NoteEntry, NoteKind } from './references';
  * definitions round-trip (`toOoxmlNoteStyleDefs` /
  * `fromOoxmlNoteStyleDefs`) so a .docx keeps the styles it arrived with.
  *
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const NOTE_STYLE_ROLES = ['text', 'reference'] as const;

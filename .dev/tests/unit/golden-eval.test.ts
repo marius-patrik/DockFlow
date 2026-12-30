@@ -13,7 +13,7 @@ import {
 
 const tasks = parseGoldenTasks(
   readFileSync(
-    path.join(import.meta.dir, '../../../.agents/notes/requirements/golden-tasks.md'),
+    path.join(import.meta.dir, '../../../.agents/requirements/golden-tasks.md'),
     'utf8',
   ),
 );

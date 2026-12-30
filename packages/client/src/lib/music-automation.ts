@@ -1,6 +1,6 @@
 /**
  * Pure MCP & automation logic for the Music panel (slice 23,
- * .agents/notes/requirements/music-mcp-automation.md): deterministic natural-language
+ * .agents/requirements/music-mcp-automation.md): deterministic natural-language
  * smart-playlist parsing (EN/CS/SK, diacritics-folded) over the
  * existing rules API, the automation event catalogue, webhook URL
  * validation, event envelopes and now-playing summarising. Shared by

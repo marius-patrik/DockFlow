@@ -1,6 +1,6 @@
 /**
  * Pure library-residency depth logic (slice 44,
- * .agents/notes/plans/music-residency-depth.md): client-device folder source
+ * .agents/plans/music-residency-depth.md): client-device folder source
  * capability, manifest-sync planning, per-device source registry,
  * recovery actions and copy/move + delete-copy plans. Shared by the
  * panel, the server procedures (auto-MCP) and tests.

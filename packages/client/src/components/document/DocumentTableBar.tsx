@@ -36,7 +36,7 @@ import {
  * AutoFit behaviour, remember dimensions), Quick Tables gallery, and
  * Convert Text to Table / Table to Text. Engine:
  * packages/client/src/lib/document/insert-tables.ts; contract
- * .agents/notes/requirements/document-insert-tables.md.
+ * .agents/requirements/document-insert-tables.md.
  */
 
 const DIMENSIONS_KEY = 'dockflow-document-table-dimensions';

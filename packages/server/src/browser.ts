@@ -21,7 +21,7 @@
  */
 
 // Split one-function-per-file into packages/server/src/browser/ (code-quality
-// slice, .agents/notes/requirements/code-quality.md); this path remains the migration barrel
+// slice, .agents/requirements/code-quality.md); this path remains the migration barrel
 // re-exporting the same public API, so importers are untouched.
 export { assertUpstreamAllowed } from './browser/assert-upstream-allowed';
 export { browserAssetPaths } from './browser/browser-assets';

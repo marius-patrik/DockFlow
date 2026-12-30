@@ -1,5 +1,5 @@
 /**
- * Hotspot rank (.agents/notes/plans/autonomy.md, Debt): deterministic,
+ * Hotspot rank (.agents/plans/autonomy.md, Debt): deterministic,
  * no-dependency ranking for the "1 in 5 slots on hotspot runbooks"
  * rule — churn × complexity × coverage gap, so debt work goes where
  * change is frequent, code is branchy, and tests are absent.

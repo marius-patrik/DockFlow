@@ -8,7 +8,7 @@ import {
 } from '@/lib/remote-servers/active-endpoint';
 
 /**
- * Editor side of LSP (.agents/notes/plans/lsp.md): Monaco's native LSP client
+ * Editor side of LSP (.agents/plans/lsp.md): Monaco's native LSP client
  * over a WebSocket to the server-side host (/api/lsp/ws). One client
  * per language server, shared by every Monaco surface; models attach
  * by file:// URI. The host owns initialize/documents/diagnostics.

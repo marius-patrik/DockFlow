@@ -41,7 +41,7 @@ export interface LayoutBlob {
   };
   /** Same meta for the secondary sidebar edge group (see `secondary`). */
   /** Desktop window-manager meta (workspaces/float geometry/minimized/
-   * always-on-top/tiling layout; .agents/notes/plans/desktop-tiling.md). */
+   * always-on-top/tiling layout; .agents/plans/desktop-tiling.md). */
   windows?: unknown;
   secondarySidebar?: {
     open: boolean;
@@ -53,7 +53,7 @@ export interface LayoutBlob {
 
 export type { OmnibarLocation, TabDisplay } from '@dockflow/lib/shell-host/shell-host-types';
 
-/** Active repo (repo selector, .agents/notes/requirements/repo-selector.md). */
+/** Active repo (repo selector, .agents/requirements/repo-selector.md). */
 export interface ActiveRepo {
   id: string;
   label: string;

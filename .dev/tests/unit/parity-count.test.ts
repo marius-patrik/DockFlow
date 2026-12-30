@@ -30,19 +30,19 @@ describe('countCheckboxes', () => {
 describe('collectParityCounts', () => {
   test('discovers every requirements checklist', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'parity-count-'));
-    mkdirSync(path.join(root, '.agents/notes/requirements'), { recursive: true });
-    writeFileSync(path.join(root, '.agents/notes/requirements/alpha.md'), '- [x] a\n- [ ] b\n');
-    writeFileSync(path.join(root, '.agents/notes/requirements/beta.md'), '- [ ] c\n');
-    writeFileSync(path.join(root, '.agents/notes/requirements/notes.txt'), '- [x] ignored\n');
+    mkdirSync(path.join(root, '.agents/requirements'), { recursive: true });
+    writeFileSync(path.join(root, '.agents/requirements/alpha.md'), '- [x] a\n- [ ] b\n');
+    writeFileSync(path.join(root, '.agents/requirements/beta.md'), '- [ ] c\n');
+    writeFileSync(path.join(root, '.agents/requirements/notes.txt'), '- [x] ignored\n');
     writeFileSync(
-      path.join(root, '.agents/notes/requirements/styling-engine.md'),
+      path.join(root, '.agents/requirements/styling-engine.md'),
       '- [x] s\n- [x] t\n',
     );
     const counts = collectParityCounts(root);
     expect(counts.map((c) => c.file)).toEqual([
-      '.agents/notes/requirements/alpha.md',
-      '.agents/notes/requirements/beta.md',
-      '.agents/notes/requirements/styling-engine.md',
+      '.agents/requirements/alpha.md',
+      '.agents/requirements/beta.md',
+      '.agents/requirements/styling-engine.md',
     ]);
     expect(totalParityCounts(counts)).toEqual({ file: 'total', done: 3, open: 2, total: 5 });
   });
@@ -50,16 +50,16 @@ describe('collectParityCounts', () => {
   test('real repo: all requirements checklists counted', () => {
     const root = path.resolve(import.meta.dir, '../../..');
     const counts = collectParityCounts(root);
-    const discovered = readdirSync(path.join(root, '.agents/notes/requirements')).filter(
+    const discovered = readdirSync(path.join(root, '.agents/requirements')).filter(
       (f) => f.endsWith('.md') && f !== 'README.md',
     );
     expect(counts.map((c) => c.file).sort()).toEqual(
-      discovered.map((f) => `.agents/notes/requirements/${f}`).sort(),
+      discovered.map((f) => `.agents/requirements/${f}`).sort(),
     );
-    expect(counts.some((c) => c.file === '.agents/notes/requirements/styling-engine.md')).toBe(
+    expect(counts.some((c) => c.file === '.agents/requirements/styling-engine.md')).toBe(
       true,
     );
-    expect(counts.some((c) => c.file === '.agents/notes/requirements/ux.md')).toBe(true);
+    expect(counts.some((c) => c.file === '.agents/requirements/ux.md')).toBe(true);
     for (const c of counts) expect(c.total).toBe(c.done + c.open);
   });
 });

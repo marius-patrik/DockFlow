@@ -6,7 +6,7 @@ import { type CrossReferenceTarget, collectCrossReferenceTargets, documentNodeTe
  * captions, citations & bibliography, index, table of authorities.
  * Pure engine over the Tiptap JSON document; reference objects are
  * editor nodes whose entries are derived, never stored stale.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 const clamp = (value: unknown, min: number, max: number, fallback: number): number => {

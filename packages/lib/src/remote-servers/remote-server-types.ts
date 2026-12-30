@@ -1,5 +1,5 @@
 /**
- * Remote Dockflow server contract (.agents/notes/plans/remote-server-login.md).
+ * Remote Dockflow server contract (.agents/plans/remote-server-login.md).
  *
  * A remote server is a whole Dockflow environment: the machine its
  * server process runs on. The client keeps a registry of these and

@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 
 /**
- * Per-hunk agent-diff review (.agents/notes/plans/context-bus.md §7 slice 4):
+ * Per-hunk agent-diff review (.agents/plans/context-bus.md §7 slice 4):
  * accept stages exactly that hunk, reject reverse-applies it away.
  * The server re-derives the patch from the live diff; this component
  * names only {path, staged, hunkIndex}.

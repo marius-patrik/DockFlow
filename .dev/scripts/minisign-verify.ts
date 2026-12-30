@@ -6,7 +6,7 @@
  * `TAURI_SIGNING_PRIVATE_KEY` and whose public half ships in
  * `apps/native/tauri.conf.json` (`plugins.updater.pubkey`). Host
  * update manifests reuse that same key (plan
- * `.agents/notes/plans/update-and-version-switching.md`, decision
+ * `.agents/plans/update-and-version-switching.md`, decision
  * D1): CI signs `host-manifest.json` with the Tauri signer and any
  * host verifies it here against the shipped pubkey before trusting
  * a single asset URL or checksum. No second signing custody.

@@ -105,7 +105,7 @@ function assertXlsxPath(rel: string) {
 }
 
 /**
- * Sheet workbooks (.agents/notes/plans/sheet-app.md). Calculation and xlsx
+ * Sheet workbooks (.agents/plans/sheet-app.md). Calculation and xlsx
  * conversion run here on the server; every procedure is an MCP tool
  * automatically (dockflow_sheet_*).
  */
@@ -392,7 +392,7 @@ export const sheetRouter = t.router({
       conditionalMatches: evaluateConditionalFormats(input.workbook),
       invalidCells: evaluateDataValidations(input.workbook),
     })),
-  /** Function catalogue for Insert Function (.agents/notes/requirements/sheet-functions.md). */
+  /** Function catalogue for Insert Function (.agents/requirements/sheet-functions.md). */
   functionCatalogue: protectedProcedure
     .input(
       z.object({
@@ -404,7 +404,7 @@ export const sheetRouter = t.router({
       categories: [...SHEET_FUNCTION_CATEGORIES],
       functions: searchSheetFunctions(input.query ?? '', input.category),
     })),
-  /** Find all (.agents/notes/requirements/sheet-find-replace.md). */
+  /** Find all (.agents/requirements/sheet-find-replace.md). */
   find: protectedProcedure
     .input(
       z.object({
@@ -461,7 +461,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => goToSpecial(input.workbook, input)),
-  /** Sort & Filter + Data Tools (.agents/notes/requirements/sheet-sort-filter.md). */
+  /** Sort & Filter + Data Tools (.agents/requirements/sheet-sort-filter.md). */
   sort: protectedProcedure
     .input(
       z.object({
@@ -589,7 +589,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => textToColumns(input.workbook, input)),
-  /** Clipboard, fill, series, AutoSum (.agents/notes/requirements/sheet-clipboard.md). */
+  /** Clipboard, fill, series, AutoSum (.agents/requirements/sheet-clipboard.md). */
   copy: protectedProcedure
     .input(
       z.object({
@@ -712,7 +712,7 @@ export const sheetRouter = t.router({
   ...sheetForecastProcedures,
   ...sheetReviewProcedures,
   ...sheetViewProcedures,
-  /** Inspect Document report (.agents/notes/requirements/sheet-workbook-file.md). */
+  /** Inspect Document report (.agents/requirements/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
     .mutation(({ input }) => ({ findings: inspectWorkbook(input.workbook) })),

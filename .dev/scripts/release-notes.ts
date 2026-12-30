@@ -1,5 +1,5 @@
 /**
- * Generate GitHub release notes (.agents/notes/requirements/release-assets.md):
+ * Generate GitHub release notes (.agents/requirements/release-assets.md):
  * commit subjects since the previous v<count> tag, asset table,
  * install/run instructions, checksum verification, signing status.
  * Usage:

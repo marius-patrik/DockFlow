@@ -1,5 +1,5 @@
 /**
- * Account identity for async work (.agents/notes/requirements/async-ownership.md).
+ * Account identity for async work (.agents/requirements/async-ownership.md).
  *
  * The epoch increments exactly when the signed-in user id changes
  * (sign-in, sign-out, account switch). Async completions capture the

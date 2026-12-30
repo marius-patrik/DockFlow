@@ -4,7 +4,7 @@
  * per-kind value validation, repeating-section and group operations,
  * in-model XML mapping, protection interplay with legacy form fields,
  * and the Typst marker clause. Contract:
- * .agents/notes/requirements/document-content-controls.md. Pure; context is injected.
+ * .agents/requirements/document-content-controls.md. Pure; context is injected.
  */
 import { BUILDING_BLOCKS } from './insert-text';
 import { canEdit, type ProtectSettings } from './review';

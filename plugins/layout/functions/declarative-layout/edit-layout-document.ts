@@ -11,7 +11,7 @@ import type { JsonValue, LayoutDocument, LayoutNode } from '@dockflow/lib/declar
  * closed on unknown ids, and refuses to move a container into its
  * own subtree. The caller persists the returned document; the
  * profile/base document is never mutated.
- * Contract: .agents/notes/plans/declarative-layout.md
+ * Contract: .agents/plans/declarative-layout.md
  */
 
 interface Located {

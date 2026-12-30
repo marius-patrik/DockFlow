@@ -1,6 +1,6 @@
 /** Geometry Nodes engine (slice 27, parity §9). Pure + deterministic:
  * server evaluation is authoritative, the client runs the same code
- * as viewport echo. Contract: .agents/notes/requirements/blender-geometry-nodes.md. */
+ * as viewport echo. Contract: .agents/requirements/blender-geometry-nodes.md. */
 
 /** Split into declaration parts under ./geometry-nodes/ so no single file is a god-file. */
 export {

@@ -12,7 +12,7 @@ import type { NoteKind, NoteOptions } from './references';
  * default, so separator state lives here and bridges into NoteOptions
  * only for rendering/export consumers.
  *
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const NOTE_SEPARATOR_FIELDS = [

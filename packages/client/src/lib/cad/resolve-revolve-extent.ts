@@ -1,6 +1,6 @@
 /**
  * Revolve extent resolution (Fusion parity §4, PLAN 35-36,
- * .agents/notes/requirements/fusion360.md "Revolve: angle, full,
+ * .agents/requirements/fusion360.md "Revolve: angle, full,
  * symmetric (done, slice 4), to-object extents"). Pure: given the
  * sketch profile in axis-local coordinates (radius from the revolve
  * axis, axial position along it; the profile starts in the sketch

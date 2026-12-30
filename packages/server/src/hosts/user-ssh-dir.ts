@@ -5,7 +5,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { userWorkspaceRoot } from '../user-workspace-data';
 
 /**
- * Per-account SSH identity (.agents/notes/plans/anyone-ssh-and-invites.md,
+ * Per-account SSH identity (.agents/plans/anyone-ssh-and-invites.md,
  * PLAN row 25): SSH configuration and keys belong to the account, not
  * the server process. Each account owns a home under its workspace
  * data root — `<data>/home/.ssh/{config,known_hosts,keys/}` at mode

@@ -62,11 +62,11 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Sketch geometry procedures (Fusion parity §3, slice 25; contract
- * .agents/notes/requirements/cad-sketch-geometry.md): builders, editing transforms,
+ * .agents/requirements/cad-sketch-geometry.md): builders, editing transforms,
  * health analysis and snap candidates over line/arc/circle entities.
  * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
  * entity roles, sketch text, projection/section and DXF/SVG curve
- * import (.agents/notes/requirements/cad-sketch-planes.md); smooth/curvature
+ * import (.agents/requirements/cad-sketch-planes.md); smooth/curvature
  * join engine (`curvatureJoin`); 3D sketch mode and the tangent
  * constraint stay status-only.
  */

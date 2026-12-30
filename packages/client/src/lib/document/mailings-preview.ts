@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings preview navigation engine
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  * Pure and junk-tolerant: first/previous/next/last and go-to-record
  * movement over the included recipients only, so previewing a merge
  * never lands on an excluded record. Movement clamps at both ends

@@ -1,6 +1,6 @@
 /**
  * Exotic codec on a client-resident file via transient server transcode
- * (PLAN row 36, .agents/notes/requirements/music.md "Library residency").
+ * (PLAN row 36, .agents/requirements/music.md "Library residency").
  *
  * Pure decision + session engine shared by the panel, the server
  * procedure (auto-MCP) and tests. Bytes are uploaded transiently only

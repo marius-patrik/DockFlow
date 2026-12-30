@@ -11,7 +11,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * Image node with Word picture formatting (parity §3 Illustrations):
  * the `pictureFormat` attribute carries size/crop/corrections/border/
  * alt-text state; rendering derives from the pure engine so editor and
- * HTML export agree. Contract: .agents/notes/requirements/document-insert-pictures.md.
+ * HTML export agree. Contract: .agents/requirements/document-insert-pictures.md.
  */
 export const PictureImage = Image.extend({
   addAttributes() {

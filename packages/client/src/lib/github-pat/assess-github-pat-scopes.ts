@@ -1,6 +1,6 @@
 /**
  * Scope check for a pasted personal access token (PLAN row 57,
- * .agents/notes/requirements/github.md §1). GitHub has no user-token
+ * .agents/requirements/github.md §1). GitHub has no user-token
  * API to list/create/revoke PATs, but the identity response does
  * report what a classic token carries (`x-oauth-scopes` header), so
  * connecting an under-scoped classic PAT is refused up front with

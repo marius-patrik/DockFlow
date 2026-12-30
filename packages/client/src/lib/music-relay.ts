@@ -1,6 +1,6 @@
 /**
  * Pure owner-device relay logic for music library residency (PLAN 36,
- * .agents/notes/requirements/music.md "Owner-device relay: other
+ * .agents/requirements/music.md "Owner-device relay: other
  * devices stream from the owning client while it is online (consent,
  * caps)"): eligibility planning with owner consent and bandwidth /
  * concurrency / period caps, plus the relay session state machine

@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
- * Lyrics depth (slice 40, .agents/notes/plans/music-lyrics-depth.md).
+ * Lyrics depth (slice 40, .agents/plans/music-lyrics-depth.md).
  * All auto-projected as MCP tools.
  */
 

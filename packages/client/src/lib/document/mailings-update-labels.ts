@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — Update Labels
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  *
  * Word's label main document is a grid whose first cell holds the
  * address block / merge fields and whose remaining cells hold a

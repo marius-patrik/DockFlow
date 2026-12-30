@@ -22,7 +22,7 @@ import { normalizeIndexMark } from './references';
  * explicitly: levels past main/sub collapse into `sub` joined by `:`,
  * the `\r` bookmark name degrades to the boolean `pageRange`, and
  * `\b`/`\i`/`\f`/`\y` have no mark attribute. Contract:
- * .agents/notes/requirements/document-references.md.
+ * .agents/requirements/document-references.md.
  */
 
 export interface XeField {

@@ -28,7 +28,7 @@ import { parseGithubRemote, pullRequestPrefill } from '@/lib/github-remote';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
- * Source Control GitHub section (.agents/notes/plans/context-bus.md §5): current
+ * Source Control GitHub section (.agents/plans/context-bus.md §5): current
  * branch card with PR state/checks/review decision, create-PR dialog
  * (base picker, commit prefill, draft, labels/reviewers, push-first),
  * draft-with-agent through the context bus, and send-failing-checks.

@@ -14,9 +14,9 @@ const scripts = path.resolve(import.meta.dir, '../../scripts');
 
 describe('landing conflict resolution: 3-way, union only for named append-only files', () => {
   test('append-only allowlist is exactly the requests log and whats-new parts', () => {
-    expect(isAppendOnlyPath('.agents/notes/requests/2026-12-29.md')).toBe(true);
+    expect(isAppendOnlyPath('.agents/requests/2026-12-29.md')).toBe(true);
     expect(isAppendOnlyPath('packages/client/src/lib/help/whats-new/part-01.ts')).toBe(true);
-    expect(isAppendOnlyPath('.agents/notes/requests/README.md')).toBe(false);
+    expect(isAppendOnlyPath('.agents/requests/README.md')).toBe(false);
     expect(isAppendOnlyPath('packages/client/src/lib/help/whats-new.ts')).toBe(false);
     expect(isAppendOnlyPath('docs/CHANGELOG.md')).toBe(false);
     expect(isAppendOnlyPath('settings.yaml')).toBe(false);
@@ -48,7 +48,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
   test('requests log union keeps both appended entries', () => {
     const base = '# 2026-12-29\n\n## 00:00 CET\n\n> first\n';
     const result = resolveConflict(
-      '.agents/notes/requests/2026-12-29.md',
+      '.agents/requests/2026-12-29.md',
       base,
       `${base}\n## 01:00 CET\n\n> ours\n`,
       `${base}\n## 02:00 CET\n\n> theirs\n`,
@@ -65,7 +65,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
   test('append-only union refuses a side that edited existing lines', () => {
     const base = '# 2026-12-29\n\n> first\n';
     const result = resolveConflict(
-      '.agents/notes/requests/2026-12-29.md',
+      '.agents/requests/2026-12-29.md',
       base,
       '# 2026-12-29\n\n> rewritten\n\n> ours\n',
       `${base}\n> theirs\n`,
@@ -73,7 +73,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
     expect(result).toEqual({
       kind: 'conflict',
       reason:
-        '.agents/notes/requests/2026-12-29.md is append-only, but a side edited or deleted existing lines; union refused',
+        '.agents/requests/2026-12-29.md is append-only, but a side edited or deleted existing lines; union refused',
     });
   });
 
@@ -179,7 +179,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
 
   test('add/add requests log unions both entries; add/add code stays a conflict', () => {
     const log = resolveConflict(
-      '.agents/notes/requests/2026-12-29.md',
+      '.agents/requests/2026-12-29.md',
       '',
       '# 2026-12-29\n\n> ours\n',
       '# 2026-12-29\n\n> theirs\n',
@@ -229,7 +229,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
       '- [ ] Cursor (keyset) pagination — mechanism landed; `music.list` pages; remaining list APIs remain',
       '- [x] Other box — verified',
     );
-    const result = resolveConflict('.agents/notes/requirements/database.md', base, ours, theirs);
+    const result = resolveConflict('.agents/requirements/database.md', base, ours, theirs);
     expect(result.kind).toBe('resolved');
     if (result.kind !== 'resolved') return;
     expect(result.via).toBe('database checklist semantic merge');
@@ -245,12 +245,12 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
       '**Counts (measured 2026-12-30): 2 checked / 1 open / 3 total.**',
     );
     expect(result.text).toContain('Per section (checked/open): §1 1/0 · §2 1/1. Prose tail.');
-    expect(isRuleResolvedConflictPath('.agents/notes/requirements/database.md')).toBe(true);
+    expect(isRuleResolvedConflictPath('.agents/requirements/database.md')).toBe(true);
     expect(isRuleResolvedConflictPath('packages/server/src/sheet.ts')).toBe(false);
   });
 
   test('database checklist holds only true same-box disagreements', () => {
-    const file = '.agents/notes/requirements/database.md';
+    const file = '.agents/requirements/database.md';
     const base = '## 1. S\n\n- [ ] Box — base evidence; remains: alpha\n';
     // Opposite verdicts: one side checks it, the other keeps it
     // open with new evidence.
@@ -441,7 +441,7 @@ describe('land-all / merge-queue in real git repos', () => {
   repoTest('append-only requests entries from both sides land together', () => {
     const repo = makeRepo();
     try {
-      const file = '.agents/notes/requests/2026-12-29.md';
+      const file = '.agents/requests/2026-12-29.md';
       repo.write(file, '# 2026-12-29\n\n## 00:00 CET\n\n> first\n');
       repo.commit('requests log');
       repo.git('push', 'origin', 'dev');

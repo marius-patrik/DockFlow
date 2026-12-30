@@ -1,5 +1,5 @@
 /**
- * Video slice 19 (.agents/notes/plans/video-sout-watch.md): pure stream-output
+ * Video slice 19 (.agents/plans/video-sout-watch.md): pure stream-output
  * + watch-together engine — destination parsing/multicast, TTL URL
  * options, SDP + RFC 2974 SAP packets, ffmpeg tee duplicate-output
  * grammar, watch-room state machine with drift correction, and

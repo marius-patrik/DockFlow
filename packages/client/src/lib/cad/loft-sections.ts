@@ -1,6 +1,6 @@
 /**
  * Loft section generation (Fusion parity §4, PLAN 36,
- * .agents/notes/requirements/fusion360.md "Loft: multiple profiles,
+ * .agents/requirements/fusion360.md "Loft: multiple profiles,
  * guide rails, centreline", "Loft: tangent/smooth condition at
  * start/end profiles", "Loft: closed loft (wrap-around), ruled vs
  * smooth surface"). Pure: given profile polylines (already resolved

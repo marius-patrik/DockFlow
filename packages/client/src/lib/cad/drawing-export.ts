@@ -5,7 +5,7 @@ import type { DrawingPrimitive, GeneratedDrawing, RenderedDrawingSheet } from '.
  * DXF (R12 entities: LINE/LWPOLYLINE/CIRCLE/TEXT on named layers),
  * and multi-page vector PDF (hand-written, Helvetica text) from the
  * generated primitive list. DWG binary writing stays on the
- * translator path (.agents/notes/plans/fusion360-editor.md) — DXF is the
+ * translator path (.agents/plans/fusion360-editor.md) — DXF is the
  * interchange export, stated in the parity notes.
  */
 

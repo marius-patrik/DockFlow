@@ -13,7 +13,7 @@ import {
  * text node carrying the formatted citation, so later style/source
  * edits no longer rewrite it. Pure engine over the Tiptap JSON
  * document; the input document is never mutated.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  *
  * Selection: `sourceIds` and/or `occurrences` (0-based, in document
  * order) restrict which citations convert; when both are given a

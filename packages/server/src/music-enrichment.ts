@@ -26,7 +26,7 @@ import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
- * Music slice 16: artist/album enrichment (.agents/notes/plans/music-app.md).
+ * Music slice 16: artist/album enrichment (.agents/plans/music-app.md).
  * Artist pages (bio + image via Wikidata/Wikipedia, discography
  * completeness and missing albums vs MusicBrainz release groups,
  * related artists from MusicBrainz relations plus the local similar

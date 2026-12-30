@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — docx merge-field round-trip engine
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  *
  * Pure, junk-tolerant conversion between Dockflow merge templates
  * («Field» / {{Field}} / «AddressBlock» / «GreetingLine») and the Word

@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dir, '../../..');
 
 /** Markdown link targets of the requirements index, parsed. */
 function indexLinks(): string[] {
-  const index = readFileSync(path.join(root, '.agents/notes/requirements/README.md'), 'utf8');
+  const index = readFileSync(path.join(root, '.agents/requirements/README.md'), 'utf8');
   return [...index.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1] ?? '');
 }
 
@@ -17,7 +17,7 @@ describe('implemented-surface requirements', () => {
     const missing = PANEL_IDS.filter(
       (panelId) =>
         !indexed.has(panelId) ||
-        !existsSync(path.join(root, '.agents/notes/requirements', `${panelId}.md`)),
+        !existsSync(path.join(root, '.agents/requirements', `${panelId}.md`)),
     );
     expect(missing).toEqual([]);
   });
@@ -38,7 +38,7 @@ describe('implemented-surface requirements', () => {
     ]) {
       if (
         !indexed.has(name) ||
-        !existsSync(path.join(root, '.agents/notes/requirements', `${name}.md`))
+        !existsSync(path.join(root, '.agents/requirements', `${name}.md`))
       )
         missing.push(name);
     }
@@ -46,7 +46,7 @@ describe('implemented-surface requirements', () => {
   });
 
   test('decisions and requirements indexes resolve', () => {
-    expect(existsSync(path.join(root, '.agents/notes/decisions/README.md'))).toBe(true);
-    expect(existsSync(path.join(root, '.agents/notes/requirements/README.md'))).toBe(true);
+    expect(existsSync(path.join(root, '.agents/decisions/README.md'))).toBe(true);
+    expect(existsSync(path.join(root, '.agents/requirements/README.md'))).toBe(true);
   });
 });

@@ -17,7 +17,7 @@ import type {
 } from './sheet-model';
 
 /**
- * Home Styles cell-style engine (.agents/notes/requirements/sheet-cell-styles.md).
+ * Home Styles cell-style engine (.agents/requirements/sheet-cell-styles.md).
  * Pure over SheetWorkbook; procedures run it server-side. One engine
  * serves both call shapes that grew up around it: the named-style
  * catalogue with assignment counts (`cellStyleCatalogue`, merge

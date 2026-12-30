@@ -2,7 +2,7 @@ import { githubWebOrigin } from './github-enterprise';
 
 /**
  * Web-only GitHub account access pages (PLAN 55 sessions/account
- * series; .agents/notes/requirements/github.md §1).
+ * series; .agents/requirements/github.md §1).
  *
  * Sessions and the security log already have URL builders in
  * github-enterprise.ts. These are the remaining account-access

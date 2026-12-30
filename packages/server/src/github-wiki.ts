@@ -1,6 +1,6 @@
 /**
  * GitHub wiki procedures (Repository parity slice 22,
- * .agents/notes/requirements/github.md §14). GitHub has no wiki API: the wiki is a
+ * .agents/requirements/github.md §14). GitHub has no wiki API: the wiki is a
  * git repository at https://github.com/<owner>/<repo>.wiki.git.
  * The server keeps a per-account clone under data/github-wiki/,
  * fetches + hard-resets before every read/write (the clone is a

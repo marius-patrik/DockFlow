@@ -252,7 +252,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
 
 /** Dynamic panel sources, keyed by the id pattern that selects them.
  * Legacy Code/PDF panels (saved layouts) restore as the unified Document
- * app in code mode (see .agents/notes/requirements/document-code-merge.md). */
+ * app in code mode (see .agents/requirements/document-code-merge.md). */
 const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),

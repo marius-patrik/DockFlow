@@ -3,7 +3,7 @@ import { githubPatCreateUrl } from './github-pat-create-url';
 
 /**
  * Personal access tokens parity (PLAN row 57,
- * .agents/notes/requirements/github.md §1): GitHub exposes no
+ * .agents/requirements/github.md §1): GitHub exposes no
  * user-token API to list, create or revoke a user's PATs — neither
  * REST nor GraphQL offers it for classic or fine-grained tokens, on
  * github.com or GHES. This is the honest refusal state instead of a

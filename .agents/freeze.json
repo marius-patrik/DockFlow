@@ -1,6 +1,0 @@
-{
-  "active": true,
-  "allowedPrNumbers": [],
-  "heldPrNumbers": [],
-  "reason": "Freeze until TODO zero: fixes/completion of what is already implemented land; new implementation stays in BACKLOG. Automation arms/lands only batch + fix/process/client PRs; feature constituents stay held. Lift by setting active to false in a reviewed change once TODO is zero and the maintainer has tested the client."
-}

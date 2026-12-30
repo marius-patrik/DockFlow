@@ -1,6 +1,6 @@
 /**
  * Theme-var "where used" index (styling §X,
- * .agents/notes/requirements/styling-structured-editors.md): scans packages/client/src/ for
+ * .agents/requirements/styling-structured-editors.md): scans packages/client/src/ for
  * `var(--name)` consumptions of registered theme variables and writes
  * the generated index the theme editor reads
  * (`packages/client/src/lib/theme-var-usage-data.ts`). Vendor dirs, the registry and

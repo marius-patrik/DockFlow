@@ -111,7 +111,7 @@ function PrintSelect({
  * markup/hidden/background/update options, paper sources, booklet,
  * and a Backstage-style preview (page navigation, zoom, margins
  * ruler) driven by the printing engine plan. Contract:
- * .agents/notes/requirements/document-printing.md.
+ * .agents/requirements/document-printing.md.
  */
 export function DocumentPrintBar({
   editor,

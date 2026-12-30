@@ -7,7 +7,7 @@ import {
 
 /**
  * Sessions / security-log handoff (PLAN row 58,
- * .agents/notes/requirements/github.md §1).
+ * .agents/requirements/github.md §1).
  *
  * GitHub exposes no user-token API to list or revoke signed-in
  * sessions, or to read the account security log, so Dockflow never

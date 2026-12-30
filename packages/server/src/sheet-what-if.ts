@@ -9,7 +9,7 @@ import { type CellValue, SheetCalculator, withComputedValues } from './sheet-cal
 
 /**
  * Data > What-If Analysis, Consolidate and Flash Fill (slice 20,
- * .agents/notes/requirements/sheet-what-if.md). All processing server-side; the client
+ * .agents/requirements/sheet-what-if.md). All processing server-side; the client
  * renders inputs and the returned workbook/stats.
  */
 

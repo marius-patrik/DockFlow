@@ -7,7 +7,7 @@ import type { GlyphPoint } from './svg-glyph-contours';
  * tables stored uncompressed (valid WOFF; icon fonts are tiny).
  * Deterministic: same glyphs in, same bytes out. Glyph 0 is the
  * empty .notdef; caller glyphs map from their codepoints.
- * Contract: .agents/notes/plans/vscode-format-extended.md §2
+ * Contract: .agents/plans/vscode-format-extended.md §2
  */
 export interface WoffGlyph {
   codepoint: number;

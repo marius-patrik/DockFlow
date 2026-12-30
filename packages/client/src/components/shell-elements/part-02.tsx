@@ -92,7 +92,7 @@ export function EditLayoutButtonElement({ region }: ShellElementProps) {
   );
 }
 
-/** App version readout (.agents/notes/plans/app-version-display.md): Dockflow
+/** App version readout (.agents/plans/app-version-display.md): Dockflow
  *  title bar + VS Code status bar by default (layer data), format from
  *  general.appVersionFormat, click opens Settings where the version
  *  always shows. */

@@ -13,7 +13,7 @@ export async function importRawImage(
     meta = await sharp(buffer).metadata();
   } catch {
     throw new Error(
-      `Cannot decode ${name}: proprietary RAW demosaicing needs a RAW decoder dependency decision (.agents/notes/plans/photoshop-editor.md D-decisions); DNG/TIFF-based RAW opens today`,
+      `Cannot decode ${name}: proprietary RAW demosaicing needs a RAW decoder dependency decision (.agents/plans/photoshop-editor.md D-decisions); DNG/TIFF-based RAW opens today`,
     );
   }
   if (!meta.width || !meta.height) throw new Error(`Cannot decode ${name}: no image dimensions`);

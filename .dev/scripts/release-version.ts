@@ -1,13 +1,13 @@
 /**
  * Release version: the one Dockflow scheme
- * (.agents/notes/plans/commit-count-versioning.md) — semver parts sum
+ * (.agents/plans/commit-count-versioning.md) — semver parts sum
  * to the total commit count, only adding, never resetting (commit
  * 6347 can be `3.6340.4`); major increments on `main` promotion, dev
  * merges choose minor or patch by PR tag. The base version in the
  * root package.json carries the chosen major/minor. Tag/human form
  * stays `v<count>`: it names the same count the version's parts sum
  * to, and release asset URLs already carry it.
- * Contract: .agents/notes/requirements/release-assets.md.
+ * Contract: .agents/requirements/release-assets.md.
  *
  * Usage:
  *   bun .dev/scripts/release-version.ts             print count/version/tag/sha

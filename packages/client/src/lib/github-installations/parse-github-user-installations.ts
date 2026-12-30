@@ -1,6 +1,6 @@
 /**
  * Pure, fail-closed parser for `GET /user/installations`
- * (.agents/notes/requirements/github.md §1, account/session surface).
+ * (.agents/requirements/github.md §1, account/session surface).
  *
  * The endpoint lists the GitHub Apps installed for the authenticated
  * user, with the account each installation targets, whether it covers

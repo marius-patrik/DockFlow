@@ -1,5 +1,5 @@
 /**
- * VS Code settings batch 5 (.agents/notes/plans/vscode-settings-batch5.md):
+ * VS Code settings batch 5 (.agents/plans/vscode-settings-batch5.md):
  * parent-folder repo discovery, debug toolbar/open behaviour,
  * workspace trust, remote port forwarding, inline agent, simple file
  * dialog. Pure resolvers; junk resolves to the stock default, never
