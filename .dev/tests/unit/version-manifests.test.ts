@@ -3,13 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { commitCountFromVersion } from '../../../packages/client/src/lib/help/commit-count-from-version';
-import { releaseVersionFromCommitCount } from '../../scripts/release-version';
-import {
-  checkVersionManifests,
-  manifestVersions,
-  stampVersionManifests,
-  versionManifests,
-} from '../../scripts/version-manifests';
+import { checkVersionManifests } from '../../scripts/check-version-manifests';
+import { manifestVersions } from '../../scripts/manifest-versions';
+import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
+import { stampVersionManifests } from '../../scripts/stamp-version-manifests';
+import { versionManifests } from '../../scripts/version-manifests';
 
 const repoRoot = path.resolve(import.meta.dir, '../../..');
 

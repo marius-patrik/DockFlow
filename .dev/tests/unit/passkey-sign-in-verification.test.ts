@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { passkeySignInVerification } from '../../../packages/server/src/passkey-sign-in-verification';
 import { resolvePasskeyConfig } from '../../../packages/server/src/resolve-passkey-config';
-import { configFromProviders, parseAuthProviders } from '../../scripts/passkey-verify';
+import { configFromProviders } from '../../scripts/config-from-providers';
+import { parseAuthProviders } from '../../scripts/parse-auth-providers';
 
 // The desktop deployment shape from the PLAN passkey rows: loopback server,
 // one Tailscale Serve https origin trusted, config derived from it.

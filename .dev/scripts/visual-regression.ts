@@ -33,7 +33,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
-import { seedCoachMarksSeen } from './coach-mark-seed';
+import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
 export interface PngImage {
   width: number;

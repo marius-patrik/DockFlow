@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { classifyThemeVar } from '../../../packages/client/src/lib/theme-var-editor/classify-theme-var';
 import { createDefaultShadowLayer } from '../../../packages/client/src/lib/theme-var-editor/create-default-shadow-layer';
 import { parseEasing } from '../../../packages/client/src/lib/theme-var-editor/parse-easing';
@@ -17,7 +18,7 @@ import { serializeLengthExpression } from '../../../packages/client/src/lib/them
 import { serializeShadow } from '../../../packages/client/src/lib/theme-var-editor/serialize-shadow';
 import { THEME_VAR_USAGE } from '../../../packages/client/src/lib/theme-var-usage-data';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
-import { buildThemeVarUsage } from '../../scripts/theme-var-usage';
+import { buildThemeVarUsage } from '../../scripts/build-theme-var-usage';
 
 describe('classifyThemeVar', () => {
   test('every text/font/shadow var gets a structured kind', () => {

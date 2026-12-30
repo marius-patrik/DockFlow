@@ -24,7 +24,8 @@
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseLoadThresholds, waitForLoad } from './load-aware';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { waitForLoad } from './wait-for-load';
 
 const root = path.resolve(import.meta.dir, '../..');
 

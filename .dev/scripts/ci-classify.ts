@@ -8,7 +8,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { stripStringsAndComments } from './flaky-quarantine';
+import { stripStringsAndComments } from './strip-strings-and-comments';
 
 export type FailureClass =
   'product-regression' | 'test-bug' | 'flaky' | 'infra' | 'external' | 'unknown';

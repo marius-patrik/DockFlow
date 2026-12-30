@@ -33,7 +33,7 @@
  * tip was held or landing failed.
  */
 import { existsSync } from 'node:fs';
-import { freezeAllowsBranch, loadClientFreeze } from './client-freeze';
+import { freezeAllowsBranch } from './freeze-allows-branch';
 import {
   acquireIntegrationLock,
   batchPreflightGate,
@@ -44,6 +44,7 @@ import {
   landingRoot,
   prLandingRefusal,
 } from './landing-merge';
+import { loadClientFreeze } from './load-client-freeze';
 
 const root = landingRoot();
 const remote = landingRemote();

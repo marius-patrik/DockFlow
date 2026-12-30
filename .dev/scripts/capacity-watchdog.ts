@@ -23,7 +23,9 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
+import { evaluateLoad } from './evaluate-load';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { readLoadSample } from './read-load-sample';
 
 export interface TodoRow {
   number: number;
