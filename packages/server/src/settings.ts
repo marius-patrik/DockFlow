@@ -8,6 +8,7 @@ import {
   parseLaunchFile,
   resolveLaunch,
 } from '@dockflow/client/lib/debug-launch';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import {
   clearIgnoredExtensionUpdate,
@@ -292,5 +293,14 @@ export const settingsRouter = t.router({
         customizations: z.record(z.string().max(300), z.unknown()).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionColors(input)),
+    .mutation(({ input }) =>
+      planExtensionColors(
+        omitUndefined({
+          extensions: input.extensions?.map((extension) => omitUndefined(extension)),
+          kind: input.kind,
+          themeName: input.themeName,
+          customizations: input.customizations,
+        }),
+      ),
+    ),
 });

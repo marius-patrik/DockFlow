@@ -12,6 +12,7 @@
  * headers, error/formula cells, dropped binary columns and caps
  * all surface in `issues`.
  */
+import { omitUndefined } from '../omit-undefined';
 import { normalizeRecipientTable, parseRecipientText, type RecipientTable } from './mailings';
 import {
   classifyExistingList,
@@ -156,7 +157,11 @@ function tableFromRows(fields: string[], rows: string[][], issues: string[]): Re
  */
 export function recipientTableFromGrid(
   grid: unknown,
-  options: { headerRow?: boolean; format?: ExistingListFormat; sourceName?: string } = {},
+  options: {
+    headerRow?: boolean | undefined;
+    format?: ExistingListFormat | undefined;
+    sourceName?: string | undefined;
+  } = {},
 ): SourceConversion {
   const format = options.format ?? 'excel';
   const sourceName = options.sourceName ?? null;
@@ -262,17 +267,17 @@ function selectPart(
  */
 export function recipientTableFromWorkbook(
   workbook: unknown,
-  options: { sheet?: string | number; headerRow?: boolean } = {},
+  options: { sheet?: string | number | undefined; headerRow?: boolean | undefined } = {},
 ): SourceConversion {
   const parts = namedParts(workbook, ['sheets', 'worksheets']);
   if (parts.length === 0 && Array.isArray(workbook))
-    return recipientTableFromGrid(workbook, { headerRow: options.headerRow });
+    return recipientTableFromGrid(workbook, omitUndefined({ headerRow: options.headerRow }));
   const { part, issues } = selectPart(parts, options.sheet, 'sheet');
   if (!part) return { table: null, format: 'excel', sourceName: null, issues };
-  const converted = recipientTableFromGrid(part.rows, {
-    headerRow: options.headerRow,
-    sourceName: part.name,
-  });
+  const converted = recipientTableFromGrid(
+    part.rows,
+    omitUndefined({ headerRow: options.headerRow, sourceName: part.name }),
+  );
   return { ...converted, issues: dedupe([...issues, ...converted.issues]) };
 }
 
@@ -286,7 +291,7 @@ const DROPPED_ACCESS_TYPES = new Set(['attachment', 'ole', 'binary', 'image']);
  */
 export function recipientTableFromAccess(
   database: unknown,
-  options: { table?: string | number } = {},
+  options: { table?: string | number | undefined } = {},
 ): SourceConversion {
   let parts = namedParts(database, ['tables', 'queries', 'views']);
   if (parts.length === 0 && isRecord(database) && Array.isArray(database.rows))
@@ -496,10 +501,10 @@ export function outlookContactsToRecipientTable(contacts: unknown): SourceConver
 }
 
 export interface ExistingListSourceInput {
-  fileName?: string;
-  format?: ExistingListFormat;
+  fileName?: string | undefined;
+  format?: ExistingListFormat | undefined;
   /** CSV/TSV text. */
-  text?: string;
+  text?: string | undefined;
   /** Decoded Excel workbook payload. */
   workbook?: unknown;
   /** Decoded Access database payload. */
@@ -508,9 +513,9 @@ export interface ExistingListSourceInput {
   payload?: unknown;
   /** Outlook/Graph contacts. */
   contacts?: unknown;
-  sheet?: string | number;
-  table?: string | number;
-  headerRow?: boolean;
+  sheet?: string | number | undefined;
+  table?: string | number | undefined;
+  headerRow?: boolean | undefined;
 }
 
 /**
@@ -542,14 +547,14 @@ export function convertExistingListSource(input: ExistingListSourceInput): Sourc
     case 'excel':
       return input.workbook === undefined
         ? { table: null, format, sourceName: null, issues: ['binary-not-decoded:excel'] }
-        : recipientTableFromWorkbook(input.workbook, {
-            sheet: input.sheet,
-            headerRow: input.headerRow,
-          });
+        : recipientTableFromWorkbook(
+            input.workbook,
+            omitUndefined({ sheet: input.sheet, headerRow: input.headerRow }),
+          );
     case 'access':
       return input.database === undefined
         ? { table: null, format, sourceName: null, issues: ['binary-not-decoded:access'] }
-        : recipientTableFromAccess(input.database, { table: input.table });
+        : recipientTableFromAccess(input.database, omitUndefined({ table: input.table }));
     case 'outlook-contacts':
       return outlookContactsToRecipientTable(input.contacts ?? input.payload);
     case 'server':

@@ -25,7 +25,7 @@ function keymap(path: string): KeymapDoc['settings'] {
 }
 
 /** VS Code defaults for the next29 editor long tail. */
-const EXPECTED: Record<string, string> = {
+const EXPECTED = {
   'editor.action.nextMatchFindAction': 'f3',
   'editor.action.previousMatchFindAction': 'shift+f3',
   'editor.action.nextSelectionMatchFindAction': 'mod+f3',
@@ -40,7 +40,7 @@ const EXPECTED: Record<string, string> = {
   scrollLineDown: 'mod+arrowdown',
   scrollPageUp: 'alt+pageup',
   scrollPageDown: 'alt+pagedown',
-};
+} as const;
 
 /** Shared keys keep their shell meaning off-editor. */
 const WHEN_CLAUSES: Record<string, string> = {

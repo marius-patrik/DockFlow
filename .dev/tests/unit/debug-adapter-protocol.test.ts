@@ -23,7 +23,7 @@ describe('encodeDapMessage', () => {
     const frame = new TextDecoder().decode(
       encodeDapMessage({ seq: 1, type: 'event', event: 'output', body: { output: 'čau ☃' } }),
     );
-    const [header, body] = frame.split('\r\n\r\n');
+    const [header = '', body = ''] = frame.split('\r\n\r\n');
     const declared = Number(/Content-Length: (\d+)/.exec(header)?.[1]);
     expect(declared).toBe(new TextEncoder().encode(body).length);
     expect(declared).toBeGreaterThan(body.length);

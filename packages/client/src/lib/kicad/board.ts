@@ -12,6 +12,7 @@ export type {
   BoardGraphicKind,
   BoardGroup,
   BoardLayer,
+  BoardNet,
   DimensionPayload,
   DrcMarker,
   FootprintInstance,

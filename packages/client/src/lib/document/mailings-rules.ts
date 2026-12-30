@@ -31,6 +31,8 @@
  * Unknown fields/bookmarks and malformed rules are named issues,
  * never silent blanks. Pure: prompt UI and ribbon wiring remain.
  */
+
+import { omitUndefined } from '../omit-undefined';
 import {
   addressBlock,
   greetingLine,
@@ -232,18 +234,23 @@ export function parseMailingRule(body: string): ParsedRule {
       if (!parts[0]) return { kind: 'unknown', raw };
       const once = parts.some((p) => fold(p) === 'once');
       const args = parts.filter((p) => fold(p) !== 'once');
-      return {
-        kind: 'ask',
+      return omitUndefined({
+        kind: 'ask' as const,
         raw,
-        bookmark: args[0],
+        ...(args[0] !== undefined ? { bookmark: args[0] } : {}),
         prompt: args[1] ?? '',
-        defaultValue: args[2],
+        ...(args[2] !== undefined ? { defaultValue: args[2] } : {}),
         once,
-      };
+      });
     }
     case 'fillin': {
       const parts = tokenize(rest);
-      return { kind: 'fill-in', raw, prompt: parts[0] ?? '', defaultValue: parts[1] };
+      return {
+        kind: 'fill-in',
+        raw,
+        prompt: parts[0] ?? '',
+        ...(parts[1] !== undefined ? { defaultValue: parts[1] } : {}),
+      };
     }
     case 'set': {
       const parts = tokenize(rest);
@@ -276,10 +283,12 @@ export function parseMailingRule(body: string): ParsedRule {
     }
     case 'addressblock':
     case 'greetingline':
-      return { kind: 'field', raw, field: head[1] };
+      return { kind: 'field', raw, ...(head[1] !== undefined ? { field: head[1] } : {}) };
     default:
       // A bare name is a merge field; anything else is malformed.
-      return rest ? { kind: 'unknown', raw } : { kind: 'field', raw, field: head[1] };
+      return rest
+        ? { kind: 'unknown', raw }
+        : { kind: 'field', raw, ...(head[1] !== undefined ? { field: head[1] } : {}) };
   }
 }
 
@@ -392,10 +401,17 @@ function resolveAnswer(
       ? state.answers(prompt, bookmark)
       : ((bookmark ? state.answers?.[bookmark] : undefined) ?? state.answers?.[prompt]);
   const answer = supplied ?? defaultValue ?? '';
-  const source =
+  const source: PromptEvent['source'] =
     supplied !== undefined ? 'answer' : defaultValue !== undefined ? 'default' : 'missing';
   if (source === 'missing') issue(state, 'missing-answer', prompt || bookmark || kind);
-  state.prompts.push({ kind, bookmark, prompt, answer, source, index: currentIndex(state) });
+  state.prompts.push({
+    kind,
+    ...(bookmark !== undefined ? { bookmark } : {}),
+    prompt,
+    answer,
+    source,
+    index: currentIndex(state),
+  });
   return answer;
 }
 
