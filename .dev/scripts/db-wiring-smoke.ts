@@ -23,6 +23,8 @@ import {
   agentMessages,
   auditEvents,
   blobs,
+  browserDownloads,
+  browserHistory,
   clipboardItems,
   conversations,
   diagrams,
@@ -51,6 +53,8 @@ import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
+import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
@@ -2248,6 +2252,88 @@ try {
       ? snapshot.pgStatStatements && snapshot.topStatements.length > 0
       : snapshot.alerts.includes('pg_stat_statements not enabled (shared_preload_libraries)'),
     preload.rows[0]?.setting,
+  );
+  // --- Browser keyset pagination (database.md §22) -------------------
+  // history (last_visited_at, id) and downloads (created_at, id),
+  // desc, limit+1 probe: walking pages covers every row once in
+  // stable order (equal timestamps tie-break on id), an exact
+  // page-size result and a cursor at the end both close with a
+  // null nextCursor, and another user's rows never leak in.
+  const keysetBase = Date.parse('2026-12-30T00:00:00Z');
+  const historySeed = [0, 1, 2, 2, 3, 4, 4].map((hours, i) => ({
+    userId,
+    url: `https://keyset-${suffix}.invalid/${i}`,
+    title: `keyset ${i}`,
+    lastVisitedAt: new Date(keysetBase + hours * 3_600_000),
+  }));
+  const seededHistory = await db.insert(browserHistory).values(historySeed).returning();
+  await db.insert(browserHistory).values({
+    userId: otherId,
+    url: `https://keyset-other-${suffix}.invalid/`,
+    title: 'other',
+    lastVisitedAt: new Date(keysetBase + 9 * 3_600_000),
+  });
+  const expectedHistory = [...seededHistory]
+    .sort((a, b) => b.lastVisitedAt.getTime() - a.lastVisitedAt.getTime() || b.id - a.id)
+    .map((row) => row.id);
+  const walkedHistory: number[] = [];
+  let historyCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listBrowserHistory(db, userId, { cursor: historyCursor, limit: 3 });
+    walkedHistory.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    historyCursor = page.nextCursor;
+  }
+  check(
+    'browser history keyset walk: every row once, stable (last_visited_at,id) order',
+    JSON.stringify(walkedHistory) === JSON.stringify(expectedHistory),
+    walkedHistory.join(','),
+  );
+  const exactHistory = await listBrowserHistory(db, userId, { limit: seededHistory.length });
+  check(
+    'browser history exact page size closes with null nextCursor',
+    exactHistory.items.length === seededHistory.length && exactHistory.nextCursor === null,
+  );
+  const searchedHistory = await listBrowserHistory(db, userId, {
+    query: 'keyset 3',
+    limit: 3,
+  });
+  check(
+    'browser history search narrows before paging',
+    searchedHistory.items.length === 1 && searchedHistory.nextCursor === null,
+  );
+  const seededDownloads = await db
+    .insert(browserDownloads)
+    .values(
+      [0, 1, 1, 2].map((hours, i) => ({
+        userId,
+        url: `https://keyset-${suffix}.invalid/file-${i}`,
+        filename: `file-${i}.bin`,
+        path: `downloads/keyset-${suffix}-${i}.bin`,
+        status: 'complete',
+        createdAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  const expectedDownloads = [...seededDownloads]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id)
+    .map((row) => row.id);
+  const firstDownloads = await listBrowserDownloads(db, userId, { limit: 3 });
+  const secondDownloads = await listBrowserDownloads(db, userId, {
+    cursor: firstDownloads.nextCursor ?? undefined,
+    limit: 3,
+  });
+  check(
+    'browser downloads keyset pages: no overlap, no gap',
+    JSON.stringify([
+      ...firstDownloads.items.map((row) => row.id),
+      ...secondDownloads.items.map((row) => row.id),
+    ]) === JSON.stringify(expectedDownloads) && secondDownloads.nextCursor === null,
+  );
+  const emptyDownloads = await listBrowserDownloads(db, otherId, { limit: 3 });
+  check(
+    'browser downloads empty list returns empty items + null nextCursor',
+    emptyDownloads.items.length === 0 && emptyDownloads.nextCursor === null,
   );
 } finally {
   await db

@@ -84,7 +84,9 @@ export const browserDownloads = pgTable(
     completedAt: timestamp('completed_at', { withTimezone: true }),
   },
   (table) => [
-    index('browser_downloads_user_idx').on(table.userId, table.createdAt),
+    // Trailing id makes the (created_at, id) keyset page (§22)
+    // an index-ordered scan with the tie-break included.
+    index('browser_downloads_user_idx').on(table.userId, table.createdAt, table.id),
     check(
       'browser_downloads_size_bytes_nonneg',
       sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,

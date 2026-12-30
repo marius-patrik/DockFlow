@@ -5,10 +5,12 @@ import {
   browserSessions,
 } from '@dockflow/client/db/browser-schema';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
+import { and, desc, eq, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { downloadToWorkspace } from './download-to-workspace';
+import { BROWSER_DOWNLOADS_PAGE_MAX, listBrowserDownloads } from './list-browser-downloads';
+import { BROWSER_HISTORY_PAGE_MAX, listBrowserHistory } from './list-browser-history';
 
 const urlInput = z.string().min(1).max(8192);
 const tabInput = z.object({
@@ -28,46 +30,24 @@ function historyRow(row: typeof browserHistory.$inferSelect) {
 function bookmarkRow(row: typeof browserBookmarks.$inferSelect) {
   return { ...row, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
 }
-function downloadRow(row: typeof browserDownloads.$inferSelect) {
-  return {
-    ...row,
-    createdAt: row.createdAt.toISOString(),
-    completedAt: row.completedAt?.toISOString() ?? null,
-  };
-}
 
 export const browserRouter = t.router({
   history: t.router({
+    // Keyset pagination on (last_visited_at, id) desc (§22):
+    // returns { items, nextCursor }; pass nextCursor back as
+    // `cursor` for the next page. Auto-projects as MCP tool
+    // browser.history.list with the same shape.
     list: protectedProcedure
       .input(
         z
           .object({
             query: z.string().max(256).optional(),
-            limit: z.number().int().min(1).max(500).default(100),
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(BROWSER_HISTORY_PAGE_MAX).optional(),
           })
           .optional(),
       )
-      .query(async ({ ctx, input }) => {
-        const db = requireDb();
-        const query = input?.query?.trim();
-        const rows = await db
-          .select()
-          .from(browserHistory)
-          .where(
-            query
-              ? and(
-                  eq(browserHistory.userId, ctx.session.user.id),
-                  or(
-                    ilike(browserHistory.url, `%${query}%`),
-                    ilike(browserHistory.title, `%${query}%`),
-                  ),
-                )
-              : eq(browserHistory.userId, ctx.session.user.id),
-          )
-          .orderBy(desc(browserHistory.lastVisitedAt), desc(browserHistory.id))
-          .limit(input?.limit ?? 100);
-        return rows.map(historyRow);
-      }),
+      .query(({ ctx, input }) => listBrowserHistory(requireDb(), ctx.session.user.id, input ?? {})),
     add: protectedProcedure
       .input(
         z.object({
@@ -224,16 +204,20 @@ export const browserRouter = t.router({
   }),
 
   downloads: t.router({
-    list: protectedProcedure.query(async ({ ctx }) => {
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(browserDownloads)
-        .where(eq(browserDownloads.userId, ctx.session.user.id))
-        .orderBy(desc(browserDownloads.createdAt), desc(browserDownloads.id))
-        .limit(200);
-      return rows.map(downloadRow);
-    }),
+    // Keyset pagination on (created_at, id) desc (§22):
+    // returns { items, nextCursor } like history.list.
+    list: protectedProcedure
+      .input(
+        z
+          .object({
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(BROWSER_DOWNLOADS_PAGE_MAX).optional(),
+          })
+          .optional(),
+      )
+      .query(({ ctx, input }) =>
+        listBrowserDownloads(requireDb(), ctx.session.user.id, input ?? {}),
+      ),
     create: protectedProcedure
       .input(
         z.object({
