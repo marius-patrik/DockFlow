@@ -1,6 +1,7 @@
 import { registerSheetHost } from '@dockflow/plugin-sheet/components/sheet-host/register-sheet-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { fetchAllSheetPages } from '@/lib/fetch-all-sheet-pages';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 
@@ -116,7 +117,10 @@ registerSheetHost({
         insertSymbol: (input) => client.sheet.insertSymbol.mutate(input),
         inspect: (input) => client.sheet.inspect.mutate(input),
         keepSheetView: (input) => client.sheet.keepSheetView.mutate(input),
-        list: () => client.sheet.list.query(),
+        list: () =>
+          fetchAllSheetPages((cursor) =>
+            client.sheet.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
+          ),
         mergeCellStyles: (input) => client.sheet.mergeCellStyles.mutate(input),
         mergeCells: (input) => client.sheet.mergeCells.mutate(input),
         mergeNamedCellStyles: (input) => client.sheet.mergeNamedCellStyles.mutate(input),
