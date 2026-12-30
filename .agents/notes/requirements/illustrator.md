@@ -212,7 +212,7 @@ verification (ADR-0022).
 - [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions — slice 10 partial: options in Artboards panel + reference-point/constrain engine; modal dialog pending
 - [x] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside (slice 10; unit tests + illustrator-smoke)
 - [x] Move artboard with artwork / move artboard only toggle (slice 10; unit tests + illustrator-smoke)
-- [ ] Resize artboard by dragging handles with live dimension readout — slice 10 partial: move drag has live readout, size fields in panel; resize handles pending
+- [ ] Resize artboard by dragging handles with live dimension readout — slice 10 partial: move drag has live readout, size fields in panel; resize-handle engine (`artboard-resize.ts`: 8 handles/hit-test/cursors, anchored + Alt-centre + Shift-constrain + snap + min-size clamp, readout) + `illustrator.resizeArtboard` auto-MCP, unit tests; canvas overlay drag pending
 - [x] Duplicate artboard with Alt-drag including artwork copy (slice 10; unit tests + illustrator-smoke)
 - [x] Delete artboard with/without deleting contained artwork choice (slice 10; unit tests + illustrator-smoke)
 - [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards — slice 10 partial: rearrange grid by columns + spacing + move-artwork in panel; modal dialog pending
