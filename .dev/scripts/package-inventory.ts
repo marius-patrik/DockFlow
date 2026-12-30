@@ -309,6 +309,7 @@ const LIB_SEGMENTS = new Set([
   'profile-import',
   'profile-picker',
   'profile-preview',
+  'profile-sync',
   'profile-zip.ts',
   'progress',
   'prompt',
