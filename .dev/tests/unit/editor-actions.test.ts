@@ -47,10 +47,11 @@ describe('editor-action bus', () => {
       // Monaco ids: editor.action.* plus core command ids
       // (cursorLineEndSelect, lineBreakInsert) and actions.find.
       expect(
-    id.startsWith('editor.action.') ||
+        id.startsWith('editor.action.') ||
           id === 'actions.find' ||
           id === 'cursorLineEndSelect' ||
-          id === 'lineBreakInsert',).toBe(true);
+          id === 'lineBreakInsert',
+      ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');
