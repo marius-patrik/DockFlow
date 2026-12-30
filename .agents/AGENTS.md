@@ -293,7 +293,12 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   once) across parallel docs/static-tests/build/headless jobs (`--shard=…`,
   headless `--require-headless`, Postgres/API/dev-server/Chrome only there)
   plus named Typecheck/Lint/Format/Dead code jobs running the identical
-  package scripts; the `Verify` aggregator needs all of them. Full CI runs
+  package scripts. The smoke suite runs exactly once in CI inside the
+  app image (`smoke-container` job, root `Dockerfile`); the build shard
+  only builds (host smokes run in a full local verify). The `Verify`
+  aggregator (`.dev/scripts/verify-aggregator.ts`, unit-tested) needs
+  every shard, named job and `smoke-container`, so a container smoke
+  failure fails Verify. Full CI runs
   on `dev`/`main` push, `workflow_dispatch`, promotion PRs to `main` and
   batch PRs (`agent/land-*`/`agent/batch-*` heads); per-slice PRs skip every
   job — local preflight + targeted tests prove the slice, the `dev` push
