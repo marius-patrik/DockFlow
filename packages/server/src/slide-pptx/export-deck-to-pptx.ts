@@ -15,6 +15,7 @@ import PptxGenJS from 'pptxgenjs';
 import { escapeXml } from './escape-xml';
 import { hexColor } from './hex-color';
 import { isSolidColor } from './is-solid-color';
+import { applyMasterTextStyles } from './master-text-styles-xml';
 import { SHAPE_NAMES } from './shape-names';
 import { timingXml } from './timing-xml';
 import { transitionXml } from './transition-xml';
@@ -446,8 +447,11 @@ export async function exportDeckToPptx(
     shape.shapeBevel ||
     shape.shapeRotation3d !== 0 ||
     shape.shapeRotation3dY !== 0;
+  const activeMaster =
+    deck.masters.find((master) => master.id === deck.activeMasterId) ?? deck.masters[0];
   const needsInjection =
     coreProps.length > 0 ||
+    activeMaster !== undefined ||
     deck.slides.some(
       (slide) =>
         transitionXml(slide.transition) !== '' ||
@@ -463,6 +467,17 @@ export async function exportDeckToPptx(
     );
   if (!needsInjection) return out;
   const zip = await JSZip.loadAsync(out);
+  if (activeMaster) {
+    // Master title/body level styles incl. bullet/numbering (§12): the
+    // generated master part carries pptxgenjs defaults until rewritten.
+    const masterFile = zip.file('ppt/slideMasters/slideMaster1.xml');
+    if (masterFile) {
+      zip.file(
+        'ppt/slideMasters/slideMaster1.xml',
+        applyMasterTextStyles(await masterFile.async('string'), activeMaster),
+      );
+    }
+  }
   if (coreProps.length > 0) {
     const coreFile = zip.file('docProps/core.xml');
     if (coreFile) {

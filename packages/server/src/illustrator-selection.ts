@@ -8,8 +8,11 @@ import {
   selectionOverlay,
   snappedMoveDelta,
   toggleAnchorRefs,
-} from '@dockflow/client/lib/illustrator/direct-selection';
-import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/direct-selection';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applySavedSelection,
   copyNodes,
@@ -37,7 +40,7 @@ import {
   selectSame,
   showAll,
   unlockAll,
-} from '@dockflow/client/lib/illustrator/selection';
+} from '@dockflow/plugin-vector/functions/illustrator/selection';
 import {
   applyTransformSpec,
   boundingBoxHandles,
@@ -48,8 +51,8 @@ import {
   setSelectionTransform,
   smartSnap,
   zoomToSelection,
-} from '@dockflow/client/lib/illustrator/selection-transform';
-import { boundsOf } from '@dockflow/client/lib/illustrator/structure';
+} from '@dockflow/plugin-vector/functions/illustrator/selection-transform';
+import { boundsOf } from '@dockflow/plugin-vector/functions/illustrator/structure';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

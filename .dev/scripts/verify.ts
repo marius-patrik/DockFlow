@@ -227,10 +227,10 @@ if (inSection('static'))
 // catch / fire-and-forget (silent-catch.ts GATED_SCOPES).
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
-// Highlight-surfaces gate (PLAN row 39): migrated scopes paint
-// selected/active only through data-highlight-active; each tranche
-// adds its scope in highlight-surfaces.ts GATED_SCOPES. Bare scanner
-// run measures the remainder.
+// Highlight-surfaces gate (PLAN rows 2/39): every surface tree is
+// scanned for conditional bg-accent/bg-muted selected paint; the
+// measured set must equal the exact KNOWN_FINDINGS debt map in
+// highlight-surfaces.ts (new paint and stale entries both fail).
 if (inSection('static'))
   await run('highlight-surfaces gate', ['bun', '.dev/scripts/highlight-surfaces.ts', '--gate']);
 // Checklist duplicates: one item per title in every requirements
@@ -329,7 +329,7 @@ if (inSection('build') && !hostSmokes)
     'CI smoke-container job runs the suite in the app image; Verify requires it',
   );
 if (inSection('build') && hostSmokes && smokes.length === 0)
-  record('smoke tests', 'warn', 'none found');
+  record('smoke tests', 'fail', 'none found — empty smoke suite fails closed, never a green 0/0');
 for (const s of smokes) {
   await run(`smoke: ${path.basename(s)}`, ['bun', 'run', s], { timeoutMs: 300_000 });
 }

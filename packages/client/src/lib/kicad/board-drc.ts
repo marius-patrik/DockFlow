@@ -29,6 +29,7 @@ import {
   parseCustomRules,
   type RuleItem,
   resolveCustomConstraints,
+  uncoupledLengthMm,
 } from './custom-rules';
 
 export interface DrcOptions {
@@ -364,6 +365,18 @@ export function runDrcFull(
           y: via.y,
           message: `Custom rule "${hole.rule}": via hole ${via.drill}mm outside ${hole.min ?? 0}–${hole.max ?? '∞'}mm`,
         });
+      const viaHole = resolved.via_hole;
+      if (
+        (viaHole?.min !== undefined && via.drill < viaHole.min) ||
+        (viaHole?.max !== undefined && via.drill > viaHole.max)
+      )
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: via.x,
+          y: via.y,
+          message: `Custom rule "${viaHole.rule}": via drill ${via.drill}mm outside ${viaHole.min ?? 0}–${viaHole.max ?? '∞'}mm (via_hole, ${netName(board, via.netId)})`,
+        });
       const edge = resolved.edge_clearance;
       const dist = edgeDist(via.x, via.y);
       if (edge?.min !== undefined && dist !== null && dist - via.size / 2 < edge.min)
@@ -588,6 +601,26 @@ export function runDrcFull(
             net: pair.positive,
             message: `Custom rule "${resolved.diff_pair_gap.rule}": diff pair ${pair.base} gap ${minGap.toFixed(3)}mm < ${resolved.diff_pair_gap.min}mm`,
           });
+      }
+      if (resolved.diff_pair_uncoupled?.max !== undefined) {
+        const pos = board.tracks.filter((t) => netName(board, t.netId) === pair.positive);
+        const neg = board.tracks.filter((t) => netName(board, t.netId) === pair.negative);
+        const coupledGapMm =
+          resolved.diff_pair_gap?.opt ??
+          resolved.diff_pair_gap?.min ??
+          resolveNetClass(setup, pair.positive).diffPairGap;
+        const sides = [
+          { net: pair.positive, uncoupledMm: uncoupledLengthMm(pos, neg, coupledGapMm) },
+          { net: pair.negative, uncoupledMm: uncoupledLengthMm(neg, pos, coupledGapMm) },
+        ];
+        for (const side of sides)
+          if (side.uncoupledMm > resolved.diff_pair_uncoupled.max)
+            push({
+              severity: 'error',
+              rule: 'custom_rule',
+              net: side.net,
+              message: `Custom rule "${resolved.diff_pair_uncoupled.rule}": diff pair ${pair.base} uncoupled length ${side.uncoupledMm.toFixed(2)}mm > ${resolved.diff_pair_uncoupled.max}mm on ${side.net} (segment-granular, coupled within ${coupledGapMm}mm gap)`,
+            });
       }
     }
     for (const zone of board.zones) {
@@ -918,6 +951,61 @@ export function runDrcFull(
         graphic.kind === 'text' || graphic.kind === 'textbox' ? 'text' : 'graphic',
         `${graphic.kind} on ${graphic.layer}`,
       );
+
+    // Track geometry: segment length per segment, angle at junctions
+    // where two same-net, same-layer segments share an endpoint
+    // (straight = 180°, right angle = 90°, as KiCad measures it).
+    for (const track of board.tracks) {
+      const resolved = resolveCustomConstraints(rules, trackItem(track), undefined, board)
+        .constraints.track_segment_length;
+      const lengthMm = Math.hypot(track.end[0] - track.start[0], track.end[1] - track.start[1]);
+      if (outside(lengthMm, resolved))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: netName(board, track.netId),
+          x: track.start[0],
+          y: track.start[1],
+          message: `Custom rule "${resolved?.rule}": track segment length ${lengthMm.toFixed(3)}mm outside ${resolved?.min ?? 0}–${resolved?.max ?? '∞'}mm (${netName(board, track.netId)} on ${track.layer})`,
+        });
+    }
+    const seenJunctions = new Set<string>();
+    for (let i = 0; i < board.tracks.length; i++)
+      for (let j = i + 1; j < board.tracks.length; j++) {
+        const a = board.tracks[i] as Board['tracks'][number];
+        const b = board.tracks[j] as Board['tracks'][number];
+        if (a.netId !== b.netId || a.layer !== b.layer) continue;
+        for (const aEnd of [a.start, a.end])
+          for (const bEnd of [b.start, b.end]) {
+            if (Math.hypot(aEnd[0] - bEnd[0], aEnd[1] - bEnd[1]) > 1e-6) continue;
+            const key = `${i}:${j}:${aEnd[0]},${aEnd[1]}`;
+            if (seenJunctions.has(key)) continue;
+            seenJunctions.add(key);
+            const aOther = aEnd === a.start ? a.end : a.start;
+            const bOther = bEnd === b.start ? b.end : b.start;
+            const va: [number, number] = [aOther[0] - aEnd[0], aOther[1] - aEnd[1]];
+            const vb: [number, number] = [bOther[0] - bEnd[0], bOther[1] - bEnd[1]];
+            const normA = Math.hypot(va[0], va[1]);
+            const normB = Math.hypot(vb[0], vb[1]);
+            if (normA === 0 || normB === 0) continue;
+            const cos = Math.min(
+              1,
+              Math.max(-1, (va[0] * vb[0] + va[1] * vb[1]) / (normA * normB)),
+            );
+            const angleDeg = (Math.acos(cos) * 180) / Math.PI;
+            const resolved = resolveCustomConstraints(rules, trackItem(a), trackItem(b), board)
+              .constraints.track_angle;
+            if (outside(angleDeg, resolved))
+              push({
+                severity: 'error',
+                rule: 'custom_rule',
+                net: netName(board, a.netId),
+                x: aEnd[0],
+                y: aEnd[1],
+                message: `Custom rule "${resolved?.rule}": track angle ${angleDeg.toFixed(1)}° outside ${resolved?.min ?? 0}–${resolved?.max ?? 180}° (${netName(board, a.netId)} on ${a.layer})`,
+              });
+          }
+      }
   }
 
   const excluded = (marker: DrcMarker) =>

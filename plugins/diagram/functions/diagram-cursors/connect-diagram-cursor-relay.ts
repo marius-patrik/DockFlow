@@ -33,11 +33,12 @@ export function connectDiagramCursorRelay(options: {
     const url = endpointWsUrl(
       `/api/diagram/cursors/ws?documentKey=${encodeURIComponent(options.documentKey)}`,
     );
-    socket = options.socketFactory ? options.socketFactory(url) : new WebSocket(url);
-    socket.onopen = () => {
+    const ws = options.socketFactory ? options.socketFactory(url) : new WebSocket(url);
+    socket = ws;
+    ws.onopen = () => {
       attempt = 0;
     };
-    socket.onmessage = (event) => {
+    ws.onmessage = (event) => {
       let parsed: unknown;
       try {
         parsed = JSON.parse(String(event.data));
@@ -49,12 +50,20 @@ export function connectDiagramCursorRelay(options: {
       if (!cursor) return;
       options.onCursor((parsed as { kind: 'cursor' | 'leave' }).kind, cursor);
     };
-    socket.onclose = () => {
-      if (closed) return;
+    ws.onclose = () => {
+      // A stale socket (already replaced) or a duplicate close event
+      // must not schedule a second reconnect timer.
+      if (closed || socket !== ws || reconnectTimer !== undefined) return;
       attempt += 1;
-      reconnectTimer = setTimeout(connect, Math.min(30_000, 1000 * 2 ** attempt));
+      reconnectTimer = setTimeout(
+        () => {
+          reconnectTimer = undefined;
+          connect();
+        },
+        Math.min(30_000, 1000 * 2 ** attempt),
+      );
     };
-    socket.onerror = () => socket?.close();
+    ws.onerror = () => ws.close();
   };
   connect();
 
@@ -67,6 +76,7 @@ export function connectDiagramCursorRelay(options: {
     close() {
       closed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = undefined;
       socket?.close();
       socket = null;
     },

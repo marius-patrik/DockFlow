@@ -1,6 +1,7 @@
 import { Box, Circle, Download, Plus, Square, Upload } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { CAD_COMMANDS, formatCadLength, normalizeCustomisation } from '@/lib/cad/customisation';
+import { tangentPlaneFeature, tangentPlaneFromPrimitive } from '@/lib/cad/solid-tangent-plane';
 import type { CadPointRef } from '@/lib/cad-types/part-01';
 import { registerCommand } from '@/lib/keybindings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -369,6 +370,26 @@ export function useCadToolbar(ctx: CadToolbarContext) {
                 offset2: 20,
                 visible: true,
               }),
+          },
+          {
+            id: 'cad.construct.planeTangent',
+            label: 'Tangent plane (latest cylinder)',
+            onSelect: () => {
+              const cylinder = [...design.features]
+                .reverse()
+                .find((f) => f.kind === 'primitive' && f.shape === 'cylinder');
+              const input =
+                cylinder && cylinder.kind === 'primitive'
+                  ? tangentPlaneFromPrimitive(cylinder)
+                  : null;
+              addSolidFeature(
+                tangentPlaneFeature({
+                  id: nextFeatureId('plane'),
+                  name: 'Tangent plane',
+                  ...(input ?? { radius: 10 }),
+                }),
+              );
+            },
           },
           {
             id: 'cad.construct.axis',

@@ -1,5 +1,6 @@
 import { type NewSearchChunk, searchChunks } from '@dockflow/client/db/search-schema';
 import { and, eq, type SQL, sql } from 'drizzle-orm';
+import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
 
 /**
  * Search projection writer + query (PLAN row 23, issue #299;
@@ -14,10 +15,18 @@ import { and, eq, type SQL, sql } from 'drizzle-orm';
  *
  * Search is always owner-scoped in the query itself (fail-closed:
  * empty user/query throws; optional workspace narrows further), never
- * post-filtered. Ranking fuses the generated weighted tsvector
- * (title A, body B) with pg_trgm title similarity, so exact full-text
- * hits and fuzzy filename/title hits (typos, substrings, quick-open)
- * come back in one ranked list, best chunk per entity.
+ * post-filtered. Ranking is hybrid Reciprocal Rank Fusion in one SQL
+ * query (database.md §8, PLAN row 26): the generated weighted
+ * tsvector (title A, body B), pg_trgm title similarity (typos,
+ * substrings, quick-open) and — when the caller supplies a query
+ * embedding from the same model that indexed the chunks — semantic
+ * cosine over the fixed-dimension embedding each produce a ranked
+ * list inside the permission scope, and RRF (`1 / (k + rank)` summed
+ * across lists, k configurable) fuses them, best chunk per entity.
+ * The query sets `hnsw.iterative_scan` transaction-locally so a
+ * permission-filtered HNSW scan keeps returning rows where pgvector
+ * provides the index (`db/search-embedding-sql.ts`); without
+ * pgvector the cosine is exact over the scoped rows.
  */
 
 export const SEARCH_CHUNK_CHARS = 1_000;
@@ -25,6 +34,52 @@ export const SEARCH_CHUNK_OVERLAP = 120;
 /** Default pg_trgm similarity floor for fuzzy title hits (0..1). */
 export const SEARCH_FUZZY_THRESHOLD = 0.3;
 export const SEARCH_MAX_LIMIT = 100;
+export { SEARCH_EMBEDDING_DIMENSIONS };
+/** Reciprocal Rank Fusion constant (Cormack et al.); larger = flatter. */
+export const SEARCH_RRF_K = 60;
+/** Default cosine floor for a semantic-only hit to enter fusion. */
+export const SEARCH_SEMANTIC_THRESHOLD = 0.2;
+
+/**
+ * Validate one embedding against the fixed column dimension.
+ * Returns a plain number array; throws naming the field otherwise.
+ */
+export function validateSearchEmbedding(value: readonly number[], field = 'embedding'): number[] {
+  if (value.length !== SEARCH_EMBEDDING_DIMENSIONS) {
+    throw new Error(
+      `search projection: ${field} must have ${SEARCH_EMBEDDING_DIMENSIONS} dimensions, got ${value.length}`,
+    );
+  }
+  const embedding = value.map((component) => {
+    if (!Number.isFinite(component)) {
+      throw new Error(`search projection: ${field} components must be finite numbers`);
+    }
+    return component;
+  });
+  if (embedding.every((component) => component === 0)) {
+    throw new Error(`search projection: ${field} must not be the zero vector`);
+  }
+  return embedding;
+}
+
+/** Reciprocal Rank Fusion score for one hit across ranked lists. */
+export function reciprocalRankFusion(
+  ranks: readonly (number | null | undefined)[],
+  k: number = SEARCH_RRF_K,
+): number {
+  if (!Number.isFinite(k) || k < 1) {
+    throw new Error(`search projection: rrfK must be at least 1, got ${k}`);
+  }
+  let score = 0;
+  for (const rank of ranks) {
+    if (rank === null || rank === undefined) continue;
+    if (!Number.isSafeInteger(rank) || rank < 1) {
+      throw new Error(`search projection: rank must be a positive integer, got ${rank}`);
+    }
+    score += 1 / (k + rank);
+  }
+  return score;
+}
 
 export interface SearchProjectionInput {
   userId: string;
@@ -36,6 +91,13 @@ export interface SearchProjectionInput {
   workspaceId?: string | null;
   /** Node identity row for the entity, when it has one (FK cascade). */
   nodeId?: string | null;
+  /**
+   * Per-chunk embeddings aligned with the chunked body (null = chunk
+   * has no embedding). Length must equal the chunk count when given.
+   */
+  embeddings?: readonly (readonly number[] | null)[] | null;
+  /** Model that produced `embeddings`; required with any embedding. */
+  embeddingModel?: string | null;
 }
 
 /** Split body text into overlapping chunks on whitespace boundaries. */
@@ -117,6 +179,19 @@ export async function replaceSearchChunks(
   await deleteSearchChunks(tx, { userId, entityType, entityId });
   const chunks = chunkSearchBody(input.body);
   if (chunks.length === 0) return 0;
+  const embeddings = input.embeddings ?? null;
+  if (embeddings !== null && embeddings.length !== chunks.length) {
+    throw new Error(
+      `search projection: embeddings must align with chunks (${embeddings.length} for ${chunks.length} chunks)`,
+    );
+  }
+  const validated = embeddings?.map((embedding) =>
+    embedding === null ? null : validateSearchEmbedding(embedding, 'embeddings'),
+  );
+  const embeddingModel = optionalId(input.embeddingModel, 'embeddingModel');
+  if (validated?.some((embedding) => embedding !== null) && !embeddingModel) {
+    throw new Error('search projection: embeddingModel is required with embeddings');
+  }
   await tx.insert(searchChunks).values(
     chunks.map((body, chunkIndex) => ({
       userId,
@@ -129,6 +204,8 @@ export async function replaceSearchChunks(
       chunkIndex,
       title: input.title.trim(),
       body,
+      embedding: validated?.[chunkIndex] ?? null,
+      embeddingModel: validated?.[chunkIndex] ? embeddingModel : null,
     })),
   );
   return chunks.length;
@@ -140,8 +217,14 @@ export interface SearchHit {
   nodeId: string | null;
   title: string;
   snippet: string;
-  /** Fused score: ts_rank + title trigram similarity. */
+  /** Reciprocal Rank Fusion score across the ranked lists. */
   rank: number;
+  /** Per-list scores of the winning chunk; null = not in that list. */
+  scores: {
+    lexical: number | null;
+    fuzzy: number | null;
+    semantic: number | null;
+  };
 }
 
 export interface SearchProjectionOptions {
@@ -153,13 +236,24 @@ export interface SearchProjectionOptions {
   workspaceId?: string | null;
   /** Narrow to these entity types. */
   entityTypes?: readonly string[];
+  /**
+   * Query embedding for the semantic list; only chunks indexed with
+   * the same `embeddingModel` participate. Omit for lexical+fuzzy.
+   */
+  queryEmbedding?: readonly number[] | null;
+  /** Model that produced `queryEmbedding`; required with it. */
+  embeddingModel?: string | null;
+  /** Reciprocal Rank Fusion constant, default SEARCH_RRF_K. */
+  rrfK?: number;
+  /** Cosine floor for semantic hits, -1..1. */
+  semanticThreshold?: number;
 }
 
 type SearchDb = {
   execute: (query: SQL) => Promise<{ rows: Array<Record<string, unknown>> }>;
 };
 
-/** Ranked full-text + fuzzy-title search, hard-scoped to one user. */
+/** Hybrid RRF search (lexical + fuzzy + semantic), hard-scoped to one user. */
 export async function searchProjection(
   db: SearchDb,
   userId: string,
@@ -184,36 +278,94 @@ export async function searchProjection(
         sql`, `,
       )})`
     : sql``;
+  const rrfK = options.rrfK ?? SEARCH_RRF_K;
+  if (!Number.isFinite(rrfK) || rrfK < 1 || rrfK > 10_000) {
+    throw new Error('search projection: rrfK must be between 1 and 10000');
+  }
+  const semanticThreshold = options.semanticThreshold ?? SEARCH_SEMANTIC_THRESHOLD;
+  if (!(semanticThreshold >= -1 && semanticThreshold <= 1)) {
+    throw new Error('search projection: semanticThreshold must be between -1 and 1');
+  }
+  const queryEmbedding = options.queryEmbedding
+    ? validateSearchEmbedding(options.queryEmbedding, 'queryEmbedding')
+    : null;
+  const embeddingModel = optionalId(options.embeddingModel, 'embeddingModel');
+  if (queryEmbedding && !embeddingModel) {
+    throw new Error('search projection: embeddingModel is required with queryEmbedding');
+  }
+  // Validated finite numbers only, so the literal array is safe SQL
+  // and binds identically on every driver.
+  const semanticScore = queryEmbedding
+    ? sql`case when embedding is not null and embedding_model = ${embeddingModel} then (
+          select sum(a * b) / nullif(sqrt(sum(a * a)) * sqrt(sum(b * b)), 0)
+          from unnest(embedding) with ordinality as chunk_vec(a, i)
+          join unnest(array[${sql.raw(queryEmbedding.map((n) => String(n)).join(','))}]::real[])
+            with ordinality as query_vec(b, i) using (i)
+        ) end`
+    : sql`null::double precision`;
   const result = await db.execute(sql`
     with cfg as (
-      select set_config('pg_trgm.similarity_threshold', ${String(fuzzyThreshold)}, true)
+      select set_config('pg_trgm.similarity_threshold', ${String(fuzzyThreshold)}, true),
+        set_config('hnsw.iterative_scan', 'relaxed_order', true)
     ),
-    matched as (
-      select entity_type, entity_id, node_id, title, body, updated_at,
-        ts_rank(search_vector, websearch_to_tsquery('simple', ${scopedQuery}))
-          + similarity(title, ${scopedQuery}) as rank,
-        row_number() over (
-          partition by entity_type, entity_id
-          order by ts_rank(search_vector, websearch_to_tsquery('simple', ${scopedQuery}))
-            + similarity(title, ${scopedQuery}) desc, chunk_index asc
-        ) as best
+    scoped as (
+      select id, entity_type, entity_id, node_id, title, body, chunk_index, updated_at,
+        search_vector @@ websearch_to_tsquery('simple', ${scopedQuery}) as lexical_match,
+        ts_rank(search_vector, websearch_to_tsquery('simple', ${scopedQuery})) as lexical_score,
+        title % ${scopedQuery} as fuzzy_match,
+        similarity(title, ${scopedQuery}) as fuzzy_score,
+        ${semanticScore} as semantic_score
       from search_chunks, cfg
       where user_id = ${scopedUser}
         ${workspaceFilter}
         ${typeFilter}
-        and (
-          search_vector @@ websearch_to_tsquery('simple', ${scopedQuery})
-          or title % ${scopedQuery}
-        )
+    ),
+    matched as (
+      select *,
+        semantic_score is not null and semantic_score >= ${semanticThreshold} as semantic_match
+      from scoped
+      where lexical_match or fuzzy_match
+        or (semantic_score is not null and semantic_score >= ${semanticThreshold})
+    ),
+    ranked as (
+      select *,
+        case when lexical_match then row_number() over (
+          partition by lexical_match
+          order by lexical_score desc, chunk_index asc, id asc) end as lexical_rank,
+        case when fuzzy_match then row_number() over (
+          partition by fuzzy_match
+          order by fuzzy_score desc, chunk_index asc, id asc) end as fuzzy_rank,
+        case when semantic_match then row_number() over (
+          order by semantic_score desc, chunk_index asc, id asc) end as semantic_rank
+      from matched
+    ),
+    fused as (
+      select *,
+        coalesce(1.0 / (${rrfK} + lexical_rank), 0)
+          + coalesce(1.0 / (${rrfK} + fuzzy_rank), 0)
+          + coalesce(1.0 / (${rrfK} + semantic_rank), 0) as rank,
+        row_number() over (
+          partition by entity_type, entity_id
+          order by coalesce(1.0 / (${rrfK} + lexical_rank), 0)
+            + coalesce(1.0 / (${rrfK} + fuzzy_rank), 0)
+            + coalesce(1.0 / (${rrfK} + semantic_rank), 0) desc,
+            chunk_index asc, id asc
+        ) as best
+      from ranked
     )
     select entity_type, entity_id, node_id, title,
       ts_headline('simple', body, websearch_to_tsquery('simple', ${scopedQuery})) as snippet,
-      rank
-    from matched
+      rank,
+      case when lexical_match then lexical_score end as lexical_score,
+      case when fuzzy_match then fuzzy_score end as fuzzy_score,
+      case when semantic_match then semantic_score end as semantic_score
+    from fused
     where best = 1
     order by rank desc, updated_at desc, entity_type asc, entity_id asc
     limit ${limit}
   `);
+  const scoreOrNull = (value: unknown): number | null =>
+    value === null || value === undefined ? null : Number(value);
   return result.rows.map((row) => ({
     entityType: String(row.entity_type),
     entityId: String(row.entity_id),
@@ -221,5 +373,10 @@ export async function searchProjection(
     title: String(row.title ?? ''),
     snippet: String(row.snippet ?? ''),
     rank: Number(row.rank ?? 0),
+    scores: {
+      lexical: scoreOrNull(row.lexical_score),
+      fuzzy: scoreOrNull(row.fuzzy_score),
+      semantic: scoreOrNull(row.semantic_score),
+    },
   }));
 }

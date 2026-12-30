@@ -23,7 +23,6 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { downloadText } from '@/lib/document';
-import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   conversationExportFilename,
@@ -101,10 +100,10 @@ export function AgentPanel() {
   const assistantQuery = useQuery({ ...trpc.assistant.status.queryOptions(), enabled });
   const trashQuery = useQuery({
     queryKey: trpc.agent.conversations.trash.queryKey(),
-    // Walk every trash page (keyset cursor, database.md §22)
-    // so the trash view is never capped at the first page.
     queryFn: () =>
-      fetchAllKeysetItems((cursor) => client.agent.conversations.trash.query({ cursor })),
+      fetchAllKeysetPages((cursor) =>
+        client.agent.conversations.trash.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled,
   });
 

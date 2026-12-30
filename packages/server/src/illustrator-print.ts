@@ -1,5 +1,5 @@
-import { normalizeDocument } from '@dockflow/client/lib/illustrator/model';
-import { planPrintPages } from '@dockflow/client/lib/illustrator/prepress';
+import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { planPrintPages } from '@dockflow/plugin-vector/functions/illustrator/prepress';
 import {
   deletePrintPreset,
   exportPrintPresets,
@@ -14,7 +14,7 @@ import {
   separationsReport,
   setAttributes,
   upsertPrintPreset,
-} from '@dockflow/client/lib/illustrator/print-system';
+} from '@dockflow/plugin-vector/functions/illustrator/print-system';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

@@ -4,7 +4,7 @@
  * Pure rules live in packages/client/src/lib/image-filters.ts.
  */
 
-import { FILTER_CATALOGUE } from '@dockflow/client/lib/image-filter-catalogue';
+import { FILTER_CATALOGUE } from '@dockflow/plugin-image/functions/image-filter-catalogue';
 import {
   addNoise,
   averageFilter,
@@ -59,7 +59,7 @@ import {
   waveFilter,
   windFilter,
   zigzagFilter,
-} from '@dockflow/client/lib/image-filters';
+} from '@dockflow/plugin-image/functions/image-filters';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

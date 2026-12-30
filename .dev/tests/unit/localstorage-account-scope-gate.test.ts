@@ -139,6 +139,9 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'lib/context-chips/persisted-chips-storage.ts :: storage.setItem(persistedChipsKey())',
     'scoped',
   ],
+  ['lib/deep-links/pending-deep-links.ts :: storage.getItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   [
     'lib/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
     'scoped',

@@ -32,7 +32,7 @@ import {
   symmetryTransforms,
   textOnPath,
   tileCachePlan,
-} from '../../../packages/client/src/lib/image-detail';
+} from '@dockflow/plugin-image/functions/image-detail';
 import { verifyDetail } from '../../../packages/server/src/image-detail';
 
 describe('image detail catalogue', () => {

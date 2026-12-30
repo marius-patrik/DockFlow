@@ -1,15 +1,15 @@
 import {
   normalizeAutomationState,
   validatePluginManifest,
-} from '@dockflow/client/lib/image-automation';
-import { searchFilters } from '@dockflow/client/lib/image-filter-catalogue';
+} from '@dockflow/plugin-image/functions/image-automation';
+import { searchFilters } from '@dockflow/plugin-image/functions/image-filter-catalogue';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
   importSummary,
   scannerStatus,
   searchImportSources,
-} from '@dockflow/client/lib/image-import';
+} from '@dockflow/plugin-image/functions/image-import';
 import {
   alignRects,
   brushDynamics,
@@ -29,7 +29,7 @@ import {
   straightenAngle,
   symmetryPoints,
   zoomScale,
-} from '@dockflow/client/lib/image-options';
+} from '@dockflow/plugin-image/functions/image-options';
 import {
   BUILTIN_PRESET_SETS,
   exportPresetFile,
@@ -44,19 +44,19 @@ import {
   SAMPLE_IMAGES,
   searchPresets,
   TUTORIALS,
-} from '@dockflow/client/lib/image-presets';
+} from '@dockflow/plugin-image/functions/image-presets';
 import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
   scriptApiSummary,
   searchScriptApi,
-} from '@dockflow/client/lib/image-scripting';
+} from '@dockflow/plugin-image/functions/image-scripting';
 import {
   searchTools,
   toolInventorySummary,
   verifyTool,
   verifyToolInventory,
-} from '@dockflow/client/lib/image-tools';
+} from '@dockflow/plugin-image/functions/image-tools';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { filterCatalogueSummary, verifyFilter, verifyFilters } from '../image-filter-verification';

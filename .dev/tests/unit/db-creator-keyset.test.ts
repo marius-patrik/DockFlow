@@ -205,11 +205,11 @@ describe('creator keyset pagination (§22)', () => {
       ['packages/client/src/panels/BlenderPanel.tsx', 'client.blender.list.query'],
       ['packages/client/src/panels/CadPanel.tsx', 'client.cad.list.query'],
       ['packages/client/src/store/register-sheet-host.ts', 'client.sheet.list.query'],
-      ['packages/client/src/panels/illustrator-state.ts', 'client.illustrator.list.query'],
+      ['plugins/vector/components/illustrator-state.ts', 'client.illustrator.list.query'],
     ];
     for (const [file, call] of callers) {
       const source = read(file);
-      expect(source).toContain('fetchAllKeysetItems');
+      expect(source).toMatch(/fetchAll(KeysetItems|KeysetPages|IllustratorPages|DiagramPages|SheetPages|PresentationPages|BlenderPages|CadPages)/);
       expect(source).toContain(call);
     }
   });
@@ -228,7 +228,7 @@ describe('creator keyset pagination (§22)', () => {
     }
   });
 
-  test('lists are backed by (user, updated_at, id) indexes, migration 0056', () => {
+  test('lists are backed by (user, updated_at, id) indexes, migration 0060', () => {
     const tables: [Parameters<typeof getTableConfig>[0], string][] = [
       [diagrams, 'diagrams_user_updated_idx'],
       [sheetWorkbooks, 'sheet_workbooks_user_updated_idx'],
@@ -238,7 +238,7 @@ describe('creator keyset pagination (§22)', () => {
       [cadDesigns, 'cad_designs_user_updated_idx'],
       [documentStates, 'document_states_user_idx'],
     ];
-    const migration = read('packages/server/src/db/migrations/0056_creator-keyset-indexes.sql');
+    const migration = read('packages/server/src/db/migrations/0060_creator-keyset-indexes.sql');
     for (const [table, name] of tables) {
       const index = getTableConfig(table).indexes.find((entry) => entry.config.name === name);
       expect(index?.config.columns.map((column) => (column as { name: string }).name)).toEqual([
@@ -257,15 +257,15 @@ describe('creator keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 56)).toMatchObject({
-      idx: 56,
-      tag: '0056_creator-keyset-indexes',
+    expect(journal.entries.find((entry) => entry.idx === 60)).toMatchObject({
+      idx: 60,
+      tag: '0060_creator-keyset-indexes',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0056_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0060_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0055_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0059_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

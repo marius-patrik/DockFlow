@@ -3,7 +3,7 @@ import {
   FILTER_GROUPS,
   filterById,
   filterCatalogueSummary,
-} from '@dockflow/client/lib/image-filter-catalogue';
+} from '@dockflow/plugin-image/functions/image-filter-catalogue';
 import { applyFilterRaw, type FilterId } from './image-filters';
 
 /**

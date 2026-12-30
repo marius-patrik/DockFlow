@@ -232,7 +232,8 @@ export function SlidePanel() {
       key={tool}
       type="button"
       aria-pressed={showTool === tool}
-      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
+      data-highlight-active={showTool === tool || undefined}
+      className="rounded border px-2 py-1 text-xs"
       onClick={(e) => {
         e.stopPropagation();
         setShowTool(tool);

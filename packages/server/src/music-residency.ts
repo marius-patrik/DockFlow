@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { musicTracks } from '@dockflow/client/db/schema';
+import { planRelayStream } from '@dockflow/client/lib/music-relay';
 import {
   diffClientManifest,
   LOCATION_KINDS,
@@ -17,6 +18,8 @@ import {
   unifyLibraryRows,
   withStoredLocations,
 } from '@dockflow/client/lib/music-residency';
+import { planTagWriteback } from '@dockflow/client/lib/music-tag-writeback';
+import { planTransientTranscode } from '@dockflow/client/lib/music-transient-transcode';
 import { planChunkedUpload, uploadProgress } from '@dockflow/client/lib/music-upload';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
@@ -240,4 +243,100 @@ export const musicResidencyProcedures = {
       }),
     )
     .query(({ input }) => uploadProgress(planChunkedUpload(input), input.ackedIndexes)),
+  relayPlan: protectedProcedure
+    .input(
+      z.object({
+        owner: z.object({
+          deviceId: z.string().min(1).max(128),
+          online: z.boolean(),
+          lastSeenAtMs: z.number().int().min(0).nullable().optional(),
+          consent: z.enum(['granted', 'denied', 'prompt']),
+          consentGrantedAtMs: z.number().int().min(0).nullable().optional(),
+          metered: z.boolean().optional(),
+          batterySaver: z.boolean().optional(),
+        }),
+        requestingDeviceId: z.string().max(128),
+        track: z.object({
+          sizeBytes: z.number().int().positive().max(10_000_000_000_000),
+          bitrateKbps: z.number().int().min(1).max(10000).nullable().optional(),
+          durationSec: z.number().int().min(0).nullable().optional(),
+        }),
+        caps: z
+          .object({
+            maxConcurrentStreams: z.number().int().min(1).max(16).optional(),
+            activeStreams: z.number().int().min(0).max(1000).optional(),
+            maxBitrateKbps: z.number().int().min(32).max(10000).nullable().optional(),
+            periodCapBytes: z.number().int().min(0).max(10_000_000_000_000).nullable().optional(),
+            periodUsedBytes: z.number().int().min(0).max(10_000_000_000_000).optional(),
+            sessionCapBytes: z.number().int().min(0).max(10_000_000_000_000).nullable().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .query(({ input }) => planRelayStream({ ...input, nowMs: Date.now() })),
+  transientTranscodePlan: protectedProcedure
+    .input(
+      z.object({
+        format: z.string().max(64).nullable().optional(),
+        fileName: z.string().max(1024).optional(),
+        codec: z.string().max(64).nullable().optional(),
+        sizeBytes: z.number().int().positive().max(10_000_000_000_000),
+        durationMs: z.number().int().min(0).nullable().optional(),
+        bitrateKbps: z.number().int().min(1).max(10000).nullable().optional(),
+        isSafari: z.boolean().optional(),
+        serverReachable: z.boolean(),
+        consent: z.enum(['granted', 'denied', 'prompt']),
+        keepTranscode: z.enum(['offer', 'keep', 'discard']).optional(),
+        hasServerCopy: z.boolean().optional(),
+        hasOtherPlayableCopy: z.boolean().optional(),
+        maxUploadBytes: z.number().int().positive().max(10_000_000_000_000).optional(),
+        quotaHeadroomBytes: z.number().int().min(0).max(10_000_000_000_000).nullable().optional(),
+        preferredProfileId: z.string().max(64).optional(),
+        effectiveType: z.string().max(32).nullable().optional(),
+        saveData: z.boolean().nullable().optional(),
+        downlinkMbps: z.number().min(0).max(100000).nullable().optional(),
+      }),
+    )
+    .query(({ input }) => planTransientTranscode(input)),
+  tagWritebackPlan: protectedProcedure
+    .input(
+      z.object({
+        current: z.record(
+          z.string().max(64),
+          z.union([z.string().max(10000), z.number(), z.null()]),
+        ),
+        desired: z.record(
+          z.string().max(64),
+          z.union([z.string().max(10000), z.number(), z.null()]),
+        ),
+        copies: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(128),
+              kind: z.enum(['client', 'server', 'remote', 'relay', 'youtube']),
+              fileName: z.string().max(1024).optional(),
+              format: z.string().max(32).optional(),
+              sizeBytes: z.number().int().min(0).max(10_000_000_000_000).optional(),
+              hash: z.string().max(256).optional(),
+              mtimeMs: z.number().int().min(0).optional(),
+              expectedHash: z.string().max(256).optional(),
+              expectedSizeBytes: z.number().int().min(0).max(10_000_000_000_000).optional(),
+              expectedMtimeMs: z.number().int().min(0).optional(),
+              deviceId: z.string().max(128).optional(),
+              availability: z
+                .enum(['available', 'offline', 'permission-needed', 'missing', 'unknown'])
+                .optional(),
+              handlePermission: z.enum(['granted', 'prompt', 'denied']).optional(),
+            }),
+          )
+          .max(64),
+        context: z
+          .object({
+            thisDeviceId: z.string().max(128).optional(),
+            serverReachable: z.boolean().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .query(({ input }) => planTagWriteback(input)),
 };

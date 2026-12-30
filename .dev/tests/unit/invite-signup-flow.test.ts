@@ -8,7 +8,7 @@ import {
 } from '../../../packages/server/src/invite-signup-grant';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 
-/** PLAN row 61: host login is the gate, invite links admit sign-up. */
+/** PLAN row 92: host login is the gate, invite links admit sign-up. */
 describe('invite signup grants', () => {
   test('grant is keyed by normalised email, peekable, single-use', () => {
     const now = 1_700_000_000_000;
@@ -35,7 +35,7 @@ describe('invite signup grants', () => {
     ).toBeNull();
   });
 
-  test('a fresh claim replaces the previous grant for the email', () => {
+  test('recording again refreshes the grant (same-invite refresh path; a different invite is refused before record, see anyone-invite-fail-closed)', () => {
     const now = 1_700_000_200_000;
     recordInviteSignupGrant({ email: 'swap@example.eu', tokenHash: 'c'.repeat(64) }, now);
     recordInviteSignupGrant({ email: 'swap@example.eu', tokenHash: 'd'.repeat(64) }, now + 1000);

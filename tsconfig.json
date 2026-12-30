@@ -21,7 +21,11 @@
       "@dockflow/plugin-document/functions/*": ["./plugins/document/functions/*"],
       "@dockflow/plugin-document/components/*": ["./plugins/document/components/*"],
       "@dockflow/plugin-sheet/functions/*": ["./plugins/sheet/functions/*"],
-      "@dockflow/plugin-sheet/components/*": ["./plugins/sheet/components/*"]
+      "@dockflow/plugin-sheet/components/*": ["./plugins/sheet/components/*"],
+      "@dockflow/plugin-image/functions/*": ["./plugins/image/functions/*"],
+      "@dockflow/plugin-image/components/*": ["./plugins/image/components/*"],
+      "@dockflow/plugin-vector/functions/*": ["./plugins/vector/functions/*"],
+      "@dockflow/plugin-vector/components/*": ["./plugins/vector/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

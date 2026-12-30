@@ -1,4 +1,5 @@
-import { normalizeDocument } from '@dockflow/client/lib/illustrator/model';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   addEntry,
   addSlice,
@@ -21,8 +22,7 @@ import {
   sliceFromDrag,
   sortColourTable,
   webSafeEntry,
-} from '@dockflow/client/lib/illustrator/web-depth';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/web-depth';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

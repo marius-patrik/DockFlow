@@ -1,5 +1,5 @@
 import type { TiptapNode } from '../document-types';
-import { documentNodeText } from './links';
+import { type CrossReferenceTarget, collectCrossReferenceTargets, documentNodeText } from './links';
 
 /**
  * References (Word parity §7): table of contents, footnotes/endnotes,
@@ -375,6 +375,42 @@ export function tableOfFigures(doc: TiptapNode, label = 'Figure'): TocEntry[] {
     }));
 }
 
+/**
+ * Cross-reference targets for captions (Word §7 "Cross-reference to
+ * caption"): every `documentCaption` node, labelled with its derived
+ * label+number (custom labels, chapter prefix and exclude-label all
+ * honoured via `collectCaptions`), so the Links bar insert-as modes
+ * (full / label-number / text-only / above-below) work unchanged.
+ * `order` is the preorder node index, matching links.ts targets.
+ */
+export function captionCrossReferenceTargets(doc: TiptapNode): CrossReferenceTarget[] {
+  const captions = collectCaptions(doc);
+  const orders: number[] = [];
+  let order = 0;
+  walkNodes(doc, (node) => {
+    if (node.type === 'documentCaption') orders.push(order);
+    order += 1;
+  });
+  return captions.map((caption, index) => ({
+    id: `caption-${index + 1}`,
+    type: 'caption' as const,
+    label:
+      caption.text && caption.display.endsWith(`: ${caption.text}`)
+        ? caption.display.slice(0, -caption.text.length - 2)
+        : caption.display,
+    text: caption.text,
+    number: caption.number,
+    order: orders[index] ?? index,
+  }));
+}
+
+/** All cross-reference targets (links.ts kinds + captions), in document order. */
+export function collectAllCrossReferenceTargets(doc: TiptapNode): CrossReferenceTarget[] {
+  return [...collectCrossReferenceTargets(doc), ...captionCrossReferenceTargets(doc)].sort(
+    (a, b) => a.order - b.order,
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Citations & bibliography                                            */
 /* ------------------------------------------------------------------ */
@@ -547,21 +583,27 @@ export function formatCitation(
           ? `${surnames[0]} & ${surnames[1]}`
           : `${surnames[0]} et al.`;
   const yearPart = options.suppressYear ? '' : source.year || 'n.d.';
-  const pagesPart = options.pages ? `, p. ${options.pages}` : '';
+  const parenthesised = (parts: Array<string | undefined>, separator: string): string => {
+    const kept = parts.filter(Boolean);
+    return kept.length > 0 ? `(${kept.join(separator)})` : '';
+  };
   let core: string;
   switch (style) {
     case 'ieee':
       core = `[${number}]`;
       break;
     case 'mla':
-      core = `(${[authorPart, options.pages].filter(Boolean).join(' ')})`;
+      core = parenthesised([authorPart, options.pages], ' ');
       break;
     case 'chicago':
     case 'turabian':
-      core = `(${[authorPart, yearPart, options.pages].filter(Boolean).join(' ')})`;
+      core = parenthesised([authorPart, yearPart, options.pages], ' ');
       break;
     default:
-      core = `(${[authorPart, yearPart].filter(Boolean).join(', ')}${pagesPart})`;
+      core = parenthesised(
+        [authorPart, yearPart, options.pages ? `p. ${options.pages}` : ''],
+        ', ',
+      );
   }
   if (!options.suppressTitle && surnames.length === 0 && style !== 'ieee' && source.title) {
     core = `("${source.title}"${yearPart ? `, ${yearPart}` : ''})`;

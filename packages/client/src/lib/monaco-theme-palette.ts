@@ -30,14 +30,18 @@ export function monacoThemePalette(dark: boolean) {
   const success = hexVar('--success', '#23d18b');
   const info = hexVar('--info', '#3794ff');
   const scrollbarThumb = hexVar('--scrollbar-thumb', dark ? '#ffffff2e' : '#00000038');
+  // Bracket colourisation levels: dedicated vars default (registry) to
+  // the token vars below, so stock is unchanged; profiles (VS Code Dark
+  // Modern) set exact levels, transparent 4-6 cycling back to 1-3.
   const bracket = [
-    hexVar('--editor-keyword', '#bc3fbc'),
-    hexVar('--editor-function', '#2472c8'),
-    hexVar('--editor-type', '#11a8cd'),
-    hexVar('--editor-string', '#0dbc79'),
-    hexVar('--editor-number', '#e5e510'),
-    hexVar('--editor-tag', '#cd3131'),
+    hexVar('--editor-bracket-highlight-foreground-1', hexVar('--editor-keyword', '#bc3fbc')),
+    hexVar('--editor-bracket-highlight-foreground-2', hexVar('--editor-function', '#2472c8')),
+    hexVar('--editor-bracket-highlight-foreground-3', hexVar('--editor-type', '#11a8cd')),
+    hexVar('--editor-bracket-highlight-foreground-4', hexVar('--editor-string', '#0dbc79')),
+    hexVar('--editor-bracket-highlight-foreground-5', hexVar('--editor-number', '#e5e510')),
+    hexVar('--editor-bracket-highlight-foreground-6', hexVar('--editor-tag', '#cd3131')),
   ];
+  const bracketUnexpected = hexVar('--editor-bracket-highlight-unexpected-foreground', destructive);
   const findMatch = hexVar('--editor-find-match-background', dark ? '#515c6a' : '#a8ac94');
   const findMatchBorder = hexVar('--editor-find-match-border', highlight);
   const findMatchHighlight = hexVar(
@@ -88,6 +92,47 @@ export function monacoThemePalette(dark: boolean) {
     '--peek-view-result-background',
     mixColors(widgetBg, bg, 0.4),
   );
+  const peekViewTitleBackground = hexVar('--peek-view-title-background', widgetBg);
+  const peekViewTitleLabelForeground = hexVar('--peek-view-title-label-foreground', widgetFg);
+  const peekViewTitleDescriptionForeground = hexVar(
+    '--peek-view-title-description-foreground',
+    mutedFg,
+  );
+  const peekViewResultFileForeground = hexVar('--peek-view-result-file-foreground', widgetFg);
+  const peekViewResultLineForeground = hexVar('--peek-view-result-line-foreground', mutedFg);
+  const peekViewResultSelectionBackground = hexVar(
+    '--peek-view-result-selection-background',
+    accent,
+  );
+  const peekViewResultSelectionForeground = hexVar(
+    '--peek-view-result-selection-foreground',
+    accentFg,
+  );
+  const peekViewResultMatchHighlightBackground = hexVar(
+    '--peek-view-result-match-highlight-background',
+    findMatchHighlight,
+  );
+  const peekViewEditorGutterBackground = hexVar(
+    '--peek-view-editor-gutter-background',
+    peekViewEditorBackground,
+  );
+  const peekViewEditorStickyScrollBackground = hexVar(
+    '--peek-view-editor-sticky-scroll-background',
+    peekViewEditorBackground,
+  );
+  const peekViewEditorStickyScrollGutterBackground = hexVar(
+    '--peek-view-editor-sticky-scroll-gutter-background',
+    peekViewEditorBackground,
+  );
+  const peekViewEditorMatchHighlightBackground = hexVar(
+    '--peek-view-editor-match-highlight-background',
+    findMatchHighlight,
+  );
+  // Upstream registry default is null (no border) outside high contrast.
+  const peekViewEditorMatchHighlightBorder = hexVar(
+    '--peek-view-editor-match-highlight-border',
+    '#00000000',
+  );
   const mergeCurrentHeaderBackground = hexVar(
     '--merge-current-header-background',
     withAlpha(success, 0.35),
@@ -110,6 +155,52 @@ export function monacoThemePalette(dark: boolean) {
     '--diff-code-delete-edit-background-color',
     dark ? '#6e2a2a' : '#fdb8c0',
   );
+  const diffInsertedLineBackground = hexVar('--diff-editor-inserted-line-background', diffInsert);
+  const diffRemovedLineBackground = hexVar('--diff-editor-removed-line-background', diffDelete);
+  const diffInsertedTextBorder = hexVar('--diff-editor-inserted-text-border', '#00000000');
+  const diffRemovedTextBorder = hexVar('--diff-editor-removed-text-border', '#00000000');
+  const diffOverviewInsertedForeground = hexVar(
+    '--diff-editor-overview-inserted-foreground',
+    success,
+  );
+  const diffOverviewRemovedForeground = hexVar(
+    '--diff-editor-overview-removed-foreground',
+    destructive,
+  );
+  const diffEditorBorder = hexVar('--diff-editor-border', border);
+  const diffDiagonalFill = hexVar('--diff-editor-diagonal-fill', withAlpha(border, 0.7));
+  const diffUnchangedRegionBackground = hexVar(
+    '--diff-editor-unchanged-region-background',
+    widgetBg,
+  );
+  const diffUnchangedRegionForeground = hexVar('--diff-editor-unchanged-region-foreground', fg);
+  const diffUnchangedCodeBackground = hexVar(
+    '--diff-editor-unchanged-code-background',
+    withAlpha(mutedFg, 0.16),
+  );
+  const diffUnchangedRegionShadow = hexVar('--diff-editor-unchanged-region-shadow', '#000000');
+  const diffMoveBorder = hexVar('--diff-editor-move-border', mutedFg);
+  const diffMoveActiveBorder = hexVar('--diff-editor-move-active-border', warning);
+  const multiDiffHeaderBackground = hexVar('--multi-diff-editor-header-background', widgetBg);
+  const multiDiffBackground = hexVar('--multi-diff-editor-background', bg);
+  const multiDiffBorder = hexVar('--multi-diff-editor-border', border);
+  const mergeCurrentContentBackground = hexVar(
+    '--merge-current-content-background',
+    withAlpha(success, 0.16),
+  );
+  const mergeIncomingContentBackground = hexVar(
+    '--merge-incoming-content-background',
+    withAlpha(info, 0.16),
+  );
+  const mergeCommonHeaderBackground = hexVar(
+    '--merge-common-header-background',
+    withAlpha(mutedFg, 0.4),
+  );
+  const mergeCommonContentBackground = hexVar(
+    '--merge-common-content-background',
+    withAlpha(mutedFg, 0.16),
+  );
+  const mergeBorder = hexVar('--merge-border', border);
   return {
     bg,
     fg,
@@ -131,6 +222,7 @@ export function monacoThemePalette(dark: boolean) {
     info,
     scrollbarThumb,
     bracket,
+    bracketUnexpected,
     diffInsert,
     diffDelete,
     diffInsertWord,
@@ -166,8 +258,43 @@ export function monacoThemePalette(dark: boolean) {
     peekViewBorder,
     peekViewEditorBackground,
     peekViewResultBackground,
+    peekViewTitleBackground,
+    peekViewTitleLabelForeground,
+    peekViewTitleDescriptionForeground,
+    peekViewResultFileForeground,
+    peekViewResultLineForeground,
+    peekViewResultSelectionBackground,
+    peekViewResultSelectionForeground,
+    peekViewResultMatchHighlightBackground,
+    peekViewEditorGutterBackground,
+    peekViewEditorStickyScrollBackground,
+    peekViewEditorStickyScrollGutterBackground,
+    peekViewEditorMatchHighlightBackground,
+    peekViewEditorMatchHighlightBorder,
     mergeCurrentHeaderBackground,
     mergeIncomingHeaderBackground,
+    diffInsertedLineBackground,
+    diffRemovedLineBackground,
+    diffInsertedTextBorder,
+    diffRemovedTextBorder,
+    diffOverviewInsertedForeground,
+    diffOverviewRemovedForeground,
+    diffEditorBorder,
+    diffDiagonalFill,
+    diffUnchangedRegionBackground,
+    diffUnchangedRegionForeground,
+    diffUnchangedCodeBackground,
+    diffUnchangedRegionShadow,
+    diffMoveBorder,
+    diffMoveActiveBorder,
+    multiDiffHeaderBackground,
+    multiDiffBackground,
+    multiDiffBorder,
+    mergeCurrentContentBackground,
+    mergeIncomingContentBackground,
+    mergeCommonHeaderBackground,
+    mergeCommonContentBackground,
+    mergeBorder,
     primary,
     primaryForeground,
     // Minimap foreground opacity var (§T); 0.75 = the previous fixed

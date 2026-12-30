@@ -422,7 +422,7 @@ export function DocumentViewBar({
               <div
                 key={entry.index}
                 className="flex items-center gap-1 text-xs"
-                style={{ paddingLeft: `${Math.max(0, entry.level - 1) * 14}px` }}
+                style={{ paddingInlineStart: `${Math.max(0, entry.level - 1) * 14}px` }}
               >
                 <Button
                   variant="plain"
@@ -506,7 +506,7 @@ export function DocumentViewBar({
                 key={item.key}
                 type="button"
                 className="block w-full truncate text-start text-xs hover:underline"
-                style={{ paddingLeft: `${(item.level - 1) * 14}px` }}
+                style={{ paddingInlineStart: `${(item.level - 1) * 14}px` }}
                 onClick={() => jumpToBlock(editor, item.index)}
               >
                 {item.label}

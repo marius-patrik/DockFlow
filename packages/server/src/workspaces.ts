@@ -13,7 +13,12 @@ import { writeAuditAndOutbox } from './audit-outbox';
 import { isSha256 } from './blob-store';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
-import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
+import {
+  INVITE_SIGNUP_GRANT_TTL_MS,
+  peekInviteSignupGrant,
+  recordInviteSignupGrant,
+} from './invite-signup-grant';
+import { inviteSignupGrantClaimDecision } from './invite-signup-grant-claim-decision';
 import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
 import { enqueueWorkspaceExport } from './jobs/enqueue-workspace-export';
 import { mapDbError } from './map-db-error';
@@ -315,6 +320,14 @@ export const workspacesRouter = t.router({
       const invite = await db.transaction(async (tx) => {
         await setRlsUserId(tx, ctx.session.user.id);
         const inviterRole = await requireRole(tx, input.workspaceId, ctx.session.user.id, 'admin');
+        const [liveWorkspace] = await tx
+          .select({ id: workspaces.id })
+          .from(workspaces)
+          .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
+          .limit(1);
+        if (!liveWorkspace) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+        }
         if (!canInviteAtRole(inviterRole, input.role)) {
           throw new TRPCError({
             code: 'FORBIDDEN',
@@ -471,6 +484,10 @@ export const workspacesRouter = t.router({
               eq(workspaceInvites.id, invite.id),
               isNull(workspaceInvites.acceptedAt),
               isNull(workspaceInvites.revokedAt),
+              // Expiry re-checked in the atomic claim itself, not only
+              // in the read above: an invite expiring between the two
+              // must not be claimable.
+              gt(workspaceInvites.expiresAt, new Date()),
             ),
           )
           .returning({ id: workspaceInvites.id });
@@ -494,6 +511,14 @@ export const workspacesRouter = t.router({
           .from(workspaces)
           .where(and(eq(workspaces.id, invite.workspaceId), isNull(workspaces.deletedAt)))
           .limit(1);
+        if (!workspace) {
+          // Deleted/gone workspace: throwing rolls the claim and the
+          // membership back, so the invite is not burned and nobody
+          // joins a dead workspace. The post-join select is what makes
+          // this decidable under RLS (a non-member cannot see the row
+          // before joining, deleted or not).
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+        }
         await writeAuditAndOutbox(tx, {
           userId: ctx.session.user.id,
           actorType: 'user',
@@ -508,8 +533,8 @@ export const workspacesRouter = t.router({
         nodePermissionCache.invalidateWorkspace(invite.workspaceId);
         return {
           workspaceId: invite.workspaceId,
-          name: workspace?.name ?? null,
-          slug: workspace?.slug ?? null,
+          name: workspace.name,
+          slug: workspace.slug,
           role: existing ?? invite.role,
           alreadyMember: Boolean(existing),
         };
@@ -577,6 +602,16 @@ export const workspacesRouter = t.router({
         throw new TRPCError({
           code: 'FORBIDDEN',
           message: `Invite is ${rejection.replace('-', ' ')}`,
+        });
+      }
+      // Peek and record with no await between them: single-process
+      // grants make first-claim-wins atomic here.
+      const decision = inviteSignupGrantClaimDecision(peekInviteSignupGrant(email), tokenHash);
+      if (decision === 'conflict') {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message:
+            'A different invite is already claimed for this email; finish that sign-up or retry after it expires',
         });
       }
       recordInviteSignupGrant({ email, tokenHash });

@@ -31,6 +31,7 @@ export function buildMonacoTheme(dark: boolean): monaco.editor.IStandaloneThemeD
     success,
     info,
     bracket,
+    bracketUnexpected,
     findMatch,
     findMatchBorder,
     findMatchHighlight,
@@ -105,11 +106,20 @@ export function buildMonacoTheme(dark: boolean): monaco.editor.IStandaloneThemeD
       ...Object.fromEntries(
         bracket.flatMap((colour, index) => [
           [`editorBracketHighlight.foreground${index + 1}`, colour],
-          [`editorBracketPairGuide.background${index + 1}`, withAlpha(colour, 0.25)],
-          [`editorBracketPairGuide.activeBackground${index + 1}`, withAlpha(colour, 0.65)],
+          // Transparent level (VS Code defaults 4-6): guide stays
+          // transparent so Monaco filters the level and cycles 1-3,
+          // instead of withAlpha resurrecting it as dark grey.
+          [
+            `editorBracketPairGuide.background${index + 1}`,
+            /^#[0-9a-f]{6}00$/i.test(colour) ? '#00000000' : withAlpha(colour, 0.25),
+          ],
+          [
+            `editorBracketPairGuide.activeBackground${index + 1}`,
+            /^#[0-9a-f]{6}00$/i.test(colour) ? '#00000000' : withAlpha(colour, 0.65),
+          ],
         ]),
       ),
-      'editorBracketHighlight.unexpectedBracket.foreground': destructive,
+      'editorBracketHighlight.unexpectedBracket.foreground': bracketUnexpected,
       'editorOverviewRuler.border': '#00000000',
       'editorOverviewRuler.findMatchForeground': findMatchHighlight,
       'editorOverviewRuler.selectionHighlightForeground': withAlpha(highlight, 0.6),

@@ -9,7 +9,13 @@
  */
 
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
+import {
+  GITHUB_DOTCOM,
+  githubSecurityLogUrl,
+  githubSessionsUrl,
+  githubWebOrigin,
+  normalizeGithubHostname,
+} from './github-enterprise';
 
 export type GitHubRepoTab =
   | 'overview'
@@ -28,6 +34,11 @@ export type GitHubRepoTab =
   | 'insights'
   | 'packages'
   | 'settings';
+
+/** Account sub-pages with their own deep link; sessions/security-log
+ *  are web-only on GitHub (no user-token API), so they land on the
+ *  in-app account sessions section that hands off to the host page. */
+export type GitHubAccountSection = 'sessions' | 'security-log';
 
 export type GitHubRoute =
   | { kind: 'home' }
@@ -50,7 +61,7 @@ export type GitHubRoute =
   | { kind: 'org'; org: string }
   | { kind: 'discussion'; repo: string; number: number }
   | { kind: 'profile'; login: string }
-  | { kind: 'account' }
+  | { kind: 'account'; section?: GitHubAccountSection | undefined }
   | { kind: 'explore'; section?: string | undefined }
   | {
       kind: 'projects';
@@ -181,6 +192,11 @@ export function parseGitHubUrl(raw: string, hostname?: string | null): GitHubRou
       : { kind: 'explore', section: 'topics' };
   if (parts[0] === 'marketplace') return { kind: 'explore', section: 'marketplace' };
   // Account settings pages route to the in-app account view.
+  // Sessions/security-log keep their section so the account view can
+  // scroll to the web-only handoff instead of the keys section, and
+  // never fall through to a bogus `settings/sessions` repository.
+  if (parts[0] === 'settings' && (parts[1] === 'sessions' || parts[1] === 'security-log'))
+    return { kind: 'account', section: parts[1] };
   if (
     parts[0] === 'settings' &&
     ['keys', 'emails', 'blocked_users', 'sponsors', 'profile'].includes(parts[1] ?? '')
@@ -267,6 +283,8 @@ export function gitHubRouteUrl(route: GitHubRoute, hostname?: string | null): st
     case 'profile':
       return `${origin}/${route.login}`;
     case 'account':
+      if (route.section === 'sessions') return githubSessionsUrl(host);
+      if (route.section === 'security-log') return githubSecurityLogUrl(host);
       return `${origin}/settings/keys`;
     case 'explore':
       return route.section === 'marketplace'

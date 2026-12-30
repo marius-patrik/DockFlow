@@ -51,6 +51,16 @@ function oauthHostMismatch(hostname: string, oauthHostname: string | null): bool
   }
 }
 
+/** PAT creation link, or null while the entered host is unvalidatable. */
+function patCreateUrlOrNull(hostname: string): string | null {
+  try {
+    return githubPatCreateUrl(hostname.trim() || 'github.com');
+  } catch (error) {
+    ignoreCaughtError('build github pat url', error, 'no creation link for an invalid host');
+    return null;
+  }
+}
+
 export function GitHubConnectDialog({
   open,
   onOpenChange,
@@ -512,6 +522,7 @@ function HostnameField({
   onPatChange: (pat: string) => void;
 }) {
   const { t } = useTranslation();
+  const patCreateUrl = patCreateUrlOrNull(hostname);
   return (
     <div className="grid gap-1.5">
       <Label htmlFor="github-hostname">
@@ -632,14 +643,11 @@ function HostnameField({
           />
           <p id="github-pat-hint" className="text-xs text-muted-foreground">
             {t('repository.connectDialog.patHint')}{' '}
-            <a
-              className="underline"
-              href={githubPatCreateUrl(hostname.trim() || 'github.com')}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('repository.connectDialog.patCreate')}
-            </a>
+            {patCreateUrl ? (
+              <a className="underline" href={patCreateUrl} target="_blank" rel="noreferrer">
+                {t('repository.connectDialog.patCreate')}
+              </a>
+            ) : null}
           </p>
           {patError ? (
             <p id="github-pat-error" role="alert" className="text-sm text-destructive">

@@ -15,7 +15,8 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { detectFormat } from '@dockflow/client/lib/image-access-formats';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { detectFormat } from '@dockflow/plugin-image/functions/image-access-formats';
 import {
   type ColourPolicy,
   colourPolicyMode,
@@ -25,7 +26,7 @@ import {
   resolveMismatch,
   type WorkingSpaceId,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import {
   classifyBytes,
   classifyDrop,
@@ -38,8 +39,7 @@ import {
   type RasteriseOptions,
   rasterisePlan,
   scannerStatus,
-} from '@dockflow/client/lib/image-import';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-image/functions/image-import';
 import sharp from 'sharp';
 import { fetchUpstream } from './fetch-upstream';
 import {
@@ -51,7 +51,13 @@ import {
   openPsd,
 } from './image-core';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from './image-decoders';
-import { depth16MasterTiff, type MasterBitDepth, previewPngBase64 } from './image-depth';
+import {
+  depth16MasterTiff,
+  floatMasterFromTiff,
+  type MasterBitDepth,
+  previewPngBase64,
+  raiseDocumentBitDepth,
+} from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels, renderFloatPlaced } from './image-hdr';
 import {
@@ -233,8 +239,15 @@ export async function decodeImportSource(
     // to sRGB before the honour decision owns conversion.
     const stored = stripEmbeddedProfile(format, buffer);
     png = await sharp(stored).ensureAlpha().png().toBuffer();
-    const depth16 = await depth16MasterTiff(stored);
-    if (depth16) {
+    // Float TIFF (half or 32-bit) places with its headroom as a
+    // 32-bit master; 16-bit integer PNG/TIFF as a 16-bit master.
+    const float = floatMasterFromTiff(stored);
+    const depth16 = float ? null : await depth16MasterTiff(stored);
+    if (float) {
+      floatMaster = float.master;
+      masterBitDepth = 32;
+      note = 'HDR float depth preserved as a linear float layer master.';
+    } else if (depth16) {
       floatMaster = depth16;
       masterBitDepth = 16;
       note = '16-bit depth preserved as a linear float layer master.';
@@ -452,9 +465,9 @@ export interface PlaceInput {
 
 /** Document depth is the deepest master depth it carries. */
 function raiseBitDepth(doc: ImageDocument, layer: ImageLayer): void {
-  if (!layer.floatTiffBase64) return;
-  const depth = layer.floatMasterBitDepth ?? 32;
+  const depth = layer.floatTiffBase64 ? (layer.floatMasterBitDepth ?? 32) : 8;
   if (depth > (doc.bitDepth ?? 8)) doc.bitDepth = depth;
+  raiseDocumentBitDepth(doc);
 }
 
 export async function placeIntoDocument(

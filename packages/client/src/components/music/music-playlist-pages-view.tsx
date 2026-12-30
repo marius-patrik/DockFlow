@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
 import { filterPlaylistTracks, PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
 import { requestMusicPlayback } from '@/lib/music-shell';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 function FolderRows({
@@ -28,7 +29,7 @@ function FolderRows({
         <div key={node.path}>
           <div
             className="flex items-center gap-2 py-0.5 text-sm font-medium"
-            style={{ paddingLeft: depth * 16 }}
+            style={{ paddingInlineStart: depth * 16 }}
           >
             <Folder className="size-4 shrink-0 text-muted-foreground" />
             {node.name}
@@ -40,7 +41,7 @@ function FolderRows({
               key={id}
               type="button"
               className="block py-0.5 text-start text-sm hover:underline"
-              style={{ paddingLeft: (depth + 1) * 16 }}
+              style={{ paddingInlineStart: (depth + 1) * 16 }}
               onClick={() => onOpen(id)}
             >
               {names.get(id) ?? id}
@@ -63,6 +64,7 @@ function FolderRows({
 export function MusicPlaylistPagesView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [openId, setOpenId] = useState<number | null>(null);
   const [filter, setFilter] = useState('');
@@ -90,7 +92,13 @@ export function MusicPlaylistPagesView() {
   });
   const trashed = useQuery(trpc.music.trashedPlaylists.queryOptions());
   const collaborative = useQuery(trpc.music.collaborativePlaylists.queryOptions());
-  const directory = useQuery(trpc.music.socialDirectory.queryOptions());
+  const directory = useQuery({
+    queryKey: trpc.music.socialDirectory.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.socialDirectory.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
 
   const invalidate = () => {
     fireAndForget(

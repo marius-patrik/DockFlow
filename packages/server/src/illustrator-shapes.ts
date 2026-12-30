@@ -1,16 +1,16 @@
-import { documentDefaultAppearance } from '@dockflow/client/lib/illustrator/appearance-stack';
+import { documentDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
 import {
   newId,
   normalizeDocument,
   translateNode,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyShapeWidgetDrag,
   cycleShapeCornerType,
   shapeWidgets,
-} from '@dockflow/client/lib/illustrator/shape-widgets';
+} from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
 import {
   arrowAdjustShape,
   constrainAngle,
@@ -25,7 +25,7 @@ import {
   tildeDuplicateOffsets,
   transformLiveShape,
   updateLiveShape,
-} from '@dockflow/client/lib/illustrator/shapes';
+} from '@dockflow/plugin-vector/functions/illustrator/shapes';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

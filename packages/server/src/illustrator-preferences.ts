@@ -14,7 +14,7 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
-} from '@dockflow/client/lib/illustrator/preferences';
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

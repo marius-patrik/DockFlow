@@ -471,22 +471,53 @@ export interface CadAlignFeature extends CadSolidFeatureBase {
   target: number;
 }
 
+/** Sweep profile orientation along the path (parity §4). */
+export type CadSweepOrientation = 'perpendicular' | 'parallel' | 'fixed-twist';
+
 /** Sweep: closed sketch profile swept along a 3D polyline path. The
- * profile face is translated so the sketch origin sits at path[0]. */
+ * profile face is translated so the sketch origin sits at path[0].
+ * With none of orientation/twistAngle/scaleEnd set the kernel uses
+ * the plain OCCT pipe; setting any of them switches to the station
+ * loft in lib/cad/solid-sweep.ts (mirrored in the kernel). */
 export interface CadSweepFeature extends CadSolidFeatureBase {
   kind: 'sweep';
   sketchId: string;
   path: Array<[number, number, number]>;
+  /** Default 'perpendicular' when twist/scale are set. */
+  orientation?: CadSweepOrientation | undefined;
+  /** Total twist about the path tangent, degrees, by arc length. */
+  twistAngle?: number | undefined;
+  /** Profile scale at the path end (1 at start), linear by arc length. */
+  scaleEnd?: number | undefined;
   operation: CadBooleanOperation;
 }
 
+export type CadLoftEndCondition = 'free' | 'tangent' | 'smooth';
+
+/** Guide rail for a loft: 3D polyline beside the loft (parity §4). */
+export interface CadLoftGuideRail {
+  points: Array<[number, number, number]>;
+}
+
 /** Loft through sketch-profile sections placed at heights along Z,
- * each optionally scaled about the origin. */
+ * each optionally scaled about the origin. Guide rails scale the
+ * profile by their distance from the centreline relative to the
+ * first section; the centreline polyline carries the profile
+ * origin; tangent/smooth end conditions pin the surface derivative
+ * at the end profiles (engine: lib/cad/solid-loft.ts). */
 export interface CadLoftFeature extends CadSolidFeatureBase {
   kind: 'loft';
   sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
   /** Ruled (straight) surface between sections instead of smooth. */
   ruled?: boolean | undefined;
+  guideRails?: CadLoftGuideRail[] | undefined;
+  /** Spine polyline the profile origin rides (interpolated by z). */
+  centreline?: Array<[number, number, number]> | undefined;
+  startCondition?: CadLoftEndCondition | undefined;
+  endCondition?: CadLoftEndCondition | undefined;
+  /** End-derivative multiplier for tangent/smooth (default 1). */
+  startMagnitude?: number | undefined;
+  endMagnitude?: number | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -528,9 +559,22 @@ export interface CadSplitFeature extends CadSolidFeatureBase {
  * solid. Planes host sketches (`planeId`); all three kinds are returned
  * in the recompute result for display and agent inspection.
  */
+/** Cylindrical face a tangent construction plane touches (parity §4). */
+export interface CadTangentCylinder {
+  /** A point on the cylinder axis. */
+  centre: [number, number, number];
+  /** Cylinder axis direction (normalised at resolve/recompute). */
+  axis: [number, number, number];
+  radius: number;
+  /** Angle around the axis from the deterministic reference radial. */
+  angleDeg: number;
+  /** Plane on the opposite side, normal outward there. */
+  flip?: boolean | undefined;
+}
+
 export interface CadConstructionPlaneFeature extends CadSolidFeatureBase {
   kind: 'constructionPlane';
-  mode: 'offset' | 'angle' | 'three-points' | 'midplane';
+  mode: 'offset' | 'angle' | 'three-points' | 'midplane' | 'tangent';
   basePlane: 'XY' | 'XZ' | 'YZ';
   /** Offset along the base-plane normal (midplane: first face offset). */
   offset: number;
@@ -543,6 +587,8 @@ export interface CadConstructionPlaneFeature extends CadSolidFeatureBase {
   points?:
     | [[number, number, number], [number, number, number], [number, number, number]]
     | undefined;
+  /** Tangent mode: the cylindrical face the plane touches. */
+  tangentCylinder?: CadTangentCylinder | undefined;
   visible?: boolean | undefined;
 }
 

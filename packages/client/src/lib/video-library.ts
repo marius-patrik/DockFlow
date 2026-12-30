@@ -1,5 +1,6 @@
 /** Pure video library helpers (slice 3): filename parsing, smart
  * playlist rules, M3U import/export. Server + client share these. */
+import { stripStreamUrlCredentials } from './video-privacy';
 
 export interface ParsedVideoName {
   title: string;
@@ -95,7 +96,9 @@ export function parseM3u(text: string): M3uEntry[] {
         title: comma >= 0 ? rest.slice(comma + 1).trim() || null : null,
       };
     } else if (!line.startsWith('#')) {
-      entries.push({ path: line, ...pending });
+      // Imported entries persist as library paths: a signed/token URL
+      // in someone else's playlist never lands raw in the database.
+      entries.push({ path: stripStreamUrlCredentials(line), ...pending });
       pending = { title: null, durationSec: null };
     }
   }
@@ -107,10 +110,12 @@ export function serializeM3u(
 ): string {
   const lines = ['#EXTM3U'];
   for (const item of items) {
-    lines.push(
-      `#EXTINF:${item.durationSec === null ? -1 : Math.round(item.durationSec)},${item.title}`,
-    );
-    lines.push(item.path);
+    // Exported playlists are portable files: strip stream credentials
+    // from the location, and a title/path can never inject extra
+    // playlist lines through embedded newlines.
+    const title = item.title.replace(/[\r\n]+/g, ' ');
+    lines.push(`#EXTINF:${item.durationSec === null ? -1 : Math.round(item.durationSec)},${title}`);
+    lines.push(stripStreamUrlCredentials(item.path).replace(/[\r\n]+/g, ''));
   }
   return `${lines.join('\n')}\n`;
 }

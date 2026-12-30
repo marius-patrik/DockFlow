@@ -474,9 +474,9 @@ export function CadPanel() {
               return (
                 <li
                   key={feature.id}
+                  data-highlight-active={selectedFeatureId === feature.id || undefined}
                   className={cn(
                     'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-sm',
-                    selectedFeatureId === feature.id && 'bg-muted',
                     (suppressed || rolledBack) && 'opacity-50',
                     state?.status === 'error' && 'text-destructive',
                     state?.status === 'warning' && 'text-warning',
@@ -746,9 +746,11 @@ export function CadPanel() {
                     variant="row"
                     size="none"
                     type="button"
+                    aria-current={row.id === designId || undefined}
+                    data-highlight-active={row.id === designId || undefined}
                     className={cn(
                       'w-full truncate rounded-md px-2 py-1 text-start text-sm hover:bg-muted',
-                      row.id === designId && 'bg-muted font-medium',
+                      row.id === designId && 'font-medium',
                     )}
                     onClick={async () => {
                       const opened = await queryClient.fetchQuery(

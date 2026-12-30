@@ -9,6 +9,7 @@ import {
   levelMarker,
   MULTILEVEL_GALLERY,
   normalizeMultilevel,
+  numberDocumentBlocks,
   outlineNumber,
   parseAbstractNumXml,
   promoteDemote,
@@ -138,6 +139,24 @@ export const documentProceduresPart03 = {
         }),
       )
       .mutation(({ input }) => ({ numbers: outlineNumber(input.headings, input.legal) })),
+    numberDocument: protectedProcedure
+      .input(
+        z.object({
+          def: z.record(z.string(), z.unknown()).optional(),
+          galleryId: z.string().max(64).optional(),
+          blocks: z.array(z.record(z.string(), z.unknown())).max(1000),
+        }),
+      )
+      .mutation(({ input }) => ({
+        results: numberDocumentBlocks(
+          input.blocks,
+          normalizeMultilevel(
+            input.def ??
+              MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ??
+              MULTILEVEL_GALLERY[4],
+          ),
+        ),
+      })),
     abstractNum: protectedProcedure
       .input(
         z.object({

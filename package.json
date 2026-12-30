@@ -9,7 +9,9 @@
     "plugins/diagram",
     "plugins/layout",
     "plugins/document",
-    "plugins/sheet"
+    "plugins/sheet",
+    "plugins/image",
+    "plugins/vector"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {
@@ -43,6 +45,7 @@
     "verify": "bun run .dev/scripts/verify.ts",
     "visual:switch-tour": "bun .dev/scripts/visual-regression.ts --switch-tour",
     "verify:fast": "bun run .dev/scripts/verify-fast.ts",
+    "verify:cursors-deeplinks": "bun run .dev/scripts/verify-cursors-deeplinks.ts",
     "dispatch": "bun run .dev/scripts/dispatch.ts",
     "merge-queue": "bun run .dev/scripts/merge-queue.ts",
     "strict-plus": "bun .dev/scripts/heavy-gate.ts -- bun .dev/scripts/strict-plus.ts",

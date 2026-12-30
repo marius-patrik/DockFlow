@@ -148,6 +148,10 @@ export async function exportWorkspaceData(
       union
       select blob_sha from media_derivatives where workspace_id = ${workspaceId}
       union
+      select seg->>'sha256' from media_derivatives md
+        cross join lateral jsonb_array_elements(coalesce(md.metadata->'segments', '[]'::jsonb)) seg
+        where md.workspace_id = ${workspaceId} and seg->>'sha256' is not null
+      union
       select blob_sha from music_tracks where workspace_id = ${workspaceId}
       union
       select blob_sha from video_library_items where workspace_id = ${workspaceId}

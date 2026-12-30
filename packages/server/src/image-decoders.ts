@@ -33,6 +33,7 @@ import { promisify } from 'node:util';
 import { encodeDepth16 } from './image-depth';
 import { decodeExr } from './image-exr-hdr';
 import {
+  assertHeicBasePreserved,
   composeHeicAppleGainMap,
   composeHeicGainMap,
   convertPrimariesToSrgb,
@@ -221,10 +222,12 @@ export interface DecoderFidelity {
 const DOWNSTREAM_FLOAT =
   'decodes land on the layer as a linear float master beside the 8-bit ' +
   'preview cache (document bitDepth 16 for 16-bit decodes, 32 for HDR ' +
-  'float); pixel tools, destructive filters and retouch edit the ' +
-  'master in encoded float space and regenerate the preview, and ' +
-  '16-bit PNG/TIFF export encodes the ' +
-  'master back at full depth';
+  'float, and the document depth follows the deepest master placed ' +
+  'into it); pixel tools, destructive filters and retouch edit the ' +
+  'master in encoded float space and regenerate the preview, ' +
+  '16-bit PNG/TIFF and float TIFF/EXR export encode the master back ' +
+  'at full depth, and 8-bit export formats clamp headroom to SDR ' +
+  'white at encode time only';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
   heic: {
@@ -234,9 +237,11 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     losses: [
       'gain-map auxiliary images compose to linear float TIFF from ISO 21496-1 ' +
         'hdrgm XMP, binary tmap item metadata, or Apple MakerNote/XMP headroom; ' +
-        'a gain map whose base already holds the HDR rendition decodes as that base',
-      'output depth follows the libheif PNG writer when no gain map composes ' +
-        '(no depth flag exists)',
+        'a gain map whose base already holds the HDR rendition decodes as that base ' +
+        'only when its signalling survives the PNG intermediate (below)',
+      'a PQ/HLG base with no composable gain map refuses by name (its PNG ' +
+        'would linearise as sRGB and crush HDR headroom to SDR), as does a ' +
+        '>8-bit source the libheif PNG writer emitted at 8 bits',
       DOWNSTREAM_FLOAT,
     ],
   },
@@ -266,10 +271,16 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     outputBitDepth: 32,
     losses: [
       'EXR float values outside 0..1 are preserved in the 32-bit float TIFF, ' +
-        'associated alpha is unpremultiplied to the straight-alpha master, and ' +
-        'source chromaticities convert to linear sRGB (scrgb), Bradford-adapted ' +
-        'when the white point differs from D65; scanline none/RLE/ZIP decode in ' +
-        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg',
+        'associated alpha is unpremultiplied to the straight-alpha master ' +
+        '(alpha 0 keeps its stored RGB, alpha outside 0..1 unpremultiplies), ' +
+        'the display window is the document canvas with the data window ' +
+        'cropped/padded onto it, one channel layer is read consistently ' +
+        '(unlayered first, never mixed passes), and source chromaticities ' +
+        'convert to linear sRGB (scrgb), Bradford-adapted when the white ' +
+        'point differs from D65; non-finite samples refuse by name rather ' +
+        'than poisoning the float master; scanline none/RLE/ZIP decode in ' +
+        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg ' +
+        "(whose display-window and alpha handling is ffmpeg's own)",
       DOWNSTREAM_FLOAT,
     ],
   },
@@ -344,6 +355,12 @@ export function exrRawToFloatTiff(raw: Buffer, stderr: string, source?: Buffer):
     if (alpha !== 0 && alpha !== 1)
       for (let channel = 0; channel < 3; channel++) rgba[pixel * 4 + channel]! /= alpha;
   }
+  for (let i = 0; i < rgba.length; i++)
+    if (!Number.isFinite(rgba[i]))
+      throw new Error(
+        'EXR decode produced a non-finite sample (NaN/Infinity) — refusing ' +
+          'rather than poisoning the float master and its preview.',
+      );
   // ffmpeg passes EXR float values through unconverted (verified with
   // an AP0 file: R=1 stays R=1), so primaries conversion is ours:
   // chromaticities from the source header, Rec.709/D65 when absent.
@@ -392,8 +409,14 @@ async function composeHeicIfGainMap(dir: string, basePng: Buffer, source: Buffer
       if (exif) appleHeadroom = parseAppleMakerNoteHeadroom(exif);
     }
   }
-  if (!metadata && appleHeadroom === null) return basePng;
-  if (metadata?.baseRenditionIsHdr) return basePng;
+  if (!metadata && appleHeadroom === null) {
+    assertHeicBasePreserved(source, pngBitDepth(basePng));
+    return basePng;
+  }
+  if (metadata?.baseRenditionIsHdr) {
+    assertHeicBasePreserved(source, pngBitDepth(basePng));
+    return basePng;
+  }
   const aux = files.filter((f) => f.endsWith('.png') && f !== 'decoded.png');
   const gainName =
     aux.find((f) => f.toLowerCase().includes('gain')) ?? (aux.length === 1 ? aux[0] : undefined);
@@ -591,6 +614,12 @@ export async function decodeExrToFloatTiff(
 ): Promise<Buffer> {
   try {
     const image = decodeExr(buffer);
+    for (let i = 0; i < image.rgba.length; i++)
+      if (!Number.isFinite(image.rgba[i]))
+        throw new Error(
+          'EXR decode produced a non-finite sample (NaN/Infinity) — refusing ' +
+            'rather than poisoning the float master and its preview.',
+        );
     return floatTiff(image.width, image.height, image.rgba);
   } catch (e) {
     if (!/built-in codec/.test((e as Error).message)) throw e;

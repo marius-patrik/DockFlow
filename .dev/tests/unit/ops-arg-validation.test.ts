@@ -141,7 +141,7 @@ describe('ops argument validation fails closed (PLAN row 102)', () => {
       'no-autostart',
       'status',
     ]);
-    const defaultArm = hostPs1.slice(hostPs1.indexOf('  default {'));
+    const defaultArm = hostPs1.split('  default {')[1] ?? '';
     const errorLine = defaultArm.match(/\[Console\]::Error\.WriteLine\("([^"]*)"\)/)?.[1];
     expect(errorLine).toBe('unknown command: $Command');
     expect(defaultArm.match(/^\s*exit (\d+)$/m)?.[1]).toBe('2');

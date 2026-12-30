@@ -12,7 +12,7 @@ import {
   spatialIndex,
   undoableFor,
   virtualisationPlan,
-} from '@dockflow/client/lib/illustrator/core-engine';
+} from '@dockflow/plugin-vector/functions/illustrator/core-engine';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

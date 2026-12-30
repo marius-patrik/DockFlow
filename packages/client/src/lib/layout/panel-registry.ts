@@ -145,7 +145,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   image: {
     id: 'image',
     titleKey: 'image.title',
-    loader: () => import('@/panels/ImagePanel').then((m) => ({ default: m.ImagePanel })),
+    loader: () =>
+      import('@/store/register-image-host')
+        .then(() => import('@dockflow/plugin-image/components/ImagePanel'))
+        .then((m) => ({ default: m.ImagePanel })),
     loadingLabel: 'Loading Image…',
   },
   slide: {
@@ -167,7 +170,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'illustrator',
     titleKey: 'illustrator',
     loader: () =>
-      import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
+      import('@/store/register-vector-host')
+        .then(() => import('@dockflow/plugin-vector/components/IllustratorPanel'))
+        .then((m) => ({ default: m.IllustratorPanel })),
     loadingLabel: 'Loading Vector…',
   },
   terminal: {
@@ -441,8 +446,8 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
-  illustrator: () => import('@/panels/IllustratorPanel'),
-  image: () => import('@/panels/ImagePanel'),
+  illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
+  image: () => import('@dockflow/plugin-image/components/ImagePanel'),
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),

@@ -70,6 +70,18 @@ describe('writer inventory audit (§19)', () => {
     );
   });
 
+  test('ON CONFLICT DO UPDATE SET is one writer, not a table named set', () => {
+    const result = auditDbWriters(schema, [
+      {
+        file: 'upsert.ts',
+        src: 'await db.execute(sql`insert into widgets (id) values (1) on conflict (id) do update set name = excluded.name`);',
+      },
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.writerCount).toBe(1);
+    expect(result.writersByClass.scoped).toBe(1);
+  });
+
   test('dynamic table map expands to its concrete tables', () => {
     const result = auditDbWriters(schema, [
       {
@@ -198,6 +210,37 @@ describe('stagedBulkInsert (§19 unlogged staging)', () => {
     expect(queries).toHaveLength(6);
     expect(queries.join(' ')).toContain('create temp table');
     expect(queries.join(' ')).toContain('jsonb_populate_recordset');
+  });
+
+  test('staging runs on one session via the handle transaction', async () => {
+    // Temp tables are session-scoped: pooled executes must not split
+    // create/stage/land/drop across connections.
+    const outer: string[] = [];
+    const inner: string[] = [];
+    const session = {
+      execute: async (query: unknown) => {
+        inner.push(JSON.stringify(query));
+        return {};
+      },
+      insert: () => ({ values: async () => {} }),
+    };
+    const db = {
+      execute: async (query: unknown) => {
+        outer.push(JSON.stringify(query));
+        return {};
+      },
+      insert: () => ({ values: async () => {} }),
+      transaction: async <T>(run: (tx: typeof session) => Promise<T>) => run(session),
+    };
+    const rows = [{ user_id: 'u1' }, { user_id: 'u2' }];
+    const inserted = await stagedBulkInsert(
+      db as never,
+      { table: 'diagrams', columns: ['user_id'], rows, threshold: 2 },
+      async () => 0,
+    );
+    expect(inserted).toBe(2);
+    expect(outer).toEqual([]);
+    expect(inner).toHaveLength(5);
   });
 
   test('unsafe identifiers refuse with the value named', async () => {

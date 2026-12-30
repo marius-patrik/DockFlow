@@ -49,15 +49,27 @@ export interface SilentCatchFinding {
   snippet: string;
 }
 
-/** Scopes triaged to zero findings; the gate enforces exactly these. */
+/**
+ * Scopes triaged to zero findings; the gate enforces exactly these
+ * (PLAN row 5). Every shipped source tree is gated — packages,
+ * plugins and the native app shell. `.dev/` tooling is not shipped
+ * and stays measured-but-ungated (bare run with explicit paths).
+ */
 export const GATED_SCOPES: string[] = [
   'packages/client/src/',
   'packages/lib/src/',
   'packages/server/src/',
   'plugins/',
+  'apps/',
 ];
 
-const EXCLUDED = [
+/**
+ * The only exclusions inside gated scopes: vendored component trees
+ * (upstream code, not edited here), checked-in db migrations, and
+ * node_modules. Pinned by the audit gate test so the exclusion set
+ * cannot silently grow.
+ */
+export const EXCLUDED_SCOPES: string[] = [
   'components/hairline/',
   'components/react-bits/',
   'src/db/migrations/',
@@ -587,7 +599,7 @@ export function scanTree(paths?: string[]): SilentCatchFinding[] {
             : globSync(`${p.replace(/\/$/, '')}/**/*.{ts,tsx}`, { cwd: root }),
         )
       : globSync('packages/**/*.{ts,tsx}', { cwd: root })
-  ).filter((f) => !EXCLUDED.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
+  ).filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 

@@ -32,8 +32,15 @@ procedures (auto-projected to MCP).
 - Page numbering resolves per section: restart (`startAt`) or
   continue, each section with its own format; even/odd starts insert
   a filler page when parity requires it.
-- Continuous sections balance columns at the break; the engine
-  reports the column count change so export can emit the balance.
+- Continuous sections balance columns at the break:
+  `balanceColumns(blocks, columnCount)` partitions a block run into
+  contiguous columns minimising the tallest column (earlier columns
+  fuller on ties), honouring manual `columnBreakBefore` breaks
+  (extra columns when breaks outnumber the section count) and
+  `keepWithNext`; `planSectionColumns(doc, setup, blockHeights,
+  columnCapacity?)` applies it per section — balancing only where a
+  continuous break or the document end closes a multi-column
+  section, other sections filling columns in order to capacity.
 - Master documents: subdocument entries
   `{ id, path, title, expanded, locked }` with insert / expand /
   collapse / lock / merge / split / remove and path relinking,
@@ -55,7 +62,8 @@ effective setup, effective header/footer after link resolution),
 `deleteSectionBreak(doc, breakIndex)` (Word merge semantics),
 `setSectionStartType`, `setLinkToPrevious` (unlink copies),
 `resolvePageNumbering(sections, pagesPerSection)`,
-`sectionTypstClause`, `sectPrXml` / `parseSectPrXml`,
+`balanceColumns` / `planSectionColumns`, `sectionTypstClause`,
+`sectPrXml` / `parseSectPrXml`,
 subdocument ops, `SECTION_CATALOGUE`.
 
 ## Panel
@@ -69,7 +77,9 @@ Header & Footer bar, now per effective section config.
 ## Procedures (`document.sections.*`, auto-MCP)
 
 `catalogue`, `collect`, `apply` (insert/delete/start-type/link ops
-over a supplied document), `numbering`, `sectPr` (generate/parse),
+over a supplied document), `numbering`, `balanceColumns`
+(per-section column plan from measured block heights), `sectPr`
+(generate/parse),
 `subdocuments` (master-document ops). Pure computation, same
 permissions as the rest of `document.*`.
 
@@ -79,5 +89,6 @@ Header/footer zones carry text + field tokens (tables/pictures/
 shapes in headers remain open); double-click-to-edit header/footer
 and show-document-text toggle remain open; subdocuments are modelled
 and operable via procedures, in-editor placeholder rendering remains
-open; continuous column balancing is reported for export, editor
-reflow remains open.
+open; continuous column balancing is computed by the engine and
+procedure from measured block heights, live editor reflow from those
+measurements remains open.

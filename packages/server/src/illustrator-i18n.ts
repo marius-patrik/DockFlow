@@ -19,7 +19,7 @@ import {
   spellCheck,
   TERM_CATALOGUE,
   textDirection,
-} from '@dockflow/client/lib/illustrator/i18n';
+} from '@dockflow/plugin-vector/functions/illustrator/i18n';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -19,10 +19,11 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { MusicPodcastDepthSection } from './music-podcast-depth-view';
 
@@ -67,6 +68,7 @@ export function MusicPodcastView({
 }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [filter, setFilter] = useState<'all' | 'unplayed' | 'in-progress'>('all');
@@ -84,20 +86,37 @@ export function MusicPodcastView({
   });
   const opmlRef = useRef<HTMLInputElement | null>(null);
 
-  const subscriptions = useQuery(trpc.music.podcastSubscriptions.queryOptions());
+  const subscriptions = useQuery({
+    queryKey: trpc.music.podcastSubscriptions.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.podcastSubscriptions.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const episodes = useQuery({
-    ...trpc.music.podcastEpisodes.queryOptions({
-      podcastId: selectedId ?? 0,
-      filter,
-      limit: 200,
-    }),
+    queryKey: trpc.music.podcastEpisodes.queryKey({ podcastId: selectedId ?? 0, filter }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.podcastEpisodes.query({
+          podcastId: selectedId ?? 0,
+          filter,
+          limit: 200,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
     enabled: selectedId !== null,
   });
   const directory = useQuery({
     ...trpc.music.podcastSearch.queryOptions({ query: submittedSearch, limit: 25 }),
     enabled: submittedSearch.length > 0,
   });
-  const bookmarks = useQuery(trpc.music.podcastBookmarks.queryOptions({}));
+  const bookmarks = useQuery({
+    queryKey: trpc.music.podcastBookmarks.queryKey({}),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.podcastBookmarks.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
 
   const subscribe = useMutation(trpc.music.podcastSubscribe.mutationOptions());
   const refresh = useMutation(trpc.music.podcastRefresh.mutationOptions());
@@ -231,7 +250,8 @@ export function MusicPodcastView({
             {(subscriptions.data ?? []).map((podcast) => (
               <li
                 key={podcast.id}
-                className={`flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted ${selectedId === podcast.id ? 'bg-muted' : ''}`}
+                data-highlight-active={selectedId === podcast.id || undefined}
+                className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
               >
                 {podcast.artworkUrl ? (
                   <img
@@ -320,7 +340,8 @@ export function MusicPodcastView({
                 key={value}
                 type="button"
                 aria-pressed={filter === value}
-                className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
+                data-highlight-active={filter === value || undefined}
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => setFilter(value)}
               >
                 {t(

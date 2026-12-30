@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllIllustratorPages } from '../../../packages/client/src/lib/fetch-all-illustrator-pages';
+import { fetchAllIllustratorPages } from '@dockflow/plugin-vector/functions/fetch-all-illustrator-pages';
 import { decodeKeysetCursor } from '../../../packages/server/src/decode-keyset-cursor';
 import { illustratorKeysetPage } from '../../../packages/server/src/illustrator-keyset-page';
 

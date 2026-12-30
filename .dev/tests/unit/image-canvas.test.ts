@@ -32,7 +32,7 @@ import {
   snapCanvasPoint,
   toggleCanvasExtra,
   trimAlphaBounds,
-} from '../../../packages/client/src/lib/image-canvas';
+} from '@dockflow/plugin-image/functions/image-canvas';
 
 describe('image canvas surfaces (§2, PLAN 94)', () => {
   test('zoom clamps to 0.1%–12800% and steps through Photoshop stops', () => {

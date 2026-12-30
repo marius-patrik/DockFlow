@@ -230,9 +230,11 @@ export function DocumentsSection({
               variant="secondary"
               size="sm"
               type="button"
+              aria-current={entry.id === designId || undefined}
+              data-highlight-active={entry.id === designId || undefined}
               className={cn(
                 'min-w-0 flex-1 truncate rounded-md px-1 py-0.5 text-start text-xs hover:bg-muted',
-                entry.id === designId && 'bg-muted font-medium',
+                entry.id === designId && 'font-medium',
               )}
               onClick={() => openDesign(entry.id)}
             >

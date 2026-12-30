@@ -16,7 +16,7 @@ import {
   fromClipperPaths,
   type Ring,
   toClipperPaths,
-} from '../illustrator/pathfinder';
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import {
   type Board,
   type BoardGraphic,

@@ -5,6 +5,7 @@
  * policy, sleep timer, wake status and state export/import.
  */
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { isSensitiveQueryKey } from './video-privacy';
 
 export interface SessionPlayer {
   id: string;
@@ -54,9 +55,102 @@ function str(value: unknown, max = 4096): string {
   return typeof value === 'string' ? value.slice(0, max) : '';
 }
 
-/** Strip credentials (userinfo) from a URL-like source identity. */
+/**
+ * Drop sensitive parameters (and `;key=value` segments embedded in a
+ * value) from a parameter list, preserving order, duplicates and every
+ * non-sensitive entry. Returns true when anything was removed.
+ */
+function dropSensitiveParams(params: URLSearchParams): boolean {
+  let dropped = false;
+  const kept: Array<[string, string]> = [];
+  for (const [key, value] of params.entries()) {
+    if (isSensitiveQueryKey(key)) {
+      dropped = true;
+      continue;
+    }
+    if (value.includes(';')) {
+      const [first, ...segments] = value.split(';');
+      const safe = segments.filter((segment) => {
+        const eq = segment.indexOf('=');
+        const segmentKey = eq > 0 ? segment.slice(0, eq) : '';
+        if (segmentKey && isSensitiveQueryKey(segmentKey)) {
+          dropped = true;
+          return false;
+        }
+        return true;
+      });
+      kept.push([key, [first ?? '', ...safe].join(';')]);
+    } else {
+      kept.push([key, value]);
+    }
+  }
+  if (!dropped) return false;
+  for (const key of [...params.keys()]) params.delete(key);
+  for (const [key, value] of kept) params.append(key, value);
+  return true;
+}
+
+function stripCredentialsFallback(source: string): string {
+  // Scheme-less/relative source: strip any userinfo and drop
+  // sensitive ?/# parameters, keeping the rest byte-identical.
+  let rest = source.replace(/^(\/\/)[^/@\s]+@/, '$1');
+  let changed = rest !== source;
+  const hashAt = rest.indexOf('#');
+  const fragment = hashAt >= 0 ? rest.slice(hashAt + 1) : '';
+  if (fragment.includes('=')) {
+    const params = new URLSearchParams(fragment);
+    if (dropSensitiveParams(params)) {
+      changed = true;
+      const kept = params.toString();
+      rest = rest.slice(0, hashAt) + (kept ? `#${kept}` : '');
+    }
+  }
+  const queryAt = rest.indexOf('?');
+  if (queryAt >= 0) {
+    const end = rest.indexOf('#', queryAt);
+    const query = rest.slice(queryAt + 1, end >= 0 ? end : undefined);
+    const params = new URLSearchParams(query);
+    if (dropSensitiveParams(params)) {
+      changed = true;
+      const kept = params.toString();
+      rest = rest.slice(0, queryAt) + (kept ? `?${kept}` : '') + (end >= 0 ? rest.slice(end) : '');
+    }
+  }
+  return changed ? rest : source;
+}
+
+/**
+ * Strip credentials from a URL-like source identity: userinfo plus
+ * sensitive query/fragment parameters (signed-URL `X-Amz-*`/`X-Goog-*`,
+ * `token`, `api_key`, … per video-privacy), so snapshots, exports,
+ * state keys and display URLs never carry a secret and a rotating
+ * signature does not change the source identity. Credential-free
+ * sources are returned byte-identical (no URL normalisation).
+ */
 export function stripCredentials(source: string): string {
-  return source.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@\s]+@/i, '$1');
+  let url: URL | null = null;
+  try {
+    url = new URL(source);
+  } catch (error) {
+    ignoreCaughtError('parse source', error, 'a non-URL source is the local-path outcome');
+  }
+  if (!url) return stripCredentialsFallback(source);
+  let stripped = false;
+  if (url.username || url.password) {
+    url.username = '';
+    url.password = '';
+    stripped = true;
+  }
+  if (dropSensitiveParams(url.searchParams)) stripped = true;
+  if (url.hash.includes('=')) {
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (dropSensitiveParams(fragment)) {
+      stripped = true;
+      const rest = fragment.toString();
+      url.hash = rest ? `#${rest}` : '';
+    }
+  }
+  return stripped ? url.toString() : source;
 }
 
 /** Stable key for per-file/per-stream state; credentials never included. */

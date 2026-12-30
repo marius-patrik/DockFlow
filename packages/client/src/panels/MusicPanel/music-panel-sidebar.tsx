@@ -130,8 +130,10 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               size="sm"
               key={value}
               type="button"
+              aria-pressed={residency === value}
+              data-highlight-active={residency === value || undefined}
               onClick={() => setResidency(value)}
-              className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 ${residency === value ? 'bg-muted font-medium' : ''}`}
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               {value === 'server' ? 'Keep in DB' : 'Keep on this device'}
             </Button>
@@ -167,8 +169,10 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               size="default"
               key={section}
               type="button"
+              aria-current={view === section || undefined}
+              data-highlight-active={view === section || undefined}
               onClick={() => setView(section)}
-              className={`rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+              className={`rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted ${view === section ? 'font-medium' : ''}`}
             >
               {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
             </Button>
@@ -247,7 +251,9 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
                   trackIds: ids,
                 });
               }}
-              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted ${view === playlist.id ? 'bg-muted font-medium' : ''}`}
+              aria-current={view === playlist.id || undefined}
+              data-highlight-active={view === playlist.id || undefined}
+              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted ${view === playlist.id ? 'font-medium' : ''}`}
             >
               {playlist.kind === 'smart' ? (
                 <Sparkles className="size-4 shrink-0" />

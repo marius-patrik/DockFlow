@@ -1,9 +1,10 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   normalizeDocument,
   normalizePaint,
   type PatternPaint,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPatternToSelection,
   builtinPatternLibraries,
@@ -15,8 +16,7 @@ import {
   patternPlacements,
   transformPatternOnly,
   updatePatternSwatch,
-} from '@dockflow/client/lib/illustrator/patterns';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/patterns';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

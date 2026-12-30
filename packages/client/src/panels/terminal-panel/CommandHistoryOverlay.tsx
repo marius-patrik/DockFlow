@@ -85,9 +85,8 @@ export function CommandHistoryOverlay({
             <div
               key={command}
               data-selected={index === active || undefined}
-              className={`group flex items-center gap-1 rounded-(--radius-inner-md) px-2 py-1 ${
-                index === active ? 'bg-accent' : ''
-              }`}
+              data-highlight-active={index === active || undefined}
+              className="group flex items-center gap-1 rounded-(--radius-inner-md) px-2 py-1"
             >
               <Button
                 variant="plain"

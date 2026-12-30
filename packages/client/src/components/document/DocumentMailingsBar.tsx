@@ -23,6 +23,17 @@ import {
   validateRecipients,
   WIZARD_STEPS,
 } from '@/lib/document/mailings';
+import {
+  addAddressField,
+  addAddressRecord,
+  moveAddressField,
+  type RecipientSourceKind,
+  removeAddressField,
+  removeAddressRecord,
+  renameAddressField,
+  setAddressCell,
+} from '@/lib/document/mailings-recipients';
+import { applyRecipientSourceSelection } from '@/lib/document/mailings-select';
 
 /** Mailings bar (§8): wizard, recipients, fields, preview, finish, envelopes/labels. */
 const SELECT_CLASS = 'h-7 rounded-md border border-border bg-background px-1 text-xs';
@@ -41,6 +52,11 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
   const [labelId, setLabelId] = useState(LABELS[0]?.id ?? '');
   const [returnAddress, setReturnAddress] = useState('');
   const [message, setMessage] = useState('');
+  const [sourceKind, setSourceKind] = useState<RecipientSourceKind>('existing-list');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [newField, setNewField] = useState('');
+  const [contactsJson, setContactsJson] = useState('');
+  const [sourceIssues, setSourceIssues] = useState<string[]>([]);
   const mapping = useMemo(() => matchFields(table.fields), [table]);
   const record = table.records[index] ?? {};
   const issues = useMemo(() => validateRecipients(table), [table]);
@@ -83,6 +99,21 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
         skipped: result.skipped.length,
       }),
     );
+  };
+
+  const applySource = (selection: Parameters<typeof applyRecipientSourceSelection>[0]) => {
+    const outcome = applyRecipientSourceSelection(selection);
+    setSourceIssues(outcome.issues);
+    if (outcome.table) {
+      setTable(outcome.table);
+      setIndex(0);
+    }
+    return outcome;
+  };
+
+  const editList = (result: { table: RecipientTable; issues: string[] }) => {
+    setSourceIssues(result.issues);
+    if (result.issues.length === 0) setTable(result.table);
   };
 
   const insertLabels = () => {
@@ -158,23 +189,211 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
         </Button>
       </div>
       <div className="flex flex-wrap items-start gap-3">
-        <label className="flex flex-col gap-1">
-          {t('document.mailRecipients', 'Recipients (CSV/TSV)')}
-          <textarea
-            className="h-20 w-72 rounded-md border border-border bg-background p-1"
-            value={csv}
-            onChange={(e) => setCsv(e.target.value)}
-          />
-          <Button
-            size="sm"
-            onClick={() => {
-              setTable(parseRecipientText(csv));
-              setIndex(0);
-            }}
+        <div className="flex flex-col gap-1">
+          <span>{t('document.mailSelectRecipients', 'Select recipients')}</span>
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            aria-label={t('document.mailSelectRecipients', 'Select recipients')}
           >
-            {t('document.mailLoadRecipients', 'Load recipients')}
+            {(
+              [
+                ['new-list', t('document.mailSourceNew', 'Type a new list')],
+                ['existing-list', t('document.mailSourceExisting', 'Use an existing list')],
+                ['contacts', t('document.mailSourceContacts', 'Choose from contacts')],
+              ] as [RecipientSourceKind, string][]
+            ).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-1">
+                <input
+                  type="radio"
+                  name="document-mail-source"
+                  checked={sourceKind === value}
+                  onChange={() => setSourceKind(value)}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {sourceKind === 'new-list' ? (
+            <Button
+              size="sm"
+              onClick={() => {
+                applySource({ kind: 'new-list' });
+                setEditorOpen(true);
+              }}
+            >
+              {t('document.mailCreateList', 'Create new address list')}
+            </Button>
+          ) : null}
+          {sourceKind === 'existing-list' ? (
+            <>
+              <input
+                type="file"
+                aria-label={t('document.mailExistingFile', 'Existing recipient list file')}
+                accept=".csv,.tsv,.txt,.xls,.xlsx,.xlsm,.mdb,.accdb,.pst,.ost"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const probe = applyRecipientSourceSelection({
+                    kind: 'existing-list',
+                    fileName: file.name,
+                  });
+                  if (probe.plan.route === 'parse-text')
+                    applySource({
+                      kind: 'existing-list',
+                      fileName: file.name,
+                      text: await file.text(),
+                    });
+                }}
+              />
+              <label className="flex flex-col gap-1">
+                {t('document.mailRecipients', 'Recipients (CSV/TSV)')}
+                <textarea
+                  className="h-20 w-72 rounded-md border border-border bg-background p-1"
+                  value={csv}
+                  onChange={(e) => setCsv(e.target.value)}
+                />
+              </label>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setTable(parseRecipientText(csv));
+                  setIndex(0);
+                  setSourceIssues([]);
+                }}
+              >
+                {t('document.mailLoadRecipients', 'Load recipients')}
+              </Button>
+            </>
+          ) : null}
+          {sourceKind === 'contacts' ? (
+            <>
+              <label className="flex flex-col gap-1">
+                {t('document.mailContactsJson', 'Contacts (JSON list)')}
+                <textarea
+                  className="h-20 w-72 rounded-md border border-border bg-background p-1"
+                  value={contactsJson}
+                  onChange={(e) => setContactsJson(e.target.value)}
+                />
+              </label>
+              <Button size="sm" onClick={() => applySource({ kind: 'contacts', contactsJson })}>
+                {t('document.mailLoadContacts', 'Load contacts')}
+              </Button>
+            </>
+          ) : null}
+          <Button size="sm" variant="outline" onClick={() => setEditorOpen(!editorOpen)}>
+            {t('document.mailEditList', 'Edit address list')}
           </Button>
-        </label>
+          {sourceIssues.length ? <span role="alert">{sourceIssues.join('; ')}</span> : null}
+          {editorOpen ? (
+            <div className="max-h-64 max-w-xl overflow-auto rounded-md border border-border p-1">
+              <table>
+                <thead>
+                  <tr>
+                    {table.fields.map((field, fi) => (
+                      <th key={field} className="p-0.5 text-start font-normal">
+                        <Input
+                          aria-label={t('document.mailFieldName', 'Field name')}
+                          defaultValue={field}
+                          onBlur={(e) => {
+                            const next = e.target.value.trim();
+                            if (next && next !== field) {
+                              const result = renameAddressField(table, field, next);
+                              editList(result);
+                              if (result.issues.length) e.target.value = field;
+                            } else e.target.value = field;
+                          }}
+                        />
+                        <div className="flex gap-0.5">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={t('document.mailMoveFieldLeft', 'Move field left')}
+                            disabled={fi === 0}
+                            onClick={() => editList(moveAddressField(table, field, fi - 1))}
+                          >
+                            ◀
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={t('document.mailMoveFieldRight', 'Move field right')}
+                            disabled={fi === table.fields.length - 1}
+                            onClick={() => editList(moveAddressField(table, field, fi + 1))}
+                          >
+                            ▶
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={t('document.mailRemoveField', 'Remove field')}
+                            onClick={() => editList(removeAddressField(table, field))}
+                          >
+                            ✕
+                          </Button>
+                        </div>
+                      </th>
+                    ))}
+                    <th className="p-0.5" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {recipientRows.map(({ record: r, index: i, key }) => (
+                    <tr key={key}>
+                      {table.fields.map((field) => (
+                        <td key={field} className="p-0.5">
+                          <Input
+                            aria-label={`${field} ${i + 1}`}
+                            value={r[field] ?? ''}
+                            onChange={(e) =>
+                              editList(setAddressCell(table, i, field, e.target.value))
+                            }
+                          />
+                        </td>
+                      ))}
+                      <td className="p-0.5">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('document.mailRemoveRecord', 'Remove record')}
+                          onClick={() => editList(removeAddressRecord(table, i))}
+                        >
+                          ✕
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="flex flex-wrap items-center gap-1 pt-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => editList(addAddressRecord(table))}
+                >
+                  {t('document.mailAddRecord', 'Add record')}
+                </Button>
+                <Input
+                  aria-label={t('document.mailNewField', 'New field name')}
+                  placeholder={t('document.mailNewField', 'New field name')}
+                  value={newField}
+                  onChange={(e) => setNewField(e.target.value)}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const result = addAddressField(table, newField);
+                    editList(result);
+                    if (result.issues.length === 0) setNewField('');
+                  }}
+                >
+                  {t('document.mailAddField', 'Add field')}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
         <div className="flex max-w-md flex-col gap-1">
           <span>
             {includedCount}/{table.records.length} {t('document.mailIncluded', 'included')} ·{' '}
@@ -250,9 +469,8 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             </Button>
           </div>
           <pre
-            className={
-              highlight ? 'rounded bg-muted p-2 whitespace-pre-wrap' : 'p-2 whitespace-pre-wrap'
-            }
+            data-highlight-active={highlight || undefined}
+            className="rounded p-2 whitespace-pre-wrap"
           >
             {addressBlock(record, mapping, { country: true })}
             {'\n'}

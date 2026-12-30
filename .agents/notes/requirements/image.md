@@ -48,7 +48,13 @@ processing on the server.
   the 8-bit preview cache (document bitDepth 32; placed HDR sources
   resample in float, and TIFF export composites the masters), and
   each format's remaining losses are named in the decoder fidelity
-  contract.
+  contract. EXR display window is the document canvas (data window
+  cropped/padded onto it) and one channel layer reads consistently;
+  float TIFF (32-bit or 16-bit half, gray/RGB/RGBA, chunky/planar,
+  either byte order, BigTIFF 16-bit integer) opens and places at
+  depth through every entry point, compressed float TIFF and
+  non-finite samples refuse by name, and document bitDepth follows
+  the deepest master placed into it.
 - OpenEXR and Radiance HDR are built-in server codecs
   (`image-exr.ts`, `image-radiance-hdr.ts`): EXR scanline read/write
   with half/float/uint arbitrary channels (sampling included),

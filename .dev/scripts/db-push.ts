@@ -286,6 +286,22 @@ if (import.meta.main) {
       await pool.query(SHARE_RLS_SQL);
       await pool.query(CONVERSATION_PARTICIPANT_BACKFILL_SQL);
       await pool.query(NODE_SHARING_RLS_SQL);
+      // updated_at triggers (database.md §13): the registry in
+      // updated-at-trigger-sql.ts is the same list migrations carry,
+      // so a push-only host gets triggers for tables added since
+      // 0011 (participants/sharing included); idempotent drop+create.
+      const { updatedAtTriggerSql } = await import(
+        '../../packages/client/src/db/updated-at-trigger-sql'
+      );
+      await pool.query(updatedAtTriggerSql());
+      // pgvector HNSW expression index (row 26): created only where
+      // the extension is available; stock Postgres no-ops and
+      // semantic search runs exact cosine. Migration 0053 carries
+      // the same SQL verbatim for the migrate path.
+      const { SEARCH_EMBEDDING_HNSW_SQL } = await import(
+        '../../packages/server/src/db/search-embedding-sql'
+      );
+      await pool.query(SEARCH_EMBEDDING_HNSW_SQL);
       await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(
         rlsEnforcementSql(

@@ -242,7 +242,7 @@ export const backupRouter = t.router({
             name: value.name,
             [payloadKey]: value[payloadKey as keyof typeof value],
           })),
-          threshold: stagingThreshold,
+          ...(stagingThreshold === undefined ? {} : { threshold: stagingThreshold }),
         },
         () => batchedInsert(db, table, values as never[]),
       );
@@ -281,16 +281,6 @@ export const backupRouter = t.router({
         role: 'owner',
         lastReadSeq: messages.length,
       });
-      if (messages.length > 0) {
-        await db.insert(agentMessages).values(
-          messages.map((message, index) => ({
-            conversationId: row.id,
-            seq: index + 1,
-            role: message.role,
-            parts: message.parts as never,
-          })),
-        );
-      }
       await batchedInsert(
         db,
         agentMessages,

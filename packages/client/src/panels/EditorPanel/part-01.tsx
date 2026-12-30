@@ -14,7 +14,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { externalChangeState } from '@/lib/editor/external-change-state';
-import { registerEditorActions } from '@/lib/editor-actions';
+import { dispatchEditorAction, registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
 import {
   type CursorState,
@@ -95,16 +95,16 @@ export type MountedEditor = Parameters<
 /**
  * Publish this editor on the editor-action bus under its panel id, so
  * shell commands run Monaco actions (VS Code ids) on the active
- * editor. Unknown action ids decline instead of swallowing the key.
+ * editor. Unknown action ids decline instead of swallowing the key;
+ * listed core commands dispatch through `editor.trigger` (see
+ * `dispatchEditorAction`).
  */
 export function publishEditorActions(editor: MountedEditor, panelId: string) {
-  const dispose = registerEditorActions(panelId, (actionId) => {
-    const action = editor.getAction(actionId);
-    if (!action) return false;
-    editor.focus();
-    fireAndForget('run editor action', action.run());
-    return true;
-  });
+  const dispose = registerEditorActions(panelId, (actionId) =>
+    dispatchEditorAction(editor, actionId, (promise) =>
+      fireAndForget('run editor action', promise),
+    ),
+  );
   editor.onDidDispose(dispose);
 }
 

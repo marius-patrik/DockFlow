@@ -134,6 +134,8 @@ describe('chat trash (§12)', () => {
       'trash',
       'restore',
       'deleteForever',
+      'participants',
+      'setMuted',
     ]);
   });
 
@@ -187,8 +189,9 @@ describe('chat trash (§12)', () => {
       'client.agent.conversations.delete.mutate',
       'client.agent.conversations.deleteForever.mutate',
       'client.agent.conversations.restore.mutate',
+      'client.agent.conversations.trash.query',
       'trpc.agent.conversations.trash.queryFilter',
-      'trpc.agent.conversations.trash.queryOptions',
+      'trpc.agent.conversations.trash.queryKey',
     ]);
     expect(
       panel.stringLiterals.filter((literal) => literal.includes('conversationTrashed')),
@@ -236,7 +239,9 @@ describe('workspace backup (§12)', () => {
     // only — credential tables (db connections, SSH hosts) are not
     // imported, so they cannot travel in a backup file.
     expect(structure('packages/server/src/backup.ts').imports).toEqual([
+      './conversation-participants:ensureConversationParticipant',
       './db/batched-insert:batchedInsert',
+      './db/staged-bulk-insert:stagedBulkInsert',
       './procedure:protectedProcedure',
       './procedure:requireDb',
       './procedure:t',

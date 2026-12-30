@@ -1,6 +1,6 @@
 # Host update + version switching — plan
 
-Status: **D1 implemented (host manifest signing reuses the shipped client updater key), D2 auto-update defaults pending in DECISIONS**. Interim host scaffold:
+Status: **D1 implemented (host manifest signing reuses the shipped client updater key); D2 decided 2026-12-30: stable is the default channel with auto-update on, dev/insider is opt-in only, and `update.channel: none` wins whenever set**. Interim host scaffold:
 `.dev/ops/host/` (Windows Scheduled Task / macOS LaunchAgent /
 systemd user unit running `supervise` + 5-minute ff-only
 `dev` update with restart-only-what-changed classification).
@@ -69,7 +69,13 @@ host, OS scheduler, or serving origin.
 - Version switching: Preferences → About/Updates: channel
   picker, version list (releases + recent dev builds),
   pin/rollback, auto-update toggle + interval (everything
-  configurable), update-now, restart-to-apply. The same
+  configurable), update-now, restart-to-apply. Defaults (D2,
+  decided 2026-12-30): `update.channel` defaults to `stable`
+  with the automatic check on; the dev/insider channel is
+  opt-in only (an install follows dev only when its user
+  explicitly selects it — the maintainer's own client runs
+  dev by that explicit choice); `update.channel: none` wins
+  over every default and turns automatic checks off. The same
   operations are tRPC procedures, auto-projected to MCP
   (`updates.status/check/apply/rollback/setChannel`) with
   the same confirmation gates; apply/rollback are gated
@@ -110,15 +116,13 @@ host, OS scheduler, or serving origin.
 Review verdict: the contract is sound and half the client
 half already ships, which settles the old D3 (Tauri
 updater dependency: adopted, unsigned OS releases fine).
-The remaining risk is custody of the signing key for
-server manifests and the auto-update default on
-self-hosted installs. Nothing starts until the freeze
-lifts and the maintainer approves.
+Custody of the signing key for server manifests is settled
+by D1 and the auto-update default by D2 (below).
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
 | D1 | Manifest signing custody | Same CI-secret key as shipped client updater / separate offline key | **Reuse the shipped client updater key for host update manifests** | Implemented: release workflow signs + verifies `host-manifest.json` with that key |
-| D2 | Auto-update defaults | Dev on/stable opt-in / both off / both on | Recommendation: dev on, stable opt-in, `update.channel: none` wins | **Pending maintainer decision** |
+| D2 | Auto-update defaults | Stable default auto-on, dev opt-in, `none` wins | **Decided 2026-12-30: stable is the default channel and auto-update is on by default; dev/insider is opt-in only; `update.channel: none` wins whenever set** | Implemented in the shipped client defaults (`settings.yaml`, `SETTING_DEFAULTS`, `resolveUpdateChannel`: unset/junk → `stable`, explicit `none`/`insider` honoured); host apply slices inherit the same defaults |
 
 Sequencing: independent of Cordis/multipackage and deep
 links; slices 1-2 can land before multipackage step 4

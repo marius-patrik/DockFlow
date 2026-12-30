@@ -223,6 +223,33 @@ describe('media information', () => {
     expect(parsed.items[0]?.watched).toBe(true);
     expect(parsed.playlists[0]?.paths).toEqual(['a.mkv']);
     expect(parsed.bookmarks[0]?.positionSec).toBe(42);
+    const signedExport = serializeLibraryExport(
+      [{ path: 'https://u:p@cdn.example/a.mkv?token=sekret&quality=hd', title: 'A' }],
+      [{ name: 'Favs', paths: ['https://cdn.example/a.mkv?X-Goog-Signature=zzz&quality=hd'] }],
+      [{ path: 'https://cdn.example/a.mkv#access_token=sekret', positionSec: 1, name: 'S' }],
+      '2026-12-30T00:00:00.000Z',
+    );
+    expect(signedExport.items[0]?.path).toBe('https://cdn.example/a.mkv?quality=hd');
+    expect(signedExport.playlists[0]?.paths).toEqual(['https://cdn.example/a.mkv?quality=hd']);
+    expect(signedExport.bookmarks[0]?.path).toBe('https://cdn.example/a.mkv');
+    const signedImport = parseLibraryImport({
+      version: 1,
+      items: [{ path: 'https://cdn.example/b.mkv?api_key=sekret&v=2' }],
+      playlists: [
+        {
+          name: 'Shared',
+          paths: [
+            'https://cdn.example/b.mkv?token=one&v=2',
+            'https://cdn.example/b.mkv?token=two&v=2',
+          ],
+        },
+      ],
+      bookmarks: [{ path: 'https://cdn.example/b.mkv?sig=sekret', positionSec: 3, name: 'S' }],
+    });
+    expect(signedImport.items[0]?.path).toBe('https://cdn.example/b.mkv?v=2');
+    expect(signedImport.items[0]?.title).toBe('https://cdn.example/b.mkv?v=2');
+    expect(signedImport.playlists[0]?.paths).toEqual(['https://cdn.example/b.mkv?v=2']);
+    expect(signedImport.bookmarks[0]?.path).toBe('https://cdn.example/b.mkv');
     expect(() => parseLibraryImport({ version: 2 })).toThrow('version');
     expect(() => parseLibraryImport(null)).toThrow('object');
   });

@@ -279,6 +279,7 @@ export function AccessibilitySection({
               aria-posinset={item.posInSet}
               aria-setsize={item.setSize}
               aria-selected={index === focusIndex}
+              data-highlight-active={index === focusIndex || undefined}
               aria-label={item.stateLabel ? `${item.label}, ${item.stateLabel}` : item.label}
               data-tree-index={index}
               tabIndex={index === focusIndex ? 0 : -1}
@@ -296,11 +297,10 @@ export function AccessibilitySection({
               className={cn(
                 'flex cursor-pointer items-center gap-1 rounded px-1 text-xs focus-visible:outline-(length:--ring-width) focus-visible:outline-ring',
                 item.kind === 'group' && 'font-medium text-muted-foreground',
-                index === focusIndex && 'bg-muted',
               )}
               style={{
                 minHeight: targetPx,
-                paddingLeft: `${(item.level - 1) * 12 + 4}px`,
+                paddingInlineStart: `${(item.level - 1) * 12 + 4}px`,
               }}
             >
               {StateIcon && <StateIcon className="size-3.5 shrink-0" aria-hidden="true" />}

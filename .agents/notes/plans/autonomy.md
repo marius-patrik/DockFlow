@@ -3,7 +3,7 @@
 Status: phases 1-2 implemented 2026-12-27. Stryker mutation
 testing readiness is complete (config, adapter, nightly CI gated
 on package presence); the only remainder is maintainer approval
-of the `@stryker-mutator/core` devDependency (PLAN row 33,
+of the `@stryker-mutator/core` devDependency (PLAN row 17,
 ADR-0038 proposed). fast-check is installed and in use. Current gates require
 zero defects; ratchets and baselines are not the mechanism. Source: three-track deep research
 (orchestration / self-maintenance / context), report in the coordinator's
@@ -159,7 +159,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    Score reported, never gated (no thresholds/ratchet). Remainder
    is exactly one approval: add `@stryker-mutator/core` as a
    devDependency (ADR-0038 proposed, trade-offs recorded there;
-   PLAN row 33). Local runs heavy-gated.
+   PLAN row 17). Local runs heavy-gated.
 2. **fast-check** to replace hand-rolled property RNG (shrinking +
    seed replay). Dependency approval.
 3. **Strict-plus TS** — DONE (ratchet form): `.dev/scripts/strict-plus.ts`

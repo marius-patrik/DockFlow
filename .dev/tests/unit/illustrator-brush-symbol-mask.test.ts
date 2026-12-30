@@ -8,11 +8,11 @@ import {
   expandStrokeItem,
   widthAt,
   widthOutlineSubpaths,
-} from '../../../packages/client/src/lib/illustrator/brushes';
+} from '@dockflow/plugin-vector/functions/illustrator/brushes';
 import {
   evaluateDocument,
   expandAppearance,
-} from '../../../packages/client/src/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   blendChannel,
   flattenTransparency,
@@ -21,7 +21,7 @@ import {
   releaseClippingMask,
   releaseOpacityMask,
   setTransparency,
-} from '../../../packages/client/src/lib/illustrator/masks';
+} from '@dockflow/plugin-vector/functions/illustrator/masks';
 import {
   createDocument,
   defaultAppearance,
@@ -33,7 +33,7 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applySymbolismTool,
   createSymbolFromSelection,
@@ -42,7 +42,7 @@ import {
   placeSymbolInstance,
   replaceSymbolInstances,
   symbolInstanceCount,
-} from '../../../packages/client/src/lib/illustrator/symbols';
+} from '@dockflow/plugin-vector/functions/illustrator/symbols';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

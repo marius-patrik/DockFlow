@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import sharp from 'sharp';
 import {
   applyIccLut,
   assembleIccProfile,
@@ -14,7 +13,8 @@ import {
   parseIccProfile,
   planProfileOnOpen,
   recognisedIccProfile,
-} from '../../../packages/client/src/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
+import sharp from 'sharp';
 import { exportWithProfile, parseProfileFile } from '../../../packages/server/src/image-colour';
 import { createDocument } from '../../../packages/server/src/image-core';
 import { importDocumentFormat } from '../../../packages/server/src/image-formats';

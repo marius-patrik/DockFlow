@@ -25,6 +25,7 @@ import { tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { Client } from 'pg';
 import { BackupError, createBackup, executeRestore, parseDbUrl, planRestore } from './backup-core';
+import { buildDrillStatus, writeDrillStatus } from './recovery-core';
 
 const failures: string[] = [];
 function check(name: string, ok: boolean, detail = ''): void {
@@ -280,6 +281,12 @@ async function main(): Promise<void> {
   if (failures.length > 0) {
     console.error(`backup drill FAILED: ${failures.join('; ')}`);
     process.exit(1);
+  }
+  if (process.env.DOCKFLOW_RESTORE_DRILL_STATUS) {
+    writeDrillStatus(
+      process.env.DOCKFLOW_RESTORE_DRILL_STATUS,
+      buildDrillStatus({ drill: 'backup', ok: true, detail: 'drill ok' }),
+    );
   }
   console.log('backup drill ok: backup -> verify -> restore -> identical content');
 }

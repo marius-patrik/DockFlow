@@ -559,7 +559,9 @@ export function useKeychainPanel() {
   const refreshShares = useCallback(async () => {
     try {
       setShares(
-        await fetchAllKeysetItems((cursor) => client.keychain.shares.list.query({ cursor })),
+        await fetchAllKeysetPages((cursor) =>
+          client.keychain.shares.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+        ),
       );
     } catch {
       setShares([]);

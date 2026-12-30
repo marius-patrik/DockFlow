@@ -18,8 +18,12 @@ No new dependencies, no profile special cases.
   (header row, total row, banded rows/columns, first/last column),
   repeat header rows, allow row break across pages. Junk-tolerant
   normalisation at the trust boundary; unknown style ids fall back to plain.
-- `TABLE_STYLES` gallery: plain, grid, light shading, light grid accent,
-  medium shading, medium grid, dark list. Each style carries header/banded/
+- `TABLE_STYLES` gallery: the full Word built-in set, 84 styles
+  (Plain 7 / Light 21 / Medium 49 / Dark 7; Shading, List and Grid in
+  each theme Accent 1–6), each with `name` + `family`;
+  `tableStyleGallery()` groups them for pickers and the table bar renders
+  family optgroups. The original seven ids stay first so stored documents
+  keep resolving. Each style carries header/banded/
   total/first-column shading + header/total bold + border colour/width.
   `resolveTableStyle` maps properties + grid size to per-cell
   `{shading, bold}` honouring the style options.

@@ -799,11 +799,10 @@ export function BlenderPanel() {
           {document.objects.map((object) => (
             <div
               key={object.id}
+              data-highlight-active={object.id === selectedId || undefined}
               className={cn(
                 'flex w-full items-center gap-2 rounded-md px-2 py-1 text-start text-sm',
-                object.id === selectedId
-                  ? 'bg-accent text-accent-foreground'
-                  : 'hover:bg-accent/50',
+                object.id !== selectedId && 'hover:bg-accent/50',
               )}
             >
               <Button

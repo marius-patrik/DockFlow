@@ -3,7 +3,7 @@ import {
   createDocument,
   type Subpath,
   type TextNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   bindTextVariables,
   composeParagraph,
@@ -33,7 +33,7 @@ import {
   typeAreaCells,
   verticalMetrics,
   wrapExclusionSpans,
-} from '../../../packages/client/src/lib/illustrator/type-system';
+} from '@dockflow/plugin-vector/functions/illustrator/type-system';
 
 const measure = (t: string) => t.length * 10;
 const rect = (x: number, y: number, w: number, h: number): Subpath[] => [

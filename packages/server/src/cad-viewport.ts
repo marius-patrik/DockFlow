@@ -1,4 +1,8 @@
 import {
+  explodedTweakCatalogue,
+  resolveExplodedTweaks,
+} from '@dockflow/client/lib/cad/exploded-tweak';
+import {
   applyNamedViewOp,
   applySelectionSetOp,
   applyVisibilityOp,
@@ -356,6 +360,48 @@ export const cadViewportRouter = t.router({
     .query(({ input }) => ({
       offsets: explodedOffsets(input.components, input.factor, input.manual ?? {}),
     })),
+
+  /** Manual exploded tweak (§8): axis/plane/free drag over the auto
+   * offset with snap + max travel, trail lines back to assembled. */
+  explodeTweakCatalogue: protectedProcedure.query(() => explodedTweakCatalogue()),
+  explodeTweak: protectedProcedure
+    .input(
+      z.object({
+        components: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(200),
+              centre: vec3,
+              grounded: z.boolean().optional(),
+            }),
+          )
+          .max(1000),
+        tweaks: z
+          .array(
+            z.object({
+              componentId: z.string().min(1).max(200),
+              delta: vec3,
+              mode: z.enum(['axis', 'plane', 'free']).optional(),
+              axis: z.union([z.enum(['x', 'y', 'z']), vec3]).optional(),
+              snapMm: num.optional(),
+              maxDistanceMm: num.optional(),
+            }),
+          )
+          .max(1000),
+        factor: num.min(-10).max(10).optional(),
+        manual: z.record(z.string().max(200), vec3).optional(),
+        trailStyle: z.enum(['straight', 'axis', 'none']).optional(),
+        minTrailMm: num.min(0).max(10000).optional(),
+      }),
+    )
+    .query(({ input }) =>
+      resolveExplodedTweaks(input.components, input.tweaks, {
+        factor: input.factor,
+        manual: input.manual,
+        trailStyle: input.trailStyle,
+        minTrailMm: input.minTrailMm,
+      }),
+    ),
 
   inspectSurface: protectedProcedure
     .input(

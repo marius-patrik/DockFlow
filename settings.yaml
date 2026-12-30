@@ -344,7 +344,7 @@ sections:
             label: All
       - key: update.channel
         label: Update channel
-        description: "Release channel for app updates: none, stable, or insider."
+        description: "Release channel for app updates. Stable is the default and checks automatically on launch; insider (dev) is opt-in only; none turns update checks off and wins whenever set."
         type: select
         default: stable
         options:
@@ -371,6 +371,11 @@ sections:
         description: Do not show recommended-extension notifications.
         type: boolean
         default: false
+      - key: extensions.customEditors
+        label: Extension custom editors
+        description: Let extensions open matching files in their contributed custom editors; off always uses the default editor.
+        type: boolean
+        default: true
   - id: plugins
     title: Plugins
     description: How the Preferences Plugins view lists install and per-account plugin enable choices, load order and diagnostics.

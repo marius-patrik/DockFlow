@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { virtualWindow } from '@/lib/perf/virtual-window';
@@ -101,7 +101,13 @@ export function VideoPlaylistSection(props: {
   const importRef = useRef<HTMLInputElement>(null);
   const bookmarkImportRef = useRef<HTMLInputElement>(null);
 
-  const playlists = useQuery(trpc.video.playlists.queryOptions());
+  const playlists = useQuery({
+    queryKey: trpc.video.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.playlists.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const activeId = playlistId ?? playlists.data?.[0]?.id ?? null;
   const table = useQuery(
     trpc.video.playlistTable.queryOptions(
@@ -111,11 +117,13 @@ export function VideoPlaylistSection(props: {
   );
   const bookmarks = useQuery({
     queryKey: trpc.video.bookmarks.queryKey({ path: props.currentPath }),
-    // Walk every bookmark page (keyset cursor, database.md
-    // §22) so a file's bookmarks are never capped at page one.
     queryFn: () =>
-      fetchAllKeysetItems((cursor) =>
-        client.video.bookmarks.query({ path: props.currentPath, cursor }),
+      fetchAllKeysetPages((cursor) =>
+        client.video.bookmarks.query({
+          path: props.currentPath,
+          limit: 50,
+          ...(cursor ? { cursor } : {}),
+        }),
       ),
     enabled: props.currentPath.length > 0,
   });

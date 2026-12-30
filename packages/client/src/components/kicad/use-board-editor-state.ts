@@ -187,17 +187,20 @@ export function useBoardEditorState({
   }, [patch, selected]);
 
   const deleteSelected = useCallback(() => {
-    if (!selected) return;
+    if (!selected && selectedSet.length === 0) return;
+    // A chain selection deletes every selected segment; locked items stay.
+    const uuids = new Set(selectedSet.length > 0 ? selectedSet : selected ? [selected] : []);
     patch((b) => ({
       ...b,
-      footprints: b.footprints.filter((fp) => fp.uuid !== selected || fp.locked),
-      tracks: b.tracks.filter((t) => t.uuid !== selected),
-      vias: b.vias.filter((v) => v.uuid !== selected),
-      zones: b.zones.filter((z) => z.uuid !== selected),
-      graphics: b.graphics.filter((g) => g.uuid !== selected),
+      footprints: b.footprints.filter((fp) => !uuids.has(fp.uuid) || fp.locked),
+      tracks: b.tracks.filter((t) => !uuids.has(t.uuid) || t.locked),
+      vias: b.vias.filter((v) => !uuids.has(v.uuid) || v.locked),
+      zones: b.zones.filter((z) => !uuids.has(z.uuid)),
+      graphics: b.graphics.filter((g) => !uuids.has(g.uuid)),
     }));
     setSelected(null);
-  }, [patch, selected]);
+    setSelectedSet([]);
+  }, [patch, selected, selectedSet]);
 
   // Refill-on-export hook: fresh zone fill (policy permitting) is
   // merged into the board and used for the export; a refill failure

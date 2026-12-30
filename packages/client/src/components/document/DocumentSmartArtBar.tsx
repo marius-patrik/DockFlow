@@ -304,7 +304,7 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
               <div
                 key={item.id}
                 className="flex items-center gap-1"
-                style={{ paddingLeft: `${item.level * 24}px` }}
+                style={{ paddingInlineStart: `${item.level * 24}px` }}
               >
                 <Input
                   aria-label={`${t('document.smartArtTextPane', 'Text pane')} ${index + 1}`}

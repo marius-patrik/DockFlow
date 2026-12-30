@@ -6,7 +6,7 @@ import {
   flipCompoundClause,
   parseChecklistItems,
   splitCompoundClauses,
-} from '../../../packages/client/src/lib/image-compound-clauses';
+} from '@dockflow/plugin-image/functions/image-compound-clauses';
 
 const ZOOM =
   'Zoom tool: click zoom in, Alt-click out, drag scrubby zoom, resize windows to fit toggle';

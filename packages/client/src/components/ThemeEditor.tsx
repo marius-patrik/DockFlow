@@ -413,7 +413,7 @@ export function ThemeEditor() {
                   onClick={() => toggleGroup(group)}
                 >
                   <ChevronRight
-                    className={`size-3.5 transition-transform ${expanded ? 'rotate-90' : ''}`}
+                    className={`size-3.5 transition-transform rtl:-scale-x-100 ${expanded ? 'rotate-90' : ''}`}
                   />
                   {group}
                   <span className="font-normal normal-case">

@@ -445,8 +445,11 @@ with simulation and output generation on the server.
 - [x] Rule layer scope `(layer "F.Cu" …)` and `(severity error|warning|ignore)` with DRC severity applied — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
 - [x] Rule constraints: annular width, hole-to-hole, physical clearance and physical hole clearance (same-net included) — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
 - [x] Rule constraints: text height/thickness, thermal relief gap, thermal spoke width, min resolved spokes, disallow item kinds — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
+- [x] Rule constraints: via hole (vias only, pad drills exempt) and diff-pair uncoupled length max (segment-granular, coupled within resolved diff-pair gap or net-class gap, per side) — verified .dev/tests/unit/kicad-custom-rules.test.ts via_hole + diff_pair_uncoupled suite
+- [x] Rule constraints: track angle (bare degrees, shared-endpoint junctions) and track segment length — verified .dev/tests/unit/kicad-custom-rules.test.ts track-geometry suite
 - [x] Rule editor with syntax highlighting and error reporting — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule tester: which rules apply to a selected item pair — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule condition parity: property-to-property comparisons (`A.Net != B.Net`, numeric `A.Width > B.Width`, type-mismatch refused), wildcard string equality (`A.NetName == 'USB*'`, `?`, `A.Type == '*'`), KiCad aliases `NetName`/`hasNetclass`/`memberOfFootprint`/`insideCourtyard`/`insideArea` — verified .dev/tests/unit/kicad-custom-rules.test.ts condition-parity suite incl. DRC enforcement
 - [x] Predefined sizes: track widths, via sizes, diff pair dimensions — slice 42: Routing sidebar pickers (net-class first) drive canvas route/via tools + diff-pair width apply, `kicad.routing.predefinedSizes`, verified .dev/tests/unit/kicad-routing.test.ts slice-42 + .dev/scripts/kicad-smoke.ts PCB slice-42 checks
 - [x] Teardrop settings (global, per net class, per pad/via) — slice 36, verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks
 - [x] Tuning profile definitions (delay per unit length per layer) — slice 36, verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks
@@ -456,7 +459,7 @@ with simulation and output generation on the server.
 
 - [x] Import footprints from schematic update (§2 sync) — slice 2, verified .dev/scripts/kicad-smoke.ts
 - [x] Place footprint manually from library browser — slice 2, verified .dev/scripts/kicad-smoke.ts
-- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag engine + `kicad.placement.dragConnected` API landed on `agent/annie-even-64-66` (coincident same-net/layer endpoints follow, locked tracks reported; unit-tested in `.dev/tests/unit/kicad-placement.test.ts`), canvas drag wiring remains
+- [x] Move, drag (with connected tracks), rotate (any angle), flip side — slice 10 drag/any-angle/flip + connected-track drag engine/`kicad.placement.dragConnected`; canvas drag wiring landed 2026-12-30 (`dragFootprintTo` per pointer-move step in BoardEditor, pointer capture, locked tracks announced left-behind; successive-step composition verified .dev/tests/unit/kicad-placement.test.ts; live canvas unverified)
 - [x] Position dialog: X/Y, orientation, side, locked flag — slice 10 Placement sidebar (exact X/Y/any-angle/side/lock), verified .dev/tests/unit/kicad-placement.test.ts
 - [x] Align/distribute footprints, arrange in grid/circle — slice 10 (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified .dev/tests/unit/kicad-placement.test.ts
 - [x] Footprint properties: reference, value, fields, DNP, exclude flags — slice 37, verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks
@@ -488,10 +491,10 @@ with simulation and output generation on the server.
 - [x] Length tuning: diff pair skew tuning tool — slice 42: per-pair Tune skew in Routing sidebar meanders shorter side, skew before/after reported, `kicad.routing.tuneSkew`, verified .dev/tests/unit/kicad-routing.test.ts slice-42
 - [x] Tuning settings: target length/delay, amplitude, spacing, style — slice 23 engine/API settings, panel target; verified .dev/tests/unit/kicad-routing.test.ts
 - [x] Live length/delay readout while routing and tuning — slice 23 sidebar net length/delay/via readout + skew, verified .dev/tests/unit/kicad-routing.test.ts
-- [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track selection pending
-- [ ] Drag track segment / corner (45° drag), drag via with tracks — partial slice 23: drag engine/API with neighbour connectivity; canvas drag pending
+- [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track/via selection landed (click segment/via, shift-click selects whole chain, active-layer-preferred picking, chain highlight; verified .dev/tests/unit/kicad-routing.test.ts canvas picking suite), selected-track width/layer edit UI pending
+- [ ] Drag track segment / corner (45° drag), drag via with tracks — partial slice 23 + row 34 third slice: drag engine/API with neighbour connectivity, same-net/layer-only following (via span joins layers), locked target refusal + locked neighbours reported, 45°/90° jog re-route of neighbours (free stretches), ambiguous corner refusal with net/layer scoping, detailed reports via `kicad.routing.dragSegment/dragCorner/dragVia`, verified .dev/tests/unit/kicad-routing.test.ts; canvas drag pending (needs row-34 selection slice)
 - [x] Break track, merge collinear segments, heal redundant segments — slice 23 + sidebar Heal, verified .dev/tests/unit/kicad-routing.test.ts
-- [ ] Delete track segment / chain / net; unroute selected — partial slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete pending
+- [ ] Delete track segment / chain / net; unroute selected — partial slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete landed (delete tool click segment/via, shift-click deletes chain, locked kept+reported; Delete key removes chain selection), net-scope canvas delete pending
 - [x] Global unroute, unroute by net class — slice 23 + sidebar Unroute all, verified .dev/tests/unit/kicad-routing.test.ts
 - [ ] Autorouter integration surface (§5 autorouting, plan decision)
 - [x] Fanout tool for BGA/QFN escape routing — slice 23 (45° dog-bone stubs + escape vias, sidebar Fanout selected), verified .dev/tests/unit/kicad-routing.test.ts
@@ -570,7 +573,7 @@ with simulation and output generation on the server.
 - [ ] Panelisation: step-and-repeat, mouse bites, V-score lines
 - [x] Length/delay report per net and per diff pair — slice 23 net readout + diff-pair skew report, verified .dev/tests/unit/kicad-routing.test.ts
 - [ ] Impedance readout per track from stackup + geometry
-- [ ] Current-density / voltage-drop estimate per net (PDN view)
+- [ ] Current-density / voltage-drop estimate per net (PDN view) — partial (row 34): `pdnNetEstimate`/`pdnReport` nodal analysis over track+via copper (parallel paths share current, per-segment density/IPC-2221 utilisation/bottleneck, budget verdict, named refusals), verified .dev/tests/unit/kicad-pdn-analysis.test.ts; panel PDN view + zone/pour copper remain
 - [ ] Thermal relief and zone connection override per pad — partial slice 24: per-zone connection style; per-pad override pending
 - [x] Blind/buried via span editing against stackup — slice 23 span validation per via type against copper stack, verified .dev/tests/unit/kicad-routing.test.ts
 - [ ] Backdrilling / stub removal markers for high-speed vias

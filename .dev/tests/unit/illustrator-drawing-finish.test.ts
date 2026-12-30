@@ -12,15 +12,15 @@ import {
   tangentHints,
   variableWidthOutline,
   widthProfileAt,
-} from '../../../packages/client/src/lib/illustrator/drawing-finish';
+} from '@dockflow/plugin-vector/functions/illustrator/drawing-finish';
 import {
   createDocument,
   defaultAppearance,
   newId,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { applyMatrix } from '../../../packages/client/src/lib/illustrator/path-ops';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { applyMatrix } from '@dockflow/plugin-vector/functions/illustrator/path-ops';
 
 const rect = (name: string, x: number, y: number, w: number, h: number): VectorNode => ({
   kind: 'path',

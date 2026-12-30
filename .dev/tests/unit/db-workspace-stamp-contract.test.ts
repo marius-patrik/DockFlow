@@ -325,13 +325,15 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     // asserts pass, SET NOT NULL idempotent, CHECK drop guarded on
     // contype='c' so it can never remove the NOT NULL constraint
     // PostgreSQL 17+ records under the same name).
-    expect(flip.indexOf('insert into workspaces')).toBeLessThan(flip.indexOf('RAISE EXCEPTION'));
-    expect(flip.lastIndexOf('RAISE EXCEPTION')).toBeLessThan(flip.indexOf('ALTER TABLE'));
+    const lines = flip.split('\n').map((line) => line.trim());
+    const at = (needle: string) => lines.findIndex((line) => line.includes(needle));
+    const lastAt = (needle: string) => lines.findLastIndex((line) => line.includes(needle));
+    expect(at('insert into workspaces')).toBeGreaterThanOrEqual(0);
+    expect(at('insert into workspaces')).toBeLessThan(at('RAISE EXCEPTION'));
+    expect(lastAt('RAISE EXCEPTION')).toBeLessThan(at('ALTER TABLE'));
     for (const table of contractNames) {
-      const setAt = flip.indexOf(
-        `ALTER TABLE "${table}" ALTER COLUMN "workspace_id" SET NOT NULL;`,
-      );
-      const dropAt = flip.indexOf(`conname = '${table}_workspace_id_not_null'`);
+      const setAt = at(`ALTER TABLE "${table}" ALTER COLUMN "workspace_id" SET NOT NULL`);
+      const dropAt = at(`conname = '${table}_workspace_id_not_null'`);
       expect(dropAt, table).toBeGreaterThan(setAt);
     }
     // Exactly the contract tables are altered: audit/outbox stay
@@ -593,6 +595,9 @@ describe('workspace_id registry classification (row 49)', () => {
       'idempotency_keys',
       'media_derivatives',
       'node_shares',
+      'oauth_authorization_codes',
+      'oauth_grants',
+      'oauth_refresh_tokens',
       'share_links',
       'workspace_invites',
       'workspace_members',

@@ -31,11 +31,11 @@ import {
   templateCategories,
   toggleRecentPin,
   unitToPoints,
-} from '../../../packages/client/src/lib/illustrator/lifecycle';
+} from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
 import {
   createDocument,
   defaultAppearance,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 
 const session = (over: Partial<DocumentSession> = {}): DocumentSession => ({
   documentId: 7,

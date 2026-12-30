@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/music-shell';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 const FOLLOWED_KEY = 'dockflow.music.followedArtists';
@@ -43,6 +44,7 @@ function followedArtistNames(): string[] {
 export function MusicMixesView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [mood, setMood] = useState<MixMood>('focus');
   const [decade, setDecade] = useState('');
@@ -65,7 +67,13 @@ export function MusicMixesView() {
     [mood, decade, blend, seedTrackId],
   );
   const mixes = useQuery(trpc.music.dynamicMixes.queryOptions(options));
-  const library = useQuery(trpc.music.library.queryOptions());
+  const library = useQuery({
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const save = useMutation(
     trpc.music.saveDynamicMix.mutationOptions({
       onSuccess: (result) => {

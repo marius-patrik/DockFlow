@@ -8,7 +8,14 @@ import {
   parseLaunchFile,
   resolveLaunch,
 } from '@dockflow/client/lib/debug-launch';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
+import {
+  clearIgnoredExtensionUpdate,
+  ignoreExtensionUpdate,
+  planExtensionUpdates,
+} from '@dockflow/client/lib/vscode-extension-updates';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
+import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -142,6 +149,55 @@ export const settingsRouter = t.router({
       return { updatedAt: updatedAt.toISOString(), version: saved.version };
     }),
   /**
+   * VS Code extension updates (parity §14, PLAN row 49): plan
+   * auto-update / Update All / ignored updates from installed and
+   * latest version data, optionally recording or clearing an
+   * ignored version first. Pure computation; no extension host,
+   * nothing downloads or installs.
+   */
+  extensionsUpdatePlan: protectedProcedure
+    .input(
+      z.object({
+        candidates: z
+          .array(
+            z.object({
+              id: z.string().max(200),
+              installedVersion: z.string().max(100),
+              latestStableVersion: z.string().max(100).optional(),
+              latestPrereleaseVersion: z.string().max(100).optional(),
+              prereleaseOptIn: z.boolean().optional(),
+              enabled: z.boolean().optional(),
+              builtin: z.boolean().optional(),
+            }),
+          )
+          .max(1000),
+        autoUpdate: z.union([z.string().max(50), z.boolean()]).optional(),
+        ignoredVersions: z.record(z.string().max(200), z.string().max(100)).optional(),
+        ignore: z.object({ id: z.string().max(200), version: z.string().max(100) }).optional(),
+        clearIgnore: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      let ignoredVersions = input.ignoredVersions ?? {};
+      let issues: ReturnType<typeof ignoreExtensionUpdate>['issues'] = [];
+      if (input.ignore) {
+        const next = ignoreExtensionUpdate(ignoredVersions, input.ignore.id, input.ignore.version);
+        ignoredVersions = next.ignoredVersions;
+        issues = next.issues;
+      }
+      if (input.clearIgnore) {
+        ignoredVersions = clearIgnoredExtensionUpdate(ignoredVersions, input.clearIgnore);
+      }
+      return {
+        issues,
+        ignoredVersions,
+        plan: planExtensionUpdates(input.candidates, {
+          autoUpdate: input.autoUpdate,
+          ignoredVersions,
+        }),
+      };
+    }),
+  /**
    * Debug launch configurations (VS Code parity §12, PLAN 80):
    * parse/validate a launch.json payload and optionally resolve one
    * configuration/compound; pure computation, starts nothing.
@@ -184,4 +240,57 @@ export const settingsRouter = t.router({
   lightModernAudit: protectedProcedure
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
+  /**
+   * TextMate token colours (VS Code parity §17): resolve a theme's
+   * `tokenColors` rules against one token's scope stack —
+   * descendant/exclusion selectors, TextMate ranking, independent
+   * foreground/background/fontStyle cascade, named refusals.
+   */
+  tokenStyle: protectedProcedure
+    .input(
+      z.object({
+        rules: z
+          .array(
+            z.object({
+              name: z.string().max(200).optional(),
+              scope: z
+                .union([z.string().max(2000), z.array(z.string().max(2000)).max(64)])
+                .optional(),
+              settings: z.object({
+                foreground: z.string().max(64).optional(),
+                background: z.string().max(64).optional(),
+                fontStyle: z.string().max(200).optional(),
+              }),
+            }),
+          )
+          .max(1024),
+        scopeStack: z.array(z.string().max(500)).max(64),
+      }),
+    )
+    .mutation(({ input }) => resolveTokenStyle(input.rules, input.scopeStack)),
+  /**
+   * VS Code extension colour contributions (parity §14, PLAN row 46):
+   * build the `contributes.colors` registry from extension manifests
+   * and resolve it for a theme kind plus user
+   * `workbench.colorCustomizations`. Pure computation; nothing is
+   * registered, painted or persisted.
+   */
+  extensionsColors: protectedProcedure
+    .input(
+      z.object({
+        extensions: z
+          .array(
+            z.object({
+              extensionId: z.string().max(300),
+              colors: z.array(z.unknown()).max(1000).optional(),
+            }),
+          )
+          .max(1000)
+          .optional(),
+        kind: z.enum(['dark', 'light', 'highContrast', 'highContrastLight']).optional(),
+        themeName: z.string().max(200).optional(),
+        customizations: z.record(z.string().max(300), z.unknown()).optional(),
+      }),
+    )
+    .mutation(({ input }) => planExtensionColors(input)),
 });

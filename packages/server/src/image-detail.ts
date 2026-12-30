@@ -51,7 +51,7 @@ import {
   transformPin,
   uiScaleCheck,
   versionCompare,
-} from '@dockflow/client/lib/image-detail';
+} from '@dockflow/plugin-image/functions/image-detail';
 import sharp from 'sharp';
 import { compositeRaw, createDocument, type ImageDocument } from './image-core';
 

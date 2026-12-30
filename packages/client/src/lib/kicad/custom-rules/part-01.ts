@@ -5,6 +5,7 @@ export type CustomConstraintKind =
   | 'creepage'
   | 'track_width'
   | 'via_diameter'
+  | 'via_hole'
   | 'via_count'
   | 'hole_size'
   | 'hole_clearance'
@@ -12,6 +13,7 @@ export type CustomConstraintKind =
   | 'silk_clearance'
   | 'courtyard_clearance'
   | 'diff_pair_gap'
+  | 'diff_pair_uncoupled'
   | 'length'
   | 'skew'
   | 'zone_connection'
@@ -24,7 +26,9 @@ export type CustomConstraintKind =
   | 'thermal_relief_gap'
   | 'thermal_spoke_width'
   | 'min_resolved_spokes'
-  | 'disallow';
+  | 'disallow'
+  | 'track_angle'
+  | 'track_segment_length';
 
 export interface CustomConstraint {
   kind: CustomConstraintKind;
@@ -73,7 +77,7 @@ export interface ParsedCustomRules {
 
 export interface ConstraintSpec {
   kind: CustomConstraintKind;
-  shape: 'length' | 'count' | 'enum' | 'disallow';
+  shape: 'length' | 'count' | 'enum' | 'disallow' | 'angle';
   description: string;
   enumValues?: string[] | undefined;
 }
@@ -83,6 +87,7 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
   { kind: 'creepage', shape: 'length', description: 'Minimum surface creepage distance' },
   { kind: 'track_width', shape: 'length', description: 'Track width min/opt/max' },
   { kind: 'via_diameter', shape: 'length', description: 'Via diameter min/max' },
+  { kind: 'via_hole', shape: 'length', description: 'Via drill hole size min/max (vias only)' },
   { kind: 'via_count', shape: 'count', description: 'Maximum vias on the net' },
   { kind: 'hole_size', shape: 'length', description: 'Drill hole size min/max' },
   { kind: 'hole_clearance', shape: 'length', description: 'Hole-to-copper clearance' },
@@ -90,6 +95,11 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
   { kind: 'silk_clearance', shape: 'length', description: 'Silkscreen-to-copper clearance' },
   { kind: 'courtyard_clearance', shape: 'length', description: 'Courtyard-to-courtyard clearance' },
   { kind: 'diff_pair_gap', shape: 'length', description: 'Differential pair gap min/opt/max' },
+  {
+    kind: 'diff_pair_uncoupled',
+    shape: 'length',
+    description: 'Maximum uncoupled length of a differential pair side',
+  },
   { kind: 'length', shape: 'length', description: 'Net length min/opt/max' },
   { kind: 'skew', shape: 'length', description: 'Maximum differential pair skew' },
   { kind: 'annular_width', shape: 'length', description: 'Via/pad annular ring width min/max' },
@@ -129,10 +139,22 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
     description: 'Zone pad connection style',
     enumValues: ['solid', 'thermal', 'none', 'thru-hole-thermal'],
   },
+  {
+    kind: 'track_angle',
+    shape: 'angle',
+    description:
+      'Angle in degrees between connected track segments (straight = 180, right angle = 90), min/max',
+  },
+  {
+    kind: 'track_segment_length',
+    shape: 'length',
+    description: 'Individual track segment length min/max',
+  },
 ];
 
 export const CONDITION_PROPERTIES = [
   'Net',
+  'NetName',
   'NetClass',
   'Layer',
   'Type',
@@ -145,10 +167,14 @@ export const CONDITION_PROPERTIES = [
 
 export const CONDITION_FUNCTIONS = [
   'inNetClass',
+  'hasNetclass',
   'existsOnLayer',
   'memberOf',
+  'memberOfFootprint',
   'intersectsCourtyard',
+  'insideCourtyard',
   'intersectsArea',
+  'insideArea',
 ] as const;
 
 export const CUSTOM_RULES_EXAMPLE = `(version 1)
@@ -376,13 +402,38 @@ export function parseConstraint(node: DruNode, errors: CustomRuleError[]): Custo
       });
       continue;
     }
-    const raw = arg.args.find((entry): entry is string => typeof entry === 'string');
-    const value = raw === undefined ? null : parseRuleLength(raw);
-    if (value === null || value < 0) {
+    if (
+      arg.head === 'opt' &&
+      (spec.kind === 'track_angle' || spec.kind === 'track_segment_length')
+    ) {
       errors.push({
         line: arg.line,
         column: arg.column,
-        message: `Bad ${spec.kind} ${arg.head} value "${raw ?? ''}" (use e.g. 0.5mm, 20mil)`,
+        message: `${spec.kind} takes (min …)/(max …) only, no (opt …)`,
+      });
+      continue;
+    }
+    const raw = arg.args.find((entry): entry is string => typeof entry === 'string');
+    // Angles are bare degrees in KiCad (`(min 135)`); a `deg` suffix is
+    // accepted here and normalised away on serialize.
+    const angleMatch =
+      spec.shape === 'angle' && raw ? /^(\d+(?:\.\d+)?)(?:deg)?$/i.exec(raw) : null;
+    const value =
+      spec.shape === 'angle'
+        ? angleMatch
+          ? Number(angleMatch[1])
+          : null
+        : raw === undefined
+          ? null
+          : parseRuleLength(raw);
+    if (value === null || value < 0 || (spec.shape === 'angle' && value > 180)) {
+      errors.push({
+        line: arg.line,
+        column: arg.column,
+        message:
+          spec.shape === 'angle'
+            ? `Bad ${spec.kind} ${arg.head} value "${raw ?? ''}" (use bare degrees 0–180, e.g. 135)`
+            : `Bad ${spec.kind} ${arg.head} value "${raw ?? ''}" (use e.g. 0.5mm, 20mil)`,
       });
       continue;
     }
@@ -556,7 +607,7 @@ export function serializeCustomRules(rules: CustomRule[]): string {
         .filter((bound) => constraint[bound] !== undefined)
         .map(
           (bound) =>
-            `(${bound} ${CUSTOM_RULE_CONSTRAINTS.find((entry) => entry.kind === constraint.kind)?.shape === 'count' ? constraint[bound] : formatMm(constraint[bound] as number)})`,
+            `(${bound} ${['count', 'angle'].includes(CUSTOM_RULE_CONSTRAINTS.find((entry) => entry.kind === constraint.kind)?.shape ?? '') ? constraint[bound] : formatMm(constraint[bound] as number)})`,
         )
         .join(' ');
       lines.push(`  (constraint ${constraint.kind} ${bounds})`);
@@ -577,6 +628,14 @@ export type ConditionNode =
       property: string;
       op: string;
       literal: string | number;
+    }
+  | {
+      kind: 'compareProperty';
+      side: 'A' | 'B';
+      property: string;
+      op: string;
+      otherSide: 'A' | 'B';
+      otherProperty: string;
     }
   | { kind: 'call'; side: 'A' | 'B'; fn: string; arg: string };
 

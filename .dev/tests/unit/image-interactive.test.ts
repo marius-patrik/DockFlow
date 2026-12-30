@@ -30,7 +30,7 @@ import {
   validateKeyboardScript,
   variationSettings,
   versionRestorePlan,
-} from '../../../packages/client/src/lib/image-interactive';
+} from '@dockflow/plugin-image/functions/image-interactive';
 
 describe('image interactive catalogue', () => {
   test('14 cases, search folds diacritics', () => {

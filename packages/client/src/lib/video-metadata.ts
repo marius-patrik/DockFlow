@@ -7,6 +7,7 @@
  * frames, bitrate graph, buffer health), checksum verification and
  * library database export/import validation. Server + client share
  * these; no I/O here. */
+import { stripStreamUrlCredentials } from './video-privacy';
 
 export type LibraryView = 'movies' | 'shows' | 'music-videos' | 'other';
 
@@ -609,13 +610,32 @@ export interface LibraryExport {
   bookmarks: Array<Record<string, unknown>>;
 }
 
+function stripRecordPaths(record: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...record };
+  if (typeof out.path === 'string') out.path = stripStreamUrlCredentials(out.path);
+  if (Array.isArray(out.paths)) {
+    out.paths = out.paths.map((path) =>
+      typeof path === 'string' ? stripStreamUrlCredentials(path) : path,
+    );
+  }
+  return out;
+}
+
+/** Library export is a portable file: item/playlist/bookmark paths
+ * carry no userinfo or signed/token parameters. */
 export function serializeLibraryExport(
   items: Array<Record<string, unknown>>,
   playlists: Array<Record<string, unknown>>,
   bookmarks: Array<Record<string, unknown>>,
   exportedAt = new Date().toISOString(),
 ): LibraryExport {
-  return { version: 1, exportedAt, items, playlists, bookmarks };
+  return {
+    version: 1,
+    exportedAt,
+    items: items.map(stripRecordPaths),
+    playlists: playlists.map(stripRecordPaths),
+    bookmarks: bookmarks.map(stripRecordPaths),
+  };
 }
 
 /** Validate a library import payload; returns sanitised rows or throws
@@ -649,10 +669,13 @@ export function parseLibraryImport(payload: unknown): {
     if (typeof row.path !== 'string' || !row.path) return [];
     const num = (value: unknown): number | null =>
       typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null;
+    // Imported paths persist (and seed the title fallback): strip
+    // signed/token parts before either use.
+    const cleanPath = stripStreamUrlCredentials(row.path).slice(0, 1024);
     return [
       {
-        path: row.path.slice(0, 1024),
-        title: typeof row.title === 'string' && row.title ? row.title.slice(0, 512) : row.path,
+        path: cleanPath,
+        title: typeof row.title === 'string' && row.title ? row.title.slice(0, 512) : cleanPath,
         kind: typeof row.kind === 'string' ? row.kind.slice(0, 32) : 'other',
         year: num(row.year),
         season: num(row.season),
@@ -672,7 +695,13 @@ export function parseLibraryImport(payload: unknown): {
     const row = raw as Record<string, unknown>;
     if (typeof row.name !== 'string' || !row.name) return [];
     const paths = Array.isArray(row.paths)
-      ? row.paths.filter((p): p is string => typeof p === 'string').slice(0, 10_000)
+      ? [
+          ...new Set(
+            row.paths
+              .filter((p): p is string => typeof p === 'string')
+              .map((p) => stripStreamUrlCredentials(p)),
+          ),
+        ].slice(0, 10_000)
       : [];
     return [{ name: row.name.slice(0, 256), paths }];
   });
@@ -683,7 +712,7 @@ export function parseLibraryImport(payload: unknown): {
     if (typeof row.path !== 'string' || typeof row.positionSec !== 'number') return [];
     return [
       {
-        path: row.path.slice(0, 1024),
+        path: stripStreamUrlCredentials(row.path).slice(0, 1024),
         positionSec: Math.max(0, Math.round(row.positionSec)),
         name: typeof row.name === 'string' ? row.name.slice(0, 256) : '',
       },

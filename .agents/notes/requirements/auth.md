@@ -35,18 +35,25 @@ authentication.
   deployment's trusted HTTPS origin or a localhost `PUBLIC_URL`, with
   explicit env validated fail-closed; the client shows passkey UI
   only on origins the ceremony accepts.
-- GitHub connection supports all options, all live: the install's
-  own OAuth app (public client_id only, device flow over HTTPS, no
-  client secret anywhere), the `gh` CLI device flow (no OAuth app
-  needed), and a personal access token. The connect dialog defaults
-  to the OAuth app when configured and shows setup guidance when it
-  is not. Host configuration: `DOCKFLOW_GITHUB_OAUTH_CLIENT_ID` sets
-  the OAuth app's public client_id (unset falls back to
-  `GITHUB_CLIENT_ID`), `DOCKFLOW_GITHUB_OAUTH=off` disables the
-  option (status reports `oauthEnabled=false`, distinct from
-  unconfigured), `DOCKFLOW_GITHUB_OAUTH_HOSTNAME` binds the app to
-  its registered host (other hosts fail closed naming it), and
-  `DOCKFLOW_GITHUB_OAUTH_SCOPES` replaces the requested scopes;
+- GitHub connection supports all options, all live: the OAuth app
+  (public client_id only, device flow over HTTPS, no client secret
+  anywhere), the `gh` CLI device flow (no OAuth app needed), and a
+  personal access token. The repo ships a default public client_id
+  for the Dockflow OAuth app on github.com
+  (`packages/server/src/github-oauth/default-client-id.ts`), so the
+  OAuth option is configured out of the box, bound to github.com;
+  the connect dialog defaults to it and shows setup guidance when
+  it is not configured. Host configuration:
+  `DOCKFLOW_GITHUB_OAUTH_CLIENT_ID` overrides the default with the
+  install's own OAuth app public client_id (unset falls back to
+  `GITHUB_CLIENT_ID`, then the repo default),
+  `DOCKFLOW_GITHUB_OAUTH=off` disables the option (status reports
+  `oauthEnabled=false`, distinct from unconfigured),
+  `DOCKFLOW_GITHUB_OAUTH_HOSTNAME` binds the app to its registered
+  host (other hosts fail closed naming it; a GHES hostname with no
+  env client_id is unconfigured, since the repo default only
+  authorises on github.com), and `DOCKFLOW_GITHUB_OAUTH_SCOPES`
+  replaces the requested scopes;
   `DOCKFLOW_GITHUB_DEVICE_FLOW=off` disables the `gh` option (status
   reports `deviceFlowEnabled=false`, start fails closed), `GH_BIN`
   moves the binary, `GITHUB_DEVICE_SCOPES` replaces the extra scopes

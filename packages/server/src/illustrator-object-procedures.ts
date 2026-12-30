@@ -1,10 +1,14 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   applyBrush,
   createBrush,
   deleteUnusedBrushes,
   expandBrushStrokes,
-} from '@dockflow/client/lib/illustrator/brushes';
-import { expandAppearance, expandSymbolInstance } from '@dockflow/client/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/brushes';
+import {
+  expandAppearance,
+  expandSymbolInstance,
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   flattenTransparency,
   makeClippingMask,
@@ -13,12 +17,12 @@ import {
   releaseOpacityMask,
   setOpacityMaskOptions,
   setTransparency,
-} from '@dockflow/client/lib/illustrator/masks';
+} from '@dockflow/plugin-vector/functions/illustrator/masks';
 import {
   BLEND_MODES,
   type BrushDef,
   normalizeDocument,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applySymbolismTool,
   breakSymbolLink,
@@ -30,8 +34,7 @@ import {
   redefineSymbol,
   replaceSymbolInstances,
   symbolInstanceCount,
-} from '@dockflow/client/lib/illustrator/symbols';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/symbols';
 import { z } from 'zod';
 import { documentInput, nameInput } from './illustrator-inputs';
 import { protectedProcedure } from './procedure';

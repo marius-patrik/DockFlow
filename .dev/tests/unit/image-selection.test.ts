@@ -19,7 +19,7 @@ import {
   searchSelectionCases,
   selectionSummary,
   smoothMask,
-} from '../../../packages/client/src/lib/image-selection';
+} from '@dockflow/plugin-image/functions/image-selection';
 
 function rect(width: number, height: number, x: number, y: number, w: number, h: number) {
   const mask = makeMask(width, height);

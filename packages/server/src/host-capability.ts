@@ -4,9 +4,11 @@ import {
   hostCapabilityGrants,
 } from '@dockflow/client/db/tables/host-capability-grants';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
+import { encodeTupleCursor, type TupleCursor } from './encode-tuple-cursor';
 import { hasHostAccess } from './host-access';
+import { keysetPage } from './keyset-page';
 import {
   type CapabilityGrant,
   capabilityAllows,
@@ -39,6 +41,53 @@ export async function listCapabilityGrants(userId: string): Promise<CapabilityGr
     pathPrefix: row.pathPrefix,
     access: row.access as HostCapabilityAccess,
   }));
+}
+
+/** One keyset page of grants on (host, path_prefix) asc (§22). */
+export async function listCapabilityGrantsPage(
+  userId: string,
+  cursor: TupleCursor | null,
+  limit: number,
+): Promise<{ items: CapabilityGrant[]; nextCursor: string | null }> {
+  const db = getDb();
+  if (!db) return { items: [], nextCursor: null };
+  const rows = await db
+    .select({
+      host: hostCapabilityGrants.host,
+      pathPrefix: hostCapabilityGrants.pathPrefix,
+      access: hostCapabilityGrants.access,
+    })
+    .from(hostCapabilityGrants)
+    .where(
+      and(
+        eq(hostCapabilityGrants.userId, userId),
+        cursor
+          ? or(
+              gt(hostCapabilityGrants.host, cursor.key),
+              and(
+                eq(hostCapabilityGrants.host, cursor.key),
+                gt(hostCapabilityGrants.pathPrefix, cursor.id),
+              ),
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(asc(hostCapabilityGrants.host), asc(hostCapabilityGrants.pathPrefix))
+    .limit(limit + 1);
+  const page = keysetPage(
+    rows,
+    limit,
+    (row) => ({ key: row.host, id: row.pathPrefix }),
+    encodeTupleCursor,
+  );
+  return {
+    items: page.items.map((row) => ({
+      host: row.host,
+      pathPrefix: row.pathPrefix,
+      access: row.access as HostCapabilityAccess,
+    })),
+    nextCursor: page.nextCursor,
+  };
 }
 
 export async function hasHostCapability(input: {

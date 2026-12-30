@@ -18,7 +18,7 @@ import {
   typeShapeSummary,
   warpTextPoint,
   wrapMeasured,
-} from '../../../packages/client/src/lib/image-typeshape';
+} from '@dockflow/plugin-image/functions/image-typeshape';
 
 describe('image type & shape verification (§48)', () => {
   test('catalogue search folds diacritics', () => {

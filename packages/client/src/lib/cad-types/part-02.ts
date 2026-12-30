@@ -302,6 +302,35 @@ export interface CadRibFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
+export type CadEmbossMode = 'emboss' | 'deboss';
+
+/** Cylindrical face an emboss/deboss profile is projected onto. */
+export interface CadEmbossCylinder {
+  /** Cylinder axis XY position (axis is Z). */
+  centre: [number, number];
+  radius: number;
+  /** Angle of the profile centre around the axis, degrees. */
+  angleDeg?: number | undefined;
+}
+
+/**
+ * Emboss (raised) / deboss (engraved) a sketch profile onto a
+ * cylindrical face (parity §4). The profile is in tangent-plane
+ * coordinates (x circumferential, y axial), projected radially;
+ * `depth` is the radial height/depth from the face and positive
+ * `taperAngle` narrows the profile away from the face. Absent
+ * `cylinder` falls back to the sketch's tangent-cylinder host.
+ */
+export interface CadEmbossFeature extends CadSolidFeatureBase {
+  kind: 'emboss';
+  sketchId: string;
+  mode?: CadEmbossMode | undefined;
+  depth: number;
+  taperAngle?: number | undefined;
+  cylinder?: CadEmbossCylinder | undefined;
+  operation: CadBooleanOperation;
+}
+
 /** Offset (press-pull) a planar top/bottom face along its normal. */
 export interface CadOffsetFaceFeature extends CadSolidFeatureBase {
   kind: 'offsetFace';
@@ -509,6 +538,7 @@ export type CadSolidFeature =
   | CadUnstitchFeature
   | CadThickenFeature
   | CadRibFeature
+  | CadEmbossFeature
   | CadOffsetFaceFeature
   | CadReplaceFaceFeature
   | CadSplitFaceFeature

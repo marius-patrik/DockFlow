@@ -172,7 +172,7 @@ export function DocumentReferencesBar({
             {analysis.toc.map((entry) => (
               <div
                 key={`${entry.slug}-${entry.text}`}
-                style={{ paddingLeft: (entry.level - 1) * 16 }}
+                style={{ paddingInlineStart: (entry.level - 1) * 16 }}
               >
                 {entry.text}
               </div>

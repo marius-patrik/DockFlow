@@ -3,7 +3,7 @@ import {
   createDocument,
   nodeBounds,
   normalizeDocument,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   alignNodeToPixelGrid,
   animatedZoomSteps,
@@ -28,7 +28,7 @@ import {
   snapToPixel,
   zoomAtPoint,
   zoomMarquee,
-} from '../../../packages/client/src/lib/illustrator/view-system';
+} from '@dockflow/plugin-vector/functions/illustrator/view-system';
 
 const rect = (id: string, x: number, y: number, w = 100, h = 80) => ({
   kind: 'shape' as const,

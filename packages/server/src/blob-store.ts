@@ -38,6 +38,25 @@ export interface BlobPresignedGet {
   expiresAt: string;
 }
 
+export interface BlobMultipartPart {
+  partNumber: number;
+  etag: string;
+}
+
+export interface BlobMultipartUpload {
+  uploadId: string;
+  sha256: string;
+  storageKey: string;
+}
+
+export interface BlobMultipartListing {
+  uploadId: string;
+  /** Content digest parsed from the object key; null for foreign keys. */
+  sha256: string | null;
+  storageKey: string;
+  initiatedAt: Date | null;
+}
+
 export interface BlobStore {
   put(bytes: Uint8Array): Promise<BlobPutResult>;
   /** Register an existing file's bytes (stream-hashed, deduped). */
@@ -53,6 +72,34 @@ export interface BlobStore {
    * minting stays behind the same owner/membership checks as `get`.
    */
   presignGet?(sha256: string): Promise<BlobPresignedGet>;
+  /**
+   * Presigned multipart direct-to-bucket upload (database.md §9,
+   * row 27), object stores only: the server initiates, the browser
+   * PUTs parts straight to the bucket via presigned URLs, the server
+   * completes and verifies hash/size before any catalogue row. The
+   * local filesystem store omits these; callers fall back to the
+   * capped in-band upload.
+   */
+  createMultipartUpload?(sha256: string, contentType?: string | null): Promise<BlobMultipartUpload>;
+  presignUploadPart?(
+    sha256: string,
+    uploadId: string,
+    partNumber: number,
+  ): Promise<BlobPresignedGet>;
+  completeMultipartUpload?(
+    sha256: string,
+    uploadId: string,
+    parts: readonly BlobMultipartPart[],
+  ): Promise<void>;
+  abortMultipartUpload?(sha256: string, uploadId: string): Promise<void>;
+  /** Incomplete multipart uploads, for the abort lifecycle sweep. */
+  listMultipartUploads?(): Promise<BlobMultipartListing[]>;
+  /**
+   * Streaming digest+size of a stored object (null when absent), so
+   * multipart completion verifies the declared hash without loading
+   * the object into memory.
+   */
+  hashObject?(sha256: string): Promise<{ sha256: string; sizeBytes: number } | null>;
 }
 
 const SHA256_RE = /^[0-9a-f]{64}$/;
@@ -179,6 +226,23 @@ export class LocalBlobStore implements BlobStore {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw error;
     }
+  }
+
+  async hashObject(sha256: string): Promise<{ sha256: string; sizeBytes: number } | null> {
+    const target = this.#pathFor(sha256);
+    try {
+      await stat(target);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
+    const hash = createHash('sha256');
+    let sizeBytes = 0;
+    for await (const chunk of Bun.file(target).stream()) {
+      hash.update(chunk);
+      sizeBytes += chunk.byteLength;
+    }
+    return { sha256: hash.digest('hex'), sizeBytes };
   }
 
   async delete(sha256: string): Promise<boolean> {

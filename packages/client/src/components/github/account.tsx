@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Heart, KeyRound, Mail, Plus, ShieldBan, Trash2 } from 'lucide-react';
+import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -21,6 +21,8 @@ import {
   shortenKeyBlob,
 } from '@/lib/github-account';
 import type { GitHubRoute } from '@/lib/github-route';
+import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
+import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
@@ -690,41 +692,59 @@ function SocialAccountsSection() {
   );
 }
 
-function SessionsSection() {
+function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
-  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
+  // Never cached: re-verify the connected host on mount/focus/reconnect
+  // so links never point at a host disconnected or replaced elsewhere.
+  const sessions = useQuery(
+    trpc.integrations.githubSessions.queryOptions(undefined, githubSessionsQueryPolicy()),
+  );
+  // A failed or in-flight re-check keeps the last good handoff links
+  // on screen; only a first load with nothing to show is an error.
+  const view = githubSessionsViewState(sessions);
   return (
     <SettingsSection
       title={t('repository.accountPage.sessionsTitle')}
       description={t('repository.accountPage.sessionsDescription')}
     >
-      {sessions.isPending ? (
+      {view.kind === 'loading' ? (
         <Skeleton className="h-12" />
-      ) : sessions.isError ? (
-        <PanelError error={sessions.error} />
+      ) : view.kind === 'error' ? (
+        <PanelError error={view.error} onRetry={() => void sessions.refetch()} />
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {t('repository.accountPage.sessionsNote', { hostname: sessions.data.hostname })}
+            {t('repository.accountPage.sessionsNote', { hostname: view.data.hostname })}
           </p>
-          <div className="flex flex-wrap gap-3 text-sm">
-            <a
-              className="underline"
-              href={sessions.data.sessionsUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
+          {view.refreshError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {view.refreshError instanceof Error
+                ? view.refreshError.message
+                : t('panelState.errorFallback')}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <a className="underline" href={view.data.sessionsUrl} target="_blank" rel="noreferrer">
               {t('repository.accountPage.sessionsOpen')}
             </a>
             <a
               className="underline"
-              href={sessions.data.securityLogUrl}
+              href={view.data.securityLogUrl}
               target="_blank"
               rel="noreferrer"
             >
               {t('repository.accountPage.securityLogOpen')}
             </a>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={view.refreshing}
+              aria-busy={view.refreshing}
+              onClick={() => void sessions.refetch()}
+            >
+              <RefreshCw className="size-3.5" /> {t('repository.refresh')}
+            </Button>
           </div>
         </>
       )}
@@ -732,7 +752,13 @@ function SessionsSection() {
   );
 }
 
-export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+export function AccountSettings({
+  navigate,
+  section,
+}: {
+  navigate: (route: GitHubRoute) => void;
+  section?: GitHubAccountSection | undefined;
+}) {
   const { t } = useTranslation();
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -745,7 +771,7 @@ export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) =
         <SocialAccountsSection />
         <CodespacesSection />
         <CopilotSection />
-        <SessionsSection />
+        <SessionsSection focused={section === 'sessions' || section === 'security-log'} />
         <p className="text-xs text-muted-foreground">{t('repository.accountPage.tokensNote')}</p>
       </div>
     </ScrollArea>

@@ -283,7 +283,7 @@ export function OrgDetail({
                         {expandedTeam === team.slug ? (
                           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
                         ) : (
-                          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                          <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" />
                         )}
                         <span className="min-w-0">
                           <span className="flex flex-wrap items-center gap-2">

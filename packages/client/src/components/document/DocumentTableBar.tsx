@@ -26,8 +26,8 @@ import {
   normalizeTableProperties,
   resolveTableStyle,
   sortTable,
-  TABLE_STYLES,
   type TableProperties,
+  tableStyleGallery,
 } from '@/lib/document/tables';
 
 /**
@@ -434,10 +434,17 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
                   )
                 }
               >
-                {TABLE_STYLES.map((style) => (
-                  <option key={style.id} value={style.id}>
-                    {t(`document.tableStyleName.${style.id}`, style.id)}
-                  </option>
+                {tableStyleGallery().map((group) => (
+                  <optgroup
+                    key={group.family}
+                    label={t(`document.tableStyleFamily.${group.family}`, group.family)}
+                  >
+                    {group.styles.map((style) => (
+                      <option key={style.id} value={style.id}>
+                        {t(`document.tableStyleName.${style.id}`, style.name)}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>

@@ -377,49 +377,77 @@
       "idx": 53,
       "version": "7",
       "when": 1798614763974,
-      "tag": "0053_browser-downloads-keyset-index",
+      "tag": "0053_oauth_grants",
       "breakpoints": true
     },
     {
       "idx": 54,
       "version": "7",
       "when": 1798614763975,
-      "tag": "0054_browser-bookmarks-keyset-index",
+      "tag": "0054_oauth_refresh_workspace",
       "breakpoints": true
     },
     {
       "idx": 55,
       "version": "7",
       "when": 1798614763976,
-      "tag": "0055_clipboard-keyset-index",
+      "tag": "0055_search_embedding_rrf",
       "breakpoints": true
     },
     {
       "idx": 56,
       "version": "7",
       "when": 1798614763977,
-      "tag": "0056_creator-keyset-indexes",
+      "tag": "0056_music-history-keyset-index",
       "breakpoints": true
     },
     {
       "idx": 57,
       "version": "7",
       "when": 1798614763978,
-      "tag": "0057_db-connections-keyset-index",
+      "tag": "0057_browser-downloads-keyset-index",
       "breakpoints": true
     },
     {
       "idx": 58,
       "version": "7",
       "when": 1798614763979,
-      "tag": "0058_keychain-pdf-keyset-indexes",
+      "tag": "0058_browser-bookmarks-keyset-index",
       "breakpoints": true
     },
     {
       "idx": 59,
       "version": "7",
       "when": 1798614763980,
-      "tag": "0059_video-bookmarks-keyset-index",
+      "tag": "0059_clipboard-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798614763981,
+      "tag": "0060_creator-keyset-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798614763982,
+      "tag": "0061_db-connections-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798614763983,
+      "tag": "0062_keychain-pdf-keyset-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798614763984,
+      "tag": "0063_video-bookmarks-keyset-index",
       "breakpoints": true
     }
   ]

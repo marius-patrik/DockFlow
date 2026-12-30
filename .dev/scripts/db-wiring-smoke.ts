@@ -78,6 +78,18 @@ import { listBrowserDownloads } from '../../packages/server/src/browser/list-bro
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { cadRouter } from '../../packages/server/src/cad';
 import {
+  type BlobStore,
+  blobStorageKey,
+  LocalBlobStore,
+  sha256Hex,
+} from '../../packages/server/src/blob-store';
+import {
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+  runBlobGc,
+  uploadBlob,
+} from '../../packages/server/src/blob-upload';
+import {
   advanceParticipantReadCursor,
   ensureConversationParticipant,
   listConversationParticipants,
@@ -134,6 +146,11 @@ import { presentationsRouter } from '../../packages/server/src/presentations';
 import { profilesRouter } from '../../packages/server/src/profiles';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
 import { sheetRouter } from '../../packages/server/src/sheet';
+import {
+  replaceSearchChunks,
+  SEARCH_EMBEDDING_DIMENSIONS,
+  searchProjection,
+} from '../../packages/server/src/search-projection';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
 import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
@@ -510,6 +527,84 @@ try {
   }
   check('declared digest mismatch is refused before storing', mismatch);
 
+  // --- Presigned multipart upload (row 27): initiate -> parts ->
+  // complete verifies hash/size and commits version + outbox. The
+  // fake object store assembles parts into the local store; the S3
+  // wire shape is unit-tested in db-s3-blob-store.test.ts.
+  const multipartBytes = new TextEncoder().encode(`multipart payload ${suffix} `.repeat(64));
+  const multipartSha = sha256Hex(multipartBytes);
+  createdShas.push(multipartSha);
+  const partBytes = new Map<number, Uint8Array>();
+  const multipartStore: BlobStore = {
+    put: (b) => store.put(b),
+    putFile: (path) => store.putFile(path),
+    get: (sha) => store.get(sha),
+    head: (sha) => store.head(sha),
+    delete: (sha) => store.delete(sha),
+    hashObject: (sha) => store.hashObject(sha),
+    createMultipartUpload: async (sha) => ({
+      uploadId: 'smoke-upload',
+      sha256: sha,
+      storageKey: blobStorageKey(sha),
+    }),
+    presignUploadPart: async (_sha, _uploadId, partNumber) => ({
+      url: `https://bucket.invalid/part/${partNumber}`,
+      expiresAt: new Date(Date.now() + 900_000).toISOString(),
+    }),
+    completeMultipartUpload: async (_sha, _uploadId, parts) => {
+      const assembled = Buffer.concat(
+        parts.map((part) => Buffer.from(partBytes.get(part.partNumber) ?? new Uint8Array())),
+      );
+      await store.put(new Uint8Array(assembled));
+    },
+    abortMultipartUpload: async () => {},
+  };
+  const initiated = await initiateMultipartBlobUpload(db, multipartStore, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'multipart.txt',
+    contentType: 'text/plain',
+    sha256: multipartSha,
+    sizeBytes: multipartBytes.byteLength,
+    partSizeBytes: 5 * 1024 * 1024,
+  });
+  check(
+    'multipart initiate mints one presigned part URL',
+    !initiated.deduped && initiated.uploadId === 'smoke-upload' && initiated.parts.length === 1,
+    JSON.stringify(initiated.parts.length),
+  );
+  partBytes.set(1, multipartBytes);
+  const multipartDone = await completeMultipartBlobUpload(db, multipartStore, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'multipart.txt',
+    contentType: 'text/plain',
+    sha256: multipartSha,
+    sizeBytes: multipartBytes.byteLength,
+    uploadId: initiated.uploadId,
+    parts: [{ partNumber: 1, etag: '"smoke-etag"' }],
+  });
+  check(
+    'multipart complete verifies and versions the node',
+    multipartDone.versionNo === 1 && multipartDone.sha256 === multipartSha,
+  );
+  const multipartOutbox = await db
+    .select({ topic: outboxEvents.topic })
+    .from(outboxEvents)
+    .where(and(eq(outboxEvents.userId, userId), eq(outboxEvents.topic, 'blob.uploaded')));
+  check(
+    'multipart completion writes the blob.uploaded outbox event',
+    multipartOutbox.length === 3,
+    `${multipartOutbox.length}`,
+  );
+  const reinitiated = await initiateMultipartBlobUpload(db, multipartStore, {
+    userId,
+    workspaceId: workspace.id,
+    sha256: multipartSha,
+    sizeBytes: multipartBytes.byteLength,
+  });
+  check('multipart initiate dedupes an existing object', reinitiated.deduped);
+
   // --- Blob GC (37): orphan past grace goes, referenced stays --------
   const orphanBytes = new TextEncoder().encode(`orphan ${suffix}`);
   const orphan = await store.put(orphanBytes);
@@ -780,6 +875,51 @@ try {
     userId,
     entityType: 'document',
     entityId: `untitled:${suffix}`,
+    title: '',
+    body: '',
+  });
+  // Hybrid RRF fusion (row 26): a semantic-only chunk (no lexical or
+  // fuzzy match) fuses into the same ranked list via its embedding,
+  // and the fixed-dimension CHECK refuses a short embedding.
+  const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
+    i === 3 ? 1 : 0,
+  );
+  await replaceSearchChunks(db as never, {
+    userId,
+    entityType: 'document',
+    entityId: `semantic:${suffix}`,
+    title: 'Unrelated heading',
+    body: 'words that share nothing with the probe',
+    embeddings: [probeEmbedding],
+    embeddingModel: 'db-wiring-probe',
+  });
+  const hybridHits = await searchProjection(db as never, userId, suffix, {
+    queryEmbedding: probeEmbedding,
+    embeddingModel: 'db-wiring-probe',
+  });
+  const semanticHit = hybridHits.find((hit) => hit.entityId === `semantic:${suffix}`);
+  check(
+    'hybrid RRF search fuses a semantic-only hit with cosine score',
+    semanticHit !== undefined &&
+      semanticHit.scores.semantic !== null &&
+      semanticHit.scores.semantic > 0.99 &&
+      semanticHit.scores.lexical === null,
+    JSON.stringify(semanticHit?.scores ?? null),
+  );
+  let dimensionRefused = false;
+  try {
+    await db.execute(
+      sql`insert into search_chunks (user_id, entity_type, entity_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, 'document', ${`bad-dim:${suffix}`}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+    );
+  } catch {
+    dimensionRefused = true;
+  }
+  check('embedding dimension CHECK refuses a short vector', dimensionRefused);
+  await replaceSearchChunks(db as never, {
+    userId,
+    entityType: 'document',
+    entityId: `semantic:${suffix}`,
     title: '',
     body: '',
   });
@@ -1929,8 +2069,13 @@ try {
     .select()
     .from(mediaDerivatives)
     .where(eq(mediaDerivatives.nodeId, videoUpload.nodeId));
-  const proxy = proxyRows[0];
+  const proxy = proxyRows.find((row) => row.kind === 'proxy');
+  const hls = proxyRows.find((row) => row.kind === 'hls');
   if (proxy) createdShas.push(proxy.blobSha);
+  if (hls) createdShas.push(hls.blobSha);
+  const hlsSegments = ((hls?.metadata ?? {}) as { segments?: { sha256: string }[] }).segments ?? [];
+  for (const segment of hlsSegments) createdShas.push(segment.sha256);
+  const hlsPlaylist = hls ? new TextDecoder().decode(await store.get(hls.blobSha)) : '';
   const proxyBytes = proxy ? await store.get(proxy.blobSha) : new Uint8Array();
   const [proxyBlobRow] = proxy
     ? await db.select().from(blobs).where(eq(blobs.sha256, proxy.blobSha))
@@ -1940,14 +2085,22 @@ try {
     : [];
   check(
     'video upload queues proxy job and worker stores fragmented MP4 derivative',
-    videoUpload.derivativeJobs.length === 1 &&
+    videoUpload.derivativeJobs.length === 2 &&
       videoUpload.derivativeJobs[0]?.kind === 'proxy' &&
+      videoUpload.derivativeJobs[1]?.kind === 'hls' &&
       proxyJobRow?.status === 'completed' &&
-      proxyRows.length === 1 &&
+      proxyRows.length === 2 &&
       proxy?.kind === 'proxy' &&
       proxyBlobRow?.contentType === 'video/mp4' &&
       new TextDecoder().decode(proxyBytes.slice(4, 8)) === 'ftyp',
     `job=${videoUpload.derivativeJobs[0]?.jobId} derivative=${proxy?.blobSha.slice(0, 12)} bytes=${proxyBytes.byteLength}`,
+  );
+  check(
+    'video upload HLS derivative stores playlist plus segment blobs',
+    hlsPlaylist.startsWith('#EXTM3U') &&
+      hlsSegments.length > 0 &&
+      (await store.head(hlsSegments[0]?.sha256 ?? '')) !== null,
+    `segments=${hlsSegments.length}`,
   );
 
   const refusedErasure = await enqueueWorkspaceErasure(db, {
@@ -2255,6 +2408,9 @@ try {
         join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${workspace.id}), 0)
       + coalesce((select sum(b.size_bytes) from media_derivatives md
         join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${workspace.id}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        cross join lateral jsonb_array_elements(coalesce(md.metadata->'segments', '[]'::jsonb)) seg
+        join blobs b on b.sha256 = seg->>'sha256' where md.workspace_id = ${workspace.id}), 0)
       + coalesce((select sum(b.size_bytes) from doc_versions dv
         join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${workspace.id}), 0)
       as total,

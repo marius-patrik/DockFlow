@@ -2,9 +2,25 @@
 
 Dockflow is for anyone: no person, machine, account, host, locale, or
 profile is special-cased in product code, defaults, ops, or fixtures.
-Remaining work is tracked as individual PLAN BACKLOG rows (issue #275);
-anyone invites are not approved — host login is the gate and the invite
-mechanism is to be rethought.
+Remaining work is tracked as individual PLAN rows (issue #275).
+Host login is the gate; invite links also admit sign-up + join
+workspace (PLAN row 92).
+
+- Workspace invite links (`packages/server/src/workspaces.ts`,
+  `workspace-invites.ts`, `invite-signup-grant.ts`): owner/admin issue
+  single-use, expiring, hashed-at-rest tokens (admin invites
+  member-only, never owner, optional bound email), revocable while
+  pending; the public preview shows what a link admits, and
+  `claimInviteForSignup` records a short-lived single-use grant that
+  admits registration past closed/bootstrap sign-up and joins the
+  workspace on account creation — host access is never granted by an
+  invite. Claim paths fail closed: a live signup grant is
+  first-claim-wins (a different invite cannot overwrite it; the same
+  invite may refresh it), the accept claim re-checks
+  expiry/revoked/accepted atomically, creating or accepting an
+  invite into a deleted workspace refuses (accept rolls the claim
+  back, so the token is not burned), and a transient sign-up accept
+  failure restores the consumed grant at its original expiry.
 
 - Per-user workspace roots and data directories
   (`packages/server/src/user-workspace-data.ts`: configurable

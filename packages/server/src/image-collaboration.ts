@@ -1,13 +1,13 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   type CollaborationState,
   emptyCollaborationState,
   normalizeCollaborationState,
   type StockAsset,
-} from '@dockflow/client/lib/image-collaboration';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 

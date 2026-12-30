@@ -45,6 +45,7 @@ import { readClipboardText, registerClipboardProvider, writeClipboardText } from
 import { useContextActions } from '@/lib/context-target';
 import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
 import { rowsToCsv } from '@/lib/database/rows-to-csv';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { formatCount } from '@/lib/number-format/format-count';
 import { exportProgress as exportProgressCalc } from '@/lib/panel-ux/export-progress';
 import { exportScheduleNextRun } from '@/lib/panel-ux/export-schedule-next-run';
@@ -63,7 +64,7 @@ import { virtualWindow } from '@/lib/perf/virtual-window';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { ConfirmDialog } from './confirm-dialog';
 import type { ConfirmState, Row } from './database-types';
 import { draftOf } from './draft-of';
@@ -137,6 +138,7 @@ export function RowsTab({
   table: string;
 }) {
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   // useInvalidateDb returns a fresh closure per render; route it through
   // a latest-ref so callbacks below (and the column memo) stay stable.
@@ -186,7 +188,13 @@ export function RowsTab({
   // table is open, and the latest export downloads from the status
   // line below. Schedules saved by the previous local-only runner
   // migrate to the server once, then the local mirror is cleared.
-  const schedulesQuery = useQuery(trpc.db.exportSchedules.queryOptions());
+  const schedulesQuery = useQuery({
+    queryKey: trpc.db.exportSchedules.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.db.exportSchedules.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const schedules = schedulesQuery.data ?? [];
   const invalidateSchedules = useCallback(() => {
     fireAndForget(
@@ -1356,7 +1364,7 @@ export function RowsTab({
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </Button>
           <Button
             size="icon"
@@ -1366,7 +1374,7 @@ export function RowsTab({
             disabled={page + 1 >= pageCount}
             onClick={() => setPage(page + 1)}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:-scale-x-100" />
           </Button>
         </span>
       </div>

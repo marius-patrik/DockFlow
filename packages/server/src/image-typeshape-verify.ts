@@ -25,7 +25,7 @@ import {
   typeOnPath,
   warpTextPoint,
   wrapMeasured,
-} from '@dockflow/client/lib/image-typeshape';
+} from '@dockflow/plugin-image/functions/image-typeshape';
 import type { ImageDocument } from './image-core';
 import { renderShapeLayer, renderTextLayer, wrapParagraph } from './image-type-shape';
 

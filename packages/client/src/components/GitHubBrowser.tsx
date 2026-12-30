@@ -324,7 +324,7 @@ export function GitHubBrowser({
     ) : route.kind === 'project' ? (
       <ProjectDetail id={route.id} owner={route.owner} number={route.number} navigate={navigate} />
     ) : route.kind === 'account' ? (
-      <AccountSettings navigate={navigate} />
+      <AccountSettings navigate={navigate} section={route.section} />
     ) : route.kind === 'profile' ? (
       <ProfileView login={route.login} navigate={navigate} />
     ) : route.kind === 'discussion' ? (

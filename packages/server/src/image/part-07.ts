@@ -1,6 +1,7 @@
 /** Image router procedures, part 7 of 11 — merged by ../image.ts. */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   acquireLock,
   activePresence,
@@ -23,7 +24,7 @@ import {
   syncStatus,
   upsertInvite,
   upsertPresence,
-} from '@dockflow/client/lib/image-collaboration';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 import {
   BUILTIN_WORKSPACES,
   convertUnit,
@@ -37,8 +38,7 @@ import {
   rulerTicks,
   shortcutConflicts,
   simulateColourVision,
-} from '@dockflow/client/lib/image-workspace';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -54,6 +54,8 @@ import {
 import type { ImageDocument } from '../image-core';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from '../image-workspace';
 import { protectedProcedure } from '../procedure';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
 import {
   collabFor,
   dirFor,
@@ -375,28 +377,46 @@ export const imageProceduresPart07 = {
       await saveCollaborationState(next);
       return { role, documentId: input.id };
     }),
-  sharedWithMe: protectedProcedure.query(async ({ ctx }) => {
-    const user = ctx.session.user;
-    const out = [];
-    for (const state of await listCollaborationStates()) {
-      if (state.ownerId === user.id) continue;
-      const invite = state.invites.find((i) => i.email === user.email.toLowerCase());
-      const role = effectiveRole(state, { id: user.id, email: user.email });
-      if (!invite && !role) continue;
-      const doc = await readDocFile(state.ownerId, state.documentId);
-      out.push({
-        documentId: state.documentId,
-        name: doc?.name ?? 'Shared document',
-        ownerId: state.ownerId,
-        ownerEmail: state.ownerEmail,
-        role: role ?? invite!.role,
-        status: invite?.status ?? 'accepted',
-        updatedAt: doc?.updatedAt ?? state.updatedAt,
-        unresolvedComments: commentSummary(state).unresolved,
+  sharedWithMe: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const user = ctx.session.user;
+      const out = [];
+      for (const state of await listCollaborationStates()) {
+        if (state.ownerId === user.id) continue;
+        const invite = state.invites.find((i) => i.email === user.email.toLowerCase());
+        const role = effectiveRole(state, { id: user.id, email: user.email });
+        if (!invite && !role) continue;
+        const doc = await readDocFile(state.ownerId, state.documentId);
+        out.push({
+          documentId: state.documentId,
+          name: doc?.name ?? 'Shared document',
+          ownerId: state.ownerId,
+          ownerEmail: state.ownerEmail,
+          role: role ?? invite!.role,
+          status: invite?.status ?? 'accepted',
+          updatedAt: doc?.updatedAt ?? state.updatedAt,
+          unresolvedComments: commentSummary(state).unresolved,
+        });
+      }
+      out.sort(
+        (a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt) || b.documentId.localeCompare(a.documentId),
+      );
+      return sortedKeysetPage(out, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (row) => ({ key: row.updatedAt, id: row.documentId }),
       });
-    }
-    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }),
+    }),
   addComment: protectedProcedure
     .input(
       z.object({

@@ -1,13 +1,7 @@
 import { Node } from '@tiptap/react';
-import {
-  collectCaptions,
-  collectNotes,
-  formatCitation,
-  normalizeSource,
-  normalizeTocOptions,
-} from '@/lib/document/references';
+import { normalizeCitationOptions } from '@/lib/document/citation-edit';
+import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
 import type { TiptapNode } from '@/lib/document-types';
-import { omitUndefined } from '@/lib/omit-undefined';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,
@@ -30,12 +24,21 @@ const jsonAttr = (name: string, fallback: unknown) => ({
     [`data-${name}`]: JSON.stringify(attributes[name] ?? fallback),
   }),
 });
-const textAttr = (name: string) => ({
+// Attribute key vs data-* name differ for camelCase attrs
+// (suppressAuthor <-> data-suppress-author); renderHTML receives
+// node attrs keyed by attribute name.
+const textAttr = (key: string, dataName = key) => ({
   default: '',
-  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${name}`) ?? '',
+  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${dataName}`) ?? '',
   renderHTML: (attributes: Record<string, unknown>) => ({
-    [`data-${name}`]: String(attributes[name] ?? ''),
+    [`data-${dataName}`]: String(attributes[key] ?? ''),
   }),
+});
+const _boolAttr = (key: string, dataName = key) => ({
+  default: false,
+  parseHTML: (element: HTMLElement) => element.getAttribute(`data-${dataName}`) === 'true',
+  renderHTML: (attributes: Record<string, unknown>) =>
+    attributes[key] ? { [`data-${dataName}`]: 'true' } : {},
 });
 
 function blockAtom(
@@ -90,8 +93,8 @@ export const DocumentCaptionNode = Node.create({
       label: textAttr('label'),
       text: textAttr('text'),
       position: textAttr('position'),
-      numberFormat: textAttr('number-format'),
-      chapterSeparator: textAttr('chapter-separator'),
+      numberFormat: textAttr('numberFormat', 'number-format'),
+      chapterSeparator: textAttr('chapterSeparator', 'chapter-separator'),
       includeChapter: {
         default: false,
         parseHTML: (el: HTMLElement) => el.getAttribute('data-include-chapter') === 'true',
@@ -155,7 +158,7 @@ export const FootnoteReferenceNode = inlineAtom(
     id: textAttr('id'),
     kind: textAttr('kind'),
     text: textAttr('text'),
-    customMark: textAttr('custom-mark'),
+    customMark: textAttr('customMark', 'custom-mark'),
   }),
   (attrs) => {
     const notes = collectNotes({
@@ -166,6 +169,12 @@ export const FootnoteReferenceNode = inlineAtom(
   },
 );
 
+const boolAttr = (name: string, dataName: string) => ({
+  default: false,
+  parseHTML: (el: HTMLElement) => el.getAttribute(`data-${dataName}`) === 'true',
+  renderHTML: (a: Record<string, unknown>) => (a[name] ? { [`data-${dataName}`]: 'true' } : {}),
+});
+
 export const CitationNode = inlineAtom(
   'citation',
   'dockflow-citation',
@@ -174,14 +183,26 @@ export const CitationNode = inlineAtom(
     pages: textAttr('pages'),
     prefix: textAttr('prefix'),
     suffix: textAttr('suffix'),
+    suppressAuthor: boolAttr('suppressAuthor', 'suppress-author'),
+    suppressYear: boolAttr('suppressYear', 'suppress-year'),
+    suppressTitle: boolAttr('suppressTitle', 'suppress-title'),
     style: textAttr('style'),
   }),
-  (attrs) =>
-    formatCitation(
+  (attrs) => {
+    const options = normalizeCitationOptions(attrs);
+    return formatCitation(
       normalizeSource(attrs.source),
       (attrs.style as never) ?? 'apa',
-      omitUndefined({ pages: String(attrs.pages ?? '') || undefined }),
-    ),
+      omitUndefined({
+        pages: options.pages || undefined,
+        suppressAuthor: options.suppressAuthor || undefined,
+        suppressYear: options.suppressYear || undefined,
+        suppressTitle: options.suppressTitle || undefined,
+        prefix: options.prefix || undefined,
+        suffix: options.suffix || undefined,
+      }),
+    );
+  },
 );
 
 export const TocEntryMarkNode = inlineAtom(
@@ -196,7 +217,7 @@ export const IndexMarkNode = inlineAtom(
   () => ({
     main: textAttr('main'),
     sub: textAttr('sub'),
-    crossReference: textAttr('cross-reference'),
+    crossReference: textAttr('crossReference', 'cross-reference'),
     pageRange: { default: false },
   }),
   () => '⌖',
@@ -206,8 +227,8 @@ export const AuthorityMarkNode = inlineAtom(
   'dockflow-authority-mark',
   () => ({
     category: textAttr('category'),
-    longCitation: textAttr('long-citation'),
-    shortCitation: textAttr('short-citation'),
+    longCitation: textAttr('longCitation', 'long-citation'),
+    shortCitation: textAttr('shortCitation', 'short-citation'),
   }),
   () => '§',
 );

@@ -428,7 +428,7 @@ export function DocumentAccessibilityBar({
                       size="none"
                       type="button"
                       className="text-start text-xs underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
-                      style={{ paddingLeft: `${heading.depth * 12}px` }}
+                      style={{ paddingInlineStart: `${heading.depth * 12}px` }}
                       onClick={() => jumpToBlock(editor, heading.blockIndex)}
                     >
                       H{heading.level} {heading.text || t('document.a11yEmptyHeading', '(empty)')}

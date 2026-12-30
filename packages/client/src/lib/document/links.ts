@@ -358,6 +358,7 @@ export const CROSS_REFERENCE_TYPES = [
   'equation',
   'figure',
   'table',
+  'caption',
   'numbered-item',
 ] as const;
 export type CrossReferenceType = (typeof CROSS_REFERENCE_TYPES)[number];

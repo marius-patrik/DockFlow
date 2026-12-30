@@ -17,10 +17,9 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { keychainShareKeysetPage } from '../keychain-share-keyset-page';
-import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
+import { keysetPage } from '../keyset-page';
 import { protectedProcedure, publicProcedure, requireDb, t } from '../procedure';
+import { requireKeysetCursor } from '../require-keyset-cursor';
 import { base64Input, idInput, itemTypeInput } from './keychain-inputs';
 
 function hashToken(token: string): string {
@@ -110,13 +109,14 @@ export const shareProcedures = t.router({
         .object({
           itemId: idInput.optional(),
           cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(KEYSET_PAGE_MAX).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
-      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-      const limit = input?.limit ?? KEYSET_PAGE_DEFAULT;
+      // Keyset pagination on (created_at, id) desc (database.md §22).
+      const limit = input?.limit ?? 50;
+      const cursor = requireKeysetCursor(input?.cursor);
       const db = requireDb();
       const rows = await db
         .select()
@@ -138,7 +138,10 @@ export const shareProcedures = t.router({
         )
         .orderBy(desc(keychainShares.createdAt), desc(keychainShares.id))
         .limit(limit + 1);
-      const page = keychainShareKeysetPage(rows, limit);
+      const page = keysetPage(rows, limit, (row) => ({
+        createdAt: row.createdAt.toISOString(),
+        id: row.id,
+      }));
       return { items: page.items.map(shareToClient), nextCursor: page.nextCursor };
     }),
   revoke: protectedProcedure.input(z.object({ id: idInput })).mutation(async ({ ctx, input }) => {

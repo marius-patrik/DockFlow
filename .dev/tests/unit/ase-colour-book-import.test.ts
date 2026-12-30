@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { parseAseSwatchLibrary } from '../../../packages/client/src/lib/illustrator/ase-swatch-library';
-import { importAseSwatchLibrary } from '../../../packages/client/src/lib/illustrator/colour-system';
-import { importAseColourBook } from '../../../packages/client/src/lib/illustrator/import-ase-colour-book';
-import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
+import { parseAseSwatchLibrary } from '@dockflow/plugin-vector/functions/illustrator/ase-swatch-library';
+import { importAseSwatchLibrary } from '@dockflow/plugin-vector/functions/illustrator/colour-system';
+import { importAseColourBook } from '@dockflow/plugin-vector/functions/illustrator/import-ase-colour-book';
+import { createDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 
 /** Build a minimal .ase colour book in memory (no licensed data). */
 function aseBook(blocks: Uint8Array[]): Uint8Array {

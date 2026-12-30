@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   alphabetJumpIndex,
   applyFilterChips,
@@ -17,7 +18,7 @@ import {
 } from '@/lib/music-browsing-depth';
 import { requestMusicPlayback } from '@/lib/music-shell';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type PageRef =
   | { kind: 'artist'; name: string }
@@ -36,7 +37,7 @@ function FolderRows({ nodes, depth }: { nodes: FolderNode[]; depth: number }) {
         <div key={node.path}>
           <div
             className="flex items-center gap-2 py-0.5 text-sm"
-            style={{ paddingLeft: depth * 16 }}
+            style={{ paddingInlineStart: depth * 16 }}
           >
             <Folder className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{node.name}</span>
@@ -67,6 +68,7 @@ function FolderRows({ nodes, depth }: { nodes: FolderNode[]; depth: number }) {
 export function MusicPagesView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const [mode, setMode] = useState<'album' | 'track'>('album');
   const [page, setPage] = useState<PageRef>(null);
   const [chips, setChips] = useState<FilterChip[]>([]);
@@ -80,7 +82,13 @@ export function MusicPagesView() {
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const artists = useQuery(trpc.music.browsingArtists.queryOptions({ mode }));
-  const library = useQuery(trpc.music.library.queryOptions());
+  const library = useQuery({
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const folders = useQuery(trpc.music.folderTree.queryOptions());
   const artist = useQuery({
     ...trpc.music.artistPage.queryOptions({ name: page?.kind === 'artist' ? page.name : '' }),
@@ -147,8 +155,10 @@ export function MusicPagesView() {
             size="sm"
             key={value}
             type="button"
+            aria-pressed={mode === value}
+            data-highlight-active={mode === value || undefined}
             onClick={() => setMode(value)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${mode === value ? 'bg-muted font-medium' : ''}`}
+            className={`rounded-full border px-2 py-0.5 text-xs ${mode === value ? 'font-medium' : ''}`}
           >
             {t(value === 'album' ? 'music.pagesAlbumArtists' : 'music.pagesTrackArtists')}
           </Button>
@@ -160,8 +170,10 @@ export function MusicPagesView() {
             size="sm"
             key={chip}
             type="button"
+            aria-pressed={chips.includes(chip)}
+            data-highlight-active={chips.includes(chip) || undefined}
             onClick={() => toggleChip(chip)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${chips.includes(chip) ? 'bg-muted font-medium' : ''}`}
+            className={`rounded-full border px-2 py-0.5 text-xs ${chips.includes(chip) ? 'font-medium' : ''}`}
           >
             {t(`music.pagesChip_${chip}`)}
           </Button>
@@ -172,8 +184,10 @@ export function MusicPagesView() {
             size="sm"
             key={value}
             type="button"
+            aria-pressed={decade === value}
+            data-highlight-active={decade === value || undefined}
             onClick={() => setDecade(decade === value ? null : value)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${decade === value ? 'bg-muted font-medium' : ''}`}
+            className={`rounded-full border px-2 py-0.5 text-xs ${decade === value ? 'font-medium' : ''}`}
           >
             {value}s
           </Button>

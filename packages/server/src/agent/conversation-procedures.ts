@@ -10,12 +10,11 @@ import {
 } from '../conversation-participants';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
-import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
+import { keysetPage } from '../keyset-page';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { requireKeysetCursor } from '../require-keyset-cursor';
 import { ensureAgentSeq } from './agent-seq';
-import { conversationTrashKeysetPage } from './conversation-trash-keyset-page';
 import { conversationsKeysetPage } from './conversations-keyset-page';
-import { decodeConversationTrashCursor } from './decode-conversation-trash-cursor';
 import { ownedConversation } from './owned-conversation';
 import { serializeConversation } from './serialize-conversation';
 
@@ -237,27 +236,17 @@ export const conversationsRouter = t.router({
       return { id: input.id };
     }),
 
-  /**
-   * Trashed conversations, purging any past the retention
-   * setting first (unchanged), then keyset-paged in
-   * `(deleted_at, id)` desc (database.md §22) — the order
-   * the trash already used. Owner + trashed filters and the
-   * tuple resume are in the SQL WHERE before the
-   * `limit + 1` probe, served by the partial trash index.
-   * Item shape is the serialized conversation, unchanged.
-   */
+  /** Trashed conversations, purging any past the retention setting. */
   trash: protectedProcedure
     .input(
       z
         .object({
           cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(KEYSET_PAGE_MAX).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
-      const cursor = decodeConversationTrashCursor(input?.cursor);
-      const limit = input?.limit ?? KEYSET_PAGE_DEFAULT;
       const db = requireDb();
       const retentionDays = await trashRetentionDaysForUser(ctx.session.user.id);
       const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
@@ -270,6 +259,9 @@ export const conversationsRouter = t.router({
             lt(conversations.deletedAt, cutoff),
           ),
         );
+      // Keyset pagination on (deleted_at, id) desc (database.md §22).
+      const limit = input?.limit ?? 50;
+      const cursor = requireKeysetCursor(input?.cursor);
       const rows = await db
         .select()
         .from(conversations)
@@ -279,10 +271,10 @@ export const conversationsRouter = t.router({
             isNotNull(conversations.deletedAt),
             cursor
               ? or(
-                  lt(conversations.deletedAt, new Date(cursor.deletedAt)),
+                  lt(conversations.deletedAt, new Date(cursor.createdAt)),
                   and(
-                    eq(conversations.deletedAt, new Date(cursor.deletedAt)),
-                    lt(conversations.id, cursor.id),
+                    eq(conversations.deletedAt, new Date(cursor.createdAt)),
+                    lt(conversations.id, Number(cursor.id)),
                   ),
                 )
               : undefined,
@@ -290,7 +282,10 @@ export const conversationsRouter = t.router({
         )
         .orderBy(desc(conversations.deletedAt), desc(conversations.id))
         .limit(limit + 1);
-      const page = conversationTrashKeysetPage(rows, limit);
+      const page = keysetPage(rows, limit, (row) => ({
+        createdAt: (row.deletedAt as Date).toISOString(),
+        id: String(row.id),
+      }));
       return { items: page.items.map(serializeConversation), nextCursor: page.nextCursor };
     }),
 

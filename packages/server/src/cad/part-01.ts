@@ -3,8 +3,9 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
 import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
 import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
-import { CAD_COLLAB_PREFIX } from '@dockflow/client/lib/cad/collaboration';
-import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
+import { CAD_COLLAB_PREFIX, isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
+import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
 import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
 import {
   configurationsFromCsv,
@@ -15,6 +16,7 @@ import {
   parametersToCsv,
   snapshotConfiguration,
 } from '@dockflow/client/lib/cad/history';
+import { snapJointOrigin } from '@dockflow/client/lib/cad/joint-origin-snap';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -398,6 +400,28 @@ export const cadProceduresPart01 = {
         exploded: explodeAssembly(evaluation, input.explodeFactor ?? 0.5),
       };
     }),
+  /** Joint-origin placement snap (§8): nearest face-centre / edge-
+   * midpoint / vertex / hole-axis candidate to a picked point. */
+  jointOriginSnap: protectedProcedure
+    .input(
+      z.object({
+        point: z.tuple([num, num, num]),
+        toleranceMm: num.min(0).max(1000),
+        candidates: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(200),
+              kind: z.enum(['face-centre', 'edge-midpoint', 'vertex', 'hole-axis']),
+              position: z.tuple([num, num, num]),
+              axis: z.tuple([num, num, num]).optional(),
+            }),
+          )
+          .max(10000),
+      }),
+    )
+    .query(({ input }) => ({
+      snap: snapJointOrigin(input.point, input.candidates, input.toleranceMm),
+    })),
   importStep: protectedProcedure
     .input(
       z.object({
@@ -611,6 +635,47 @@ export const cadProceduresPart01 = {
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: error instanceof Error ? error.message : 'canvas calibration failed',
+        });
+      }
+    }),
+
+  /** Decal chain-faces continuation (§10): split a decal across the
+   * ordered adjacent faces it crosses, per-face UV polygons + world
+   * points and the uncovered fraction past the chain. */
+  decalChain: protectedProcedure
+    .input(
+      z.object({
+        faces: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(100),
+              widthMm: num.positive(),
+              vMinMm: num.optional(),
+              vMaxMm: num.optional(),
+              origin: z.tuple([num, num, num]),
+              tangent: z.tuple([num, num, num]),
+              bitangent: z.tuple([num, num, num]),
+              normal: z.tuple([num, num, num]),
+            }),
+          )
+          .min(1)
+          .max(256),
+        widthMm: num.positive(),
+        heightMm: num.positive(),
+        centreSMm: num,
+        centreVMm: num.optional(),
+        rotationDeg: num.optional(),
+        opacity: num.min(0).max(1).optional(),
+        surfaceOffsetMm: num.min(0).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      try {
+        return splitDecalAcrossChain(input);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'decal chain split failed',
         });
       }
     }),

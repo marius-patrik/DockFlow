@@ -1,4 +1,5 @@
 import { Box } from 'lucide-react';
+import { embossFeature } from '@/lib/cad/solid-emboss';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { type CadToolbarContext, nextFeatureId } from './CadToolbarContext';
 
@@ -190,6 +191,27 @@ export function cadSolidToolbarAction(ctx: CadToolbarContext): ToolbarAction {
           }),
       },
       {
+        id: 'cad.solid.sweepTwist',
+        label: 'Sweep sketch (twist + scale)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature({
+            id: nextFeatureId('sweep'),
+            kind: 'sweep',
+            name: 'Sweep (twist + scale)',
+            sketchId: sketch.id,
+            path: [
+              [0, 0, 0],
+              [0, 0, 40],
+            ],
+            orientation: 'perpendicular',
+            twistAngle: 90,
+            scaleEnd: 0.5,
+            operation: 'join',
+          }),
+      },
+      {
         id: 'cad.solid.loft',
         label: 'Loft sketch (tapered)',
         disabled: !sketch,
@@ -203,6 +225,39 @@ export function cadSolidToolbarAction(ctx: CadToolbarContext): ToolbarAction {
               { sketchId: sketch.id, z: 0, scale: 1 },
               { sketchId: sketch.id, z: 30, scale: 0.5 },
             ],
+            operation: 'join',
+          }),
+      },
+      {
+        id: 'cad.solid.loftGuided',
+        label: 'Loft sketch (guide rail + centreline)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature({
+            id: nextFeatureId('loft'),
+            kind: 'loft',
+            name: 'Loft (guided)',
+            sections: [
+              { sketchId: sketch.id, z: 0, scale: 1 },
+              { sketchId: sketch.id, z: 30, scale: 1 },
+            ],
+            centreline: [
+              [0, 0, 0],
+              [6, 0, 15],
+              [0, 0, 30],
+            ],
+            guideRails: [
+              {
+                points: [
+                  [15, 0, 0],
+                  [27, 0, 15],
+                  [15, 0, 30],
+                ],
+              },
+            ],
+            startCondition: 'tangent',
+            endCondition: 'smooth',
             operation: 'join',
           }),
       },
@@ -302,6 +357,40 @@ export function cadSolidToolbarAction(ctx: CadToolbarContext): ToolbarAction {
             depth: 20,
             operation: 'join',
           }),
+      },
+      {
+        id: 'cad.solid.emboss',
+        label: 'Emboss sketch on cylinder (r10)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature(
+            embossFeature({
+              id: nextFeatureId('emboss'),
+              name: 'Emboss',
+              sketchId: sketch.id,
+              mode: 'emboss',
+              depth: 2,
+              radius: 10,
+            }),
+          ),
+      },
+      {
+        id: 'cad.solid.deboss',
+        label: 'Deboss sketch on cylinder (r10)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature(
+            embossFeature({
+              id: nextFeatureId('deboss'),
+              name: 'Deboss',
+              sketchId: sketch.id,
+              mode: 'deboss',
+              depth: 2,
+              radius: 10,
+            }),
+          ),
       },
       {
         id: 'cad.solid.offsetFace',

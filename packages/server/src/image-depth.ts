@@ -24,7 +24,13 @@
  */
 import { deflateSync } from 'node:zlib';
 import sharp from 'sharp';
-import { floatTiff, floatTiffPixels, srgbToLinear } from './image-hdr';
+import {
+  floatHeadroom,
+  floatTiff,
+  floatTiffInfo,
+  floatTiffPixels,
+  srgbToLinear,
+} from './image-hdr';
 
 export type MasterBitDepth = 16 | 32;
 
@@ -211,34 +217,11 @@ export async function loadLayerPixels(layer: FloatMasterLayer): Promise<LayerPix
   };
 }
 
-/** TIFF IFD facts needed for depth detection; null when not a TIFF. */
-function tiffDepthInfo(bytes: Uint8Array): { bitsPerSample: number; sampleFormat: number } | null {
-  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (view.length < 8) return null;
-  const little = view.toString('ascii', 0, 2) === 'II';
-  if (!little && view.toString('ascii', 0, 2) !== 'MM') return null;
-  const u16 = (at: number) => (little ? view.readUInt16LE(at) : view.readUInt16BE(at));
-  const u32 = (at: number) => (little ? view.readUInt32LE(at) : view.readUInt32BE(at));
-  if (u16(2) !== 42) return null;
-  const ifd = u32(4);
-  if (ifd + 2 > view.length) return null;
-  const tags = new Map<number, number>();
-  const count = u16(ifd);
-  for (let i = 0; i < count; i++) {
-    const at = ifd + 2 + i * 12;
-    if (at + 12 > view.length) return null;
-    const type = u16(at + 2);
-    const values = u32(at + 4);
-    if (type === 3) tags.set(u16(at), u16(values === 1 ? at + 8 : u32(at + 8)));
-    else if (type === 4) tags.set(u16(at), u32(values === 1 ? at + 8 : u32(at + 8)));
-  }
-  const bitsPerSample = tags.get(258);
-  if (bitsPerSample === undefined) return null;
-  // SampleFormat absent means unsigned integer (TIFF default 1).
-  return { bitsPerSample, sampleFormat: tags.get(339) ?? 1 };
-}
-
-/** True for 16-bit integer PNG/TIFF bytes (the JXL/RAW decode shape). */
+/**
+ * True for 16-bit integer PNG/TIFF bytes (the JXL/RAW decode shape),
+ * classic or BigTIFF. A 16-bit half-float TIFF is not this: it is a
+ * float master (see `floatMasterFromTiff`), headroom included.
+ */
 export function isDepth16Image(bytes: Uint8Array): boolean {
   const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
   if (
@@ -247,8 +230,69 @@ export function isDepth16Image(bytes: Uint8Array): boolean {
     String.fromCharCode(...bytes.subarray(12, 16)) === 'IHDR'
   )
     return bytes[24] === 16;
-  const tiff = tiffDepthInfo(bytes);
+  const tiff = floatTiffInfo(bytes);
   return tiff?.bitsPerSample === 16 && tiff.sampleFormat === 1;
+}
+
+/**
+ * Canonical float master for IEEE-float TIFF bytes (32-bit float or
+ * 16-bit half, gray/RGB/RGBA, chunky/planar, either byte order):
+ * normalised to the one master layout the document model stores, at
+ * document depth 32 so headroom outside 0..1 survives. Null when the
+ * bytes are not a float TIFF; a float TIFF the reader cannot decode
+ * exactly (compressed, tiled, >4 samples) refuses by name rather
+ * than landing as a clamped 8-bit document.
+ */
+export function floatMasterFromTiff(bytes: Buffer): {
+  master: Buffer;
+  width: number;
+  height: number;
+  bitDepth: 32;
+} | null {
+  const info = floatTiffInfo(bytes);
+  if (!info || info.sampleFormat !== 3) return null;
+  if (info.bitsPerSample !== 32 && info.bitsPerSample !== 16) return null;
+  const pixels = floatTiffPixels(bytes);
+  if (!pixels)
+    throw new Error(
+      `float TIFF (${info.bitsPerSample}-bit, ${info.samplesPerPixel} samples/pixel, ` +
+        `compression ${info.compression}, planar ${info.planarConfiguration}) is not ` +
+        'readable exactly — refusing to spend its HDR headroom on an 8-bit guess.',
+    );
+  if (!floatHeadroom(pixels.rgba).finite)
+    throw new Error(
+      'float TIFF holds a non-finite sample (NaN/Infinity) — refusing ' +
+        'rather than poisoning the float master and its preview.',
+    );
+  return {
+    master: floatTiff(pixels.width, pixels.height, pixels.rgba),
+    width: pixels.width,
+    height: pixels.height,
+    bitDepth: 32,
+  };
+}
+
+/** Deepest master depth a layer stack carries; 8 when none does. */
+export function documentBitDepth(layers: FloatMasterLayer[]): 8 | 16 | 32 {
+  let depth: 8 | 16 | 32 = 8;
+  for (const layer of layers)
+    if (layer.floatTiffBase64)
+      depth = Math.max(depth, layer.floatMasterBitDepth ?? 32) as 8 | 16 | 32;
+  return depth;
+}
+
+/**
+ * Document depth follows the deepest master it carries. Raise-only:
+ * deleting or replacing the last float layer does not demote the
+ * document mode the user is working in (Photoshop keeps the mode);
+ * explicit bit-depth conversion is the demotion path.
+ */
+export function raiseDocumentBitDepth<
+  T extends { bitDepth?: 8 | 16 | 32 | undefined; layers: FloatMasterLayer[] },
+>(doc: T): T {
+  const depth = documentBitDepth(doc.layers);
+  if (depth > (doc.bitDepth ?? 8)) doc.bitDepth = depth;
+  return doc;
 }
 
 /**
@@ -408,7 +452,12 @@ async function layerFloatRgba(
   height: number,
 ): Promise<Float32Array> {
   const master = masterPixels(layer);
-  if (master && master.width === width && master.height === height) return master.rgba;
+  if (master && (master.width !== width || master.height !== height))
+    throw new Error(
+      `Layer float master is ${master.width}x${master.height} but the document is ` +
+        `${width}x${height} — refusing to composite its clamped preview and spend the HDR values.`,
+    );
+  if (master) return master.rgba;
   const { data, info } = await sharp(Buffer.from(layer.pngBase64, 'base64'))
     .ensureAlpha()
     .raw()
@@ -512,8 +561,8 @@ export async function convertLayerBitDepth<
       ? new Float32Array(master.rgba)
       : await compositeFloatRgba([{ ...layer, visible: true, opacity: 1 }], width, height);
   if (bitDepth === 16)
-    for (let at = 0; at < rgba.length; at += 4)
-      for (let channel = 0; channel < 3; channel++)
-        rgba[at + channel] = Math.min(1, Math.max(0, rgba[at + channel] ?? 0));
+    // 16-bit integer range: colour and alpha alike clamp into 0..1,
+    // so the master, its preview and a 16-bit export agree.
+    for (let at = 0; at < rgba.length; at++) rgba[at] = Math.min(1, Math.max(0, rgba[at] ?? 0));
   return { ...layer, ...(await masterFields(rgba, width, height, bitDepth)) };
 }

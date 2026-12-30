@@ -1,13 +1,17 @@
-import { remapDocumentColors, usedColors } from '@dockflow/client/lib/illustrator/appearance';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  remapDocumentColors,
+  usedColors,
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   type ExportFormatRow,
   type ExportHistoryEntry,
   newId,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { addPdfLinkAnnotations } from '@dockflow/client/lib/illustrator/pdf-links';
-import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
   accessibilityTree,
   addSliceFromDrag,
@@ -32,7 +36,7 @@ import {
   slicesFromSelection,
   textContrastReport,
   updateSliceOptions,
-} from '@dockflow/client/lib/illustrator/web-export';
+} from '@dockflow/plugin-vector/functions/illustrator/web-export';
 import {
   announcementText,
   controlPanelContents,
@@ -44,8 +48,7 @@ import {
   normalizeVectorPreferences,
   propertiesSectionsFor,
   WORKSPACE_PRESETS,
-} from '@dockflow/client/lib/illustrator/workspace';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+} from '@dockflow/plugin-vector/functions/illustrator/workspace';
 import JSZip from 'jszip';
 import { PDFDocument, rgb } from 'pdf-lib';
 import sharp from 'sharp';

@@ -8,7 +8,10 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
+import { musicHistoryKeysetPage } from '../music-history-keyset-page';
+import { musicHistoryWhere } from '../music-history-where';
 import { protectedProcedure, requireDb } from '../procedure';
+import { requireMusicHistoryCursor } from '../require-music-history-cursor';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
 
 /** Play recording, history listing/export/deletion procedures. */
@@ -65,23 +68,34 @@ export const musicHistoryProcedures = {
       z
         .object({
           limit: z.number().int().min(1).max(500).default(50),
+          cursor: z.string().min(1).max(512).optional(),
           query: z.string().max(200).default(''),
           period: z.enum(MUSIC_STATS_PERIODS).default('all'),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
+      // True SQL keyset on (played_at, id) desc (database.md §22):
+      // owner/period/search/cursor all narrow in SQL before the
+      // limit+1 probe, so history past any fetch cap stays
+      // reachable and concurrent plays cannot shift a page.
       const db = requireDb();
+      const limit = input?.limit ?? 50;
       const rows = await db
         .select()
         .from(musicHistory)
-        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .where(
+          musicHistoryWhere({
+            userId: ctx.session.user.id,
+            query: input?.query ?? '',
+            period: input?.period ?? 'all',
+            now: Date.now(),
+            cursor: requireMusicHistoryCursor(input?.cursor),
+          }),
+        )
         .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
-        .limit(5000);
-      return filterMusicHistory(rows, {
-        period: input?.period ?? 'all',
-        query: input?.query ?? '',
-      }).slice(0, input?.limit ?? 50);
+        .limit(limit + 1);
+      return musicHistoryKeysetPage(rows, limit);
     }),
   exportHistory: protectedProcedure
     .input(

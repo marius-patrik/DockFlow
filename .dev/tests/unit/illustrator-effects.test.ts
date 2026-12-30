@@ -13,8 +13,8 @@ import {
   repeatTransforms,
   reverseBlend,
   updateRepeat,
-} from '../../../packages/client/src/lib/illustrator/containers';
-import { defaultEffect } from '../../../packages/client/src/lib/illustrator/effect-catalog';
+} from '@dockflow/plugin-vector/functions/illustrator/containers';
+import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
   applyGeometryEffect,
@@ -22,11 +22,11 @@ import {
   removeEffect,
   subpathsBounds,
   updateEffect,
-} from '../../../packages/client/src/lib/illustrator/effects';
+} from '@dockflow/plugin-vector/functions/illustrator/effects';
 import {
   evaluateDocument,
   expandAppearance,
-} from '../../../packages/client/src/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   createDocument,
   fillItem,
@@ -36,10 +36,10 @@ import {
   type VectorDocument,
   type VectorNode,
   WARP_STYLES,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
-import { applyWarpBrush } from '../../../packages/client/src/lib/illustrator/warp-brush';
-import { warpPoint } from '../../../packages/client/src/lib/illustrator/warp-effect';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { applyWarpBrush } from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
+import { warpPoint } from '@dockflow/plugin-vector/functions/illustrator/warp-effect';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

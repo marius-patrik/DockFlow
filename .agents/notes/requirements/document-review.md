@@ -22,6 +22,11 @@ No new dependencies; no profile special cases.
   Ctrl+Shift+E track changes, Shift+F7 thesaurus) with word count,
   thesaurus, comments, tracking/reviewing pane, compare, protect and
   proofing-dictionary sections. EN/CS/SK.
+- Formatting restrictions engine `packages/client/src/lib/document/formatting-restrictions.ts`:
+  allowed-style presets/verdicts, theme and Quick Style Set switch
+  blocks, AutoFormat override, named validation and an enforcement
+  plan naming in-use styles to strip; writes through to protect
+  `allowedStyles`. Pane UI and editor enforcement remain open (§9).
 - Honest partials: format-revision reject does not restore prior marks;
   compare is word-level (no table/header/footnote structure); protect is
   an editing gate in the client, not encryption; thesaurus is a built-in

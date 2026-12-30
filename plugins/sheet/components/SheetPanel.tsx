@@ -141,9 +141,9 @@ export function SheetPanel() {
               variant="secondary"
               size="default"
               type="button"
-              className={`flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent ${
-                row.id === workbookId ? 'bg-accent' : ''
-              }`}
+              aria-current={row.id === workbookId || undefined}
+              data-highlight-active={row.id === workbookId || undefined}
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
               onClick={() => void openSaved(row.id)}
             >
               <Table2 className="size-4 shrink-0" />

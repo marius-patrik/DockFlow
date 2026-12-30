@@ -4,7 +4,7 @@ import {
   FILTER_GROUPS,
   filterCatalogueSummary,
   searchFilters,
-} from '../../../packages/client/src/lib/image-filter-catalogue';
+} from '@dockflow/plugin-image/functions/image-filter-catalogue';
 import { GALLERY_FILTER_IDS } from '../../../packages/server/src/image-filter-gallery';
 import {
   referenceImage,
