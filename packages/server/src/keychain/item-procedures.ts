@@ -6,7 +6,7 @@ import { keychainItemKeysetPage } from '../keychain-item-keyset-page';
 import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
-import { decodeKeychainItemCursor } from './decode-keychain-item-cursor';
+import { decodeKeychainItemCursor } from '../decode-keychain-item-cursor';
 import { itemToClient } from './item-to-client';
 import { idInput, itemFields, MAX_BULK_ITEMS } from './keychain-inputs';
 import { requireOwnVault } from './require-own-vault';

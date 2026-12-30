@@ -8,7 +8,7 @@ import { KEYSET_PAGE_DEFAULT, keysetListInput } from '../keyset-list-input';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { connectionDraft } from './database-inputs';
-import { decodeDbConnectionCursor } from './decode-db-connection-cursor';
+import { decodeDbConnectionCursor } from '../decode-db-connection-cursor';
 import { ownedConnection } from './owned-connection';
 import { publicConnection } from './public-connection';
 import { resolveDatabaseDriver } from './resolve-database-driver';
