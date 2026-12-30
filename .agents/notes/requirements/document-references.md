@@ -71,6 +71,12 @@ document state, mirror, and export paths that already exist:
   junk-tolerant normalise, named refusals, and sibling caption
   insert above/below the object with derived numbering and an
   already-captioned guard. Dialog + insert-path wiring pending.
+- Caption cross-references (`caption-cross-references.ts`): targets
+  derived from caption nodes (custom labels, chapter/format-aware
+  number display, stable `id` anchor when present else positional
+  label+number), Word insert modes (entire caption / label and
+  number / caption text / above-below), refresh re-derives display
+  after renumbering and names a deleted caption's reference broken.
 - Source records (book/journal/website/report/conference/film/other),
   placeholder sources, citation formatting + bibliography formatting
   for APA, MLA, Chicago, Harvard, IEEE, Turabian.
